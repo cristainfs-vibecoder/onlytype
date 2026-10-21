@@ -69,3 +69,19 @@ test('character styles require a selection and unknown styles never mutate the p
     assert.ok(result.error);
   }
 });
+
+test('panel and child dialog initialize against the panel manifest and reference readable local assets', async () => {
+  const directory = new URL('../extensions/style-editor/plugin/panel/', import.meta.url);
+  const config = JSON.parse(await readFile(new URL('config.json', directory)));
+  assert.equal(config.variations[0].type, 'panelRight');
+  const entry = config.variations[0].url;
+  assert.match(entry, /^panel-[a-f0-9]{16}\.html$/);
+  const html = await readFile(new URL(entry, directory), 'utf8');
+  const dialog = /window\.styleDialogUrl="(dialog-[a-f0-9]{16}\.html)"/.exec(html)[1];
+  for (const page of [html, await readFile(new URL(dialog, directory), 'utf8')]) {
+    for (const asset of page.matchAll(/(?:src|href)="([^"]+)"/g)) {
+      if (asset[1].endsWith('/v1/plugins.js')) continue;
+      assert.ok((await readFile(new URL(asset[1], directory))).length > 0);
+    }
+  }
+});
