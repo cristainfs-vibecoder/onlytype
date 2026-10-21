@@ -1,8 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { previewCounter } from '../extensions/style-editor/ui/src/preview-counter.js';
+import { mergeTab, removeTabDraft, visibleListLevels } from '../extensions/style-editor/ui/src/drafts.js';
+
+test('the published dialog references complete assets readable by the engine web server', async () => {
+  const directory = new URL('../extensions/style-editor/plugin/', import.meta.url);
+  const config = JSON.parse(await readFile(new URL('config.json', directory)));
+  const entry = config.variations[0].url;
+  assert.match(entry, /^dialog-[a-f0-9]{16}\.html$/);
+  const html = await readFile(new URL(entry, directory), 'utf8');
+  for (const name of [entry, 'config.json', ...Array.from(html.matchAll(/(?:src|href)="((?:ui|commands)-[a-f0-9]{16}\.(?:js|css))"/g), match => match[1])]) {
+    const info = await stat(new URL(name, directory));
+    assert.ok(info.size > 0, name);
+    assert.equal(info.mode & 0o004, 0o004, name);
+  }
+  assert.equal(Array.from(html.matchAll(/(?:src|href)="(?:ui|commands)-/g)).length, 3);
+});
+
+test('removing an edited tab discards the pending entry before applying', () => {
+  const removed = removeTabDraft([{ pos: 1440, val: 'left' }], 0);
+  const applied = removed.tabPending ? mergeTab(removed.tabs, removed.tabDraft, removed.tabIndex) : removed.tabs;
+  assert.deepEqual(applied, []);
+  assert.equal(removed.tabIndex, -1);
+});
+
+test('prepared numbering remains visible after switching the bound level', () => {
+  assert.equal(visibleListLevels(undefined, null, undefined), undefined);
+  const selected = { id: 'list', levels: [{ listStart: 1 }] };
+  const prepared = { id: 'list', level: 1, levels: [{ listStart: 3 }] };
+  assert.equal(visibleListLevels(selected, null, prepared), prepared.levels);
+  const edited = [{ ...visibleListLevels(selected, null, prepared)[0], markerBold: true }];
+  assert.equal(visibleListLevels(selected, edited, prepared)[0].listStart, 3);
+  assert.equal(visibleListLevels({ ...selected, id: 'another' }, null, prepared), selected.levels);
+});
 
 test('native style edits accept proven font properties without replacing the definition', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
@@ -39,4 +71,42 @@ test('special tab leaders cannot be replaced by the simpler native tab setter', 
   const style = { GetType: () => 'paragraph', ToJSON: () => '{"pPr":{"tabs":[{"pos":1440,"val":"right","leader":"dot"}]}}', GetTextPr: () => { throw Error('Mutated special tabs'); } };
   const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { tabs: [{ pos: 720, val: 'left' }] } } } });
   assert.match(result.error, /especiais/);
+});
+
+async function numberingCase({ decorated = false, changeFormat = false, stopRestart = false, alreadyNever = false } = {}) {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
+  const originalLevels = Array.from({ length: 9 }, (unused, index) => ({ ilvl: index, numFmt: { val: 'decimal' }, lvlText: `%${index + 1}.`, lvlJc: 'left', suff: 'tab', pPr: { ind: { left: 720, firstLine: -360 } }, ...(decorated && index === 0 ? { rPr: { color: { r: 18, g: 52, b: 86 } } } : {}) }));
+  const definition = JSON.stringify({ num: { num: { abstractNumId: 'abstract', lvlOverride: [] } }, abstractNum: { abstract: { lvl: originalLevels } } });
+  if (alreadyNever) {
+    originalLevels[1].restart = 0;
+  }
+  const currentDefinition = alreadyNever ? JSON.stringify({ num: { num: { abstractNumId: 'abstract', lvlOverride: [] } }, abstractNum: { abstract: { lvl: originalLevels } } }) : definition;
+  const mutations = [];
+  const numbering = { ToJSON: () => currentDefinition, GetLevel: index => ({ SetRestart: value => mutations.push([index, value]), SetCustomType: () => mutations.push('format'), LinkWithStyle: () => true }) };
+  const candidate = { GetNumbering: () => numbering, GetLevelIndex: () => 0 };
+  const style = { GetName: () => 'Teste', GetType: () => 'paragraph', ToJSON: () => '{"styleId":"target"}', GetParaPr: () => ({ GetNumPr: () => candidate }), GetTextPr: () => ({}) };
+  const levels = originalLevels.map((level, index) => ({ listFormat: changeFormat && index === 0 ? 'lowerRoman' : 'decimal', listText: level.lvlText, listStart: 1, listLeft: 36, listHanging: 18, restart: index === 0 || stopRestart && index === 1 ? 'never' : 'parent', separator: 'tab', alignment: 'left', markerFont: 'inherit' }));
+  const context = { Api: { GetDocument: () => ({ GetStyle: () => style, GetAllStyles: () => [style], GetAllParagraphs: () => [] }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { numbering: { id: 'num', level: 0, baseline: currentDefinition, levels } } } } };
+  const result = runInNewContext(`${source}\nwriteStyle()`, context);
+  const read = JSON.parse(runInNewContext(`${source}\nreadNumbering()`, context));
+  return { result, mutations, read };
+}
+
+test('number format changes cannot discard unexposed marker typography', async () => {
+  const { result, mutations } = await numberingCase({ decorated: true, changeFormat: true });
+  assert.match(result.error, /tipografia própria/);
+  assert.deepEqual(mutations, []);
+});
+
+test('the installed restart API receives a boolean, not a level index', async () => {
+  const { result, mutations } = await numberingCase({ stopRestart: true });
+  assert.equal(result.saved, true);
+  assert.deepEqual(mutations, [[1, false]]);
+});
+
+test('native JSON restart zero is read back as never without rewriting it', async () => {
+  const { result, mutations, read } = await numberingCase({ alreadyNever: true, stopRestart: true });
+  assert.equal(result.saved, true);
+  assert.deepEqual(mutations, []);
+  assert.equal(read.lists[0].levels[1].restart, 'never');
 });

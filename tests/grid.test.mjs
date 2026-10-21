@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
-async function fixture() {
+async function fixture(stored) {
   const source = await readFile(new URL('../extensions/grid/grid.js', import.meta.url), 'utf8').catch(error => error.code === 'ENOENT' ? '' : Promise.reject(error));
   const saved = new Map();
+  if (stored) saved.set('onlyoffice-local-document-grid-v1', JSON.stringify(stored));
   const window = { localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) } };
   runInNewContext(source, { window, console });
   assert.ok(window.OnlyofficeLocalGrid, 'The document grid extension is missing');
@@ -34,6 +35,35 @@ test('custom origins, display intervals and vertical visibility change the visua
   grid.draw(context, { Cw: 100, mz: 100 }, 0, 0, 100, 100,
     { ...grid.defaults, enabled: true, useMargins: false, originX: 72, originY: 72, horizontal: 72, vertical: 72, horizontalEvery: 2, showVertical: false });
   assert.deepEqual(context.lines, [[0, 25.5, 100, 25.5], [0, 76.5, 100, 76.5]]);
+});
+
+test('vertical and horizontal grid lines can be shown independently, including neither direction', async () => {
+  const { grid } = await fixture();
+  for (const showVertical of [true, false]) {
+    for (const showHorizontal of [true, false]) {
+      const context = canvas();
+      grid.draw(context, { Cw: 100, mz: 100 }, 0, 0, 100, 100,
+        { ...grid.defaults, enabled: true, useMargins: false, horizontal: 72, vertical: 72, showVertical, showHorizontal });
+      const vertical = context.lines.filter(([x1, , x2]) => x1 === x2);
+      const horizontal = context.lines.filter(([, y1, , y2]) => y1 === y2);
+      assert.equal(vertical.length, showVertical ? 4 : 0);
+      assert.equal(horizontal.length, showHorizontal ? 4 : 0);
+    }
+  }
+});
+
+test('existing grid preferences retain horizontal lines and the new choice survives reopening', async () => {
+  const { grid, saved } = await fixture({ enabled: false, horizontal: 20, showVertical: false });
+  class Page { ti() {} }
+  const connection = grid.connect({ wa: { Fc: { cl: [new Page()] }, FPf() {} } });
+  assert.equal(connection.getOptions().horizontal, 20);
+  assert.equal(connection.getOptions().showVertical, false);
+  assert.equal(connection.getOptions().showHorizontal, true);
+  connection.apply({ ...connection.getOptions(), showHorizontal: false });
+  const stored = JSON.parse([...saved.values()][0]);
+  const reopened = await fixture(stored);
+  const next = reopened.grid.connect({ wa: { Fc: { cl: [new Page()] }, FPf() {} } });
+  assert.equal(next.getOptions().showHorizontal, false);
 });
 
 test('invalid and excessively dense settings cannot create an unbounded drawing loop', async () => {

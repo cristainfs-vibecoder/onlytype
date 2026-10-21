@@ -14,7 +14,10 @@ const native = '/var/www/onlyoffice/documentserver/';
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-grid-install-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const path of ['scripts/grid.mjs', 'server/files.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js']) {
+  for (const path of ['scripts/grid.mjs', 'server/files.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js',
+    'extensions/grid/bundle.mjs', 'extensions/grid/dialog.js', 'extensions/grid/dialog.html', 'extensions/grid/dialog.css',
+    'public/components/quill/design-system.css', 'public/components/quill/components.css',
+    'public/components/quill/icons.svg', 'public/components/quill/fonts/inter-latin-wght-normal.woff2']) {
     await mkdir(dirname(join(root, path)), { recursive: true });
     await cp(new URL(`../${path}`, import.meta.url), join(root, path));
   }
@@ -195,7 +198,10 @@ test('grid and style installers serialize shared cache changes across both exten
   const styleRun = (operation, env = {}) => execute(process.execPath, [join(setup.root, 'scripts/style-editor.mjs'), operation], {
     env: { ...process.env, PATH: join(setup.root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: setup.root, ...env }
   });
+  await mkdir(join(setup.root, 'data/header'), { recursive: true });
+  await writeFile(join(setup.root, 'data/header/state.json'), JSON.stringify({ ready: true, revision: 'c'.repeat(16) }));
   await styleRun('enable');
+  assert.match(await readFile(join(setup.root, 'cache-tag'), 'utf8'), /_header_c{16}$/);
   const grid = setup.run('enable', { GRID_TEST_ROLE: 'grid', GRID_TEST_DELAY: '600' });
   let started = false;
   for (let i = 0; i < 100; i++) {
@@ -206,5 +212,5 @@ test('grid and style installers serialize shared cache changes across both exten
   await Promise.all([grid, styleRun('disable', { GRID_TEST_ROLE: 'style' })]);
   const sequence = (await readFile(join(setup.root, 'sequence'), 'utf8')).trim().split('\n');
   assert.ok(sequence.indexOf('style:preflight') > sequence.indexOf('grid:flush'), sequence.join(', '));
-  assert.match(await readFile(join(setup.root, 'cache-tag'), 'utf8'), /^a{64}_grid_[a-f0-9]{16}$/);
+  assert.match(await readFile(join(setup.root, 'cache-tag'), 'utf8'), /^a{64}_grid_[a-f0-9]{16}_header_c{16}$/);
 });

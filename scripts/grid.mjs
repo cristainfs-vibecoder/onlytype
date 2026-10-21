@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { patchController, hashes, version } from '../extensions/grid/patch.mjs';
+import { bundleRuntime } from '../extensions/grid/bundle.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
 
 const execute = promisify(execFile);
@@ -29,7 +30,8 @@ async function flush(revision) {
   const fonts = (await get(`${base}/.mac-fonts-revision`)).toString().trim();
   if (!/^[a-f0-9]{64}$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
   const styles = await optionalJSON(join(root, 'data/style-editor/state.json'));
-  const tag = fonts + (revision ? `_grid_${revision}` : '') + (styles?.ready ? `_style_${styles.revision}` : '');
+  const header = await optionalJSON(join(root, 'data/header/state.json'));
+  const tag = fonts + (revision ? `_grid_${revision}` : '') + (styles?.ready ? `_style_${styles.revision}` : '') + (header?.ready ? `_header_${header.revision}` : '');
   await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag);
 }
 
@@ -101,7 +103,7 @@ async function run() {
   const { original, compressed } = await originalAssets(current);
   await writeFile(join(directory, 'controller.original.js'), original, { mode: 0o600 });
   await writeFile(join(directory, 'controller.original.js.gz'), compressed, { mode: 0o600 });
-  const runtime = await readFile(join(root, 'extensions/grid/grid.js'), 'utf8');
+  const runtime = await bundleRuntime(root);
   const patched = Buffer.from(patchController(original.toString(), runtime));
   const patchedHash = digest(patched);
   const revision = patchedHash.slice(0, 16);

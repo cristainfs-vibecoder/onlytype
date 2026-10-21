@@ -107,8 +107,10 @@ test('opening and resuming await font sync without modifying the original docume
   const original = await docx(root, 'original.docx', 'Sem alteração');
   const before = await readFile(original);
   let calls = 0;
-  const fonts = { state: { syncing: false }, sync: async () => { calls += 1; } };
-  const app = await createApp({ root: join(root, 'data'), jwtSecret: 'engine-secret', secret: 'local-secret', fonts });
+  const sequence = [];
+  const fonts = { state: { syncing: false }, sync: async () => { calls += 1; sequence.push('fonts'); return { changed: calls === 1 }; } };
+  const app = await createApp({ root: join(root, 'data'), jwtSecret: 'engine-secret', secret: 'local-secret', fonts,
+    onFontChange: async () => { await Promise.resolve(); sequence.push('header'); } });
   await app.listen(0);
   context.after(() => new Promise(resolve => app.server.close(resolve)));
   const headers = { authorization: 'Bearer local-secret', 'content-type': 'application/json' };
@@ -118,6 +120,7 @@ test('opening and resuming await font sync without modifying the original docume
   const config = await fetch(`${app.origin}/api/documents/${id}/config`, { headers });
   assert.equal(config.status, 200);
   assert.equal(calls, 2);
+  assert.deepEqual(sequence, ['fonts', 'header', 'fonts']);
   fonts.state.syncing = true;
   const shutdown = await fetch(`${app.origin}/api/shutdown`, { method: 'POST', headers });
   assert.equal(shutdown.status, 409);
