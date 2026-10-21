@@ -144,6 +144,7 @@ export class DockerFonts {
       grep -Fq "mac-$REVISION/" "$DIR/sdkjs/common/AllFonts.js" || exit 0
       grep -Fq "$REVISION" "$DIR/web-apps/apps/api/documents/api.js" || exit 0
       grep -Fq "$REVISION" /etc/nginx/includes/ds-cache.conf || exit 0
+      (cd "$DIR" && sha256sum -c .mac-fonts-catalog.sha256 >/dev/null 2>&1) || exit 0
       printf '%s' "$REVISION"
     `);
     return stdout.trim();
@@ -183,6 +184,9 @@ export class DockerFonts {
         cp -p "$DIR/web-apps/apps/api/documents/api.js" '${generated}/old-api.js'
         cp -p /etc/nginx/includes/ds-cache.conf '${generated}/old-cache.conf'
         if [ -f "$DIR/.mac-fonts-revision" ]; then cp -p "$DIR/.mac-fonts-revision" '${generated}/old-revision'; fi
+        if [ -f "$DIR/.mac-fonts-catalog.sha256" ]; then cp -p "$DIR/.mac-fonts-catalog.sha256" '${generated}/old-integrity'; fi
+        (cd '${generated}' && sha256sum AllFonts.js ConverterFonts.js font_selection.bin) > '${generated}/catalog-files.sha256'
+        sed -e 's@  AllFonts.js$@  sdkjs/common/AllFonts.js@' -e 's@  ConverterFonts.js$@  server/FileConverter/bin/AllFonts.js@' -e 's@  font_selection.bin$@  server/FileConverter/bin/font_selection.bin@' '${generated}/catalog-files.sha256' > '${generated}/catalog.sha256'
         mkdir -p '${generated}/old-images'
         for image in '${generated}/Images/'*; do
           [ -f "$image" ] || continue
@@ -204,6 +208,9 @@ export class DockerFonts {
         mv '${generated}/AllFonts.js' "$DIR/sdkjs/common/AllFonts.js"
         rm -f "$DIR/sdkjs/common/AllFonts.js.gz" "$DIR/sdkjs/common/Images/"*.gz
         /usr/bin/documentserver-flush-cache.sh --hash '${revision}'
+        chmod a+r '${generated}/catalog.sha256'
+        mv '${generated}/catalog.sha256' "$DIR/.mac-fonts-catalog.sha256"
+        (cd "$DIR" && sha256sum -c .mac-fonts-catalog.sha256 >/dev/null)
         printf '%s' '${revision}' > '${target}/.revision'
         printf '%s' '${revision}' > "$DIR/.mac-fonts-revision"
       `);
@@ -228,8 +235,9 @@ export class DockerFonts {
                 [ -f "$image" ] || continue
                 mv "$image" "$DIR/sdkjs/common/Images/$(basename "$image")"
               done
-              rm -f "$DIR/.mac-fonts-revision" "$DIR/sdkjs/common/AllFonts.js.gz" "$DIR/sdkjs/common/Images/"*.gz
+              rm -f "$DIR/.mac-fonts-revision" "$DIR/.mac-fonts-catalog.sha256" "$DIR/sdkjs/common/AllFonts.js.gz" "$DIR/sdkjs/common/Images/"*.gz
               if [ -f '${generated}/old-revision' ]; then mv '${generated}/old-revision' "$DIR/.mac-fonts-revision"; fi
+              if [ -f '${generated}/old-integrity' ]; then mv '${generated}/old-integrity' "$DIR/.mac-fonts-catalog.sha256"; fi
             fi
           `);
         } catch (recoveryError) {

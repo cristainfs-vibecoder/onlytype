@@ -18,7 +18,7 @@ async function fixture(context, failure) {
   const documentserver = translate('/var/www/onlyoffice/documentserver');
   await mkdir(target, { recursive: true });
   await writeFile(join(target, 'old.otf'), 'fonte anterior');
-  const parts = ['sdkjs/common/AllFonts.js', 'server/FileConverter/bin/AllFonts.js', 'server/FileConverter/bin/font_selection.bin', 'web-apps/apps/api/documents/api.js', '.mac-fonts-revision'];
+  const parts = ['sdkjs/common/AllFonts.js', 'server/FileConverter/bin/AllFonts.js', 'server/FileConverter/bin/font_selection.bin', 'web-apps/apps/api/documents/api.js', '.mac-fonts-revision', '.mac-fonts-catalog.sha256'];
   for (const part of parts) {
     await mkdir(dirname(join(documentserver, part)), { recursive: true });
     await writeFile(join(documentserver, part), `anterior:${part}`);
@@ -48,6 +48,9 @@ async function fixture(context, failure) {
       if (failure === 'commit' && script.includes("/committing'")) {
         translated = translated.replace(/^\s*mv [^\n]*\/AllFonts\.js'[^\n]*$/m, 'false');
       }
+      if (failure === 'catalog' && script.includes("/committing'")) {
+        translated = translated.replace(/(printf '%s' '[^']+' > '[^']+\/api\.js')/, `$1; printf '%s' 'converter reset' > '${join(documentserver, 'server/FileConverter/bin/AllFonts.js')}'`);
+      }
       return execute('/bin/sh', ['-ec', translated], { maxBuffer: 65536 });
     }
     async generate(path) {
@@ -62,7 +65,7 @@ async function fixture(context, failure) {
   return { root, target, documentserver, parts, engine: new LocalEngine(), plan: { directory, files: ['new.otf'], revision: '1'.repeat(64) } };
 }
 
-for (const failure of ['swap', 'commit']) {
+for (const failure of ['swap', 'commit', 'catalog']) {
   test(`a ${failure} failure restores the previous source catalog and generated artifacts`, async context => {
     const files = await fixture(context, failure);
     await assert.rejects(files.engine.install(files.plan));
@@ -93,3 +96,27 @@ for (const part of ['nginx/ds-cache.conf', 'onlyoffice/documentserver/web-apps/a
     assert.equal(await files.engine.revision(), '');
   });
 }
+
+for (const part of ['sdkjs/common/AllFonts.js', 'server/FileConverter/bin/AllFonts.js', 'server/FileConverter/bin/font_selection.bin']) {
+  test(`replacing ${part} with a nonempty catalog invalidates the font revision`, async context => {
+    const files = await fixture(context);
+    await files.engine.install(files.plan);
+    assert.equal(await files.engine.revision(), files.plan.revision);
+    const path = join(files.documentserver, part);
+    const original = await readFile(path);
+    const changed = Buffer.from(original);
+    changed[changed.length - 1] ^= 1;
+    await writeFile(path, changed);
+    assert.equal(await files.engine.revision(), '', 'Version markers alone must not accept a changed converter catalog');
+    await files.engine.install(files.plan);
+    assert.equal(await files.engine.revision(), files.plan.revision, 'The existing publication must repair the catalog');
+    assert.deepEqual(await readFile(path), original);
+  });
+}
+
+test('a catalog without an integrity record is regenerated even if revision markers still match', async context => {
+  const files = await fixture(context);
+  await files.engine.install(files.plan);
+  await rm(join(files.documentserver, '.mac-fonts-catalog.sha256'), { force: true });
+  assert.equal(await files.engine.revision(), '');
+});

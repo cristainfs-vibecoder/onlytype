@@ -36,6 +36,14 @@ Testar arquivo removido ou substituído externamente; nome com espaços e acento
 - https://api.onlyoffice.com/docs/docs-api/additional-api/command-service/forcesave/
 - https://developer.apple.com/documentation/foundation/nsfilecoordinator
 
+## Integridade dos catálogos de fontes
+
+Correção de 21/10/2026: marcadores de revisão iguais não comprovam que o editor e o conversor ainda usam o mesmo catálogo. Foi observada uma instalação com 776 famílias no editor, mas apenas 19 no conversor; a exportação incorporava fontes substitutas e deformava os glifos, embora o DOCX permanecesse íntegro.
+
+A publicação pelo `allfontsgen` oficial agora calcula previamente os hashes dos dois catálogos e de `font_selection.bin`, publica o recibo `.mac-fonts-catalog.sha256` e confere os destinos antes de confirmar a revisão. A verificação existente na inicialização, abertura/retomada e sincronização periódica rejeita recibo ausente ou divergência de conteúdo, mesmo com tamanho e marcadores preservados. A mesma instalação reconstrói os artefatos e restaura também o recibo anterior em caso de falha. Não foi acrescentado temporizador nem reinício do motor de edição.
+
+Verificação: regressões executam os scripts reais em diretório temporário e cobrem catálogos não vazios alterados, seleção corrompida, migração sem recibo e sobrescrita concorrente durante a publicação, com rollback. Amostra fictícia exportada pelo menu nativo preservou Robertson Alternate e as quatro variantes de Minion 3, acentos e espaçamento. A peça de 20 páginas foi reexportada pelo mesmo caminho e conferida com as fontes incorporadas, os hyperlinks e o DOCX original preservados.
+
 ## Edição opcional de estilos
 
 Decisão de 21/10/2026: preservar os princípios nativos e leves também no ONLYOFFICE. A janela “Editar estilo…” usa o mecanismo oficial de plugins e é carregada somente quando solicitada, sem autostart, observadores de seleção ou processamento contínuo por tecla. Fonte e parágrafo alteram o estilo nomeado pelas APIs `ApiStyle.GetTextPr/SetTextPr` e `GetParaPr/SetParaPr`; o motor mantém ocorrências, herança, formatação direta, paginação e histórico. Apenas propriedades modificadas na janela são enviadas ao motor.
