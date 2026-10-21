@@ -72,7 +72,7 @@ function writeStyle() {
         if (!found || found.numbering.ToJSON() !== value.baseline) return { error: 'A lista mudou. Reabra a janela.' };
         const number = Object.values(found.data.num)[0];
         const definition = found.data.abstractNum[number.abstractNumId];
-        if (number.lvlOverride?.length || definition.lvl.length !== 9) return { error: 'Esta lista especial foi preservada.' };
+        if (number.lvlOverride?.length || definition.lvl.length !== 9 || definition.lvl.some(level => level.restart != null && ![-1, 0].includes(level.restart))) return { error: 'Esta lista especial foi preservada.' };
         const target = definition.lvl[value.level];
         if (target.pStyle && target.pStyle !== JSON.parse(style.ToJSON()).styleId) return { error: 'Esse nível já está vinculado a outro estilo.' };
         if (value.levels.length && (value.levels.length !== 9 || value.levels.some(level => !['decimal', 'lowerLetter', 'upperLetter', 'lowerRoman', 'upperRoman', 'bullet'].includes(level.listFormat) || !Number.isInteger(level.listStart) || level.listStart < 1 || level.listStart > 9999 || typeof level.listText !== 'string' || level.listText.length > 128 || !Number.isFinite(level.listLeft) || Math.abs(level.listLeft) > 1584 || !Number.isFinite(level.listHanging) || Math.abs(level.listHanging) > 1584 || !['parent', 'never'].includes(level.restart) || !['tab', 'space', 'nothing'].includes(level.separator) || !['left', 'center', 'right'].includes(level.alignment) || typeof level.markerFont !== 'string' || level.markerFont.length > 128))) return { error: 'Propriedade de lista inválida.' };
@@ -145,7 +145,7 @@ function writeStyle() {
         if (next.listFormat !== previous.numFmt.val || next.listText !== previous.lvlText || next.alignment !== previous.lvlJc) level.SetCustomType(next.listFormat, next.listText, next.alignment);
         if (next.listStart !== (previous.start ?? 1)) level.SetStart(next.listStart);
         if (next.separator !== (previous.suff === 'none' ? 'nothing' : previous.suff || 'tab')) level.SetSuff(next.separator === 'nothing' ? 'none' : next.separator);
-        if (next.restart !== (previous.lvlRestart === 0 || index === 0 ? 'never' : 'parent')) level.SetRestart(next.restart !== 'never');
+        if (next.restart !== (previous.restart === 0 || index === 0 ? 'never' : 'parent')) level.SetRestart(next.restart !== 'never');
         if (next.listLeft !== (previous.pPr?.ind?.left || 0) / 20) level.GetParaPr().SetIndLeft(Math.round(next.listLeft * 20));
         if (next.listHanging !== -(previous.pPr?.ind?.firstLine || 0) / 20) level.GetParaPr().SetIndFirstLine(-Math.round(next.listHanging * 20));
         if (next.markerFont !== (previous.rPr?.rFonts?.ascii || 'inherit') && next.markerFont !== 'inherit') level.GetTextPr().SetFontFamily(next.markerFont);
@@ -173,12 +173,12 @@ function readNumbering() {
       if (lists.some(list => list.id === id)) continue;
       const number = data.num[id];
       const levels = data.abstractNum[number.abstractNumId].lvl;
-      const editable = !number.lvlOverride?.length && levels.length === 9 && levels.every(level => typeof level.lvlText === 'string' && ['decimal', 'lowerLetter', 'upperLetter', 'lowerRoman', 'upperRoman', 'bullet'].includes(level.numFmt.val));
+      const editable = !number.lvlOverride?.length && levels.length === 9 && levels.every(level => (level.restart == null || [-1, 0].includes(level.restart)) && typeof level.lvlText === 'string' && ['decimal', 'lowerLetter', 'upperLetter', 'lowerRoman', 'upperRoman', 'bullet'].includes(level.numFmt.val));
       lists.push({ id, name: 'Lista ' + (lists.length + 1), editable, definition, levels: levels.map((level, index) => ({
         listFormat: level.numFmt.val, listText: level.lvlText, listStart: level.start ?? 1,
         formatEditable: !Object.keys(level.rPr || {}).some(key => !['type', 'bFromDocument'].includes(key)),
         listLeft: (level.pPr?.ind?.left || 0) / 20, listHanging: -(level.pPr?.ind?.firstLine || 0) / 20,
-        restart: level.lvlRestart === 0 || index === 0 ? 'never' : 'parent', separator: level.suff === 'none' ? 'nothing' : level.suff || 'tab', alignment: level.lvlJc || 'left', markerFont: level.rPr?.rFonts?.ascii || 'inherit'
+        restart: level.restart === 0 || index === 0 ? 'never' : 'parent', separator: level.suff === 'none' ? 'nothing' : level.suff || 'tab', alignment: level.lvlJc || 'left', markerFont: level.rPr?.rFonts?.ascii || 'inherit'
       })) });
     }
     return JSON.stringify({ lists, current: current ? { id: Object.keys(JSON.parse(current.GetNumbering().ToJSON()).num)[0], level: current.GetLevelIndex() } : null });

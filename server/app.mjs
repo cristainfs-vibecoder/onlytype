@@ -36,7 +36,7 @@ function json(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder,
+export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, onFontChange,
   revealFile = path => native('reveal', path) } = {}) {
   await mkdir(root, { recursive: true, mode: 0o700 });
   const credentials = join(root, 'local.json');
@@ -72,7 +72,11 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
   let activeCreations = 0;
   const app = { origin: null, store, server: null };
   const pendingSaves = new Map();
-  const syncFonts = () => fonts?.ensure ? fonts.ensure() : fonts?.sync();
+  const syncFonts = async () => {
+    const result = await (fonts?.ensure ? fonts.ensure() : fonts?.sync());
+    if (result?.changed) await onFontChange?.();
+    return result;
+  };
   async function save(id) {
     if (pendingSaves.has(id)) return pendingSaves.get(id);
     const operation = (async () => {

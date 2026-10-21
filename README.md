@@ -78,7 +78,9 @@ Os recursos são gerados pelo `allfontsgen` oficial em uma área temporária e p
 
 ## Grade de referência
 
-No editor de documentos, **Ver → Exibir linhas de grade** liga e desliga a grade. **Configurações da grade…** permite ajustar os espaçamentos em pontos, usar as margens de cada página ou uma origem personalizada, escolher os intervalos das linhas e ocultar as verticais. As preferências ficam neste navegador e continuam após reabrir o documento.
+No editor de documentos, **Ver → Exibir linhas de grade** liga e desliga a grade. **Configurações da grade…** permite ajustar os espaçamentos em pontos, usar as margens de cada página ou uma origem personalizada e exibir linhas verticais e horizontais independentemente. A subseção **Intervalos** reúne “Vertical a cada” e “Horizontal a cada”, com o stepper ao lado do rótulo. As preferências ficam neste navegador e continuam após reabrir o documento.
+
+A janela usa o painel compacto do Quill, com steppers e prévia, e acompanha automaticamente o tema claro ou escuro selecionado no próprio editor.
 
 A grade aparece somente na tela, sem alterar o DOCX, a impressão ou o PDF. Não acrescenta dependências nem encaixe automático de objetos. A instalação é reproduzível com `node scripts/grid.mjs enable`; `status` consulta a instalação e `disable` restaura a interface original. Reabra a aba após instalar ou desativar. Os detalhes da versão, restauração e verificações estão em `docs/integracao-arquivos.md`.
 

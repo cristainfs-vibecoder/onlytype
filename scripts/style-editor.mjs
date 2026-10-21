@@ -69,6 +69,11 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
     if (error.code !== 'ENOENT') throw error;
     return null;
   });
+  const headerState = await readJSON(join(root, 'data/header/state.json')).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  const headerTag = headerState?.ready ? `_header_${headerState.revision}` : '';
   const cacheBase = fontRevision + (gridState?.ready && /^[a-f0-9]{16}$/.test(gridState.revision) ? `_grid_${gridState.revision}` : '');
   const staging = await mkdtemp(join(tmpdir(), 'onlyoffice-style-install-'));
   try {
@@ -92,7 +97,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       const files = ['config.json', entry, `ui-${suffix}.js`, `ui-${suffix}.css`, `commands-${suffix}.js`];
       revision = digest(Buffer.concat(await Promise.all(files.map(file => readFile(join(root, 'extensions/style-editor/plugin', file)))))).slice(0, 16);
     }
-    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`);
+    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: operation !== 'disable', enabled: operation === 'disable' ? false : operation === 'sync' ? state.enabled : testIndex < 0,
       documents: operation === 'disable' ? [] : documents, version, revision, patched: patchedHashes }));
     console.log(operation === 'disable' ? 'Interface original restaurada. Reabra a aba para remover a extensão.' : 'Extensão instalada. Reabra apenas o documento autorizado para carregar a interface.');
@@ -101,7 +106,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       await put(path, originals[kind], staging);
       await put(`${path}.gz`, await readFile(join(directory, `${kind}.original.js.gz`)), staging);
     }
-    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', cacheBase);
+    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', cacheBase + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: false, enabled: false, documents: [], version, patched: patchedHashes }));
     throw error;
   } finally { await rm(staging, { recursive: true, force: true }); }

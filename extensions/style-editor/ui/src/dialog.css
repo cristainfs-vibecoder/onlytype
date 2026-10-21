@@ -148,6 +148,7 @@
 .sd-text-input.sd-wide { width: var(--sd-wide); min-width: 0; flex: 0 0 var(--sd-wide); }
 .sd-info { margin: 8px 0; color: var(--ui-text-muted); font-size: 12px; line-height: 1.6; }
 .sd-actions.document-dialog-actions { position: relative; display: flex; flex-wrap: nowrap; }
+.sd-actions.document-dialog-actions > .ui-button { width: auto; flex: 0 0 auto; }
 .sd-status { min-width: 0; max-height: 40px; overflow: auto; }
 .sd-start-error { padding: 24px; font: 13px/1.5 system-ui; color: var(--ui-text); }
 .sd-dialog > * { min-width: 0; }
@@ -168,6 +169,6 @@
   .sd-identity { gap: 8px 16px; }
   .sd-identity > span { font-size: 10px; }
   .sd-actions.document-dialog-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
-  .sd-actions .ui-button { flex: 1; min-width: 0; }
+  .sd-actions.document-dialog-actions > .ui-button { width: 0; flex: 1; min-width: 0; }
   .sd-actions .sd-status:not(:empty) { display: block; position: absolute; left: 16px; right: 16px; bottom: 100%; padding: 6px; background: var(--ui-panel); }
 }
