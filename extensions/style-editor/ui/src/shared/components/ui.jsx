@@ -239,6 +239,7 @@ export function NumericStepper({
           type="button"
           aria-label={t("Aumentar {0} em {1}", [label.toLocaleLowerCase(getUILanguage()), stepLabel])}
           title={t("Aumentar em {0}", [stepLabel])}
+          tabIndex={-1}
           disabled={disabled || numericValue >= max}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => changeBy(1)}
@@ -247,6 +248,7 @@ export function NumericStepper({
           type="button"
           aria-label={t("Diminuir {0} em {1}", [label.toLocaleLowerCase(getUILanguage()), stepLabel])}
           title={t("Diminuir em {0}", [stepLabel])}
+          tabIndex={-1}
           disabled={disabled || numericValue <= min}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => changeBy(-1)}

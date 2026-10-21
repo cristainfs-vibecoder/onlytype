@@ -1,0 +1,23 @@
+{
+  "name": "Estilos",
+  "guid": "asc.{3D37F290-C754-4F5A-AB7C-12E533CDBA63}",
+  "version": "1.0.0",
+  "variations": [
+    {
+      "description": "Estilos",
+      "url": "panel-53ce648f65f5a29a.html",
+      "type": "panelRight",
+      "isViewer": false,
+      "EditorsSupport": [
+        "word"
+      ],
+      "initDataType": "none",
+      "initData": "",
+      "initOnSelectionChanged": false,
+      "buttons": [],
+      "icons": [
+        "../panel-icon.svg"
+      ]
+    }
+  ]
+}

@@ -5,6 +5,25 @@ import { runInNewContext } from 'node:vm';
 import { previewCounter } from '../extensions/style-editor/ui/src/preview-counter.js';
 import { mergeTab, removeTabDraft, visibleListLevels } from '../extensions/style-editor/ui/src/drafts.js';
 
+test('style controls read effective base and document values without losing explicit false or zero', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
+  const getters = { GetFontFamily: 'font', GetFontSize: 'sz', GetBold: 'b', GetItalic: 'i', GetJc: 'jc', GetIndLeft: 'left', GetIndRight: 'right', GetIndFirstLine: 'firstLine', GetSpacingBefore: 'before', GetSpacingAfter: 'after', GetSpacingLineRule: 'lineRule', GetSpacingLineValue: 'lineValue', GetKeepNext: 'keepNext', GetKeepLines: 'keepLines', GetWidowControl: 'widows', GetContextualSpacing: 'contextual', GetPageBreakBefore: 'breakBefore', GetOutlineLvl: 'outline', GetLanguage: 'language', GetHighlight: 'highlight' };
+  const properties = raw => new Proxy({}, { get: (target, method) => method === 'ToJSON' ? () => JSON.stringify(raw) : () => raw[getters[method]] });
+  const definitions = [{ styleId: 'base', name: 'Base', rPr: { b: true, i: true, u: true, sz: 24 }, pPr: { after: 120, keepNext: true } }, { styleId: 'child', name: 'Filho', basedOn: 'base', rPr: { b: false }, pPr: { after: 0 } }];
+  const before = JSON.stringify(definitions);
+  const styles = definitions.map(data => ({ GetName: () => data.name, GetType: () => 'paragraph', ToJSON: () => JSON.stringify(data), GetTextPr: () => properties(data.rPr), GetParaPr: () => properties(data.pPr) }));
+  const document = { GetStyle: name => styles.find(style => style.GetName() === name), GetAllStyles: () => styles, GetDefaultTextPr: () => properties({ font: 'Arial', sz: 22 }), GetDefaultParaPr: () => properties({ right: 0, widows: true }) };
+  const result = JSON.parse(runInNewContext(`${source}\nreadStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { styleName: 'Filho' } } }));
+  assert.equal(result.values.underline, true);
+  assert.equal(result.values.italic, true);
+  assert.equal(result.values.bold, false);
+  assert.equal(result.values.fontFamily, 'Arial');
+  assert.equal(result.values.fontSize, 24);
+  assert.equal(result.values.after, 0);
+  assert.equal(result.values.widows, true);
+  assert.equal(JSON.stringify(definitions), before);
+});
+
 test('the published dialog references complete assets readable by the engine web server', async () => {
   const directory = new URL('../extensions/style-editor/plugin/', import.meta.url);
   const config = JSON.parse(await readFile(new URL('config.json', directory)));

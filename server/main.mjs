@@ -7,6 +7,8 @@ import { promisify } from 'node:util';
 
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/style-editor.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Extensão de estilos indisponível: ${error.message}`));
+await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/style-panel.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
+  .catch(error => console.error(`Painel de estilos indisponível: ${error.message}`));
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/grid.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Grade de referência indisponível: ${error.message}`));
 const syncHeader = () => promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/header.mjs', import.meta.url)), 'sync'], { timeout: 20000 })

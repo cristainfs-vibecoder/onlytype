@@ -5,13 +5,10 @@ function readStyle() {
     const style = document.GetStyle(name);
     if (!style || !['paragraph', 'character'].includes(style.GetType())) return { error: 'Escolha um estilo de texto.' };
     const definition = JSON.parse(style.ToJSON());
-    const text = style.GetTextPr();
-    const paragraph = style.GetParaPr();
+    const readValues = (text, paragraph, rawText, rawPara) => {
     const values = {};
     for (const [key, method] of [['fontFamily', 'GetFontFamily'], ['fontSize', 'GetFontSize'], ['bold', 'GetBold'], ['italic', 'GetItalic']]) values[key] = text[method]();
     for (const [key, method] of [['alignment', 'GetJc'], ['left', 'GetIndLeft'], ['right', 'GetIndRight'], ['firstLine', 'GetIndFirstLine'], ['before', 'GetSpacingBefore'], ['after', 'GetSpacingAfter'], ['lineRule', 'GetSpacingLineRule'], ['lineValue', 'GetSpacingLineValue'], ['keepNext', 'GetKeepNext'], ['keepLines', 'GetKeepLines'], ['widows', 'GetWidowControl']]) values[key] = paragraph[method]();
-    const rawText = definition.rPr || {};
-    const rawPara = definition.pPr || {};
     for (const [key, raw] of [['caps', 'caps'], ['smallCaps', 'smallCaps'], ['underline', 'u'], ['strike', 'strike'], ['doubleStrike', 'dstrike'], ['position', 'position'], ['tracking', 'spacing'], ['vertAlign', 'vertAlign']]) values[key] = rawText[raw];
     values.language = text.GetLanguage();
     values.contextual = paragraph.GetContextualSpacing();
@@ -21,13 +18,40 @@ function readStyle() {
     values.color = hex(rawText.color);
     values.highlight = text.GetHighlight();
     values.fill = hex(rawPara.shd?.fill || rawPara.shd?.color);
-    values.tabs = rawPara.tabs || [];
-    values.borders = rawPara.pBdr || {};
+    values.tabs = rawPara.tabs;
+    values.borders = rawPara.pBdr;
+    return values;
+    };
+    const ownValues = readValues(style.GetTextPr(), style.GetParaPr(), definition.rPr || {}, definition.pPr || {});
     const catalog = document.GetAllStyles().filter(item => ['paragraph', 'character'].includes(item.GetType())).map(item => {
       const data = JSON.parse(item.ToJSON());
       return { id: data.styleId, name: item.GetName(), type: item.GetType(), base: data.basedOn, linked: Boolean(data.link), text: data.rPr, paragraph: data.pPr };
     });
-    return JSON.stringify({ name, type: style.GetType(), id: definition.styleId, base: definition.basedOn, linked: Boolean(definition.link), definition: style.ToJSON(), values, catalog });
+    const defaultText = document.GetDefaultTextPr();
+    const defaultPara = document.GetDefaultParaPr();
+    const values = readValues(defaultText, defaultPara, JSON.parse(defaultText.ToJSON()), JSON.parse(defaultPara.ToJSON()));
+    const chain = [];
+    const visited = new Set([definition.styleId]);
+    let base = catalog.find(item => item.id === definition.basedOn);
+    while (base) {
+      if (visited.has(base.id)) throw Error('A herança do estilo contém um ciclo.');
+      visited.add(base.id);
+      const parent = document.GetStyle(base.name);
+      chain.unshift(readValues(parent.GetTextPr(), parent.GetParaPr(), base.text || {}, base.paragraph || {}));
+      base = catalog.find(item => item.id === base.base);
+    }
+    for (const inherited of [...chain, ownValues]) for (const [key, value] of Object.entries(inherited)) {
+      if (value != null) values[key] = key === 'borders' ? { ...values.borders, ...value } : value;
+    }
+    for (const key of ['bold', 'italic', 'underline', 'strike', 'doubleStrike', 'caps', 'smallCaps', 'keepNext', 'keepLines', 'contextual', 'breakBefore']) values[key] ??= false;
+    for (const key of ['tracking', 'position', 'left', 'right', 'firstLine', 'before', 'after']) values[key] ??= 0;
+    values.vertAlign ??= 'baseline';
+    values.highlight ??= 'none';
+    values.lineRule ??= 'auto';
+    values.lineValue ??= 240;
+    values.tabs ??= [];
+    values.borders ??= {};
+    return JSON.stringify({ name, canRename: typeof style.SetName === 'function', type: style.GetType(), id: definition.styleId, base: definition.basedOn, linked: Boolean(definition.link), definition: style.ToJSON(), values, catalog });
   } catch (error) { return { error: 'Não foi possível ler o estilo: ' + error.message }; }
 }
 
@@ -42,6 +66,7 @@ function writeStyle() {
     const changes = Asc.scope.styleChanges;
     let baseStyle;
     let numberingEdit;
+    let renamed;
     const setters = {
       fontFamily: ['text', 'SetFontFamily', 'string'], fontSize: ['text', 'SetFontSize', 'number', 1, 3276],
       bold: ['text', 'SetBold', 'boolean'], italic: ['text', 'SetItalic', 'boolean'],
@@ -58,6 +83,14 @@ function writeStyle() {
     };
     for (const key of Object.keys(changes)) {
       const value = changes[key];
+      if (key === 'name') {
+        if (typeof style.SetName !== 'function' || typeof value !== 'string' || !value.trim() || value.trim().length > 128) return { error: 'Nome do estilo inválido.' };
+        const normalized = value.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+        const id = JSON.parse(definition).styleId;
+        if (document.GetAllStyles().some(item => JSON.parse(item.ToJSON()).styleId !== id && item.GetName().normalize('NFC').toLocaleLowerCase('pt-BR') === normalized)) return { error: 'Já existe outro estilo com esse nome.' };
+        if (value.trim() !== Asc.scope.styleName) renamed = value.trim();
+        continue;
+      }
       if (key === 'numbering') {
         if (style.GetType() !== 'paragraph' || !value || typeof value.id !== 'string' || !Number.isInteger(value.level) || value.level < 0 || value.level > 8 || !Array.isArray(value.levels) || value.levels.length > 9) return { error: 'Lista inválida.' };
         const candidates = document.GetAllStyles().filter(item => item.GetType() === 'paragraph').map(item => item.GetParaPr().GetNumPr());
@@ -123,6 +156,7 @@ function writeStyle() {
     if (style.GetType() === 'character' && Object.keys(changes).some(key => ['lineValue', 'lineRule', 'fill', 'tabs', 'borders'].includes(key))) return { error: 'Este é um estilo de caractere.' };
     const text = style.GetTextPr();
     const paragraph = style.GetParaPr();
+    if (renamed && style.SetName(renamed) !== true) return { error: 'O editor recusou a renomeação do estilo.' };
     const color = value => Api.Color(...value.slice(1).match(/.{2}/g).map(part => parseInt(part, 16)));
     for (const key of Object.keys(changes)) {
       const rule = setters[key];
@@ -152,7 +186,7 @@ function writeStyle() {
       }
       numbering.GetLevel(value.level).LinkWithStyle(style);
     }
-    return { saved: true };
+    return { saved: true, name: renamed || Asc.scope.styleName };
   } catch (error) { return { error: 'Não foi possível atualizar o estilo: ' + error.message }; }
 }
 
