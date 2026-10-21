@@ -1,0 +1,20 @@
+html, body, #root { margin: 0; height: 100%; background: var(--ui-panel); color: var(--ui-text); }
+.sp-panel { height: 100%; display: flex; flex-direction: column; font: var(--type-body-size)/var(--type-body-line) var(--font-ui-text); }
+.sp-panel *, .sp-panel *::before, .sp-panel *::after { box-sizing: border-box; }
+.sp-search { flex: none; position: relative; margin: var(--space-6); }
+.sp-search > svg { position: absolute; width: 16px; height: 16px; top: 8px; left: 9px; color: var(--ui-text-muted); pointer-events: none; }
+.sp-search .sd-text-input { width: 100%; padding-left: 31px; }
+.sp-list { list-style: none; min-height: 0; overflow: auto; margin: 0; padding: 0 var(--space-6) var(--space-6); }
+.sp-card { display: flex; align-items: center; min-height: 56px; border: 1px solid var(--ui-border); border-radius: var(--radius-field); background: #fff; margin-bottom: var(--space-4); padding-right: var(--space-3); }
+.sp-card.is-current { background: #edf4ff; border-color: var(--ui-accent); box-shadow: inset 0 0 0 1px var(--ui-accent); }
+.sp-card > .icon-button { color: #666; }
+.sp-apply { flex: 1; min-width: 0; border: 0; border-radius: var(--radius-field); padding: var(--space-6); background: transparent; color: #1b1b1b; cursor: pointer; text-align: left; }
+.sp-apply:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.sp-apply:disabled { cursor: wait; }
+.sp-preview { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.35; }
+.sp-message { margin: var(--space-6); color: var(--ui-text-muted); overflow-wrap: anywhere; }
+.sp-menu-positioner { z-index: var(--z-popover); }
+.sp-menu { padding: var(--space-2); border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-text); border-radius: var(--radius-field); font: var(--type-body-size)/var(--type-body-line) var(--font-ui-text); }
+.sp-menu [role=menuitem] { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6); border-radius: var(--radius-small); cursor: pointer; outline: none; }
+.sp-menu [data-highlighted] { background: var(--ui-accent-soft); }
+.sp-menu svg { width: 16px; height: 16px; }

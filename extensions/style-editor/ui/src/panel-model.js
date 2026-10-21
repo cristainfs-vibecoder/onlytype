@@ -1,0 +1,38 @@
+import { previewCounter } from './preview-counter.js';
+
+export function panelStyles(data) {
+  const catalog = new Map(data.styles.map(style => [style.id, style]));
+  const resolved = new Map();
+  const resolve = (style, visited = new Set()) => {
+    if (resolved.has(style.id)) return resolved.get(style.id);
+    if (visited.has(style.id)) throw Error('O estilo contém uma referência circular.');
+    visited.add(style.id);
+    const parent = catalog.get(style.base);
+    const base = parent ? resolve(parent, visited) : data.defaults;
+    const text = { ...base.text, ...style.text, rFonts: { ...base.text?.rFonts, ...style.text?.rFonts } };
+    const listIndent = style.numbering?.levels[style.numbering.level]?.paragraph?.ind;
+    const paragraph = { ...base.paragraph, ...style.paragraph, ind: { ...base.paragraph?.ind, ...listIndent, ...style.paragraph?.ind } };
+    const value = { text, paragraph, numbering: style.numbering || base.numbering };
+    resolved.set(style.id, value);
+    return value;
+  };
+  return data.styles.map(style => {
+    const effective = resolve(style);
+    const text = effective.text;
+    const paragraph = effective.paragraph;
+    const color = text.color;
+    const rgb = color && [color.r, color.g, color.b].every(Number.isFinite) ? '#' + [color.r, color.g, color.b].map(value => value.toString(16).padStart(2, '0')).join('') : null;
+    const numbering = effective.numbering;
+    const level = numbering?.levels[numbering.level];
+    const marker = level ? (level.listText || '').replace(/%(\d)/g, (match, index) => {
+      const source = numbering.levels[Number(index) - 1];
+      return source ? previewCounter(source.listStart, source.listFormat) : '';
+    }) : '';
+    return { ...style, marker, font: {
+      fontFamily: text.fontFamily || (typeof text.rFonts?.ascii === 'string' ? text.rFonts.ascii : text.rFonts?.ascii?.name) || (typeof text.rFonts?.hAnsi === 'string' ? text.rFonts.hAnsi : text.rFonts?.hAnsi?.name) || 'Arial', fontSize: (text.sz || 24) / 2,
+      bold: Boolean(text.b), italic: Boolean(text.i), underline: Boolean(text.u),
+      strike: Boolean(text.strike || text.dstrike), doubleStrike: Boolean(text.dstrike), caps: Boolean(text.caps), smallCaps: Boolean(text.smallCaps),
+      color: rgb, tracking: (text.spacing || 0) / 20, position: (text.position || 0) / 2,
+    }, paragraph: { left: (paragraph.ind?.left ?? level?.paragraph?.ind?.left ?? 0) / 20, right: (paragraph.ind?.right ?? level?.paragraph?.ind?.right ?? 0) / 20, firstLine: (paragraph.ind?.firstLine ?? level?.paragraph?.ind?.firstLine ?? 0) / 20, alignment: paragraph.jc || 'left' } };
+  });
+}
