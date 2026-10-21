@@ -28,7 +28,11 @@ async function bodyJSON(request) {
     if (size > 65536) throw failure('BODY_SIZE', 'Pedido muito grande.', 413);
     chunks.push(chunk);
   }
-  try { return chunks.length ? JSON.parse(Buffer.concat(chunks)) : {}; }
+  try {
+    const value = chunks.length ? JSON.parse(Buffer.concat(chunks)) : {};
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid request object');
+    return value;
+  }
   catch { throw failure('JSON', 'Pedido inválido.'); }
 }
 function json(response, data, status = 200) {

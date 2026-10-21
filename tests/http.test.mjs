@@ -8,6 +8,26 @@ import { docx } from './helpers.mjs';
 import { sign } from '../server/security.mjs';
 const { createApp } = await import('../server/app.mjs').catch(() => ({}));
 
+test('JSON requests reject null, arrays and primitive values before operating on files', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-json-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const app = await createApp({ root, jwtSecret: 'engine-secret', secret: 'local-secret' });
+  await app.listen(0);
+  context.after(() => new Promise(resolve => app.server.close(resolve)));
+  const headers = { authorization: 'Bearer local-secret', 'content-type': 'application/json' };
+  for (const value of [null, [], 0, true, 'original.docx']) {
+    const response = await fetch(`${app.origin}/api/open`, { method: 'POST', headers, body: JSON.stringify(value) });
+    assert.equal(response.status, 400, `Invalid JSON request shape: ${JSON.stringify(value)}`);
+    assert.equal((await response.json()).error, 'JSON');
+  }
+  for (const endpoint of ['templates/folder', 'work-folder', 'templates/create']) {
+    const response = await fetch(`${app.origin}/api/${endpoint}`, { method: 'POST', headers, body: 'null' });
+    assert.equal(response.status, 400, endpoint);
+    assert.equal((await response.json()).error, 'JSON');
+  }
+  assert.equal(app.store.sessions.size, 0);
+});
+
 test('Finder reveal uses the connected original, requires authentication and does not save or edit it', async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-reveal-'));
   context.after(() => rm(root, { recursive: true, force: true }));
