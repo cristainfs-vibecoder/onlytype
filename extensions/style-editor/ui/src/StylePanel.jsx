@@ -36,6 +36,7 @@ function StylePanel() {
   const [busy, setBusy] = useState(false);
   const editing = useRef(null);
   const panel = useRef(null);
+  const closeModal = useRef(null);
   const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
   const visible = styles.filter(style => normalize(style.name).includes(normalize(query)));
 
@@ -81,7 +82,7 @@ function StylePanel() {
       editing.current = null;
       load();
     };
-    Asc.plugin.attachEditorEvent('styleDialogClose', closeWindow);
+    closeModal.current = closeWindow;
     Asc.plugin.button = (id, windowId) => {
       if (windowId) closeWindow();
       else { root.unmount(); Asc.plugin.executeCommand('close', ''); }
@@ -91,7 +92,7 @@ function StylePanel() {
       mounted = false;
       visibility.disconnect();
       Asc.plugin.detachEditorEvent('onTargetPositionChanged', selection);
-      Asc.plugin.detachEditorEvent('styleDialogClose', closeWindow);
+      closeModal.current = null;
       Asc.plugin.onThemeChanged = undefined;
     };
   }, []);
@@ -112,9 +113,10 @@ function StylePanel() {
     if (editing.current) return;
     const modal = new Asc.PluginWindow();
     editing.current = modal;
+    modal.attachEvent('styleDialogClose', () => closeModal.current?.());
     const url = new URL(window.styleDialogUrl, location.href);
     url.searchParams.set('styleName', style.name);
-    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isVisual: true, isModal: true, size: [1040, 704], buttons: [] });
+    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1040, 704], buttons: [] });
   };
 
   return <section ref={panel} className="sp-panel" aria-label="Estilos">
@@ -124,7 +126,7 @@ function StylePanel() {
       {visible.map(style => <li key={style.id} className={`sp-card${style.id === current ? ' is-current' : ''}`}>
         <button type="button" className="sp-apply" disabled={busy} aria-label={`Aplicar ${style.name}`} aria-pressed={style.id === current} onClick={() => apply(style)}>
           <span className="sp-preview" style={{ paddingInlineStart: `${Math.max(0, style.paragraph.left)}pt`, paddingInlineEnd: `${Math.max(0, style.paragraph.right)}pt`, textIndent: `${style.paragraph.firstLine}pt`, textAlign: style.paragraph.alignment === 'both' ? 'justify' : style.paragraph.alignment }}>
-            <span style={{ fontFamily: style.font.fontFamily, fontSize: `${style.font.fontSize}pt`, fontWeight: style.font.bold ? 700 : 400, fontStyle: style.font.italic ? 'italic' : 'normal', color: style.font.color || 'var(--ui-text)',
+            <span style={{ fontFamily: JSON.stringify(style.font.fontFamily), fontSize: `${style.font.fontSize}pt`, fontWeight: style.font.bold ? 700 : 400, fontStyle: style.font.italic ? 'italic' : 'normal', color: style.font.color || 'var(--ui-text)',
               fontVariantCaps: style.font.smallCaps ? 'small-caps' : 'normal', textTransform: style.font.caps ? 'uppercase' : 'none', letterSpacing: `${style.font.tracking}pt`, position: 'relative', top: `${-style.font.position}pt`,
               textDecorationLine: [style.font.underline && 'underline', style.font.strike && 'line-through'].filter(Boolean).join(' ') || 'none', textDecorationStyle: style.font.doubleStrike ? 'double' : 'solid' }}>{style.marker ? `${style.marker}\u00a0` : ''}{style.name}</span>
           </span>

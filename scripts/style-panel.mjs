@@ -14,7 +14,10 @@ const previous = await readJSON(path).catch(error => { if (error.code !== 'ENOEN
 if (operation === 'status') { console.log(JSON.stringify(previous || { ready: false, enabled: false })); }
 else if (operation === 'disable') {
   await mkdir(join(root, 'data/style-panel'), { recursive: true, mode: 0o700 });
-  await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false, documents: [] }));
+  const lock = join(root, 'data/extensions-install.lock');
+  await execute('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]);
+  try { await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false, documents: [] })); }
+  finally { await rm(lock, { force: true }); }
   console.log('Painel desativado para as próximas aberturas. Não é necessário reiniciar o motor.');
 } else if (operation === 'enable' || operation === 'sync') {
   if (operation === 'sync' && !previous?.ready) process.exit(0);
@@ -33,6 +36,7 @@ else if (operation === 'disable') {
     const config = JSON.parse(await readFile(join(root, 'extensions/style-editor/plugin/panel/config.json'), 'utf8'));
     const match = /^panel-([a-f0-9]{16})\.html$/.exec(config.variations[0].url);
     if (!match) throw Error('Compile o painel antes de instalar.');
+    await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
     await docker('exec', 'onlyoffice-local', 'mkdir', '-p', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
     await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, 'onlyoffice-local:/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor/');
     await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
