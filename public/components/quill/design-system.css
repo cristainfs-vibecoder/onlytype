@@ -1,0 +1,263 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Design system — Editor Jurídico
+   Linguagem visual: papel morno, tinta quase preta em Inter e exatamente um
+   azul estrutural. A paleta colorida existe apenas como decoração.
+   Referência: DESIGN_SYSTEM.md · catálogo visual em /assets.html
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root, [data-theme="light"] {
+  --page-ink: #202020;
+  --ui-search-match: rgb(255 214 10 / 48%);
+  --ui-search-match-current: rgb(255 159 10 / 58%);
+  --ui-backdrop: rgb(20 19 17 / 48%);
+  --radius-field: 6px;
+  --radius-full: 999px;
+  --menu-item-preview-height: 36px;
+  --focus-ring-color: color-mix(in srgb, var(--ui-accent) 40%, transparent);
+  --focus-ring: 2px solid var(--focus-ring-color);
+  --focus-offset: 2px;
+  --focus-offset-inset: -2px;
+  --disabled-opacity: .42;
+  --motion-fast: 120ms;
+  --motion-medium: 160ms;
+  --motion-slow: 260ms;
+  --ease-standard: ease;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --icon-small: 12px;
+  --icon-medium: 16px;
+  --icon-large: 20px;
+  --z-raised: 1;
+  --z-sticky: 10;
+  --z-panel: 20;
+  --z-toolbar: 30;
+  --z-popover: 100;
+  --z-modal: 110;
+  --z-toast: 120;
+  --ui-accent-strong: #0075de;
+  --ui-success-text: #13802f;
+  --ui-warning-text: #b54a00;
+  --ui-switch-off: #8f8d8a;
+  --ui-switch-field-thumb: #e4e4e4;
+  --ui-switch-field-text: #185b9c;
+  --ui-switch-field-highlight: rgb(255 255 255 / 80%);
+  --ui-floating: var(--ui-control);
+
+  /* ── Tipografia da interface ──────────────────────────────────────────
+     Uma única família cobre toda a interface. A tipografia do documento é
+     definida separadamente em src/lib/document/. */
+  --font-ui-text: "Inter Variable", Inter, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --font-ui-mono: "SF Mono", ui-monospace, Menlo, Monaco, monospace;
+
+  /* Recursos OpenType não são declarados aqui: qualquer propriedade herdável
+     no :root desce para o conteúdo do documento, e a tipografia documental
+     precisa continuar independente da interface. */
+
+  --type-micro-size: 9px;
+  --type-micro-line: 12px;
+  --type-caption-size: 10px;
+  --type-caption-line: 13px;
+  --type-footnote-size: 11px;
+  --type-footnote-line: 14px;
+  --type-callout-size: 12px;
+  --type-callout-line: 16px;
+  --type-body-size: 13px;
+  --type-body-line: 18px;
+
+  --type-title-size: 15px;
+  --type-title-line: 20px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ── Espaço, forma e densidade ────────────────────────────────────────
+     Unidade base de 8 px. As alturas de controle preservam a densidade de
+     aplicativo desktop; os raios seguem a escala da linguagem. */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-8: 16px;
+  --space-10: 20px;
+  --space-12: 24px;
+
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+  --control-small: 24px;
+  --control-medium: 32px;
+  --control-large: 34px;
+  --inspector-field-width: 96px;
+  --inspector-field-height: var(--control-medium);
+  --inspector-field-radius: var(--radius-field);
+  --inspector-field-padding-inline: var(--space-4);
+  --inspector-field-icon-gap: var(--space-3);
+  --inspector-compact-field-width: var(--inspector-field-width);
+  --inspector-stepper-width: var(--inspector-field-width);
+  --inspector-stepper-button-width: 20px;
+  --inspector-stepper-icon-size: 10px;
+  --inspector-stepper-rail: var(--ui-control-hover);
+  --inspector-toggle-thumb-size: 20px;
+  --inspector-toggle-thumb-radius: var(--radius-small);
+  --inspector-toggle-thumb-inset: 3px;
+  --inspector-toggle-label-gap: var(--space-1);
+  --inspector-toggle-slide-duration: 320ms;
+  --inspector-toggle-slide-ease: cubic-bezier(.22, 1.08, .36, 1);
+
+  /* ── Agrupamento e ritmo dos painéis ──────────────────────────────────
+     Cada seção é uma ilha tonal: cabeçalho e corpo compartilham superfície,
+     borda de 1 px e raio médio. A ilha cresce com o conteúdo, com 8 px entre
+     seções e 10 px de recuo lateral. Estilo usa a mesma superfície; seus
+     controles continuam em --ui-control. O token de cabeçalho também pinta
+     o corpo nos dois temas, preservando o nome por compatibilidade.
+
+     Dentro de um corpo, o agrupamento é feito por vazio, não por fio: a
+     linha tem uma altura só e os subtítulos recebem respiro acima. A única
+     exceção é uma lista longa e homogênea, onde não há subtítulo quebrando
+     o bloco e o fio ajuda a rastrear a linha — ver --inspector-list-rule. */
+  --ui-section-header: #efeeec;
+  --inspector-row-height: 38px;
+  --inspector-field-row-gap: var(--space-4);
+  --inspector-field-column-gap: var(--space-4);
+  --inspector-subheading-space: 16px;
+  --inspector-subheading-size: var(--type-caption-size);
+  --inspector-subheading-tracking: .07em;
+  --inspector-list-rule: 1px solid var(--ui-border);
+
+  /* ── Paleta decorativa ────────────────────────────────────────────────
+     Ilustrações, ladrilhos de ícone e pontos de categoria. Estas cores
+     nunca pintam uma ação, uma borda de estado ou um preenchimento
+     estrutural — quem faz isso é o azul. */
+  --ui-decor-sky: #62aef0;
+  --ui-decor-purple: #d6b6f6;
+  --ui-decor-purple-deep: #391c57;
+  --ui-decor-pink: #ff64c8;
+  --ui-decor-orange: #dd5b00;
+  --ui-decor-orange-deep: #793400;
+  --ui-decor-teal: #2a9d99;
+  --ui-decor-green: #1aae39;
+  --ui-decor-brown: #523410;
+
+  /* ── Acento estrutural ────────────────────────────────────────────────
+     Um único azul para ação, link, seleção e foco. O índigo é reservado
+     à identidade e a superfícies invertidas pontuais. */
+  --ui-accent: #0075de;
+  --ui-accent-hover: #005bab;
+  --ui-accent-soft: #e8f1fb;
+  --ui-accent-border: #b7d8f5;
+  --ui-on-accent: #ffffff;
+  --ui-text-selection: color-mix(in srgb, var(--ui-accent) 28%, transparent);
+
+
+  --ui-indigo: #213183;
+
+  /* ── Texto ────────────────────────────────────────────────────────────
+     Três níveis de tinta sustentam toda a leitura. */
+  --ui-text: #0f0f0e;
+  --ui-text-muted: #615d59;
+  --ui-text-faint: #76716b;
+
+  /* ── Superfícies ──────────────────────────────────────────────────────
+     O piso é papel morno; controles e cartões são brancos puros.
+     A folha do documento permanece branca nos dois temas. */
+  --ui-bg: #f6f5f4;
+  --ui-canvas: #efeeec;
+  --ui-panel: #f7f7f5;
+  --ui-navigator: #f7f7f5;
+  --ui-inspector: #f7f7f5;
+  --ui-toolbar: #ffffff;
+  --ui-control: #ffffff;
+  --ui-control-hover: #f1f1ef;
+  --ui-border: #e6e6e6;
+  --ui-border-strong: #dcdbd9;
+
+  /* ── Estado ───────────────────────────────────────────────────────────
+     Carregado pela paleta decorativa, não por uma rampa paralela. */
+  --ui-success: #1aae39;
+  --ui-warning: #dd5b00;
+  --ui-danger: #d63838;
+  --ui-switch-thumb: #ffffff;
+
+  /* ── Elevação ─────────────────────────────────────────────────────────
+     Muitas camadas quase transparentes, nunca um vulto duro. A elevação
+     padrão de um cartão é o fio de cabelo sozinho. */
+  --ui-control-shadow: rgb(0 0 0 / 4%) 0 1px 2px;
+  --ui-shadow-soft:
+    rgb(0 0 0 / 1%) 0 .175px 1.041px,
+    rgb(0 0 0 / 2%) 0 .8px 2.925px,
+    rgb(0 0 0 / 2.7%) 0 2.025px 7.847px,
+    rgb(0 0 0 / 4%) 0 4px 18px;
+  --ui-shadow:
+    rgb(0 0 0 / 1.2%) 0 .4px 1.2px,
+    rgb(0 0 0 / 2%) 0 1.4px 4px,
+    rgb(0 0 0 / 3%) 0 3.6px 10px,
+    rgb(0 0 0 / 4%) 0 9px 24px,
+    rgb(0 0 0 / 5%) 0 23px 52px;
+  --ui-page-shadow: rgb(0 0 0 / 4%) 0 2px 6px, rgb(0 0 0 / 6%) 0 12px 32px;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  --ui-accent-strong: #1f74d0;
+  --ui-success-text: var(--ui-success);
+  --ui-warning-text: var(--ui-warning);
+  --ui-switch-off: #6e6e6e;
+  --ui-switch-field-thumb: #656565;
+  --ui-switch-field-text: #b5d8ff;
+  --ui-switch-field-highlight: rgb(255 255 255 / 14%);
+  --ui-floating: var(--ui-control);
+  --focus-ring-color: color-mix(in srgb, var(--ui-accent) 40%, transparent);
+  --focus-ring: 2px solid var(--focus-ring-color);
+  /* Mesma linguagem, temperatura invertida. Os papéis dos tokens não mudam:
+     apenas os valores. A folha do documento continua branca. */
+  --ui-accent: #2383e2;
+  --ui-accent-hover: #1a6dbd;
+  --ui-accent-soft: rgb(35 131 226 / 18%);
+  --ui-accent-border: rgb(35 131 226 / 45%);
+  --ui-on-accent: #ffffff;
+  --ui-text-selection: color-mix(in srgb, var(--ui-accent) 28%, transparent);
+
+
+  --ui-indigo: #1b2569;
+
+  --ui-text: #e9e9e8;
+  --ui-text-muted: #9b9b9b;
+  --ui-text-faint: #888888;
+
+  --ui-bg: #191919;
+  --ui-canvas: #141414;
+  --ui-panel: #202020;
+  --ui-navigator: #202020;
+  --ui-inspector: #202020;
+  --ui-toolbar: #1f1f1f;
+  --ui-control: #252525;
+  --ui-control-hover: #2f2f2f;
+  --ui-border: #2e2e2e;
+  --ui-border-strong: #3d3d3d;
+  --ui-section-header: #1c1c1c;
+
+  --ui-success: #2eb84f;
+  --ui-warning: #d9730d;
+  --ui-danger: #ff7369;
+  --ui-switch-thumb: #ffffff;
+
+  --ui-control-shadow: rgb(0 0 0 / 24%) 0 1px 2px;
+  --ui-shadow-soft: rgb(0 0 0 / 12%) 0 1px 3px, rgb(0 0 0 / 18%) 0 4px 12px;
+  --ui-shadow:
+    rgb(0 0 0 / 20%) 0 2px 6px,
+    rgb(0 0 0 / 28%) 0 10px 28px,
+    rgb(0 0 0 / 32%) 0 23px 52px;
+  --ui-page-shadow: rgb(0 0 0 / 40%) 0 2px 8px, rgb(0 0 0 / 50%) 0 18px 44px;
+
+  color-scheme: dark;
+}
+
+/* Pointer interaction keeps fields quiet; keyboard navigation retains its cue. */
+:root[data-focus-modality="pointer"] :is(button, select, input, textarea, [tabindex], [role]):not(.tiptap):focus {
+  --focus-ring: 0px solid var(--focus-ring-color);
+}

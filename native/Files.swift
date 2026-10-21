@@ -1,0 +1,178 @@
+import Foundation
+import AppKit
+import CryptoKit
+import UniformTypeIdentifiers
+import CoreText
+
+struct FileFailure: Error {
+    let code: String
+    let message: String
+}
+
+let manager = FileManager.default
+
+func fail(_ code: String, _ message: String) -> FileFailure {
+    FileFailure(code: code, message: message)
+}
+
+func bytes(_ url: URL) throws -> Data {
+    let attributes = try manager.attributesOfItem(atPath: url.path)
+    guard attributes[.type] as? FileAttributeType == .typeRegular else {
+        throw fail("INVALID_FILE", "Escolha um arquivo regular.")
+    }
+    guard (attributes[.size] as? NSNumber)?.int64Value ?? Int64.max <= 104857600 else {
+        throw fail("TOO_LARGE", "O limite por arquivo é de 100 MB.")
+    }
+    return try Data(contentsOf: url)
+}
+
+func metadata(_ url: URL, _ data: Data) throws -> [String: Any] {
+    let attributes = try manager.attributesOfItem(atPath: url.path)
+    let device = (attributes[.systemNumber] as? NSNumber)?.stringValue ?? ""
+    let inode = (attributes[.systemFileNumber] as? NSNumber)?.stringValue ?? ""
+    return ["path": url.path, "hash": SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(),
+            "identity": "\(device):\(inode)", "size": data.count]
+}
+
+func coordinate(_ url: URL, writing: Bool, _ body: (URL) throws -> [String: Any]) throws -> [String: Any] {
+    var coordinationError: NSError?
+    var result: Result<[String: Any], Error>?
+    let accessor: (URL) -> Void = { coordinatedURL in result = Result { try body(coordinatedURL) } }
+    let coordinator = NSFileCoordinator()
+    if writing {
+        coordinator.coordinate(writingItemAt: url, options: .forReplacing, error: &coordinationError, byAccessor: accessor)
+    } else {
+        coordinator.coordinate(readingItemAt: url, options: [], error: &coordinationError, byAccessor: accessor)
+    }
+    if let error = coordinationError { throw error }
+    guard let value = result else { throw fail("COORDINATION_FAILED", "Não foi possível coordenar o acesso ao arquivo.") }
+    return try value.get()
+}
+
+func run(_ arguments: [String]) throws -> [String: Any] {
+    guard let operation = arguments.first else { throw fail("INVALID_ARGUMENTS", "Operação ausente.") }
+    if operation == "reveal" {
+        guard arguments.count == 2, (arguments[1] as NSString).isAbsolutePath, !arguments[1].contains("\0") else {
+            throw fail("INVALID_ARGUMENTS", "Informe o caminho absoluto do documento.")
+        }
+        let url = URL(fileURLWithPath: arguments[1]).standardizedFileURL
+        guard manager.fileExists(atPath: url.path) else {
+            throw fail("NOT_FOUND", "O documento foi movido ou removido da pasta original.")
+        }
+        let attributes = try manager.attributesOfItem(atPath: url.path)
+        guard attributes[.type] as? FileAttributeType == .typeRegular else {
+            throw fail("INVALID_FILE", "O caminho original não é mais um arquivo regular.")
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+        return ["revealed": true]
+    }
+    if operation == "fonts" {
+        let offset = arguments.count > 1 ? Int(arguments[1]) ?? -1 : 0
+        let limit = arguments.count > 2 ? Int(arguments[2]) ?? -1 : 100
+        guard offset >= 0, limit >= 1, limit <= 100 else {
+            throw fail("INVALID_ARGUMENTS", "Página de fontes inválida.")
+        }
+        let urls = CTFontManagerCopyAvailableFontURLs() as! [URL]
+        let paths = Array(Set(urls.filter { $0.isFileURL }.map { $0.resolvingSymlinksInPath().path })).sorted()
+        let revision = SHA256.hash(data: Data(paths.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
+        return ["paths": Array(paths.dropFirst(offset).prefix(limit)), "total": paths.count, "revision": revision]
+    }
+    if operation == "choose" || operation == "choose-copy" || operation == "choose-new" || operation == "choose-folder" {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        app.activate(ignoringOtherApps: true)
+        if operation == "choose-folder" {
+            let panel = NSOpenPanel()
+            panel.title = "Pasta de trabalho dos novos documentos"
+            panel.canChooseFiles = false
+            panel.canChooseDirectories = true
+            panel.allowsMultipleSelection = false
+            return ["path": panel.runModal() == .OK ? panel.url?.path as Any : NSNull()]
+        }
+        if operation == "choose" {
+            let panel = NSOpenPanel()
+            panel.title = "Abrir arquivo original no ONLYOFFICE"
+            panel.canChooseDirectories = false
+            panel.allowsMultipleSelection = false
+            panel.allowedContentTypes = ["docx", "xlsx", "pptx", "pdf"].compactMap { UTType(filenameExtension: $0) }
+            return ["path": panel.runModal() == .OK ? panel.url?.path as Any : NSNull()]
+        }
+        let panel = NSSavePanel()
+        panel.title = operation == "choose-new" ? "Criar documento a partir do modelo" : "Salvar cópia de recuperação"
+        panel.nameFieldStringValue = arguments.count > 1 ? arguments[1] : "Recuperação.docx"
+        if operation == "choose-new", arguments.count > 2, !arguments[2].isEmpty {
+            panel.directoryURL = URL(fileURLWithPath: arguments[2], isDirectory: true)
+        }
+        if let type = UTType(filenameExtension: (panel.nameFieldStringValue as NSString).pathExtension) {
+            panel.allowedContentTypes = [type]
+        }
+        return ["path": panel.runModal() == .OK ? panel.url?.path as Any : NSNull()]
+    }
+    guard arguments.count >= 3 else { throw fail("INVALID_ARGUMENTS", "Caminho ausente.") }
+    let requested = URL(fileURLWithPath: arguments[1]).standardizedFileURL
+    let other = URL(fileURLWithPath: arguments[2]).standardizedFileURL
+    if operation == "snapshot" {
+        let canonical = requested.resolvingSymlinksInPath()
+        return try coordinate(canonical, writing: false) { url in
+            let data = try bytes(url)
+            try data.write(to: other, options: .atomic)
+            try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: other.path)
+            return try metadata(url, data)
+        }
+    }
+    if operation == "replace" {
+        guard arguments.count == 5 else { throw fail("INVALID_ARGUMENTS", "Revisão ausente.") }
+        let data = try bytes(other)
+        guard requested.resolvingSymlinksInPath().path == requested.path,
+              manager.fileExists(atPath: requested.path) else {
+            throw fail("CONFLICT", "O original foi removido, movido ou substituído. A recuperação foi preservada.")
+        }
+        let replacementDirectory = try manager.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: requested, create: true)
+        try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: replacementDirectory.path)
+        let temporary = replacementDirectory.appendingPathComponent("document.tmp")
+        defer { try? manager.removeItem(at: replacementDirectory) }
+        guard manager.createFile(atPath: temporary.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
+            throw fail("WRITE_FAILED", "Não foi possível preparar a gravação do original.")
+        }
+        let handle = try FileHandle(forWritingTo: temporary)
+        try handle.write(contentsOf: data)
+        try handle.synchronize()
+        try handle.close()
+        return try coordinate(requested, writing: true) { url in
+            guard url.resolvingSymlinksInPath().path == requested.path,
+                  manager.fileExists(atPath: url.path) else {
+                throw fail("CONFLICT", "O destino original mudou. A recuperação foi preservada.")
+            }
+            let current = try metadata(url, bytes(url))
+            guard current["hash"] as? String == arguments[3], current["identity"] as? String == arguments[4] else {
+                throw fail("CONFLICT", "O arquivo mudou fora do ONLYOFFICE. O original não foi sobrescrito.")
+            }
+            guard manager.isWritableFile(atPath: url.path) else {
+                throw fail("WRITE_FAILED", "O arquivo original está protegido contra gravação.")
+            }
+            _ = try manager.replaceItemAt(url, withItemAt: temporary)
+            return try metadata(url, data)
+        }
+    }
+    if operation == "copy" {
+        let data = try bytes(other)
+        return try coordinate(requested, writing: true) { url in
+            guard !manager.fileExists(atPath: url.path) else {
+                throw fail("EXISTS", "Já existe um arquivo nesse caminho. Escolha outro nome.")
+            }
+            try data.write(to: url, options: .withoutOverwriting)
+            return try metadata(url, data)
+        }
+    }
+    throw fail("INVALID_ARGUMENTS", "Operação desconhecida.")
+}
+
+do {
+    let result = try run(Array(CommandLine.arguments.dropFirst()))
+    print(String(data: try JSONSerialization.data(withJSONObject: result, options: .sortedKeys), encoding: .utf8)!)
+} catch {
+    let failure = error as? FileFailure
+    let result = ["error": failure?.code ?? "FILE_ERROR", "message": failure?.message ?? error.localizedDescription]
+    print(String(data: try JSONSerialization.data(withJSONObject: result), encoding: .utf8)!)
+    exit(2)
+}

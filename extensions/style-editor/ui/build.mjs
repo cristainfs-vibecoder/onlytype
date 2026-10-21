@@ -1,0 +1,26 @@
+import { build } from 'esbuild';
+import { readFile, writeFile, rm, readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const output = join(root, 'plugin');
+const compiled = await build({ entryPoints: [fileURLToPath(new URL('src/App.jsx', import.meta.url))], bundle: true, minify: true, write: false, outfile: 'ui.js', format: 'iife', jsx: 'automatic', target: 'safari17', define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' }, legalComments: 'eof' });
+const javascript = compiled.outputFiles.find(file => file.path.endsWith('.js')).contents;
+const css = compiled.outputFiles.find(file => file.path.endsWith('.css')).contents;
+const commands = await readFile(join(output, 'commands.js'));
+const hash = createHash('sha256').update(javascript).update(css).update(commands).digest('hex').slice(0, 16);
+for (const name of await readdir(output)) if (/^(?:dialog|ui|commands)-[a-f0-9]{16}\.(?:html|js|css)$/.test(name)) await rm(join(output, name));
+await writeFile(join(output, `ui-${hash}.js`), javascript);
+await writeFile(join(output, `ui-${hash}.css`), css);
+await writeFile(join(output, `commands-${hash}.js`), commands);
+await writeFile(join(output, `dialog-${hash}.html`), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modificar estilo</title><link rel="stylesheet" href="ui-${hash}.css"><script src="../v1/plugins.js"></script></head><body style="margin:0"><div id="root" class="app-shell style-editor-root"></div><script src="commands-${hash}.js"></script><script src="ui-${hash}.js"></script></body></html>`);
+const configuration = JSON.parse(await readFile(join(output, 'config.json')));
+configuration.version = '2.0.0';
+configuration.name = 'Modificar estilo';
+configuration.variations[0].description = 'Modificar estilo';
+configuration.variations[0].url = `dialog-${hash}.html`;
+configuration.variations[0].size = [1040, 704];
+await writeFile(join(output, 'config.json'), JSON.stringify(configuration, null, 2) + '\n');
+console.log(`Janela compilada: ${hash}; JS ${javascript.length} bytes; CSS ${css.length} bytes.`);

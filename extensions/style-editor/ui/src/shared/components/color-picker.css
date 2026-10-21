@@ -1,0 +1,71 @@
+/* Origem: SuperDoc/src/components/color-picker.css; cópia local para o ONLYOFFICE. */
+/* Origem: Quill/src/components/color-picker.css; cópia local do SuperDoc. */
+.color-picker-trigger { width: var(--inspector-compact-field-width); color: var(--ui-text); font: inherit; }
+.color-picker-trigger > svg { width: 10px; height: 10px; flex: 0 0 10px; margin-left: auto; }
+.color-picker-trigger .font-color-preview { border-radius: 3px; width: 14px; height: 14px; flex-basis: 14px; }
+.color-picker-trigger { gap: 5px; }
+.color-picker-trigger:disabled { opacity: .45; cursor: default; }
+.color-picker-positioner { z-index: 140; }
+.color-picker-popup { width: 280px; max-width: calc(100vw - 24px); max-height: var(--available-height); overflow-y: auto; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-floating, var(--ui-inspector)); box-shadow: var(--ui-shadow); color: var(--ui-text); font: 11px/1.4 var(--font-ui-text); }
+.color-picker-session { padding: 12px; }
+.color-picker-title { margin: 0 0 10px; font-size: 12px; font-weight: 600; }
+.color-picker-action { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; border: 0; border-radius: 6px; background: transparent; color: var(--ui-text); padding: 6px; text-align: left; font: inherit; cursor: pointer; }
+.color-picker-action > svg, .color-picker-back > svg { width: 14px; height: 14px; }
+.color-picker-end { margin-left: auto; }
+.color-picker-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
+.color-picker-swatch { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--ui-text) 22%, transparent); border-radius: 4px; padding: 0; cursor: pointer; }
+.color-picker-swatch > svg { width: 18px; height: 18px; color: white; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 1px #000); }
+.color-picker-swatch:hover { box-shadow: inset 0 0 0 2px var(--ui-accent-soft); }
+.color-picker-action:hover, .color-picker-action:focus-visible, .color-picker-back:hover { background: var(--ui-accent-soft); box-shadow: none; }
+.color-picker-label { color: var(--ui-text-muted); margin: 12px 0 6px; }
+.color-picker-divider { border-top: 1px solid var(--ui-border); padding-top: 10px; }
+.color-picker-more { border-top: 1px solid var(--ui-border); border-radius: 0 0 6px 6px; margin-top: 12px; padding-top: 10px; }
+.color-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.color-picker-heading h2 { font-size: 11px; font-weight: 500; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.color-picker-back { display: flex; align-items: center; gap: 4px; color: var(--ui-accent); background: none; border: 0; border-radius: 4px; padding: 4px; font: inherit; cursor: pointer; }
+/* Gradientes são o espaço de cor interativo, não imagens decorativas. */
+.color-picker-spectrum { position: relative; height: 154px; border-radius: 5px; border: 1px solid var(--ui-border); background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); cursor: crosshair; touch-action: none; overflow: hidden; }
+.color-picker-cursor { position: absolute; width: 12px; height: 12px; transform: translate(-50%, -50%); border: 2px solid #fff; box-shadow: 0 0 0 1px #0008; border-radius: 50%; pointer-events: none; }
+.color-picker-hue { display: block; margin: 12px 0; }
+.color-picker-hue input { appearance: none; display: block; width: 100%; height: 12px; border-radius: 6px; padding: 0; border: 0; background: linear-gradient(to right, red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
+.color-picker-hue input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px #0008; background: transparent; cursor: ew-resize; }
+.color-picker-hue input::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid white; border-radius: 50%; background: transparent; }
+.color-picker-values { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 8px; }
+.color-picker-values label, .color-picker-rgb label { display: grid; gap: 4px; color: var(--ui-text-muted); min-width: 0; }
+.color-picker-values input, .color-picker-rgb input { width: 100%; min-width: 0; box-sizing: border-box; height: 30px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-control); color: var(--ui-text); padding: 4px 8px; font: 11px var(--font-ui-mono); }
+.color-picker-rgb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.color-picker-eyedropper { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-control); color: var(--ui-text); font: inherit; cursor: pointer; }
+.color-picker-eyedropper svg { width: 15px; height: 15px; }
+.color-picker-eyedropper[aria-disabled="true"] { opacity: .45; cursor: default; }
+.color-picker-popup :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.color-picker-popup input[aria-invalid="true"] { border-color: var(--ui-danger); }
+.color-picker-error { color: var(--ui-danger); font-size: 10px; margin: 8px 0; }
+.color-picker-preview { display: grid; grid-template-columns: 1fr 1fr; background: #fff; color: #444; border: 1px solid var(--ui-border); border-radius: 6px; padding: 8px; margin-top: 12px; }
+.color-picker-preview > div { display: grid; text-align: center; gap: 3px; }
+.color-picker-preview > div + div { border-left: 1px solid #ddd; }
+.color-picker-preview strong { font: 30px/1.1 "Times New Roman", serif; }
+.color-picker-preview span { font-size: 10px; }
+.color-picker-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.color-picker-footer .ui-button { width: 100%; min-width: 0; justify-content: center; }
+
+.color-picker-values input { text-transform: uppercase; }
+
+/* Variante tipográfica aprovada para o botão Cor da fonte. */
+.color-picker-trigger.color-picker-trigger--text,
+.font-section .font-color-well.color-picker-trigger--text {
+  width: 52px;
+  flex: 0 0 52px;
+  height: 32px;
+  display: grid;
+  grid-template-columns: 30px 20px;
+  gap: 0;
+  padding: 0;
+}
+.color-picker-text-sample { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 26px; }
+.color-picker-letter { color: var(--ui-text); font: 21px/20px "Times New Roman", serif; }
+.color-picker-ink { display: block; width: 14px; height: 3px; border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-text) 30%, transparent); }
+.color-picker-trigger--text > svg { width: 10px; height: 16px; margin: 0; padding-left: 5px; border-left: 1px solid var(--ui-border); box-sizing: content-box; color: var(--ui-text-muted); }
+.color-picker-trigger--text:not(:disabled):hover { background: var(--ui-accent-soft); }
+.color-picker-trigger--text[data-popup-open]:not(:disabled) { background: var(--ui-accent-soft); }
+
+.color-picker-popup .color-picker-swatch[aria-pressed="true"] { outline: 2px solid var(--ui-accent); outline-offset: 2px; }

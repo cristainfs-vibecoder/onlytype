@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ONLYOFFICE · Arquivos locais</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/components/quill/design-system.css">
+  <link rel="stylesheet" href="/components/quill/components.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="app-bar" aria-label="Arquivos locais">
+    <span class="brand">ONLYOFFICE</span>
+    <div class="document-actions">
+      <button id="home" class="icon-button" title="Início" aria-label="Início"><svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#home"/></svg></button>
+      <button id="save" class="icon-button" title="Salvar original" aria-label="Salvar original" hidden><svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#save"/></svg></button>
+      <button id="open" class="icon-button" title="Abrir arquivo" aria-label="Abrir arquivo"><svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#open"/></svg></button>
+      <button id="reveal" class="icon-button" title="Mostrar documento no Finder" aria-label="Mostrar documento no Finder" hidden><svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#reveal"/></svg></button>
+      <button id="recover" class="icon-button" title="Salvar cópia de recuperação" aria-label="Salvar cópia de recuperação" hidden><svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#recover"/></svg></button>
+    </div>
+    <div class="home-actions">
+      <button id="choose" class="ui-button ui-button--primary" type="button">Abrir arquivo</button>
+      <button id="toggle-path" class="ui-button ui-button--secondary" type="button" aria-expanded="false" aria-controls="path-panel">Abrir por caminho</button>
+    </div>
+    <span id="save-status" class="save-status" data-state="idle" title="Pronto para abrir"><span id="status" class="ui-sr-only" role="status">Pronto para abrir</span></span>
+    <button id="toggle-theme" class="icon-button" type="button" title="Usar tema escuro" aria-label="Usar tema escuro"><svg class="ui-icon" aria-hidden="true"><use id="theme-icon" href="/components/quill/icons.svg#moon"/></svg></button>
+  </header>
+  <div id="path-panel" hidden>
+    <form id="path-form">
+      <label for="file-path" class="ui-sr-only">Caminho completo do arquivo</label>
+      <input id="file-path" class="ui-field" placeholder="/Users/…/Documento.docx" autocomplete="off" required>
+      <button class="ui-button ui-button--secondary" type="submit">Abrir</button>
+    </form>
+  </div>
+  <div id="message" role="alert" hidden></div>
+  <main id="welcome">
+    <aside class="model-navigator" aria-label="Pastas de modelos">
+      <nav class="folder-navigation" aria-label="Navegar nos modelos">
+        <button id="template-root" class="folder-root" type="button">Modelos</button>
+        <div id="template-folders" class="folder-list"></div>
+      </nav>
+      <div class="model-actions">
+        <button id="choose-template-folder" class="ui-button ui-button--ghost" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#folder"/></svg><span>Escolher pasta de modelos</span></button>
+        <button id="refresh-templates" class="icon-button" type="button" title="Atualizar modelos" aria-label="Atualizar modelos"><svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#refresh"/></svg></button>
+      </div>
+    </aside>
+    <section class="models" aria-label="Modelos">
+      <nav id="template-breadcrumbs" aria-label="Caminho da pasta de modelos"></nav>
+      <div id="template-list" class="template-list"></div>
+      <div id="template-status" role="status"></div>
+      <div class="work-folder" role="group" aria-label="Destino dos novos documentos">
+        <svg class="ui-icon" aria-hidden="true"><use href="/components/quill/icons.svg#folder"/></svg>
+        <span id="work-folder-path" hidden></span>
+        <button id="choose-work-folder" class="ui-button ui-button--secondary" type="button">Escolher destino</button>
+      </div>
+    </section>
+  </main>
+  <main id="workspace" hidden><div id="editor"></div></main>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>

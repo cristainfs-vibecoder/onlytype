@@ -1,0 +1,177 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile, writeFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const { FontSync, createFontArchive, versionFontCatalog } = await import('../server/fonts.mjs').catch(() => ({}));
+
+async function fixture(context) {
+  assert.equal(typeof FontSync, 'function', 'O sincronizador de fontes precisa existir');
+  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-fonts-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'Mac A'));
+  await mkdir(join(root, 'Mac B'));
+  const first = join(root, 'Mac A', 'Fonte com acentos.otf');
+  const second = join(root, 'Mac B', 'Fonte com acentos.otf');
+  await writeFile(first, 'fonte-a');
+  await writeFile(second, 'fonte-b');
+  const paths = [first, second];
+  let revision = '';
+  let installations = 0;
+  let failing = false;
+  const engine = {
+    revision: async () => revision,
+    install: async plan => {
+      installations += 1;
+      for (const file of plan.files) assert.ok((await readFile(join(plan.directory, file))).length);
+      if (failing) throw new Error('Motor indisponível');
+      revision = plan.revision;
+    },
+  };
+  const sync = new FontSync({ root: join(root, 'data'), discover: async () => [...paths], engine });
+  return { root, paths, sync, first, second, engine, get installations() { return installations; },
+    fail: value => { failing = value; }, resetEngine: () => { revision = ''; } };
+}
+
+test('equal filenames do not collide and an unchanged catalog is not rebuilt', async context => {
+  const files = await fixture(context);
+  const first = await files.sync.sync();
+  assert.equal(first.fontFiles, 2);
+  assert.equal(first.changed, true);
+  const manifest = JSON.parse(await readFile(join(files.root, 'data', 'manifest.json'), 'utf8'));
+  const cached = join(files.root, 'data', 'files', manifest.files[0]);
+  const before = (await stat(cached)).mtimeMs;
+  const second = await files.sync.sync();
+  assert.equal(second.changed, false);
+  assert.equal(files.installations, 1);
+  assert.equal((await stat(cached)).mtimeMs, before);
+  assert.equal(await readFile(files.first, 'utf8'), 'fonte-a');
+});
+
+test('updated, added and removed Mac fonts update only the owned catalog', async context => {
+  const files = await fixture(context);
+  await files.sync.sync();
+  await writeFile(files.first, 'fonte-a-atualizada');
+  assert.equal((await files.sync.sync()).changed, true);
+  files.paths.pop();
+  assert.equal((await files.sync.sync()).fontFiles, 1);
+  const added = join(files.root, 'Fonte nova.ttf');
+  await writeFile(added, 'nova');
+  files.paths.push(added);
+  assert.equal((await files.sync.sync()).fontFiles, 2);
+  assert.equal(files.installations, 4);
+  assert.equal(await readFile(files.second, 'utf8'), 'fonte-b');
+});
+
+test('identical fonts in different Mac paths keep one stable cache without periodic rewrites', async context => {
+  const files = await fixture(context);
+  await writeFile(files.second, 'fonte-a');
+  await files.sync.sync();
+  const path = join(files.root, 'data', 'manifest.json');
+  const before = await readFile(path, 'utf8');
+  const manifest = JSON.parse(before);
+  const cached = join(files.root, 'data', 'files', manifest.files[0]);
+  const information = await stat(cached);
+  await files.sync.sync();
+  await files.sync.sync();
+  assert.equal((await stat(cached)).ino, information.ino);
+  assert.equal(await readFile(path, 'utf8'), before);
+  assert.equal(files.installations, 1);
+});
+
+test('a recreated engine receives the catalog even when Mac fonts did not change', async context => {
+  const files = await fixture(context);
+  await files.sync.sync();
+  files.resetEngine();
+  assert.equal((await files.sync.sync()).changed, true);
+  assert.equal(files.installations, 2);
+});
+
+test('concurrent requests share one sync and an engine failure remains retryable', async context => {
+  const files = await fixture(context);
+  files.fail(true);
+  await assert.rejects(Promise.all([files.sync.sync(), files.sync.sync()]), /Motor indisponível/);
+  assert.equal(files.installations, 1);
+  files.fail(false);
+  assert.equal((await files.sync.sync()).changed, true);
+  assert.equal(files.installations, 2);
+});
+
+test('unsupported paths, missing fonts and an empty catalog do not replace the working catalog', async context => {
+  const files = await fixture(context);
+  const unsupported = join(files.root, 'not-a-font.txt');
+  await writeFile(unsupported, 'não copiar');
+  files.paths.push(unsupported);
+  assert.equal((await files.sync.sync()).fontFiles, 2);
+  files.paths.push(join(files.root, 'missing.ttf'));
+  await assert.rejects(files.sync.sync());
+  assert.equal(files.installations, 1);
+  files.paths.splice(0);
+  await assert.rejects(files.sync.sync(), /catálogo.*vazio/i);
+  assert.equal(files.installations, 1);
+});
+
+test('font archives exclude macOS metadata unsupported by the Linux extractor', async context => {
+  const files = await fixture(context);
+  await promisify(execFile)('/usr/bin/xattr', ['-w', 'com.apple.CodexFontTest', 'private-mac-metadata', files.first]);
+  const archive = join(files.root, 'font.tar');
+  await createFontArchive(archive, join(files.root, 'Mac A'), ['Fonte com acentos.otf']);
+  const bytes = await readFile(archive);
+  assert.equal(bytes.includes(Buffer.from('com.apple.CodexFontTest')), false);
+  assert.equal(bytes.includes(Buffer.from('private-mac-metadata')), false);
+  const { stdout } = await promisify(execFile)('/usr/bin/tar', ['-tf', archive]);
+  assert.equal(stdout.trim(), 'Fonte com acentos.otf');
+});
+
+test('a truncated cache is repaired from the Mac before engine recreation', async context => {
+  const files = await fixture(context);
+  await files.sync.sync();
+  const manifest = JSON.parse(await readFile(join(files.root, 'data', 'manifest.json'), 'utf8'));
+  const cached = join(files.root, 'data', 'files', manifest.sources[files.first].file);
+  await writeFile(cached, 'corrompida');
+  files.resetEngine();
+  await files.sync.sync();
+  assert.equal(await readFile(cached, 'utf8'), 'fonte-a');
+});
+
+test('separate synchronizers cannot install into the same catalog concurrently', async context => {
+  const files = await fixture(context);
+  let release;
+  let entered;
+  let installations = 0;
+  const active = new Promise(resolve => { entered = resolve; });
+  files.engine.install = async () => {
+    installations += 1;
+    if (installations > 1) return;
+    entered();
+    await new Promise(resolve => { release = resolve; });
+  };
+  const first = files.sync.sync();
+  await active;
+  const second = new FontSync({ root: join(files.root, 'data'), discover: async () => files.paths, engine: files.engine });
+  try { await assert.rejects(second.sync(), /sincronização.*andamento/i); }
+  finally { release(); await first; }
+});
+
+test('a temporary Mac font failure can reuse the last verified engine catalog', async context => {
+  const files = await fixture(context);
+  await files.sync.sync();
+  files.paths.push(join(files.root, 'temporarily-unavailable.ttf'));
+  const result = await files.sync.ensure();
+  assert.ok(result.warning);
+  assert.equal(files.installations, 1);
+  files.resetEngine();
+  await assert.rejects(files.sync.ensure());
+});
+
+test('each published catalog uses immutable font resource URLs without changing font family names', () => {
+  const input = 'window["__fonts_files"] = ["0000", "0001"];\nwindow["__fonts_infos"] = [["Equity OT B",0,0,1,0]];';
+  const result = versionFontCatalog(input, 'mac-catalog-123');
+  assert.ok(result.includes('mac-catalog-123/0000'));
+  assert.ok(result.includes('mac-catalog-123/0001'));
+  assert.ok(result.includes('[["Equity OT B",0,0,1,0]]'));
+  assert.throws(() => versionFontCatalog('invalid', 'mac-catalog-123'));
+});

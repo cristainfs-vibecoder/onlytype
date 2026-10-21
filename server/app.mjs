@@ -1,0 +1,278 @@
+import { createServer } from 'node:http';
+import { readFile, mkdir, realpath } from 'node:fs/promises';
+import { join, basename, dirname } from 'node:path';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { SessionStore } from './sessions.mjs';
+import { Engine } from './engine.mjs';
+import { Templates } from './templates.mjs';
+import { styleEditorPlugin } from './style-editor.mjs';
+import { sign, sameSecret, authenticateCallback, authorizeBrowser } from './security.mjs';
+import { atomicWrite, readJSON, native, formats, failure } from './files.mjs';
+
+const publicAssets = new Map([
+  ['/app.mjs', 'text/javascript'],
+  ['/theme.js', 'text/javascript'],
+  ['/style.css', 'text/css'],
+  ['/dark.css', 'text/css'],
+  ['/components/quill/design-system.css', 'text/css'],
+  ['/components/quill/components.css', 'text/css'],
+  ['/components/quill/icons.svg', 'image/svg+xml'],
+  ['/components/quill/fonts/inter-latin-wght-normal.woff2', 'font/woff2'],
+]);
+
+async function bodyJSON(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 65536) throw failure('BODY_SIZE', 'Pedido muito grande.', 413);
+    chunks.push(chunk);
+  }
+  try { return chunks.length ? JSON.parse(Buffer.concat(chunks)) : {}; }
+  catch { throw failure('JSON', 'Pedido inválido.'); }
+}
+function json(response, data, status = 200) {
+  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
+  response.end(JSON.stringify(data));
+}
+
+export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder,
+  revealFile = path => native('reveal', path) } = {}) {
+  await mkdir(root, { recursive: true, mode: 0o700 });
+  const credentials = join(root, 'local.json');
+  if (!secret) {
+    try { secret = (await readJSON(credentials)).secret; }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      secret = randomBytes(32).toString('hex');
+      await atomicWrite(credentials, JSON.stringify({ secret }));
+    }
+  }
+  if (!secret || !jwtSecret) throw new Error('Segredos locais ausentes.');
+  const store = new SessionStore({ root: join(root, 'sessions') });
+  await store.init();
+  const engine = new Engine({ origin: engineOrigin, secret: jwtSecret });
+  const previewSources = new Map();
+  const templates = new Templates({ root: join(root, 'templates'), folder: templatesFolder, renderPreview: async source => {
+    const key = randomUUID();
+    const capability = randomBytes(32).toString('hex');
+    previewSources.set(key, { source, capability });
+    try { return await engine.thumbnail(`${bridgeOrigin}/preview-source/${key}?cap=${capability}`, key); }
+    finally { previewSources.delete(key); }
+  }, checkDestination: async path => {
+    const destination = join(await realpath(dirname(path)), basename(path)).normalize('NFC');
+    for (const session of store.sessions.values()) {
+      if (session.closed && !store.status(session.id).pending && !session.inflight) continue;
+      const parent = await realpath(dirname(session.path)).catch(() => null);
+      if (parent && join(parent, basename(session.path)).normalize('NFC') === destination) {
+        throw failure('CONFLICT', 'Este caminho pertence a uma sessão aberta ou com alterações pendentes. Feche-a após salvar ou escolha outro nome para o novo documento.', 409);
+      }
+    }
+  } });
+  let activeCreations = 0;
+  const app = { origin: null, store, server: null };
+  const pendingSaves = new Map();
+  const syncFonts = () => fonts?.ensure ? fonts.ensure() : fonts?.sync();
+  async function save(id) {
+    if (pendingSaves.has(id)) return pendingSaves.get(id);
+    const operation = (async () => {
+      const ticket = await store.beginSave(id);
+      if (ticket.reused) return;
+      try {
+        const result = await engine.forceSave(store.get(id).key, ticket);
+        if (result.error === 4) await store.noChanges(id, ticket);
+      } catch (error) {
+        await store.commandFailed(id, ticket, error);
+        throw error;
+      }
+    })();
+    pendingSaves.set(id, operation);
+    try { return await operation; } finally { pendingSaves.delete(id); }
+  }
+  app.server = createServer(async (request, response) => {
+    response.setHeader('cache-control', 'no-store');
+    response.setHeader('x-content-type-options', 'nosniff');
+    response.setHeader('referrer-policy', 'no-referrer');
+    response.setHeader('x-frame-options', 'DENY');
+    try {
+      const url = new URL(request.url, app.origin);
+      const parts = url.pathname.split('/').filter(Boolean);
+      const hostAllowed = request.headers.host === new URL(app.origin).host;
+      const bridgeHost = new URL(bridgeOrigin).host;
+      if (parts[0] === 'preview-source') {
+        if (!hostAllowed && request.headers.host !== bridgeHost) throw failure('HOST', 'Host não permitido.', 403);
+        const pending = previewSources.get(parts[1]);
+        if (request.method !== 'GET' || parts.length !== 2 || !pending || !sameSecret(url.searchParams.get('cap'), pending.capability)) {
+          throw failure('CAPABILITY', 'Acesso de prévia inválido ou expirado.', 403);
+        }
+        response.writeHead(200, { 'content-type': 'application/octet-stream' });
+        response.end(await readFile(pending.source));
+        return;
+      }
+      if (parts[0] === 'bridge') {
+        if (!hostAllowed && request.headers.host !== bridgeHost) throw failure('HOST', 'Host não permitido.', 403);
+        const [, id, key, action] = parts;
+        const session = store.get(id);
+        if (session.key !== key || !sameSecret(url.searchParams.get('cap'), session.capability)) throw failure('CAPABILITY', 'Acesso de documento inválido.', 403);
+        if (action === 'file' && request.method === 'GET') {
+          response.writeHead(200, { 'content-type': 'application/octet-stream',
+            'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(basename(session.path))}` });
+          response.end(await readFile(join(store.directory(session), `source.${session.extension}`)));
+          return;
+        }
+        if (action === 'callback' && request.method === 'POST') {
+          const payload = authenticateCallback(await bodyJSON(request), request.headers.authorization, jwtSecret);
+          try {
+            const bytes = [2, 6].includes(payload.status) ? await engine.download(payload.url) : undefined;
+            await store.accept(id, key, payload, bytes);
+            json(response, { error: 0 });
+          } catch (error) {
+            await store.commandFailed(id, session.inflight || { sequence: -1 }, error);
+            json(response, { error: 1 });
+          }
+          return;
+        }
+        throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
+      }
+      if (!hostAllowed) throw failure('HOST', 'Use o endereço local do ONLYOFFICE.', 403);
+      if (url.pathname === '/api/health' && request.method === 'GET') {
+        json(response, { app: 'onlyoffice-local-files', ready: true, fonts: fonts?.state });
+        return;
+      }
+      if (url.pathname === '/' && request.method === 'GET') {
+        if (request.headers.origin && request.headers.origin !== app.origin) throw failure('ORIGIN', 'Origem não permitida.', 403);
+        response.setHeader('set-cookie', `onlyoffice_local=${secret}; HttpOnly; SameSite=Strict; Path=/`);
+        response.setHeader('content-security-policy', `default-src 'self'; script-src 'self' ${engine.origin}; style-src 'self' 'unsafe-inline'; frame-src ${engine.origin}; connect-src 'self' ${engine.origin}; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`);
+        response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        response.end(await readFile(new URL('../public/index.html', import.meta.url)));
+        return;
+      }
+      if (publicAssets.has(url.pathname) && request.method === 'GET') {
+        response.writeHead(200, { 'content-type': publicAssets.get(url.pathname) });
+        response.end(await readFile(new URL(`../public${url.pathname}`, import.meta.url)));
+        return;
+      }
+      authorizeBrowser(request, { origin: app.origin, secret });
+      if (url.pathname === '/api/open' && request.method === 'POST') {
+        const { path } = await bodyJSON(request);
+        await syncFonts();
+        const session = await store.open(path);
+        json(response, { ...store.status(session.id), url: `${app.origin}/?document=${session.id}` });
+        return;
+      }
+      if (url.pathname === '/api/choose' && request.method === 'POST') {
+        const chosen = await native('choose');
+        if (!chosen.path) { json(response, { cancelled: true }); return; }
+        await syncFonts();
+        const session = await store.open(chosen.path);
+        json(response, { ...store.status(session.id), url: `${app.origin}/?document=${session.id}` });
+        return;
+      }
+      if (url.pathname === '/api/shutdown' && request.method === 'POST') {
+        if (templates.previewing.size) throw failure('PREVIEW_ACTIVE', 'Aguarde a geração das miniaturas antes de parar o serviço.', 409);
+        if (activeCreations) throw failure('TEMPLATE_ACTIVE', 'Conclua ou cancele a criação do documento antes de parar o serviço.', 409);
+        if (fonts?.state.syncing) throw failure('FONT_SYNC_ACTIVE', 'Aguarde a sincronização das fontes antes de parar o serviço.', 409);
+        const unsaved = [...store.sessions.values()].some(session => store.status(session.id).pending || session.inflight);
+        if (unsaved) throw failure('UNSAVED', 'Há alterações pendentes. Salve os originais antes de parar o serviço.', 409);
+        json(response, { stopped: true });
+        app.server.close();
+        return;
+      }
+      if (url.pathname === '/api/templates' && request.method === 'GET') {
+        json(response, await templates.list(url.searchParams.get('directory') || ''));
+        return;
+      }
+      if (url.pathname === '/api/templates/folder' && request.method === 'POST') {
+        const requested = await bodyJSON(request);
+        const chosen = requested.path === undefined ? await native('choose-folder') : requested;
+        json(response, chosen.path ? await templates.setTemplateFolder(chosen.path) : { cancelled: true });
+        return;
+      }
+      if (url.pathname === '/api/templates/preview' && request.method === 'GET') {
+        await syncFonts();
+        const bytes = await templates.preview(url.searchParams.get('id'), fonts?.state?.revision || '');
+        response.writeHead(200, { 'content-type': 'image/png', 'content-length': bytes.length });
+        response.end(bytes);
+        return;
+      }
+      if (url.pathname === '/api/work-folder' && request.method === 'POST') {
+        const requested = await bodyJSON(request);
+        const chosen = requested.path === undefined ? await native('choose-folder') : requested;
+        json(response, chosen.path ? await templates.setWorkFolder(chosen.path) : { cancelled: true });
+        return;
+      }
+      if (url.pathname === '/api/templates/create' && request.method === 'POST') {
+        activeCreations += 1;
+        try {
+          const requested = await bodyJSON(request);
+          await syncFonts();
+          const created = await templates.create(requested);
+          if (created.cancelled) { json(response, created); return; }
+          try {
+            const session = await store.open(created.path);
+            if (store.status(session.id).error) throw new Error(store.status(session.id).error.message);
+            json(response, { ...store.status(session.id), url: `${app.origin}/?document=${session.id}` });
+          } catch (error) {
+            throw failure('CREATED', `O documento foi criado em ${created.path}, mas não pôde ser aberto: ${error.message}`);
+          }
+        } finally { activeCreations -= 1; }
+        return;
+      }
+      if (parts[0] !== 'api' || parts[1] !== 'documents' || !parts[2]) throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
+      const id = parts[2];
+      const action = parts[3];
+      if (action === 'reveal' && request.method === 'POST') {
+        await revealFile(store.get(id).path);
+        json(response, { revealed: true });
+        return;
+      }
+      if (action === 'state' && request.method === 'GET') { json(response, store.status(id)); return; }
+      if (action === 'config' && request.method === 'GET') {
+        await syncFonts();
+        const current = store.get(id);
+        const session = store.status(id).pending || current.error ? current : await store.open(current.path);
+        const base = `${bridgeOrigin}/bridge/${session.id}/${session.key}`;
+        const suffix = `?cap=${session.capability}`;
+        const config = { documentType: formats[session.extension], type: 'desktop', width: '100%', height: '100%',
+          document: { fileType: session.extension, key: session.key, title: basename(session.path), url: `${base}/file${suffix}`,
+            permissions: { edit: true, download: true, print: true, review: true } },
+          editorConfig: { callbackUrl: `${base}/callback${suffix}`, lang: 'pt', mode: 'edit',
+            user: { id: 'local', name: 'Usuário local' },
+            customization: { autosave: true, forcesave: false, feedback: false,
+              goback: { url: app.origin, text: 'Arquivos locais', requestClose: true } } } };
+        const stylePlugin = await styleEditorPlugin(root, session, engine.origin);
+        if (stylePlugin) config.editorConfig.plugins = stylePlugin;
+        config.token = sign(config, jwtSecret);
+        json(response, { config, state: store.status(id), engineOrigin: engine.origin });
+        return;
+      }
+      if (action === 'dirty' && request.method === 'POST') { json(response, await store.dirty(id)); return; }
+      if (action === 'save' && request.method === 'POST') { await save(id); json(response, store.status(id)); return; }
+      if (action === 'recover' && request.method === 'POST') {
+        const session = store.get(id);
+        store.recoveryPath(id);
+        const requested = await bodyJSON(request);
+        const chosen = requested.path ? { path: requested.path } : await native('choose-copy', `Recuperação - ${basename(session.path)}`);
+        if (!chosen.path) { json(response, { cancelled: true }); return; }
+        const result = await store.copyRecovery(id, chosen.path);
+        json(response, { path: result.path });
+        return;
+      }
+      throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
+    } catch (error) {
+      if (response.headersSent) { response.destroy(); return; }
+      json(response, { error: error.code || 'INTERNAL', message: error.message || 'Falha local.' }, error.status || 500);
+    }
+  });
+  app.server.requestTimeout = 180000;
+  app.listen = async (port = 4319) => {
+    await new Promise((resolve, reject) => {
+      app.server.once('error', reject);
+      app.server.listen(port, '127.0.0.1', resolve);
+    });
+    app.origin = `http://127.0.0.1:${app.server.address().port}`;
+    bridgeOrigin ||= `http://host.docker.internal:${app.server.address().port}`;
+    return app.origin;
+  };
+  return app;
+}
