@@ -1,0 +1,26 @@
+{
+  "name": "Modificar estilo",
+  "guid": "asc.{719DD606-10FA-46D6-B135-547E263415B9}",
+  "version": "2.0.0",
+  "variations": [
+    {
+      "description": "Modificar estilo",
+      "url": "dialog-dc1e2029863898b3.html",
+      "isViewer": false,
+      "EditorsSupport": [
+        "word"
+      ],
+      "isVisual": true,
+      "isModal": true,
+      "isInsideMode": false,
+      "initDataType": "text",
+      "initData": "",
+      "initOnSelectionChanged": false,
+      "buttons": [],
+      "size": [
+        1040,
+        704
+      ]
+    }
+  ]
+}

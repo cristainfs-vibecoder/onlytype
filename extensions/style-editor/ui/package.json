@@ -1,0 +1,13 @@
+{
+  "name": "onlyoffice-style-dialog",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "@base-ui/react": "1.7.0",
+    "@fluentui/react-icons": "2.0.343",
+    "esbuild": "0.25.12"
+  }
+}

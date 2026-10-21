@@ -1,0 +1,68 @@
+#!/bin/zsh
+set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+APP_DIR="${0:A:h}"
+DOCKER_CONTEXT="colima-onlyoffice"
+CONTAINER="onlyoffice-local"
+URL="http://127.0.0.1:4319/"
+
+case "${1:-start}" in
+  start)
+    if ! docker --context "$DOCKER_CONTEXT" info >/dev/null 2>&1; then
+      colima start onlyoffice --activate=false --ssh-config=false
+    fi
+    if docker --context "$DOCKER_CONTEXT" container inspect "$CONTAINER" >/dev/null 2>&1 && \
+      docker --context "$DOCKER_CONTEXT" inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER" | grep -qx 'EXAMPLE_ENABLED=true'; then
+      docker --context "$DOCKER_CONTEXT" stop --timeout 60 "$CONTAINER" >/dev/null
+      docker --context "$DOCKER_CONTEXT" rm "$CONTAINER" >/dev/null
+    fi
+    if docker --context "$DOCKER_CONTEXT" container inspect "$CONTAINER" >/dev/null 2>&1; then
+      docker --context "$DOCKER_CONTEXT" start "$CONTAINER" >/dev/null
+    else
+      if [[ ! -s "$APP_DIR/.env" ]]; then
+        umask 077
+        printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 32)" > "$APP_DIR/.env"
+      fi
+      IMAGE="$(<"$APP_DIR/image.txt")"
+      docker --context "$DOCKER_CONTEXT" run --detach \
+        --name "$CONTAINER" --restart unless-stopped \
+        --platform linux/arm64 --publish 127.0.0.1:80:80 \
+        --env-file "$APP_DIR/.env" --env JWT_ENABLED=true \
+        --env EXAMPLE_ENABLED=false \
+        --mount type=volume,source=onlyoffice-data,target=/var/www/onlyoffice/Data \
+        --mount type=volume,source=onlyoffice-lib,target=/var/lib/onlyoffice \
+        --mount type=volume,source=onlyoffice-db,target=/var/lib/postgresql \
+        --mount type=volume,source=onlyoffice-logs,target=/var/log/onlyoffice \
+        --log-opt max-size=10m --log-opt max-file=3 \
+        "$IMAGE" >/dev/null
+    fi
+    for attempt in {1..120}; do
+      if [[ "$(curl --silent --max-time 2 http://127.0.0.1/healthcheck || true)" == "true" ]]; then
+        node "$APP_DIR/scripts/service.mjs" start >/dev/null
+        printf '\nONLYOFFICE pronto. Abra no navegador interno do Codex:\n%s\n' "$URL"
+        exit 0
+      fi
+      sleep 2
+    done
+    printf 'O servidor ainda está iniciando. Consulte: %s status\n' "$0" >&2
+    exit 1
+    ;;
+  stop)
+    node "$APP_DIR/scripts/service.mjs" stop
+    if docker --context "$DOCKER_CONTEXT" info >/dev/null 2>&1; then
+      docker --context "$DOCKER_CONTEXT" stop --timeout 60 "$CONTAINER" >/dev/null
+    fi
+    colima stop onlyoffice
+    ;;
+  status)
+    node "$APP_DIR/scripts/service.mjs" status
+    colima status onlyoffice
+    docker --context "$DOCKER_CONTEXT" ps --all --filter "name=^/${CONTAINER}$" \
+      --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+    ;;
+  *)
+    printf 'Uso: %s [start|stop|status]\n' "$0" >&2
+    exit 2
+    ;;
+esac

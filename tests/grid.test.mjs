@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
+
+async function fixture() {
+  const source = await readFile(new URL('../extensions/grid/grid.js', import.meta.url), 'utf8').catch(error => error.code === 'ENOENT' ? '' : Promise.reject(error));
+  const saved = new Map();
+  const window = { localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) } };
+  runInNewContext(source, { window, console });
+  assert.ok(window.OnlyofficeLocalGrid, 'The document grid extension is missing');
+  return { grid: window.OnlyofficeLocalGrid, saved };
+}
+
+function canvas(id = 'id_viewer') {
+  const lines = [];
+  return { canvas: { id }, lines, save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, stroke() {},
+    moveTo(x, y) { lines.push([x, y]); }, lineTo(x, y) { lines.at(-1).push(x, y); } };
+}
+
+test('grid spacing uses points, respects native margins and follows the supplied zoom geometry', async () => {
+  const { grid } = await fixture();
+  const page = { Cw: 100, mz: 100, tbf: 10, vbf: 20, ubf: 90, sbf: 80 };
+  const context = canvas();
+  grid.draw(context, page, 5, 7, 200, 200, { ...grid.defaults, enabled: true, horizontal: 72, vertical: 72 });
+  assert.deepEqual(context.lines[0], [25.5, 47, 25.5, 167]);
+  assert.deepEqual(context.lines[1], [75.5, 47, 75.5, 167]);
+  assert.equal(context.lines.length, 7); // Four vertical and three horizontal lines, one inch apart.
+});
+
+test('custom origins, display intervals and vertical visibility change the visual grid only', async () => {
+  const { grid } = await fixture();
+  const context = canvas();
+  grid.draw(context, { Cw: 100, mz: 100 }, 0, 0, 100, 100,
+    { ...grid.defaults, enabled: true, useMargins: false, originX: 72, originY: 72, horizontal: 72, vertical: 72, horizontalEvery: 2, showVertical: false });
+  assert.deepEqual(context.lines, [[0, 25.5, 100, 25.5], [0, 76.5, 100, 76.5]]);
+});
+
+test('invalid and excessively dense settings cannot create an unbounded drawing loop', async () => {
+  const { grid } = await fixture();
+  for (const changes of [{ horizontal: 0 }, { vertical: NaN }, { verticalEvery: 1.5 }, { originX: -1 }, { enabled: 'yes' }]) {
+    assert.throws(() => grid.validate({ ...grid.defaults, ...changes }), /inválid/);
+  }
+  const context = canvas();
+  grid.draw(context, { Cw: 100, mz: 100 }, 0, 0, 100, 100,
+    { ...grid.defaults, enabled: true, useMargins: false, horizontal: 0.5, vertical: 0.5 });
+  assert.ok(context.lines.length <= 68);
+});
+
+test('enabling wraps the native screen painter, disabling restores it, and export canvases are excluded', async () => {
+  const { grid, saved } = await fixture();
+  let nativeCalls = 0;
+  class Page { ti() { nativeCalls++; return 'native'; } }
+  const native = Page.prototype.ti;
+  const page = Object.assign(new Page(), { Cw: 100, mz: 100, tbf: 10, vbf: 20, ubf: 90, sbf: 80 });
+  const context = canvas();
+  const api = { wa: { Fc: { cl: [page] }, FPf() { page.ti(context, 0, 0, 100, 100, api); } } };
+  const connection = grid.connect(api);
+  assert.equal(Page.prototype.ti, native);
+  connection.apply({ ...grid.defaults, enabled: true });
+  assert.notEqual(Page.prototype.ti, native);
+  assert.ok(context.lines.length > 0);
+  const exported = canvas('export');
+  assert.equal(page.ti(exported, 0, 0, 100, 100, api), 'native');
+  assert.equal(exported.lines.length, 0);
+  connection.apply({ ...grid.defaults, enabled: false });
+  assert.equal(Page.prototype.ti, native);
+  assert.ok(nativeCalls >= 3);
+  assert.equal(JSON.parse([...saved.values()][0]).enabled, false);
+});

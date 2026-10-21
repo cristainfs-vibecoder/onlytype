@@ -1,0 +1,210 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { mkdtemp, mkdir, readFile, writeFile, cp, rm, access } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
+
+const execute = promisify(execFile);
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const native = '/var/www/onlyoffice/documentserver/';
+async function fixture(context) {
+  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-grid-install-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  for (const path of ['scripts/grid.mjs', 'server/files.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js']) {
+    await mkdir(dirname(join(root, path)), { recursive: true });
+    await cp(new URL(`../${path}`, import.meta.url), join(root, path));
+  }
+  const { hashes } = await import('../extensions/grid/patch.mjs');
+  const sources = { controller: "define([\n    'core',\n], function () {\n    DE.Controllers.ViewTab = {};\nvar handlers = {\n        onDocumentReady: function() {\n        }\n};\n});", sdk: 'sdk-main', sdkMin: 'sdk-min' };
+  const paths = { controller: native + 'web-apps/apps/documenteditor/main/app/controller/ViewTab.js', sdk: native + 'sdkjs/word/sdk-all.js', sdkMin: native + 'sdkjs/word/sdk-all-min.js' };
+  let patch = await readFile(join(root, 'extensions/grid/patch.mjs'), 'utf8');
+  for (const key of Object.keys(sources)) patch = patch.replace(hashes[key], digest(sources[key]));
+  await writeFile(join(root, 'extensions/grid/patch.mjs'), patch);
+  const asset = key => join(root, 'engine', paths[key]);
+  const restore = async () => {
+    for (const key of Object.keys(sources)) {
+      await mkdir(dirname(asset(key)), { recursive: true });
+      await writeFile(asset(key), sources[key]);
+      await writeFile(asset(key) + '.gz', gzipSync(sources[key]));
+    }
+  };
+  await restore();
+  await mkdir(join(root, 'fake-bin'));
+  await writeFile(join(root, 'fake-bin/docker'), `#!${process.execPath}
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, appendFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+const root = process.env.GRID_TEST_ROOT;
+const args = process.argv.slice(4);
+const local = path => join(root, 'engine', path);
+if(args[2] === 'dpkg-query' && process.env.GRID_TEST_ROLE) {
+  appendFileSync(join(root, 'sequence'), process.env.GRID_TEST_ROLE + ':preflight\\n');
+  if(process.env.GRID_TEST_DELAY) {
+    writeFileSync(join(root, 'delay-started'), '1');
+    await new Promise(resolve => setTimeout(resolve, Number(process.env.GRID_TEST_DELAY)));
+  }
+}
+if(args[0] === 'cp') {
+  const destination = local(args[2].replace('onlyoffice-local:', ''));
+  mkdirSync(dirname(destination), {recursive:true});
+  if(args[1].endsWith('/.')) cpSync(args[1], destination, {recursive:true});
+  else copyFileSync(args[1], destination);
+} else if(args[2] === 'dpkg-query') process.stdout.write(process.env.GRID_TEST_VERSION || '10.0.0-169');
+else if(args[2] === 'sha256sum') {
+  const { createHash } = await import('node:crypto');
+  process.stdout.write(createHash('sha256').update(readFileSync(local(args[3]))).digest('hex') + '  ' + args[3]);
+} else if(args[2] === 'cat') {
+  if(process.env.GRID_TEST_FAIL_READ && args[3].endsWith('/ViewTab.js')) process.exit(1);
+  process.stdout.write(args[3].endsWith('.mac-fonts-revision') ? 'a'.repeat(64) : readFileSync(local(args[3])));
+}
+else if(args[2] === 'sh') {
+  copyFileSync(local(args[6]), local(args[7]));
+  if(process.env.GRID_TEST_INTERRUPT && args[7].endsWith('ViewTab.js')) process.kill(process.ppid, 'SIGKILL');
+} else if(args[2] === 'mkdir') mkdirSync(local(args[4]), {recursive:true});
+else if(args[2]?.endsWith('flush-cache.sh')) {
+  writeFileSync(join(root, 'cache-tag'), args.at(-1));
+  if(process.env.GRID_TEST_ROLE) appendFileSync(join(root, 'sequence'), process.env.GRID_TEST_ROLE + ':flush\\n');
+}
+`, { mode: 0o700 });
+  const run = (operation, env = {}) => execute(process.execPath, [join(root, 'scripts/grid.mjs'), operation], {
+    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: root, ...env }
+  });
+  const state = async () => JSON.parse(await readFile(join(root, 'data/grid/state.json'), 'utf8'));
+  return { root, sources, asset, restore, run, state };
+}
+
+test('grid installation survives recreated assets and disabling restores byte-identical JS and gzip', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  assert.equal((await setup.state()).ready, true);
+  assert.notEqual(await readFile(setup.asset('controller'), 'utf8'), setup.sources.controller);
+  await setup.restore();
+  await setup.run('sync');
+  assert.equal((await setup.state()).ready, true);
+  assert.notEqual(await readFile(setup.asset('controller'), 'utf8'), setup.sources.controller);
+  await setup.run('disable');
+  assert.equal((await setup.state()).ready, false);
+  assert.equal(await readFile(setup.asset('controller'), 'utf8'), setup.sources.controller);
+  assert.equal(gunzipSync(await readFile(setup.asset('controller') + '.gz')).toString(), setup.sources.controller);
+});
+
+test('SDK hashes and version are checked before changing native files', async context => {
+  const setup = await fixture(context);
+  await writeFile(setup.asset('sdkMin'), 'unknown SDK');
+  await assert.rejects(setup.run('enable'), /SDK incompatível/);
+  assert.equal(await readFile(setup.asset('controller'), 'utf8'), setup.sources.controller);
+  await setup.restore();
+  await assert.rejects(setup.run('enable', { GRID_TEST_VERSION: '11.0.0' }), /versão incompatível/);
+  assert.equal(await readFile(setup.asset('controller'), 'utf8'), setup.sources.controller);
+});
+
+test('startup rolls back interrupted installation without overwriting an unknown native file', async context => {
+  const setup = await fixture(context);
+  await assert.rejects(setup.run('enable', { GRID_TEST_INTERRUPT: '1' }), { signal: 'SIGKILL' });
+  assert.equal((await setup.state()).installing, true);
+  await setup.run('sync');
+  assert.equal((await setup.state()).ready, false);
+  assert.equal(await readFile(setup.asset('controller'), 'utf8'), setup.sources.controller);
+  await writeFile(setup.asset('controller'), 'unrecognized');
+  await assert.rejects(setup.run('enable'), /Interface desconhecida/);
+  assert.equal(await readFile(setup.asset('controller'), 'utf8'), 'unrecognized');
+});
+
+test('a changed SDK disables an already installed grid and restores the owned controller', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  await writeFile(setup.asset('sdkMin'), 'changed SDK');
+  await assert.rejects(setup.run('sync'), /SDK incompatível/);
+  assert.equal((await setup.state()).ready, false);
+  assert.equal(await readFile(setup.asset('controller'), 'utf8'), setup.sources.controller);
+});
+
+test('startup restores an active patch after a transient early read failure', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  await assert.rejects(setup.run('sync', { GRID_TEST_FAIL_READ: '1' }));
+  await setup.run('sync');
+  assert.equal(digest(await readFile(setup.asset('controller'))), digest(setup.sources.controller));
+  assert.equal((await setup.state()).ready, false);
+  assert.equal((await setup.state()).installing, undefined);
+});
+
+test('an unknown live gzip is preserved even beside a recognized controller', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  const compressed = gzipSync('unknown native compressed source');
+  await writeFile(setup.asset('controller') + '.gz', compressed);
+  const installedHash = digest(await readFile(setup.asset('controller')));
+  await assert.rejects(setup.run('sync'), /Interface desconhecida/);
+  assert.equal(digest(await readFile(setup.asset('controller') + '.gz')), digest(compressed));
+  assert.equal(digest(await readFile(setup.asset('controller'))), installedHash);
+});
+
+test('a changed SDK after interrupted disable restores a recognized patched gzip independently', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  await assert.rejects(setup.run('disable', { GRID_TEST_INTERRUPT: '1' }), { signal: 'SIGKILL' });
+  assert.equal(digest(await readFile(setup.asset('controller'))), digest(setup.sources.controller));
+  assert.notEqual(digest(gunzipSync(await readFile(setup.asset('controller') + '.gz'))), digest(setup.sources.controller));
+  await writeFile(setup.asset('sdkMin'), 'changed SDK');
+  await assert.rejects(setup.run('sync'), /SDK incompatível/);
+  assert.equal(digest(gunzipSync(await readFile(setup.asset('controller') + '.gz'))), digest(setup.sources.controller));
+});
+
+test('verified recreated native assets replace a corrupt saved gzip backup', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  await setup.restore();
+  await writeFile(join(setup.root, 'data/grid/controller.original.js.gz'), 'truncated backup');
+  await setup.run('sync');
+  assert.equal((await setup.state()).ready, true);
+  assert.equal(digest(gunzipSync(await readFile(join(setup.root, 'data/grid/controller.original.js.gz')))), digest(setup.sources.controller));
+});
+
+test('a verified native gzip recovers a patched JS even if its plain backup is corrupt', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  await writeFile(setup.asset('controller') + '.gz', gzipSync(setup.sources.controller));
+  await writeFile(join(setup.root, 'data/grid/controller.original.js'), 'corrupt plain backup');
+  await writeFile(setup.asset('sdkMin'), 'changed SDK');
+  await assert.rejects(setup.run('sync'), /SDK incompatível/);
+  assert.equal(digest(await readFile(setup.asset('controller'))), digest(setup.sources.controller));
+});
+
+test('grid and style installers serialize shared cache changes across both extensions', async context => {
+  const setup = await fixture(context);
+  for (const file of ['scripts/style-editor.mjs', 'extensions/style-editor/menu-patch.mjs']) {
+    await mkdir(dirname(join(setup.root, file)), { recursive: true });
+    await cp(new URL(`../${file}`, import.meta.url), join(setup.root, file));
+  }
+  await cp(new URL('../extensions/style-editor/plugin', import.meta.url), join(setup.root, 'extensions/style-editor/plugin'), { recursive: true });
+  const { hashes } = await import('../extensions/style-editor/menu-patch.mjs');
+  const samples = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;' };
+  let patch = await readFile(join(setup.root, 'extensions/style-editor/menu-patch.mjs'), 'utf8');
+  for (const [kind, source] of Object.entries(samples)) {
+    patch = patch.replace(hashes[kind], digest(source));
+    const file = join(setup.root, 'engine', native, 'web-apps/apps/documenteditor/main/app', kind, 'Toolbar.js');
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, source);
+    await writeFile(file + '.gz', gzipSync(source));
+  }
+  await writeFile(join(setup.root, 'extensions/style-editor/menu-patch.mjs'), patch);
+  const styleRun = (operation, env = {}) => execute(process.execPath, [join(setup.root, 'scripts/style-editor.mjs'), operation], {
+    env: { ...process.env, PATH: join(setup.root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: setup.root, ...env }
+  });
+  await styleRun('enable');
+  const grid = setup.run('enable', { GRID_TEST_ROLE: 'grid', GRID_TEST_DELAY: '600' });
+  let started = false;
+  for (let i = 0; i < 100; i++) {
+    if (await access(join(setup.root, 'delay-started')).then(() => true, () => false)) { started = true; break; }
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  assert.equal(started, true);
+  await Promise.all([grid, styleRun('disable', { GRID_TEST_ROLE: 'style' })]);
+  const sequence = (await readFile(join(setup.root, 'sequence'), 'utf8')).trim().split('\n');
+  assert.ok(sequence.indexOf('style:preflight') > sequence.indexOf('grid:flush'), sequence.join(', '));
+  assert.match(await readFile(join(setup.root, 'cache-tag'), 'utf8'), /^a{64}_grid_[a-f0-9]{16}$/);
+});

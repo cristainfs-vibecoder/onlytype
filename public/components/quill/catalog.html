@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quill · Componentes</title>
+<link rel="stylesheet" href="design-system.css"><link rel="stylesheet" href="components.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:var(--font-ui-text)}main{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}.surface{padding:48px 32px;background:var(--ui-bg);color:var(--ui-text)}.row{display:flex;align-items:center;gap:16px;margin:24px 0;flex-wrap:wrap}h1{font-size:15px;line-height:20px;font-weight:600;margin:0 0 40px}form{display:flex;gap:8px}.ui-field{flex:1}svg{fill:currentColor}@media(max-width:700px){main{grid-template-columns:1fr}}
+</style>
+<main>
+<section class="surface" data-theme="light"><h1>Quill</h1>
+<div class="row"><button type="button" class="ui-button ui-button--primary">Abrir arquivo</button><button type="button" class="ui-button ui-button--secondary">Escolher pasta</button></div>
+<div class="row"><button type="button" class="ui-button ui-button--ghost">Abrir por caminho</button><button type="button" class="ui-button ui-button--secondary" disabled>Salvar</button></div>
+<form onsubmit="event.preventDefault()"><input class="ui-field" aria-label="Caminho do arquivo" placeholder="/Users/…/Documento.docx"><button class="ui-button ui-button--secondary">Abrir</button></form>
+<div class="row"><button type="button" class="icon-button" title="Início" aria-label="Início"><svg><use href="icons.svg#home"/></svg></button><button type="button" class="icon-button" title="Abrir arquivo" aria-label="Abrir arquivo"><svg><use href="icons.svg#open"/></svg></button><button type="button" class="icon-button" title="Salvar original" aria-label="Salvar original"><svg><use href="icons.svg#save"/></svg></button><button type="button" class="icon-button" title="Atualizar" aria-label="Atualizar"><svg><use href="icons.svg#refresh"/></svg></button></div>
+</section>
+<section class="surface" data-theme="dark"><h1>Quill</h1>
+<div class="row"><button type="button" class="ui-button ui-button--primary">Abrir arquivo</button><button type="button" class="ui-button ui-button--secondary">Escolher pasta</button></div>
+<div class="row"><button type="button" class="ui-button ui-button--ghost">Abrir por caminho</button><button type="button" class="ui-button ui-button--secondary" disabled>Salvar</button></div>
+<form onsubmit="event.preventDefault()"><input class="ui-field" aria-label="Caminho do arquivo" placeholder="/Users/…/Documento.docx"><button class="ui-button ui-button--secondary">Abrir</button></form>
+<div class="row"><button type="button" class="icon-button" title="Início" aria-label="Início"><svg><use href="icons.svg#home"/></svg></button><button type="button" class="icon-button" title="Abrir arquivo" aria-label="Abrir arquivo"><svg><use href="icons.svg#open"/></svg></button><button type="button" class="icon-button" title="Salvar original" aria-label="Salvar original"><svg><use href="icons.svg#save"/></svg></button><button type="button" class="icon-button" title="Atualizar" aria-label="Atualizar"><svg><use href="icons.svg#refresh"/></svg></button></div>
+</section></main></html>

@@ -1,0 +1,83 @@
+/* Componentes visuais do Quill, adaptados para HTML nativo. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+.icon-button {
+  display: grid;
+  width: var(--control-medium);
+  height: var(--control-medium);
+  flex: 0 0 var(--control-medium);
+  place-items: center;
+  border-radius: var(--radius-field);
+  color: var(--ui-text-muted);
+  background: transparent;
+}
+
+.icon-button:hover:not(:disabled) {
+  color: var(--ui-text);
+  background: var(--ui-control-hover);
+}
+
+.icon-button svg {
+  width: var(--icon-medium);
+  height: var(--icon-medium);
+}
+
+.ui-button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+  height: var(--control-medium); min-width: 96px; padding: 0 var(--space-6);
+  border: 1px solid transparent; border-radius: var(--radius-medium);
+  font: var(--weight-semibold) var(--type-callout-size)/1 var(--font-ui-text);
+  box-shadow: var(--ui-control-shadow); cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+.ui-button-content { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); }
+.ui-button-icon, .ui-button svg { width: var(--icon-medium); height: var(--icon-medium); flex-shrink: 0; }
+.ui-button--primary { background: var(--ui-accent-strong); color: var(--ui-on-accent); }
+.ui-button--primary:hover:not(:disabled) { background: var(--ui-accent-hover); }
+.ui-button--secondary { background: var(--ui-control); color: var(--ui-text); border-color: var(--ui-border-strong); }
+.ui-button--secondary:hover:not(:disabled), .ui-button--ghost:hover:not(:disabled) { background: var(--ui-control-hover); }
+.ui-button--danger { background: var(--ui-control); color: var(--ui-text); border-color: var(--ui-border-strong); }
+:is(.ui-button--danger:is(:hover, :focus-visible), .nx-button-theme .ui-button--danger:is(.is-demo-hover, .is-demo-focus)):not(:disabled) {
+  background: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-control));
+  color: var(--ui-danger);
+  border-color: color-mix(in srgb, var(--ui-danger) 42%, var(--ui-border));
+}
+.ui-button--danger:active:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-danger) 16%, var(--ui-control));
+  color: var(--ui-danger);
+  border-color: var(--ui-danger);
+}
+.ui-button--ghost { background: transparent; color: var(--ui-text); border-color: transparent; box-shadow: none; }
+.ui-button-spinner { position: absolute; width: var(--icon-small); height: var(--icon-small); border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: button-spin 800ms linear infinite; }
+@keyframes button-spin { to { transform: rotate(360deg); } }
+.ui-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.ui-button:disabled { opacity: var(--disabled-opacity); cursor: default; }
+
+.icon-button { border: 0; padding: 0; cursor: pointer; }
+.icon-button:focus-visible, .ui-field:focus-visible {
+  outline: var(--focus-ring); outline-offset: var(--focus-offset);
+}
+.icon-button:disabled, .ui-field:disabled { opacity: var(--disabled-opacity); cursor: default; }
+.ui-button[aria-busy="true"]:disabled { opacity: 1; }
+.ui-field {
+  box-sizing: border-box; min-width: 0; height: var(--control-medium);
+  padding: 0 var(--space-4); border: 1px solid var(--ui-border-strong);
+  border-radius: var(--radius-field); background: var(--ui-control); color: var(--ui-text);
+  font: var(--weight-regular) var(--type-callout-size)/var(--type-callout-line) var(--font-ui-text);
+}
+.ui-field::placeholder { color: var(--ui-text-faint); }
+.ui-icon { width: var(--icon-medium); height: var(--icon-medium); fill: currentColor; flex-shrink: 0; }
+.ui-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ui-button, .icon-button, .ui-field) { transition: none; }
+  .ui-button-spinner { animation: none; }
+}
