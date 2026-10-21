@@ -83,7 +83,7 @@ func run(_ arguments: [String]) throws -> [String: Any] {
         app.activate(ignoringOtherApps: true)
         if operation == "choose-folder" {
             let panel = NSOpenPanel()
-            panel.title = "Pasta de trabalho dos novos documentos"
+            panel.title = "Escolher pasta"
             panel.canChooseFiles = false
             panel.canChooseDirectories = true
             panel.allowsMultipleSelection = false
