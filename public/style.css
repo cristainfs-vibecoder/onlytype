@@ -42,6 +42,8 @@ svg { fill: currentColor; }
 #template-breadcrumbs button[aria-current] { color: var(--ui-text); font-weight: var(--weight-medium); }
 #template-breadcrumbs button:hover { color: var(--ui-accent); }
 .template-list { display: grid; grid-template-columns: repeat(auto-fill, 232px); gap: 28px; align-items: start; padding: 8px 24px 0; }
+.template-item { position: relative; width: 232px; }
+.template-edit { position: absolute; top: 12px; right: 12px; background: var(--ui-control); box-shadow: var(--ui-control-shadow); }
 .template-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 232px; padding: 8px; border: 1px solid transparent; border-radius: var(--radius-medium); background: transparent; text-align: center; cursor: pointer; }
 .template-card:hover:not(:disabled) { background: var(--ui-control-hover); }
 .template-card strong { font-size: var(--type-body-size); line-height: var(--type-body-line); font-weight: var(--weight-regular); overflow-wrap: anywhere; }
@@ -73,7 +75,7 @@ svg { fill: currentColor; }
   #choose-template-folder { flex: initial; }
   .models { padding: 16px; overflow: visible; }
   .template-list { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; padding: 0; }
-  .template-card { width: 100%; max-width: 176px; }
+  .template-item, .template-card { width: 100%; max-width: 176px; }
   .work-folder { gap: 12px; }
   #path-panel { padding-inline: 16px; }
 }

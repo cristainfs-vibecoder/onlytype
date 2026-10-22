@@ -14,7 +14,7 @@ const native = '/var/www/onlyoffice/documentserver/';
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-header-install-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const path of ['scripts/header.mjs', 'server/files.mjs', 'extensions/header/patch.mjs']) {
+  for (const path of ['scripts/header.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/header/patch.mjs']) {
     await mkdir(dirname(join(root, path)), { recursive: true });
     await cp(new URL(`../${path}`, import.meta.url), join(root, path));
   }

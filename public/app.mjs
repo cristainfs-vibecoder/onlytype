@@ -79,9 +79,14 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => saveOriginal().catch(error => message(error.message)), 2000);
 }
+async function prepareToLeave() {
+  if (templateBusy) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
+  if (id && !state) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
+  if (id && (cacheDirty || unregisteredChanges || state?.pending || state?.saving)) await saveOriginal();
+  if (state?.pending || state?.saving || cacheDirty || unregisteredChanges) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
+}
 async function leave() {
-  if (id && (cacheDirty || state?.pending || state?.saving)) await saveOriginal();
-  if (state?.pending || cacheDirty) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
+  await prepareToLeave();
   location.href = '/';
 }
 async function choose() {
@@ -237,6 +242,8 @@ async function loadTemplates(directory = templateDirectory) {
   }
   element('template-list').replaceChildren();
   for (const template of catalog.templates) {
+    const card = document.createElement('div');
+    card.className = 'template-item';
     const button = document.createElement('button');
     button.className = 'template-card';
     button.type = 'button';
@@ -272,7 +279,24 @@ async function loadTemplates(directory = templateDirectory) {
       } catch (error) { element('template-status').textContent = error.message; }
       finally { templateButtons(false); }
     };
-    element('template-list').append(button);
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'icon-button template-edit';
+    edit.title = `Editar modelo ${template.name}`;
+    edit.setAttribute('aria-label', edit.title);
+    edit.append(icon('pencil'));
+    edit.onclick = async () => {
+      if (templateBusy) return;
+      templateButtons(true);
+      element('template-status').textContent = 'Abrindo o modelo original para edição…';
+      try {
+        const opened = await api('templates/edit', { id: template.id });
+        location.href = opened.url;
+      } catch (error) { element('template-status').textContent = error.message; }
+      finally { templateButtons(false); }
+    };
+    card.append(button, edit);
+    element('template-list').append(card);
   }
   element('template-status').textContent = catalog.templates.length ? '' : 'Nenhum modelo DOTX encontrado na pasta.';
 }
@@ -304,6 +328,8 @@ window.addEventListener('keydown', event => {
     saveOriginal().catch(error => message(error.message));
   }
 });
+
+window.onlyofficeDesktop = Object.freeze({ prepareToQuit: prepareToLeave });
 
 if (!id) {
   try { await loadTemplates(); }

@@ -158,6 +158,9 @@
 .sd-font-row, .sd-font-toolbar, .sd-font-advanced { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .sd-style-field.property-row, .sd-font-measure > .property-row { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; }
 .sd-font-family .app-select-trigger { width: 212px; }
+/* A bounded width lets the browser skip offscreen font-preview layout. */
+.app-select-popup:has(.sd-font-family-option) { width: max(var(--anchor-width), 20rem); }
+.sd-font-family-option { content-visibility: auto; contain-intrinsic-size: auto 28px; }
 .sd-font-size { --inspector-stepper-width: 80px; }
 .sd-font-editor .sd-strike-field .app-select-trigger, .sd-font-colors .app-select-trigger { width: 112px; }
 .sd-font-editor .sd-font-measure .numeric-stepper { width: 88px; }
@@ -187,4 +190,35 @@
   .sd-actions.document-dialog-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
   .sd-actions.document-dialog-actions > .ui-button { width: 0; flex: 1; min-width: 0; }
   .sd-actions .sd-status:not(:empty) { display: block; position: absolute; left: 16px; right: 16px; bottom: 100%; padding: 6px; background: var(--ui-panel); }
+}
+
+/* Numeração: criação no topo; vínculo e edição em áreas distintas. */
+.sd-body.sd-numbering-body { grid-template-rows: auto minmax(0, 1fr); }
+.sd-list-create { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--sd-inset); border-bottom: 1px solid var(--ui-border); }
+.sd-list-create .property-row { justify-content: flex-start; gap: var(--space-6); }
+.sd-list-create > .ui-button { margin-left: auto; flex-shrink: 0; }
+.sd-numbering-panel { overflow: hidden; }
+.sd-numbering-panel > .sd-fieldset { height: 100%; }
+.sd-numbering-controls { display: grid; height: 100%; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-8); }
+.sd-numbering-controls > .sd-island { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.sd-numbering-controls > .sd-island > .accordion-content { min-height: 0; flex: 1; overflow: auto; }
+.sd-numbering-controls .sd-list-binding { grid-column: 1 / -1; }
+.sd-list-binding > .accordion-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
+.sd-numbering-controls .sd-structure { grid-column: 1; grid-row: 2; }
+.sd-numbering-controls .sd-level-editor { grid-column: 2; grid-row: 2; }
+.sd-numbering-controls .sd-structure > .accordion-content { overflow: hidden; }
+.sd-numbering-controls .numbering-structure-list { max-height: none; min-height: 0; flex: 1; }
+.sd-numbering-preview .sd-list-preview { flex: 1; min-height: 180px; margin-top: 0; overflow: auto; }
+@media (max-width: 980px) {
+  .sd-numbering-panel { overflow: auto; }
+  .sd-numbering-panel > .sd-fieldset { height: auto; }
+  .sd-numbering-controls { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .sd-numbering-controls .sd-structure, .sd-numbering-controls .sd-level-editor { grid-column: auto; grid-row: auto; }
+  .sd-numbering-controls .numbering-structure-list { max-height: 260px; }
+  .sd-list-binding > .accordion-content { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .sd-body.sd-numbering-body { grid-template-rows: auto minmax(0, 1fr) 150px; }
+  .sd-list-create { flex-wrap: wrap; }
+  .sd-numbering-preview .sd-list-preview { min-height: 0; }
 }

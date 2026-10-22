@@ -1,4 +1,5 @@
 import { previewCounter } from './preview-counter.js';
+import { previewSurface } from './preview-surface.js';
 
 export function panelStyles(data) {
   const catalog = new Map(data.styles.map(style => [style.id, style]));
@@ -28,7 +29,7 @@ export function panelStyles(data) {
       const source = numbering.levels[Number(index) - 1];
       return source ? previewCounter(source.listStart, source.listFormat) : '';
     }) : '';
-    return { ...style, marker, font: {
+    return { ...style, marker, surface: previewSurface(rgb), outlineLevel: style.type === 'paragraph' && Number.isInteger(paragraph.outlineLvl) && paragraph.outlineLvl >= 0 && paragraph.outlineLvl <= 8 ? paragraph.outlineLvl + 1 : null, font: {
       fontFamily: text.fontFamily || (typeof text.rFonts?.ascii === 'string' ? text.rFonts.ascii : text.rFonts?.ascii?.name) || (typeof text.rFonts?.hAnsi === 'string' ? text.rFonts.hAnsi : text.rFonts?.hAnsi?.name) || 'Arial', fontSize: (text.sz || 24) / 2,
       bold: Boolean(text.b), italic: Boolean(text.i), underline: Boolean(text.u),
       strike: Boolean(text.strike || text.dstrike), doubleStrike: Boolean(text.dstrike), caps: Boolean(text.caps), smallCaps: Boolean(text.smallCaps),

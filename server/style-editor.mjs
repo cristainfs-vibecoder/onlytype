@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { readJSON } from './files.mjs';
 
 export async function styleEditorPlugin(root, session, origin) {
-  if (session.extension !== 'docx') return;
+  if (!['docx', 'dotx'].includes(session.extension)) return;
   const config = { pluginsData: [] };
   try {
     const state = await readJSON(join(root, 'style-editor', 'state.json'));

@@ -10,7 +10,9 @@ import { Island } from './Island.jsx';
 import { GeneralPanel } from './GeneralPanel.jsx';
 import { FontPanel } from './FontPanel.jsx';
 import { nameError } from './general.js';
+import { availableListLevel, defaultListLevels } from './numbering-model.js';
 import { ListEditor } from './ListEditor.jsx';
+import { readStyleData } from './read-style-data.js';
 import { previewCounter } from './preview-counter.js';
 import { mergeTab, removeTabDraft, visibleListLevels } from './drafts.js';
 import './shared/lib/focus-modality.js';
@@ -36,7 +38,7 @@ const request = (command, scope, recalculate = false) => new Promise((resolve, r
   });
 });
 const close = () => Asc.plugin.windowID ? Asc.plugin.sendToPlugin('styleDialogClose', {}) : Asc.plugin.executeCommand('close', '');
-const load = name => request(window.readStyle, { styleName: name });
+const load = name => readStyleData(window.parent, window.readStyle, { styleName: name });
 const borderValue = (snapshot, side, draft = []) => {
   const prepared = draft.find(item => item.side === side);
   if (prepared) return { ...prepared, size: prepared.size / 8 };
@@ -58,9 +60,8 @@ function App({ initial }) {
   const [tabPending, setTabPending] = useState(false);
   const [border, setBorder] = useState(() => borderValue(initial, 'bottom'));
   const [numbering, setNumbering] = useState(null);
-  const [listDraft, setListDraft] = useState(null);
+  const [newListKind, setNewListKind] = useState('numbered');
   const dialog = useRef(null);
-  const readonly = snapshot.linked;
   const paragraph = snapshot.type === 'paragraph';
   const value = key => key in draft ? draft[key] : snapshot.values[key];
   const display = key => value(key) == null ? undefined : typeof value(key) === 'number' ? value(key) / (units[key] || 1) : value(key);
@@ -72,11 +73,10 @@ function App({ initial }) {
   const toggle = (key, label) => <Toggle label={label} value={Boolean(value(key))} onValueChange={next => update(key, next)} />;
   const color = (key, label) => <PropertyRow label={label}><ColorPicker label={label} value={value(key)} onChange={next => update(key, next)} /></PropertyRow>;
   const allowed = id => paragraph || !['paragraph', 'tabs', 'borders', 'numbering'].includes(id);
-  const selectedList = numbering?.lists.find(list => list.id === (draft.numbering?.id || numbering.current?.id));
+  const selectedList = draft.numbering?.remove ? undefined : draft.numbering?.create ? { id: '__new__', name: 'Nova lista', editable: true, levels: draft.numbering.levels, bindings: [] } : numbering?.lists.find(list => list.id === (draft.numbering?.id || numbering.current?.id));
   const selectedLevel = draft.numbering?.level ?? numbering?.current?.level ?? 0;
-  const listValue = visibleListLevels(selectedList, listDraft, draft.numbering);
-  const listPending = Boolean(listDraft && JSON.stringify(listDraft) !== JSON.stringify(draft.numbering?.levels?.length ? draft.numbering.levels : selectedList?.levels));
-  const dirty = Object.keys(draft).length > 0 || listPending || tabPending;
+  const listValue = visibleListLevels(selectedList, null, draft.numbering);
+  const dirty = Object.keys(draft).length > 0 || tabPending;
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => {
@@ -105,7 +105,7 @@ function App({ initial }) {
     setActive(id);
     if (id !== 'numbering' || numbering || busy) return;
     setBusy(true);
-    try { setNumbering(await request(window.readNumbering, { styleName: snapshot.name })); }
+    try { setNumbering(readStyleData(window.parent, window.readNumbering, { styleName: snapshot.name })); }
     catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   };
@@ -114,37 +114,37 @@ function App({ initial }) {
     setBusy(true);
     try {
       const next = await load(name);
-      setSnapshot(next); setDraft({}); setNumbering(null); setListDraft(null); setMessage(''); setTabIndex(-1); setTabPending(false); setBorder(borderValue(next, 'bottom'));
+      setSnapshot(next); setDraft({}); setNumbering(null); setMessage(''); setTabIndex(-1); setTabPending(false); setBorder(borderValue(next, 'bottom'));
       setActive('font');
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   };
   const apply = async finish => {
-    if (busy || readonly) { if (finish && readonly) close(); return; }
+    if (busy) return;
     if (!dirty) { if (finish) close(); return; }
     if (renameError) { setMessage(renameError); setActive('general'); return; }
-    if (listPending) { setMessage('Use Atualizar lista antes de aplicar.'); return; }
     setBusy(true);
     try {
       const changes = { ...draft };
       if (tabPending) changes.tabs = mergeTab(tabsValue, tabDraft, tabIndex);
-      const applied = await request(window.writeStyle, { styleName: snapshot.name, styleDefinition: snapshot.definition, styleChanges: changes }, true);
+      const scope = { styleName: snapshot.name, styleDefinition: snapshot.definition, styleChanges: changes };
+      readStyleData(window.parent, window.writeStyle, scope);
+      const applied = await request(window.writeStyle, scope, true);
       if (finish) { close(); return; }
-      setSnapshot(await load(applied.name || snapshot.name)); setDraft({}); setListDraft(null); setTabPending(false); setTabIndex(-1);
-      if (numbering) setNumbering(await request(window.readNumbering, { styleName: applied.name || snapshot.name }));
+      setSnapshot(await load(applied.name || snapshot.name)); setDraft({}); setTabPending(false); setTabIndex(-1);
+      if (numbering) setNumbering(readStyleData(window.parent, window.readNumbering, { styleName: applied.name || snapshot.name }));
       setMessage('Estilo aplicado');
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   };
-  const selectList = (id, level = selectedLevel) => {
+  const selectList = (id, level) => {
+    if (id === '__none__') { update('numbering', { remove: true }); return; }
+    if (id === '__new__') { update('numbering', { ...draft.numbering, level: level ?? selectedLevel }); return; }
     const list = numbering.lists.find(item => item.id === id);
-    setListDraft(null);
-    update('numbering', { id, level, baseline: list.definition, levels: draft.numbering?.id === id ? draft.numbering.levels : [] });
+    update('numbering', { id, level: level ?? availableListLevel(list, snapshot.name), baseline: list.definition, levels: draft.numbering?.id === id ? draft.numbering.levels : [] });
   };
-  const stageList = levels => {
-    update('numbering', { id: selectedList.id, level: selectedLevel, baseline: selectedList.definition, levels });
-    setMessage('Lista preparada. Use Aplicar ou OK.');
-  };
+  const changeList = levels => update('numbering', draft.numbering?.create ? { ...draft.numbering, levels } : { id: selectedList.id, level: selectedLevel, baseline: selectedList.definition, levels });
+  const createList = () => update('numbering', { id: '__new__', create: newListKind === 'bullet' ? 'bullet' : 'numbered', level: 0, levels: defaultListLevels(newListKind) });
   const tabsValue = value('tabs') || [];
   const tabsEditable = tabsValue.every(tab => ['left', 'center', 'right'].includes(tab.val) && (!tab.leader || tab.leader === 'none'));
   const bordersEditable = Object.entries(snapshot.values.borders || {}).every(([side, entry]) => ['top', 'bottom', 'left', 'right', 'between'].includes(side) && ['single', 'none'].includes(entry.value) && Object.keys(entry).every(key => ['value', 'color', 'sz', 'space'].includes(key)) && (!entry.color || entry.color.auto === false && [entry.color.r, entry.color.g, entry.color.b].every(Number.isFinite)));
@@ -179,27 +179,33 @@ function App({ initial }) {
     <header className="document-dialog-header sd-dialog-header"><h2 id="dialog-title">Modificar estilo</h2><div className="document-dialog-header-actions">
       <AppSelect label="Selecionar estilo" className="sd-style-switch" disabled={busy || dirty} value={snapshot.name} options={snapshot.catalog.map(item => ({ value: item.name, label: item.name }))} onValueChange={changeStyle} />
     </div></header>
-    <div className="sd-identity"><span>Tipo <strong>{readonly ? 'Vinculado' : paragraph ? 'Parágrafo' : 'Caractere'}</strong></span>{readonly && <span className="sd-tag">Somente leitura</span>}</div>
+    <div className="sd-identity"><span>Tipo <strong>{snapshot.linked ? 'Vinculado' : paragraph ? 'Parágrafo' : 'Caractere'}</strong></span></div>
     <div className="document-dialog-tabs sd-tabs" role="tablist" aria-label="Formatação do estilo" onKeyDown={event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault(); const enabled = tabs.filter(([id]) => allowed(id)); const index = enabled.findIndex(([id]) => id === active);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? enabled.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length;
       activate(enabled[next][0]); dialog.current.querySelector('#tab-' + enabled[next][0]).focus();
     }}>{tabs.filter(([id]) => allowed(id)).map(([id, label]) => <button key={id} id={'tab-' + id} type="button" role="tab" aria-selected={active === id} tabIndex={active === id ? 0 : -1} aria-controls={'panel-' + id} onClick={() => activate(id)}>{label}</button>)}</div>
-    <div className="sd-body"><section className="sd-panel" role="tabpanel" id={'panel-' + active} aria-labelledby={'tab-' + active}>
-      <fieldset className="sd-fieldset" disabled={readonly || busy}>
+    <div className={'sd-body' + (active === 'numbering' ? ' sd-numbering-body' : '')}>{active === 'numbering' ? (numbering ? <ListEditor disabled={busy} creation={<>
+          <PropertyRow label="Nova lista"><AppSelect label="Tipo da nova lista" className="sd-wide" value={newListKind} options={options([['numbered','Numeração simples'],['hierarchy','Hierarquia'],['bullet','Marcadores']])} onValueChange={setNewListKind} /></PropertyRow>
+          <Button onClick={createList}>Criar lista</Button>
+        </>} header={<Island title="Lista vinculada" className="sd-list-binding">
+          <PropertyRow label="Lista"><AppSelect label="Lista vinculada" className="sd-wide" value={selectedList?.id || '__none__'} options={[{ value: '__none__', label: 'Sem vínculo próprio' }, ...(draft.numbering?.create ? [{ value: '__new__', label: 'Nova lista' }] : []), ...numbering.lists.map(list => ({ value: list.id, label: list.name, disabled: availableListLevel(list, snapshot.name) < 0 }))]} onValueChange={id => selectList(id)} /></PropertyRow>
+          {selectedList && <PropertyRow label="Nível do estilo"><AppSelect label="Nível da lista" className="sd-wide" value={selectedLevel} options={Array.from({length:9},(_,index)=>({value:index,label:'Nível '+(index+1),disabled:selectedList.bindings?.some(binding=>binding.level===index && binding.name!==snapshot.name)}))} onValueChange={level=>selectList(selectedList.id,level)} /></PropertyRow>}
+        </Island>} name={selectedList?.name} levels={selectedList?.editable ? listValue : null} initialLevel={selectedLevel} family={headingFont} fonts={fontNames} bindings={selectedList?.bindings} counter={previewCounter} onChange={changeList} /> : <section className="sd-panel"><p className="sd-info">Carregando listas…</p></section>) : <><section className="sd-panel" role="tabpanel" id={'panel-' + active} aria-labelledby={'tab-' + active}>
+      <fieldset className="sd-fieldset" disabled={busy}>
         {active === 'general' && <GeneralPanel snapshot={snapshot} draft={draft} error={renameError} onChange={updateMany} />}
         {active === 'font' && <FontPanel values={{ ...snapshot.values, ...draft }} fonts={fontNames} highlights={highlights} onChange={updateMany} />}
-        {active === 'paragraph' && <div className="sd-columns"><Island title="Alinhamento e recuos"><PropertyRow label="Alinhamento"><IconChoiceGroup label="Alinhamento" className="sd-alignment" value={value('alignment')} options={alignments.map(([key, label, icon]) => ({ value: key, label, icon }))} onValueChange={next => update('alignment', next)} /></PropertyRow>{number('left', 'À esquerda', -100)}{number('right', 'À direita', -100)}{number('firstLine', 'Primeira linha', -100)}</Island>
+        {active === 'paragraph' && <div className="sd-columns"><Island title="Alinhamento e recuos"><PropertyRow label="Alinhamento"><IconChoiceGroup label="Alinhamento" className="sd-alignment" value={value('alignment')} options={alignments.map(([key, label, icon]) => ({ value: key, label, icon }))} onValueChange={next => update('alignment', next)} /></PropertyRow>{number('left', 'À esquerda', -100)}{number('right', 'À direita', -100)}{number('firstLine', 'Primeira linha', -100)}{snapshot.noIndentAfterSupported && toggle('noIndentAfter', 'Próximo parágrafo sem recuo na primeira linha')}</Island>
           <Island title="Espaçamento">{number('before', 'Antes')}{number('after', 'Depois')}<PropertyRow label="Entre linhas"><AppSelect label="Entre linhas" className="sd-wide" value={value('lineRule')} options={options([['auto', 'Múltiplos'], ['exact', 'Exatamente'], ['atLeast', 'Pelo menos']])} onValueChange={next => { update('lineRule', next); update('lineValue', next === 'auto' ? 240 : Math.round(fontSize * 20)); }} /></PropertyRow><NumberField label="Em" min={.05} max={value('lineRule') === 'auto' ? 132 : 1584} step={value('lineRule') === 'auto' ? .05 : .5} unit={value('lineRule') === 'auto' ? 'li' : 'pt'} value={value('lineValue') ? value('lineValue') / (value('lineRule') === 'auto' ? 240 : 20) : undefined} onValueChange={next => { update('lineRule', value('lineRule') || 'auto'); update('lineValue', Math.round(next * ((value('lineRule') || 'auto') === 'auto' ? 240 : 20))); }} />{toggle('contextual', 'Não espaçar mesmo estilo')}</Island>
           <Island title="Quebras e fluxo">{toggle('keepNext', 'Manter com o próximo')}{toggle('keepLines', 'Manter linhas juntas')}{toggle('widows', 'Controlar viúvas e órfãs')}{toggle('breakBefore', 'Quebra de página antes')}</Island><Island title="Estrutura">{choose('outline', 'Nível', Array.from({ length: 9 }, (_, index) => ({ value: index + 1, label: 'Nível ' + (index + 1) })))}</Island></div>}
         {active === 'tabs' && <div className="sd-columns"><Island title="Posições do estilo"><div className="sd-table" role="listbox" aria-label="Tabulações">{tabsValue.length ? tabsValue.map((tab, index) => <button className="sd-table-row" type="button" role="option" aria-selected={tabIndex === index} key={tab.pos} onClick={() => { setTabIndex(index); setTabDraft({ pos: tab.pos / 20, val: tab.val }); setTabPending(false); }}><span>{points(tab.pos / 20)} pt</span><span>{({ left: 'Esquerda', center: 'Centro', right: 'Direita', decimal: 'Decimal', bar: 'Barra' })[tab.val] || tab.val}</span></button>) : <p className="sd-empty">Nenhuma tabulação</p>}</div>{tabsEditable && <div className="sd-row-actions"><Button disabled={tabIndex < 0} onClick={removeTab}>Remover</Button></div>}</Island><Island title={tabIndex < 0 ? 'Nova tabulação' : 'Editar tabulação'}>{tabsEditable ? <><NumberField label="Posição" value={tabDraft.pos} min={0} max={1584} step={.5} onValueChange={next => { setTabDraft(current => ({ ...current, pos: next })); setTabPending(true); }} /><PropertyRow label="Alinhamento"><AppSelect label="Alinhamento da tabulação" className="sd-wide" value={tabDraft.val} options={options([['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']])} onValueChange={next => { setTabDraft(current => ({ ...current, val: next })); setTabPending(true); }} /></PropertyRow><div className="sd-row-actions"><Button onClick={addTab}>{tabIndex < 0 ? 'Adicionar' : 'Atualizar'}</Button></div></> : <p className="sd-info">Tabulações especiais preservadas.</p>}</Island></div>}
         {active === 'borders' && <div className="sd-columns"><Island title="Borda">{bordersEditable ? <><PropertyRow label="Lado"><AppSelect label="Lado da borda" className="sd-wide" value={border.side} options={options([['top', 'Superior'], ['bottom', 'Inferior'], ['left', 'Esquerda'], ['right', 'Direita'], ['between', 'Entre parágrafos']])} onValueChange={next => setBorder(borderValue(snapshot, next, draft.borders))} /></PropertyRow><PropertyRow label="Traço"><AppSelect label="Traço" className="sd-wide" value={border.type} options={options([['single', 'Contínuo'], ['none', 'Nenhum']])} onValueChange={next => changeBorder('type', next)} /></PropertyRow><NumberField label="Espessura" value={border.size} min={.25} max={6} step={.25} onValueChange={next => changeBorder('size', next)} /><NumberField label="Distância" value={border.space} min={0} max={31} onValueChange={next => changeBorder('space', next)} /><PropertyRow label="Cor da borda"><ColorPicker label="Cor da borda" value={border.color} onChange={next => changeBorder('color', next)} /></PropertyRow></> : <p className="sd-info">Bordas especiais preservadas.</p>}</Island><Island title="Fundo">{color('fill', 'Cor do parágrafo')}</Island></div>}
-        {active === 'numbering' && (numbering ? <ListEditor header={<Island title="Lista vinculada"><PropertyRow label="Lista"><AppSelect label="Lista vinculada" className="sd-wide" disabled={listPending || Boolean(draft.numbering?.levels?.length)} value={selectedList?.id || ''} options={[...(!selectedList ? [{ value: '', label: 'Nenhuma', disabled: true }] : []), ...numbering.lists.map(list => ({ value: list.id, label: list.name }))]} onValueChange={id => selectList(id)} /></PropertyRow>{selectedList && <PropertyRow label="Nível do estilo"><AppSelect label="Nível da lista" className="sd-wide" disabled={listPending} value={selectedLevel} options={Array.from({ length: 9 }, (_, index) => ({ value: index, label: 'Nível ' + (index + 1) }))} onValueChange={level => selectList(selectedList.id, level)} /></PropertyRow>}</Island>} name={selectedList?.name} levels={selectedList?.editable ? listValue : null} baseline={draft.numbering?.levels?.length ? draft.numbering.levels : selectedList?.levels} initialLevel={selectedLevel} family={headingFont} counter={previewCounter} onChange={setListDraft} onSave={stageList} onReset={() => setListDraft(draft.numbering?.levels?.length ? structuredClone(draft.numbering.levels) : null)} /> : <p className="sd-info">Carregando listas…</p>)}
+
         {active === 'language' && <div className="sd-columns"><Island title="Idioma">{choose('language', 'Texto latino', languages)}</Island></div>}
       </fieldset>
-    </section><aside className="sd-preview" aria-label="Prévia"><div className="sd-preview-head"><h3>Prévia</h3><span>100%</span></div><div className="sd-paper"><p className="sd-neighbor">O texto também organiza o pensamento.</p><p className="sd-sample" style={previewStyle}>Uma boa formatação dá ritmo à leitura. O espaço entre os parágrafos organiza as ideias e mantém o texto confortável.</p><p className="sd-neighbor">O próximo parágrafo continua a leitura.</p></div><dl className="sd-summary"><dt>{snapshot.name}</dt><dd>{headingFont} · {points(fontSize)} pt</dd><dd>Prévia aproximada</dd></dl></aside></div>
-    <footer className="document-dialog-actions sd-actions"><span className="sd-status" role="status">{busy ? 'Aguarde…' : message || renameError || (listPending ? 'Use Atualizar lista antes de aplicar.' : dirty ? 'Alterações pendentes' : '')}</span><Button disabled={busy} onClick={close}>Cancelar</Button><Button disabled={busy || !dirty || readonly || listPending || Boolean(renameError)} onClick={() => apply(false)}>Aplicar</Button><Button variant="primary" disabled={busy || listPending || Boolean(renameError)} onClick={() => apply(true)}>OK</Button></footer>
+    </section><aside className="sd-preview" aria-label="Prévia"><div className="sd-preview-head"><h3>Prévia</h3><span>100%</span></div><div className="sd-paper"><p className="sd-neighbor">O texto também organiza o pensamento.</p><p className="sd-sample" style={previewStyle}>Uma boa formatação dá ritmo à leitura. O espaço entre os parágrafos organiza as ideias e mantém o texto confortável.</p><p className="sd-neighbor">O próximo parágrafo continua a leitura.</p></div><dl className="sd-summary"><dt>{snapshot.name}</dt><dd>{headingFont} · {points(fontSize)} pt</dd><dd>Prévia aproximada</dd></dl></aside></>}</div>
+    <footer className="document-dialog-actions sd-actions"><span className="sd-status" role="status">{busy ? 'Aguarde…' : message || renameError || (dirty ? 'Alterações pendentes' : '')}</span><Button disabled={busy} onClick={close}>Cancelar</Button><Button disabled={busy || !dirty || Boolean(renameError)} onClick={() => apply(false)}>Aplicar</Button><Button variant="primary" disabled={busy || Boolean(renameError)} onClick={() => apply(true)}>OK</Button></footer>
   </section>;
 }
 

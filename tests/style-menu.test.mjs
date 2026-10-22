@@ -19,25 +19,36 @@ test('the optional gallery entry launches the official plugin with the clicked s
     toolbar, editStyleMenuUpdate: items[0], editStyleMenuRestore: items[1], editStyleMenuDelete: items[2], editStyleMenuRestoreAll: items[3], editStyleMenuDeleteAll: items[4],
     Common: { UI: { MenuItem: class { constructor(options) { Object.assign(this, options); } on(event, callback) { this.click = callback; return this; } } } }
   });
-  assert.equal(toolbar.styleMenu.items.length, 6);
+  assert.equal(toolbar.styleMenu.items.length, 7);
+  toolbar.styleMenu.items[6].setVisible = () => {};
+  toolbar.styleMenu.items[6].setDisabled = () => {};
   const item = toolbar.styleMenu.items[5];
   let visible;
   item.setVisible = value => { visible = value; };
   const controller = { toolbar,
     getApplication: () => ({ getController: () => ({ configPlugins: { config: { options: { all: { preserved: true } }, pluginsData: ['http://local/sdkjs-plugins/local-style-editor/config.json'] } } }) }) };
-  const handler = patchController('var menu = this.toolbar.styleMenu;\nif(record) for(var index in menu.items) menu.items[index].styleTitle = record.get("title");');
+  const handler = patchController(`var menu = this.toolbar.styleMenu;
+if(record) { var isDefault = false; menu.items[1].setVisible(!isDefault); for(var index in menu.items) menu.items[index].styleTitle = record.get('title'); }
+function init() {
+            var arr = [];
+            var mainController;
+                arr.push({
+                    imageUrl: style.asc_getImage(),
+                });
+}`);
+  toolbar.styleMenu.items[1].setVisible = () => {};
   const record = { get: () => 'Título escolhido' };
-  runInNewContext(`(function(record){${handler}}).call(controller,record)`, { controller, record });
+  runInNewContext(`(function(record){${handler}}).call(controller,record)`, { controller, record, window: {} });
   assert.equal(visible, true);
   item.click(item);
   assert.equal(launched[1], 0);
   assert.equal(launched[2], '');
   assert.equal(options[launched[0]].styleName, 'Título escolhido');
   assert.equal(options.all.preserved, true);
-  runInNewContext(`(function(record){${handler}}).call(controller,undefined)`, { controller });
+  runInNewContext(`(function(record){${handler}}).call(controller,undefined)`, { controller, window: {} });
   assert.equal(visible, false);
   controller.getApplication = () => ({ getController: () => ({ configPlugins: {} }) });
-  runInNewContext(`(function(record){${handler}}).call(controller,record)`, { controller, record });
+  runInNewContext(`(function(record){${handler}}).call(controller,record)`, { controller, record, window: {} });
   assert.equal(visible, false);
 });
 

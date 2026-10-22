@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 
 const { FontSync, createFontArchive, versionFontCatalog } = await import('../server/fonts.mjs').catch(() => ({}));
 
-async function fixture(context) {
+async function fixture(context, { onChange } = {}) {
   assert.equal(typeof FontSync, 'function', 'O sincronizador de fontes precisa existir');
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-fonts-'));
   context.after(() => rm(root, { recursive: true, force: true }));
@@ -21,6 +21,7 @@ async function fixture(context) {
   const paths = [first, second];
   let revision = '';
   let installations = 0;
+  let discoveries = 0;
   let failing = false;
   const engine = {
     revision: async () => revision,
@@ -31,10 +32,90 @@ async function fixture(context) {
       revision = plan.revision;
     },
   };
-  const sync = new FontSync({ root: join(root, 'data'), discover: async () => [...paths], engine });
+  const sync = new FontSync({ root: join(root, 'data'), discover: async () => { discoveries += 1; return [...paths]; }, engine, onChange });
   return { root, paths, sync, first, second, engine, get installations() { return installations; },
+    get discoveries() { return discoveries; },
     fail: value => { failing = value; }, resetEngine: () => { revision = ''; } };
 }
+
+test('editor readiness reuses a verified catalog and explicit sync still detects font changes', async context => {
+  let publications = 0;
+  const files = await fixture(context, { onChange: async () => { publications += 1; } });
+  assert.equal((await files.sync.ensure()).changed, false);
+  assert.equal((await files.sync.ensure()).changed, false);
+  assert.equal(files.discoveries, 1);
+  assert.equal(publications, 1);
+  assert.equal((await files.sync.sync()).changed, false);
+  assert.equal(files.discoveries, 2);
+  assert.equal(publications, 1);
+  await writeFile(files.first, 'fonte-atualizada-no-mesmo-caminho');
+  assert.equal((await files.sync.sync()).changed, true);
+  assert.equal(publications, 2);
+  files.resetEngine();
+  await files.sync.ensure();
+  assert.equal(files.installations, 3);
+  assert.equal(publications, 3);
+});
+
+test('concurrent editor readiness publishes the new catalog once before returning', async context => {
+  let entered;
+  let release;
+  let publications = 0;
+  const active = new Promise(resolve => { entered = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  const files = await fixture(context, { onChange: async () => { publications += 1; entered(); await gate; } });
+  const requests = [files.sync.ensure(), files.sync.ensure(), files.sync.sync()];
+  const completed = Promise.all(requests);
+  try {
+    assert.equal(await Promise.race([active.then(() => true), completed.then(() => false)]), true);
+    assert.equal(files.sync.state.syncing, true);
+    assert.equal(publications, 1);
+  } finally { release(); }
+  const results = await completed;
+  assert.equal(files.discoveries, 1);
+  assert.equal(files.installations, 1);
+  assert.equal(publications, 1);
+  assert.equal(results[0].changed, false);
+  assert.equal(results[1].changed, false);
+  assert.equal(results[2].changed, true);
+});
+
+test('a periodic sync completing during the readiness probe does not cause a third discovery', async context => {
+  const files = await fixture(context);
+  await files.sync.sync();
+  let entered;
+  let release;
+  let first = true;
+  const active = new Promise(resolve => { entered = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  const revision = files.engine.revision;
+  files.engine.revision = async () => {
+    const value = await revision();
+    if (first) { first = false; entered(); await gate; }
+    return value;
+  };
+  const ready = files.sync.ensure();
+  try {
+    await active;
+    assert.equal(files.discoveries, 1);
+    await writeFile(files.first, 'nova-versao-da-fonte');
+    await files.sync.sync();
+  } finally { release(); await ready; }
+  assert.equal((await ready).revision, files.sync.state.revision);
+  assert.equal(files.discoveries, 2);
+  assert.equal(files.installations, 2);
+});
+
+test('failed catalog publication remains retryable even when the engine already has the fonts', async context => {
+  let attempts = 0;
+  const files = await fixture(context, { onChange: async () => { if (++attempts === 1) throw Error('Publicação interrompida'); } });
+  assert.ok((await files.sync.ensure()).warning);
+  assert.ok(files.sync.state.error);
+  const ready = await files.sync.ensure();
+  assert.equal(attempts, 2);
+  assert.equal(ready.error, null);
+  assert.equal(files.installations, 1);
+});
 
 test('equal filenames do not collide and an unchanged catalog is not rebuilt', async context => {
   const files = await fixture(context);
@@ -160,6 +241,7 @@ test('a temporary Mac font failure can reuse the last verified engine catalog', 
   const files = await fixture(context);
   await files.sync.sync();
   files.paths.push(join(files.root, 'temporarily-unavailable.ttf'));
+  await assert.rejects(files.sync.sync());
   const result = await files.sync.ensure();
   assert.ok(result.warning);
   assert.equal(files.installations, 1);

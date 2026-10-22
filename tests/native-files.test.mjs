@@ -2,12 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdtemp, readFile, writeFile, rm, stat, symlink, chmod, rename, truncate, readdir } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm, stat, symlink, chmod, rename, truncate, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, basename } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const execute = promisify(execFile);
 const binary = resolve('bin/onlyoffice-files');
+
+test('native font discovery accepts a large catalog in one helper invocation', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-large-fonts-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'bin'));
+  await mkdir(join(root, 'server'));
+  const modulePath = join(root, 'server/files.mjs');
+  await writeFile(modulePath, await readFile(new URL('../server/files.mjs', import.meta.url)));
+  await writeFile(join(root, 'bin/onlyoffice-files'), '#!/usr/bin/env node\nconst paths=Array.from({length:24000},(_,i)=>"/Library/Fonts/Diagnostic collection/Typeface "+i+" Regular.otf");process.stdout.write(JSON.stringify({paths}));\n', { mode: 0o700 });
+  const { native: invoke } = await import(pathToFileURL(modulePath));
+  const catalog = await invoke('font-catalog');
+  assert.equal(catalog.paths.length, 24000);
+  assert.equal(catalog.paths[23999], '/Library/Fonts/Diagnostic collection/Typeface 23999 Regular.otf');
+});
 
 test('Finder reveal rejects missing originals and malformed arguments without opening Finder', async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-reveal-native-'));
@@ -36,6 +51,16 @@ async function fixture(context) {
   await writeFile(candidate, 'alterado');
   return { root, original, snapshot, candidate };
 }
+
+test('the complete Mac font catalog is one coherent snapshot compatible with pagination', async () => {
+  const catalog = await native('font-catalog');
+  const first = await native('fonts', '0', '10');
+  assert.equal(catalog.paths.length, first.total);
+  assert.deepEqual(catalog.paths.slice(0, 10), first.paths);
+  assert.equal(catalog.revision, first.revision);
+  assert.ok(catalog.paths.every(path => path.startsWith('/')));
+  assert.equal(new Set(catalog.paths).size, catalog.paths.length);
+});
 
 test('the active Mac font catalog is paginated and contains installed Equity fonts', async () => {
   const first = await native('fonts', '0', '10');
@@ -148,7 +173,7 @@ test('an external edit during replacement preparation is detected before committ
     let finished = false;
     const completion = operation.then(result => ({ result }), error => ({ error })).finally(() => { finished = true; });
     while (!finished && !observed) {
-      const directories = (await readdir(temporaryRoot)).filter(name => name.startsWith('NSIRD_onlyoffice-files_') && !existing.has(name));
+      const directories = (await readdir(temporaryRoot)).filter(name => name.startsWith('NSIRD_' + basename(binary) + '_') && !existing.has(name));
       let preparing;
       for (const directory of directories) {
         if (await stat(join(temporaryRoot, directory, 'document.tmp')).catch(() => null)) preparing = directory;

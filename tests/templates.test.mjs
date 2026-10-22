@@ -1,31 +1,95 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, realpath, rename } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, realpath, rename, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { docx } from './helpers.mjs';
 import { createApp } from '../server/app.mjs';
+import { SessionStore } from '../server/sessions.mjs';
 
 const execute = promisify(execFile);
 const { Templates } = await import('../server/templates.mjs').catch(() => ({}));
 const templateType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml';
 const documentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml';
 
-async function fixture(context) {
+async function fixture(context, text = 'Modelo preservado') {
   assert.equal(typeof Templates, 'function', 'O catálogo de modelos precisa existir');
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-templates-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   const folder = join(root, 'Modelos');
   await mkdir(folder);
-  const matrix = await docx(folder, 'Padrão Scopel.dotx', 'Modelo preservado');
+  const matrix = await docx(folder, 'Padrão Scopel.dotx', text);
   const { stdout } = await execute('/usr/bin/unzip', ['-p', matrix, '\\[Content_Types\\].xml']);
   await writeFile(join(root, '[Content_Types].xml'), stdout.replace(documentType, templateType));
   await execute('/usr/bin/zip', ['-q', matrix, '[Content_Types].xml'], { cwd: root });
   const templates = new Templates({ root: join(root, 'data'), folder });
   return { root, folder, matrix, templates };
 }
+
+test('editing a nested model connects the original DOTX without a destination or a new document', async context => {
+  const files = await fixture(context);
+  await mkdir(join(files.folder, 'Subpasta'));
+  const original = join(files.folder, 'Subpasta', 'Matriz.dotx');
+  const bytes = await readFile(files.matrix);
+  await writeFile(original, bytes);
+  await symlink(files.matrix, join(files.folder, 'Atalho.dotx'));
+  const app = await createApp({ root: join(files.root, 'app'), templatesFolder: files.folder, jwtSecret: 'engine-secret', secret: 'local-secret' });
+  await app.listen(0);
+  context.after(() => new Promise(resolve => app.server.close(resolve)));
+  const endpoint = `${app.origin}/api/templates/edit`;
+  const headers = { authorization: 'Bearer local-secret', 'content-type': 'application/json' };
+  const edit = (id, requestHeaders = headers) => fetch(endpoint, { method: 'POST', headers: requestHeaders, body: JSON.stringify({ id }) });
+  assert.equal((await edit('Subpasta/Matriz.dotx', { 'content-type': 'application/json' })).status, 401);
+  assert.equal((await edit('Subpasta/Matriz.dotx', { ...headers, origin: 'http://evil.invalid' })).status, 403);
+  for (const id of ['../Fora.dotx', 'Atalho.dotx', 'Sumiu.dotx', original]) {
+    assert.notEqual((await edit(id)).status, 200);
+  }
+  assert.equal(app.store.sessions.size, 0);
+  const response = await edit('Subpasta/Matriz.dotx');
+  assert.equal(response.status, 200);
+  const opened = await response.json();
+  assert.equal(await realpath(app.store.get(opened.id).path), await realpath(original));
+  assert.equal(app.store.get(opened.id).extension, 'dotx');
+  assert.equal(opened.url, `${app.origin}/?document=${opened.id}`);
+  const configResponse = await fetch(`${app.origin}/api/documents/${opened.id}/config`, { headers });
+  const { config } = await configResponse.json();
+  assert.equal(config.document.fileType, 'dotx');
+  assert.equal(config.documentType, 'word');
+  assert.deepEqual(await readFile(original), bytes);
+  assert.deepEqual(await readdir(join(files.folder, 'Subpasta')), ['Matriz.dotx']);
+});
+
+test('DOTX saves preserve the template type and reject DOCX bytes before replacing the matrix', async context => {
+  const files = await fixture(context);
+  const store = new SessionStore({ root: join(files.root, 'sessions') });
+  await store.init();
+  const session = await store.open(files.matrix);
+  const before = await readFile(files.matrix);
+  const doc = await docx(files.root, 'Documento.docx', 'Não é uma matriz');
+  await store.dirty(session.id);
+  let ticket = await store.beginSave(session.id);
+  await assert.rejects(store.accept(session.id, session.key, { key: session.key, status: 6, filetype: 'dotx', userdata: JSON.stringify(ticket) }, await readFile(doc)), { code: 'FORMAT' });
+  assert.deepEqual(await readFile(files.matrix), before);
+  const editedFiles = await fixture(context, 'Matriz alterada');
+  const edited = await readFile(editedFiles.matrix);
+  assert.notDeepEqual(edited, before);
+  ticket = await store.beginSave(session.id);
+  await store.accept(session.id, session.key, { key: session.key, status: 6, filetype: 'dotx', userdata: JSON.stringify(ticket) }, edited);
+  assert.equal(store.status(session.id).pending, false);
+  const resumed = new SessionStore({ root: join(files.root, 'sessions') });
+  await resumed.init();
+  const reopened = await resumed.open(files.matrix);
+  assert.equal(reopened.extension, 'dotx');
+  assert.deepEqual(await readFile(files.matrix), edited);
+  await resumed.dirty(reopened.id);
+  ticket = await resumed.beginSave(reopened.id);
+  await writeFile(files.matrix, before);
+  await assert.rejects(resumed.accept(reopened.id, reopened.key, { key: reopened.key, status: 6, filetype: 'dotx', userdata: JSON.stringify(ticket) }, edited), { code: 'CONFLICT' });
+  assert.deepEqual(await readFile(files.matrix), before);
+  assert.deepEqual(await readFile(resumed.recoveryPath(reopened.id)), edited);
+});
 
 test('only actual DOTX matrices are listed, and changes in the folder appear on refresh', async context => {
   const files = await fixture(context);

@@ -4,7 +4,8 @@ import { mkdir, readFile, stat, copyFile, rm, rename, chmod } from 'node:fs/prom
 import { join, extname } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { atomicWrite, native } from './files.mjs';
+import { atomicWrite, native, readJSON } from './files.mjs';
+import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
 const execute = promisify(execFile);
 const supported = new Set(['.otf', '.ttf', '.ttc', '.otc', '.dfont']);
@@ -23,31 +24,29 @@ export async function createFontArchive(archive, directory, files) {
 }
 
 export async function discoverMacFonts() {
-  const paths = [];
-  let first;
-  for (let offset = 0; ; offset += 100) {
-    const page = await native('fonts', String(offset), '100');
-    first ||= page;
-    if (page.revision !== first.revision || page.total !== first.total) throw new Error('O catálogo do Mac mudou durante a leitura. Tente novamente.');
-    paths.push(...page.paths);
-    if (paths.length >= page.total) return paths;
-    if (!page.paths.length) throw new Error('O catálogo de fontes retornou uma página incompleta.');
+  const catalog = await native('font-catalog');
+  if (!Array.isArray(catalog.paths) || catalog.paths.some(path => typeof path !== 'string' || !path.startsWith('/'))) {
+    throw new Error('O catálogo de fontes retornou caminhos inválidos.');
   }
+  return catalog.paths;
 }
 
 export class FontSync {
-  constructor({ root, discover = discoverMacFonts, engine = new DockerFonts() }) {
+  constructor({ root, discover = discoverMacFonts, engine = new DockerFonts(), onChange }) {
     this.root = root;
     this.discover = discover;
     this.engine = engine;
+    this.onChange = onChange;
     this.inflight = null;
     this.state = { syncing: false, fontFiles: 0, error: null };
   }
   sync() {
     if (this.inflight) return this.inflight;
     this.state.syncing = true;
-    this.inflight = this.lockedPerform().then(result => {
-      this.state = { ...result, syncing: false, error: null };
+    this.inflight = this.lockedPerform().then(async result => {
+      if (result.changed || this.state.error) await this.onChange?.(result);
+      const { changed, ...catalog } = result;
+      this.state = { ...catalog, syncing: false, error: null };
       return result;
     }).catch(error => {
       this.state = { ...this.state, syncing: false, error: error.message };
@@ -56,9 +55,18 @@ export class FontSync {
     return this.inflight;
   }
   async ensure() {
-    try { return await this.sync(); }
+    try {
+      if (this.inflight || !this.state.revision || this.state.error) await this.sync();
+      else {
+        const checked = this.state;
+        const installed = await this.engine.revision();
+        if (this.inflight) await this.inflight;
+        else if (this.state.error || (this.state === checked && installed !== checked.revision)) await this.sync();
+      }
+      return { ...this.state, changed: false };
+    }
     catch (error) {
-      if (await this.engine.revision().catch(() => '')) return { ...this.state, warning: error.message };
+      if (await this.engine.revision().catch(() => '')) return { ...this.state, changed: false, warning: error.message };
       throw error;
     }
   }
@@ -126,7 +134,8 @@ export function versionFontCatalog(source, prefix) {
 }
 
 export class DockerFonts {
-  constructor() {
+  constructor({ extensionStateRoot = new URL('../data/', import.meta.url) } = {}) {
+    this.extensionStateRoot = extensionStateRoot;
     this.arguments = ['--context', 'colima-onlyoffice'];
   }
   async command(arguments_, timeout = 180000) {
@@ -150,6 +159,8 @@ export class DockerFonts {
     return stdout.trim();
   }
   async install({ directory, files, revision }) {
+    const nativeState = await readJSON(new URL('contextual-indent/state.json', new URL(String(this.extensionStateRoot).replace(/\/?$/, '/'), 'file:///'))).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
+    const cacheRevision = revision + nativeCacheTag(nativeState);
     const identifier = randomUUID();
     const archive = join(directory, '..', `catalog-${identifier}.tar`);
     const catalog = join(directory, '..', `catalog-${identifier}.js`);
@@ -207,7 +218,7 @@ export class DockerFonts {
         mv '${generated}/font_selection.bin' "$DIR/server/FileConverter/bin/font_selection.bin"
         mv '${generated}/AllFonts.js' "$DIR/sdkjs/common/AllFonts.js"
         rm -f "$DIR/sdkjs/common/AllFonts.js.gz" "$DIR/sdkjs/common/Images/"*.gz
-        /usr/bin/documentserver-flush-cache.sh --hash '${revision}'
+        /usr/bin/documentserver-flush-cache.sh --hash '${cacheRevision}'
         chmod a+r '${generated}/catalog.sha256'
         mv '${generated}/catalog.sha256' "$DIR/.mac-fonts-catalog.sha256"
         (cd "$DIR" && sha256sum -c .mac-fonts-catalog.sha256 >/dev/null)

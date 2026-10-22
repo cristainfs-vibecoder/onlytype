@@ -68,29 +68,37 @@
     }
 
     function connect(api) {
-        var control = api.wa, page = control && control.Fc && control.Fc.cl[0];
-        if (!page || typeof page.ti !== 'function' || typeof control.FPf !== 'function') {
+        var maintained = !!api.WordControl;
+        var control = maintained ? api.WordControl : api.wa;
+        var drawing = control && (maintained ? control.m_oDrawingDocument : control.Fc);
+        var page = drawing && (maintained ? drawing.m_arrPages[0] : drawing.cl[0]);
+        var painter = maintained ? 'Draw' : 'ti', repaint = maintained ? 'OnRePaintAttack' : 'FPf';
+        if (!page || typeof page[painter] !== 'function' || typeof control[repaint] !== 'function') {
             throw new Error('Grade indisponível: versão do editor incompatível.');
         }
-        var prototype = Object.getPrototypeOf(page), original = prototype.ti;
+        var prototype = Object.getPrototypeOf(page), original = prototype[painter];
+        function geometry(page) {
+            return maintained
+                ? { Cw: page.width_mm, mz: page.height_mm, tbf: page.margin_left, vbf: page.margin_top, ubf: page.margin_right, sbf: page.margin_bottom }
+                : { Cw: page.Cw, mz: page.mz, tbf: page.tbf, vbf: page.vbf, ubf: page.ubf, sbf: page.sbf };
+        }
         var options = Object.assign({}, defaults);
         try { options = validate(Object.assign({}, defaults, JSON.parse(window.localStorage.getItem(storageKey) || '{}'))); }
         catch (_) { /* Invalid or unavailable browser storage must not affect the editor. */ }
         function screenPainter(context, x, y, width, height, owner) {
             var result = original.apply(this, arguments);
-            if (owner === api) draw(context, this, x, y, width, height, options, api.pca);
+            if (owner === api) draw(context, maintained ? geometry(this) : this, x, y, width, height, options, maintained ? api.isDarkMode : api.pca);
             return result;
         }
         function paint() {
-            prototype.ti = options.enabled ? screenPainter : original;
-            control.FPf();
+            prototype[painter] = options.enabled ? screenPainter : original;
+            control[repaint]();
         }
         paint();
         return {
             getOptions: function () { return Object.assign({}, options); },
             getPage: function () {
-                var first = control.Fc.cl[0];
-                return { Cw: first.Cw, mz: first.mz, tbf: first.tbf, vbf: first.vbf, ubf: first.ubf, sbf: first.sbf };
+                return geometry(maintained ? drawing.m_arrPages[0] : drawing.cl[0]);
             },
             apply: function (value) {
                 options = validate(value);
@@ -98,7 +106,7 @@
                 paint();
             },
             destroy: function () {
-                if (prototype.ti === screenPainter) prototype.ti = original;
+                if (prototype[painter] === screenPainter) prototype[painter] = original;
             }
         };
     }

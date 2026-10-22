@@ -15,6 +15,13 @@ func fail(_ code: String, _ message: String) -> FileFailure {
     FileFailure(code: code, message: message)
 }
 
+func fontCatalog() -> (paths: [String], revision: String) {
+    let urls = CTFontManagerCopyAvailableFontURLs() as! [URL]
+    let paths = Array(Set(urls.filter { $0.isFileURL }.map { $0.resolvingSymlinksInPath().path })).sorted()
+    let revision = SHA256.hash(data: Data(paths.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
+    return (paths, revision)
+}
+
 func bytes(_ url: URL) throws -> Data {
     let attributes = try manager.attributesOfItem(atPath: url.path)
     guard attributes[.type] as? FileAttributeType == .typeRegular else {
@@ -66,20 +73,41 @@ func run(_ arguments: [String]) throws -> [String: Any] {
         NSWorkspace.shared.activateFileViewerSelecting([url])
         return ["revealed": true]
     }
+    if operation == "font-catalog" {
+        guard arguments.count == 1 else { throw fail("INVALID_ARGUMENTS", "Operação de fontes sem argumentos.") }
+        let catalog = fontCatalog()
+        return ["paths": catalog.paths, "total": catalog.paths.count, "revision": catalog.revision]
+    }
     if operation == "fonts" {
         let offset = arguments.count > 1 ? Int(arguments[1]) ?? -1 : 0
         let limit = arguments.count > 2 ? Int(arguments[2]) ?? -1 : 100
         guard offset >= 0, limit >= 1, limit <= 100 else {
             throw fail("INVALID_ARGUMENTS", "Página de fontes inválida.")
         }
-        let urls = CTFontManagerCopyAvailableFontURLs() as! [URL]
-        let paths = Array(Set(urls.filter { $0.isFileURL }.map { $0.resolvingSymlinksInPath().path })).sorted()
-        let revision = SHA256.hash(data: Data(paths.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
-        return ["paths": Array(paths.dropFirst(offset).prefix(limit)), "total": paths.count, "revision": revision]
+        let catalog = fontCatalog()
+        return ["paths": Array(catalog.paths.dropFirst(offset).prefix(limit)), "total": catalog.paths.count, "revision": catalog.revision]
     }
     if operation == "choose" || operation == "choose-copy" || operation == "choose-new" || operation == "choose-folder" {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(.regular)
+        let menu = NSMenu()
+        menu.addItem(NSMenuItem())
+        let edit = NSMenu(title: "Editar")
+        let editItem = NSMenuItem()
+        editItem.submenu = edit
+        menu.addItem(editItem)
+        for (title, action, key) in [
+            ("Desfazer", Selector(("undo:")), "z"),
+            ("Refazer", Selector(("redo:")), "Z"),
+            ("Cortar", #selector(NSText.cut(_:)), "x"),
+            ("Copiar", #selector(NSText.copy(_:)), "c"),
+            ("Colar", #selector(NSText.paste(_:)), "v"),
+            ("Selecionar tudo", #selector(NSText.selectAll(_:)), "a")
+        ] {
+            edit.addItem(withTitle: title, action: action, keyEquivalent: key)
+        }
+        app.mainMenu = menu
+        app.finishLaunching()
         app.activate(ignoringOtherApps: true)
         if operation == "choose-folder" {
             let panel = NSOpenPanel()
@@ -87,6 +115,7 @@ func run(_ arguments: [String]) throws -> [String: Any] {
             panel.canChooseFiles = false
             panel.canChooseDirectories = true
             panel.allowsMultipleSelection = false
+            panel.canCreateDirectories = true
             return ["path": panel.runModal() == .OK ? panel.url?.path as Any : NSNull()]
         }
         if operation == "choose" {

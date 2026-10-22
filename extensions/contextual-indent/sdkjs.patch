@@ -1,0 +1,317 @@
+diff --git a/common/HistoryCommon.js b/common/HistoryCommon.js
+index 051c04b..2c7e58c 100644
+--- a/common/HistoryCommon.js
++++ b/common/HistoryCommon.js
+@@ -2192,6 +2192,7 @@
+ 	window['AscDFH'].historyitem_Style_Link            = window['AscDFH'].historyitem_type_Style | 110;
+ 	window['AscDFH'].historyitem_Style_Custom          = window['AscDFH'].historyitem_type_Style | 111;
+ 	window['AscDFH'].historyitem_Style_StyleId         = window['AscDFH'].historyitem_type_Style | 112;
++	window['AscDFH'].historyitem_Style_NoIndentAfter = window['AscDFH'].historyitem_type_Style | 113;
+ 	//------------------------------------------------------------------------------------------------------------------
+ 	// Types of changes in CStyle classs
+ 	//------------------------------------------------------------------------------------------------------------------
+diff --git a/configs/word.json b/configs/word.json
+index 8aa08c3..fce628b 100644
+--- a/configs/word.json
++++ b/configs/word.json
+@@ -486,7 +486,8 @@
+ 			"pdf/apiBuilder.js",
+ 
+ 			"vendor/easysax.js",
+-			"common/openxml.js"
++			"common/openxml.js",
++			"word/Editor/ContextualFirstLine.js"
+ 		],
+ 		"desktop": {
+ 			"min": [
+diff --git a/word/Editor/ContextualFirstLine.js b/word/Editor/ContextualFirstLine.js
+new file mode 100644
+index 0000000..4c56a32
+--- /dev/null
++++ b/word/Editor/ContextualFirstLine.js
+@@ -0,0 +1,35 @@
++/* Contextual first-line indentation, sdkjs 10.0.0.169.
++ * The native style owns the rule. DOCX preserves raw paragraph formatting;
++ * versioned document properties transport the unsupported style flag only.
++ */
++(function (window) {
++  'use strict';
++  var names={rules:'ScopelNoIndentAfterStyles',originals:'ScopelOriginalFirstLineIndents'};
++  function property(doc,name){var all=doc.CustomProperties.getAllProperties();for(var i=0;i<all.length;i++)if(all[i].asc_getName()===name)return all[i].asc_getValue();return null;}
++  function decode(raw){if(!raw)return null;var data=JSON.parse(raw);if(data.version!==1&&data.version!==2)throw Error('Unsupported contextual indent metadata version');if(!Array.isArray(data.styles)||data.styles.some(function(id){return typeof id!=='string'||!id||id.length>256;}))throw Error('Invalid contextual indent style identities');return data;}
++  function withoutHistory(fn){AscCommon.History.TurnOff();try{return fn();}finally{AscCommon.History.TurnOn();}}
++  function remove(doc,name){var all=doc.CustomProperties.getAllProperties();for(var i=0;i<all.length;i++)if(all[i].asc_getName()===name){doc.CustomProperties.RemoveProperty(i);return;}}
++  function enabled(doc,id){var style=doc.GetStyles().Get(id);return Boolean(style&&style.NoIndentAfter);}
++  function set(doc,id,value){var style=doc.GetStyles().Get(id);if(!style||style.Get_Type()!==1||typeof value!=='boolean')throw Error('Invalid paragraph style rule');style.Set_NoIndentAfter(value);return true;}
++  function applies(p){var doc=p.GetLogicDocument(),previous=p.Get_DocumentPrev();if(!doc||!(previous instanceof AscWord.Paragraph)||previous.Parent!==p.Parent)return false;return enabled(doc,previous.Style_Get()||doc.GetStyles().Get_Default_Paragraph());}
++  function project(p,copy){if(applies(p))copy.Ind.FirstLine=0;return copy;}
++  function prepare(doc){
++    if(!doc.CustomProperties)return;
++    var styles=doc.GetStyles().Style,ids=Object.keys(styles).filter(function(id){return styles[id].Get_Type()===1&&styles[id].NoIndentAfter===true;}).sort();
++    if(!ids.length&&!property(doc,names.rules)&&!property(doc,names.originals))return;
++    withoutHistory(function(){doc.CustomProperties.AddProperty(names.rules,AscCommon.c_oVariantTypes.vtLpwstr,JSON.stringify({version:2,styles:ids}));remove(doc,names.originals);});
++  }
++  function restore(doc,sourceStyles){
++    if(!doc.CustomProperties)return;
++    var data=decode(property(doc,names.rules));if(!data)return;
++    var snapshot=null,raw=property(doc,names.originals);
++    if(data.version===1&&raw){snapshot=JSON.parse(raw);if(snapshot.version!==1||!snapshot.paragraphs||Array.isArray(snapshot.paragraphs)||Object.values(snapshot.paragraphs).some(function(v){return v!==null&&(!Number.isFinite(v)||Math.abs(v)>558.81);}))throw Error('Invalid contextual indent snapshot');}
++    withoutHistory(function(){
++      data.styles.forEach(function(id){var entry=sourceStyles[id];if(entry&&doc.GetStyles().Get(entry.style.Get_Id())&&entry.style.Get_Type()===1)entry.style.Set_NoIndentAfter(true);});
++      // Revision 1 materialized zero in DOCX. Migrate only unchanged zeros;
++      // a nonzero value is an external edit and must never be overwritten.
++      if(snapshot){var ps=doc.GetAllParagraphs(),counts={};ps.forEach(function(p){var id=String(p.GetParaId());counts[id]=(counts[id]||0)+1;});ps.forEach(function(p){var id=String(p.GetParaId());if(counts[id]!==1||p.Pr.Ind.FirstLine!==0||!Object.prototype.hasOwnProperty.call(snapshot.paragraphs,id))return;var value=snapshot.paragraphs[id];p.Pr.Ind.FirstLine=value===null?undefined:value;p.CompiledPr.NeedRecalc=true;});}
++    });
++  }
++  window.AscWord.ContextualFirstLine={names:names,enabled:enabled,set:set,applies:applies,project:project,restore:restore,prepare:prepare};
++})(window);
+diff --git a/word/Editor/GraphicObjects/GraphicObjects.js b/word/Editor/GraphicObjects/GraphicObjects.js
+index f8f3b4b..bc78307 100644
+--- a/word/Editor/GraphicObjects/GraphicObjects.js
++++ b/word/Editor/GraphicObjects/GraphicObjects.js
+@@ -737,6 +737,9 @@ CGraphicObjects.prototype =
+ 			let shape   = drawing ? drawing.GraphicObj : null;
+ 			if (!shape)
+ 				continue;
++			let paragraph = drawing.Get_ParentParagraph();
++			if (!paragraph || !paragraph.IsUseInDocument())
++				continue;
+ 			if (shape.recalcText)
+ 				shape.recalcText();
+ 			if (shape.handleUpdateExtents)
+@@ -749,6 +752,9 @@ CGraphicObjects.prototype =
+ 			let shape   = drawing ? drawing.GraphicObj : null;
+ 			if (!shape)
+ 				continue;
++			let paragraph = drawing.Get_ParentParagraph();
++			if (!paragraph || !paragraph.IsUseInDocument())
++				continue;
+             if (shape.recalculateText)
+                 shape.recalculateText();
+ 		}
+diff --git a/word/Editor/Paragraph.js b/word/Editor/Paragraph.js
+index 75b1ac2..0850958 100644
+--- a/word/Editor/Paragraph.js
++++ b/word/Editor/Paragraph.js
+@@ -11110,6 +11110,7 @@ Paragraph.prototype.Get_CompiledPr = function()
+ 		}
+ 	}
+ 
++	AscWord.ContextualFirstLine.project(this, Pr.ParaPr);
+ 	return Pr;
+ };
+ Paragraph.prototype.getCompiledPr = function()
+diff --git a/word/Editor/Serialize2.js b/word/Editor/Serialize2.js
+index 9d70e92..361e3f2 100644
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -188,7 +188,8 @@ var c_oSer_sts = {
+ 	Style_Locked: 22,
+ 	Style_Personal: 23,
+ 	Style_PersonalCompose: 24,
+-	Style_PersonalReply: 25
++	Style_PersonalReply: 25,
++	Style_NoIndentAfter: 26
+ };
+ var c_oSerProp_tblStylePrType = {
+ 	TblStylePr: 0,
+@@ -1938,6 +1939,7 @@ function BinaryFileWriter(doc, bMailMergeDocx, bMailMergeHtml, isCompatible, opt
+     }
+ 	this.WriteMainTableContent = function()
+     {
++		AscWord.ContextualFirstLine.prepare(this.Document);
+ 		var t = this;
+         //Write SignatureTable
+         this.WriteTable(c_oSerTableTypes.Signature, new BinarySigTableWriter(this.memory, this.Document));
+@@ -2288,6 +2290,7 @@ function BinaryStyleTableWriter(memory, doc, oNumIdMap, copyParams, saveParams)
+ 			this.memory.WriteByte(c_oSer_sts.Style_Link);
+ 			this.memory.WriteString2(style.Link);
+ 		}
++        this.bs.WriteItem(c_oSer_sts.Style_NoIndentAfter, function(){oThis.memory.WriteBool(style.NoIndentAfter === true);});
+         //qFormat
+         if(null != style.qFormat)
+             this.bs.WriteItem(c_oSer_sts.Style_qFormat, function(){oThis.memory.WriteBool(style.qFormat);});
+@@ -7876,6 +7879,7 @@ function BinaryFileReader(doc, openParams)
+ 		this.PreLoadPrepare(bClearStreamOnly, true);
+ 		this.ReadMainTable();
+ 		this.PostLoadPrepare(undefined, true);
++		if (!this.openParams.bCopyPaste) AscWord.ContextualFirstLine.restore(this.Document, this.oReadResult.styles);
+ 		return true;
+ 	};
+     this.Read = function(data)
+@@ -8998,6 +9002,8 @@ function BinaryStyleTableReader(doc, oReadResult, stream)
+             style.Set_Next(this.stream.GetString2LE(length));
+ 		else if(c_oSer_sts.Style_Link == type)
+ 			style.Set_Link(this.stream.GetString2LE(length));
++        else if(c_oSer_sts.Style_NoIndentAfter == type)
++            style.Set_NoIndentAfter(this.stream.GetBool());
+         else if(c_oSer_sts.Style_qFormat == type)
+             style.Set_QFormat(this.stream.GetBool());
+         else if(c_oSer_sts.Style_uiPriority == type)
+diff --git a/word/Editor/Styles.js b/word/Editor/Styles.js
+index c4b156e..1e7be0c 100644
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -255,6 +255,7 @@ function CStyle(Name, BasedOnId, NextId, type, bNoCreateTablePr)
+     this.Type    = (null != type ? type : styletype_Paragraph);
+     this.Link    = null;
+     this.Custom  = false;
++    this.NoIndentAfter = false;
+ 
+     this.qFormat        = null;// false
+     this.uiPriority     = null;// -1
+@@ -298,6 +299,7 @@ CStyle.prototype =
+         var Style = new CStyle();
+ 
+         Style.Name           = this.Name;
++        Style.NoIndentAfter  = this.NoIndentAfter;
+         Style.BasedOn        = this.BasedOn;
+         Style.Next           = this.Next;
+         Style.Type           = this.Type;
+@@ -339,6 +341,7 @@ CStyle.prototype =
+ 			return;
+ 
+ 		this.Set_Name(style.Name);
++		this.Set_NoIndentAfter(style.NoIndentAfter);
+ 		this.Set_BasedOn(style.BasedOn);
+ 		this.Set_Next(style.Next);
+ 		this.Set_Type(style.Type);
+@@ -636,6 +639,14 @@ CStyle.prototype =
+         return this.Next;
+     },
+ 
++	Set_NoIndentAfter : function(Value)
++	{
++		Value = Value === true;
++		if (this.NoIndentAfter === Value) return;
++		AscCommon.History.Add(new CChangesStyleNoIndentAfter(this, this.NoIndentAfter, Value));
++		this.NoIndentAfter = Value;
++	},
++
+ 	Set_Link : function(Value)
+ 	{
+ 		AscCommon.History.Add(new CChangesStyleLink(this, this.Link, Value));
+@@ -690,6 +701,7 @@ CStyle.prototype =
+ 
+     Clear : function(Name, BasedOnId, NextId, Type)
+     {
++        this.Set_NoIndentAfter(false);
+         this.Set_Name(Name);
+         this.Set_BasedOn(BasedOnId);
+         this.Set_Next(NextId);
+@@ -5932,6 +5944,7 @@ CStyle.prototype =
+ 
+     isEqual: function(cStyles, isSimplifyName)
+     {
++        if (Boolean(this.NoIndentAfter) !== Boolean(cStyles.NoIndentAfter)) return false;
+         var result = false;
+         if(this.BasedOn == cStyles.BasedOn && this.GetName(isSimplifyName) == cStyles.GetName(isSimplifyName) && this.Next == cStyles.Next && this.Type == cStyles.Type && this.hidden == cStyles.hidden)
+         {
+@@ -5952,6 +5965,7 @@ CStyle.prototype =
+             || this.BasedOn !== oStyle.BasedOn
+             || this.Next !== oStyle.Next
+             || this.Type !== oStyle.Type
++            || Boolean(this.NoIndentAfter) !== Boolean(oStyle.NoIndentAfter)
+             || this.Link !== oStyle.Link
+             || this.StyleId !== oStyle.StyleId
+             || this.qFormat !== oStyle.qFormat
+@@ -5988,6 +6002,7 @@ CStyle.prototype =
+ 
+ 	Is_Similar : function(oStyle, bSkipLink)
+     {
++        if (Boolean(this.NoIndentAfter) !== Boolean(oStyle.NoIndentAfter)) return false;
+ 		if (this.BasedOn && oStyle.BasedOn)
+ 		{
+ 			let oStyles = this.Parent;
+@@ -6091,6 +6106,7 @@ CStyle.prototype =
+             case AscDFH.historyitem_Style_SemiHidden      :
+             case AscDFH.historyitem_Style_UnhideWhenUsed  :
+             case AscDFH.historyitem_Style_Link            :
++            case AscDFH.historyitem_Style_NoIndentAfter   :
+             {
+                 bNeedRecalc = true;
+                 break;
+@@ -6196,6 +6212,7 @@ CStyle.prototype =
+         this.private_WriterUndefinedNullBool(Writer, this.hidden);
+         this.private_WriterUndefinedNullBool(Writer, this.semiHidden);
+         this.private_WriterUndefinedNullBool(Writer, this.unhideWhenUsed);
++        Writer.WriteBool(this.NoIndentAfter === true);
+ 
+         this.TextPr.Write_ToBinary(Writer);
+         this.ParaPr.Write_ToBinary(Writer);
+@@ -6363,6 +6380,7 @@ CStyle.prototype =
+         this.hidden         = this.private_ReadUndefinedNullBool(Reader);
+         this.semiHidden     = this.private_ReadUndefinedNullBool(Reader);
+         this.unhideWhenUsed = this.private_ReadUndefinedNullBool(Reader);
++        this.NoIndentAfter = Reader.GetBool();
+ 
+         this.TextPr.Read_FromBinary(Reader);
+         this.ParaPr.Read_FromBinary(Reader);
+diff --git a/word/Editor/StylesChanges.js b/word/Editor/StylesChanges.js
+index f13d5fa..0a563a4 100644
+--- a/word/Editor/StylesChanges.js
++++ b/word/Editor/StylesChanges.js
+@@ -63,6 +63,7 @@ AscDFH.changesFactory[AscDFH.historyitem_Style_Hidden]          = CChangesStyleH
+ AscDFH.changesFactory[AscDFH.historyitem_Style_SemiHidden]      = CChangesStyleSemiHidden;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_UnhideWhenUsed]  = CChangesStyleUnhideWhenUsed;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_Link]            = CChangesStyleLink;
++AscDFH.changesFactory[AscDFH.historyitem_Style_NoIndentAfter] = CChangesStyleNoIndentAfter;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_Custom]          = CChangesStyleCustom;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_StyleId]         = CChangesStyleStyleId;
+ 
+@@ -100,6 +101,7 @@ AscDFH.changesRelationMap[AscDFH.historyitem_Style_UiPriority]      = [AscDFH.hi
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_Hidden]          = [AscDFH.historyitem_Style_Hidden];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_SemiHidden]      = [AscDFH.historyitem_Style_SemiHidden];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_UnhideWhenUsed]  = [AscDFH.historyitem_Style_UnhideWhenUsed];
++AscDFH.changesRelationMap[AscDFH.historyitem_Style_NoIndentAfter] = [AscDFH.historyitem_Style_NoIndentAfter];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_Link]            = [AscDFH.historyitem_Style_Link];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_StyleId]         = [AscDFH.historyitem_Style_StyleId];
+ 
+@@ -1050,3 +1052,12 @@ CChangesStylesChangeDefaultParaPr.prototype.private_SetValue = function(Value)
+ {
+ 	this.Class.Default.ParaPr = Value;
+ };
++
++function CChangesStyleNoIndentAfter(Class, Old, New)
++{
++	CChangesStyleBaseBoolProperty.call(this, Class, Old, New);
++}
++CChangesStyleNoIndentAfter.prototype = Object.create(CChangesStyleBaseBoolProperty.prototype);
++CChangesStyleNoIndentAfter.prototype.constructor = CChangesStyleNoIndentAfter;
++CChangesStyleNoIndentAfter.prototype.Type = AscDFH.historyitem_Style_NoIndentAfter;
++CChangesStyleNoIndentAfter.prototype.private_SetValue = function(Value) { this.Class.NoIndentAfter = Value === true; };
+diff --git a/word/apiBuilder.js b/word/apiBuilder.js
+index 56d90f4..03d2779 100644
+--- a/word/apiBuilder.js
++++ b/word/apiBuilder.js
+@@ -17151,6 +17151,13 @@
+ 	 * @returns {boolean}
+ 	 * @see office-js-api/Examples/{Editor}/ApiStyle/Methods/SetName.js
+ 	 */
++	ApiStyle.prototype.GetNoIndentAfter = function() {
++		return AscWord.ContextualFirstLine.enabled(private_GetLogicDocument(), this.Style.Get_Id());
++	};
++	ApiStyle.prototype.SetNoIndentAfter = function(value) {
++		if (this.GetType() !== 'paragraph' || typeof value !== 'boolean') return false;
++		return AscWord.ContextualFirstLine.set(private_GetLogicDocument(), this.Style.Get_Id(), value);
++	};
+ 	ApiStyle.prototype.SetName = function(sStyleName)
+ 	{
+ 		this.Style.Set_Name(sStyleName);
+@@ -17405,6 +17412,7 @@
+ 	{
+ 		var oWriter = new AscJsonConverter.WriterToJSON();
+ 		var oJSON = oWriter.SerWordStyle(this.Style);
++		oJSON["noIndentAfter"] = this.GetNoIndentAfter();
+ 		if (bWriteNumberings)
+ 			oJSON["numbering"] = oWriter.jsonWordNumberings;
+ 		return JSON.stringify(oJSON);
+@@ -35302,6 +35310,8 @@
+ 
+ 	ApiStyle.prototype["GetClassType"]               = ApiStyle.prototype.GetClassType;
+ 	ApiStyle.prototype["GetName"]                    = ApiStyle.prototype.GetName;
++	ApiStyle.prototype["GetNoIndentAfter"] = ApiStyle.prototype.GetNoIndentAfter;
++	ApiStyle.prototype["SetNoIndentAfter"] = ApiStyle.prototype.SetNoIndentAfter;
+ 	ApiStyle.prototype["SetName"]                    = ApiStyle.prototype.SetName;
+ 	ApiStyle.prototype["GetType"]                    = ApiStyle.prototype.GetType;
+ 	ApiStyle.prototype["GetTextPr"]                  = ApiStyle.prototype.GetTextPr;

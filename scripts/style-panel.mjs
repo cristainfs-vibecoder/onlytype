@@ -34,11 +34,14 @@ else if (operation === 'disable') {
       throw Error('Painel desativado: versão do motor não verificada.');
     }
     const config = JSON.parse(await readFile(join(root, 'extensions/style-editor/plugin/panel/config.json'), 'utf8'));
-    const match = /^panel-([a-f0-9]{16})\.html$/.exec(config.variations[0].url);
+    const release = JSON.parse(await readFile(join(root, 'extensions/style-editor/plugin/panel/current.json'), 'utf8'));
+    const match = /^panel-([a-f0-9]{16})\.html$/.exec(release.url);
+    if (config.variations[0].url !== 'entry.html' || match?.[1] !== release.revision) throw Error('Entrada do painel incompatível.');
     if (!match) throw Error('Compile o painel antes de instalar.');
     await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
     await docker('exec', 'onlyoffice-local', 'mkdir', '-p', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
     await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, 'onlyoffice-local:/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor/');
+    await docker('exec', 'onlyoffice-local', 'find', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor', '-type', 'f', '-name', '*.gz', '-delete');
     await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
     await atomicWrite(path, JSON.stringify({ ready: true, enabled: operation === 'sync' ? previous.enabled : test < 0, documents, version, revision: match[1] }));
     console.log('Painel instalado sem modificar arquivos internos do motor.');

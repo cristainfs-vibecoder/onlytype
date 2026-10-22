@@ -62,7 +62,7 @@ async function fixture(context, failure) {
       await writeFile(join(generated, 'Images/font.png'), 'imagem nova');
     }
   }
-  return { root, target, documentserver, parts, engine: new LocalEngine(), plan: { directory, files: ['new.otf'], revision: '1'.repeat(64) } };
+  return { root, target, documentserver, parts, engine: new LocalEngine({ extensionStateRoot: new URL(`file://${root}/data/`) }), plan: { directory, files: ['new.otf'], revision: '1'.repeat(64) } };
 }
 
 for (const failure of ['swap', 'commit', 'catalog']) {

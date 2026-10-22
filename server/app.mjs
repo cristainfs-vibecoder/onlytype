@@ -40,7 +40,7 @@ function json(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, onFontChange,
+export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, engineRevision = '',
   revealFile = path => native('reveal', path) } = {}) {
   await mkdir(root, { recursive: true, mode: 0o700 });
   const credentials = join(root, 'local.json');
@@ -53,9 +53,15 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
     }
   }
   if (!secret || !jwtSecret) throw new Error('Segredos locais ausentes.');
-  const store = new SessionStore({ root: join(root, 'sessions') });
-  await store.init();
   const engine = new Engine({ origin: engineOrigin, secret: jwtSecret });
+  const refreshEditors = async session => {
+    const key = session.key;
+    const revision = session.presenceRevision || 0;
+    const result = await engine.info(key);
+    if (result.error === 1) await store.markEditorMissing(session.id, key, revision);
+  };
+  const store = new SessionStore({ root: join(root, 'sessions'), engineRevision, refreshEditors });
+  await store.init();
   const previewSources = new Map();
   const templates = new Templates({ root: join(root, 'templates'), folder: templatesFolder, renderPreview: async source => {
     const key = randomUUID();
@@ -76,11 +82,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
   let activeCreations = 0;
   const app = { origin: null, store, server: null };
   const pendingSaves = new Map();
-  const syncFonts = async () => {
-    const result = await (fonts?.ensure ? fonts.ensure() : fonts?.sync());
-    if (result?.changed) await onFontChange?.();
-    return result;
-  };
+  const syncFonts = () => fonts?.ensure ? fonts.ensure() : fonts?.sync();
   async function save(id) {
     if (pendingSaves.has(id)) return pendingSaves.get(id);
     const operation = (async () => {
@@ -177,11 +179,21 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         return;
       }
       if (url.pathname === '/api/shutdown' && request.method === 'POST') {
-        if (templates.previewing.size) throw failure('PREVIEW_ACTIVE', 'Aguarde a geração das miniaturas antes de parar o serviço.', 409);
-        if (activeCreations) throw failure('TEMPLATE_ACTIVE', 'Conclua ou cancele a criação do documento antes de parar o serviço.', 409);
-        if (fonts?.state.syncing) throw failure('FONT_SYNC_ACTIVE', 'Aguarde a sincronização das fontes antes de parar o serviço.', 409);
+        const checkBackgroundWork = () => {
+          if (templates.previewing.size) throw failure('PREVIEW_ACTIVE', 'Aguarde a geração das miniaturas antes de parar o serviço.', 409);
+          if (activeCreations) throw failure('TEMPLATE_ACTIVE', 'Conclua ou cancele a criação do documento antes de parar o serviço.', 409);
+          if (fonts?.state.syncing) throw failure('FONT_SYNC_ACTIVE', 'Aguarde a sincronização das fontes antes de parar o serviço.', 409);
+        };
+        checkBackgroundWork();
         const unsaved = [...store.sessions.values()].some(session => store.status(session.id).pending || session.inflight);
         if (unsaved) throw failure('UNSAVED', 'Há alterações pendentes. Salve os originais antes de parar o serviço.', 409);
+        for (const session of store.sessions.values()) {
+          if (!session.closed || session.activeEditors > 0) await refreshEditors(session);
+        }
+        checkBackgroundWork();
+        if ([...store.sessions.values()].some(session => session.activeEditors > 0)) throw failure('EDITOR_OPEN', 'Feche os documentos no editor antes de parar ou alterar o motor.', 409);
+        if ([...store.sessions.values()].some(session => !session.closed)) throw failure('EDITOR_FINISHING', 'Aguarde o editor concluir os salvamentos antes de parar o serviço.', 409);
+        if ([...store.sessions.values()].some(session => store.status(session.id).pending || session.inflight)) throw failure('UNSAVED', 'Há alterações pendentes. Salve os originais antes de parar o serviço.', 409);
         json(response, { stopped: true });
         app.server.close();
         return;
@@ -207,6 +219,14 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         const requested = await bodyJSON(request);
         const chosen = requested.path === undefined ? await native('choose-folder') : requested;
         json(response, chosen.path ? await templates.setWorkFolder(chosen.path) : { cancelled: true });
+        return;
+      }
+      if (url.pathname === '/api/templates/edit' && request.method === 'POST') {
+        const requested = await bodyJSON(request);
+        const matrix = await templates.matrix(requested.id);
+        await syncFonts();
+        const session = await store.open(matrix.path);
+        json(response, { ...store.status(session.id), url: `${app.origin}/?document=${session.id}` });
         return;
       }
       if (url.pathname === '/api/templates/create' && request.method === 'POST') {
@@ -238,7 +258,8 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
       if (action === 'config' && request.method === 'GET') {
         await syncFonts();
         const current = store.get(id);
-        const session = store.status(id).pending || current.error ? current : await store.open(current.path);
+        const revisionChanged = engineRevision && current.engineRevision !== engineRevision;
+        const session = !revisionChanged && (store.status(id).pending || current.error) ? current : await store.open(current.path);
         const base = `${bridgeOrigin}/bridge/${session.id}/${session.key}`;
         const suffix = `?cap=${session.capability}`;
         const config = { documentType: formats[session.extension], type: 'desktop', width: '100%', height: '100%',
