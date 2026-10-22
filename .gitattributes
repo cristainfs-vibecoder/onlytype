@@ -1,0 +1,4 @@
+# Preserve upstream fixtures, patch context and hash-pinned generated SDK bytes.
+extensions/contextual-indent/sdkjs.patch -whitespace
+validation/upstream/sdkjs/word/Editor/Styles.js -whitespace
+validation/engine-built/*.js -whitespace

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { docx } from './helpers.mjs';
 import { sign } from '../server/security.mjs';
+import { FontSync } from '../server/fonts.mjs';
 const { createApp } = await import('../server/app.mjs').catch(() => ({}));
 
 test('JSON requests reject null, arrays and primitive values before operating on files', async context => {
@@ -128,9 +129,13 @@ test('opening and resuming await font sync without modifying the original docume
   const before = await readFile(original);
   let calls = 0;
   const sequence = [];
-  const fonts = { state: { syncing: false }, sync: async () => { calls += 1; sequence.push('fonts'); return { changed: calls === 1 }; } };
-  const app = await createApp({ root: join(root, 'data'), jwtSecret: 'engine-secret', secret: 'local-secret', fonts,
-    onFontChange: async () => { await Promise.resolve(); sequence.push('header'); } });
+  const font = join(root, 'Fonte.otf');
+  await writeFile(font, 'fonte-ficticia');
+  let revision = '';
+  const fonts = new FontSync({ root: join(root, 'fonts'), discover: async () => { calls += 1; sequence.push('fonts'); return [font]; },
+    engine: { revision: async () => revision, install: async plan => { revision = plan.revision; } },
+    onChange: async () => { await Promise.resolve(); sequence.push('header'); } });
+  const app = await createApp({ root: join(root, 'data'), jwtSecret: 'engine-secret', secret: 'local-secret', fonts });
   await app.listen(0);
   context.after(() => new Promise(resolve => app.server.close(resolve)));
   const headers = { authorization: 'Bearer local-secret', 'content-type': 'application/json' };
@@ -139,8 +144,8 @@ test('opening and resuming await font sync without modifying the original docume
   const { id } = await opened.json();
   const config = await fetch(`${app.origin}/api/documents/${id}/config`, { headers });
   assert.equal(config.status, 200);
-  assert.equal(calls, 2);
-  assert.deepEqual(sequence, ['fonts', 'header', 'fonts']);
+  assert.equal(calls, 1);
+  assert.deepEqual(sequence, ['fonts', 'header']);
   fonts.state.syncing = true;
   const shutdown = await fetch(`${app.origin}/api/shutdown`, { method: 'POST', headers });
   assert.equal(shutdown.status, 409);

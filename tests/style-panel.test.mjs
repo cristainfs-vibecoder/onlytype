@@ -7,6 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { atomicWrite } from '../server/files.mjs';
 import { styleEditorPlugin } from '../server/style-editor.mjs';
 import { panelStyles } from '../extensions/style-editor/ui/src/panel-model.js';
+import { defaultOrganization, reconcileOrganization } from '../extensions/style-editor/ui/src/panel-organization.js';
 
 test('the panel can be restricted to a fictitious DOCX independently of the style menu', async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-panel-'));
@@ -42,9 +43,9 @@ test('previews resolve base fonts, explicit false, numbering and indentation wit
 
 test('applying a paragraph style targets only the selected paragraphs without touching runs', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
-  const style = { GetType: () => 'paragraph' };
+  const style = { ToJSON: () => '{}', GetType: () => 'paragraph' };
   const applied = [];
-  const selected = [1, 2].map(index => ({ SetStyle: next => { assert.equal(next, style); applied.push(index); return true; } }));
+  const selected = [1, 2].map(index => ({ SetStyle(next) { assert.equal(next, style); applied.push(index); return this; } }));
   const document = { GetStyle: () => style, GetRangeBySelect: () => ({ GetAllParagraphs: () => selected }) };
   const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Título' } } });
   assert.equal(result.applied, true);
@@ -63,18 +64,38 @@ test('list indentation takes precedence over zero document defaults and SDK font
 
 test('character styles require a selection and unknown styles never mutate the paragraph', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
-  for (const style of [undefined, { GetType: () => 'character' }]) {
+  for (const style of [undefined, { ToJSON: () => '{}', GetType: () => 'character' }]) {
     const document = { GetStyle: () => style, GetRangeBySelect: () => null, GetCurrentParagraph: () => { throw Error('Must not touch current paragraph'); } };
     const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Chosen' } } });
     assert.ok(result.error);
   }
 });
 
+test('a collapsed native range is not a text selection for applying character styles', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  const document = { GetStyle: () => ({ ToJSON: () => '{}', GetType: () => 'run' }), GetRangeBySelect: () => ({ GetText: () => '', SetStyle: () => { throw Error('Must not change paragraph style'); } }) };
+  const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Caractere' } } });
+  assert.match(result.error, /Selecione um trecho/);
+});
+
+test('native run styles are applied as text properties without calling the paragraph-style range setter', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  const style = { ToJSON: () => '{}', GetType: () => 'run' }; let applied;
+  const properties = { SetStyle: value => assert.equal(value, style) };
+  const range = { GetText: () => 'selecionado', SetStyle: () => { throw Error('Must not change paragraph style'); }, SetTextPr: value => { applied = value; return true; } };
+  const document = { GetStyle: () => style, GetRangeBySelect: () => range };
+  const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document, CreateTextPr: () => properties }, Asc: { scope: { panelStyleName: 'Caractere' } } });
+  assert.equal(result.applied, true);
+  assert.equal(applied, properties);
+});
+
 test('panel and child dialog initialize against the panel manifest and reference readable local assets', async () => {
   const directory = new URL('../extensions/style-editor/plugin/panel/', import.meta.url);
   const config = JSON.parse(await readFile(new URL('config.json', directory)));
   assert.equal(config.variations[0].type, 'panelRight');
-  const entry = config.variations[0].url;
+  assert.equal(config.variations[0].url, 'entry.html');
+  assert.ok((await readFile(new URL('entry.html', directory), 'utf8')).includes("cache: 'no-store'"));
+  const entry = JSON.parse(await readFile(new URL('current.json', directory))).url;
   assert.match(entry, /^panel-[a-f0-9]{16}\.html$/);
   const html = await readFile(new URL(entry, directory), 'utf8');
   const dialog = /window\.styleDialogUrl="(dialog-[a-f0-9]{16}\.html)"/.exec(html)[1];
@@ -83,5 +104,142 @@ test('panel and child dialog initialize against the panel manifest and reference
       if (asset[1].endsWith('/v1/plugins.js')) continue;
       assert.ok((await readFile(new URL(asset[1], directory))).length > 0);
     }
+  }
+});
+
+async function panelRuntime() {
+  const source = await readFile(new URL('../extensions/style-editor/ui/src/StylePanel.jsx', import.meta.url), 'utf8');
+  const commands = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  const request = source.slice(source.indexOf('let queue ='), source.indexOf('function StylePanel()'));
+  const effectStart = source.indexOf('  useEffect(() => {\n    let mounted = true;') + '  useEffect(() => {'.length;
+  const effect = source.slice(effectStart, source.indexOf('\n  }, []);', effectStart));
+  const callbacks = new Map();
+  const pluginEvents = new Map();
+  const lifecycle = new Map();
+  const pending = [];
+  let calls = 0;
+  let current = '';
+  let paragraphStyle = 'Normal';
+  let visibility;
+  let organization = defaultOrganization();
+  const messages = [];
+  const nativeStyle = name => { paragraphStyle = name; for (const callback of callbacks.get('asc_onParaStyleName') || []) callback(name); };
+  const style = name => ({ GetName: () => name, GetType: () => 'paragraph', GetTextPr: () => ({ GetFontFamily: () => 'Arial' }),
+    GetParaPr: () => ({ GetNumPr: () => null }), ToJSON: () => JSON.stringify({ styleId: name, rPr: {}, pPr: {} }) });
+  const styles = ['Normal', 'Heading 1', 'Heading 2'].map(style);
+  const editor = { asc_registerCallback: (event, callback) => { if (!callbacks.has(event)) callbacks.set(event, new Set()); callbacks.get(event).add(callback); },
+    asc_unregisterCallback: (event, callback) => { callbacks.get(event)?.delete(callback); if (!callbacks.get(event)?.size) callbacks.delete(event); } };
+  const plugin = { theme: { type: 'dark' }, attachEditorEvent: (event, callback) => pluginEvents.set(event, callback),
+    detachEditorEvent: (event, callback) => { if (pluginEvents.get(event) === callback) pluginEvents.delete(event); },
+    callCommand: () => { throw Error('Catalog reads must not create native builder actions'); } };
+  const context = { Asc: { scope: {}, plugin }, Api: { GetDocument: () => ({ GetAllStyles: () => styles,
+    GetDefaultTextPr: () => ({ ToJSON: () => '{}' }), GetDefaultParaPr: () => ({ ToJSON: () => '{}' }),
+    GetCurrentParagraph: () => ({ GetStyle: () => style(paragraphStyle) }) }) },
+    parent: { Asc: { editor } }, document: { documentElement: { dataset: {} } },
+    readStyleData: (host, command) => { calls += 1; return new Promise(resolve => pending.push({ command: () => command(context.Api), callback: value => resolve(typeof value === 'string' ? JSON.parse(value) : value) })); },
+    editing: { current: null }, panel: { current: {} }, closeModal: { current: null }, refresh: { current: null },
+    setCurrent: value => { current = typeof value === 'function' ? value(current) : value; },
+    lastCatalog: { current: [] },
+    updateOrganization: transform => { organization = transform(organization); }, reconcileOrganization,
+    setStyles() {}, setMessage: value => { if (value) messages.push(value); }, panelStyles, setTimeout, clearTimeout,
+    addEventListener: (event, callback) => lifecycle.set(event, callback),
+    removeEventListener: (event, callback) => { if (lifecycle.get(event) === callback) lifecycle.delete(event); },
+    IntersectionObserver: class { constructor(callback) { visibility = callback; } observe() {} disconnect() {} } };
+  context.window = context;
+  const cleanup = runInNewContext(`${commands}\n${request}\n(() => {${effect}\n})()`, context);
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  async function respond(beforeReturn) {
+    await tick();
+    const next = pending.shift();
+    if (!next) return false;
+    const result = next.command();
+    beforeReturn?.();
+    // Native builder completion updates the cursor even for a read-only command.
+    pluginEvents.get('onTargetPositionChanged')?.();
+    next.callback(result);
+    await tick();
+    return true;
+  }
+  await tick();
+  return { nativeStyle, respond, get calls() { return calls; }, get current() { return current; },
+    get listeners() { return [...callbacks.values()].reduce((total, set) => total + set.size, 0); },
+    undo: () => { for (const callback of callbacks.get('asc_onUndoRedo') || []) callback(); },
+    pagehide: () => lifecycle.get('pagehide')?.({ persisted: true }),
+    pageshow: () => lifecycle.get('pageshow')?.({ persisted: true }),
+    geometry: () => pluginEvents.get('onTargetPositionChanged')?.(),
+    visibility: visible => visibility([{ isIntersecting: visible }]),
+    async close() { cleanup(); while (await respond()) {} assert.equal(callbacks.size, 0); assert.equal(pluginEvents.size, 0); assert.equal(lifecycle.size, 0); assert.deepEqual(messages, [], 'Catalog refresh must complete without swallowed exceptions'); } };
+}
+
+test('the parent editor callback is released on pagehide and restored once after a persisted return', async () => {
+  const panel = await panelRuntime();
+  try {
+    await panel.respond();
+    for (let i = 0; i < 3; i += 1) {
+      panel.pagehide();
+      assert.equal(panel.listeners, 0);
+      panel.pageshow();
+      await panel.respond();
+      assert.equal(panel.listeners, 3);
+    }
+  } finally { await panel.close(); }
+});
+
+test('the panel keeps its style catalog when the current selection has no readable paragraph', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  const document = { GetAllStyles: () => [], GetDefaultTextPr: () => ({ ToJSON: () => '{}' }),
+    GetDefaultParaPr: () => ({ ToJSON: () => '{}' }), GetCurrentParagraph: () => { throw Error('Shape selection'); } };
+  const result = runInNewContext(`${source}\nreadPanelStyles()`, { Api: { GetDocument: () => document } });
+  assert.equal(typeof result, 'string');
+  assert.deepEqual(JSON.parse(result), { styles: [], defaults: { text: {}, paragraph: {} }, current: '' });
+});
+
+test('native style notifications update the panel without a cursor-query feedback loop or a stale snapshot', async () => {
+  const panel = await panelRuntime();
+  try {
+    assert.equal(panel.calls, 1);
+    await panel.respond(() => panel.nativeStyle('Heading 2'));
+    for (let i = 0; i < 5; i += 1) await panel.respond();
+    assert.equal(panel.calls, 1, 'Reading styles must not start a repeating current-paragraph query');
+    assert.equal(panel.current, 'Heading 2', 'A newer native selection must win over the catalog snapshot');
+    for (let i = 0; i < 100; i += 1) panel.geometry();
+    panel.nativeStyle('Heading 1');
+    panel.nativeStyle('Normal');
+    assert.equal(panel.current, 'Normal');
+    assert.equal(panel.calls, 1);
+    panel.visibility(false);
+    panel.nativeStyle('Heading 2');
+    panel.visibility(true);
+    await panel.respond();
+    assert.equal(panel.calls, 2);
+    assert.equal(panel.current, 'Heading 2');
+    panel.undo();
+    await panel.respond();
+    assert.equal(panel.calls, 3, 'Undo must refresh restored styles without a builder command');
+  } finally { await panel.close(); }
+});
+
+
+test('applying a style to the current paragraph accepts the native chainable return', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  const style = { ToJSON: () => '{}', GetType: () => 'paragraph' };
+  const paragraph = { style: 'Normal', SetStyle(next) { this.style = next; return this; } };
+  const document = { GetStyle: () => style, GetRangeBySelect: () => null, GetCurrentParagraph: () => paragraph };
+  const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Título' } } });
+  assert.equal(result.applied, true);
+  assert.equal(paragraph.style, style);
+});
+
+test('an explicit paragraph style rejection or exception is not reported as success', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  const style = { ToJSON: () => '{}', GetType: () => 'paragraph' };
+  for (const behavior of ['false', 'null', 'throw']) {
+    let later = 0;
+    const selected = [{ SetStyle() { if (behavior === 'throw') throw Error('native failure'); return behavior === 'false' ? false : null; } }, { SetStyle() { later++; return this; } }];
+    const document = { GetStyle: () => style, GetRangeBySelect: () => ({ GetAllParagraphs: () => selected }) };
+    const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Título' } } });
+    assert.ok(result.error, behavior);
+    assert.equal(result.applied, undefined, behavior);
+    assert.equal(later, 0, behavior);
   }
 });

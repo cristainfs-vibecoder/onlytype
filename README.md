@@ -4,7 +4,7 @@ ONLYOFFICE Docs Community 10.0.0-169 ARM64, integrado aos arquivos originais do 
 
 ## Preparar a instalação
 
-Requer macOS em Apple Silicon, Node.js com `fetch` e `node:test`, as ferramentas de linha de comando do Xcode, Colima e a CLI do Docker. Instale esses pré-requisitos antes de executar `./onlyoffice.command start`. A primeira inicialização prepara o motor, gera o segredo JWT local e compila o auxiliar Swift. A interface deve ser aberta no navegador interno do Codex.
+Requer macOS em Apple Silicon, Node.js com `fetch` e `node:test`, as ferramentas de linha de comando do Xcode, Colima e a CLI do Docker. Instale esses pré-requisitos antes de executar `./onlyoffice.command start`. A primeira inicialização prepara o motor, gera o segredo JWT local e compila o auxiliar Swift. A interface pode ser usada no aplicativo macOS ou no navegador interno do Codex.
 
 O repositório inclui o código e os arquivos compilados da janela de estilos. Para recompilar essa janela:
 
@@ -21,6 +21,20 @@ npm test
 ```
 
 Credenciais, sessões, fontes copiadas do Mac, documentos e recuperações em `data/`, o auxiliar compilado em `bin/`, dependências e `Arquivos de trabalho/` permanecem fora do Git. Cada instalação gera seus próprios segredos e dados locais.
+
+## Aplicativo macOS
+
+O aplicativo está em `~/Applications/ONLYOFFICE Local.app`. Abra pelo Finder ou Spotlight, mesmo com o Codex fechado: ele inicia ou reutiliza os mesmos serviços de produção. A janela usa AppKit/WKWebView, sem dependências novas de execução. As personalizações vêm desta instalação; reabrir o editor recebe mudanças de interface, e mudanças no servidor ou motor exigem o reinício apropriado dos serviços.
+
+Fechar a janela mantém o editor e os serviços em segundo plano. O ícone de documento na barra de menus permite **Abrir ONLYOFFICE** ou **Encerrar completamente**. ⌘Q também solicita o encerramento completo: salva o documento, verifica sessões e operações pendentes e só então para a ponte e o contêiner. Documentos abertos no Codex impedem essa parada. O Colima compartilhado permanece ativo para preservar os outros ambientes.
+
+Para recompilar o aplicativo após mudar a janela nativa:
+
+```sh
+npm run build:desktop -- "/Users/usuario/Applications/ONLYOFFICE Local.app"
+```
+
+O bundle novo é assinado e verificado antes de substituir o anterior, que fica em `.previous`. Preferências da janela usam armazenamento próprio, separado do navegador do Codex. Se outra sessão impedir um encerramento completo, o documento é reaberto pela mesma URL, podendo reiniciar seleção e histórico; fechar e reabrir apenas a janela preserva a sessão.
 
 ## Abrir e salvar
 

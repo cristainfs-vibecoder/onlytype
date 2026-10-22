@@ -3,6 +3,23 @@ import { failure } from './files.mjs';
 
 export class Engine {
   constructor({ origin, secret }) { this.origin = new URL(origin).origin; this.secret = secret; }
+  async info(key) {
+    const payload = { c: 'info', key };
+    const token = sign(payload, this.secret);
+    try {
+      const response = await fetch(`${this.origin}/coauthoring/CommandService.ashx`, {
+        method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...payload, token }), signal: AbortSignal.timeout(15000), redirect: 'error',
+      });
+      if (!response.ok) throw new Error('HTTP');
+      const result = await response.json();
+      if (!result || (result.key !== undefined && result.key !== key) || ![0, 1].includes(result.error)
+        || (result.error === 0 && (!Array.isArray(result.users) || !result.users.every(user => typeof user === 'string')))) throw new Error('Protocol');
+      return result;
+    } catch {
+      throw failure('ENGINE_PRESENCE', 'Não foi possível confirmar as sessões no motor. Mantenha o serviço em execução e tente novamente.', 503);
+    }
+  }
   async forceSave(key, ticket) {
     const payload = { c: 'forcesave', key, userdata: JSON.stringify(ticket) };
     const token = sign(payload, this.secret);

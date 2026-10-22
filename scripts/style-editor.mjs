@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { patchView, patchController, hashes, version } from '../extensions/style-editor/menu-patch.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
+import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -73,7 +74,8 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
     if (error.code !== 'ENOENT') throw error;
     return null;
   });
-  const headerTag = headerState?.ready ? `_header_${headerState.revision}` : '';
+  const nativeState = await readJSON(join(root, 'data/contextual-indent/state.json')).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
+  const headerTag = (headerState?.ready ? `_header_${headerState.revision}` : '') + nativeCacheTag(nativeState);
   const cacheBase = fontRevision + (gridState?.ready && /^[a-f0-9]{16}$/.test(gridState.revision) ? `_grid_${gridState.revision}` : '');
   const staging = await mkdtemp(join(tmpdir(), 'onlyoffice-style-install-'));
   try {
@@ -81,6 +83,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
     if (operation !== 'disable') {
       await docker('exec', 'onlyoffice-local', 'mkdir', '-p', plugin);
       await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, `onlyoffice-local:${plugin}/`);
+      await docker('exec', 'onlyoffice-local', 'find', plugin, '-type', 'f', '-name', '*.gz', '-delete');
       await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', plugin);
     }
     for (const [kind, path] of Object.entries(paths)) {
@@ -95,7 +98,8 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       if (!/^dialog-[a-f0-9]{16}\.html$/.test(entry)) throw new Error('Compile a janela de estilos antes de instalar.');
       const suffix = entry.slice(7, -5);
       const files = ['config.json', entry, `ui-${suffix}.js`, `ui-${suffix}.css`, `commands-${suffix}.js`];
-      revision = digest(Buffer.concat(await Promise.all(files.map(file => readFile(join(root, 'extensions/style-editor/plugin', file)))))).slice(0, 16);
+      const pluginAssets = await Promise.all(files.map(file => readFile(join(root, 'extensions/style-editor/plugin', file))));
+      revision = digest(Buffer.concat([...pluginAssets, patched.view, patched.controller])).slice(0, 16);
     }
     await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: operation !== 'disable', enabled: operation === 'disable' ? false : operation === 'sync' ? state.enabled : testIndex < 0,

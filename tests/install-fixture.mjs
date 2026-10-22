@@ -1,0 +1,9 @@
+import{mkdtemp,mkdir,readFile,writeFile,rm,rename}from'node:fs/promises';import{tmpdir}from'node:os';import{join}from'node:path';import{gzipSync}from'node:zlib';import{createHash}from'node:crypto';
+export const fixtureAssets=['sdk-all.js','sdk-all.js.gz','sdk-all-min.js','sdk-all-min.js.gz','sdk-all.bin','sdk-all.cache'];
+const hash=x=>createHash('sha256').update(x).digest('hex');
+export function fixtureOptions(root,{crashAfter=0}={}){
+ const live=join(root,'live'),stock={'sdk-all.js':Buffer.from('stock-main'),'sdk-all-min.js':Buffer.from('stock-base'),'sdk-all.bin':Buffer.from('stock-bytecode'),'sdk-all.cache':Buffer.from('stock-cache')};for(const n of ['sdk-all.js','sdk-all-min.js'])stock[n+'.gz']=gzipSync(stock[n]);let flushed=0,steps=0;const checkpoint=()=>{if(++steps===crashAfter)process.kill(process.pid,'SIGKILL')};
+ const io={readAsset:async n=>readFile(join(live,n)).catch(e=>{if(e.code==='ENOENT')return null;throw e}),putAsset:async(n,b)=>{await writeFile(join(live,n+'.new'),b);await rename(join(live,n+'.new'),join(live,n));checkpoint()},removeAsset:async n=>{await rm(join(live,n),{force:true});checkpoint()},flush:async()=>{flushed++;checkpoint()},ensureIdle:async()=>{}};
+ const options={directory:join(root,'state'),source:{'sdk-all.js':Buffer.from('modified-main'),'sdk-all-min.js':Buffer.from('modified-base')},initialOriginals:stock,stockHashes:{'sdk-all.js':hash(stock['sdk-all.js']),'sdk-all-min.js':hash(stock['sdk-all-min.js'])},...io};return{root,live,stock,options,io,flushed:()=>flushed};
+}
+export async function fixture(t){const root=await mkdtemp(join(tmpdir(),'onlyoffice-install-'));t.after(()=>rm(root,{recursive:true,force:true}));const f=fixtureOptions(root);await mkdir(f.live);for(const n of fixtureAssets)await writeFile(join(f.live,n),f.stock[n]);return f;}

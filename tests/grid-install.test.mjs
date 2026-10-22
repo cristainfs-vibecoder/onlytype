@@ -14,7 +14,7 @@ const native = '/var/www/onlyoffice/documentserver/';
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-grid-install-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const path of ['scripts/grid.mjs', 'server/files.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js',
+  for (const path of ['scripts/grid.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js',
     'extensions/grid/bundle.mjs', 'extensions/grid/dialog.js', 'extensions/grid/dialog.html', 'extensions/grid/dialog.css',
     'public/components/quill/design-system.css', 'public/components/quill/components.css',
     'public/components/quill/icons.svg', 'public/components/quill/fonts/inter-latin-wght-normal.woff2']) {
@@ -26,6 +26,8 @@ async function fixture(context) {
   const paths = { controller: native + 'web-apps/apps/documenteditor/main/app/controller/ViewTab.js', sdk: native + 'sdkjs/word/sdk-all.js', sdkMin: native + 'sdkjs/word/sdk-all-min.js' };
   let patch = await readFile(join(root, 'extensions/grid/patch.mjs'), 'utf8');
   for (const key of Object.keys(sources)) patch = patch.replace(hashes[key], digest(sources[key]));
+  const maintainedSources = { sdkMaintained: 'sdk-maintained-main', sdkMinMaintained: 'sdk-maintained-min', sdkMaintainedPrevious: 'sdk-maintained-previous-main' };
+  for (const [key, source] of Object.entries(maintainedSources)) if (hashes[key]) patch = patch.replace(hashes[key], digest(source));
   await writeFile(join(root, 'extensions/grid/patch.mjs'), patch);
   const asset = key => join(root, 'engine', paths[key]);
   const restore = async () => {
@@ -76,7 +78,7 @@ else if(args[2]?.endsWith('flush-cache.sh')) {
     env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: root, ...env }
   });
   const state = async () => JSON.parse(await readFile(join(root, 'data/grid/state.json'), 'utf8'));
-  return { root, sources, asset, restore, run, state };
+  return { root, sources, maintainedSources, asset, restore, run, state };
 }
 
 test('grid installation survives recreated assets and disabling restores byte-identical JS and gzip', async context => {
@@ -179,13 +181,13 @@ test('a verified native gzip recovers a patched JS even if its plain backup is c
 
 test('grid and style installers serialize shared cache changes across both extensions', async context => {
   const setup = await fixture(context);
-  for (const file of ['scripts/style-editor.mjs', 'extensions/style-editor/menu-patch.mjs']) {
+  for (const file of ['scripts/style-editor.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs']) {
     await mkdir(dirname(join(setup.root, file)), { recursive: true });
     await cp(new URL(`../${file}`, import.meta.url), join(setup.root, file));
   }
   await cp(new URL('../extensions/style-editor/plugin', import.meta.url), join(setup.root, 'extensions/style-editor/plugin'), { recursive: true });
   const { hashes } = await import('../extensions/style-editor/menu-patch.mjs');
-  const samples = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;' };
+  const samples = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});' };
   let patch = await readFile(join(setup.root, 'extensions/style-editor/menu-patch.mjs'), 'utf8');
   for (const [kind, source] of Object.entries(samples)) {
     patch = patch.replace(hashes[kind], digest(source));
@@ -213,4 +215,56 @@ test('grid and style installers serialize shared cache changes across both exten
   const sequence = (await readFile(join(setup.root, 'sequence'), 'utf8')).trim().split('\n');
   assert.ok(sequence.indexOf('style:preflight') > sequence.indexOf('grid:flush'), sequence.join(', '));
   assert.match(await readFile(join(setup.root, 'cache-tag'), 'utf8'), /^a{64}_grid_[a-f0-9]{16}_header_c{16}$/);
+});
+
+test('a self-declared maintained SDK with unknown hashes is refused and the owned grid is restored', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  const main = 'unknown-maintained-sdk', min = 'unknown-maintained-sdk-min';
+  await writeFile(setup.asset('sdk'), main);
+  await writeFile(setup.asset('sdkMin'), min);
+  await mkdir(join(setup.root, 'data/contextual-indent'), { recursive: true });
+  await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify({ enabled: true, installing: false, version: '10.0.0-169', built: { 'sdk-all.js': digest(main), 'sdk-all-min.js': digest(min) } }));
+  await assert.rejects(setup.run('sync'), /SDK incompatível/);
+  assert.equal((await setup.state()).ready, false);
+  assert.equal(digest(await readFile(setup.asset('controller'))), digest(setup.sources.controller));
+});
+
+test('the verified maintained SDK pair is accepted while a mixed pair is refused', async context => {
+  const setup = await fixture(context);
+  const main = setup.maintainedSources.sdkMaintained, min = setup.maintainedSources.sdkMinMaintained;
+  await writeFile(setup.asset('sdk'), main);
+  await writeFile(setup.asset('sdkMin'), min);
+  await mkdir(join(setup.root, 'data/contextual-indent'), { recursive: true });
+  const state = { enabled: true, installing: false, version: '10.0.0-169', built: { 'sdk-all.js': digest(main), 'sdk-all-min.js': digest(min) } };
+  await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify(state));
+  await setup.run('enable');
+  assert.equal((await setup.state()).ready, true);
+  await writeFile(setup.asset('sdkMin'), setup.sources.sdkMin);
+  state.built['sdk-all-min.js'] = digest(setup.sources.sdkMin);
+  await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify(state));
+  await assert.rejects(setup.run('sync'), /SDK incompatível/);
+  assert.equal((await setup.state()).ready, false);
+});
+
+
+test('grid remains active when a failed SDK activation rolls back to the previous approved pair', async context => {
+  const setup = await fixture(context);
+  const min = setup.maintainedSources.sdkMinMaintained;
+  await mkdir(join(setup.root, 'data/contextual-indent'), { recursive: true });
+  const activate = async main => {
+    await writeFile(setup.asset('sdk'), main);
+    await writeFile(setup.asset('sdkMin'), min);
+    await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify({
+      enabled: true, installing: false, version: '10.0.0-169',
+      built: { 'sdk-all.js': digest(main), 'sdk-all-min.js': digest(min) },
+    }));
+  };
+  await activate(setup.maintainedSources.sdkMaintained);
+  await setup.run('enable');
+  const controller = digest(await readFile(setup.asset('controller')));
+  await activate(setup.maintainedSources.sdkMaintainedPrevious);
+  await setup.run('sync');
+  assert.equal((await setup.state()).ready, true);
+  assert.equal(digest(await readFile(setup.asset('controller'))), controller);
 });

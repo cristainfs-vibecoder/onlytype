@@ -8,6 +8,7 @@ import { Templates } from '../server/templates.mjs';
 import { createApp } from '../server/app.mjs';
 import { verify } from '../server/security.mjs';
 import { docx } from './helpers.mjs';
+import { FontSync } from '../server/fonts.mjs';
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64');
 
@@ -146,6 +147,14 @@ test('a cached preview does not wait for another template conversion', async con
 
 test('preview HTTP authenticates images, converts the first page locally and expires the source capability', async context => {
   const files = await fixture(context);
+  const font = join(files.root, 'Fonte.otf');
+  await writeFile(font, 'fonte-ficticia');
+  let discoveries = 0;
+  let publications = 0;
+  let revision = '';
+  const fonts = new FontSync({ root: join(files.root, 'fonts'), discover: async () => { discoveries += 1; return [font]; },
+    engine: { revision: async () => revision, install: async plan => { revision = plan.revision; } },
+    onChange: async () => { publications += 1; } });
   let app;
   let source;
   let conversions = 0;
@@ -176,7 +185,7 @@ test('preview HTTP authenticates images, converts the first page locally and exp
   context.after(() => new Promise(resolve => engine.close(resolve)));
   const engineOrigin = `http://127.0.0.1:${engine.address().port}`;
   app = await createApp({ root: join(files.root, 'app'), templatesFolder: files.folder, engineOrigin,
-    jwtSecret: 'engine-secret', secret: 'local-secret' });
+    jwtSecret: 'engine-secret', secret: 'local-secret', fonts });
   await app.listen(0);
   context.after(() => new Promise(resolve => app.server.close(resolve)));
   const endpoint = `${app.origin}/api/templates/preview?id=Modelo.dotx`;
@@ -188,6 +197,15 @@ test('preview HTTP authenticates images, converts the first page locally and exp
   assert.deepEqual(Buffer.from(await preview.arrayBuffer()), png);
   assert.equal((await fetch(`${app.origin}${source.pathname}${source.search}`)).status, 403);
   assert.equal((await fetch(endpoint, { headers })).status, 200);
+  assert.equal((await fetch(endpoint, { headers })).status, 200);
+  assert.equal(discoveries, 1);
+  assert.equal(publications, 1);
   assert.equal(conversions, 1);
+  await writeFile(font, 'fonte-ficticia-atualizada');
+  await fonts.sync();
+  assert.equal((await fetch(endpoint, { headers })).status, 200);
+  assert.equal(conversions, 2);
+  assert.equal(discoveries, 2);
+  assert.equal(publications, 2);
   assert.equal(app.store.sessions.size, 0);
 });

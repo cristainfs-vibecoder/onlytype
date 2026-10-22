@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { patchHeader, hashes, version } from '../extensions/header/patch.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
+import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -30,8 +31,9 @@ async function flush(revision) {
   if (!/^[a-f0-9]{64}$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
   const styles = await optionalJSON(join(root, 'data/style-editor/state.json'));
   const grid = await optionalJSON(join(root, 'data/grid/state.json'));
+  const nativeState = await optionalJSON(join(root, 'data/contextual-indent/state.json'));
   const tag = fonts + (grid?.ready ? `_grid_${grid.revision}` : '') + (styles?.ready ? `_style_${styles.revision}` : '') + (revision ? `_header_${revision}` : '');
-  await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag);
+  await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag + nativeCacheTag(nativeState));
 }
 
 async function readAssets(state) {

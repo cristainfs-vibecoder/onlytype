@@ -98,3 +98,25 @@ test('enabling wraps the native screen painter, disabling restores it, and expor
   assert.ok(nativeCalls >= 3);
   assert.equal(JSON.parse([...saved.values()][0]).enabled, false);
 });
+
+test('grid uses the verified maintained SDK page painter, geometry and repaint without changing document state', async () => {
+  const { grid } = await fixture();
+  let calls = 0, repaints = 0;
+  class Page { Draw() { calls++; return 'native'; } }
+  const original = Page.prototype.Draw;
+  const page = Object.assign(new Page(), { width_mm: 100, height_mm: 100, margin_left: 10, margin_top: 20, margin_right: 90, margin_bottom: 80 });
+  const screen = canvas();
+  const api = { isDarkMode: true, WordControl: { m_oDrawingDocument: { m_arrPages: [page] }, OnRePaintAttack() { repaints++; page.Draw(screen, 5, 7, 200, 200, api); } } };
+  const connection = grid.connect(api);
+  assert.equal(Page.prototype.Draw, original);
+  assert.deepEqual(JSON.parse(JSON.stringify(connection.getPage())), { Cw: 100, mz: 100, tbf: 10, vbf: 20, ubf: 90, sbf: 80 });
+  connection.apply({ ...grid.defaults, enabled: true, horizontal: 72, vertical: 72 });
+  assert.deepEqual(screen.lines[0], [25.5, 47, 25.5, 167]);
+  assert.equal(screen.globalCompositeOperation, 'screen');
+  const exported = canvas('export');
+  assert.equal(page.Draw(exported, 5, 7, 200, 200, api), 'native');
+  assert.equal(exported.lines.length, 0);
+  connection.apply({ ...grid.defaults, enabled: false });
+  assert.equal(Page.prototype.Draw, original);
+  assert.ok(calls >= 3 && repaints >= 2);
+});

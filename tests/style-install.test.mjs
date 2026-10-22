@@ -15,12 +15,12 @@ const native = '/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-style-installer-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ['scripts/style-editor.mjs', 'server/files.mjs', 'extensions/style-editor/menu-patch.mjs']) {
+  for (const file of ['scripts/style-editor.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs']) {
     await mkdir(dirname(join(root, file)), { recursive: true });
     await cp(new URL(`../${file}`, import.meta.url), join(root, file));
   }
   await cp(new URL('../extensions/style-editor/plugin', import.meta.url), join(root, 'extensions/style-editor/plugin'), { recursive: true });
-  const sources = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;' };
+  const sources = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});' };
   let patchSource = await readFile(join(root, 'extensions/style-editor/menu-patch.mjs'), 'utf8');
   for (const kind of Object.keys(sources)) patchSource = patchSource.replace(hashes[kind], digest(sources[kind]));
   await writeFile(join(root, 'extensions/style-editor/menu-patch.mjs'), patchSource);
@@ -133,4 +133,19 @@ test('style installation and removal retain the grid cache revision', async cont
   assert.match(await readFile(join(setup.root, 'cache-tag'), 'utf8'), /^a{64}_grid_1234567890abcdef_style_/);
   await setup.run('disable');
   assert.equal(await readFile(join(setup.root, 'cache-tag'), 'utf8'), 'a'.repeat(64) + '_grid_1234567890abcdef');
+});
+
+test('toolbar code changes invalidate browser caches even when dialog assets are identical', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  const before = await setup.state();
+  const path = join(setup.root, 'extensions/style-editor/menu-patch.mjs');
+  const source = await readFile(path, 'utf8');
+  await writeFile(path, source.replace("caption: 'Editar estilo…'", "caption: 'Editar estilo… '"));
+  await setup.run('sync');
+  const after = await setup.state();
+  assert.notEqual(after.patched.view, before.patched.view);
+  assert.notEqual(after.revision, before.revision);
+  await setup.run('disable');
+  for (const kind of Object.keys(setup.sources)) assert.equal(await readFile(setup.asset(kind), 'utf8'), setup.sources[kind]);
 });

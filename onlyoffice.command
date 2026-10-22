@@ -1,6 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+NODE="${ONLYOFFICE_NODE:-node}"
 
 APP_DIR="${0:A:h}"
 DOCKER_CONTEXT="colima-onlyoffice"
@@ -37,9 +38,11 @@ case "${1:-start}" in
         --log-opt max-size=10m --log-opt max-file=3 \
         "$IMAGE" >/dev/null
     fi
-    for attempt in {1..120}; do
-      if [[ "$(curl --silent --max-time 2 http://127.0.0.1/healthcheck || true)" == "true" ]]; then
-        node "$APP_DIR/scripts/service.mjs" start >/dev/null
+    for attempt in {1..300}; do
+      if [[ "$(curl --silent --max-time 2 http://127.0.0.1/healthcheck || true)" == "true" ]] && \
+        docker --context "$DOCKER_CONTEXT" exec "$CONTAINER" sh -ec \
+          'test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all.js.gz && test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all-min.js.gz'; then
+        "$NODE" "$APP_DIR/scripts/service.mjs" start >/dev/null
         printf '\nONLYOFFICE pronto. Abra no navegador interno do Codex:\n%s\n' "$URL"
         exit 0
       fi
@@ -49,14 +52,14 @@ case "${1:-start}" in
     exit 1
     ;;
   stop)
-    node "$APP_DIR/scripts/service.mjs" stop
+    "$NODE" "$APP_DIR/scripts/service.mjs" stop
     if docker --context "$DOCKER_CONTEXT" info >/dev/null 2>&1; then
       docker --context "$DOCKER_CONTEXT" stop --timeout 60 "$CONTAINER" >/dev/null
     fi
     colima stop onlyoffice
     ;;
   status)
-    node "$APP_DIR/scripts/service.mjs" status
+    "$NODE" "$APP_DIR/scripts/service.mjs" status
     colima status onlyoffice
     docker --context "$DOCKER_CONTEXT" ps --all --filter "name=^/${CONTAINER}$" \
       --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'

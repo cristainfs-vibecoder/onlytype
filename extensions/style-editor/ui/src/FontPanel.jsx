@@ -16,7 +16,7 @@ export function FontPanel({ values, fonts, highlights, onChange }) {
     <section className="sd-font-main" role="group" aria-label="Fonte">
       <div className="sd-font-row">
         <PropertyRow label="Família" stacked className="sd-style-field sd-font-family">
-          <AppSelect label="Família" value={values.fontFamily || ''} options={families.length ? families : [{ value: '', label: 'Automática', disabled: true }]} onValueChange={next => onChange({ fontFamily: next })} renderOption={option => <span style={{ fontFamily: `"${option.label.replaceAll('"', '')}", serif` }}>{option.label}</span>} />
+          <AppSelect label="Família" itemClassName="sd-font-family-option" value={values.fontFamily || ''} options={families.length ? families : [{ value: '', label: 'Automática', disabled: true }]} onValueChange={next => onChange({ fontFamily: next })} renderOption={option => <span style={{ fontFamily: `"${option.label.replaceAll('"', '')}", serif` }}>{option.label}</span>} />
         </PropertyRow>
         <PropertyRow label="Tamanho" stacked className="sd-style-field sd-font-size">
           <NumericStepper label="Tamanho da fonte" value={values.fontSize == null ? undefined : values.fontSize / 2} unit="pt" min={.5} max={1638} step={.5} onValueChange={next => onChange({ fontSize: Math.round(next * 2) })} />

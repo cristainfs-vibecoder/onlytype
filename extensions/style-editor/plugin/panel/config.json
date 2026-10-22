@@ -1,11 +1,11 @@
 {
   "name": "Estilos",
   "guid": "asc.{3D37F290-C754-4F5A-AB7C-12E533CDBA63}",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "variations": [
     {
       "description": "Estilos",
-      "url": "panel-f5a7309a29861350.html",
+      "url": "entry.html",
       "type": "panelRight",
       "isViewer": false,
       "EditorsSupport": [

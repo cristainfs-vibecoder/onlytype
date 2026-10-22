@@ -193,5 +193,42 @@ test('a process killed after receiving recovery bytes can recover them after res
   const restarted = new SessionStore({ root: join(files.root, 'data') });
   await restarted.init();
   assert.deepEqual(await readFile(restarted.recoveryPath(files.session.id)), await readFile(files.edited));
-  assert.equal(restarted.status(files.session.id).pending, true);
+  assert.deepEqual(await readFile(files.original), await readFile(files.edited));
+  assert.equal(restarted.status(files.session.id).pending, false);
+});
+
+async function durableStage(context) {
+  const files=await fixture(context);
+  await files.store.dirty(files.session.id);
+  const ticket=await files.store.beginSave(files.session.id);
+  const bytes=await readFile(files.edited);
+  const {createHash}=await import('node:crypto');
+  const candidate={name:'recovery-staged.docx',hash:createHash('sha256').update(bytes).digest('hex'),version:ticket.version,sequence:ticket.sequence,final:false};
+  await writeFile(join(files.store.directory(files.session),candidate.name),bytes);
+  files.store.promoteCandidate(files.session,candidate);
+  await files.store.persist(files.session);
+  return files;
+}
+test('restart completes a validated staged replacement and clears the dead request',async context=>{
+  const files=await durableStage(context), restarted=new SessionStore({root:join(files.root,'data')});
+  await restarted.init();
+  assert.deepEqual(await readFile(files.original),await readFile(files.edited));
+  assert.equal(restarted.status(files.session.id).pending,false);
+  assert.equal(restarted.get(files.session.id).inflight,null);
+  assert.equal(restarted.get(files.session.id).stage,null);
+});
+test('restart never overwrites an external edit while resuming a staged save',async context=>{
+  const files=await durableStage(context);await writeFile(files.original,'Mudança externa durante a parada');
+  const restarted=new SessionStore({root:join(files.root,'data')});await restarted.init();
+  assert.equal(await readFile(files.original,'utf8'),'Mudança externa durante a parada');
+  assert.equal(restarted.status(files.session.id).error.code,'CONFLICT');
+  assert.equal(restarted.get(files.session.id).inflight,null);
+  assert.deepEqual(await readFile(restarted.recoveryPath(files.session.id)),await readFile(files.edited));
+});
+test('a no-changes response after restart cannot confirm edits whose bytes were never received',async context=>{
+  const files=await fixture(context);await files.store.dirty(files.session.id);await files.store.beginSave(files.session.id);
+  const restarted=new SessionStore({root:join(files.root,'data')});await restarted.init();
+  const ticket=await restarted.beginSave(files.session.id);
+  await assert.rejects(restarted.noChanges(files.session.id,ticket),{code:'NO_CONFIRMED_SNAPSHOT'});
+  assert.equal(restarted.get(files.session.id).committed,0);
 });

@@ -9,6 +9,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { patchController, hashes, version } from '../extensions/grid/patch.mjs';
 import { bundleRuntime } from '../extensions/grid/bundle.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
+import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -31,8 +32,9 @@ async function flush(revision) {
   if (!/^[a-f0-9]{64}$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
   const styles = await optionalJSON(join(root, 'data/style-editor/state.json'));
   const header = await optionalJSON(join(root, 'data/header/state.json'));
+  const nativeState = await optionalJSON(join(root, 'data/contextual-indent/state.json'));
   const tag = fonts + (revision ? `_grid_${revision}` : '') + (styles?.ready ? `_style_${styles.revision}` : '') + (header?.ready ? `_header_${header.revision}` : '');
-  await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag);
+  await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag + nativeCacheTag(nativeState));
 }
 
 async function readAssets(state) {
@@ -89,10 +91,16 @@ async function run() {
   try {
     const installed = (await docker('exec', 'onlyoffice-local', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
     if (installed !== version) throw new Error(`Grade desativada: versão incompatível (${installed}).`);
+    const nativeState = await readJSON(join(root, 'data/contextual-indent/state.json')).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
+    const actualSdk = {};
     for (const [kind, path] of [['sdk', 'sdk-all.js'], ['sdkMin', 'sdk-all-min.js']]) {
       const hash = (await docker('exec', 'onlyoffice-local', 'sha256sum', `${base}/sdkjs/word/${path}`)).stdout.toString().split(/\s/)[0];
-      if (hash !== hashes[kind]) throw new Error('Grade desativada: SDK incompatível.');
+      actualSdk[path] = hash;
     }
+    const stock = actualSdk['sdk-all.js'] === hashes.sdk && actualSdk['sdk-all-min.js'] === hashes.sdkMin;
+    const maintained = [hashes.sdkMaintained, hashes.sdkMaintainedPrevious].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinMaintained
+      && nativeState?.enabled && !nativeState.installing && nativeState.version === version && Object.entries(actualSdk).every(([name, hash]) => nativeState.built[name] === hash);
+    if (!stock && !maintained) throw new Error('Grade desativada: SDK incompatível.');
   } catch (error) {
     if (await restoreOwned(state)) {
       await atomicWrite(statePath, JSON.stringify({ ready: false, version, patched: state.patched }));

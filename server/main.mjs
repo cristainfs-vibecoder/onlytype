@@ -1,9 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { revisionForEngine } from '../extensions/contextual-indent/cache-tag.mjs';
 import { createApp } from './app.mjs';
 import { FontSync } from './fonts.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+
+const verifiedEngine = JSON.parse((await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extensions/contextual-indent/install.mjs', import.meta.url)), 'verify'], { timeout: 30000, maxBuffer: 65536 })).stdout);
+if (!verifiedEngine.verified || verifiedEngine.recoveryRequired) throw Error('Confira ou recupere os assets do motor antes de iniciar a ponte.');
+const engineState = await readFile(new URL('../data/contextual-indent/state.json', import.meta.url), 'utf8').then(JSON.parse).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
+const engineRevision = revisionForEngine(engineState);
 
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/style-editor.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Extensão de estilos indisponível: ${error.message}`));
@@ -16,13 +22,12 @@ const syncHeader = () => promisify(execFile)(process.execPath, [fileURLToPath(ne
 await syncHeader();
 const environment = await readFile(new URL('../.env', import.meta.url), 'utf8');
 const jwtSecret = environment.split('\n').find(line => line.startsWith('JWT_SECRET='))?.slice(11);
-const fonts = new FontSync({ root: fileURLToPath(new URL('../data/mac-fonts/', import.meta.url)) });
-const app = await createApp({ root: fileURLToPath(new URL('../data/', import.meta.url)), jwtSecret, fonts, onFontChange: syncHeader });
+const fonts = new FontSync({ root: fileURLToPath(new URL('../data/mac-fonts/', import.meta.url)), onChange: syncHeader });
+const app = await createApp({ root: fileURLToPath(new URL('../data/', import.meta.url)), jwtSecret, fonts, engineRevision });
 console.log(`ONLYOFFICE local: ${await app.listen()}`);
 let stopping = false;
 const synchronize = () => !stopping && fonts.sync().then(async result => {
   if (result.changed) {
-    await syncHeader();
     console.log(`Fontes do Mac sincronizadas: ${result.fontFiles} arquivos.`);
   }
 }).catch(error => console.error(`Sincronização de fontes pendente: ${error.message}`));

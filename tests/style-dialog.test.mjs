@@ -65,11 +65,23 @@ test('native style edits accept proven font properties without replacing the def
   assert.deepEqual(applied, [['caps', true], ['tracking', 20]]);
 });
 
-test('a linked style is protected before accessing or mutating its properties', async () => {
+test('linked paragraph and native run styles can change text without replacing their identity', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
-  const style = { GetType: () => 'paragraph', ToJSON: () => '{"link":"paired"}', GetTextPr: () => { throw Error('Touched linked style'); } };
-  const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Vinculado', styleChanges: { bold: true } } } });
-  assert.match(result.error, /vinculado/i);
+  for (const type of ['paragraph', 'run']) {
+    const definition = { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next' };
+    const text = { SetBold: value => { definition.bold = value; } };
+    const style = { GetType: () => type, ToJSON: () => JSON.stringify(definition), GetTextPr: () => text, GetParaPr: () => ({}), SetTextPr: value => assert.equal(value, text) };
+    const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Vinculado', styleChanges: { bold: true } } } });
+    assert.equal(result.saved, true, `${type}: ${result.error}`);
+    assert.deepEqual(definition, { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next', bold: true });
+  }
+});
+
+test('native run styles still reject paragraph changes before mutation', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
+  const style = { GetType: () => 'run', ToJSON: () => '{}', GetTextPr: () => { throw Error('Must not mutate'); } };
+  const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Caractere', styleChanges: { firstLine: 400 } } } });
+  assert.match(result.error, /caractere/i);
 });
 
 test('the lightweight list preview formats roman and alphabetic markers', () => {
