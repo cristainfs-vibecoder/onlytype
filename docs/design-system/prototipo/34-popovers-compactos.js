@@ -1,9 +1,0 @@
-// Complete compact overlay destinations for visual palettes and pointer tooltips.
-const rootsBefore=[...page.children],mapping=new Map();
-for(const n of rootsBefore.filter(n=>n.name.startsWith('Compacto · '))){const original=rootsBefore.find(s=>s.name===n.name.slice('Compacto · '.length));if(original)mapping.set(original.id,n.id);}
-const extras=rootsBefore.filter(n=>n.type==='FRAME'&&(n.name.startsWith('Paleta direta · ')||n.name.startsWith('Tooltip · '))),newRoots=[];
-for(const [i,source]of extras.entries()){const clone=source.clone();page.appendChild(clone);clone.name='Compacto · '+source.name;clone.x=17500+(source.name.endsWith('Escuro')?840:0);clone.y=80+i*700;clone.resize(760,640);mapping.set(source.id,clone.id);newRoots.push(clone);created.push(clone.id);for(const c of clone.children){if(c.width===1040&&c.height===704){c.resize(760,640);continue;}if(c.width>728)c.resize(728,c.height);c.x=Math.max(16,Math.min(c.x,744-c.width));c.y=Math.max(16,Math.min(c.y+96,624-c.height));}}
-function rewrite(actions){return actions.map(a=>a.type==='NODE'&&mapping.has(a.destinationId)?{...a,destinationId:mapping.get(a.destinationId)}:a.type==='CONDITIONAL'?{...a,conditionalBlocks:a.conditionalBlocks.map(b=>({...b,actions:rewrite(b.actions||[])}))}:a);}
-const targets=[...rootsBefore.filter(n=>n.name.startsWith('Compacto · Protótipo · ')),...newRoots];let rewired=0;
-for(const root of targets)for(const node of [root,...root.findAll(n=>'reactions'in n&&n.reactions.length)]){if(!node.reactions?.length)continue;const rr=node.reactions.map(r=>({...r,actions:rewrite(r.actions||[])}));if(JSON.stringify(rr)!==JSON.stringify(node.reactions)){await node.setReactionsAsync(rr);rewired++;}}
-return {createdNodeIds:created.filter(x=>!x.startsWith('I')),extras:extras.length,rewired,roots:newRoots.map(n=>({id:n.id,name:n.name}))};
