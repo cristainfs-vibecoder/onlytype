@@ -7,6 +7,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { atomicWrite } from '../../server/files.mjs';
 import { nativeCacheTag } from '../contextual-indent/cache-tag.mjs';
 import { installFontFeatures, digest } from './install-core.mjs';
+import { readRemoteIdentities } from '../contextual-indent/asset-identities.mjs';
 
 const run = promisify(execFile), root = fileURLToPath(new URL('../../', import.meta.url));
 if (root !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE/') throw Error('Use the single test instance');
@@ -26,6 +27,11 @@ async function remote(path) {
   return docker('exec', container, 'sh', '-ec', 'if [ -f "$1" ]; then cat "$1"; else exit 44; fi', 'read', path).catch(e => { if (e.code === 44) return null; throw e; });
 }
 const readAsset = n => n === '@contextual-state' ? optional(paths[n]) : remote(paths[n]);
+async function readIdentities(names) {
+  const actual = await readRemoteIdentities({ paths: Object.fromEntries(names.filter(n => n !== '@contextual-state').map(n => [n, paths[n]])), container });
+  if (names.includes('@contextual-state')) actual['@contextual-state'] = digest(await optional(paths['@contextual-state']));
+  return actual;
+}
 async function putAsset(n, bytes) {
   if (n === '@contextual-state') { if (bytes === null) throw Error('Missing engine revision'); return atomicWrite(paths[n], bytes); }
   if (bytes === null) { await docker('exec', container, 'rm', '-f', paths[n]); return; }
@@ -102,6 +108,6 @@ try {
         if (digest(gunzipSync(baseline[n + '.gz'])) !== digest(baseline[n])) throw Error('Unknown baseline gzip: ' + n);
     }
   } else revision = state?.revision;
-  const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline, readAsset, putAsset, flush, ensureIdle, snapshotPath });
+  const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline, readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath });
   console.log(JSON.stringify(result));
 } finally { await rm(join(directory, 'staging'), { force: true }); await rm(lock, { force: true }); }
