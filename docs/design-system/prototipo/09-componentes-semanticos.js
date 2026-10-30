@@ -1,0 +1,31 @@
+const page=await figma.getNodeByIdAsync('3:111');await figma.setCurrentPageAsync(page);
+const created=[],mutated=[];
+const vars=await figma.variables.getLocalVariablesAsync(),byId=new Map(vars.map(v=>[v.id,v]));
+const themed={Claro:'VariableCollectionId:3:3',Escuro:'VariableCollectionId:3:37'};
+function paint(role,theme){const v=vars.find(v=>v.name===role&&v.variableCollectionId===themed[theme]);let value=Object.values(v.valuesByMode)[0];while(value.type==='VARIABLE_ALIAS')value=Object.values(byId.get(value.id).valuesByMode)[0];return figma.variables.setBoundVariableForPaint({type:'SOLID',color:{r:value.r,g:value.g,b:value.b},opacity:value.a??1},'color',v);}
+const label=await figma.getNodeByIdAsync('18:1141');for(const s of label.getStyledTextSegments(['fontName']))await figma.loadFontAsync(s.fontName);
+const buttonSet=await figma.getNodeByIdAsync('18:282');
+let glyphs=page.children.find(n=>n.name==='ONLYOFFICE / Ícone semântico de estilo');
+if(!glyphs){const result=await createComponentWithVariants({name:'ONLYOFFICE / Ícone semântico de estilo',description:'Ícones editáveis20×20 para efeitos tipográficos e bordas de parágrafo. Fluent2.0.343 quando disponível; vetores próprios para nenhum/duplo/versalete/entre parágrafos. Sem borda interna vertical no contexto de parágrafo.',variantAxes:{Nome:ASSETS.map(a=>a.name),Tema:['Claro','Escuro']},baseProps:{width:20,height:20,fills:[]},page});glyphs=result.componentSet;glyphs.x=4300;glyphs.y=60;
+ for(const c of glyphs.children){const {Nome:name,Tema:theme}=c.variantProperties;const asset=ASSETS.find(a=>a.name===name);const svg=figma.createNodeFromSvg(asset.svg);c.appendChild(svg);svg.name='Glifo vetorial';svg.x=0;svg.y=0;svg.resize(20,20);c.description=asset.source;
+  for(const n of svg.findAll(()=>true)){for(const key of ['fills','strokes'])if(key in n&&Array.isArray(n[key]))n[key]=n[key].map(p=>p.type==='SOLID'?figma.variables.setBoundVariableForPaint({...p,color:paint('ui-text-muted',theme).color},'color',vars.find(v=>v.name==='ui-text-muted'&&v.variableCollectionId===themed[theme])):p);}
+ }created.push(glyphs.id,...glyphs.findAll(()=>true).filter(n=>!n.id.startsWith('I')).map(n=>n.id));}
+function cell(parent,name,glyph,theme,selected=false){const f=figma.createAutoLayout('HORIZONTAL',{name});parent.appendChild(f);f.resize(32,32);f.primaryAxisSizingMode='FIXED';f.counterAxisSizingMode='FIXED';f.fills=[];f.clipsContent=false;
+ const bg=buttonSet.children.find(n=>n.variantProperties.Tema===theme&&n.variantProperties.Estado===(selected?'Selecionado':'Normal')).createInstance();f.appendChild(bg);bg.name='Botão · '+name;bg.layoutPositioning='ABSOLUTE';bg.x=0;bg.y=0;const old=bg.findAllWithCriteria({types:['INSTANCE']}).find(n=>n.name==='ONLYOFFICE / Ícone');if(old)old.visible=false;
+ const icon=glyphs.children.find(n=>n.variantProperties.Nome===glyph&&n.variantProperties.Tema===theme).createInstance();f.appendChild(icon);icon.name='Ícone · '+name;icon.layoutPositioning='ABSOLUTE';icon.x=6;icon.y=6;
+ if(selected){const check=label.clone();f.appendChild(check);check.name='Selecionado';check.characters='✓';check.fontSize=8;check.layoutPositioning='ABSOLUTE';check.x=24;check.y=0;check.fills=[paint('ui-text',theme)];}
+ return f;}
+const families={};
+for(const [name,items,x,y] of [['Tachado',[['Nenhum','TextStrikethroughNone'],['Simples','TextStrikethrough20Regular'],['Duplo','TextStrikethroughDouble']],4300,760],['Caixa',[['Normal','TextCaseTitle20Regular'],['Maiúsculas','TextCaseUppercase20Regular'],['Versalete','TextSmallCaps']],4660,760]]){
+ let set=page.children.find(n=>n.name==='ONLYOFFICE / '+name);
+ if(!set){const result=await createComponentWithVariants({name:'ONLYOFFICE / '+name,description:name==='Tachado'?'Três escolhas exclusivas: nenhum, um traço ou dois traços. Selecionar Nenhum grava false/false; herdar remove strike/doubleStrike em ação separada. Rótulos em tooltip, sem texto na barra.':'Três escolhas exclusivas: Ab normal, AB maiúsculas, AB com segunda capital menor para versalete. Não confundir com OpenType smcp/c2sc. Normal grava caps/smallCaps false; herdar remove ambos.',variantAxes:{Valor:['1','2','3'],Tema:['Claro','Escuro']},baseProps:{width:104,height:32,fills:[],layoutMode:'HORIZONTAL',itemSpacing:4,padding:{top:0,bottom:0,left:0,right:0}},page});set=result.componentSet;set.x=x;set.y=y;
+  for(const c of set.children){c.setBoundVariable('itemSpacing',byId.get('VariableID:3:86'));for(let i=0;i<items.length;i++)cell(c,items[i][0],items[i][1],c.variantProperties.Tema,String(i+1)===c.variantProperties.Valor);}
+  created.push(set.id,...set.findAll(()=>true).filter(n=>!n.id.startsWith('I')).map(n=>n.id));}
+ families[name]={id:set.id,variants:set.children.map(n=>({id:n.id,name:n.name,width:n.width,height:n.height}))};
+}
+let border=page.children.find(n=>n.name==='ONLYOFFICE / Bordas de parágrafo');
+if(!border){const result=await createComponentWithVariants({name:'ONLYOFFICE / Bordas de parágrafo',description:'Cinco lados independentes: superior/inferior/esquerda/direita/entre parágrafos. Nenhuma e Externas são ações compostas. Sem internas verticais/diagonais. Cada célula mantém Botão de ícone vinculado e glifo vetorial; estado selecionado também tem marca.',variantAxes:{Tema:['Claro','Escuro']},baseProps:{width:248,height:32,fills:[],layoutMode:'HORIZONTAL',itemSpacing:4,padding:{top:0,bottom:0,left:0,right:0}},page});border=result.componentSet;border.x=4300;border.y=1080;
+ for(const c of border.children){c.setBoundVariable('itemSpacing',byId.get('VariableID:3:86'));for(const [name,glyph] of [['Nenhuma','BorderNone20Regular'],['Superior','BorderTop20Regular'],['Inferior','BorderBottom20Regular'],['Esquerda','BorderLeft20Regular'],['Direita','BorderRight20Regular'],['Entre parágrafos','BorderBetweenParagraphs'],['Externas','BorderOutside20Regular']])cell(c,name,glyph,c.variantProperties.Tema,name==='Inferior');}
+ created.push(border.id,...border.findAll(()=>true).filter(n=>!n.id.startsWith('I')).map(n=>n.id));}
+families.Bordas={id:border.id,variants:border.children.map(n=>({id:n.id,name:n.name,width:n.width,height:n.height}))};
+return {createdNodeIds:[...new Set(created)],mutatedNodeIds:mutated,glyphs:{id:glyphs.id,count:glyphs.children.length,variants:glyphs.children.map(n=>({id:n.id,name:n.name}))},families};

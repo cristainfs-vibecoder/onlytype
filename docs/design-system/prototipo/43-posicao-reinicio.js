@@ -1,0 +1,1 @@
+const page=await figma.getNodeByIdAsync('47:2');await figma.setCurrentPageAsync(page);const out=[];for(const id of ['108:9271','108:11604']){const n=await figma.getNodeByIdAsync(id);n.x=352;n.y=400;n.resize(288,n.height);for(const c of n.children)if(c.type==='INSTANCE')c.resize(280,c.height);out.push({id:n.id,x:n.x,y:n.y,width:n.width,height:n.height});}return out;

@@ -1,0 +1,103 @@
+{
+  "panels": [
+    {
+      "root": "59:242",
+      "theme": "Claro",
+      "viewport": [
+        0,
+        144,
+        720,
+        496
+      ],
+      "overflow": "VERTICAL",
+      "content": [
+        24,
+        0,
+        672,
+        576
+      ],
+      "directionSlots": 1,
+      "directionInstances": 2,
+      "suppress": 1
+    },
+    {
+      "root": "59:2018",
+      "theme": "Escuro",
+      "viewport": [
+        0,
+        144,
+        720,
+        496
+      ],
+      "overflow": "VERTICAL",
+      "content": [
+        24,
+        0,
+        672,
+        576
+      ],
+      "directionSlots": 1,
+      "directionInstances": 2,
+      "suppress": 1
+    },
+    {
+      "root": "135:24360",
+      "theme": "Claro",
+      "viewport": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "overflow": "VERTICAL",
+      "content": [
+        24,
+        16,
+        440,
+        1104
+      ],
+      "directionSlots": 1,
+      "directionInstances": 2,
+      "suppress": 1
+    },
+    {
+      "root": "135:26436",
+      "theme": "Escuro",
+      "viewport": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "overflow": "VERTICAL",
+      "content": [
+        24,
+        16,
+        440,
+        1104
+      ],
+      "directionSlots": 1,
+      "directionInstances": 2,
+      "suppress": 1
+    }
+  ],
+  "newDraftKeys": [
+    "rascunho/paragraph/direction",
+    "rascunho/paragraph/directionOwn",
+    "rascunho/paragraph/suppressLines",
+    "rascunho/paragraph/suppressOwn",
+    "rascunho/paragraph/beforeUnit",
+    "rascunho/paragraph/afterUnit",
+    "rascunho/paragraph/beforeLines",
+    "rascunho/paragraph/afterLines",
+    "rascunho/paragraph/beforeOwn",
+    "rascunho/paragraph/afterOwn",
+    "rascunho/paragraph/outlineOwn"
+  ],
+  "library": {
+    "sets": 35,
+    "variants": 282
+  },
+  "applicationChanged": false
+}
+

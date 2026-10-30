@@ -1,3 +1,5 @@
+> Instância permanente de testes consolidada em 22/10/2026. Execute `./onlyoffice.command start` nesta pasta; use http://localhost:4351/ e motor http://localhost:8102/. Contêiner `onlyoffice-desktop-test`, volumes e dados próprios; identidade nativa `.test`. Não usar documentos pessoais como fixtures. Os endereços de produção citados abaixo são referência da instalação principal. O ambiente está parado para economizar recursos.
+
 # ONLYOFFICE local
 
 ONLYOFFICE Docs Community 10.0.0-169 ARM64, integrado aos arquivos originais do Mac e do iCloud Drive. O motor usa Colima e a virtualização nativa do macOS: 2 CPUs, 4 GiB de RAM e 4 GiB de swap. A ponte de arquivos usa Node.js e um auxiliar Swift, sem bibliotecas adicionais de execução. Não usa Docker Desktop, Kubernetes ou Rosetta.
@@ -24,17 +26,17 @@ Credenciais, sessões, fontes copiadas do Mac, documentos e recuperações em `d
 
 ## Aplicativo macOS
 
-O aplicativo está em `~/Applications/OnlyOffice.app`. Abra pelo Finder ou Spotlight, mesmo com o Codex fechado: ele inicia ou reutiliza os mesmos serviços de produção. A janela usa AppKit/WKWebView, sem dependências novas de execução. As personalizações vêm desta instalação; reabrir o editor recebe mudanças de interface, e mudanças no servidor ou motor exigem o reinício apropriado dos serviços.
+A candidata nativa desta pasta é `bin/OnlyOffice - Teste.app` (identificador `local.onlyoffice.desktop.test`, ponte localhost:4351 e motor localhost:8102). O nome previsto para produção é **OnlyOffice**, preservando a identidade `local.onlyoffice.desktop`; a instalação principal só recebe esta candidata depois de aprovação explícita.
 
 Fechar a janela, ⌘W e ⌘Q encerram o aplicativo. Havendo alterações ainda não gravadas no original, o alerta oferece **Salvar e encerrar** ou **Cancelar**. Falha no salvamento mantém o documento aberto. Outros editores podem impedir a parada dos serviços, mas não a saída deste aplicativo após preservar seu documento. Não há reinício nem reabertura automática após esse encerramento. O Colima compartilhado permanece ativo.
 
-Para recompilar o aplicativo após mudar a janela nativa:
+Para recompilar a candidata:
 
 ```sh
-npm run build:desktop -- "/Users/usuario/Applications/OnlyOffice.app"
+npm run build:desktop
 ```
 
-O bundle é assinado e verificado antes de substituir o anterior, preservado em `.previous`. Os nomes da janela e dos menus vêm da identidade do bundle. O Finder oferece **Abrir Com → OnlyOffice** para DOCX, preservando o documento atual antes da troca. O registro mantém o aplicativo padrão de DOCX já escolhido pelo usuário. A instalação, os dados e os caches ficam nesta pasta local; documentos e modelos podem continuar no iCloud quando escolhidos pelo usuário.
+O bundle é assinado e verificado antes de substituir o anterior, preservado em `.previous`. Os nomes de janela/menu vêm da identidade do bundle. O Finder oferece **Abrir Com → OnlyOffice - Teste** para DOCX; recebe um arquivo por vez, inicia/reutiliza os serviços e abre o documento solicitado. O documento atual é preservado antes da troca. Esse registro não substitui o aplicativo padrão global de DOCX. Caminhos com espaços, acentos e iCloud passam pela rota nativa já existente. Não instale a candidata sobre a produção para testar.
 
 ## Abrir e salvar
 

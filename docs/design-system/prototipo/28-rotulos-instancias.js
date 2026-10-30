@@ -1,0 +1,5 @@
+const page=await figma.getNodeByIdAsync('47:2');await figma.setCurrentPageAsync(page);const mutated=[];
+for(const id of ['59:425','59:2201','135:24584','135:26660']){const root=await figma.getNodeByIdAsync(id);const n=root.findAllWithCriteria({types:['INSTANCE']}).find(n=>n.mainComponent?.parent?.id==='5:226'&&n.findAllWithCriteria({types:['TEXT']}).some(t=>t.boundVariables.characters?.id==='VariableID:59:180'));if(!n)throw Error('Type not found '+id);const key=Object.keys(n.componentProperties).find(k=>n.componentProperties[k].type==='TEXT');n.setProperties({[key]:{type:'VARIABLE_ALIAS',id:'VariableID:59:180'}});mutated.push(n.id);}
+const all=await figma.variables.getLocalVariablesAsync(),name=all.find(v=>v.name==='rascunho/name'&&v.variableCollectionId==='VariableCollectionId:46:880');
+for(const id of ['81:1072','81:2559','135:28168','135:28177']){const root=await figma.getNodeByIdAsync(id);const tx=root.findAllWithCriteria({types:['TEXT']}).find(n=>n.characters==='Corpo de texto');if(tx){tx.setBoundVariable('characters',name);mutated.push(tx.id);}}
+return {mutatedNodeIds:mutated};

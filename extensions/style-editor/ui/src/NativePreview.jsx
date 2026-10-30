@@ -3,7 +3,7 @@ import { readStyleData } from './read-style-data.js';
 import { createNativePreviewScene } from './native-preview-scene.js';
 import { updateNativePreview } from './native-preview.js';
 
-export function NativePreview({ request, active, snapshot, type, numberingId, selectedLevel }) {
+export function NativePreview({ request, active, fontSection, snapshot, type, numberingId, selectedLevel }) {
   const canvas = useRef(null);
   const viewport = useRef(null);
   const [state, setState] = useState({});
@@ -25,7 +25,7 @@ export function NativePreview({ request, active, snapshot, type, numberingId, se
     };
     render();
     return () => { current = false; };
-  }, [request, active, snapshot, numberingId, selectedLevel]);
+  }, [request, active, fontSection, snapshot, numberingId, selectedLevel]);
   const row = active === 'numbering' && state.result?.paragraphs.find(row => row.number);
   const bounds = row?.bounds, pixelsPerMM = 1 / state.result?.mmPerPixel;
   useLayoutEffect(() => {

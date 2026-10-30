@@ -1,0 +1,827 @@
+{
+  "createdNodeIds": [
+    "81:2559",
+    "81:2560",
+    "81:2561",
+    "81:2562",
+    "81:2563",
+    "I81:2563;5:89",
+    "81:2566",
+    "81:2567",
+    "I81:2567;7:87",
+    "I81:2567;7:88",
+    "I81:2567;7:89",
+    "81:2572",
+    "I81:2572;7:81",
+    "I81:2572;7:82",
+    "I81:2572;7:83",
+    "81:2577",
+    "I81:2577;7:87",
+    "I81:2577;7:88",
+    "I81:2577;7:89",
+    "81:2582",
+    "I81:2582;7:87",
+    "I81:2582;7:88",
+    "I81:2582;7:89",
+    "81:2587",
+    "I81:2587;7:87",
+    "I81:2587;7:88",
+    "I81:2587;7:89",
+    "81:2592",
+    "I81:2592;7:87",
+    "I81:2592;7:88",
+    "I81:2592;7:89",
+    "81:2597",
+    "I81:2597;7:87",
+    "I81:2597;7:88",
+    "I81:2597;7:89",
+    "81:2602",
+    "81:2603",
+    "I81:2603;5:97",
+    "81:2611",
+    "81:2612",
+    "I81:2612;7:87",
+    "I81:2612;7:88",
+    "I81:2612;7:89",
+    "81:2617",
+    "I81:2617;7:87",
+    "I81:2617;7:88",
+    "I81:2617;7:89",
+    "81:2622",
+    "I81:2622;7:81",
+    "I81:2622;7:82",
+    "I81:2622;7:83",
+    "81:2627",
+    "I81:2627;7:87",
+    "I81:2627;7:88",
+    "I81:2627;7:89",
+    "81:2632",
+    "I81:2632;7:87",
+    "I81:2632;7:88",
+    "I81:2632;7:89",
+    "81:2637",
+    "I81:2637;7:87",
+    "I81:2637;7:88",
+    "I81:2637;7:89",
+    "81:2642",
+    "I81:2642;7:87",
+    "I81:2642;7:88",
+    "I81:2642;7:89",
+    "81:2647",
+    "81:2648",
+    "I81:2648;5:97",
+    "81:2654",
+    "81:2655",
+    "I81:2655;7:81",
+    "I81:2655;7:82",
+    "I81:2655;7:83",
+    "81:2660",
+    "I81:2660;7:87",
+    "I81:2660;7:88",
+    "I81:2660;7:89",
+    "81:2665",
+    "I81:2665;7:87",
+    "I81:2665;7:88",
+    "I81:2665;7:89",
+    "81:2670",
+    "I81:2670;7:87",
+    "I81:2670;7:88",
+    "I81:2670;7:89",
+    "81:2675",
+    "I81:2675;7:87",
+    "I81:2675;7:88",
+    "I81:2675;7:89",
+    "81:2680",
+    "I81:2680;7:87",
+    "I81:2680;7:88",
+    "I81:2680;7:89",
+    "81:2685",
+    "I81:2685;7:87",
+    "I81:2685;7:88",
+    "I81:2685;7:89",
+    "81:2690",
+    "81:2691",
+    "I81:2691;5:97",
+    "81:2697",
+    "81:2698",
+    "I81:2698;7:87",
+    "I81:2698;7:88",
+    "I81:2698;7:89",
+    "81:2703",
+    "I81:2703;7:81",
+    "I81:2703;7:82",
+    "I81:2703;7:83",
+    "81:2708",
+    "I81:2708;7:87",
+    "I81:2708;7:88",
+    "I81:2708;7:89",
+    "81:2713",
+    "I81:2713;7:87",
+    "I81:2713;7:88",
+    "I81:2713;7:89",
+    "81:2718",
+    "I81:2718;7:87",
+    "I81:2718;7:88",
+    "I81:2718;7:89",
+    "81:2723",
+    "I81:2723;7:87",
+    "I81:2723;7:88",
+    "I81:2723;7:89",
+    "81:2728",
+    "I81:2728;7:87",
+    "I81:2728;7:88",
+    "I81:2728;7:89",
+    "81:2733",
+    "81:2734",
+    "I81:2734;5:97",
+    "81:2742",
+    "81:2743",
+    "I81:2743;7:87",
+    "I81:2743;7:88",
+    "I81:2743;7:89",
+    "81:2748",
+    "I81:2748;7:87",
+    "I81:2748;7:88",
+    "I81:2748;7:89",
+    "81:2753",
+    "I81:2753;7:87",
+    "I81:2753;7:88",
+    "I81:2753;7:89",
+    "81:2758",
+    "I81:2758;7:81",
+    "I81:2758;7:82",
+    "I81:2758;7:83",
+    "81:2763",
+    "I81:2763;7:87",
+    "I81:2763;7:88",
+    "I81:2763;7:89",
+    "81:2768",
+    "I81:2768;7:87",
+    "I81:2768;7:88",
+    "I81:2768;7:89",
+    "81:2773",
+    "I81:2773;7:87",
+    "I81:2773;7:88",
+    "I81:2773;7:89",
+    "81:2778",
+    "81:2779",
+    "I81:2779;5:97",
+    "81:2785",
+    "81:2786",
+    "I81:2786;7:87",
+    "I81:2786;7:88",
+    "I81:2786;7:89",
+    "81:2791",
+    "I81:2791;7:87",
+    "I81:2791;7:88",
+    "I81:2791;7:89",
+    "81:2796",
+    "I81:2796;7:87",
+    "I81:2796;7:88",
+    "I81:2796;7:89",
+    "81:2801",
+    "I81:2801;7:87",
+    "I81:2801;7:88",
+    "I81:2801;7:89",
+    "81:2806",
+    "I81:2806;7:81",
+    "I81:2806;7:82",
+    "I81:2806;7:83",
+    "81:2811",
+    "I81:2811;7:87",
+    "I81:2811;7:88",
+    "I81:2811;7:89",
+    "81:2816",
+    "I81:2816;7:87",
+    "I81:2816;7:88",
+    "I81:2816;7:89",
+    "81:2821",
+    "81:2822",
+    "I81:2822;5:97",
+    "81:2828",
+    "81:2829",
+    "I81:2829;7:87",
+    "I81:2829;7:88",
+    "I81:2829;7:89",
+    "81:2834",
+    "I81:2834;7:87",
+    "I81:2834;7:88",
+    "I81:2834;7:89",
+    "81:2839",
+    "I81:2839;7:87",
+    "I81:2839;7:88",
+    "I81:2839;7:89",
+    "81:2844",
+    "I81:2844;7:87",
+    "I81:2844;7:88",
+    "I81:2844;7:89",
+    "81:2849",
+    "I81:2849;7:87",
+    "I81:2849;7:88",
+    "I81:2849;7:89",
+    "81:2854",
+    "I81:2854;7:81",
+    "I81:2854;7:82",
+    "I81:2854;7:83",
+    "81:2859",
+    "I81:2859;7:87",
+    "I81:2859;7:88",
+    "I81:2859;7:89",
+    "81:2864",
+    "81:2865",
+    "I81:2865;5:97",
+    "81:2871",
+    "81:2872",
+    "I81:2872;7:87",
+    "I81:2872;7:88",
+    "I81:2872;7:89",
+    "81:2877",
+    "I81:2877;7:87",
+    "I81:2877;7:88",
+    "I81:2877;7:89",
+    "81:2882",
+    "I81:2882;7:87",
+    "I81:2882;7:88",
+    "I81:2882;7:89",
+    "81:2887",
+    "I81:2887;7:87",
+    "I81:2887;7:88",
+    "I81:2887;7:89",
+    "81:2892",
+    "I81:2892;7:87",
+    "I81:2892;7:88",
+    "I81:2892;7:89",
+    "81:2897",
+    "I81:2897;7:87",
+    "I81:2897;7:88",
+    "I81:2897;7:89",
+    "81:2902",
+    "I81:2902;7:81",
+    "I81:2902;7:82",
+    "I81:2902;7:83",
+    "81:2907",
+    "81:2908",
+    "I81:2908;5:97"
+  ],
+  "mutatedNodeIds": [
+    "81:2563",
+    "81:2567",
+    "81:2572",
+    "81:2577",
+    "81:2582",
+    "81:2587",
+    "81:2592",
+    "81:2597",
+    "59:1801",
+    "81:2602",
+    "81:2603",
+    "59:1797",
+    "59:1809",
+    "59:1810",
+    "59:1808",
+    "59:1805",
+    "59:1806",
+    "59:1795",
+    "81:2612",
+    "81:2617",
+    "81:2622",
+    "81:2627",
+    "81:2632",
+    "81:2637",
+    "81:2642",
+    "59:2031",
+    "81:2647",
+    "81:2648",
+    "59:2072",
+    "59:2073",
+    "59:2071",
+    "59:2018",
+    "81:2655",
+    "81:2660",
+    "81:2665",
+    "81:2670",
+    "81:2675",
+    "81:2680",
+    "81:2685",
+    "59:2207",
+    "81:2690",
+    "81:2691",
+    "59:2203",
+    "59:2215",
+    "59:2216",
+    "59:2214",
+    "59:2201",
+    "81:2698",
+    "81:2703",
+    "81:2708",
+    "81:2713",
+    "81:2718",
+    "81:2723",
+    "81:2728",
+    "59:2535",
+    "81:2733",
+    "81:2734",
+    "59:2531",
+    "59:2543",
+    "59:2544",
+    "59:2542",
+    "59:2701",
+    "59:2705",
+    "59:2529",
+    "81:2743",
+    "81:2748",
+    "81:2753",
+    "81:2758",
+    "81:2763",
+    "81:2768",
+    "81:2773",
+    "59:2729",
+    "81:2778",
+    "81:2779",
+    "59:2725",
+    "59:2737",
+    "59:2738",
+    "59:2736",
+    "59:2723",
+    "81:2786",
+    "81:2791",
+    "81:2796",
+    "81:2801",
+    "81:2806",
+    "81:2811",
+    "81:2816",
+    "59:2936",
+    "81:2821",
+    "81:2822",
+    "59:2932",
+    "59:2944",
+    "59:2945",
+    "59:2943",
+    "59:2930",
+    "81:2829",
+    "81:2834",
+    "81:2839",
+    "81:2844",
+    "81:2849",
+    "81:2854",
+    "81:2859",
+    "59:3163",
+    "81:2864",
+    "81:2865",
+    "59:3159",
+    "59:3171",
+    "59:3172",
+    "59:3170",
+    "59:3157",
+    "81:2872",
+    "81:2877",
+    "81:2882",
+    "81:2887",
+    "81:2892",
+    "81:2897",
+    "81:2902",
+    "59:3359",
+    "81:2907",
+    "81:2908",
+    "59:3355",
+    "59:3367",
+    "59:3368",
+    "59:3366",
+    "59:3353"
+  ],
+  "frames": {
+    "Fonte Básico|Escuro": "59:1795",
+    "Parágrafo|Escuro": "59:2018",
+    "Geral|Escuro": "59:2201",
+    "Fonte Recursos|Escuro": "59:2529",
+    "Tabulações|Escuro": "59:2723",
+    "Bordas e fundo|Escuro": "59:2930",
+    "Numeração|Escuro": "59:3157",
+    "Idioma|Escuro": "59:3353"
+  },
+  "variables": {
+    "rascunho/bold": {
+      "id": "VariableID:46:881",
+      "type": "BOOLEAN"
+    },
+    "rascunho/family": {
+      "id": "VariableID:47:226",
+      "type": "STRING"
+    },
+    "rascunho/dirty": {
+      "id": "VariableID:49:180",
+      "type": "BOOLEAN"
+    },
+    "aplicado/dirty": {
+      "id": "VariableID:49:181",
+      "type": "BOOLEAN"
+    },
+    "interface/status": {
+      "id": "VariableID:49:182",
+      "type": "STRING"
+    },
+    "rascunho/type": {
+      "id": "VariableID:59:180",
+      "type": "STRING"
+    },
+    "aplicado/type": {
+      "id": "VariableID:59:181",
+      "type": "STRING"
+    },
+    "rascunho/name": {
+      "id": "VariableID:59:182",
+      "type": "STRING"
+    },
+    "aplicado/name": {
+      "id": "VariableID:59:183",
+      "type": "STRING"
+    },
+    "rascunho/base": {
+      "id": "VariableID:59:184",
+      "type": "STRING"
+    },
+    "aplicado/base": {
+      "id": "VariableID:59:185",
+      "type": "STRING"
+    },
+    "rascunho/linked": {
+      "id": "VariableID:59:186",
+      "type": "BOOLEAN"
+    },
+    "aplicado/linked": {
+      "id": "VariableID:59:187",
+      "type": "BOOLEAN"
+    },
+    "aplicado/family": {
+      "id": "VariableID:59:188",
+      "type": "STRING"
+    },
+    "aplicado/bold": {
+      "id": "VariableID:59:189",
+      "type": "BOOLEAN"
+    },
+    "rascunho/italic": {
+      "id": "VariableID:59:190",
+      "type": "BOOLEAN"
+    },
+    "aplicado/italic": {
+      "id": "VariableID:59:191",
+      "type": "BOOLEAN"
+    },
+    "rascunho/underline": {
+      "id": "VariableID:59:192",
+      "type": "BOOLEAN"
+    },
+    "aplicado/underline": {
+      "id": "VariableID:59:193",
+      "type": "BOOLEAN"
+    },
+    "rascunho/vertAlign": {
+      "id": "VariableID:59:194",
+      "type": "STRING"
+    },
+    "aplicado/vertAlign": {
+      "id": "VariableID:59:195",
+      "type": "STRING"
+    },
+    "rascunho/size": {
+      "id": "VariableID:59:196",
+      "type": "STRING"
+    },
+    "aplicado/size": {
+      "id": "VariableID:59:197",
+      "type": "STRING"
+    },
+    "rascunho/tracking": {
+      "id": "VariableID:59:198",
+      "type": "STRING"
+    },
+    "aplicado/tracking": {
+      "id": "VariableID:59:199",
+      "type": "STRING"
+    },
+    "rascunho/position": {
+      "id": "VariableID:59:200",
+      "type": "STRING"
+    },
+    "aplicado/position": {
+      "id": "VariableID:59:201",
+      "type": "STRING"
+    },
+    "rascunho/color": {
+      "id": "VariableID:59:202",
+      "type": "STRING"
+    },
+    "aplicado/color": {
+      "id": "VariableID:59:203",
+      "type": "STRING"
+    },
+    "rascunho/highlight": {
+      "id": "VariableID:59:204",
+      "type": "STRING"
+    },
+    "aplicado/highlight": {
+      "id": "VariableID:59:205",
+      "type": "STRING"
+    },
+    "rascunho/case": {
+      "id": "VariableID:59:206",
+      "type": "STRING"
+    },
+    "aplicado/case": {
+      "id": "VariableID:59:207",
+      "type": "STRING"
+    },
+    "rascunho/strike": {
+      "id": "VariableID:59:208",
+      "type": "STRING"
+    },
+    "aplicado/strike": {
+      "id": "VariableID:59:209",
+      "type": "STRING"
+    },
+    "rascunho/language": {
+      "id": "VariableID:59:210",
+      "type": "STRING"
+    },
+    "aplicado/language": {
+      "id": "VariableID:59:211",
+      "type": "STRING"
+    },
+    "rascunho/languageOrigin": {
+      "id": "VariableID:59:212",
+      "type": "STRING"
+    },
+    "aplicado/languageOrigin": {
+      "id": "VariableID:59:213",
+      "type": "STRING"
+    },
+    "rascunho/origin/bold": {
+      "id": "VariableID:59:214",
+      "type": "STRING"
+    },
+    "aplicado/origin/bold": {
+      "id": "VariableID:59:215",
+      "type": "STRING"
+    },
+    "rascunho/origin/italic": {
+      "id": "VariableID:59:216",
+      "type": "STRING"
+    },
+    "aplicado/origin/italic": {
+      "id": "VariableID:59:217",
+      "type": "STRING"
+    },
+    "rascunho/origin/underline": {
+      "id": "VariableID:59:218",
+      "type": "STRING"
+    },
+    "aplicado/origin/underline": {
+      "id": "VariableID:59:219",
+      "type": "STRING"
+    },
+    "rascunho/origin/vertAlign": {
+      "id": "VariableID:59:220",
+      "type": "STRING"
+    },
+    "aplicado/origin/vertAlign": {
+      "id": "VariableID:59:221",
+      "type": "STRING"
+    },
+    "rascunho/origin/family": {
+      "id": "VariableID:59:222",
+      "type": "STRING"
+    },
+    "aplicado/origin/family": {
+      "id": "VariableID:59:223",
+      "type": "STRING"
+    },
+    "rascunho/origin/size": {
+      "id": "VariableID:59:224",
+      "type": "STRING"
+    },
+    "aplicado/origin/size": {
+      "id": "VariableID:59:225",
+      "type": "STRING"
+    },
+    "rascunho/origin/color": {
+      "id": "VariableID:59:226",
+      "type": "STRING"
+    },
+    "aplicado/origin/color": {
+      "id": "VariableID:59:227",
+      "type": "STRING"
+    },
+    "rascunho/origin/highlight": {
+      "id": "VariableID:59:228",
+      "type": "STRING"
+    },
+    "aplicado/origin/highlight": {
+      "id": "VariableID:59:229",
+      "type": "STRING"
+    },
+    "rascunho/origin/case": {
+      "id": "VariableID:59:230",
+      "type": "STRING"
+    },
+    "aplicado/origin/case": {
+      "id": "VariableID:59:231",
+      "type": "STRING"
+    },
+    "rascunho/origin/strike": {
+      "id": "VariableID:59:232",
+      "type": "STRING"
+    },
+    "aplicado/origin/strike": {
+      "id": "VariableID:59:233",
+      "type": "STRING"
+    },
+    "rascunho/origin/tracking": {
+      "id": "VariableID:59:234",
+      "type": "STRING"
+    },
+    "aplicado/origin/tracking": {
+      "id": "VariableID:59:235",
+      "type": "STRING"
+    },
+    "rascunho/origin/position": {
+      "id": "VariableID:59:236",
+      "type": "STRING"
+    },
+    "aplicado/origin/position": {
+      "id": "VariableID:59:237",
+      "type": "STRING"
+    },
+    "interface/nameError": {
+      "id": "VariableID:59:238",
+      "type": "BOOLEAN"
+    },
+    "interface/numericError": {
+      "id": "VariableID:59:239",
+      "type": "BOOLEAN"
+    },
+    "rascunho/preview": {
+      "id": "VariableID:59:240",
+      "type": "STRING"
+    },
+    "aplicado/preview": {
+      "id": "VariableID:59:241",
+      "type": "STRING"
+    },
+    "rascunho/catalog": {
+      "id": "VariableID:59:731",
+      "type": "STRING"
+    },
+    "aplicado/catalog": {
+      "id": "VariableID:59:732",
+      "type": "STRING"
+    },
+    "rascunho/face": {
+      "id": "VariableID:59:946",
+      "type": "STRING"
+    },
+    "aplicado/face": {
+      "id": "VariableID:59:947",
+      "type": "STRING"
+    },
+    "interface/noTabSelection": {
+      "id": "VariableID:59:1126",
+      "type": "BOOLEAN"
+    },
+    "rascunho/tab/0/exists": {
+      "id": "VariableID:59:1129",
+      "type": "BOOLEAN"
+    },
+    "aplicado/tab/0/exists": {
+      "id": "VariableID:59:1130",
+      "type": "BOOLEAN"
+    },
+    "rascunho/tab/1/exists": {
+      "id": "VariableID:59:1133",
+      "type": "BOOLEAN"
+    },
+    "aplicado/tab/1/exists": {
+      "id": "VariableID:59:1134",
+      "type": "BOOLEAN"
+    },
+    "rascunho/tab/2/exists": {
+      "id": "VariableID:59:1137",
+      "type": "BOOLEAN"
+    },
+    "aplicado/tab/2/exists": {
+      "id": "VariableID:59:1138",
+      "type": "BOOLEAN"
+    },
+    "rascunho/tabPosition": {
+      "id": "VariableID:59:1151",
+      "type": "STRING"
+    },
+    "aplicado/tabPosition": {
+      "id": "VariableID:59:1152",
+      "type": "STRING"
+    },
+    "rascunho/tabAlignment": {
+      "id": "VariableID:59:1159",
+      "type": "STRING"
+    },
+    "aplicado/tabAlignment": {
+      "id": "VariableID:59:1160",
+      "type": "STRING"
+    },
+    "rascunho/borderStroke": {
+      "id": "VariableID:59:1358",
+      "type": "STRING"
+    },
+    "aplicado/borderStroke": {
+      "id": "VariableID:59:1359",
+      "type": "STRING"
+    },
+    "rascunho/borderWidth": {
+      "id": "VariableID:59:1372",
+      "type": "STRING"
+    },
+    "aplicado/borderWidth": {
+      "id": "VariableID:59:1373",
+      "type": "STRING"
+    },
+    "rascunho/borderSpace": {
+      "id": "VariableID:59:1386",
+      "type": "STRING"
+    },
+    "aplicado/borderSpace": {
+      "id": "VariableID:59:1387",
+      "type": "STRING"
+    },
+    "rascunho/borderColor": {
+      "id": "VariableID:59:1394",
+      "type": "STRING"
+    },
+    "aplicado/borderColor": {
+      "id": "VariableID:59:1395",
+      "type": "STRING"
+    },
+    "rascunho/paragraphFill": {
+      "id": "VariableID:59:1402",
+      "type": "STRING"
+    },
+    "aplicado/paragraphFill": {
+      "id": "VariableID:59:1403",
+      "type": "STRING"
+    },
+    "rascunho/listKind": {
+      "id": "VariableID:59:1585",
+      "type": "STRING"
+    },
+    "aplicado/listKind": {
+      "id": "VariableID:59:1586",
+      "type": "STRING"
+    },
+    "rascunho/list": {
+      "id": "VariableID:59:1595",
+      "type": "STRING"
+    },
+    "aplicado/list": {
+      "id": "VariableID:59:1596",
+      "type": "STRING"
+    },
+    "rascunho/listLevel": {
+      "id": "VariableID:59:1603",
+      "type": "STRING"
+    },
+    "aplicado/listLevel": {
+      "id": "VariableID:59:1604",
+      "type": "STRING"
+    },
+    "rascunho/listPrepared": {
+      "id": "VariableID:59:1608",
+      "type": "BOOLEAN"
+    },
+    "aplicado/listPrepared": {
+      "id": "VariableID:59:1609",
+      "type": "BOOLEAN"
+    },
+    "interface/showFont": {
+      "id": "VariableID:81:1067",
+      "type": "BOOLEAN"
+    },
+    "interface/showParagraph": {
+      "id": "VariableID:81:1068",
+      "type": "BOOLEAN"
+    },
+    "interface/showNumbering": {
+      "id": "VariableID:81:1069",
+      "type": "BOOLEAN"
+    },
+    "interface/showCharacterInheritance": {
+      "id": "VariableID:81:1070",
+      "type": "BOOLEAN"
+    },
+    "interface/identity": {
+      "id": "VariableID:81:1071",
+      "type": "STRING"
+    }
+  },
+  "controls": [],
+  "closed": "81:2559",
+  "start": "59:2201"
+}

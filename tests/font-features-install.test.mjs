@@ -70,3 +70,41 @@ test('interrupted mixed tuples recover from the journal and preserve foreign cha
   assert.equal((await installFontFeatures({ ...f.options, mode: 'sync' })).recovered, true);
   assert.deepEqual(f.live, f.original);
 });
+
+async function revisionFixture(t) {
+  const f = await fixture(t);
+  await installFontFeatures({ ...f.options, mode: 'enable' });
+  const snapshotPath = join(f.options.directory, 'previous.json');
+  await writeFile(snapshotPath, await readFile(join(f.options.directory, 'state.json')));
+  const nextSource = { ...f.source, x2t: Buffer.from('next converter') };
+  await installFontFeatures({ ...f.options, source: nextSource, revision: 'b'.repeat(64), mode: 'enable' });
+  return { f, snapshotPath, nextSource };
+}
+test('restore selects the saved revision rather than the original baseline', async t => {
+  const { f, snapshotPath } = await revisionFixture(t);
+  await installFontFeatures({ ...f.options, mode: 'restore', snapshotPath });
+  assert.deepEqual(f.live, f.source);
+  assert.equal(f.live.x2t.toString(), 'maintained converter');
+  const restored = JSON.parse(await readFile(join(f.options.directory, 'state.json')));
+  assert.equal(restored.revision, 'a'.repeat(64));
+  assert.equal(restored.enabled, true);
+  assert.equal((await installFontFeatures({ ...f.options, mode: 'verify' })).verified, true);
+});
+test('restore refuses a corrupt saved asset without publishing any bytes', async t => {
+  const { f, snapshotPath, nextSource } = await revisionFixture(t);
+  await writeFile(join(f.options.directory, 'blobs', digest(f.source.x2t)), 'corrupt');
+  const writes = f.writes;
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'restore', snapshotPath }), /Corrupt/);
+  assert.equal(f.writes, writes);
+  assert.deepEqual(f.live, nextSource);
+});
+test('restore refuses an incomplete snapshot before publication', async t => {
+  const { f, snapshotPath, nextSource } = await revisionFixture(t);
+  const saved = JSON.parse(await readFile(snapshotPath));
+  delete saved.current.metadata;
+  await writeFile(snapshotPath, JSON.stringify(saved));
+  const writes = f.writes;
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'restore', snapshotPath }), /Invalid.*snapshot/);
+  assert.equal(f.writes, writes);
+  assert.deepEqual(f.live, nextSource);
+});

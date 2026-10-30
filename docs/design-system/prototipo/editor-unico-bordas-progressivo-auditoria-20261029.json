@@ -1,0 +1,123 @@
+{
+  "themes": [
+    {
+      "root": "59:1169",
+      "subtabs": 0,
+      "scroll": {
+        "id": "390:17555",
+        "y": 144,
+        "h": 488,
+        "overflow": "VERTICAL"
+      },
+      "border": {
+        "visible": true,
+        "visibilityBound": false,
+        "h": 388
+      },
+      "summary": {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:390:15529"
+      },
+      "advanced": {
+        "id": "390:17570",
+        "y": 404,
+        "h": 488,
+        "visibleBinding": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:390:15530"
+        }
+      },
+      "backgroundComponent": {
+        "id": "390:17571",
+        "h": 416,
+        "origin": false
+      },
+      "anchor": {
+        "id": "390:17749",
+        "h": 1,
+        "children": 0
+      },
+      "openActions": 87,
+      "closeActions": 87,
+      "stateRefreshIdentical": true,
+      "openNavigation": [
+        {
+          "destination": "390:17749",
+          "navigation": "SCROLL_TO"
+        }
+      ],
+      "closeNavigation": [
+        {
+          "destination": "390:17556",
+          "navigation": "SCROLL_TO"
+        }
+      ]
+    },
+    {
+      "root": "59:2930",
+      "subtabs": 0,
+      "scroll": {
+        "id": "390:17939",
+        "y": 144,
+        "h": 488,
+        "overflow": "VERTICAL"
+      },
+      "border": {
+        "visible": true,
+        "visibilityBound": false,
+        "h": 388
+      },
+      "summary": {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:390:15529"
+      },
+      "advanced": {
+        "id": "390:17954",
+        "y": 404,
+        "h": 488,
+        "visibleBinding": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:390:15530"
+        }
+      },
+      "backgroundComponent": {
+        "id": "390:17955",
+        "h": 416,
+        "origin": false
+      },
+      "anchor": {
+        "id": "390:18133",
+        "h": 1,
+        "children": 0
+      },
+      "openActions": 87,
+      "closeActions": 87,
+      "stateRefreshIdentical": true,
+      "openNavigation": [
+        {
+          "destination": "390:18133",
+          "navigation": "SCROLL_TO"
+        }
+      ],
+      "closeNavigation": [
+        {
+          "destination": "390:17940",
+          "navigation": "SCROLL_TO"
+        }
+      ]
+    }
+  ],
+  "startingPoints": [
+    {
+      "nodeId": "59:425",
+      "name": "Editor de estilos"
+    },
+    {
+      "nodeId": "81:1072",
+      "name": "Documento e estilos do documento"
+    }
+  ],
+  "newVariables": 0,
+  "newComponents": 0,
+  "newScreenFrames": 0
+}

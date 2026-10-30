@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { noteDraft, tabDisplay, tabMillimeters, separatorText, validateNote, changeNoteDraft } from '../extensions/notes/model.js';
+import { noteDraft, tabDisplay, tabMillimeters, separatorText, validateNote, changeNoteDraft, initialNoteType } from '../extensions/notes/model.js';
+test('opening note settings targets the existing note class instead of silently applying to an empty class',()=>{
+ const cases=[
+  ['footnote',{footnote:0,endnote:23},null,'endnote'],
+  ['endnote',{footnote:3,endnote:0},null,'footnote'],
+  ['footnote',{footnote:3,endnote:23},null,'footnote'],
+  ['endnote',{footnote:3,endnote:23},null,'endnote'],
+  ['footnote',{footnote:0,endnote:0},null,'footnote'],
+  ['endnote',{footnote:0,endnote:0},null,'endnote'],
+  ['footnote',{footnote:3,endnote:23},'endnote','endnote'],
+  ['endnote',{footnote:3,endnote:23},'footnote','footnote']
+ ];
+ for(const [requested,counts,current,want] of cases)
+  assert.equal(initialNoteType(requested,counts,current),want,JSON.stringify({requested,counts,current}));
+});
 test('drafts are independent; toggling spacing preserves tab precision and unit conversion is physical',()=>{
  const a=noteDraft({tabMm:7.512345}), b=noteDraft();
  const tabs={footnote:a,endnote:b};

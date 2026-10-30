@@ -32,8 +32,8 @@ test('the test bundle has its own exact name and declares DOCX without claiming 
     return { stdout: '' };
   } });
   const plist = await readFile(join(output, 'Contents/Info.plist'), 'utf8');
-  assert.match(plist, /<key>CFBundleName<\/key><string>OnlyOffice<\/string>/);
-  assert.match(plist, /<key>CFBundleDisplayName<\/key><string>OnlyOffice<\/string>/);
+  assert.match(plist, /<key>CFBundleName<\/key><string>OnlyOffice - Teste<\/string>/);
+  assert.match(plist, /<key>CFBundleDisplayName<\/key><string>OnlyOffice - Teste<\/string>/);
   assert.match(plist, /local.onlyoffice.desktop.test/);
   assert.match(plist, /org.openxmlformats.wordprocessingml.document/);
   assert.match(plist, /<key>LSHandlerRank<\/key><string>Alternate<\/string>/);

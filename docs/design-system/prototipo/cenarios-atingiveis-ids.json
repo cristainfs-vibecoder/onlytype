@@ -1,0 +1,269 @@
+{
+  "createdNodeIds": [
+    "VariableID:130:6234",
+    "VariableID:130:6235",
+    "VariableID:130:6236",
+    "VariableID:130:6237",
+    "VariableID:130:6238",
+    "130:6239",
+    "130:6240",
+    "130:6241",
+    "130:6242",
+    "130:6243",
+    "130:6244",
+    "130:6245",
+    "130:6246",
+    "130:6249",
+    "130:6252",
+    "130:6253",
+    "130:6254",
+    "130:6257",
+    "130:6260",
+    "130:6261",
+    "130:6262",
+    "130:6265",
+    "130:6268",
+    "130:6269",
+    "130:6270",
+    "130:6273",
+    "130:6276",
+    "130:6277",
+    "130:6278",
+    "130:6281",
+    "130:6284",
+    "130:6285",
+    "130:6286",
+    "130:6289",
+    "130:6292",
+    "130:6293",
+    "130:6294",
+    "130:6297",
+    "130:6300",
+    "130:6301",
+    "130:6302",
+    "130:6305",
+    "130:6308",
+    "130:6309",
+    "130:6310",
+    "130:6313",
+    "130:6316",
+    "130:6317",
+    "130:6318",
+    "130:6321",
+    "130:6324",
+    "130:6325",
+    "130:6326",
+    "130:6329",
+    "130:6332",
+    "130:6333",
+    "130:6334",
+    "130:6337",
+    "130:6340",
+    "130:6341",
+    "130:6342",
+    "130:6345",
+    "130:6365",
+    "130:6385"
+  ],
+  "mutatedNodeIds": [
+    "130:6246",
+    "130:6249",
+    "130:6254",
+    "130:6257",
+    "130:6262",
+    "130:6265",
+    "130:6270",
+    "130:6273",
+    "130:6278",
+    "130:6281",
+    "130:6286",
+    "130:6289",
+    "130:6294",
+    "130:6297",
+    "130:6302",
+    "130:6305",
+    "130:6310",
+    "130:6313",
+    "130:6318",
+    "130:6321",
+    "130:6326",
+    "130:6329",
+    "130:6334",
+    "130:6337",
+    "130:6342",
+    "130:6345",
+    "91:4296",
+    "91:4313",
+    "91:4314",
+    "91:5179",
+    "91:5180",
+    "130:6365",
+    "91:9007",
+    "91:9024",
+    "91:9025",
+    "91:9890",
+    "91:9891",
+    "130:6385"
+  ],
+  "launcher": "130:6239",
+  "rows": "130:6243",
+  "scenarios": [
+    {
+      "label": "Parágrafo · estado inicial",
+      "theme": "Claro",
+      "id": "130:6246",
+      "destination": "59:425"
+    },
+    {
+      "label": "Parágrafo · estado inicial",
+      "theme": "Escuro",
+      "id": "130:6249",
+      "destination": "59:2201"
+    },
+    {
+      "label": "Caractere · herança da base",
+      "theme": "Claro",
+      "id": "130:6254",
+      "destination": "59:1610"
+    },
+    {
+      "label": "Caractere · herança da base",
+      "theme": "Escuro",
+      "id": "130:6257",
+      "destination": "59:3353"
+    },
+    {
+      "label": "Caractere sem base · herança do parágrafo",
+      "theme": "Claro",
+      "id": "130:6262",
+      "destination": "59:1610"
+    },
+    {
+      "label": "Caractere sem base · herança do parágrafo",
+      "theme": "Escuro",
+      "id": "130:6265",
+      "destination": "59:3353"
+    },
+    {
+      "label": "Capacidade de renomear ausente · exemplo sintético",
+      "theme": "Claro",
+      "id": "130:6270",
+      "destination": "59:425"
+    },
+    {
+      "label": "Capacidade de renomear ausente · exemplo sintético",
+      "theme": "Escuro",
+      "id": "130:6273",
+      "destination": "59:2201"
+    },
+    {
+      "label": "Retorno à herança indisponível",
+      "theme": "Claro",
+      "id": "130:6278",
+      "destination": "59:1610"
+    },
+    {
+      "label": "Retorno à herança indisponível",
+      "theme": "Escuro",
+      "id": "130:6281",
+      "destination": "59:3353"
+    },
+    {
+      "label": "Estilo vinculado · recursos importados preservados",
+      "theme": "Claro",
+      "id": "130:6286",
+      "destination": "59:755"
+    },
+    {
+      "label": "Estilo vinculado · recursos importados preservados",
+      "theme": "Escuro",
+      "id": "130:6289",
+      "destination": "59:2529"
+    },
+    {
+      "label": "Importação especial · tabulações e bordas",
+      "theme": "Claro",
+      "id": "130:6294",
+      "destination": "59:951"
+    },
+    {
+      "label": "Importação especial · tabulações e bordas",
+      "theme": "Escuro",
+      "id": "130:6297",
+      "destination": "59:2723"
+    },
+    {
+      "label": "Idioma latino fora do catálogo da interface",
+      "theme": "Claro",
+      "id": "130:6302",
+      "destination": "59:1610"
+    },
+    {
+      "label": "Idioma latino fora do catálogo da interface",
+      "theme": "Escuro",
+      "id": "130:6305",
+      "destination": "59:3353"
+    },
+    {
+      "label": "Minion 3 · catálogo OpenType",
+      "theme": "Claro",
+      "id": "130:6310",
+      "destination": "59:755"
+    },
+    {
+      "label": "Minion 3 · catálogo OpenType",
+      "theme": "Escuro",
+      "id": "130:6313",
+      "destination": "59:2529"
+    },
+    {
+      "label": "Source Serif 4 · catálogo e rótulos longos",
+      "theme": "Claro",
+      "id": "130:6318",
+      "destination": "59:755"
+    },
+    {
+      "label": "Source Serif 4 · catálogo e rótulos longos",
+      "theme": "Escuro",
+      "id": "130:6321",
+      "destination": "59:2529"
+    },
+    {
+      "label": "Zapf Dingbats · fonte sem recursos adicionais",
+      "theme": "Claro",
+      "id": "130:6326",
+      "destination": "59:755"
+    },
+    {
+      "label": "Zapf Dingbats · fonte sem recursos adicionais",
+      "theme": "Escuro",
+      "id": "130:6329",
+      "destination": "59:2529"
+    },
+    {
+      "label": "Falha de descoberta · tentar novamente",
+      "theme": "Claro",
+      "id": "130:6334",
+      "destination": "91:4296"
+    },
+    {
+      "label": "Falha de descoberta · tentar novamente",
+      "theme": "Escuro",
+      "id": "130:6337",
+      "destination": "91:9007"
+    },
+    {
+      "label": "Lista importada · reinício após nível específico",
+      "theme": "Claro",
+      "id": "130:6342",
+      "destination": "59:1406"
+    },
+    {
+      "label": "Lista importada · reinício após nível específico",
+      "theme": "Escuro",
+      "id": "130:6345",
+      "destination": "59:3157"
+    }
+  ],
+  "fixtureFields": 539
+}

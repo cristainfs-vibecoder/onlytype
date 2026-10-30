@@ -54,14 +54,15 @@ if (!process.argv.includes('--collect')) {
   `);
 }
 await run('git', ['-C', join(root, 'validation/sources/core'), 'apply', '--reverse', '--check', join(root, 'extensions/hyphenation/core.patch')]);
-for (const file of ['OOXML/Binary/Document/BinReader/BinaryReaderD.cpp', 'OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp', 'OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h']) {
+await run('git', ['-C', join(root, 'validation/sources/core'), 'apply', '--reverse', '--check', join(root, 'extensions/notes/core.patch')]);
+for (const file of ['OOXML/Binary/Document/BinReader/BinaryReaderD.cpp', 'OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp', 'OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h', 'OOXML/DocxFormat/Footnote.cpp', 'OOXML/DocxFormat/Endnote.cpp', 'OOXML/DocxFormat/FtnEdn.cpp', 'OOXML/DocxFormat/Logic/Hyperlink.cpp', 'OOXML/DocxFormat/Logic/RunProperty.cpp', 'OOXML/DocxFormat/Logic/ParagraphProperty.cpp', 'OOXML/Common/ComplexTypes.cpp']) {
   const expected = digest(await readFile(join(root, 'validation/sources/core', file)));
   if (!(await docker('exec', container, 'sha256sum', build + '/core/' + file)).startsWith(expected + ' ')) throw Error('Converter source differs: ' + file);
 }
 const assets = join(root, 'extensions/font-features/assets');
 const previousManifest = JSON.parse(await readFile(join(assets, 'manifest.json')));
 for (const [name, expected] of Object.entries(previousManifest.sourceHashes)) {
-  if (name === '../hyphenation/core.patch') continue;
+  if (name === '../hyphenation/core.patch' || name === '../notes/core.patch') continue;
   if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Source provenance changed: ' + name);
 }
 await mkdir(assets, { recursive: true });
@@ -77,6 +78,7 @@ const hashes = {};
 for (const name of ['x2t', 'x2t.font-features', 'libfontfeatures.so', 'fonts_native.js']) hashes[name] = digest(await readFile(join(assets, name)));
 const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/core.patch': digest(await readFile(join(root, 'extensions/hyphenation/core.patch'))) };
 for (const name of ['core.patch', 'sdkjs.patch', 'native-shaper.cpp', 'shaper.cpp', 'build-shaper.py']) sourceHashes[name] = digest(await readFile(join(root, 'extensions/font-features', name)));
+sourceHashes['../notes/core.patch'] = digest(await readFile(join(root, 'extensions/notes/core.patch')));
 sourceHashes['../style-editor/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/style-editor/sdkjs.patch')));
 const sdk = JSON.parse(await readFile(join(root, 'validation/opentype/sdk-build.json')));
 const revision = digest(Buffer.from(JSON.stringify({ hashes, sourceHashes, sdk: sdk.hashes })));

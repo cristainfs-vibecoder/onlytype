@@ -1,0 +1,1962 @@
+{
+  "createdNodeIds": [
+    "90:9620",
+    "90:9621",
+    "90:9622",
+    "90:9623",
+    "90:9628",
+    "90:9629",
+    "90:9631",
+    "90:9632",
+    "90:9638",
+    "90:9644",
+    "90:9650",
+    "90:9656",
+    "90:9662",
+    "90:9668",
+    "90:9674",
+    "90:9680",
+    "90:9686",
+    "90:9692",
+    "90:9698",
+    "90:9704",
+    "90:9710",
+    "90:9716",
+    "90:9722",
+    "90:9728",
+    "90:9734",
+    "90:9740",
+    "90:9746",
+    "90:9752",
+    "90:9758",
+    "90:9764",
+    "90:9770",
+    "90:9776",
+    "90:9782",
+    "90:9788",
+    "90:9794",
+    "90:9800",
+    "90:9806",
+    "90:9812",
+    "90:9818",
+    "90:9824",
+    "90:9830",
+    "90:9836",
+    "90:9842",
+    "90:9848",
+    "90:9856",
+    "90:9858",
+    "90:9859",
+    "90:9861",
+    "90:9862",
+    "90:9867",
+    "90:9874",
+    "90:9876",
+    "90:9877",
+    "90:9878",
+    "90:9879",
+    "90:9881",
+    "90:9885",
+    "90:9887",
+    "90:9888",
+    "90:9890",
+    "90:9891",
+    "90:9896",
+    "90:9903",
+    "90:9905",
+    "90:9906",
+    "90:9907",
+    "90:9908",
+    "90:9910",
+    "90:9914",
+    "90:9916",
+    "90:9917",
+    "90:9919",
+    "90:9920",
+    "90:9925",
+    "90:9932",
+    "90:9934",
+    "90:9935",
+    "90:9936",
+    "90:9937",
+    "90:9939",
+    "90:9943",
+    "90:9945",
+    "90:9946",
+    "90:9948",
+    "90:9949",
+    "90:9954",
+    "90:9961",
+    "90:9963",
+    "90:9964",
+    "90:9965",
+    "90:9966",
+    "90:9968",
+    "90:9972",
+    "90:9974",
+    "90:9975",
+    "90:9977",
+    "90:9978",
+    "90:9983",
+    "90:9990",
+    "90:9992",
+    "90:9993",
+    "90:9994",
+    "90:9995",
+    "90:9997",
+    "90:10001",
+    "90:10003",
+    "90:10004",
+    "90:10006",
+    "90:10007",
+    "90:10012",
+    "90:10019",
+    "90:10021",
+    "90:10022",
+    "90:10023",
+    "90:10024",
+    "90:10026",
+    "90:10030",
+    "90:10032",
+    "90:10033",
+    "90:10035",
+    "90:10036",
+    "90:10041",
+    "90:10048",
+    "90:10050",
+    "90:10051",
+    "90:10052",
+    "90:10053",
+    "90:10055",
+    "90:10059",
+    "90:10061",
+    "90:10062",
+    "90:10064",
+    "90:10065",
+    "90:10070",
+    "90:10077",
+    "90:10079",
+    "90:10080",
+    "90:10081",
+    "90:10082",
+    "90:10084",
+    "90:10088",
+    "90:10090",
+    "90:10091",
+    "90:10093",
+    "90:10094",
+    "90:10099",
+    "90:10106",
+    "90:10108",
+    "90:10109",
+    "90:10110",
+    "90:10111",
+    "90:10113",
+    "90:10117",
+    "90:10119",
+    "90:10120",
+    "90:10122",
+    "90:10123",
+    "90:10128",
+    "90:10135",
+    "90:10137",
+    "90:10138",
+    "90:10139",
+    "90:10140",
+    "90:10142",
+    "90:10146",
+    "90:10148",
+    "90:10149",
+    "90:10151",
+    "90:10152",
+    "90:10157",
+    "90:10164",
+    "90:10166",
+    "90:10167",
+    "90:10168",
+    "90:10169",
+    "90:10171",
+    "90:10175",
+    "90:10177",
+    "90:10178",
+    "90:10180",
+    "90:10181",
+    "90:10186",
+    "90:10193",
+    "90:10195",
+    "90:10196",
+    "90:10197",
+    "90:10198",
+    "90:10200",
+    "90:10204",
+    "90:10206",
+    "90:10207",
+    "90:10209",
+    "90:10210",
+    "90:10215",
+    "90:10222",
+    "90:10224",
+    "90:10225",
+    "90:10226",
+    "90:10227",
+    "90:10229",
+    "90:10233",
+    "90:10235",
+    "90:10236",
+    "90:10238",
+    "90:10239",
+    "90:10244",
+    "90:10251",
+    "90:10253",
+    "90:10254",
+    "90:10255",
+    "90:10256",
+    "90:10258",
+    "90:10262",
+    "90:10264",
+    "90:10265",
+    "90:10267",
+    "90:10268",
+    "90:10273",
+    "90:10280",
+    "90:10282",
+    "90:10283",
+    "90:10284",
+    "90:10285",
+    "90:10287",
+    "90:10291",
+    "90:10293",
+    "90:10294",
+    "90:10296",
+    "90:10297",
+    "90:10302",
+    "90:10309",
+    "90:10311",
+    "90:10312",
+    "90:10313",
+    "90:10314",
+    "90:10316",
+    "90:10320",
+    "90:10322",
+    "90:10323",
+    "90:10325",
+    "90:10326",
+    "90:10331",
+    "90:10338",
+    "90:10340",
+    "90:10341",
+    "90:10342",
+    "90:10343",
+    "90:10345",
+    "90:10349",
+    "90:10351",
+    "90:10352",
+    "90:10354",
+    "90:10355",
+    "90:10360",
+    "90:10367",
+    "90:10369",
+    "90:10370",
+    "90:10371",
+    "90:10372",
+    "90:10374",
+    "90:10378",
+    "90:10380",
+    "90:10381",
+    "90:10383",
+    "90:10384",
+    "90:10389",
+    "90:10396",
+    "90:10398",
+    "90:10399",
+    "90:10400",
+    "90:10401",
+    "90:10403",
+    "90:10407",
+    "90:10409",
+    "90:10410",
+    "90:10412",
+    "90:10413",
+    "90:10418",
+    "90:10425",
+    "90:10427",
+    "90:10428",
+    "90:10429",
+    "90:10430",
+    "90:10432",
+    "90:10436",
+    "90:10438",
+    "90:10439",
+    "90:10441",
+    "90:10442",
+    "90:10447",
+    "90:10454",
+    "90:10456",
+    "90:10457",
+    "90:10458",
+    "90:10459",
+    "90:10461",
+    "90:10465",
+    "90:10467",
+    "90:10468",
+    "90:10470",
+    "90:10471",
+    "90:10476",
+    "90:10483",
+    "90:10485",
+    "90:10486",
+    "90:10487",
+    "90:10488",
+    "90:10490",
+    "90:10494",
+    "90:10496",
+    "90:10497",
+    "90:10499",
+    "90:10500",
+    "90:10505",
+    "90:10512",
+    "90:10514",
+    "90:10515",
+    "90:10516",
+    "90:10517",
+    "90:10519",
+    "90:10523",
+    "90:10525",
+    "90:10526",
+    "90:10528",
+    "90:10529",
+    "90:10534",
+    "90:10541",
+    "90:10543",
+    "90:10544",
+    "90:10545",
+    "90:10546",
+    "90:10548",
+    "90:10552",
+    "90:10554",
+    "90:10555",
+    "90:10557",
+    "90:10558",
+    "90:10563",
+    "90:10570",
+    "90:10572",
+    "90:10573",
+    "90:10574",
+    "90:10575",
+    "90:10577",
+    "90:10581",
+    "90:10583",
+    "90:10584",
+    "90:10586",
+    "90:10587",
+    "90:10592",
+    "90:10599",
+    "90:10601",
+    "90:10602",
+    "90:10603",
+    "90:10608",
+    "90:10609",
+    "90:10611",
+    "90:10612",
+    "90:10618",
+    "90:10624",
+    "90:10630",
+    "90:10636",
+    "90:10642",
+    "90:10648",
+    "90:10654",
+    "90:10660",
+    "90:10666",
+    "90:10672",
+    "90:10678",
+    "90:10684",
+    "90:10690",
+    "90:10696",
+    "90:10702",
+    "90:10708",
+    "90:10714",
+    "90:10720",
+    "90:10726",
+    "90:10732",
+    "90:10738",
+    "90:10744",
+    "90:10750",
+    "90:10756",
+    "90:10762",
+    "90:10768",
+    "90:10774",
+    "90:10780",
+    "90:10786",
+    "90:10792",
+    "90:10798",
+    "90:10804",
+    "90:10810",
+    "90:10816",
+    "90:10822",
+    "90:10830",
+    "90:10832",
+    "90:10833",
+    "90:10835",
+    "90:10836",
+    "90:10841",
+    "90:10848",
+    "90:10850",
+    "90:10851",
+    "90:10852",
+    "90:10853",
+    "90:10855",
+    "90:10859",
+    "90:10861",
+    "90:10862",
+    "90:10864",
+    "90:10865",
+    "90:10870",
+    "90:10877",
+    "90:10879",
+    "90:10880",
+    "90:10881",
+    "90:10882",
+    "90:10884",
+    "90:10888",
+    "90:10890",
+    "90:10891",
+    "90:10893",
+    "90:10894",
+    "90:10899",
+    "90:10906",
+    "90:10908",
+    "90:10909",
+    "90:10910",
+    "90:10911",
+    "90:10913",
+    "90:10917",
+    "90:10919",
+    "90:10920",
+    "90:10922",
+    "90:10923",
+    "90:10928",
+    "90:10935",
+    "90:10937",
+    "90:10938",
+    "90:10939",
+    "90:10940",
+    "90:10942",
+    "90:10946",
+    "90:10948",
+    "90:10949",
+    "90:10951",
+    "90:10952",
+    "90:10957",
+    "90:10964",
+    "90:10966",
+    "90:10967",
+    "90:10968",
+    "90:10969",
+    "90:10971",
+    "90:10975",
+    "90:10977",
+    "90:10978",
+    "90:10980",
+    "90:10981",
+    "90:10986",
+    "90:10993",
+    "90:10995",
+    "90:10996",
+    "90:10997",
+    "90:10998",
+    "90:11000",
+    "90:11004",
+    "90:11006",
+    "90:11007",
+    "90:11009",
+    "90:11010",
+    "90:11015",
+    "90:11022",
+    "90:11024",
+    "90:11025",
+    "90:11026",
+    "90:11027",
+    "90:11029",
+    "90:11033",
+    "90:11035",
+    "90:11036",
+    "90:11038",
+    "90:11039",
+    "90:11044",
+    "90:11051",
+    "90:11053",
+    "90:11054",
+    "90:11055",
+    "90:11056",
+    "90:11058",
+    "90:11062",
+    "90:11064",
+    "90:11065",
+    "90:11067",
+    "90:11068",
+    "90:11073",
+    "90:11080",
+    "90:11082",
+    "90:11083",
+    "90:11084",
+    "90:11085",
+    "90:11087",
+    "90:11091",
+    "90:11093",
+    "90:11094",
+    "90:11096",
+    "90:11097",
+    "90:11102",
+    "90:11109",
+    "90:11111",
+    "90:11112",
+    "90:11113",
+    "90:11114",
+    "90:11116",
+    "90:11120",
+    "90:11122",
+    "90:11123",
+    "90:11125",
+    "90:11126",
+    "90:11131",
+    "90:11138",
+    "90:11140",
+    "90:11141",
+    "90:11142",
+    "90:11143",
+    "90:11145",
+    "90:11149",
+    "90:11151",
+    "90:11152",
+    "90:11154",
+    "90:11155",
+    "90:11160",
+    "90:11167",
+    "90:11169",
+    "90:11170",
+    "90:11171",
+    "90:11172",
+    "90:11174",
+    "90:11178",
+    "90:11180",
+    "90:11181",
+    "90:11183",
+    "90:11184",
+    "90:11189",
+    "90:11196",
+    "90:11198",
+    "90:11199",
+    "90:11200",
+    "90:11201",
+    "90:11203",
+    "90:11207",
+    "90:11209",
+    "90:11210",
+    "90:11212",
+    "90:11213",
+    "90:11218",
+    "90:11225",
+    "90:11227",
+    "90:11228",
+    "90:11229",
+    "90:11230",
+    "90:11232",
+    "90:11236",
+    "90:11238",
+    "90:11239",
+    "90:11241",
+    "90:11242",
+    "90:11247",
+    "90:11254",
+    "90:11256",
+    "90:11257",
+    "90:11258",
+    "90:11259",
+    "90:11261",
+    "90:11265",
+    "90:11267",
+    "90:11268",
+    "90:11270",
+    "90:11271",
+    "90:11276",
+    "90:11283"
+  ],
+  "implicitInstanceProjectionCount": 758,
+  "mutatedNodeIds": [
+    "I90:9623;5:231",
+    "90:9629",
+    "90:9632",
+    "90:9638",
+    "90:9644",
+    "90:9650",
+    "90:9656",
+    "90:9662",
+    "90:9668",
+    "90:9674",
+    "90:9680",
+    "90:9686",
+    "90:9692",
+    "90:9698",
+    "90:9704",
+    "90:9710",
+    "90:9716",
+    "90:9722",
+    "90:9728",
+    "90:9734",
+    "90:9740",
+    "90:9746",
+    "90:9752",
+    "90:9758",
+    "90:9764",
+    "90:9770",
+    "90:9776",
+    "90:9782",
+    "90:9788",
+    "90:9794",
+    "90:9800",
+    "90:9806",
+    "90:9812",
+    "90:9818",
+    "90:9824",
+    "90:9830",
+    "90:9836",
+    "90:9842",
+    "90:9848",
+    "90:9628",
+    "90:9623",
+    "90:9859",
+    "90:9867",
+    "90:9858",
+    "90:9874",
+    "90:9856",
+    "90:9879",
+    "90:9881",
+    "90:9888",
+    "90:9896",
+    "90:9887",
+    "90:9903",
+    "90:9885",
+    "90:9908",
+    "90:9910",
+    "90:9917",
+    "90:9925",
+    "90:9916",
+    "90:9932",
+    "90:9914",
+    "90:9937",
+    "90:9939",
+    "90:9946",
+    "90:9954",
+    "90:9945",
+    "90:9961",
+    "90:9943",
+    "90:9966",
+    "90:9968",
+    "90:9975",
+    "90:9983",
+    "90:9974",
+    "90:9990",
+    "90:9972",
+    "90:9995",
+    "90:9997",
+    "90:10004",
+    "90:10012",
+    "90:10003",
+    "90:10019",
+    "90:10001",
+    "90:10024",
+    "90:10026",
+    "90:10033",
+    "90:10041",
+    "90:10032",
+    "90:10048",
+    "90:10030",
+    "90:10053",
+    "90:10055",
+    "90:10062",
+    "90:10070",
+    "90:10061",
+    "90:10077",
+    "90:10059",
+    "90:10082",
+    "90:10084",
+    "90:10091",
+    "90:10099",
+    "90:10090",
+    "90:10106",
+    "90:10088",
+    "90:10111",
+    "90:10113",
+    "90:10120",
+    "90:10128",
+    "90:10119",
+    "90:10135",
+    "90:10117",
+    "90:10140",
+    "90:10142",
+    "90:10149",
+    "90:10157",
+    "90:10148",
+    "90:10164",
+    "90:10146",
+    "90:10169",
+    "90:10171",
+    "90:10178",
+    "90:10186",
+    "90:10177",
+    "90:10193",
+    "90:10175",
+    "90:10198",
+    "90:10200",
+    "90:10207",
+    "90:10215",
+    "90:10206",
+    "90:10222",
+    "90:10204",
+    "90:10227",
+    "90:10229",
+    "90:10236",
+    "90:10244",
+    "90:10235",
+    "90:10251",
+    "90:10233",
+    "90:10256",
+    "90:10258",
+    "90:10265",
+    "90:10273",
+    "90:10264",
+    "90:10280",
+    "90:10262",
+    "90:10285",
+    "90:10287",
+    "90:10294",
+    "90:10302",
+    "90:10293",
+    "90:10309",
+    "90:10291",
+    "90:10314",
+    "90:10316",
+    "90:10323",
+    "90:10331",
+    "90:10322",
+    "90:10338",
+    "90:10320",
+    "90:10343",
+    "90:10345",
+    "90:10352",
+    "90:10360",
+    "90:10351",
+    "90:10367",
+    "90:10349",
+    "90:10372",
+    "90:10374",
+    "90:10381",
+    "90:10389",
+    "90:10380",
+    "90:10396",
+    "90:10378",
+    "90:10401",
+    "90:10403",
+    "90:10410",
+    "90:10418",
+    "90:10409",
+    "90:10425",
+    "90:10407",
+    "90:10430",
+    "90:10432",
+    "90:10439",
+    "90:10447",
+    "90:10438",
+    "90:10454",
+    "90:10436",
+    "90:10459",
+    "90:10461",
+    "90:10468",
+    "90:10476",
+    "90:10467",
+    "90:10483",
+    "90:10465",
+    "90:10488",
+    "90:10490",
+    "90:10497",
+    "90:10505",
+    "90:10496",
+    "90:10512",
+    "90:10494",
+    "90:10517",
+    "90:10519",
+    "90:10526",
+    "90:10534",
+    "90:10525",
+    "90:10541",
+    "90:10523",
+    "90:10546",
+    "90:10548",
+    "90:10555",
+    "90:10563",
+    "90:10554",
+    "90:10570",
+    "90:10552",
+    "90:10575",
+    "90:10577",
+    "90:10584",
+    "90:10592",
+    "90:10583",
+    "90:10599",
+    "90:10581",
+    "I90:10603;5:231",
+    "90:10609",
+    "90:10612",
+    "90:10618",
+    "90:10624",
+    "90:10630",
+    "90:10636",
+    "90:10642",
+    "90:10648",
+    "90:10654",
+    "90:10660",
+    "90:10666",
+    "90:10672",
+    "90:10678",
+    "90:10684",
+    "90:10690",
+    "90:10696",
+    "90:10702",
+    "90:10708",
+    "90:10714",
+    "90:10720",
+    "90:10726",
+    "90:10732",
+    "90:10738",
+    "90:10744",
+    "90:10750",
+    "90:10756",
+    "90:10762",
+    "90:10768",
+    "90:10774",
+    "90:10780",
+    "90:10786",
+    "90:10792",
+    "90:10798",
+    "90:10804",
+    "90:10810",
+    "90:10816",
+    "90:10822",
+    "90:10608",
+    "90:10603",
+    "90:10833",
+    "90:10841",
+    "90:10832",
+    "90:10848",
+    "90:10830",
+    "90:10853",
+    "90:10855",
+    "90:10862",
+    "90:10870",
+    "90:10861",
+    "90:10877",
+    "90:10859",
+    "90:10882",
+    "90:10884",
+    "90:10891",
+    "90:10899",
+    "90:10890",
+    "90:10906",
+    "90:10888",
+    "90:10911",
+    "90:10913",
+    "90:10920",
+    "90:10928",
+    "90:10919",
+    "90:10935",
+    "90:10917",
+    "90:10940",
+    "90:10942",
+    "90:10949",
+    "90:10957",
+    "90:10948",
+    "90:10964",
+    "90:10946",
+    "90:10969",
+    "90:10971",
+    "90:10978",
+    "90:10986",
+    "90:10977",
+    "90:10993",
+    "90:10975",
+    "90:10998",
+    "90:11000",
+    "90:11007",
+    "90:11015",
+    "90:11006",
+    "90:11022",
+    "90:11004",
+    "90:11027",
+    "90:11029",
+    "90:11036",
+    "90:11044",
+    "90:11035",
+    "90:11051",
+    "90:11033",
+    "90:11056",
+    "90:11058",
+    "90:11065",
+    "90:11073",
+    "90:11064",
+    "90:11080",
+    "90:11062",
+    "90:11085",
+    "90:11087",
+    "90:11094",
+    "90:11102",
+    "90:11093",
+    "90:11109",
+    "90:11091",
+    "90:11114",
+    "90:11116",
+    "90:11123",
+    "90:11131",
+    "90:11122",
+    "90:11138",
+    "90:11120",
+    "90:11143",
+    "90:11145",
+    "90:11152",
+    "90:11160",
+    "90:11151",
+    "90:11167",
+    "90:11149",
+    "90:11172",
+    "90:11174",
+    "90:11181",
+    "90:11189",
+    "90:11180",
+    "90:11196",
+    "90:11178",
+    "90:11201",
+    "90:11203",
+    "90:11210",
+    "90:11218",
+    "90:11209",
+    "90:11225",
+    "90:11207",
+    "90:11230",
+    "90:11232",
+    "90:11239",
+    "90:11247",
+    "90:11238",
+    "90:11254",
+    "90:11236",
+    "90:11259",
+    "90:11261",
+    "90:11268",
+    "90:11276",
+    "90:11267",
+    "90:11283",
+    "90:11265"
+  ],
+  "controls": [
+    {
+      "nodeId": "90:9632",
+      "key": "Recurso Minion 3 MinionItalic aalt/Herdado / padrão",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9638",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 1",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9644",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 2",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9650",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 3",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9656",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 4",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9662",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 5",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9668",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 6",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9674",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 7",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9680",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 8",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9686",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 9",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9692",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 10",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9698",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 11",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9704",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 12",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9710",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 13",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9716",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 14",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9722",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 15",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9728",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 16",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9734",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 17",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9740",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 18",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9746",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 19",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9752",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 20",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9758",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 21",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9764",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 22",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9770",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 23",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9776",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 24",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9782",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 25",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9788",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 26",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9794",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 27",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9800",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 28",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9806",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 29",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9812",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 30",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9818",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 31",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9824",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 32",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9830",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 33",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9836",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 34",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9842",
+      "key": "Recurso Minion 3 MinionItalic aalt/Alternate 35",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9848",
+      "key": "Recurso Minion 3 MinionItalic aalt/Desativado",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9862",
+      "key": "Origem Minion 3 MinionItalic aalt/Glifos alternativos",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:9867",
+      "key": "Origem Minion 3 MinionItalic aalt/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9621",
+      "key": "fontFeature/Minion 3/aalt",
+      "kind": "enumeratedFeature"
+    },
+    {
+      "nodeId": "90:9891",
+      "key": "Origem Minion 3 MinionItalic calt/Alternativas contextuais",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:9896",
+      "key": "Origem Minion 3 MinionItalic calt/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9876",
+      "key": "fontFeature/Minion 3/calt",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:9920",
+      "key": "Origem Minion 3 MinionItalic case/Pontuação para maiúsculas",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:9925",
+      "key": "Origem Minion 3 MinionItalic case/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9905",
+      "key": "fontFeature/Minion 3/case",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:9949",
+      "key": "Origem Minion 3 MinionItalic ccmp/Composição de caracteres",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:9954",
+      "key": "Origem Minion 3 MinionItalic ccmp/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9934",
+      "key": "fontFeature/Minion 3/ccmp",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:9978",
+      "key": "Origem Minion 3 MinionItalic cv01/Character Variant 1",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:9983",
+      "key": "Origem Minion 3 MinionItalic cv01/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9963",
+      "key": "fontFeature/Minion 3/cv01",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10007",
+      "key": "Origem Minion 3 MinionItalic cv02/Character Variant 2",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10012",
+      "key": "Origem Minion 3 MinionItalic cv02/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:9992",
+      "key": "fontFeature/Minion 3/cv02",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10036",
+      "key": "Origem Minion 3 MinionItalic cv03/Character Variant 3",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10041",
+      "key": "Origem Minion 3 MinionItalic cv03/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10021",
+      "key": "fontFeature/Minion 3/cv03",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10065",
+      "key": "Origem Minion 3 MinionItalic cv04/Character Variant 4",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10070",
+      "key": "Origem Minion 3 MinionItalic cv04/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10050",
+      "key": "fontFeature/Minion 3/cv04",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10094",
+      "key": "Origem Minion 3 MinionItalic cv05/Character Variant 5",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10099",
+      "key": "Origem Minion 3 MinionItalic cv05/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10079",
+      "key": "fontFeature/Minion 3/cv05",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10123",
+      "key": "Origem Minion 3 MinionItalic cv06/Character Variant 6",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10128",
+      "key": "Origem Minion 3 MinionItalic cv06/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10108",
+      "key": "fontFeature/Minion 3/cv06",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10152",
+      "key": "Origem Minion 3 MinionItalic cv07/Character Variant 7",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10157",
+      "key": "Origem Minion 3 MinionItalic cv07/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10137",
+      "key": "fontFeature/Minion 3/cv07",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10181",
+      "key": "Origem Minion 3 MinionItalic cv08/Character Variant 8",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10186",
+      "key": "Origem Minion 3 MinionItalic cv08/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10166",
+      "key": "fontFeature/Minion 3/cv08",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10210",
+      "key": "Origem Minion 3 MinionItalic dlig/Ligaturas discricionárias",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10215",
+      "key": "Origem Minion 3 MinionItalic dlig/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10195",
+      "key": "fontFeature/Minion 3/dlig",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10239",
+      "key": "Origem Minion 3 MinionItalic dnom/Denominadores",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10244",
+      "key": "Origem Minion 3 MinionItalic dnom/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10224",
+      "key": "fontFeature/Minion 3/dnom",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10268",
+      "key": "Origem Minion 3 MinionItalic fina/Formas finais",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10273",
+      "key": "Origem Minion 3 MinionItalic fina/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10253",
+      "key": "fontFeature/Minion 3/fina",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10297",
+      "key": "Origem Minion 3 MinionItalic frac/Frações",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10302",
+      "key": "Origem Minion 3 MinionItalic frac/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10282",
+      "key": "fontFeature/Minion 3/frac",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10326",
+      "key": "Origem Minion 3 MinionItalic hist/Formas históricas",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10331",
+      "key": "Origem Minion 3 MinionItalic hist/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10311",
+      "key": "fontFeature/Minion 3/hist",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10355",
+      "key": "Origem Minion 3 MinionItalic kern/Ajuste entre pares",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10360",
+      "key": "Origem Minion 3 MinionItalic kern/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10340",
+      "key": "fontFeature/Minion 3/kern",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10384",
+      "key": "Origem Minion 3 MinionItalic liga/Ligaturas comuns",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10389",
+      "key": "Origem Minion 3 MinionItalic liga/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10369",
+      "key": "fontFeature/Minion 3/liga",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10413",
+      "key": "Origem Minion 3 MinionItalic lnum/Números alinhados",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10418",
+      "key": "Origem Minion 3 MinionItalic lnum/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10398",
+      "key": "fontFeature/Minion 3/lnum",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10442",
+      "key": "Origem Minion 3 MinionItalic locl/Formas localizadas",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10447",
+      "key": "Origem Minion 3 MinionItalic locl/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10427",
+      "key": "fontFeature/Minion 3/locl",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10471",
+      "key": "Origem Minion 3 MinionItalic mark/Posicionamento de marcas",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10476",
+      "key": "Origem Minion 3 MinionItalic mark/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10456",
+      "key": "fontFeature/Minion 3/mark",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10500",
+      "key": "Origem Minion 3 MinionItalic mkmk/Marcas sobre marcas",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10505",
+      "key": "Origem Minion 3 MinionItalic mkmk/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10485",
+      "key": "fontFeature/Minion 3/mkmk",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10529",
+      "key": "Origem Minion 3 MinionItalic numr/Numeradores",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10534",
+      "key": "Origem Minion 3 MinionItalic numr/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10514",
+      "key": "fontFeature/Minion 3/numr",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10558",
+      "key": "Origem Minion 3 MinionItalic onum/Números antigos",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10563",
+      "key": "Origem Minion 3 MinionItalic onum/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10543",
+      "key": "fontFeature/Minion 3/onum",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10587",
+      "key": "Origem Minion 3 MinionItalic ordn/Ordinais",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10592",
+      "key": "Origem Minion 3 MinionItalic ordn/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10572",
+      "key": "fontFeature/Minion 3/ordn",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10612",
+      "key": "Recurso Minion 3 MinionItalic ornm/Herdado / padrão",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10618",
+      "key": "Recurso Minion 3 MinionItalic ornm/1",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10624",
+      "key": "Recurso Minion 3 MinionItalic ornm/2",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10630",
+      "key": "Recurso Minion 3 MinionItalic ornm/3",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10636",
+      "key": "Recurso Minion 3 MinionItalic ornm/4",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10642",
+      "key": "Recurso Minion 3 MinionItalic ornm/5",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10648",
+      "key": "Recurso Minion 3 MinionItalic ornm/6",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10654",
+      "key": "Recurso Minion 3 MinionItalic ornm/7",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10660",
+      "key": "Recurso Minion 3 MinionItalic ornm/8",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10666",
+      "key": "Recurso Minion 3 MinionItalic ornm/9",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10672",
+      "key": "Recurso Minion 3 MinionItalic ornm/10",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10678",
+      "key": "Recurso Minion 3 MinionItalic ornm/11",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10684",
+      "key": "Recurso Minion 3 MinionItalic ornm/12",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10690",
+      "key": "Recurso Minion 3 MinionItalic ornm/13",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10696",
+      "key": "Recurso Minion 3 MinionItalic ornm/14",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10702",
+      "key": "Recurso Minion 3 MinionItalic ornm/15",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10708",
+      "key": "Recurso Minion 3 MinionItalic ornm/16",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10714",
+      "key": "Recurso Minion 3 MinionItalic ornm/17",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10720",
+      "key": "Recurso Minion 3 MinionItalic ornm/18",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10726",
+      "key": "Recurso Minion 3 MinionItalic ornm/19",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10732",
+      "key": "Recurso Minion 3 MinionItalic ornm/20",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10738",
+      "key": "Recurso Minion 3 MinionItalic ornm/21",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10744",
+      "key": "Recurso Minion 3 MinionItalic ornm/22",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10750",
+      "key": "Recurso Minion 3 MinionItalic ornm/23",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10756",
+      "key": "Recurso Minion 3 MinionItalic ornm/24",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10762",
+      "key": "Recurso Minion 3 MinionItalic ornm/25",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10768",
+      "key": "Recurso Minion 3 MinionItalic ornm/26",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10774",
+      "key": "Recurso Minion 3 MinionItalic ornm/27",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10780",
+      "key": "Recurso Minion 3 MinionItalic ornm/28",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10786",
+      "key": "Recurso Minion 3 MinionItalic ornm/29",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10792",
+      "key": "Recurso Minion 3 MinionItalic ornm/30",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10798",
+      "key": "Recurso Minion 3 MinionItalic ornm/31",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10804",
+      "key": "Recurso Minion 3 MinionItalic ornm/32",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10810",
+      "key": "Recurso Minion 3 MinionItalic ornm/33",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10816",
+      "key": "Recurso Minion 3 MinionItalic ornm/34",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10822",
+      "key": "Recurso Minion 3 MinionItalic ornm/Desativado",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10836",
+      "key": "Origem Minion 3 MinionItalic ornm/Ornamentos",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10841",
+      "key": "Origem Minion 3 MinionItalic ornm/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10601",
+      "key": "fontFeature/Minion 3/ornm",
+      "kind": "enumeratedFeature"
+    },
+    {
+      "nodeId": "90:10865",
+      "key": "Origem Minion 3 MinionItalic pnum/Números proporcionais",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10870",
+      "key": "Origem Minion 3 MinionItalic pnum/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10850",
+      "key": "fontFeature/Minion 3/pnum",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10894",
+      "key": "Origem Minion 3 MinionItalic sinf/Inferiores científicos",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10899",
+      "key": "Origem Minion 3 MinionItalic sinf/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10879",
+      "key": "fontFeature/Minion 3/sinf",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10923",
+      "key": "Origem Minion 3 MinionItalic ss01/Conjunto estilístico 1",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10928",
+      "key": "Origem Minion 3 MinionItalic ss01/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10908",
+      "key": "fontFeature/Minion 3/ss01",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10952",
+      "key": "Origem Minion 3 MinionItalic ss02/Conjunto estilístico 2",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10957",
+      "key": "Origem Minion 3 MinionItalic ss02/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10937",
+      "key": "fontFeature/Minion 3/ss02",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:10981",
+      "key": "Origem Minion 3 MinionItalic ss03/Conjunto estilístico 3",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:10986",
+      "key": "Origem Minion 3 MinionItalic ss03/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10966",
+      "key": "fontFeature/Minion 3/ss03",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11010",
+      "key": "Origem Minion 3 MinionItalic ss04/Conjunto estilístico 4",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11015",
+      "key": "Origem Minion 3 MinionItalic ss04/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:10995",
+      "key": "fontFeature/Minion 3/ss04",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11039",
+      "key": "Origem Minion 3 MinionItalic ss05/Conjunto estilístico 5",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11044",
+      "key": "Origem Minion 3 MinionItalic ss05/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11024",
+      "key": "fontFeature/Minion 3/ss05",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11068",
+      "key": "Origem Minion 3 MinionItalic ss06/Conjunto estilístico 6",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11073",
+      "key": "Origem Minion 3 MinionItalic ss06/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11053",
+      "key": "fontFeature/Minion 3/ss06",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11097",
+      "key": "Origem Minion 3 MinionItalic ss07/Conjunto estilístico 7",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11102",
+      "key": "Origem Minion 3 MinionItalic ss07/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11082",
+      "key": "fontFeature/Minion 3/ss07",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11126",
+      "key": "Origem Minion 3 MinionItalic ss08/Conjunto estilístico 8",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11131",
+      "key": "Origem Minion 3 MinionItalic ss08/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11111",
+      "key": "fontFeature/Minion 3/ss08",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11155",
+      "key": "Origem Minion 3 MinionItalic subs/Subscritos",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11160",
+      "key": "Origem Minion 3 MinionItalic subs/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11140",
+      "key": "fontFeature/Minion 3/subs",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11184",
+      "key": "Origem Minion 3 MinionItalic sups/Sobrescritos",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11189",
+      "key": "Origem Minion 3 MinionItalic sups/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11169",
+      "key": "fontFeature/Minion 3/sups",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11213",
+      "key": "Origem Minion 3 MinionItalic swsh/Letras ornamentais",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11218",
+      "key": "Origem Minion 3 MinionItalic swsh/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11198",
+      "key": "fontFeature/Minion 3/swsh",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11242",
+      "key": "Origem Minion 3 MinionItalic tnum/Números tabulares",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11247",
+      "key": "Origem Minion 3 MinionItalic tnum/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11227",
+      "key": "fontFeature/Minion 3/tnum",
+      "kind": "binaryFeature"
+    },
+    {
+      "nodeId": "90:11271",
+      "key": "Origem Minion 3 MinionItalic zero/Zero cortado",
+      "kind": "disabledOption"
+    },
+    {
+      "nodeId": "90:11276",
+      "key": "Origem Minion 3 MinionItalic zero/Herdar este recurso",
+      "kind": "option"
+    },
+    {
+      "nodeId": "90:11256",
+      "key": "fontFeature/Minion 3/zero",
+      "kind": "binaryFeature"
+    }
+  ],
+  "catalog": {
+    "id": "90:9620",
+    "key": "MinionItalic",
+    "family": "Minion 3",
+    "face": "Minion3-Italic",
+    "count": 42
+  }
+}
