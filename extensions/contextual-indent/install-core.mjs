@@ -8,7 +8,7 @@ const names=['sdk-all.js','sdk-all-min.js'];
 const digest=bytes=>bytes===null?null:createHash('sha256').update(bytes).digest('hex');
 const hashes=set=>Object.fromEntries(assets.map(n=>[n,digest(set[n])]));
 async function optionalJSON(path){try{return JSON.parse(await readFile(path,'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}}
-export async function installEngine({directory,mode,source,initialOriginals,stockHashes,readAsset,putAsset,removeAsset,flush,ensureIdle}){
+export async function installEngine({directory,mode,source,initialOriginals,stockHashes,readAsset,readIdentities,putAsset,removeAsset,flush,ensureIdle}){
   if(!['enable','disable','sync','verify'].includes(mode))throw Error('Unknown installation operation');
   const statePath=join(directory,'state.json'),originalPath=join(directory,'originals.json');
   let state=await optionalJSON(statePath);
@@ -50,7 +50,18 @@ export async function installEngine({directory,mode,source,initialOriginals,stoc
     await recover(state);
     if(mode==='sync')return {enabled:state.enabled,recovered:true};
   }
-  const live=await readSet(),expected=state?.enabled?state.built:stockHashes;
+  const expected=state?.enabled?state.built:stockHashes;
+  if(mode==='verify'&&readIdentities){
+    const actual=await readIdentities(assets.filter(n=>n!=='sdk-all.cache'));
+    for(const n of names){
+      if(!/^[a-f0-9]{64}$/.test(actual[n])||actual[n]!==expected[n])throw Error('Unknown live SDK; no overwrite: '+n);
+      if(actual[n+'.gz']!==expected[n])throw Error('Unknown or mixed native gzip; no overwrite: '+n);
+    }
+    if(state?.schema===2&&actual['sdk-all.bin']!==state.current?.['sdk-all.bin'])throw Error('Unknown native bytecode; no overwrite: sdk-all.bin');
+    if(state?.enabled&&actual['sdk-all.bin']!==null)throw Error('Incompatible native bytecode is still active');
+    return {enabled:Boolean(state?.enabled),verified:true,SDKs:Object.fromEntries(names.map(n=>[n,actual[n]]))};
+  }
+  const live=await readSet();
   validateSDK(live,expected);
   if(state?.schema===2&&digest(live['sdk-all.bin'])!==state.current?.['sdk-all.bin'])throw Error('Unknown native bytecode; no overwrite: sdk-all.bin');
   if(state?.enabled&&live['sdk-all.bin']!==null)throw Error('Incompatible native bytecode is still active');

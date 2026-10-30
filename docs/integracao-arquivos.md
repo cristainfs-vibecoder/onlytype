@@ -676,6 +676,38 @@ Reconstrução: o image.txt atual identifica um snapshot Docker local. O hash n�
 
 Conclusão da organização local: instância de testes vinculada como worktree em ONLYOFFICE-testes/app somente após o encerramento da conversa Figma. Branch base/testes-20261030 registra o perfil separado; candidata/estilos-tabelas-notas-20261030 conserva a candidata, fontes, recursos e referências de design. O código de execução nas duas instalações foi conferido por SHA-256 e permaneceu idêntico ao anterior à migração. Nenhum serviço ou documento foi reiniciado/recarregado, e não houve promoção da candidata. Intermediários staged/next já preservados foram removidos; backups, recuperações e evidências finais mantidos.
 
+
+## Implantação do PR #1 — 30/10/2026
+
+PR `cristainfs-vibecoder/onlyoffice#1` revisado no head `c5b9ccda98d0ac862a60021cf9477ff91d8f91be` e integrado em `7380229883daf6e049d6a47926d75589fcb002ec`. Corrigida a navegação de estilo de tabela para parágrafo; regressão reproduzida antes e resolvida depois. A suíte da candidata terminou com 640 testes aprovados. A promoção utilizou os instaladores existentes e manteve imagem 10.0.0-169, portas, volumes, segredos e escopos de documentos próprios da produção. Motor tipográfico verificado na revisão `99d99e5e96471f322ad2ceaf3ed191ea633deb073ce4fbcae31df0d29535da9d`; serviço local pronto após a atualização.
+
+O usuário autorizou o fechamento do editor pessoal: salvamento nativo confirmado, editor desconectado e sessão encerrada sem pendências. As 35 partes internas do DOCX permaneceram byte a byte idênticas ao original salvo; somente o empacotamento ZIP foi refeito pelo salvamento final. Amostra fictícia de tabela confirmou aplicação, persistência DOCX, desfazer/refazer e reabertura com margem de 1 pt e texto preservado. O conversor instalado preservou 3 notas de rodapé e 2 finais nas amostras com namespaces canônicos e alternativos. Abas e sessões fictícias foram encerradas. Não foram executadas campanhas adicionais de carga, longa duração ou interoperabilidade com outros editores nesta promoção.
+
+Retorno preparado para `dde799ec9b3783757053189f3d0f8a219db93e4f`, tag local `backup/producao-pr1-20261030`, motor anterior `a06947a13d971aff528a8e81d22e1d622714594310278ac3c5133ad03542b933`. Backup integral e recibos privados de preservação em `/Users/cristianscopel/Developer/Backups/ONLYOFFICE/pr1-deploy-20261030-071320`; procedimento em `RETORNO.md`. A reversão foi exercitada na instância de testes, não experimentalmente em produção. O estudo tipográfico concorrente permanece fora desta implantação.
+
+
+## Abertura e encerramento: otimização da integração — 30/10/2026
+
+A verificação de inicialização transfere apenas identidades SHA-256 calculadas na VM, em vez dos SDKs e binários completos. O gzip continua validado pelo conteúdo descompactado, com falha propagada pelo pipeline; respostas incompletas ou malformadas são recusadas. O caminho reduzido é exclusivo de `verify`. Blobs locais de recuperação, bytecode, journals e operações transacionais continuam conferidos pelos mecanismos existentes.
+
+O encerramento verifica a remoção do PID do supervisor a cada 100 ms, preservando aproximadamente 30 segundos de espera máxima, o timeout externo de 40 segundos e `docker stop --timeout 60`. Permanecem as proteções de salvamento, uso em segundo plano e VM compartilhada.
+
+Comparação na mesma instância completa: blocos referência/candidata/referência/candidata de 5/5/2/2 ciclos, com VM ativa. O primeiro ciclo de ambas as séries iniciais foi excluído simetricamente por condições iniciais distintas; seis amostras comparáveis por versão.
+
+| Etapa | Mediana anterior | Mediana candidata | Redução |
+|---|---:|---:|---:|
+| Launcher até publicar a ponte | 9,85 s | 7,85 s | 20,4% |
+| Ponte e fontes prontas | 9,85 s | 8,11 s | 17,7% |
+| Encerramento seguro dos serviços | 1,34 s | 0,46 s | 65,9% |
+
+Prontidão: intervalos de 9,31–11,92 s antes e 7,46–8,77 s depois. Encerramento: 0,37–1,44 s antes e 0,34–1,33 s depois. Os tempos são dos serviços sem documento aberto; gravação pendente e carregamento visual são adicionais. A inicialização da VM parada não foi medida nem alterada.
+
+Verificações da candidata: 32 testes centrais, 18 de ciclo de vida e suíte completa de 647 testes aprovados. DOCX fictício editado, salvo ao preparar a saída, fechado, reaberto após reinício e conferido por ZIP/XML independente. Confirmadas recusas reais com editor ativo, salvamento e sincronização de fontes. Revisão independente do diff sem defeito funcional demonstrável. Os ajustes locais do perfil de testes e suas evidências permanecem separados das mudanças portáteis.
+
+A preparação do PR confere novamente a suíte usando os fontes exatos do índice, na mesma pasta de testes e com restauração posterior do perfil local. Não há alteração no SDK, build nativo, dependência ou interface. A produção não foi atualizada; merge e promoção exigem revisão e autorização posteriores.
+
+
+
 ## Compositor nativo de parágrafos — candidata de 30/10/2026
 
 Branch `feat/compositor-alinhamento-otico`, base `7380229`, trabalho exclusivo em `ONLYOFFICE-testes/app`. Os 27 ajustes anteriores do perfil de testes foram preservados e registrados separadamente em `validation/paragraph-composer-20261030/environment-profile.json`. Não houve promoção, commit ou push. Quill é referência funcional; nenhum código, constante ou estrutura dele foi portado. Alinhamento ótico continua fora desta entrega, sem controles ou propriedades acrescentados.
@@ -742,3 +774,10 @@ PDFsem editor aberto coincidiu integralmente com os layouts capturados do editor
 Sessão supervisionada de21min50s:63checkpoints,756grupos inserir→Undo→Redo→Undo (3024comandos de histórico), mais digitação/exclusão/colagem/seleção pelo navegador e alternâncias do controle. Todos os checkpoints preservaram texto/formatação; início/fim do layout coincidiram e não houve fallback elegível. Heap oscilou entre110e168MiB; após reabrir ficou em~116MiB. O limite de segurança não foi atingido. A sonda deGC emNode reteve zero mapas especulativos com12modelos vivos; GCforçado do navegador não estava disponível. Isso investiga a retenção observada e comprova o ensaio delimitado, sem promessa de ausência universal de vazamentos. A automação do ponteiro físico ficou indisponível; o mapeamento de clique/seleção na linha foi verificado pelo caminho nativo OnMouseDown/Up. DuasRAFs medem oportunidade de pintura, não pixels apresentados. Coedição e equivalência Word/LibreOffice permanecem não certificadas.
 
 Reversão restaurou de fato SDK846bdc/revisão99d99e5e; a reinstalação devolveu SDK9711ed58/revisão58c46e6c e plugin pronto, hashes reais conferidos. A referência de abertura87363b0 permaneceu preservada separadamente; esta execução não integrou nem promoveu esse trabalho. Não houve nova instância, commit, push ou alteração de produção. Candidata disponível em `http://localhost:4351/?document=ad64ffca-6594-4340-9606-8fcd8556e7b5`; resultado consolidado em `validation/paragraph-composer-opt-20261030/result.json`. Estado: **candidata integrada verificada no ambiente e corpus descritos**, com os limites acima; promoção continua dependente de aprovação explícita.
+
+
+### Preparação do PR do compositor — 30/10/2026
+
+Candidata atualizada com a main96762a3, preservando as verificações por identidade e o encerramento do PR2. O único conflito foi documental; ambos os registros foram mantidos. O instalador de Composição agora seleciona explicitamente os dois perfis existentes, recusa diretórios desconhecidos antes de acessar estado e continua exigindo o par de hashes exato do SDK. Os destinos foram verificados emVM, sem executar instalação em produção. Motor, patch, plugin e SDK permanecem nos mesmos bytes validados; somente seleção de destino do instalador/testes foi ajustada para publicação.
+
+689/689 testes passaram na própria pasta de testes com os arquivos exatos do índice e o perfil portátil, com a ponte parada. Os27ajustes locais foram preservados fora do commit. Árvore testada: `918018bec7fc1082ff69c51bcf8a9e229d2efc25`; depois da coleta foram alterados apenas estes registros/evidências. A campanha tipográfica anterior está vinculada pelos hashes do SDK9711ed58 e fonteffd0b2a8, não por suposição sobre o nome da branch. Resumo numérico, amostras fictícias e limites publicáveis em `docs/evidencias/compositor-20261030.json`; sessões, segredos, caminhos privados de evidências e dumps permanecem locais. Nenhum workflow ou webhook de implantação foi encontrado; publicação do PR não promove produção.
