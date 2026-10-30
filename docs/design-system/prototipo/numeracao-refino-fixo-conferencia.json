@@ -1,0 +1,905 @@
+{
+  "date": "2026-10-24",
+  "figmaOnly": true,
+  "implementationChanged": false,
+  "scope": {
+    "size": [
+      1040,
+      704
+    ],
+    "themes": [
+      "Claro",
+      "Escuro"
+    ],
+    "preview": "lateral",
+    "compact": "Fora do escopo"
+  },
+  "instanceStart": {
+    "componentSet": "423:17845",
+    "variants": 8,
+    "property": "CNum.LvlOverride[n].StartOverride",
+    "default": "-1 (ausência)",
+    "zero": "Definição própria válida quando o formato aceita zero",
+    "sharedStart": "CNumberingLvl.Start permanece separado",
+    "frames": {
+      "claro": {
+        "root": "59:1406",
+        "group": "241:12762",
+        "control": "423:18497"
+      },
+      "escuro": {
+        "root": "59:3157",
+        "group": "241:13608",
+        "control": "423:19213"
+      }
+    },
+    "structuralEvidence": "Dois controles 316×32, oito variantes, nove campos de transação nos seis caminhos conferidos após o timeout; não repetir a criação.",
+    "nativeWrite": "CNum.SetLvlOverride(existingOverride?.GetLvl()?.Copy(), level, value) conserva o restante do override existente. Quando só existe StartOverride, manter NumberingLvl ausente.",
+    "nativeReset": "Passar -1 e preservar a eventual definição local de CNumberingLvl. Não usar null, ClearAllLvlOverride nem copiar o nível efetivo para forçar um override completo.",
+    "history": "SetLvlOverride registra CChangesNumLvlOverrideChange e recalcula os parágrafos relacionados.",
+    "consumption": "Document.js:29290–29292 força o contador com GetStartOverride quando diferente de -1.",
+    "integrationPrerequisite": "commands.js:188 rejeita -1. Expor reset explícito, sem representar ausência por zero ou null.",
+    "copyPrerequisite": "CNum.Copy (Num.js:91–92) e CNumbering.CopyAllNums (Numbering.js:86–87) só copiam LvlOverride com NumberingLvl. Um override apenas de início pode ser perdido nesses caminhos. Reproduzir na instância integrada e corrigir a origem se a versão em execução confirmar o defeito; não congelar o nível inteiro como compensação.",
+    "runtime": {
+      "verified": [
+        "Abrir Sequência mantém a prévia lateral e leva a rolagem ao grupo.",
+        "Ativar pelo rótulo ou marca habilita o inteiro sem mudar o início do nível.",
+        "Zero fica marcado como próprio; desligar restaura1 do nível e indisponibiliza a medida.",
+        "Rótulo permanece Início próprio nesta lista após alternância; oito estados da biblioteca inspecionados."
+      ],
+      "scope": "Interações na janela fixa escura, nível1; estados estáticos em ambos os temas.",
+      "pending": [
+        "Percurso completo de Aplicar/Cancelar/reabrir com os nove níveis.",
+        "Formatos não decimais e validação de seus domínios.",
+        "A prévia do protótipo ainda mostra o modelo, sem refletir StartOverride; a prévia real deverá usar o contador nativo.",
+        "Persistência, cópia, desfazer/refazer e salvar/reabrir DOCX na instância integrada."
+      ]
+    },
+    "examples": "431:20850",
+    "layout": "Grupo Sequência conserva84px: numeração jurídica316 + espaço16 + início próprio316. Checkbox20 + rótulo184, campo96, sem unidade.",
+    "figmaSpecific": "Rótulo separado da marca para evitar reset de texto por troca de variante no protótipo. Na implementação, usar Checkbox/Label adequados do Base UI, sem copiar o recorte de20px nem o texto interno oculto da instância Figma."
+  },
+  "paragraphByLevel": {
+    "capability": "O modelo ParaPr do nível tem consumo real em dois caminhos. Não limitar o estudo a recuos/tabulações nem afirmar que toda propriedade é ignorada por estilos.",
+    "stylePath": {
+      "source": "Styles.js:8384–8425 (CStyles.Internal_Get_Pr)",
+      "effect": "ParaPr do nível é mesclado antes de ParaPr próprio do estilo que estabelece NumPr; o estilo pode prevalecer. Quando NumPr é herdado de um estilo base, a mesclagem ocorre no ponto correspondente da cadeia."
+    },
+    "directPath": {
+      "source": "Paragraph.js:11231–11244 e11320",
+      "effect": "NumPr direto válido mescla ParaPr do nível depois do estilo compilado. ParaPr direto do parágrafo é aplicado por último."
+    },
+    "getter": "CNumbering.GetParaPr em Numbering.js:238–242 retorna CNumberingLvl.GetParaPr do nível efetivo.",
+    "designImplication": "Reutilizar os grupos de Parágrafo, Tabulações e Bordas para o dono CNumberingLvl.ParaPr, com valores e restauração por nível. A prévia e a origem devem distinguir vínculo via estilo e NumPr direto; uma definição de nível pode estar sobreposta por configuração do estilo.",
+    "preservation": "Alterar somente as folhas editadas na cópia nativa do nível, preservando TextPr, PStyle, Legacy, StartOverride e campos não editados. Não aplicar SetCustomType como atalho para essas mudanças.",
+    "pending": "Composição contextual desse editor ainda pendente. As61referências do anexo precisam manter os mesmos limites de contexto e consumo já demonstrados em cada propriedade."
+  },
+  "removedResearchControls": {
+    "reason": "A interface não apresenta investigação interna como selects desativados.",
+    "removed": [
+      "Efeitos preservados — abertura e conteúdo",
+      "Ligaturas nativas — preservadas",
+      "Idioma complexo — preservado",
+      "Texto explicativo sobre limite dos recursos do marcador"
+    ],
+    "retained": "Catálogo de recursos da fonte continua como consulta; propriedades de compatibilidade permanecem no estudo."
+  },
+  "boldItalic": {
+    "status": "Gravado nos dois temas fixos; percursos representativos conferidos no escuro.",
+    "screens": [
+      {
+        "root": "59:1406",
+        "BTriggers": [
+          "ON_CLICK",
+          "MOUSE_ENTER",
+          "MOUSE_LEAVE"
+        ],
+        "resetRows": [
+          {
+            "id": "424:17750",
+            "name": "Negrito igual ao texto"
+          },
+          {
+            "id": "424:17759",
+            "name": "Itálico igual ao texto"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "424:17724",
+            "name": "Tooltip · origem de B/I do marcador"
+          },
+          {
+            "id": "424:17766",
+            "name": "Tooltip · origem do início desta lista"
+          }
+        ],
+        "languageRows": 0
+      },
+      {
+        "root": "59:3157",
+        "BTriggers": [
+          "ON_CLICK",
+          "MOUSE_ENTER",
+          "MOUSE_LEAVE"
+        ],
+        "resetRows": [
+          {
+            "id": "424:17798",
+            "name": "Negrito igual ao texto"
+          },
+          {
+            "id": "424:17807",
+            "name": "Itálico igual ao texto"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "424:17772",
+            "name": "Tooltip · origem de B/I do marcador"
+          },
+          {
+            "id": "424:17813",
+            "name": "Tooltip · origem do início desta lista"
+          }
+        ],
+        "languageRows": 0
+      }
+    ],
+    "ownFields": 18,
+    "model": "Bold/Italic undefined significa herdar o TextPr do parágrafo; false é desligado próprio. Os bitsOwn são fixtures do Figma, não campos novos do documento.",
+    "display": "Valor efetivo fica nos ícones B/I; origem no tooltip e reset individual no⋯. B/I/U aparecem primeiro no menu.",
+    "entry": {
+      "initialDisplay": [
+        {
+          "key": "bold",
+          "own": false,
+          "effective": true
+        },
+        {
+          "key": "italic",
+          "own": false,
+          "effective": false
+        }
+      ],
+      "entryPoints": 16,
+      "fixtureOnly": "O aplicativo deve resolver o TextPr efetivo do parágrafo; não copiar o estado de outro painel.",
+      "appChanged": false
+    },
+    "verified": [
+      "B desligado próprio volta a ligado ao restaurar, pois a fixture do texto herda negrito=true.",
+      "I ligado próprio volta a desligado ao restaurar, pois a fixture tem itálico=false.",
+      "As duas ações de restauração estão acessíveis no início do menu, junto de Sublinhado."
+    ],
+    "pending": [
+      "Confirmar cargas, cópias e transação completa das definições próprias nos nove níveis.",
+      "O aplicativo precisa resolver o TextPr do parágrafo/contexto real, incluindo o estilo vinculado e as escritas; não usar o estado de outro painel como origem.",
+      "Foco/teclado, nomes acessíveis, contraste e axe-core pertencem à implementação."
+    ]
+  },
+  "pending": [
+    "Prévia e transação completa do novo início no protótipo; a prova documental pertence à implementação.",
+    "Cores de tema do marcador.",
+    "Desvinculação e relações entre estilos por nível.",
+    "Editor contextual de ParaPr do nível, respeitando os dois caminhos de precedência.",
+    "Reconciliar os demais estados, catálogos e contratos da revisão integral."
+  ],
+  "sourceHashes": {
+    "validation/sources/sdkjs/word/Editor/Styles.js": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006",
+    "validation/sources/sdkjs/word/Editor/Paragraph.js": "7de3aeebbc5cd651f85e0fb1ea900a2f6a078a7780e53e3bd9530f7a19d1c44c",
+    "validation/sources/sdkjs/word/Editor/Numbering/Num.js": "5e39922d1a6ec0dc4ff7f5771f5c60fea4ce00f7316c9199e8305aecbf1b5576",
+    "validation/sources/sdkjs/word/Editor/Numbering/Numbering.js": "36f7a75dd726ce6ce55b9ff51205728ecf4aa2b7b8f07739170ad5b8baf1842c",
+    "validation/sources/sdkjs/word/Editor/Document.js": "86622a2b7f0821bafcb961ffe09c00a11eff246d153d0120f8df2752953c220b",
+    "extensions/style-editor/plugin/commands.js": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"
+  },
+  "library": {
+    "sets": 41,
+    "variants": 364,
+    "method": "IDs únicos do manifesto conferidos individualmente; não contar somente filhos diretos de uma página.",
+    "assets": [
+      {
+        "name": "Ícone",
+        "id": "5:22",
+        "type": "COMPONENT_SET",
+        "variants": 20
+      },
+      {
+        "name": "Botão",
+        "id": "5:87",
+        "type": "COMPONENT_SET",
+        "variants": 24
+      },
+      {
+        "name": "Campo de texto",
+        "id": "5:120",
+        "type": "COMPONENT_SET",
+        "variants": 8
+      },
+      {
+        "name": "Campo numérico",
+        "id": "5:137",
+        "type": "COMPONENT_SET",
+        "variants": 8
+      },
+      {
+        "name": "Seletor",
+        "id": "5:226",
+        "type": "COMPONENT_SET",
+        "variants": 8
+      },
+      {
+        "name": "Interruptor",
+        "id": "7:64",
+        "type": "COMPONENT_SET",
+        "variants": 8
+      },
+      {
+        "name": "Aba",
+        "id": "7:77",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Cor",
+        "id": "7:94",
+        "type": "COMPONENT_SET",
+        "variants": 12
+      },
+      {
+        "name": "Item de menu",
+        "id": "7:121",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Propriedade",
+        "id": "7:152",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Seção",
+        "id": "7:209",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Botão de ícone",
+        "id": "18:282",
+        "type": "COMPONENT_SET",
+        "variants": 16
+      },
+      {
+        "name": "Ícone de fonte",
+        "id": "18:1228",
+        "type": "COMPONENT_SET",
+        "variants": 14
+      },
+      {
+        "name": "Origem compacta",
+        "id": "18:1261",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Grupo exclusivo",
+        "id": "18:1386",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Segmento de formato",
+        "id": "21:335",
+        "type": "COMPONENT_SET",
+        "variants": 10
+      },
+      {
+        "name": "Barra de formato",
+        "id": "28:950",
+        "type": "COMPONENT_SET",
+        "variants": 24
+      },
+      {
+        "name": "Tooltip contextual",
+        "id": "30:1032",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Menu de herança de formato",
+        "id": "30:998",
+        "type": "COMPONENT_SET",
+        "variants": 2
+      },
+      {
+        "name": "Opções de formato",
+        "id": "41:904",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Ícone semântico de estilo",
+        "id": "100:725",
+        "type": "COMPONENT_SET",
+        "variants": 26
+      },
+      {
+        "name": "Tachado",
+        "id": "100:788",
+        "type": "COMPONENT_SET",
+        "variants": 20
+      },
+      {
+        "name": "Caixa",
+        "id": "100:951",
+        "type": "COMPONENT_SET",
+        "variants": 12
+      },
+      {
+        "name": "Bordas de parágrafo",
+        "id": "100:1104",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Ícone de ação direta",
+        "id": "119:867",
+        "type": "COMPONENT_SET",
+        "variants": 10
+      },
+      {
+        "name": "Traço de parágrafo",
+        "id": "119:894",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Alinhamento de três posições",
+        "id": "119:973",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Modo de espaçamento",
+        "id": "119:1128",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Separador da numeração",
+        "id": "119:1187",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Criar lista",
+        "id": "119:1304",
+        "type": "COMPONENT_SET",
+        "variants": 2
+      },
+      {
+        "name": "Vínculo de estilo por nível",
+        "id": "218:1776",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Cabeçalho recolhível",
+        "id": "218:1803",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Caixa de seleção",
+        "id": "229:1179",
+        "type": "COMPONENT_SET",
+        "variants": 8
+      },
+      {
+        "name": "Alinhamento vertical do marcador",
+        "id": "238:1355",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Direção do parágrafo",
+        "id": "291:1289",
+        "type": "COMPONENT_SET",
+        "variants": 8
+      },
+      {
+        "name": "Preenchimento de tabulação",
+        "id": "299:1869",
+        "type": "COMPONENT_SET",
+        "variants": 20
+      },
+      {
+        "name": "Amostra de cor",
+        "id": "349:1324",
+        "type": "COMPONENT_SET",
+        "variants": 6
+      },
+      {
+        "name": "Paleta de cores",
+        "id": "349:1629",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Ligaturas",
+        "id": "374:16713",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Fundo e sombreamento",
+        "id": "390:17157",
+        "type": "COMPONENT_SET",
+        "variants": 4
+      },
+      {
+        "name": "Início específico da lista",
+        "id": "423:17845",
+        "type": "COMPONENT_SET",
+        "variants": 8
+      }
+    ],
+    "manifestVariantCountMismatches": []
+  },
+  "evidence": [
+    "numeracao-inicio-estados-exemplos.png",
+    "numeracao-inicio-rotulo-estavel-runtime.png",
+    "numeracao-inicio-zero-runtime.png",
+    "numeracao-negrito-falso-proprio-runtime.png",
+    "numeracao-negrito-herdado-ativo-runtime.png",
+    "numeracao-italico-restaurado-runtime.png"
+  ],
+  "scripts": [
+    "135-numeracao-inicio-instancia.js",
+    "136-numeracao-bi-origem.js",
+    "137-numeracao-rotulo-inicio-estavel.js",
+    "138-numeracao-inicio-rotulo-independente.js",
+    "139-numeracao-inicio-exemplos.js",
+    "140-numeracao-origem-exemplos-conferencia.js",
+    "141-numeracao-formato-efetivo-na-entrada.js"
+  ],
+  "integrationScopePrerequisite": "commands.js:349–354 trata qualquer LvlOverride existente como override completo de nível ao escrever nativeLevels. Distinguir GetLvl() presente de um override apenas de início, para não congelar a definição compartilhada durante uma edição de tipografia/parágrafo. Reproduzir e verificar a correção no fluxo integrado.",
+  "structure": [
+    {
+      "id": "59:1406",
+      "size": [
+        1040,
+        704
+      ],
+      "mainScrolls": 1,
+      "sequenceHeight": 84,
+      "controlSize": [
+        316,
+        32
+      ],
+      "glyphWidth": 20,
+      "stableLabel": true,
+      "notes": 0
+    },
+    {
+      "id": "59:3157",
+      "size": [
+        1040,
+        704
+      ],
+      "mainScrolls": 1,
+      "sequenceHeight": 84,
+      "controlSize": [
+        316,
+        32
+      ],
+      "glyphWidth": 20,
+      "stableLabel": true,
+      "notes": 0
+    }
+  ],
+  "legalNumberingSourceNote": "Num.js:583/645 restringe IsLegalStyle aos níveis anteriores ao desenhar. GetStringByLvlText/GetText tem caminhos distintos; não inferir a renderização do documento somente de uma amostra textual. Rótulo Níveis anteriores em decimal mantido.",
+  "contextualRefinement": {
+    "status": "Revisão do conceito fixo encerrada; integração e aceites documentais pertencem à candidata de testes.",
+    "scope": "1040×704, Claro/Escuro, prévia lateral; nenhuma edição da compacta",
+    "shading": {
+      "records": [
+        {
+          "context": "character",
+          "theme": "Claro",
+          "overlay": "451:16436",
+          "panel": "451:16440",
+          "field": "351:15010",
+          "source": "451:16655",
+          "palettes": {
+            "base": "451:16690",
+            "foreground": "451:16795"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        },
+        {
+          "context": "character",
+          "theme": "Escuro",
+          "overlay": "451:16901",
+          "panel": "451:16905",
+          "field": "351:15658",
+          "source": "451:17120",
+          "palettes": {
+            "base": "451:17155",
+            "foreground": "451:17260"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        },
+        {
+          "context": "marker",
+          "theme": "Claro",
+          "overlay": "451:17402",
+          "panel": "451:17406",
+          "field": "241:12686",
+          "source": "451:17582",
+          "palettes": {
+            "base": "451:17617",
+            "foreground": "451:17722"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        },
+        {
+          "context": "marker",
+          "theme": "Escuro",
+          "overlay": "451:17833",
+          "panel": "451:17837",
+          "field": "241:13532",
+          "source": "451:18013",
+          "palettes": {
+            "base": "451:18048",
+            "foreground": "451:18153"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        }
+      ],
+      "sharedComponent": "390:17157",
+      "newComponentSets": 0,
+      "prototypeScope": "Demonstra composição e escolhas representativas. Transação nativa, cores calculadas e estado por nível devem ser implementados e testados no aplicativo, não copiados das variáveis do Figma.",
+      "appChanged": false
+    },
+    "sharedTitle": {
+      "set": "390:17157",
+      "property": "Título#441:0",
+      "default": "Fundo do parágrafo",
+      "otherContexts": [
+        "Fundo do caractere",
+        "Fundo do marcador"
+      ]
+    },
+    "numberingParagraph": {
+      "claro": {
+        "group": "456:17669",
+        "body": "456:17685",
+        "panes": [
+          "456:17731",
+          "456:18010",
+          "456:18387",
+          "456:18593"
+        ]
+      },
+      "escuro": {
+        "group": "456:19492",
+        "body": "456:19508",
+        "panes": [
+          "456:19554",
+          "456:19833",
+          "456:20210",
+          "456:20416"
+        ]
+      },
+      "views": [
+        "Parágrafo",
+        "Tabulações",
+        "Bordas",
+        "Fundo"
+      ],
+      "source": "CNumberingLvl.ParaPr",
+      "prototypeLimit": "Referências visuais sem reações dos controles clonados nem vínculos de dados com o painel global. Só abertura/fechamento/subabas/título por nível são demonstrados. A edição real por nível pertence à implementação."
+    },
+    "unlink": {
+      "light": "456:19486",
+      "dark": "456:21309",
+      "contract": "Remover PStyle do nível e NumPr recíproco do estilo correspondente na mesma transação. LinkWithStyle(undefined) não serve: Num.js:292–300 limpa o estilo anterior e retorna sem limpar o PStyle. Conferir escopo compartilhado do AbstractNum e overrides antes de escrever."
+    },
+    "notesRemoved": [
+      "284:13350",
+      "284:13555",
+      "302:14208",
+      "302:14858"
+    ],
+    "prototypeFailure": {
+      "cause": "Cor do marcador abria 1072 ações, com atualização de cores repetida por nível; RangeError no viewer e cliques subsequentes falhavam.",
+      "repair": {
+        "patched": [
+          {
+            "id": "81:1105",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2592",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1236",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2723",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1193",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2680",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1150",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2637",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1281",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2768",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1324",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2811",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1367",
+            "before": [
+              612
+            ],
+            "after": [
+              135
+            ]
+          },
+          {
+            "id": "122:6677",
+            "before": [
+              1072
+            ],
+            "after": [
+              64
+            ]
+          },
+          {
+            "id": "81:2854",
+            "before": [
+              612
+            ],
+            "after": [
+              135
+            ]
+          },
+          {
+            "id": "123:6753",
+            "before": [
+              1072
+            ],
+            "after": [
+              64
+            ]
+          },
+          {
+            "id": "81:1410",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2897",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          }
+        ],
+        "change": "Somente o cálculo redundante das cores da interface é agrupado após carregar o nível; os dados por nível e as transações permanecem.",
+        "appChanged": false
+      },
+      "verified": "Abertura da paleta, seleção azul e laranja, variação +25%, nível 2 independente e retorno ao nível 1 com a cor/variação preservadas.",
+      "remaining": "Percurso isolado final passou: B falso próprio aplicado; alteração seguinte cancelada; editor fechado, reaberto e Numeração voltou preservando o falso aplicado. Isso não homologa o transporte de cada campo nem o DOCX."
+    },
+    "screens": [
+      "numeracao-cor-tema-variacao-runtime.png",
+      "numeracao-fundo-duas-cores-conceito.png",
+      "numeracao-aplicar-final-runtime.png",
+      "numeracao-paragrafo-contextual-runtime.png",
+      "numeracao-cancelar-reabrir-final-runtime.png"
+    ],
+    "appChanged": false,
+    "finalExamples": {
+      "board": "472:22398",
+      "instances": [
+        {
+          "id": "472:22401",
+          "ctx": "caractere",
+          "theme": "Claro"
+        },
+        {
+          "id": "472:22574",
+          "ctx": "marcador",
+          "theme": "Claro"
+        },
+        {
+          "id": "472:22747",
+          "ctx": "caractere",
+          "theme": "Escuro"
+        },
+        {
+          "id": "472:22920",
+          "ctx": "marcador",
+          "theme": "Escuro"
+        }
+      ]
+    },
+    "styleOnlyRuleExcludedFromLevel": [
+      {
+        "id": "456:17790",
+        "name": "Grupo · parágrafo seguinte"
+      },
+      {
+        "id": "456:17798",
+        "name": "Próximo parágrafo sem recuo na primeira linha"
+      },
+      {
+        "id": "456:17802",
+        "name": "Parágrafo seguinte"
+      },
+      {
+        "id": "456:17815",
+        "name": "Extensão · próximo parágrafo sem recuo"
+      },
+      {
+        "id": "456:19613",
+        "name": "Grupo · parágrafo seguinte"
+      },
+      {
+        "id": "456:19621",
+        "name": "Próximo parágrafo sem recuo na primeira linha"
+      },
+      {
+        "id": "456:19625",
+        "name": "Parágrafo seguinte"
+      },
+      {
+        "id": "456:19638",
+        "name": "Extensão · próximo parágrafo sem recuo"
+      }
+    ],
+    "characterLinkedGuard": true
+  },
+  "markerThemeColor": {
+    "light": "442:17013",
+    "dark": "442:17919",
+    "modes": [
+      "Herdado",
+      "Automática",
+      "RGB",
+      "Tema"
+    ],
+    "luminosity": "Referência de tema e modificadores conservados; a paleta demonstra sete variações, sem normalizar valores importados ao abrir.",
+    "runtime": "Tema laranja +25% preservado ao alternar níveis. Cor da folha permanece ilustrativa; não equivale à renderização nativa."
+  },
+  "shadingNative": {
+    "character": "word/Editor/Paragraph/draw/highlight-draw-state.js:463–506 usa TextPr.Shd.GetSimpleColor e GetAlpha.",
+    "marker": "Mesmo arquivo:417–442 usa numTextPr.Shd.GetSimpleColor, sem GetAlpha.",
+    "shared": "Mesma mistura nativa de Fill/ThemeFill e Color/Unifill, com 37 enums mapeados a 25 densidades distintas.",
+    "merge": "CTextPr.Merge em Styles.js:13420 copia Shd inteiro inclusive Nil. O problema de Nil sobre base em CParaPr não é automaticamente reproduzido aqui.",
+    "opacity": "Getter/consumidor não comprovam escrita e persistência DOCX de transparência. Nenhum slider de opacidade acrescentado.",
+    "prototype": "Grades de densidade são referências neutras. A aplicação deve resolver cor e prévia pelo motor real; não copiar a simulação de variáveis."
+  }
+}

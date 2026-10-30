@@ -1,0 +1,58 @@
+{
+  "createdAtLocalDate": "2026-10-27",
+  "sourceThreadId": "01a17885-97d1-7052-bd4d-5a7bf0903599",
+  "sourceThreadTitle": "Herdar",
+  "projectId": "9e19660f-a9b5-461a-975f-150157c232fb",
+  "hostId": "local",
+  "threads": {
+    "figmaOrganization": {
+      "threadId": "01a17cca-6050-7be2-9147-bbc6c6a35cb2",
+      "title": "Organizar e aliviar o Figma do ONLYOFFICE",
+      "model": "gpt-6.1-terra",
+      "reasoningEffort": "high",
+      "requestedSpeed": "fast",
+      "goalMode": false,
+      "scope": "Figma e documentação de organização; nenhum código do aplicativo",
+      "configuredSpeed": null,
+      "speedStatus": "Pendente de ajuste manual no seletor da conversa; criação não expõe serviceTier e controle da interface Codex foi bloqueado."
+    },
+    "figmaConcept": {
+      "threadId": "01a17cca-b4ee-7b60-9f57-3663845c1df5",
+      "title": "Finalizar Numeração e Tabela no Figma",
+      "model": "gpt-6.1-terra",
+      "reasoningEffort": "high",
+      "requestedSpeed": "fast",
+      "goalMode": true,
+      "scope": "Figma e documentação de conceito; nenhum código do aplicativo",
+      "configuredSpeed": null,
+      "speedStatus": "Pendente de ajuste manual no seletor da conversa; criação não expõe serviceTier e controle da interface Codex foi bloqueado."
+    },
+    "appImplementation": {
+      "threadId": "01a17ccb-03fa-7ee0-bacb-a940e7b69da2",
+      "title": "Aplicar Numeração aprovada no ONLYOFFICE",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": "xhigh",
+      "requestedSpeed": "fast",
+      "goalMode": true,
+      "scope": "Somente código e validação na instância única ONLYOFFICE-testes/app; nenhum Figma ou deploy",
+      "configuredSpeed": null,
+      "speedStatus": "Pendente de ajuste manual no seletor da conversa; criação não expõe serviceTier e controle da interface Codex foi bloqueado."
+    }
+  },
+  "dependency": {
+    "producer": "figmaConcept",
+    "consumer": "appImplementation",
+    "gateFile": "design-ready.json",
+    "requiredStatus": "READY_FOR_IMPLEMENTATION",
+    "requiredEvidence": [
+      "IDs e revisão atuais",
+      "capturas conferidas",
+      "protótipo e fluxos verificados",
+      "critérios e limitações"
+    ]
+  },
+  "figmaOrganizationIndependent": true,
+  "crossThreadCoordinationAuthorizedByUser": true,
+  "startup": "Liberar trabalho; modelos/esforços definidos, rápido pendente de ajuste manual. Não repetir investigação da velocidade.",
+  "configurationVerifiedAtUtc": "2026-10-27T10:03:01.470101+00:00"
+}

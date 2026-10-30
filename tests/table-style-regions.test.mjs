@@ -7,6 +7,7 @@ const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Sty
 const spacing=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles/para-spacing.js',import.meta.url),'utf8');
 const features=await readFile(new URL('../validation/sources/sdkjs/common/FontFeatures.js',import.meta.url),'utf8');
 const builderSource=await readFile(new URL('../validation/sources/sdkjs/word/apiBuilder.js',import.meta.url),'utf8');
+const tableSource=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table.js',import.meta.url),'utf8');
 const builderFunction=marker=>{
  const start=builderSource.indexOf(marker),body=builderSource.indexOf('function',start);
  return builderSource.slice(body,builderSource.indexOf('\n\t}',body)+3);
@@ -36,8 +37,8 @@ function fixture(){
  const logic={GetStyles:()=>registry,GetNumbering:()=>({Num:{},GetNum(){}}),Get_Theme:()=>({}),Get_ColorMap:()=>({})};
  const fill=(role,mods=[])=>({fill:{color:{color:{id:role},Mods:{Mods:mods}}},check(){},getRGBAColor:()=>({R:79,G:129,B:189}),createDuplicate(){return fill(this.fill.color.color.id,this.fill.color.Mods.Mods.map(v=>({...v})));}});
  const wrap=text=>({TextPr:text,SetColor(value){this.TextPr.Color=value.role===undefined?new c.CDocumentColor(...value.rgb,value.auto):undefined;this.TextPr.Unifill=value.role===undefined?undefined:fill(value.role,value.tint>0?[{name:'lumMod',val:Math.round((1-value.tint)*100000)},{name:'lumOff',val:Math.round(value.tint*100000)}]:value.tint<0?[{name:'lumMod',val:Math.round((1+value.tint)*100000)}]:[]);},SetShd(){this.TextPr.Shd=new c.CDocumentShd();this.TextPr.Shd.Value=0;}});
- let created;
- const api={GetDocument:()=>({Document:logic,GetStyle:name=>stylesByName[name],GetAllStyles:()=>Object.values(stylesByName),CreateStyle:()=>{const target=new c.CTableStylePr();Object.assign(target,{Id:'copy',Type:3,BasedOn:null,Get_Id:()=> 'copy',Get_Type:()=>3});registry.Style.copy=target;for(const field of [...fields,'TablePr','TableCellPr','TableRowPr'])target['Set_'+field]=value=>{target[field]=value;};created={GetName:()=>'Copy',GetType:()=>'table',ToJSON:()=>'{"styleId":"copy"}',Style:target,SetBasedOn:base=>{target.BasedOn=base.Style.Get_Id();},SetTextPr:value=>{target.TextPr=value.TextPr;},SetParaPr:value=>{target.ParaPr=value.ParaPr;}};return created;}}),CreateTextPr:()=>wrap(new c.CTextPr()),CreateParaPr:()=>({ParaPr:new c.CParaPr(),SetBottomBorder(){this.ParaPr.Brd.Bottom=new c.CDocumentBorder();this.ParaPr.Brd.Bottom.Size=.176;}}),CreateTableCellPr:()=>({CellPr:new c.CTableCellPr(),private_OnChange(){},...marginSetters}),ThemeColor:(role,tint=0)=>({role:{accent1:0,accent2:1,accent3:2}[role],tint}),Color:(...args)=>({rgb:args[0]==='auto'?[0,0,0]:args,auto:args[0]==='auto'})};
+ let created;const tables=[];
+ const api={GetDocument:()=>({Document:logic,GetStyle:name=>stylesByName[name],GetAllStyles:()=>Object.values(stylesByName),GetAllTables:()=>tables,CreateStyle:()=>{const target=new c.CTableStylePr();Object.assign(target,{Id:'copy',Type:3,BasedOn:null,Get_Id:()=> 'copy',Get_Type:()=>3});registry.Style.copy=target;for(const field of [...fields,'TablePr','TableCellPr','TableRowPr'])target['Set_'+field]=value=>{target[field]=value;};created={GetName:()=>'Copy',GetType:()=>'table',ToJSON:()=>'{"styleId":"copy"}',Style:target,SetBasedOn:base=>{target.BasedOn=base.Style.Get_Id();},SetTextPr:value=>{target.TextPr=value.TextPr;},SetParaPr:value=>{target.ParaPr=value.ParaPr;}};return created;}}),CreateTextPr:()=>wrap(new c.CTextPr()),CreateParaPr:()=>({ParaPr:new c.CParaPr(),SetBottomBorder(){this.ParaPr.Brd.Bottom=new c.CDocumentBorder();this.ParaPr.Brd.Bottom.Size=.176;}}),CreateTableCellPr:()=>({CellPr:new c.CTableCellPr(),private_OnChange(){},...marginSetters}),ThemeColor:(role,tint=0)=>({role:{accent1:0,accent2:1,accent3:2}[role],tint}),Color:(...args)=>({rgb:args[0]==='auto'?[0,0,0]:args,auto:args[0]==='auto'})};
  const run=(tableChanges,preview=false,changes={})=>vm.runInNewContext(commands+'\nwriteStyle(Api,Asc.scope)',{Api:api,Asc:{scope:{styleName:'Table',styleChanges:{...changes,tableChanges},stylePreview:preview}},AscWord:c.AscWord});
  const apply=tableChanges=>vm.runInNewContext(commands+'\nwriteStyle()', {Api:api,Asc:{scope:{styleName:'Table',styleChanges:{tableChanges}}}});
  const copy=(options={},preview=false)=>vm.runInNewContext(commands+(preview?'\nwriteStyle(Api,Asc.scope)':'\nwriteStyle()'), {Api:api,Asc:{scope:{styleCreate:{name:'Copy',type:'table',sourceId:'table-test',sourceDefinition:style.ToJSON(),changes:{},...options},stylePreview:preview}},AscWord:c.AscWord});
@@ -52,8 +53,36 @@ function fixture(){
   Object.assign(value,{Id:'table-base',Type:3,BasedOn:null,Get_Id:()=> 'table-base',Get_Type:()=>3});registry.Style['table-base']=value;
   stylesByName.Base={...style,Style:value,GetName:()=> 'Base',ToJSON:()=>JSON.stringify({styleId:'table-base',basedOn:value.BasedOn}),GetTextPr:()=>({TextPr:value.TextPr.Copy()}),GetParaPr:()=>({ParaPr:value.ParaPr.Copy()})};return value;
  };
- return {native,writes,run,apply,copy,read,c,fill,addBase,registry,measurement:(type,value)=>new c.CTableMeasurement(type,value),get created(){return created;}};
+ return {native,writes,run,apply,copy,read,c,fill,addBase,registry,api,style,stylesByName,tables,measurement:(type,value)=>new c.CTableMeasurement(type,value),get created(){return created;}};
 }
+test('applying a table style invalidates native table caches without clearing direct formatting',()=>{
+ const f=fixture(),c=f.c;
+ c.ApiStyle=function(){};Object.setPrototypeOf(f.style,c.ApiStyle.prototype);
+ c.CChangesTableTableStyle=function(owner,oldValue,newValue){Object.assign(this,{owner,oldValue,newValue});};
+ c.AscCommon.History={Add(){}};
+ const methods={};
+ for(const name of ['Set_TableStyle','Get_TableStyle','Recalc_CompiledPr','Recalc_CompiledPr2']){
+  const start=tableSource.indexOf('CTable.prototype.'+name+' = function');
+  const body=tableSource.indexOf('function',start),end=tableSource.indexOf('\n};',body);
+  methods[name]=vm.runInContext('('+tableSource.slice(body,end+2)+')',c);
+ }
+ const setStyle=vm.runInContext('('+builderFunction('ApiTable.prototype.SetStyle =')+')',c);
+ const makeTable=id=>{
+  const native=Object.assign({TableStyle:id,Content:[],CompiledPr:{NeedRecalc:false},RecalcInfo:{RecalcBorders(){}},Clear_DirectFormatting(){throw Error('Direct formatting must be preserved');}},methods);
+  const wrapper={Table:native,SetStyle:setStyle};f.tables.push(wrapper);return native;
+ };
+ const child={...f.style,Style:{Get_Id:()=> 'child-style',Get_Type:()=>3,BasedOn:'table-test'}};
+ Object.setPrototypeOf(child,c.ApiStyle.prototype);f.stylesByName.Child=child;
+ const used=makeTable('table-test'),derived=makeTable('child-style'),unrelated=makeTable('other-style');
+ const result=f.apply({firstRow:{bold:false}});
+ assert.equal(result.saved,true,result.error);
+ assert.equal(used.CompiledPr.NeedRecalc,true,'An open table must repaint after its conditional style changes');
+ assert.equal(derived.CompiledPr.NeedRecalc,true,'Tables using a derived style must also repaint');
+ assert.equal(unrelated.CompiledPr.NeedRecalc,false,'Unrelated tables must not be invalidated');
+ used.CompiledPr.NeedRecalc=false;
+ const preview=f.run({firstRow:{bold:true}},true);assert.equal(preview.prepared,true,preview.error);
+ assert.equal(used.CompiledPr.NeedRecalc,false,'A preview must not touch the live table');
+});
 test('table regions keep an explicit false and preserve all other owners and imported leaves',()=>{
  const f=fixture();const result=f.apply({firstRow:{bold:false}});assert.equal(result.saved,true,result.error);
  assert.equal(f.native.TableFirstRow.TextPr.Bold,false);assert.equal(f.native.TextPr.Bold,true);assert.equal(f.native.TextPr.FontFeatures,'ss02=3');assert.equal(f.native.TableLastRow.TextPr.Italic,true);assert.deepEqual(f.writes,['TableFirstRow']);

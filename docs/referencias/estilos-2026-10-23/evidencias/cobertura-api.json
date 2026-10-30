@@ -1,0 +1,502 @@
+[
+  {
+    "method": "ApiStyle.SetNoIndentAfter",
+    "destination": "08 — extensão de recuo contextual",
+    "line": 17167
+  },
+  {
+    "method": "ApiStyle.SetName",
+    "destination": "01 — nome do estilo",
+    "line": 17171
+  },
+  {
+    "method": "ApiStyle.SetTextPr",
+    "destination": "21-018",
+    "line": 17223
+  },
+  {
+    "method": "ApiStyle.SetParaPr",
+    "destination": "21-019",
+    "line": 17250
+  },
+  {
+    "method": "ApiStyle.SetTablePr",
+    "destination": "21-020",
+    "line": 17281
+  },
+  {
+    "method": "ApiStyle.SetTableRowPr",
+    "destination": "21-021",
+    "line": 17312
+  },
+  {
+    "method": "ApiStyle.SetTableCellPr",
+    "destination": "21-022",
+    "line": 17342
+  },
+  {
+    "method": "ApiStyle.SetBasedOn",
+    "destination": "01 — base do estilo",
+    "line": 17358
+  },
+  {
+    "method": "ApiStyle.SetConditionalTableStyle",
+    "destination": "16 — treze regiões condicionais",
+    "line": 17414
+  },
+  {
+    "method": "ApiTextPr.SetStyle",
+    "destination": "21 — RStyle: aplicação de outro estilo, sem controle recursivo",
+    "line": 17468
+  },
+  {
+    "method": "ApiTextPr.SetBold",
+    "destination": "02-003",
+    "line": 17540
+  },
+  {
+    "method": "ApiTextPr.SetItalic",
+    "destination": "02-004",
+    "line": 17568
+  },
+  {
+    "method": "ApiTextPr.SetStrikeout",
+    "destination": "02-006, 12-002",
+    "line": 17596
+  },
+  {
+    "method": "ApiTextPr.SetUnderline",
+    "destination": "02-005, 12-001",
+    "line": 17625
+  },
+  {
+    "method": "ApiTextPr.SetFontFamily",
+    "destination": "02-001",
+    "line": 17653
+  },
+  {
+    "method": "ApiTextPr.SetFontSize",
+    "destination": "02-002",
+    "line": 17711
+  },
+  {
+    "method": "ApiTextPr.SetColor",
+    "destination": "02-014, 02-015, 02-016, 12-010, 12-011",
+    "line": 17760
+  },
+  {
+    "method": "ApiTextPr.SetVertAlign",
+    "destination": "02-010, 02-011, 12-006, 12-007",
+    "line": 17844
+  },
+  {
+    "method": "ApiTextPr.SetHighlight",
+    "destination": "02-017, 12-012",
+    "line": 17890
+  },
+  {
+    "method": "ApiTextPr.SetSpacing",
+    "destination": "02-012, 12-008",
+    "line": 17942
+  },
+  {
+    "method": "ApiTextPr.SetDoubleStrikeout",
+    "destination": "02-007, 12-003",
+    "line": 17975
+  },
+  {
+    "method": "ApiTextPr.SetCaps",
+    "destination": "02-008, 12-004",
+    "line": 18003
+  },
+  {
+    "method": "ApiTextPr.SetFontFeatures",
+    "destination": "05-001, 05-002, 05-003, 05-004, 05-005, 05-006, 05-007, 05-008, 05-009, 05-010, 05-011, 05-012, 05-013, 05-014, 05-015, 05-016, 05-017, 05-018, 05-019, 05-020, 05-021, 05-022, 05-023, 05-024, 05-025, 05-026, 05-027, 05-028, 05-029, 05-030, 05-031, 05-032, 05-033, 05-034, 05-035, 05-036, 05-037, 05-038, 05-039, 05-040, 05-041, 05-042, 05-043, 05-044, 05-045, 05-046, 05-047, 05-048, 05-049, 05-050, 05-051, 05-052, 05-053, 05-054, 05-055",
+    "line": 18047
+  },
+  {
+    "method": "ApiTextPr.SetSmallCaps",
+    "destination": "02-009, 12-005",
+    "line": 18053
+  },
+  {
+    "method": "ApiTextPr.SetPosition",
+    "destination": "02-013, 12-009",
+    "line": 18083
+  },
+  {
+    "method": "ApiTextPr.SetLanguage",
+    "destination": "04 — idioma latino; scripts complementares discriminados",
+    "line": 18119
+  },
+  {
+    "method": "ApiTextPr.SetShd",
+    "destination": "02-018, 12-013",
+    "line": 18188
+  },
+  {
+    "method": "ApiTextPr.SetFill",
+    "destination": "02-020, 12-015",
+    "line": 18271
+  },
+  {
+    "method": "ApiTextPr.SetTextFill",
+    "destination": "02-019, 12-014",
+    "line": 18304
+  },
+  {
+    "method": "ApiTextPr.SetOutLine",
+    "destination": "02-021, 12-016",
+    "line": 18337
+  },
+  {
+    "method": "ApiParaPr.SetStyle",
+    "destination": "21 — PStyle: aplicação ao parágrafo, sem controle recursivo",
+    "line": 18416
+  },
+  {
+    "method": "ApiParaPr.SetContextualSpacing",
+    "destination": "07-011",
+    "line": 18474
+  },
+  {
+    "method": "ApiParaPr.SetIndLeft",
+    "destination": "07-002",
+    "line": 18501
+  },
+  {
+    "method": "ApiParaPr.SetIndRight",
+    "destination": "07-003",
+    "line": 18527
+  },
+  {
+    "method": "ApiParaPr.SetIndFirstLine",
+    "destination": "07-004",
+    "line": 18553
+  },
+  {
+    "method": "ApiParaPr.SetJc",
+    "destination": "07-001",
+    "line": 18580
+  },
+  {
+    "method": "ApiParaPr.SetKeepLines",
+    "destination": "07-012",
+    "line": 18606
+  },
+  {
+    "method": "ApiParaPr.SetKeepNext",
+    "destination": "07-013",
+    "line": 18635
+  },
+  {
+    "method": "ApiParaPr.SetPageBreakBefore",
+    "destination": "07-015",
+    "line": 18664
+  },
+  {
+    "method": "ApiParaPr.SetSpacingLine",
+    "destination": "07-009, 07-010",
+    "line": 18697
+  },
+  {
+    "method": "ApiParaPr.SetSpacingBefore",
+    "destination": "07-005, 07-007",
+    "line": 18791
+  },
+  {
+    "method": "ApiParaPr.SetSpacingAfter",
+    "destination": "07-006, 07-008",
+    "line": 18827
+  },
+  {
+    "method": "ApiParaPr.SetShd",
+    "destination": "10 — fundo e sombreamento do parágrafo",
+    "line": 18890
+  },
+  {
+    "method": "ApiParaPr.SetBottomBorder",
+    "destination": "10-005, 10-006, 10-007, 10-008",
+    "line": 18998
+  },
+  {
+    "method": "ApiParaPr.SetLeftBorder",
+    "destination": "10-009, 10-010, 10-011, 10-012",
+    "line": 19043
+  },
+  {
+    "method": "ApiParaPr.SetRightBorder",
+    "destination": "10-013, 10-014, 10-015, 10-016",
+    "line": 19088
+  },
+  {
+    "method": "ApiParaPr.SetTopBorder",
+    "destination": "10-001, 10-002, 10-003, 10-004",
+    "line": 19141
+  },
+  {
+    "method": "ApiParaPr.SetBetweenBorder",
+    "destination": "10-017, 10-018, 10-019, 10-020",
+    "line": 19186
+  },
+  {
+    "method": "ApiParaPr.SetWidowControl",
+    "destination": "07-014",
+    "line": 19213
+  },
+  {
+    "method": "ApiParaPr.SetTabs",
+    "destination": "09-001, 09-002",
+    "line": 19247
+  },
+  {
+    "method": "ApiParaPr.SetNumPr",
+    "destination": "11 — vínculo do estilo à lista/nível",
+    "line": 19323
+  },
+  {
+    "method": "ApiParaPr.SetBullet",
+    "destination": "21 — Bullet: ramo de desenho, distinto de NumPr do documento",
+    "line": 19376
+  },
+  {
+    "method": "ApiParaPr.SetOutlineLvl",
+    "destination": "07-016",
+    "line": 19396
+  },
+  {
+    "method": "ApiNumberingLevel.SetTemplateType",
+    "destination": "11 — preset composto de propriedades dos níveis",
+    "line": 19564
+  },
+  {
+    "method": "ApiNumberingLevel.SetCustomType",
+    "destination": "11 — formato, texto e alinhamento; preservar tipografia na mudança",
+    "line": 19612
+  },
+  {
+    "method": "ApiNumberingLevel.SetRestart",
+    "destination": "11 — política de reinício",
+    "line": 19657
+  },
+  {
+    "method": "ApiNumberingLevel.SetStart",
+    "destination": "11 — número inicial",
+    "line": 19672
+  },
+  {
+    "method": "ApiNumberingLevel.SetSuff",
+    "destination": "11 — separador depois do número",
+    "line": 19687
+  },
+  {
+    "method": "ApiNumberingLevel.LinkWithStyle",
+    "destination": "11 — vínculo do nível ao estilo",
+    "line": 19710
+  },
+  {
+    "method": "ApiTablePr.SetStyleColBandSize",
+    "destination": "13-002",
+    "line": 19749
+  },
+  {
+    "method": "ApiTablePr.SetStyleRowBandSize",
+    "destination": "13-001",
+    "line": 19763
+  },
+  {
+    "method": "ApiTablePr.SetJc",
+    "destination": "13-003",
+    "line": 19777
+  },
+  {
+    "method": "ApiTablePr.SetShd",
+    "destination": "13-004",
+    "line": 19810
+  },
+  {
+    "method": "ApiTablePr.SetTableBorderTop",
+    "destination": "13-011, 13-012, 13-013, 13-014",
+    "line": 19845
+  },
+  {
+    "method": "ApiTablePr.SetTableBorderBottom",
+    "destination": "13-015, 13-016, 13-017, 13-018",
+    "line": 19877
+  },
+  {
+    "method": "ApiTablePr.SetTableBorderLeft",
+    "destination": "13-019, 13-020, 13-021, 13-022",
+    "line": 19909
+  },
+  {
+    "method": "ApiTablePr.SetTableBorderRight",
+    "destination": "13-023, 13-024, 13-025, 13-026",
+    "line": 19941
+  },
+  {
+    "method": "ApiTablePr.SetTableBorderInsideH",
+    "destination": "13-027, 13-028, 13-029, 13-030",
+    "line": 19975
+  },
+  {
+    "method": "ApiTablePr.SetTableBorderInsideV",
+    "destination": "13-031, 13-032, 13-033, 13-034",
+    "line": 20009
+  },
+  {
+    "method": "ApiTablePr.SetTableBorderAll",
+    "destination": "13 — operação de conveniência sobre as seis bordas, já discriminadas",
+    "line": 20041
+  },
+  {
+    "method": "ApiTablePr.SetTableCellMarginBottom",
+    "destination": "13-036",
+    "line": 20063
+  },
+  {
+    "method": "ApiTablePr.SetTableCellMarginLeft",
+    "destination": "13-037",
+    "line": 20078
+  },
+  {
+    "method": "ApiTablePr.SetTableCellMarginRight",
+    "destination": "13-038",
+    "line": 20093
+  },
+  {
+    "method": "ApiTablePr.SetTableCellMarginTop",
+    "destination": "13-035",
+    "line": 20108
+  },
+  {
+    "method": "ApiTablePr.SetCellSpacing",
+    "destination": "13-005",
+    "line": 20122
+  },
+  {
+    "method": "ApiTablePr.SetTableInd",
+    "destination": "13-006",
+    "line": 20140
+  },
+  {
+    "method": "ApiTablePr.SetWidth",
+    "destination": "13-007",
+    "line": 20159
+  },
+  {
+    "method": "ApiTablePr.SetTableLayout",
+    "destination": "13-008",
+    "line": 20173
+  },
+  {
+    "method": "ApiTablePr.SetTableTitle",
+    "destination": "13-009",
+    "line": 20191
+  },
+  {
+    "method": "ApiTablePr.SetTableDescription",
+    "destination": "13-010",
+    "line": 20222
+  },
+  {
+    "method": "ApiTableRowPr.SetHeight",
+    "destination": "14-001",
+    "line": 20284
+  },
+  {
+    "method": "ApiTableRowPr.SetTableHeader",
+    "destination": "14-002",
+    "line": 20307
+  },
+  {
+    "method": "ApiTableCellPr.SetShd",
+    "destination": "15-001",
+    "line": 20365
+  },
+  {
+    "method": "ApiTableCellPr.SetCellMarginBottom",
+    "destination": "15-011",
+    "line": 20385
+  },
+  {
+    "method": "ApiTableCellPr.SetCellMarginLeft",
+    "destination": "15-016",
+    "line": 20416
+  },
+  {
+    "method": "ApiTableCellPr.SetCellMarginRight",
+    "destination": "15-021",
+    "line": 20446
+  },
+  {
+    "method": "ApiTableCellPr.SetCellMarginTop",
+    "destination": "15-006",
+    "line": 20477
+  },
+  {
+    "method": "ApiTableCellPr.SetCellBorderBottom",
+    "destination": "15-012, 15-013, 15-014, 15-015",
+    "line": 20523
+  },
+  {
+    "method": "ApiTableCellPr.SetCellBorderLeft",
+    "destination": "15-017, 15-018, 15-019, 15-020",
+    "line": 20555
+  },
+  {
+    "method": "ApiTableCellPr.SetCellBorderRight",
+    "destination": "15-022, 15-023, 15-024, 15-025",
+    "line": 20587
+  },
+  {
+    "method": "ApiTableCellPr.SetCellBorderTop",
+    "destination": "15-007, 15-008, 15-009, 15-010",
+    "line": 20619
+  },
+  {
+    "method": "ApiTableCellPr.SetWidth",
+    "destination": "15-002",
+    "line": 20634
+  },
+  {
+    "method": "ApiTableCellPr.SetVerticalAlign",
+    "destination": "15-003",
+    "line": 20648
+  },
+  {
+    "method": "ApiTableCellPr.SetTextDirection",
+    "destination": "15-004",
+    "line": 20672
+  },
+  {
+    "method": "ApiTableCellPr.SetNoWrap",
+    "destination": "15-005",
+    "line": 20697
+  },
+  {
+    "method": "ApiTableStylePr.SetTextPr",
+    "destination": "16 — propriedades de texto da região",
+    "line": 20763
+  },
+  {
+    "method": "ApiTableStylePr.SetParaPr",
+    "destination": "16 — propriedades de parágrafo da região",
+    "line": 20787
+  },
+  {
+    "method": "ApiTableStylePr.SetTablePr",
+    "destination": "16 — propriedades de tabela da região",
+    "line": 20811
+  },
+  {
+    "method": "ApiTableStylePr.SetTableRowPr",
+    "destination": "16 — propriedades de linha da região",
+    "line": 20837
+  },
+  {
+    "method": "ApiTableStylePr.SetTableCellPr",
+    "destination": "16 — propriedades de célula da região",
+    "line": 20861
+  }
+]

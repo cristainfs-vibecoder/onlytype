@@ -1,0 +1,4471 @@
+[
+  {
+    "id": "01-004",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Remover estilo base",
+    "values": "Ausência de base, distinta de escolher Normal",
+    "mechanism": "this.BasedOn",
+    "production": "Não",
+    "candidate": "Parcial",
+    "support": "Modelo nativo",
+    "gap": "Candidata permite para caractere e criação; não há remoção geral para todos os estilos existentes",
+    "fields": [
+      "CStyle.BasedOn"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 253,
+      "symbol": "this.BasedOn"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "01-005",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Estilo do próximo parágrafo",
+    "values": "Estilo adotado ao iniciar o parágrafo seguinte",
+    "mechanism": "Set_Next",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Incluir em Geral; diferente da regra própria de recuo",
+    "fields": [
+      "CStyle.Next"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 346,
+      "symbol": "Set_Next"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "01-006",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Estilo de caractere vinculado ao de parágrafo",
+    "values": "Par de estilos e respectivo vínculo",
+    "mechanism": "Set_Link",
+    "production": "Identifica",
+    "candidate": "Identifica",
+    "support": "Modelo nativo",
+    "gap": "Falta gerenciar o vínculo; alterar um par requer preservar os dois membros",
+    "fields": [
+      "CStyle.Link"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 384,
+      "symbol": "Set_Link"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "01-007",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Participar da galeria de estilos rápidos",
+    "values": "Sim/não",
+    "mechanism": "this.qFormat",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Separar galeria nativa das preferências locais do painel",
+    "fields": [
+      "CStyle.qFormat"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 260,
+      "symbol": "this.qFormat"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "01-008",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Prioridade na lista nativa",
+    "values": "Inteiro de ordenação",
+    "mechanism": "this.uiPriority",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Falta controle; arrastar no painel próprio não edita este campo",
+    "fields": [
+      "CStyle.uiPriority"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 261,
+      "symbol": "this.uiPriority"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "01-009",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Ocultar estilo",
+    "values": "Booleano",
+    "mechanism": "this.hidden",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Falta controle sobre metadado nativo",
+    "fields": [
+      "CStyle.hidden"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 262,
+      "symbol": "this.hidden"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "01-010",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Ocultar até uso",
+    "values": "semiHidden",
+    "mechanism": "this.semiHidden",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Falta controle",
+    "fields": [
+      "CStyle.semiHidden"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 263,
+      "symbol": "this.semiHidden"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "01-011",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Reexibir quando usado",
+    "values": "unhideWhenUsed",
+    "mechanism": "this.unhideWhenUsed",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Falta controle",
+    "fields": [
+      "CStyle.unhideWhenUsed"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 264,
+      "symbol": "this.unhideWhenUsed"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "01-017",
+    "category": "01 Geral e relações entre estilos",
+    "option": "Prévia do estilo",
+    "values": "Amostra aproximada em HTML",
+    "mechanism": "Prévia aproximada",
+    "production": "Parcial",
+    "candidate": "Parcial",
+    "support": "Interface própria",
+    "gap": "Não representa fielmente paginação, scripts, bordas, listas e todos os efeitos do motor",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/App.jsx",
+      "line": 240,
+      "symbol": "Prévia aproximada"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "02-016",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Cor de tema do texto",
+    "values": "ApiColor de tema e seu preenchimento nativo",
+    "mechanism": "ApiTextPr.prototype.SetColor",
+    "production": "Preserva parcialmente",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Falta escolher tema e variações sem converter em RGB",
+    "fields": [
+      "CTextPr.Unifill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17760,
+      "symbol": "ApiTextPr.prototype.SetColor"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-018",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Fundo do caractere",
+    "values": "Shading, separado de realce e de fundo do parágrafo",
+    "mechanism": "ApiTextPr.prototype.SetShd",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Criar controle específico; API pública disponível",
+    "fields": [
+      "CTextPr.Shd"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 18188,
+      "symbol": "ApiTextPr.prototype.SetShd"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-019",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Preenchimento visual do texto",
+    "values": "ApiFill; sólido e tipos de preenchimento do motor",
+    "mechanism": "ApiTextPr.prototype.SetTextFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta interface; validar cada tipo no fluxo de documento antes de prometer equivalência visual",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 18304,
+      "symbol": "ApiTextPr.prototype.SetTextFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-020",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Preenchimento da cor do texto",
+    "values": "SetFill atualiza Unifill",
+    "mechanism": "ApiTextPr.prototype.SetFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Não duplicar SetColor/Unifill como dois estados concorrentes",
+    "fields": [
+      "CTextPr.Unifill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 18271,
+      "symbol": "ApiTextPr.prototype.SetFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-021",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Contorno do texto",
+    "values": "ApiStroke",
+    "mechanism": "ApiTextPr.prototype.SetOutLine",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controles de cor, largura e demais atributos aplicáveis da linha",
+    "fields": [
+      "CTextPr.TextOutline"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 18337,
+      "symbol": "ApiTextPr.prototype.SetOutLine"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-001",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte ASCII",
+    "values": "RFonts.Ascii",
+    "mechanism": "this.Ascii",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Falta controle separado; manter fontes dos demais scripts",
+    "fields": [
+      "CRFonts.Ascii"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12520,
+      "symbol": "this.Ascii"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-002",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte latina estendida",
+    "values": "RFonts.HAnsi",
+    "mechanism": "this.HAnsi",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Falta controle separado",
+    "fields": [
+      "CRFonts.HAnsi"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12522,
+      "symbol": "this.HAnsi"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-003",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte do leste asiático",
+    "values": "RFonts.EastAsia",
+    "mechanism": "this.EastAsia",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Falta controle separado",
+    "fields": [
+      "CRFonts.EastAsia"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12521,
+      "symbol": "this.EastAsia"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-004",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte de script complexo",
+    "values": "RFonts.CS",
+    "mechanism": "this.CS",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Falta controle separado",
+    "fields": [
+      "CRFonts.CS"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12523,
+      "symbol": "this.CS"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-005",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte de tema ASCII",
+    "values": "AsciiTheme",
+    "mechanism": "this.AsciiTheme",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Seleção por tema e não por nome fixo",
+    "fields": [
+      "CRFonts.AsciiTheme"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12526,
+      "symbol": "this.AsciiTheme"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-006",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte de tema latina estendida",
+    "values": "HAnsiTheme",
+    "mechanism": "this.HAnsiTheme",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Falta controle",
+    "fields": [
+      "CRFonts.HAnsiTheme"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12528,
+      "symbol": "this.HAnsiTheme"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-007",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte de tema asiática",
+    "values": "EastAsiaTheme",
+    "mechanism": "this.EastAsiaTheme",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Falta controle",
+    "fields": [
+      "CRFonts.EastAsiaTheme"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12527,
+      "symbol": "this.EastAsiaTheme"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-008",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Fonte de tema complexa",
+    "values": "CSTheme",
+    "mechanism": "this.CSTheme",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Falta controle",
+    "fields": [
+      "CRFonts.CSTheme"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12529,
+      "symbol": "this.CSTheme"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-009",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Preferência de resolução de script",
+    "values": "Hint",
+    "mechanism": "this.Hint",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Propriedade técnica avançada; não é hinting global da tela",
+    "fields": [
+      "CRFonts.Hint"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12524,
+      "symbol": "this.Hint"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-010",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Tamanho de script complexo",
+    "values": "FontSizeCS",
+    "mechanism": "this.FontSizeCS",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "A candidata preserva o campo, mas não oferece editor dele",
+    "fields": [
+      "CTextPr.FontSizeCS"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 13116,
+      "symbol": "this.FontSizeCS"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-011",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Negrito de script complexo",
+    "values": "BoldCS",
+    "mechanism": "this.BoldCS",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Não confundir com negrito latino",
+    "fields": [
+      "CTextPr.BoldCS"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 13114,
+      "symbol": "this.BoldCS"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-012",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Itálico de script complexo",
+    "values": "ItalicCS",
+    "mechanism": "this.ItalicCS",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Não confundir com itálico latino",
+    "fields": [
+      "CTextPr.ItalicCS"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 13115,
+      "symbol": "this.ItalicCS"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-013",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Forçar tratamento como script complexo",
+    "values": "CS",
+    "mechanism": "this.CS",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Campo técnico; validar semântica por script",
+    "fields": [
+      "CTextPr.CS"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12523,
+      "symbol": "this.CS"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-014",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Direção do trecho de texto",
+    "values": "RTL no run",
+    "mechanism": "this.RTL",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Distinta de Bidi do parágrafo",
+    "fields": [
+      "CTextPr.RTL"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 13118,
+      "symbol": "this.RTL"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-015",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Texto oculto",
+    "values": "Vanish",
+    "mechanism": "this.Vanish",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Campo existe e é serializado; não há setter ApiTextPr correspondente no inventário instalado",
+    "fields": [
+      "CTextPr.Vanish"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 13124,
+      "symbol": "this.Vanish"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-016",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Ligaturas nativas",
+    "values": "Ligatures: máscara de padrão/contextual/histórica/discricionária",
+    "mechanism": "this.Ligatures",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "A janela NATIVA tem este controle; o menu próprio só expõe os recursos da extensão OpenType",
+    "fields": [
+      "CTextPr.Ligatures"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 13125,
+      "symbol": "this.Ligatures"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "03-017",
+    "category": "03 Fonte por script e propriedades internas",
+    "option": "Referência de fonte do tema",
+    "values": "FontRef",
+    "mechanism": "this.FontRef",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Campo compartilhado com conteúdo de desenho; conservar, sem presumir controle DOCX equivalente",
+    "fields": [
+      "CTextPr.FontRef"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 13121,
+      "symbol": "this.FontRef"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "04-001",
+    "category": "04 Idioma",
+    "option": "Idioma latino",
+    "values": "Lang.Val; catálogo completo de idiomas do motor",
+    "mechanism": "this.Val",
+    "production": "Parcial",
+    "candidate": "Parcial",
+    "support": "Modelo nativo",
+    "gap": "Menu restringe a pt-BR, pt-PT, en-US, en-GB, es-ES, fr-FR e de-DE",
+    "fields": [
+      "CLang.Val",
+      "CTextPr.Lang"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 7327,
+      "symbol": "this.Val"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "04-002",
+    "category": "04 Idioma",
+    "option": "Idioma do leste asiático",
+    "values": "Lang.EastAsia",
+    "mechanism": "function CLang",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Falta seletor próprio; candidata preserva sem editar",
+    "fields": [
+      "CLang.EastAsia"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12944,
+      "symbol": "function CLang"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "04-003",
+    "category": "04 Idioma",
+    "option": "Idioma bidirecional",
+    "values": "Lang.Bidi",
+    "mechanism": "function CLang",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Falta seletor próprio",
+    "fields": [
+      "CLang.Bidi"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12944,
+      "symbol": "function CLang"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "06-002",
+    "category": "06 Herança e definição explícita",
+    "option": "Herdar todas as propriedades de caractere",
+    "values": "Reset do conjunto exposto pela interface",
+    "mechanism": "inheritAllCharacters",
+    "production": "Não",
+    "candidate": "Parcial",
+    "support": "Interface própria e modelo nativo",
+    "gap": "Abrange 15 chaves mais FontFeatures; NÃO todos os campos de CTextPr, scripts ou efeitos avançados",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "line": 3,
+      "symbol": "inheritAllCharacters"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "06-005",
+    "category": "06 Herança e definição explícita",
+    "option": "Reset de propriedades de parágrafo",
+    "values": "Remover definição própria para usar base/default",
+    "mechanism": "characterKeys",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface própria e modelo nativo",
+    "gap": "Modelo de herança de caractere não cobre recuos, espaçamentos, bordas, tabulações e fluxo",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "line": 2,
+      "symbol": "characterKeys"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "06-006",
+    "category": "06 Herança e definição explícita",
+    "option": "Reset de propriedades de tabela e numeração",
+    "values": "Ausência por campo e por região/nível",
+    "mechanism": "characterKeys",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface própria e modelo nativo",
+    "gap": "Não inferir suporte porque existe Novo estilo de tabela/numeração",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "line": 2,
+      "symbol": "characterKeys"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "06-007",
+    "category": "06 Herança e definição explícita",
+    "option": "Herança de estilo vinculado",
+    "values": "Preservar o par e seus overrides",
+    "mechanism": "characterKeys",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface própria e modelo nativo",
+    "gap": "A candidata desabilita herança de caractere quando linked; falta fluxo específico",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "line": 2,
+      "symbol": "characterKeys"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-007",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Espaço antes automático",
+    "values": "Segundo argumento do setter",
+    "mechanism": "ApiParaPr.prototype.SetSpacingBefore",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Acrescentar escolha sem confundir automático com zero",
+    "fields": [
+      "ParaSpacing.BeforeAutoSpacing"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 18791,
+      "symbol": "ApiParaPr.prototype.SetSpacingBefore"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-008",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Espaço depois automático",
+    "values": "Segundo argumento do setter",
+    "mechanism": "ApiParaPr.prototype.SetSpacingAfter",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Acrescentar escolha própria",
+    "fields": [
+      "ParaSpacing.AfterAutoSpacing"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 18827,
+      "symbol": "ApiParaPr.prototype.SetSpacingAfter"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-016",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Nível estrutural",
+    "values": "Corpo do texto ou níveis 1–9",
+    "mechanism": "ApiParaPr.prototype.SetOutlineLvl",
+    "production": "Parcial",
+    "candidate": "Parcial",
+    "support": "API pública",
+    "gap": "O menu exibe Corpo quando ausente, mas só oferece gravação de 1–9; falta voltar a corpo/herdar",
+    "fields": [
+      "CParaPr.OutlineLvl"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19396,
+      "symbol": "ApiParaPr.prototype.SetOutlineLvl"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "07-017",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Direção do parágrafo",
+    "values": "Bidi: esquerda→direita / direita→esquerda",
+    "mechanism": "this.Bidi",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "A interface nativa oferece; falta controle no estilo e cuidado com codec que omite campos",
+    "fields": [
+      "CParaPr.Bidi"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 12946,
+      "symbol": "this.Bidi"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-018",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Alinhamento distribuído",
+    "values": "align_Distributed é representado no codec",
+    "mechanism": "this.Jc",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "SetJc público só mapeia quatro valores; suporte de edição/renderização precisa de verificação própria",
+    "fields": [
+      "CParaPr.Jc"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 10961,
+      "symbol": "this.Jc"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-019",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Suprimir números de linha",
+    "values": "SuppressLineNumbers",
+    "mechanism": "this.SuppressLineNumbers",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; requer integração por versão",
+    "gap": "Nativo em Parágrafo > Quebras; falta no estilo",
+    "fields": [
+      "CParaPr.SuppressLineNumbers"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 16332,
+      "symbol": "this.SuppressLineNumbers"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-020",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Espaço antes em linhas",
+    "values": "BeforeLines",
+    "mechanism": "this.BeforeLines",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo compartilhado; escopo condicionado",
+    "gap": "Campo do modelo; não há controle equivalente comprovado no estilo DOCX atual",
+    "fields": [
+      "ParaSpacing.BeforeLines"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "line": 54,
+      "symbol": "this.BeforeLines"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-021",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Espaço depois em linhas",
+    "values": "AfterLines",
+    "mechanism": "this.AfterLines",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo compartilhado; escopo condicionado",
+    "gap": "Não confundir com entrelinha",
+    "fields": [
+      "ParaSpacing.AfterLines"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "line": 55,
+      "symbol": "this.AfterLines"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-022",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Espaço antes percentual",
+    "values": "BeforePct",
+    "mechanism": "this.BeforePct",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo compartilhado; escopo condicionado",
+    "gap": "Usado no ramo de texto de desenhos; não ofertar como estilo DOCX sem validar",
+    "fields": [
+      "ParaSpacing.BeforePct"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "line": 49,
+      "symbol": "this.BeforePct"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "07-023",
+    "category": "07 Parágrafo e fluxo",
+    "option": "Espaço depois percentual",
+    "values": "AfterPct",
+    "mechanism": "this.AfterPct",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo compartilhado; escopo condicionado",
+    "gap": "Mesmo limite de escopo",
+    "fields": [
+      "ParaSpacing.AfterPct"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "line": 52,
+      "symbol": "this.AfterPct"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-003",
+    "category": "09 Tabulações",
+    "option": "Remover uma tabulação herdada",
+    "values": "Tipo clear em uma posição",
+    "mechanism": "function private_GetTabStop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Diferente de retirar uma parada própria; necessário para herança completa",
+    "fields": [
+      "CParaTab.Value"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 36734,
+      "symbol": "function private_GetTabStop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-004",
+    "category": "09 Tabulações",
+    "option": "Líder sem preenchimento",
+    "values": "None",
+    "mechanism": "this._arrTabLeader",
+    "production": "Implícito",
+    "candidate": "Implícito",
+    "support": "Interface nativa existente",
+    "gap": "Falta seletor de líder; especial existente torna o conjunto somente preservável",
+    "fields": [
+      "CParaTab.Leader"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "line": 134,
+      "symbol": "this._arrTabLeader"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "09-005",
+    "category": "09 Tabulações",
+    "option": "Líder com pontos",
+    "values": "Dot",
+    "mechanism": "this._arrTabLeader",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface nativa existente",
+    "gap": "Nativo; falta na aba Tabulações do estilo",
+    "fields": [
+      "CParaTab.Leader"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "line": 134,
+      "symbol": "this._arrTabLeader"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-006",
+    "category": "09 Tabulações",
+    "option": "Líder com hífens",
+    "values": "Hyphen",
+    "mechanism": "this._arrTabLeader",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface nativa existente",
+    "gap": "Nativo; falta no estilo",
+    "fields": [
+      "CParaTab.Leader"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "line": 134,
+      "symbol": "this._arrTabLeader"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-007",
+    "category": "09 Tabulações",
+    "option": "Líder com ponto médio",
+    "values": "MiddleDot",
+    "mechanism": "this._arrTabLeader",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface nativa existente",
+    "gap": "Nativo; falta no estilo",
+    "fields": [
+      "CParaTab.Leader"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "line": 134,
+      "symbol": "this._arrTabLeader"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-008",
+    "category": "09 Tabulações",
+    "option": "Líder com sublinhado",
+    "values": "Underscore",
+    "mechanism": "this._arrTabLeader",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface nativa existente",
+    "gap": "Nativo; falta no estilo",
+    "fields": [
+      "CParaTab.Leader"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "line": 134,
+      "symbol": "this._arrTabLeader"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-009",
+    "category": "09 Tabulações",
+    "option": "Excluir todas as paradas próprias",
+    "values": "Operação explícita; distinguir de herdar",
+    "mechanism": "this.btnRemoveAll",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface nativa existente",
+    "gap": "No estilo há exclusão individual, sem comando equivalente geral",
+    "fields": [
+      "CParaPr.Tabs"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "line": 667,
+      "symbol": "this.btnRemoveAll"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-010",
+    "category": "09 Tabulações",
+    "option": "Tabulação decimal",
+    "values": "Tipo decimal no modelo e no codec",
+    "mechanism": "tab_Decimal",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Suporte parcial de importação",
+    "gap": "TODO explícito na renderização; setter público não escreve esse tipo. Não prometer suporte completo",
+    "fields": [
+      "CParaTab.Value"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
+      "line": 41,
+      "symbol": "tab_Decimal"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-011",
+    "category": "09 Tabulações",
+    "option": "Tabulação de barra",
+    "values": "Tipo bar no modelo e no codec",
+    "mechanism": "tab_Bar",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Suporte parcial de importação",
+    "gap": "Mesmo TODO; não classificar como simples lacuna de interface",
+    "fields": [
+      "CParaTab.Value"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
+      "line": 38,
+      "symbol": "tab_Bar"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "09-012",
+    "category": "09 Tabulações",
+    "option": "Tabulação de numeração interna",
+    "values": "Num",
+    "mechanism": "tab_Num",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Suporte parcial de importação",
+    "gap": "Tipo técnico, não confundir com parada configurável da lista",
+    "fields": [
+      "CParaTab.Value"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
+      "line": 42,
+      "symbol": "tab_Num"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "10-021",
+    "category": "10 Bordas e fundo do parágrafo",
+    "option": "Cor de tema nas bordas",
+    "values": "Unifill e referência de linha",
+    "mechanism": "function CDocumentBorder",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Bordas com metadados especiais ficam preservadas; falta editar sem achatar para RGB",
+    "fields": [
+      "CDocumentBorder.Unifill",
+      "CDocumentBorder.LineRef"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 10509,
+      "symbol": "function CDocumentBorder"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "10-023",
+    "category": "10 Bordas e fundo do parágrafo",
+    "option": "Sem fundo versus fundo herdado",
+    "values": "Nil/clear e ausência",
+    "mechanism": "function CDocumentShd",
+    "production": "Parcial",
+    "candidate": "Parcial",
+    "support": "Modelo nativo",
+    "gap": "A interface não representa todos os estados e origens da definição",
+    "fields": [
+      "CDocumentShd.Value"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 9793,
+      "symbol": "function CDocumentShd"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "10-024",
+    "category": "10 Bordas e fundo do parágrafo",
+    "option": "Padrão de sombreamento",
+    "values": "Tipos no modelo e codec, inclusive sólidos, tramas e percentuais",
+    "mechanism": "function CDocumentShd",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Aceitação no modelo não comprova todos os padrões no renderizador; verificar antes de ampliar UI",
+    "fields": [
+      "CDocumentShd.Value"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 9793,
+      "symbol": "function CDocumentShd"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "10-025",
+    "category": "10 Bordas e fundo do parágrafo",
+    "option": "Cor do padrão",
+    "values": "Cor de primeiro plano distinta do fill",
+    "mechanism": "function CDocumentShd",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Falta controle independente",
+    "fields": [
+      "CDocumentShd.Color"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 9793,
+      "symbol": "function CDocumentShd"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "10-026",
+    "category": "10 Bordas e fundo do parágrafo",
+    "option": "Fundo de tema",
+    "values": "Unifill, ThemeFill e FillRef",
+    "mechanism": "function CDocumentShd",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Modelo nativo",
+    "gap": "Preservar tema; falta editor correspondente",
+    "fields": [
+      "CDocumentShd.Unifill",
+      "CDocumentShd.ThemeFill",
+      "CDocumentShd.FillRef"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 9793,
+      "symbol": "function CDocumentShd"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "11-006",
+    "category": "11 Numeração e marcadores",
+    "option": "Retirar vínculo próprio",
+    "values": "Remover NumPr próprio",
+    "mechanism": "this.PStyle",
+    "production": "Sim",
+    "candidate": "Parcial",
+    "support": "Modelo de lista nativo",
+    "gap": "Candidata bloqueia desvincular em estilo do tipo numbering",
+    "fields": [
+      "CParaPr.NumPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 42,
+      "symbol": "this.PStyle"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "11-024",
+    "category": "11 Numeração e marcadores",
+    "option": "Numeração jurídica",
+    "values": "IsLgl força formato decimal dos níveis incluídos",
+    "mechanism": "this.IsLgl",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Modelo de lista nativo",
+    "gap": "A janela lê o campo; não há controle explícito para ligá-lo/desligá-lo",
+    "fields": [
+      "CNumberingLvl.IsLgl"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 50,
+      "symbol": "this.IsLgl"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "11-025",
+    "category": "11 Numeração e marcadores",
+    "option": "Numeração legada",
+    "values": "Legacy e suas medidas",
+    "mechanism": "this.Legacy",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Modelo de lista nativo",
+    "gap": "Compatibilidade/importação; falta editor dedicado, se houver demanda real",
+    "fields": [
+      "CNumberingLvl.Legacy"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 49,
+      "symbol": "this.Legacy"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "11-027",
+    "category": "11 Numeração e marcadores",
+    "option": "Overrides de nível da instância",
+    "values": "LvlOverride e nível efetivo",
+    "mechanism": "StartOverride",
+    "production": "Preserva",
+    "candidate": "Parcial",
+    "support": "Integração própria com APIs internas",
+    "gap": "Copiar somente diferenças; não confundir com AbstractNum compartilhado",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/plugin/commands.js",
+      "line": 349,
+      "symbol": "StartOverride"
+    },
+    "estado_consolidado": "complementar_dimensao_ausente"
+  },
+  {
+    "id": "12-001",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Sublinhado simples",
+    "values": "Booleano",
+    "mechanism": "ApiTextPr.prototype.SetUnderline",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-005.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-002",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Tachado simples",
+    "values": "Booleano",
+    "mechanism": "ApiTextPr.prototype.SetStrikeout",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-006.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-003",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Tachado duplo",
+    "values": "Booleano",
+    "mechanism": "ApiTextPr.prototype.SetDoubleStrikeout",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-007.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-004",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Maiúsculas visuais",
+    "values": "Booleano; conserva conteúdo",
+    "mechanism": "ApiTextPr.prototype.SetCaps",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-008.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-005",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Versalete simulado",
+    "values": "Booleano",
+    "mechanism": "ApiTextPr.prototype.SetSmallCaps",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-009.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-006",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Sobrescrito simulado",
+    "values": "baseline / superscript / subscript",
+    "mechanism": "ApiTextPr.prototype.SetVertAlign",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-010.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-007",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Subscrito simulado",
+    "values": "baseline / superscript / subscript",
+    "mechanism": "ApiTextPr.prototype.SetVertAlign",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-011.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-008",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Espaçamento de caracteres",
+    "values": "Positivo ou negativo em twips",
+    "mechanism": "ApiTextPr.prototype.SetSpacing",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-012.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-009",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Deslocamento vertical",
+    "values": "Meios pontos na API",
+    "mechanism": "ApiTextPr.prototype.SetPosition",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-013.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-010",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Cor automática do texto",
+    "values": "Automática, distinta de preto fixo",
+    "mechanism": "ApiTextPr.prototype.SetColor",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-015.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-011",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Cor de tema do texto",
+    "values": "ApiColor de tema e seu preenchimento nativo",
+    "mechanism": "ApiTextPr.prototype.SetColor",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-016.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-012",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Realce",
+    "values": "16 cores e nenhum",
+    "mechanism": "ApiTextPr.prototype.SetHighlight",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-017.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-013",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fundo do caractere",
+    "values": "Shading, separado de realce e de fundo do parágrafo",
+    "mechanism": "ApiTextPr.prototype.SetShd",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-018.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-014",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Preenchimento visual do texto",
+    "values": "ApiFill; sólido e tipos de preenchimento do motor",
+    "mechanism": "ApiTextPr.prototype.SetTextFill",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-019.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-015",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Preenchimento da cor do texto",
+    "values": "SetFill atualiza Unifill",
+    "mechanism": "ApiTextPr.prototype.SetFill",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-020.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-016",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Contorno do texto",
+    "values": "ApiStroke",
+    "mechanism": "ApiTextPr.prototype.SetOutLine",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "API pública",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 02-021.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-017",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte ASCII",
+    "values": "RFonts.Ascii",
+    "mechanism": "this.Ascii",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-001.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-018",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte latina estendida",
+    "values": "RFonts.HAnsi",
+    "mechanism": "this.HAnsi",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-002.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-019",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte do leste asiático",
+    "values": "RFonts.EastAsia",
+    "mechanism": "this.EastAsia",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-003.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-020",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte de script complexo",
+    "values": "RFonts.CS",
+    "mechanism": "this.CS",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-004.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-021",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte de tema ASCII",
+    "values": "AsciiTheme",
+    "mechanism": "this.AsciiTheme",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-005.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-022",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte de tema latina estendida",
+    "values": "HAnsiTheme",
+    "mechanism": "this.HAnsiTheme",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-006.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-023",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte de tema asiática",
+    "values": "EastAsiaTheme",
+    "mechanism": "this.EastAsiaTheme",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-007.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-024",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Fonte de tema complexa",
+    "values": "CSTheme",
+    "mechanism": "this.CSTheme",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-008.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-025",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Preferência de resolução de script",
+    "values": "Hint",
+    "mechanism": "this.Hint",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-009.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-026",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Tamanho de script complexo",
+    "values": "FontSizeCS",
+    "mechanism": "this.FontSizeCS",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-010.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-027",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Negrito de script complexo",
+    "values": "BoldCS",
+    "mechanism": "this.BoldCS",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-011.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-028",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Itálico de script complexo",
+    "values": "ItalicCS",
+    "mechanism": "this.ItalicCS",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-012.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-029",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Forçar tratamento como script complexo",
+    "values": "CS",
+    "mechanism": "this.CS",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-013.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-030",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Direção do trecho de texto",
+    "values": "RTL no run",
+    "mechanism": "this.RTL",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-014.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-031",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Texto oculto",
+    "values": "Vanish",
+    "mechanism": "this.Vanish",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-015.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-032",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Ligaturas nativas",
+    "values": "Ligatures: máscara de padrão/contextual/histórica/discricionária",
+    "mechanism": "this.Ligatures",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-016.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-033",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Referência de fonte do tema",
+    "values": "FontRef",
+    "mechanism": "this.FontRef",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; requer integração por versão",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 03-017.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-034",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Idioma latino",
+    "values": "Lang.Val; catálogo completo de idiomas do motor",
+    "mechanism": "this.Val",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Modelo nativo",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 04-001.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-035",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Idioma do leste asiático",
+    "values": "Lang.EastAsia",
+    "mechanism": "function CLang",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Modelo nativo",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 04-002.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-036",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Idioma bidirecional",
+    "values": "Lang.Bidi",
+    "mechanism": "function CLang",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Modelo nativo",
+    "gap": "Mesmo campo de TextPr aplicado ao marcador. Não há controle dedicado na janela de lista; a candidata conserva campos não editados. Ver também 04-003.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "12-037",
+    "category": "12 Tipografia avançada do marcador",
+    "option": "Recursos OpenType de cada nível",
+    "values": "Mesma família dinâmica de tags da categoria 05",
+    "mechanism": "CNumberingLvl.TextPr.FontFeatures",
+    "production": "Não",
+    "candidate": "Preserva",
+    "support": "Extensão própria do motor",
+    "gap": "A edição Fonte do estilo de parágrafo não substitui a edição do TextPr de cada marcador. Falta editor de recursos no nível.",
+    "fields": [
+      "CNumberingLvl.TextPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 46,
+      "symbol": "this.TextPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-001",
+    "category": "13 Tabela",
+    "option": "Faixa horizontal de linhas",
+    "values": "Quantidade de linhas por faixa",
+    "mechanism": "ApiTablePr.prototype.SetStyleRowBandSize",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta aba Tabela; criar o tipo não cria este controle",
+    "fields": [
+      "CTablePr.TableStyleRowBandSize"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19763,
+      "symbol": "ApiTablePr.prototype.SetStyleRowBandSize"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-002",
+    "category": "13 Tabela",
+    "option": "Faixa vertical de colunas",
+    "values": "Quantidade de colunas por faixa",
+    "mechanism": "ApiTablePr.prototype.SetStyleColBandSize",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle",
+    "fields": [
+      "CTablePr.TableStyleColBandSize"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19749,
+      "symbol": "ApiTablePr.prototype.SetStyleColBandSize"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-003",
+    "category": "13 Tabela",
+    "option": "Alinhamento da tabela",
+    "values": "Esquerda, centro, direita",
+    "mechanism": "ApiTablePr.prototype.SetJc",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Propriedade da tabela no estilo; não usar alinhamento de parágrafo",
+    "fields": [
+      "CTablePr.Jc"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19777,
+      "symbol": "ApiTablePr.prototype.SetJc"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-004",
+    "category": "13 Tabela",
+    "option": "Sombreamento da tabela",
+    "values": "Tipo e cor",
+    "mechanism": "ApiTablePr.prototype.SetShd",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle com temas/ausência",
+    "fields": [
+      "CTablePr.Shd"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19810,
+      "symbol": "ApiTablePr.prototype.SetShd"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-005",
+    "category": "13 Tabela",
+    "option": "Espaçamento entre células",
+    "values": "Medida",
+    "mechanism": "ApiTablePr.prototype.SetCellSpacing",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle",
+    "fields": [
+      "CTablePr.TableCellSpacing"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20122,
+      "symbol": "ApiTablePr.prototype.SetCellSpacing"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-006",
+    "category": "13 Tabela",
+    "option": "Recuo da tabela",
+    "values": "Medida",
+    "mechanism": "ApiTablePr.prototype.SetTableInd",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle",
+    "fields": [
+      "CTablePr.TableInd"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20140,
+      "symbol": "ApiTablePr.prototype.SetTableInd"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-007",
+    "category": "13 Tabela",
+    "option": "Largura preferencial da tabela",
+    "values": "Tipo auto/medida/percentual conforme contrato",
+    "mechanism": "ApiTablePr.prototype.SetWidth",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle de unidade e tipo",
+    "fields": [
+      "CTablePr.TableW"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20159,
+      "symbol": "ApiTablePr.prototype.SetWidth"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-008",
+    "category": "13 Tabela",
+    "option": "Modo de layout da tabela",
+    "values": "Fixo ou ajuste automático",
+    "mechanism": "ApiTablePr.prototype.SetTableLayout",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Não confundir com largura da página",
+    "fields": [
+      "CTablePr.TableLayout"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20173,
+      "symbol": "ApiTablePr.prototype.SetTableLayout"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-009",
+    "category": "13 Tabela",
+    "option": "Título acessível da tabela",
+    "values": "TableCaption",
+    "mechanism": "ApiTablePr.prototype.SetTableTitle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Metadado disponível, embora possa fazer mais sentido na instância que no estilo",
+    "fields": [
+      "CTablePr.TableCaption"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20191,
+      "symbol": "ApiTablePr.prototype.SetTableTitle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-010",
+    "category": "13 Tabela",
+    "option": "Descrição acessível da tabela",
+    "values": "TableDescription",
+    "mechanism": "ApiTablePr.prototype.SetTableDescription",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Mesma distinção entre estilo e instância",
+    "fields": [
+      "CTablePr.TableDescription"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20222,
+      "symbol": "ApiTablePr.prototype.SetTableDescription"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-011",
+    "category": "13 Tabela",
+    "option": "Borda superior da tabela — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTablePr.SetTableBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19845,
+      "symbol": "ApiTablePr.prototype.SetTableBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-012",
+    "category": "13 Tabela",
+    "option": "Borda superior da tabela — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTablePr.SetTableBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19845,
+      "symbol": "ApiTablePr.prototype.SetTableBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-013",
+    "category": "13 Tabela",
+    "option": "Borda superior da tabela — distância",
+    "values": "distância",
+    "mechanism": "ApiTablePr.SetTableBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19845,
+      "symbol": "ApiTablePr.prototype.SetTableBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-014",
+    "category": "13 Tabela",
+    "option": "Borda superior da tabela — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTablePr.SetTableBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19845,
+      "symbol": "ApiTablePr.prototype.SetTableBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-015",
+    "category": "13 Tabela",
+    "option": "Borda inferior da tabela — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTablePr.SetTableBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19877,
+      "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-016",
+    "category": "13 Tabela",
+    "option": "Borda inferior da tabela — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTablePr.SetTableBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19877,
+      "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-017",
+    "category": "13 Tabela",
+    "option": "Borda inferior da tabela — distância",
+    "values": "distância",
+    "mechanism": "ApiTablePr.SetTableBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19877,
+      "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-018",
+    "category": "13 Tabela",
+    "option": "Borda inferior da tabela — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTablePr.SetTableBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19877,
+      "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-019",
+    "category": "13 Tabela",
+    "option": "Borda esquerda da tabela — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTablePr.SetTableBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19909,
+      "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-020",
+    "category": "13 Tabela",
+    "option": "Borda esquerda da tabela — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTablePr.SetTableBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19909,
+      "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-021",
+    "category": "13 Tabela",
+    "option": "Borda esquerda da tabela — distância",
+    "values": "distância",
+    "mechanism": "ApiTablePr.SetTableBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19909,
+      "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-022",
+    "category": "13 Tabela",
+    "option": "Borda esquerda da tabela — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTablePr.SetTableBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19909,
+      "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-023",
+    "category": "13 Tabela",
+    "option": "Borda direita da tabela — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTablePr.SetTableBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19941,
+      "symbol": "ApiTablePr.prototype.SetTableBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-024",
+    "category": "13 Tabela",
+    "option": "Borda direita da tabela — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTablePr.SetTableBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19941,
+      "symbol": "ApiTablePr.prototype.SetTableBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-025",
+    "category": "13 Tabela",
+    "option": "Borda direita da tabela — distância",
+    "values": "distância",
+    "mechanism": "ApiTablePr.SetTableBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19941,
+      "symbol": "ApiTablePr.prototype.SetTableBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-026",
+    "category": "13 Tabela",
+    "option": "Borda direita da tabela — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTablePr.SetTableBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19941,
+      "symbol": "ApiTablePr.prototype.SetTableBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-027",
+    "category": "13 Tabela",
+    "option": "Borda interna horizontal da tabela — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTablePr.SetTableBorderInsideH",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19975,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-028",
+    "category": "13 Tabela",
+    "option": "Borda interna horizontal da tabela — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTablePr.SetTableBorderInsideH",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19975,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-029",
+    "category": "13 Tabela",
+    "option": "Borda interna horizontal da tabela — distância",
+    "values": "distância",
+    "mechanism": "ApiTablePr.SetTableBorderInsideH",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19975,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-030",
+    "category": "13 Tabela",
+    "option": "Borda interna horizontal da tabela — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTablePr.SetTableBorderInsideH",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 19975,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-031",
+    "category": "13 Tabela",
+    "option": "Borda interna vertical da tabela — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTablePr.SetTableBorderInsideV",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20009,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-032",
+    "category": "13 Tabela",
+    "option": "Borda interna vertical da tabela — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTablePr.SetTableBorderInsideV",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20009,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-033",
+    "category": "13 Tabela",
+    "option": "Borda interna vertical da tabela — distância",
+    "values": "distância",
+    "mechanism": "ApiTablePr.SetTableBorderInsideV",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20009,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-034",
+    "category": "13 Tabela",
+    "option": "Borda interna vertical da tabela — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTablePr.SetTableBorderInsideV",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de borda por lado no estilo de tabela.",
+    "fields": [
+      "CTablePr.TableBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20009,
+      "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-035",
+    "category": "13 Tabela",
+    "option": "Margem padrão superior das células",
+    "values": "Medida; padrão do estilo da tabela",
+    "mechanism": "ApiTablePr.SetTableCellMarginTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle; distinguir da margem própria da célula.",
+    "fields": [
+      "CTablePr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20108,
+      "symbol": "ApiTablePr.prototype.SetTableCellMarginTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-036",
+    "category": "13 Tabela",
+    "option": "Margem padrão inferior das células",
+    "values": "Medida; padrão do estilo da tabela",
+    "mechanism": "ApiTablePr.SetTableCellMarginBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle; distinguir da margem própria da célula.",
+    "fields": [
+      "CTablePr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20063,
+      "symbol": "ApiTablePr.prototype.SetTableCellMarginBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-037",
+    "category": "13 Tabela",
+    "option": "Margem padrão esquerda das células",
+    "values": "Medida; padrão do estilo da tabela",
+    "mechanism": "ApiTablePr.SetTableCellMarginLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle; distinguir da margem própria da célula.",
+    "fields": [
+      "CTablePr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20078,
+      "symbol": "ApiTablePr.prototype.SetTableCellMarginLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "13-038",
+    "category": "13 Tabela",
+    "option": "Margem padrão direita das células",
+    "values": "Medida; padrão do estilo da tabela",
+    "mechanism": "ApiTablePr.SetTableCellMarginRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle; distinguir da margem própria da célula.",
+    "fields": [
+      "CTablePr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20093,
+      "symbol": "ApiTablePr.prototype.SetTableCellMarginRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "14-001",
+    "category": "14 Linha da tabela",
+    "option": "Altura da linha",
+    "values": "Valor e regra auto/atLeast; altura exata requer caminho interno",
+    "mechanism": "ApiTableRowPr.prototype.SetHeight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de linha do estilo",
+    "fields": [
+      "CTableRowPr.Height"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20284,
+      "symbol": "ApiTableRowPr.prototype.SetHeight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "14-002",
+    "category": "14 Linha da tabela",
+    "option": "Repetir cabeçalho de tabela",
+    "values": "TableHeader",
+    "mechanism": "ApiTableRowPr.prototype.SetTableHeader",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle; verificar aplicação efetiva da regra no estilo e na instância",
+    "fields": [
+      "CTableRowPr.TableHeader"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20307,
+      "symbol": "ApiTableRowPr.prototype.SetTableHeader"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "14-003",
+    "category": "14 Linha da tabela",
+    "option": "Não dividir linha entre páginas",
+    "values": "CantSplit",
+    "mechanism": "this.CantSplit",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; parte estrutural ou de compatibilidade",
+    "gap": "Campo da linha, sem setter ApiTableRowPr no inventário; separar estilo de restrição da instância",
+    "fields": [
+      "CTableRowPr.CantSplit"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 11660,
+      "symbol": "this.CantSplit"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "14-004",
+    "category": "14 Linha da tabela",
+    "option": "Alinhamento próprio da linha",
+    "values": "Jc",
+    "mechanism": "function CTableRowPr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; parte estrutural ou de compatibilidade",
+    "gap": "Campo do modelo; faltam UI e contrato público de edição de estilo",
+    "fields": [
+      "CTableRowPr.Jc"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 11658,
+      "symbol": "function CTableRowPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "14-005",
+    "category": "14 Linha da tabela",
+    "option": "Espaçamento da linha entre células",
+    "values": "TableCellSpacing",
+    "mechanism": "function CTableRowPr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interno; parte estrutural ou de compatibilidade",
+    "gap": "Pode sobrescrever padrão da tabela; falta controle",
+    "fields": [
+      "CTableRowPr.TableCellSpacing"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 11658,
+      "symbol": "function CTableRowPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "14-008",
+    "category": "14 Linha da tabela",
+    "option": "Largura anterior da linha",
+    "values": "WBefore",
+    "mechanism": "this.WBefore",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; parte estrutural ou de compatibilidade",
+    "gap": "Compatibilidade geométrica; não é recuo de texto",
+    "fields": [
+      "CTableRowPr.WBefore"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 11667,
+      "symbol": "this.WBefore"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "14-009",
+    "category": "14 Linha da tabela",
+    "option": "Largura posterior da linha",
+    "values": "WAfter",
+    "mechanism": "this.WAfter",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Interno; parte estrutural ou de compatibilidade",
+    "gap": "Compatibilidade geométrica",
+    "fields": [
+      "CTableRowPr.WAfter"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 11666,
+      "symbol": "this.WAfter"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-001",
+    "category": "15 Célula da tabela",
+    "option": "Sombreamento da célula",
+    "values": "Tipo e cor, distinto do sombreamento da tabela",
+    "mechanism": "ApiTableCellPr.prototype.SetShd",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor de célula/região do estilo",
+    "fields": [
+      "CTableCellPr.Shd"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20365,
+      "symbol": "ApiTableCellPr.prototype.SetShd"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-002",
+    "category": "15 Célula da tabela",
+    "option": "Largura preferencial da célula",
+    "values": "Tipo e valor",
+    "mechanism": "ApiTableCellPr.prototype.SetWidth",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle; a geometria final também depende da tabela",
+    "fields": [
+      "CTableCellPr.TableCellW"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20634,
+      "symbol": "ApiTableCellPr.prototype.SetWidth"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-003",
+    "category": "15 Célula da tabela",
+    "option": "Alinhamento vertical da célula",
+    "values": "Superior, centro, inferior",
+    "mechanism": "ApiTableCellPr.prototype.SetVerticalAlign",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Não usar sobrescrito nem alinhamento de parágrafo",
+    "fields": [
+      "CTableCellPr.VAlign"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20648,
+      "symbol": "ApiTableCellPr.prototype.SetVerticalAlign"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-004",
+    "category": "15 Célula da tabela",
+    "option": "Direção do texto da célula",
+    "values": "lrtb, tbrl, btlr",
+    "mechanism": "ApiTableCellPr.prototype.SetTextDirection",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle próprio",
+    "fields": [
+      "CTableCellPr.TextDirection"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20672,
+      "symbol": "ApiTableCellPr.prototype.SetTextDirection"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-005",
+    "category": "15 Célula da tabela",
+    "option": "Não quebrar texto na célula",
+    "values": "NoWrap",
+    "mechanism": "ApiTableCellPr.prototype.SetNoWrap",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle",
+    "fields": [
+      "CTableCellPr.NoWrap"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20697,
+      "symbol": "ApiTableCellPr.prototype.SetNoWrap"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-006",
+    "category": "15 Célula da tabela",
+    "option": "Margem superior da célula",
+    "values": "Medida ou herança do padrão da tabela",
+    "mechanism": "ApiTableCellPr.SetCellMarginTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle e estado herdado.",
+    "fields": [
+      "CTableCellPr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20477,
+      "symbol": "ApiTableCellPr.prototype.SetCellMarginTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-007",
+    "category": "15 Célula da tabela",
+    "option": "Borda superior da célula — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTableCellPr.SetCellBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20619,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-008",
+    "category": "15 Célula da tabela",
+    "option": "Borda superior da célula — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTableCellPr.SetCellBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20619,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-009",
+    "category": "15 Célula da tabela",
+    "option": "Borda superior da célula — distância",
+    "values": "distância",
+    "mechanism": "ApiTableCellPr.SetCellBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20619,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-010",
+    "category": "15 Célula da tabela",
+    "option": "Borda superior da célula — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTableCellPr.SetCellBorderTop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20619,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-011",
+    "category": "15 Célula da tabela",
+    "option": "Margem inferior da célula",
+    "values": "Medida ou herança do padrão da tabela",
+    "mechanism": "ApiTableCellPr.SetCellMarginBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle e estado herdado.",
+    "fields": [
+      "CTableCellPr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20385,
+      "symbol": "ApiTableCellPr.prototype.SetCellMarginBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-012",
+    "category": "15 Célula da tabela",
+    "option": "Borda inferior da célula — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTableCellPr.SetCellBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20523,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-013",
+    "category": "15 Célula da tabela",
+    "option": "Borda inferior da célula — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTableCellPr.SetCellBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20523,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-014",
+    "category": "15 Célula da tabela",
+    "option": "Borda inferior da célula — distância",
+    "values": "distância",
+    "mechanism": "ApiTableCellPr.SetCellBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20523,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-015",
+    "category": "15 Célula da tabela",
+    "option": "Borda inferior da célula — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTableCellPr.SetCellBorderBottom",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20523,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-016",
+    "category": "15 Célula da tabela",
+    "option": "Margem esquerda da célula",
+    "values": "Medida ou herança do padrão da tabela",
+    "mechanism": "ApiTableCellPr.SetCellMarginLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle e estado herdado.",
+    "fields": [
+      "CTableCellPr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20416,
+      "symbol": "ApiTableCellPr.prototype.SetCellMarginLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-017",
+    "category": "15 Célula da tabela",
+    "option": "Borda esquerda da célula — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTableCellPr.SetCellBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20555,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-018",
+    "category": "15 Célula da tabela",
+    "option": "Borda esquerda da célula — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTableCellPr.SetCellBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20555,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-019",
+    "category": "15 Célula da tabela",
+    "option": "Borda esquerda da célula — distância",
+    "values": "distância",
+    "mechanism": "ApiTableCellPr.SetCellBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20555,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-020",
+    "category": "15 Célula da tabela",
+    "option": "Borda esquerda da célula — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTableCellPr.SetCellBorderLeft",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20555,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-021",
+    "category": "15 Célula da tabela",
+    "option": "Margem direita da célula",
+    "values": "Medida ou herança do padrão da tabela",
+    "mechanism": "ApiTableCellPr.SetCellMarginRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta controle e estado herdado.",
+    "fields": [
+      "CTableCellPr.TableCellMar"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20446,
+      "symbol": "ApiTableCellPr.prototype.SetCellMarginRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-022",
+    "category": "15 Célula da tabela",
+    "option": "Borda direita da célula — tipo/presença",
+    "values": "tipo/presença",
+    "mechanism": "ApiTableCellPr.SetCellBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20587,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-023",
+    "category": "15 Célula da tabela",
+    "option": "Borda direita da célula — espessura",
+    "values": "espessura",
+    "mechanism": "ApiTableCellPr.SetCellBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20587,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-024",
+    "category": "15 Célula da tabela",
+    "option": "Borda direita da célula — distância",
+    "values": "distância",
+    "mechanism": "ApiTableCellPr.SetCellBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20587,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "15-025",
+    "category": "15 Célula da tabela",
+    "option": "Borda direita da célula — cor RGB/tema",
+    "values": "cor RGB/tema",
+    "mechanism": "ApiTableCellPr.SetCellBorderRight",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta editor por lado e por região.",
+    "fields": [
+      "CTableCellPr.TableCellBorders"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 20587,
+      "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-001",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Tabela inteira",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableWholeTable"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-002",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Primeira linha",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableFirstRow"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-003",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Última linha",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableLastRow"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-004",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Primeira coluna",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableFirstCol"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-005",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Última coluna",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableLastCol"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-006",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Faixa horizontal ímpar",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableBand1Horz"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-007",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Faixa horizontal par",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableBand2Horz"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-008",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Faixa vertical ímpar",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableBand1Vert"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-009",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Faixa vertical par",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableBand2Vert"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-010",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Canto superior esquerdo",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableTLCell"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-011",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Canto superior direito",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableTRCell"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-012",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Canto inferior esquerdo",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableBLCell"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "16-013",
+    "category": "16 Regiões condicionais da tabela",
+    "option": "Canto inferior direito",
+    "values": "Em cada região: TextPr + ParaPr + TablePr + TableRowPr + TableCellPr",
+    "mechanism": "ApiStyle.GetConditionalTableStyle / SetConditionalTableStyle",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública",
+    "gap": "Falta seletor de região e editores das categorias 02–04, 07, 09–10 e 13–15 aplicados a esta região. As propriedades não viram uma única cor.",
+    "fields": [
+      "CStyle.TableBRCell"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 17375,
+      "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-001",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Tipo de capitular",
+    "values": "Nenhuma, no texto, na margem",
+    "mechanism": "ApiDropCap.prototype.SetPosition; FramePr no modelo de parágrafo",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública de conteúdo; aplicação por estilo exige adaptação",
+    "gap": "O editor oferece inserção; aplicar como estilo pode exigir separar/criar o conteúdo da capitular",
+    "fields": [
+      "CFramePr.DropCap",
+      "CParaPr.FramePr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 12334,
+      "symbol": "ApiDropCap.prototype.SetPosition"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-002",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Número de linhas da capitular",
+    "values": "Lines",
+    "mechanism": "ApiDropCap.prototype.SetLinesToDrop; FramePr no modelo de parágrafo",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública de conteúdo; aplicação por estilo exige adaptação",
+    "gap": "Falta controle de estilo; a UI nativa de capitular oferece 1–10 linhas",
+    "fields": [
+      "CFramePr.Lines"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 12377,
+      "symbol": "ApiDropCap.prototype.SetLinesToDrop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-003",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Largura da moldura",
+    "values": "W",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Campo nativo, não presumir simples efeito de caractere",
+    "fields": [
+      "CFramePr.W"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-004",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Altura da moldura",
+    "values": "H",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Falta controle",
+    "fields": [
+      "CFramePr.H"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-005",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Regra de altura",
+    "values": "HRule",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Automática, mínima ou exata conforme moldura",
+    "fields": [
+      "CFramePr.HRule"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-006",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Âncora horizontal",
+    "values": "HAnchor",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Página, margem ou texto conforme contrato nativo",
+    "fields": [
+      "CFramePr.HAnchor"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-007",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Âncora vertical",
+    "values": "VAnchor",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Falta controle",
+    "fields": [
+      "CFramePr.VAnchor"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-008",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Distância horizontal do texto",
+    "values": "HSpace",
+    "mechanism": "ApiDropCap.prototype.SetDistanceFromText; FramePr no modelo de parágrafo",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública de conteúdo; aplicação por estilo exige adaptação",
+    "gap": "Espaço da moldura/capitular, não tracking",
+    "fields": [
+      "CFramePr.HSpace"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 12449,
+      "symbol": "ApiDropCap.prototype.SetDistanceFromText"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-009",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Distância vertical do texto",
+    "values": "VSpace",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Falta controle",
+    "fields": [
+      "CFramePr.VSpace"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-010",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Quebra de texto ao redor da moldura",
+    "values": "Wrap",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Pode envolver operação estrutural",
+    "fields": [
+      "CFramePr.Wrap"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-011",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Posição horizontal da moldura",
+    "values": "X",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Falta controle",
+    "fields": [
+      "CFramePr.X"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-012",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Alinhamento horizontal da moldura",
+    "values": "XAlign",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Alternativo à posição absoluta",
+    "fields": [
+      "CFramePr.XAlign"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-013",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Posição vertical da moldura",
+    "values": "Y",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Falta controle",
+    "fields": [
+      "CFramePr.Y"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-014",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Alinhamento vertical da moldura",
+    "values": "YAlign",
+    "mechanism": "function CFramePr",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "FramePr nativo; exige tratar conteúdo e geometria",
+    "gap": "Alternativo à posição absoluta",
+    "fields": [
+      "CFramePr.YAlign"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "line": 15904,
+      "symbol": "function CFramePr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-015",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Fonte da capitular",
+    "values": "Propriedade do texto que compõe a capitular",
+    "mechanism": "ApiDropCap.prototype.SetFontFamily; FramePr no modelo de parágrafo",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API pública de conteúdo; aplicação por estilo exige adaptação",
+    "gap": "Reutilizar a família de Fonte, sem duplicar estado; inserção é separada da edição de estilo",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 12400,
+      "symbol": "ApiDropCap.prototype.SetFontFamily"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "17-016",
+    "category": "17 Capitulares e molduras de parágrafo",
+    "option": "Bordas e fundo da capitular",
+    "values": "Mesmas propriedades de borda/fundo da moldura",
+    "mechanism": "textBorder",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "Interface nativa; adaptação para estilo não pronta",
+    "gap": "Aplicar a categoria 10 à moldura; não confundir com contorno do glifo",
+    "fields": [],
+    "evidence": {
+      "path": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/DropcapSettingsAdvanced.js",
+      "line": 154,
+      "symbol": "textBorder"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-022",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Tipo do preenchimento do glifo",
+    "values": "solid, gradient, pattern, blip, nofill",
+    "mechanism": "ApiFill.prototype.GetType",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta editor; SetTextFill aceita ApiFill, mas isso não comprova que cada variante funcione como esperado no DOCX",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 24571,
+      "symbol": "ApiFill.prototype.GetType"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-023",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Cor sólida do preenchimento",
+    "values": "RGB ou tema",
+    "mechanism": "Api.CreateSolidFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Subcampo do preenchimento visual, sem achatar o tema",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5707,
+      "symbol": "Api.CreateSolidFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-024",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Transparência do preenchimento",
+    "values": "0 opaco a 1 transparente",
+    "mechanism": "ApiFill.prototype.SetTransparent",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta controle; não confundir com a cor hexadecimal atual",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 24625,
+      "symbol": "ApiFill.prototype.SetTransparent"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-025",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Tipo de gradiente",
+    "values": "Linear ou radial",
+    "mechanism": "Api.CreateLinearGradientFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Construtores existem; validar resultado para texto de estilo",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5725,
+      "symbol": "Api.CreateLinearGradientFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-026",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Paradas do gradiente",
+    "values": "Lista ordenada de paradas",
+    "mechanism": "Api.CreateGradientStop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Adicionar/remover paradas é edição deste conjunto",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5915,
+      "symbol": "Api.CreateGradientStop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-027",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Cor de cada parada",
+    "values": "RGB ou tema",
+    "mechanism": "Api.CreateGradientStop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Uma propriedade por parada",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5915,
+      "symbol": "Api.CreateGradientStop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-028",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Posição de cada parada",
+    "values": "Milésimos de percentual",
+    "mechanism": "Api.CreateGradientStop",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Não usar unidades de pontos",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5915,
+      "symbol": "Api.CreateGradientStop"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-029",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Ângulo do gradiente linear",
+    "values": "60000 unidades por grau",
+    "mechanism": "Api.CreateLinearGradientFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta controle e conversão de unidade",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5725,
+      "symbol": "Api.CreateLinearGradientFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-030",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Tipo de padrão de preenchimento",
+    "values": "PatternType do motor",
+    "mechanism": "Api.CreatePatternFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Não é shading de parágrafo",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5770,
+      "symbol": "Api.CreatePatternFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-031",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Cor de frente do padrão",
+    "values": "fgColor",
+    "mechanism": "Api.CreatePatternFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta controle",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5770,
+      "symbol": "Api.CreatePatternFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-032",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Cor de fundo do padrão",
+    "values": "bgColor",
+    "mechanism": "Api.CreatePatternFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta controle",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5770,
+      "symbol": "Api.CreatePatternFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-033",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Imagem do preenchimento",
+    "values": "Referência de imagem",
+    "mechanism": "Api.CreateBlipFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Sem carregar imagens externas nesta análise; suporte real em glifos requer validação",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5791,
+      "symbol": "Api.CreateBlipFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-034",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Modo da imagem de preenchimento",
+    "values": "tile ou stretch",
+    "mechanism": "Api.CreateBlipFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta controle",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5791,
+      "symbol": "Api.CreateBlipFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-035",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Remover preenchimento visual",
+    "values": "nofill",
+    "mechanism": "Api.CreateNoFill",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Distinguir de herdar e de cor transparente",
+    "fields": [
+      "CTextPr.TextFill"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5803,
+      "symbol": "Api.CreateNoFill"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-036",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Largura do contorno do glifo",
+    "values": "EMU na construção do ApiStroke",
+    "mechanism": "Api.CreateStroke",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta controle em Fonte > Contorno",
+    "fields": [
+      "CTextPr.TextOutline"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5820,
+      "symbol": "Api.CreateStroke"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-037",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Preenchimento do contorno",
+    "values": "ApiFill",
+    "mechanism": "Api.CreateStroke",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Mesmas dimensões de preenchimento, aplicadas à linha do glifo",
+    "fields": [
+      "CTextPr.TextOutline"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5820,
+      "symbol": "Api.CreateStroke"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-038",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Padrão de traço do contorno",
+    "values": "DashType",
+    "mechanism": "Api.CreateStroke",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Não equivale a borda de parágrafo tracejada",
+    "fields": [
+      "CTextPr.TextOutline"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 5820,
+      "symbol": "Api.CreateStroke"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-039",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Terminação do contorno",
+    "values": "CapType",
+    "mechanism": "ApiStroke.prototype.SetCapType",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Campo da linha; utilidade em glifos precisa de validação",
+    "fields": [
+      "CTextPr.TextOutline"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 24930,
+      "symbol": "ApiStroke.prototype.SetCapType"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "02-040",
+    "category": "02 Fonte básica e efeitos",
+    "option": "Junção do contorno",
+    "values": "JoinType",
+    "mechanism": "ApiStroke.prototype.SetJoinType",
+    "production": "Não",
+    "candidate": "Não",
+    "support": "API de preenchimento; efeito no texto exige verificação por variante",
+    "gap": "Falta controle; validar em curvas de letras",
+    "fields": [
+      "CTextPr.TextOutline"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "line": 24982,
+      "symbol": "ApiStroke.prototype.SetJoinType"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "11-028",
+    "category": "11 Numeração e marcadores",
+    "option": "Reiniciar após um nível específico",
+    "values": "Restart positivo além das escolhas -1/0",
+    "mechanism": "CNumberingLvl.Restart",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Modelo nativo; UI reduzida",
+    "gap": "A janela nativa só grava -1 ou 0. Falta seletor de nível de reinício específico; não confundir a presença do checkbox com cobertura integral.",
+    "fields": [
+      "CNumberingLvl.Restart"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 44,
+      "symbol": "this.Restart"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  },
+  {
+    "id": "11-029",
+    "category": "11 Numeração e marcadores",
+    "option": "Demais propriedades do parágrafo do nível",
+    "values": "Conjunto ParaPr completo das categorias 07, 09 e 10",
+    "mechanism": "CNumberingLvl.ParaPr",
+    "production": "Preserva",
+    "candidate": "Preserva",
+    "support": "Modelo nativo",
+    "gap": "Além dos recuos e da parada de tabulação, faltam editores de alinhamento do parágrafo, espaçamento, fluxo, direção, bordas e fundo de cada nível. Cada propriedade já está discriminada nas categorias referidas.",
+    "fields": [
+      "CNumberingLvl.ParaPr"
+    ],
+    "evidence": {
+      "path": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "line": 47,
+      "symbol": "this.ParaPr"
+    },
+    "estado_consolidado": "sem_editor_ou_apenas_preservado"
+  }
+]

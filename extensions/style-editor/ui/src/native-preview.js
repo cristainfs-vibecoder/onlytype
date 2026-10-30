@@ -1,4 +1,5 @@
 import { createNativePreviewDocument, recalculateNativePreviewDocument, disposeNativePreviewDocument } from './native-preview-document.js';
+import { createNativePreviewTable, tablePreviewRows } from './native-table-preview.js';
 
 // Uses the installed Word layout and text drawing classes. The fragment is
 // transient: it never enters the document catalog, selection or history.
@@ -35,14 +36,17 @@ export function renderNativePreview(host, canvas, scene) {
       owner.DrawingObjects = Object.create(document.DrawingObjects);
       owner.DrawingObjects.graphicPages = []; owner.DrawingObjects.document = owner; owner.DrawingObjects.drawingDocument = drawing;
     }
-    const rows = scene.rows || [
+    const rows = scene.tableStyleId ? tablePreviewRows.flat().map(text => ({ text })) : scene.rows || [
       { styleId: styles.Get_Default_Paragraph(), text: 'O texto também organiza o pensamento.' },
       { styleId: scene.styleId, text: 'Uma boa leitura: ação, ciência, office, ABC, 0123456789, 1/2 e 3/4.' },
       { styleId: scene.nextStyleId || styles.Get_Default_Paragraph(), text: 'O próximo parágrafo continua a leitura.' },
     ];
     // Each text context starts a native sequence and retains StartOverride.
     const contents = [], paragraphs = [];
-    for (const group of scene.rowGroups || (scene.independentRows ? rows.map(row => [row]) : [rows])) {
+    if (scene.tableStyleId) {
+      paragraphs.push(...createNativePreviewTable(host, owner, scene.tableStyleId, width * mmPerPixel - 2 * margin));
+      contents.push(owner);
+    } else for (const group of scene.rowGroups || (scene.independentRows ? rows.map(row => [row]) : [rows])) {
       const content = body ? owner : new host.AscCommonWord.CHeaderFooter(document.HdrFtr, owner, owner.DrawingDocument, common.hdrftr_Header).Content;
       content.Content.length = 0; contents.push(content);
       for (const [index, row] of group.entries()) {
@@ -100,9 +104,9 @@ export function renderNativePreview(host, canvas, scene) {
       for (let index = 0; index < pages; index++) {
         pageContext.fillStyle = '#ffffff'; pageContext.fillRect(0, 0, page.width, page.height);
         const graphics = graphicsFor(pageContext, pagePixels, pageHeight);
-        for (const paragraph of paragraphs) {
-          const relativePage = index - paragraph.GetAbsolutePage(0);
-          if (relativePage >= 0 && relativePage < paragraph.Pages.length) paragraph.Draw(relativePage, graphics);
+        for (const block of owner.Content) {
+          const relativePage = index - block.GetAbsolutePage(0);
+          if (relativePage >= 0 && relativePage < block.Pages.length) block.Draw(relativePage, graphics);
         }
         context.drawImage(page, 0, Math.round(index * (pagePixels + gap) * ratio));
       }

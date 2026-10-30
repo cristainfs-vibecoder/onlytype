@@ -1,0 +1,130 @@
+{
+  "panels": [
+    {
+      "root": "59:951",
+      "body": [
+        672,
+        424
+      ],
+      "viewport": [
+        720,
+        496
+      ],
+      "overflow": "VERTICAL",
+      "list": [
+        272,
+        360
+      ],
+      "editor": [
+        384,
+        360
+      ],
+      "preview": [
+        744,
+        202,
+        272,
+        380
+      ],
+      "leaderGroups": 1,
+      "packedRows": true
+    },
+    {
+      "root": "59:2723",
+      "body": [
+        672,
+        424
+      ],
+      "viewport": [
+        720,
+        496
+      ],
+      "overflow": "VERTICAL",
+      "list": [
+        272,
+        360
+      ],
+      "editor": [
+        384,
+        360
+      ],
+      "preview": [
+        744,
+        202,
+        272,
+        380
+      ],
+      "leaderGroups": 1,
+      "packedRows": true
+    },
+    {
+      "root": "135:25494",
+      "body": [
+        440,
+        400
+      ],
+      "viewport": [
+        488,
+        408
+      ],
+      "overflow": "VERTICAL",
+      "list": [
+        168,
+        336
+      ],
+      "editor": [
+        256,
+        336
+      ],
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "leaderGroups": 1,
+      "packedRows": true
+    },
+    {
+      "root": "135:27570",
+      "body": [
+        440,
+        400
+      ],
+      "viewport": [
+        488,
+        408
+      ],
+      "overflow": "VERTICAL",
+      "list": [
+        168,
+        336
+      ],
+      "editor": [
+        256,
+        336
+      ],
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "leaderGroups": 1,
+      "packedRows": true
+    }
+  ],
+  "library": {
+    "sets": 36,
+    "variants": 302
+  },
+  "newDraftKeys": [
+    "rascunho/tabsReview/base72",
+    "rascunho/tabsReview/clear72",
+    "rascunho/tabsReview/leader",
+    "rascunho/tabsReview/leader0",
+    "rascunho/tabsReview/leader1",
+    "rascunho/tabsReview/leader2"
+  ],
+  "applicationChanged": false
+}
+

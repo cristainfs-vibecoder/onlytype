@@ -1,0 +1,736 @@
+{
+  "ApiStyle": [
+    {
+      "method": "GetClassType",
+      "line": 17141
+    },
+    {
+      "method": "GetName",
+      "line": 17152
+    },
+    {
+      "method": "GetNoIndentAfter",
+      "line": 17164
+    },
+    {
+      "method": "SetNoIndentAfter",
+      "line": 17167
+    },
+    {
+      "method": "SetName",
+      "line": 17171
+    },
+    {
+      "method": "GetType",
+      "line": 17183
+    },
+    {
+      "method": "GetTextPr",
+      "line": 17205
+    },
+    {
+      "method": "GetEffectiveTextPr",
+      "line": 17209
+    },
+    {
+      "method": "SetTextPr",
+      "line": 17223
+    },
+    {
+      "method": "GetParaPr",
+      "line": 17238
+    },
+    {
+      "method": "SetParaPr",
+      "line": 17250
+    },
+    {
+      "method": "GetTablePr",
+      "line": 17266
+    },
+    {
+      "method": "SetTablePr",
+      "line": 17281
+    },
+    {
+      "method": "GetTableRowPr",
+      "line": 17297
+    },
+    {
+      "method": "SetTableRowPr",
+      "line": 17312
+    },
+    {
+      "method": "GetTableCellPr",
+      "line": 17327
+    },
+    {
+      "method": "SetTableCellPr",
+      "line": 17342
+    },
+    {
+      "method": "SetBasedOn",
+      "line": 17358
+    },
+    {
+      "method": "GetConditionalTableStyle",
+      "line": 17375
+    },
+    {
+      "method": "SetConditionalTableStyle",
+      "line": 17414
+    }
+  ],
+  "ApiTextPr": [
+    {
+      "method": "GetClassType",
+      "line": 17451
+    },
+    {
+      "method": "SetStyle",
+      "line": 17468
+    },
+    {
+      "method": "GetStyle",
+      "line": 17519
+    },
+    {
+      "method": "SetBold",
+      "line": 17540
+    },
+    {
+      "method": "GetBold",
+      "line": 17555
+    },
+    {
+      "method": "SetItalic",
+      "line": 17568
+    },
+    {
+      "method": "GetItalic",
+      "line": 17583
+    },
+    {
+      "method": "SetStrikeout",
+      "line": 17596
+    },
+    {
+      "method": "GetStrikeout",
+      "line": 17611
+    },
+    {
+      "method": "SetUnderline",
+      "line": 17625
+    },
+    {
+      "method": "GetUnderline",
+      "line": 17640
+    },
+    {
+      "method": "SetFontFamily",
+      "line": 17653
+    },
+    {
+      "method": "GetFontFamily",
+      "line": 17680
+    },
+    {
+      "method": "SetFontSize",
+      "line": 17711
+    },
+    {
+      "method": "GetFontSize",
+      "line": 17726
+    },
+    {
+      "method": "SetColor",
+      "line": 17760
+    },
+    {
+      "method": "GetColor",
+      "line": 17809
+    },
+    {
+      "method": "SetVertAlign",
+      "line": 17844
+    },
+    {
+      "method": "GetVertAlign",
+      "line": 17867
+    },
+    {
+      "method": "SetHighlight",
+      "line": 17890
+    },
+    {
+      "method": "GetHighlight",
+      "line": 17923
+    },
+    {
+      "method": "SetSpacing",
+      "line": 17942
+    },
+    {
+      "method": "GetSpacing",
+      "line": 17957
+    },
+    {
+      "method": "SetDoubleStrikeout",
+      "line": 17975
+    },
+    {
+      "method": "GetDoubleStrikeout",
+      "line": 17990
+    },
+    {
+      "method": "SetCaps",
+      "line": 18003
+    },
+    {
+      "method": "GetCaps",
+      "line": 18018
+    },
+    {
+      "method": "GetFontFeatures",
+      "line": 18032
+    },
+    {
+      "method": "GetLigatures",
+      "line": 18036
+    },
+    {
+      "method": "GetFontFeatureContext",
+      "line": 18040
+    },
+    {
+      "method": "SetFontFeatures",
+      "line": 18047
+    },
+    {
+      "method": "SetSmallCaps",
+      "line": 18053
+    },
+    {
+      "method": "GetSmallCaps",
+      "line": 18068
+    },
+    {
+      "method": "SetPosition",
+      "line": 18083
+    },
+    {
+      "method": "GetPosition",
+      "line": 18098
+    },
+    {
+      "method": "SetLanguage",
+      "line": 18119
+    },
+    {
+      "method": "GetLanguage",
+      "line": 18138
+    },
+    {
+      "method": "SetShd",
+      "line": 18188
+    },
+    {
+      "method": "GetShd",
+      "line": 18234
+    },
+    {
+      "method": "SetFill",
+      "line": 18271
+    },
+    {
+      "method": "GetFill",
+      "line": 18286
+    },
+    {
+      "method": "SetTextFill",
+      "line": 18304
+    },
+    {
+      "method": "GetTextFill",
+      "line": 18319
+    },
+    {
+      "method": "SetOutLine",
+      "line": 18337
+    },
+    {
+      "method": "GetOutLine",
+      "line": 18352
+    }
+  ],
+  "ApiParaPr": [
+    {
+      "method": "GetClassType",
+      "line": 18400
+    },
+    {
+      "method": "SetStyle",
+      "line": 18416
+    },
+    {
+      "method": "GetStyle",
+      "line": 18456
+    },
+    {
+      "method": "SetContextualSpacing",
+      "line": 18474
+    },
+    {
+      "method": "GetContextualSpacing",
+      "line": 18489
+    },
+    {
+      "method": "SetIndLeft",
+      "line": 18501
+    },
+    {
+      "method": "GetIndLeft",
+      "line": 18514
+    },
+    {
+      "method": "SetIndRight",
+      "line": 18527
+    },
+    {
+      "method": "GetIndRight",
+      "line": 18540
+    },
+    {
+      "method": "SetIndFirstLine",
+      "line": 18553
+    },
+    {
+      "method": "GetIndFirstLine",
+      "line": 18566
+    },
+    {
+      "method": "SetJc",
+      "line": 18580
+    },
+    {
+      "method": "GetJc",
+      "line": 18593
+    },
+    {
+      "method": "SetKeepLines",
+      "line": 18606
+    },
+    {
+      "method": "GetKeepLines",
+      "line": 18621
+    },
+    {
+      "method": "SetKeepNext",
+      "line": 18635
+    },
+    {
+      "method": "GetKeepNext",
+      "line": 18650
+    },
+    {
+      "method": "SetPageBreakBefore",
+      "line": 18664
+    },
+    {
+      "method": "GetPageBreakBefore",
+      "line": 18679
+    },
+    {
+      "method": "SetSpacingLine",
+      "line": 18697
+    },
+    {
+      "method": "GetSpacingLineValue",
+      "line": 18729
+    },
+    {
+      "method": "GetSpacingLineRule",
+      "line": 18758
+    },
+    {
+      "method": "SetSpacingBefore",
+      "line": 18791
+    },
+    {
+      "method": "GetSpacingBefore",
+      "line": 18809
+    },
+    {
+      "method": "SetSpacingAfter",
+      "line": 18827
+    },
+    {
+      "method": "GetSpacingAfter",
+      "line": 18845
+    },
+    {
+      "method": "SetShd",
+      "line": 18890
+    },
+    {
+      "method": "GetShd",
+      "line": 18934
+    },
+    {
+      "method": "SetBottomBorder",
+      "line": 18998
+    },
+    {
+      "method": "GetBottomBorder",
+      "line": 19012
+    },
+    {
+      "method": "SetLeftBorder",
+      "line": 19043
+    },
+    {
+      "method": "GetLeftBorder",
+      "line": 19057
+    },
+    {
+      "method": "SetRightBorder",
+      "line": 19088
+    },
+    {
+      "method": "GetRightBorder",
+      "line": 19102
+    },
+    {
+      "method": "SetTopBorder",
+      "line": 19141
+    },
+    {
+      "method": "GetTopBorder",
+      "line": 19155
+    },
+    {
+      "method": "SetBetweenBorder",
+      "line": 19186
+    },
+    {
+      "method": "GetBetweenBorder",
+      "line": 19200
+    },
+    {
+      "method": "SetWidowControl",
+      "line": 19213
+    },
+    {
+      "method": "GetWidowControl",
+      "line": 19228
+    },
+    {
+      "method": "SetTabs",
+      "line": 19247
+    },
+    {
+      "method": "GetTabs",
+      "line": 19269
+    },
+    {
+      "method": "SetNumPr",
+      "line": 19323
+    },
+    {
+      "method": "GetNumPr",
+      "line": 19355
+    },
+    {
+      "method": "SetBullet",
+      "line": 19376
+    },
+    {
+      "method": "SetOutlineLvl",
+      "line": 19396
+    },
+    {
+      "method": "GetOutlineLvl",
+      "line": 19422
+    },
+    {
+      "method": "GetEffectiveParaPr",
+      "line": 37982
+    }
+  ],
+  "ApiNumbering": [
+    {
+      "method": "GetClassType",
+      "line": 19459
+    },
+    {
+      "method": "GetLevel",
+      "line": 19471
+    }
+  ],
+  "ApiNumberingLevel": [
+    {
+      "method": "GetClassType",
+      "line": 19503
+    },
+    {
+      "method": "GetNumbering",
+      "line": 19514
+    },
+    {
+      "method": "GetLevelIndex",
+      "line": 19525
+    },
+    {
+      "method": "GetTextPr",
+      "line": 19540
+    },
+    {
+      "method": "GetParaPr",
+      "line": 19551
+    },
+    {
+      "method": "SetTemplateType",
+      "line": 19564
+    },
+    {
+      "method": "SetCustomType",
+      "line": 19612
+    },
+    {
+      "method": "SetRestart",
+      "line": 19657
+    },
+    {
+      "method": "SetStart",
+      "line": 19672
+    },
+    {
+      "method": "SetSuff",
+      "line": 19687
+    },
+    {
+      "method": "LinkWithStyle",
+      "line": 19710
+    }
+  ],
+  "ApiTablePr": [
+    {
+      "method": "GetClassType",
+      "line": 19737
+    },
+    {
+      "method": "SetStyleColBandSize",
+      "line": 19749
+    },
+    {
+      "method": "SetStyleRowBandSize",
+      "line": 19763
+    },
+    {
+      "method": "SetJc",
+      "line": 19777
+    },
+    {
+      "method": "SetShd",
+      "line": 19810
+    },
+    {
+      "method": "SetTableBorderTop",
+      "line": 19845
+    },
+    {
+      "method": "SetTableBorderBottom",
+      "line": 19877
+    },
+    {
+      "method": "SetTableBorderLeft",
+      "line": 19909
+    },
+    {
+      "method": "SetTableBorderRight",
+      "line": 19941
+    },
+    {
+      "method": "SetTableBorderInsideH",
+      "line": 19975
+    },
+    {
+      "method": "SetTableBorderInsideV",
+      "line": 20009
+    },
+    {
+      "method": "SetTableBorderAll",
+      "line": 20041
+    },
+    {
+      "method": "SetTableCellMarginBottom",
+      "line": 20063
+    },
+    {
+      "method": "SetTableCellMarginLeft",
+      "line": 20078
+    },
+    {
+      "method": "SetTableCellMarginRight",
+      "line": 20093
+    },
+    {
+      "method": "SetTableCellMarginTop",
+      "line": 20108
+    },
+    {
+      "method": "SetCellSpacing",
+      "line": 20122
+    },
+    {
+      "method": "SetTableInd",
+      "line": 20140
+    },
+    {
+      "method": "SetWidth",
+      "line": 20159
+    },
+    {
+      "method": "SetTableLayout",
+      "line": 20173
+    },
+    {
+      "method": "SetTableTitle",
+      "line": 20191
+    },
+    {
+      "method": "GetTableTitle",
+      "line": 20207
+    },
+    {
+      "method": "SetTableDescription",
+      "line": 20222
+    },
+    {
+      "method": "GetTableDescription",
+      "line": 20238
+    }
+  ],
+  "ApiTableRowPr": [
+    {
+      "method": "GetClassType",
+      "line": 20271
+    },
+    {
+      "method": "SetHeight",
+      "line": 20284
+    },
+    {
+      "method": "SetTableHeader",
+      "line": 20307
+    }
+  ],
+  "ApiTableCellPr": [
+    {
+      "method": "GetClassType",
+      "line": 20339
+    },
+    {
+      "method": "SetShd",
+      "line": 20365
+    },
+    {
+      "method": "SetCellMarginBottom",
+      "line": 20385
+    },
+    {
+      "method": "SetCellMarginLeft",
+      "line": 20416
+    },
+    {
+      "method": "SetCellMarginRight",
+      "line": 20446
+    },
+    {
+      "method": "SetCellMarginTop",
+      "line": 20477
+    },
+    {
+      "method": "SetCellBorderBottom",
+      "line": 20523
+    },
+    {
+      "method": "SetCellBorderLeft",
+      "line": 20555
+    },
+    {
+      "method": "SetCellBorderRight",
+      "line": 20587
+    },
+    {
+      "method": "SetCellBorderTop",
+      "line": 20619
+    },
+    {
+      "method": "SetWidth",
+      "line": 20634
+    },
+    {
+      "method": "SetVerticalAlign",
+      "line": 20648
+    },
+    {
+      "method": "SetTextDirection",
+      "line": 20672
+    },
+    {
+      "method": "SetNoWrap",
+      "line": 20697
+    }
+  ],
+  "ApiTableStylePr": [
+    {
+      "method": "GetClassType",
+      "line": 20729
+    },
+    {
+      "method": "GetType",
+      "line": 20740
+    },
+    {
+      "method": "GetTextPr",
+      "line": 20751
+    },
+    {
+      "method": "SetTextPr",
+      "line": 20763
+    },
+    {
+      "method": "GetParaPr",
+      "line": 20775
+    },
+    {
+      "method": "SetParaPr",
+      "line": 20787
+    },
+    {
+      "method": "GetTablePr",
+      "line": 20799
+    },
+    {
+      "method": "SetTablePr",
+      "line": 20811
+    },
+    {
+      "method": "GetTableRowPr",
+      "line": 20825
+    },
+    {
+      "method": "SetTableRowPr",
+      "line": 20837
+    },
+    {
+      "method": "GetTableCellPr",
+      "line": 20849
+    },
+    {
+      "method": "SetTableCellPr",
+      "line": 20861
+    }
+  ]
+}

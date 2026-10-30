@@ -1,0 +1,407 @@
+{
+  "screens": [
+    {
+      "id": "135:24016",
+      "name": "Compacto · Protótipo · Fonte Básico · Claro",
+      "previewId": "187:13779",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13784",
+      "topPreview": false
+    },
+    {
+      "id": "135:24360",
+      "name": "Compacto · Protótipo · Parágrafo · Claro",
+      "previewId": "187:13785",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13789",
+      "topPreview": false
+    },
+    {
+      "id": "135:24584",
+      "name": "Compacto · Protótipo · Geral · Claro",
+      "previewId": "187:13790",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13795",
+      "topPreview": false
+    },
+    {
+      "id": "135:24647",
+      "name": "Compacto · Protótipo · Fonte Recursos · Claro",
+      "previewId": "187:13796",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13801",
+      "topPreview": false
+    },
+    {
+      "id": "135:25494",
+      "name": "Compacto · Protótipo · Tabulações · Claro",
+      "previewId": "187:13802",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13807",
+      "topPreview": false
+    },
+    {
+      "id": "135:25578",
+      "name": "Compacto · Protótipo · Bordas e fundo · Claro",
+      "previewId": "187:13808",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13818",
+      "topPreview": false
+    },
+    {
+      "id": "135:25730",
+      "name": "Compacto · Protótipo · Numeração · Claro",
+      "previewId": "187:13819",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13848",
+      "topPreview": false
+    },
+    {
+      "id": "135:26044",
+      "name": "Compacto · Protótipo · Idioma · Claro",
+      "previewId": "187:13854",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:13859",
+      "topPreview": false
+    },
+    {
+      "id": "135:26092",
+      "name": "Compacto · Protótipo · Fonte Básico · Escuro",
+      "previewId": "187:14014",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14019",
+      "topPreview": false
+    },
+    {
+      "id": "135:26436",
+      "name": "Compacto · Protótipo · Parágrafo · Escuro",
+      "previewId": "187:14052",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14056",
+      "topPreview": false
+    },
+    {
+      "id": "135:26660",
+      "name": "Compacto · Protótipo · Geral · Escuro",
+      "previewId": "187:14058",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14063",
+      "topPreview": false
+    },
+    {
+      "id": "135:26723",
+      "name": "Compacto · Protótipo · Fonte Recursos · Escuro",
+      "previewId": "187:14064",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14069",
+      "topPreview": false
+    },
+    {
+      "id": "135:27570",
+      "name": "Compacto · Protótipo · Tabulações · Escuro",
+      "previewId": "187:14072",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14077",
+      "topPreview": false
+    },
+    {
+      "id": "135:27654",
+      "name": "Compacto · Protótipo · Bordas e fundo · Escuro",
+      "previewId": "187:14092",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14102",
+      "topPreview": false
+    },
+    {
+      "id": "135:27806",
+      "name": "Compacto · Protótipo · Numeração · Escuro",
+      "previewId": "187:14113",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14142",
+      "topPreview": false
+    },
+    {
+      "id": "135:28120",
+      "name": "Compacto · Protótipo · Idioma · Escuro",
+      "previewId": "187:14148",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14153",
+      "topPreview": false
+    },
+    {
+      "id": "135:28186",
+      "name": "Compacto · Estado · Recursos Carregando · Claro",
+      "previewId": "187:14154",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14159",
+      "topPreview": false
+    },
+    {
+      "id": "135:28241",
+      "name": "Compacto · Estado · Recursos Erro · Claro",
+      "previewId": "187:14160",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14165",
+      "topPreview": false
+    },
+    {
+      "id": "135:28298",
+      "name": "Compacto · Estado · Recursos Carregando · Escuro",
+      "previewId": "187:14166",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14171",
+      "topPreview": false
+    },
+    {
+      "id": "135:28353",
+      "name": "Compacto · Estado · Recursos Erro · Escuro",
+      "previewId": "187:14172",
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "body": [
+        0,
+        144,
+        488,
+        408
+      ],
+      "dividerId": "187:14177",
+      "topPreview": false
+    }
+  ],
+  "screenCount": 20,
+  "overflow": [],
+  "topPreviews": 0,
+  "date": "2026-10-24",
+  "scope": "Revisão solicitada da prévia lateral nas versões compactas; sem alteração de contratos ou aplicativo.",
+  "anchorCheck": {
+    "backdrops": 434,
+    "anchored": 664,
+    "triggerMappings": 518
+  },
+  "presentation": [
+    "Geral e Fonte Básico claros",
+    "Carregando e catálogo OpenType claro",
+    "Parágrafo claro: topo e rolagem até o fim",
+    "Tema escuro preserva rolagem, prévia e rodapé",
+    "Tabulações, Bordas e fundo, Idioma e Numeração escuros",
+    "Paleta de fundo abre acima do campo, sem cobrir prévia",
+    "Numeração: formulário inferior e nove níveis da prévia visíveis"
+  ],
+  "limitations": [
+    "Popups do protótipo continuam com posições predefinidas; ancoragem dinâmica durante rolagem deve ser validada na implementação.",
+    "Capturas compactas anteriores a esta revisão registram a prévia superior e são históricas."
+  ]
+}

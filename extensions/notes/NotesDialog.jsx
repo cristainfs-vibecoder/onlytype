@@ -3,14 +3,15 @@ import { flushSync } from '../style-editor/ui/node_modules/react-dom/index.js';
 import { createRoot } from 'react-dom/client';
 import { DismissRegular, ChevronUpRegular, ChevronDownRegular } from '../style-editor/ui/node_modules/@fluentui/react-icons/lib/index.js';
 import { AppSelect, NumericStepper, Button } from '../style-editor/ui/src/shared/components/ui.jsx';
-import { noteDraft, changeNoteDraft, tabDisplay, tabMillimeters, validateNote } from './model.js';
+import { noteDraft, changeNoteDraft, tabDisplay, tabMillimeters, validateNote, initialNoteType } from './model.js';
 import '../style-editor/ui/src/tokens.css';
 import '../style-editor/ui/src/controls.css';
 import './notes.css';
 
-function NotesDialog({ api, activeType, portal, formatter, close, notify }) {
+function NotesDialog({ api, activeType, portal, formatter, close, notify, startDrag }) {
   const formats = [['Decimal','1, 2, 3, ...'],['LowerLetter','a, b, c, ...'],['UpperLetter','A, B, C, ...'],['LowerRoman','i, ii, iii, ...'],['UpperRoman','I, II, III, ...']].map(([key,label])=>({value:Asc.c_oAscNumberingFormat[key],label}));
   const initial = useRef(null);
+  const applied = useRef({});
   if (!initial.current) initial.current = Object.fromEntries(['footnote','endnote'].map(type=>{
     const props = type === 'endnote' ? api.asc_GetEndnoteProps() : api.asc_GetFootnoteProps();
     return [type,noteDraft({...api.asc_GetLocalNotePreferences(type === 'endnote'),position:props.get_Pos(),format:props.get_NumFormat(),start:props.get_NumStart(),restart:props.get_NumRestart(),applyToAll:true})];
@@ -26,17 +27,23 @@ function NotesDialog({ api, activeType, portal, formatter, close, notify }) {
   useEffect(()=>{ const listener=()=>{const next=Common.UI.Themes.isDarkTheme()?'dark':'light';portal.dataset.theme=next;setTheme(next);};listener(); Common.NotificationCenter.on('uitheme:changed',listener); return ()=>Common.NotificationCenter.off('uitheme:changed',listener); },[]);
   const formatStart = (number, format=value.format) => formatter.format(number,format);
   const select = (label,key,options,disabled=false) => <label className="notes-field"><span>{label}</span><AppSelect label={label} value={value[key]} options={options} disabled={disabled} portalContainer={portal} onValueChange={next=>update({[key]:next})}/></label>;
-  const finish = insert => {
+  const finish = action => {
     if (error) return;
-    const settings = Object.fromEntries(Object.entries(drafts).filter(([type])=>changed[type] || type === active));
+    const insert = action === 'insert';
+    const settings = Object.fromEntries(Object.entries(drafts).filter(([type,value])=>(changed[type] || type === active) && (insert || applied.current[type] !== JSON.stringify(value))));
     try {
-      if (!api.asc_ApplyLocalNoteSettings(settings,active,insert)) {setMessage('Não foi possível aplicar neste ponto do documento.');return;}
+      if (insert || Object.keys(settings).length) {
+        if (!api.asc_ApplyLocalNoteSettings(settings,active,insert)) {setMessage('Não foi possível aplicar neste ponto do documento.');return;}
+        for (const [type,value] of Object.entries(settings)) applied.current[type]=JSON.stringify(value);
+        notify();
+      }
       Common.Utils.InternalSettings.set('de-settings-note-last',active === 'endnote');
-      notify();close();
+      setChanged({});setMessage('');
+      if (action !== 'apply') close();
     } catch(error) {setMessage(error.message);}
   };
   return <section className="notes-dialog app-shell" data-theme={theme} role="dialog" aria-modal="true" aria-labelledby="notes-title" onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();event.stopPropagation();close();}if(event.key==='Tab'&&!event.defaultPrevented){event.stopPropagation();const focusable=[...portal.querySelectorAll('button,input,[tabindex]')].filter(e=>!e.disabled&&e.tabIndex>=0&&e.getClientRects().length);const current=portal.getRootNode().activeElement,index=focusable.indexOf(current),next=event.shiftKey?(index-1+focusable.length)%focusable.length:(index+1)%focusable.length;if(index===0&&event.shiftKey||index===focusable.length-1&&!event.shiftKey){event.preventDefault();focusable[next]?.focus();}}}}>
-    <header><h2 id="notes-title">Configurações de notas</h2><button type="button" aria-label="Fechar" className="icon-button" onClick={close}><DismissRegular/></button></header>
+    <header onMouseDown={startDrag}><h2 id="notes-title">Configurações de notas</h2><button type="button" aria-label="Fechar" className="icon-button" onClick={close}><DismissRegular/></button></header>
     <div className="notes-tabs" role="tablist" aria-label="Tipo de nota" onKeyDown={event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?'footnote':event.key==='End'?'endnote':active==='footnote'?'endnote':'footnote';setActive(next);event.currentTarget.querySelector('[data-type='+next+']').focus();}}}>{[['footnote','Notas de rodapé'],['endnote','Notas de fim']].map(([type,label])=><button data-type={type} key={type} id={'notes-'+type} type="button" role="tab" aria-selected={active===type} tabIndex={active===type?0:-1} onClick={()=>setActive(type)}>{label}</button>)}</div>
     <div className="notes-body" role="tabpanel" aria-labelledby={'notes-'+active}>
       <div className="notes-settings">
@@ -56,7 +63,7 @@ function NotesDialog({ api, activeType, portal, formatter, close, notify }) {
       {[0,1,2].map(index=><div className="notes-preview-row" key={index} style={{columnGap:value.spacing==='space'?'4px':0,gridTemplateColumns:value.spacing==='tab'?`${Math.min(150,Math.max(8,value.tabMm*3))}px 1fr`:'auto 1fr'}}><span><sup>{custom?value.mark:formatStart(value.start+index)}</sup>{value.punctuation}</span><span>Texto da nota.</span></div>)}</div></aside>
     </div>
     <div className="notes-scope">{select('Aplicar a','applyToAll',[{value:true,label:'Documento inteiro'},{value:false,label:'Seção atual'}])}</div>
-    <footer><span className="notes-error" role="status">{message||error}</span><Button onClick={close}>Cancelar</Button><Button disabled={Boolean(error)} onClick={()=>finish(false)}>Aplicar</Button><Button variant="primary" disabled={Boolean(error)} onClick={()=>finish(true)}>Inserir nota</Button></footer>
+    <footer><span className="notes-error" role="status">{message||error}</span><Button onClick={close}>Cancelar</Button><Button disabled={Boolean(error)} onClick={()=>finish('insert')}>Inserir nota</Button><Button disabled={Boolean(error)} onClick={()=>finish('apply')}>Aplicar</Button><Button variant="primary" disabled={Boolean(error)} onClick={()=>finish('ok')}>OK</Button></footer>
   </section>;
 }
 function StartField({value,disabled,format,parse,onChange}) {
@@ -68,10 +75,18 @@ export function installNotesDialog(assets) {
   const Original = DE.Views.NoteSettingsDialog;
   DE.Views.NoteSettingsDialog = function(options) {
     const returnFocus=document.activeElement;
-    const win=new Common.UI.Window({title:'Configurações de notas',width:760,height:579,header:false,buttons:[],cls:'modal-dlg local-notes-window',tpl:'<div class="local-notes-shadow"></div>'});
+    // Pinned SDK 10.0.0-169 has no public note-count API. Read the native
+    // lists once on opening; the engine still owns all document state.
+    const documentModel=options.api.WordControl.m_oLogicDocument;
+    const currentType=options.api.asc_IsCursorInEndnote()?'endnote':options.api.asc_IsCursorInFootnote()?'footnote':null;
+    const activeType=currentType || initialNoteType(options.isEndNote?'endnote':'footnote',{
+      footnote:documentModel.GetFootnotesList(null,null).length,endnote:documentModel.GetEndnotesList(null,null).length
+    });
+    const win=new Common.UI.Window({title:'Configurações de notas',width:760,height:579,header:true,buttons:[],cls:'modal-dlg local-notes-window',tpl:'<div class="local-notes-shadow"></div>'});
     win.render();
+    win.getChild().children('.header').hide();
     win.getChild().css({border:0,background:'transparent',padding:0,boxShadow:'none'}).hide();
-    win.getChild().find('.body').css({padding:0,margin:0});
+    win.getChild().find('.body').css({top:0,padding:0,margin:0});
     const host=win.getChild().find('.local-notes-shadow')[0], shadow=host.attachShadow({mode:'open'});
     const style=document.createElement('style');style.textContent=assets.css;shadow.append(style);
     const mount=document.createElement('div');shadow.append(mount);
@@ -80,9 +95,19 @@ export function installNotesDialog(assets) {
     const format=(number,kind)=>{ if(!Number.isFinite(number)) return ''; if(kind===Asc.c_oAscNumberingFormat.LowerRoman||kind===Asc.c_oAscNumberingFormat.UpperRoman){const result=native._10toRome(number);return kind===Asc.c_oAscNumberingFormat.LowerRoman?result.toLowerCase():result;} if(kind===Asc.c_oAscNumberingFormat.LowerLetter||kind===Asc.c_oAscNumberingFormat.UpperLetter){const result=native._10toS(number);return kind===Asc.c_oAscNumberingFormat.LowerLetter?result.toLowerCase():result;} return String(number);};
     const parse=(text,kind)=>{text=text.trim();if(!text)return NaN;if(kind===Asc.c_oAscNumberingFormat.LowerRoman||kind===Asc.c_oAscNumberingFormat.UpperRoman)return /^[ivxlcdm]+$/i.test(text)?native._Rometo10(text.toUpperCase()):NaN;if(kind===Asc.c_oAscNumberingFormat.LowerLetter||kind===Asc.c_oAscNumberingFormat.UpperLetter)return /^[a-z]+$/i.test(text)?native._Sto10(text.toUpperCase()):NaN;return /^\d+$/.test(text)?Number(text):NaN;};
     const close=()=>win.close();
-    flushSync(()=>root.render(<NotesDialog api={options.api} activeType={options.isEndNote?'endnote':'footnote'} portal={mount} formatter={{format,parse}} close={close} notify={()=>options.handler?.('applied')}/>));
+    let completionPending=false;
+    const startDrag=event=>{
+      if(event.button!==0 || event.target.closest('button')) return;
+      win.binding.dragStart($.Event(event.nativeEvent));
+      event.preventDefault();
+    };
+    flushSync(()=>root.render(<NotesDialog api={options.api} activeType={activeType} portal={mount} formatter={{format,parse}} close={close} notify={()=>{completionPending=true;}} startDrag={startDrag}/>));
     const nativeShow=win.show;
     win.show=function(...args){nativeShow.apply(this,args);this.onAppRepaint();shadow.querySelector('[role=tab][aria-selected=true]')?.focus();return this;};
+    win.on('close:before',()=>{
+      if(win.dragging.enabled)win.binding.dragStop();
+      if(completionPending){completionPending=false;options.handler?.('applied');}
+    });
     win.on('close',()=>{root.unmount();if(returnFocus?.isConnected)returnFocus.focus();});
     return win;
   };

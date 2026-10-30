@@ -1,0 +1,654 @@
+{
+  "data": "2026-10-23",
+  "status": "design criado e conferido no Figma pelo navegador interno; aplicação não iniciada",
+  "versao": "ONLYOFFICE 10.0.0-169, conforme registro de promoção",
+  "figma": {
+    "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+    "pageId": "3:112",
+    "frameId": "16:345",
+    "saved": true,
+    "scriptExecuted": false,
+    "frames": {
+      "Claro": "16:345",
+      "Escuro": "16:726"
+    },
+    "creationMethod": "interface normal do Figma no navegador interno; sem MCP Figma",
+    "size": {
+      "width": 1040,
+      "height": 704
+    },
+    "componentInstancesPerTheme": 30,
+    "captures": [
+      "figma-claro.png",
+      "figma-escuro.png"
+    ]
+  },
+  "verificacao": "Análise estática de fontes e contratos; sem inicializar aplicativo ou alterar implementação. Prévia ilustrativa não é renderização do motor. Design adicional conferido visualmente no Figma; famílias de componentes selecionadas e variantes de tema conferidas pela interface. Estados adicionais e janela menor ainda não foram desenhados.",
+  "hashes": {
+    "extensions/style-editor/ui/src/App.jsx": {
+      "producao": "a68a868e63068ebd0b8d724af332ac5d973903c720727644e767b03a417f347d",
+      "testes": "a68a868e63068ebd0b8d724af332ac5d973903c720727644e767b03a417f347d"
+    },
+    "extensions/style-editor/plugin/commands.js": {
+      "producao": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273",
+      "testes": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"
+    },
+    "extensions/style-editor/ui/src/dialog.css": {
+      "producao": "c0310d944585cc52b89a197f5a86d20cd1b971ea6a44ee5b18840f94ce0eb08f",
+      "testes": "c0310d944585cc52b89a197f5a86d20cd1b971ea6a44ee5b18840f94ce0eb08f"
+    },
+    "extensions/style-editor/ui/src/tokens.css": {
+      "producao": "e301739b93dff67251e035ba45b3bb40771ce2ce5cc297795ae3c66cbb73d855",
+      "testes": "e301739b93dff67251e035ba45b3bb40771ce2ce5cc297795ae3c66cbb73d855"
+    },
+    "extensions/contextual-indent/engine.js": {
+      "producao": "c76bfcc454887d13458792bcc535c44bd0fa28fd416e909adbbf5793e3ad0ed8",
+      "testes": "c76bfcc454887d13458792bcc535c44bd0fa28fd416e909adbbf5793e3ad0ed8"
+    }
+  },
+  "propriedades": [
+    {
+      "id": "07-001",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Alinhamento horizontal",
+      "values": "Esquerda, centro, direita, justificado",
+      "mechanism": "ApiParaPr.prototype.SetJc",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Manter alinhamento distinto da direção RTL",
+      "fields": [
+        "CParaPr.Jc"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Alinhamento e recuos",
+      "decisao": "Quatro botões exclusivos com ícones e nomes acessíveis; direção não altera alinhamento.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18580,
+        "symbol": "ApiParaPr.prototype.SetJc"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-002",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Recuo à esquerda",
+      "values": "Twips; valores negativos admitidos",
+      "mechanism": "ApiParaPr.prototype.SetIndLeft",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Menu limita negativo a -100 pt; comando aceita amplitude maior",
+      "fields": [
+        "CParaInd.Left",
+        "CParaPr.Ind"
+      ],
+      "estadoConferido": "parcial",
+      "grupoProposto": "Alinhamento e recuos",
+      "decisao": "Stepper 96 × 32; pt; propor intervalo −1584 a 1584, após verificar layout e roundtrip; atual UI −100 a 1584.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18501,
+        "symbol": "ApiParaPr.prototype.SetIndLeft"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-003",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Recuo à direita",
+      "values": "Twips; valores negativos admitidos",
+      "mechanism": "ApiParaPr.prototype.SetIndRight",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Mesma diferença entre alcance do comando e controle",
+      "fields": [
+        "CParaInd.Right"
+      ],
+      "estadoConferido": "parcial",
+      "grupoProposto": "Alinhamento e recuos",
+      "decisao": "Mesmo contrato do recuo esquerdo, com valor próprio independente.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18527,
+        "symbol": "ApiParaPr.prototype.SetIndRight"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-004",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Recuo da primeira linha",
+      "values": "Positivo, zero, negativo para suspensão",
+      "mechanism": "ApiParaPr.prototype.SetIndFirstLine",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Suspensão já é representável por valor negativo; não contar como propriedade ausente",
+      "fields": [
+        "CParaInd.FirstLine"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Alinhamento e recuos",
+      "decisao": "Valor assinado: positivo recua, negativo suspende, zero alinha; não criar segunda propriedade de suspensão.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18553,
+        "symbol": "ApiParaPr.prototype.SetIndFirstLine"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-005",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço antes em pontos",
+      "values": "Número",
+      "mechanism": "ApiParaPr.prototype.SetSpacingBefore",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Falta escolha explícita entre fixo, automático e herdado",
+      "fields": [
+        "ParaSpacing.Before",
+        "CParaPr.Spacing"
+      ],
+      "estadoConferido": "parcial",
+      "grupoProposto": "Espaçamento",
+      "decisao": "Linha Antes: seletor Manual/Automático e medida em pt; Herdar somente após completar contrato.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18791,
+        "symbol": "ApiParaPr.prototype.SetSpacingBefore"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-006",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço depois em pontos",
+      "values": "Número",
+      "mechanism": "ApiParaPr.prototype.SetSpacingAfter",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Mesma limitação",
+      "fields": [
+        "ParaSpacing.After"
+      ],
+      "estadoConferido": "parcial",
+      "grupoProposto": "Espaçamento",
+      "decisao": "Linha Depois: mesma composição; preservar valor manual ao alternar o rascunho.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18827,
+        "symbol": "ApiParaPr.prototype.SetSpacingAfter"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-007",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço antes automático",
+      "values": "Segundo argumento do setter",
+      "mechanism": "ApiParaPr.prototype.SetSpacingBefore",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "API pública",
+      "gap": "Acrescentar escolha sem confundir automático com zero",
+      "fields": [
+        "ParaSpacing.BeforeAutoSpacing"
+      ],
+      "estadoConferido": "ausente no painel; escrita pública",
+      "grupoProposto": "Espaçamento",
+      "decisao": "Automático no seletor Antes. Campo numérico indisponível com valor visual —; não exibir zero. Leitura do flag ainda precisa de integração.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18791,
+        "symbol": "ApiParaPr.prototype.SetSpacingBefore"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-008",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço depois automático",
+      "values": "Segundo argumento do setter",
+      "mechanism": "ApiParaPr.prototype.SetSpacingAfter",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "API pública",
+      "gap": "Acrescentar escolha própria",
+      "fields": [
+        "ParaSpacing.AfterAutoSpacing"
+      ],
+      "estadoConferido": "ausente no painel; escrita pública",
+      "grupoProposto": "Espaçamento",
+      "decisao": "Automático no seletor Depois. Não confundir com não espaçar mesmo estilo.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18827,
+        "symbol": "ApiParaPr.prototype.SetSpacingAfter"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-009",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Regra de entrelinha",
+      "values": "Múltiplos, exatamente, pelo menos",
+      "mechanism": "ApiParaPr.prototype.SetSpacingLine",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "O motor usa unidades diferentes conforme a regra",
+      "fields": [
+        "ParaSpacing.LineRule"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Espaçamento",
+      "decisao": "Seletor Múltiplos / Exatamente / Pelo menos; regra e valor formam uma unidade de edição.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18697,
+        "symbol": "ApiParaPr.prototype.SetSpacingLine"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-010",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Valor da entrelinha",
+      "values": "Múltiplo ou pontos conforme a regra",
+      "mechanism": "ApiParaPr.prototype.SetSpacingLine",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Menu múltiplos 0,05–132; fixo até 1584 pt",
+      "fields": [
+        "ParaSpacing.Line"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Espaçamento",
+      "decisao": "Múltiplos: 0,05–132, passo 0,05, unidade ×. Exatamente/Pelo menos: 0,05–1584 pt, passo 0,5. Valor convertido sem tratar a troca de unidade como edição implícita.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18697,
+        "symbol": "ApiParaPr.prototype.SetSpacingLine"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-011",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Não espaçar parágrafos do mesmo estilo",
+      "values": "ContextualSpacing",
+      "mechanism": "ApiParaPr.prototype.SetContextualSpacing",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Distinto de espaço automático e da extensão de recuo contextual",
+      "fields": [
+        "CParaPr.ContextualSpacing"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Espaçamento",
+      "decisao": "Interruptor Não espaçar parágrafos do mesmo estilo; ajuda descreve só espaçamento contextual.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18474,
+        "symbol": "ApiParaPr.prototype.SetContextualSpacing"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-012",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Manter linhas juntas",
+      "values": "KeepLines",
+      "mechanism": "ApiParaPr.prototype.SetKeepLines",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Campo de estilo nativo",
+      "fields": [
+        "CParaPr.KeepLines"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Quebras e fluxo",
+      "decisao": "Interruptor Manter linhas juntas.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18606,
+        "symbol": "ApiParaPr.prototype.SetKeepLines"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-013",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Manter com o próximo",
+      "values": "KeepNext",
+      "mechanism": "ApiParaPr.prototype.SetKeepNext",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Não confundir com estilo do próximo parágrafo",
+      "fields": [
+        "CParaPr.KeepNext"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Quebras e fluxo",
+      "decisao": "Interruptor Manter com o próximo; afeta paginação, não estilo seguinte.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18635,
+        "symbol": "ApiParaPr.prototype.SetKeepNext"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-014",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Controle de viúvas e órfãs",
+      "values": "WidowControl booleano",
+      "mechanism": "ApiParaPr.prototype.SetWidowControl",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Não há neste contrato contagem livre de linhas como em aplicativos de diagramação",
+      "fields": [
+        "CParaPr.WidowControl"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Quebras e fluxo",
+      "decisao": "Interruptor Controlar viúvas e órfãs; não oferecer quantidade livre de linhas.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 19213,
+        "symbol": "ApiParaPr.prototype.SetWidowControl"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-015",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Quebra de página antes",
+      "values": "PageBreakBefore",
+      "mechanism": "ApiParaPr.prototype.SetPageBreakBefore",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "API pública",
+      "gap": "Campo de estilo, diferente de inserir uma quebra manual",
+      "fields": [
+        "CParaPr.PageBreakBefore"
+      ],
+      "estadoConferido": "existente",
+      "grupoProposto": "Quebras e fluxo",
+      "decisao": "Interruptor Quebra de página antes; não inserir quebra manual no conteúdo.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18664,
+        "symbol": "ApiParaPr.prototype.SetPageBreakBefore"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-016",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Nível estrutural",
+      "values": "Corpo do texto ou níveis 1–9",
+      "mechanism": "ApiParaPr.prototype.SetOutlineLvl",
+      "production": "Parcial",
+      "candidate": "Parcial",
+      "support": "API pública",
+      "gap": "O menu exibe Corpo quando ausente, mas só oferece gravação de 1–9; falta voltar a corpo/herdar",
+      "fields": [
+        "CParaPr.OutlineLvl"
+      ],
+      "estadoConferido": "parcial",
+      "grupoProposto": "Estrutura",
+      "decisao": "Nível 1–9; mostrar origem. Usar valor da base é remoção da definição, não Corpo do texto explícito. Corpo explícito fica pendente de contrato.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 19396,
+        "symbol": "ApiParaPr.prototype.SetOutlineLvl"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-017",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Direção do parágrafo",
+      "values": "Bidi: esquerda→direita / direita→esquerda",
+      "mechanism": "this.Bidi",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "Interno; requer integração por versão",
+      "gap": "A interface nativa oferece; falta controle no estilo e cuidado com codec que omite campos",
+      "fields": [
+        "CParaPr.Bidi"
+      ],
+      "estadoConferido": "investigação; integração interna",
+      "grupoProposto": "Avançado / reservado",
+      "decisao": "Projetar futuro seletor Direção: Esquerda para direita / Direita para esquerda. Não ativar sem leitura, escrita, herança e persistência de estilo validadas.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 12946,
+        "symbol": "this.Bidi"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-018",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Alinhamento distribuído",
+      "values": "align_Distributed é representado no codec",
+      "mechanism": "this.Jc",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "Interno; requer integração por versão",
+      "gap": "SetJc público só mapeia quatro valores; suporte de edição/renderização precisa de verificação própria",
+      "fields": [
+        "CParaPr.Jc"
+      ],
+      "estadoConferido": "investigação; não ofertar ativo",
+      "grupoProposto": "Alinhamento / reservado",
+      "decisao": "Nenhum quinto botão no menu principal; codec isolado não prova suporte de edição e renderização.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 10961,
+        "symbol": "this.Jc"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-019",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Suprimir números de linha",
+      "values": "SuppressLineNumbers",
+      "mechanism": "this.SuppressLineNumbers",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "Interno; requer integração por versão",
+      "gap": "Nativo em Parágrafo > Quebras; falta no estilo",
+      "fields": [
+        "CParaPr.SuppressLineNumbers"
+      ],
+      "estadoConferido": "investigação; integração interna",
+      "grupoProposto": "Quebras e fluxo / reservado",
+      "decisao": "Futuro interruptor Suprimir números de linha; contexto depende de numeração do documento. Não confundir com lista.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 16332,
+        "symbol": "this.SuppressLineNumbers"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-020",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço antes em linhas",
+      "values": "BeforeLines",
+      "mechanism": "this.BeforeLines",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "Modelo compartilhado; escopo condicionado",
+      "gap": "Campo do modelo; não há controle equivalente comprovado no estilo DOCX atual",
+      "fields": [
+        "ParaSpacing.BeforeLines"
+      ],
+      "estadoConferido": "escopo não demonstrado",
+      "grupoProposto": "Fora da proposta ativa",
+      "decisao": "Não criar outra unidade Antes em linhas até provar contrato no estilo DOCX.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "line": 54,
+        "symbol": "this.BeforeLines"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-021",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço depois em linhas",
+      "values": "AfterLines",
+      "mechanism": "this.AfterLines",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "Modelo compartilhado; escopo condicionado",
+      "gap": "Não confundir com entrelinha",
+      "fields": [
+        "ParaSpacing.AfterLines"
+      ],
+      "estadoConferido": "escopo não demonstrado",
+      "grupoProposto": "Fora da proposta ativa",
+      "decisao": "Mesmo critério; não equivale ao valor da entrelinha.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "line": 55,
+        "symbol": "this.AfterLines"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-022",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço antes percentual",
+      "values": "BeforePct",
+      "mechanism": "this.BeforePct",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "Modelo compartilhado; escopo condicionado",
+      "gap": "Usado no ramo de texto de desenhos; não ofertar como estilo DOCX sem validar",
+      "fields": [
+        "ParaSpacing.BeforePct"
+      ],
+      "estadoConferido": "ramo de desenho; não demonstrado em DOCX",
+      "grupoProposto": "Fora da proposta ativa",
+      "decisao": "Não oferecer percentual de espaço antes em estilo de parágrafo DOCX.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "line": 49,
+        "symbol": "this.BeforePct"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "07-023",
+      "category": "07 Parágrafo e fluxo",
+      "option": "Espaço depois percentual",
+      "values": "AfterPct",
+      "mechanism": "this.AfterPct",
+      "production": "Não",
+      "candidate": "Não",
+      "support": "Modelo compartilhado; escopo condicionado",
+      "gap": "Mesmo limite de escopo",
+      "fields": [
+        "ParaSpacing.AfterPct"
+      ],
+      "estadoConferido": "ramo de desenho; não demonstrado em DOCX",
+      "grupoProposto": "Fora da proposta ativa",
+      "decisao": "Não oferecer percentual de espaço depois em estilo de parágrafo DOCX.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "line": 52,
+        "symbol": "this.AfterPct"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "08-001",
+      "category": "08 Recuo contextual próprio",
+      "option": "Próximo parágrafo sem recuo na primeira linha",
+      "values": "Regra no estilo do parágrafo anterior; projeta FirstLine=0 no seguinte",
+      "mechanism": "function applies",
+      "production": "Sim",
+      "candidate": "Sim",
+      "support": "Extensão própria do motor",
+      "gap": "Já está em Parágrafo; manter como capacidade própria, distinta de Next e de KeepNext",
+      "fields": [
+        "CStyle.NoIndentAfter"
+      ],
+      "estadoConferido": "existente; extensão própria",
+      "grupoProposto": "Parágrafo seguinte",
+      "decisao": "Interruptor Próximo parágrafo sem recuo na primeira linha; mostrar em duas linhas, sem abreviar seu alcance.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/contextual-indent/engine.js",
+        "line": 14,
+        "symbol": "function applies"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "08-002",
+      "category": "08 Recuo contextual próprio",
+      "option": "Persistência da regra contextual",
+      "values": "Propriedade personalizada ScopelNoIndentAfterStyles, formato versionado",
+      "mechanism": "ScopelNoIndentAfterStyles",
+      "production": "Automático",
+      "candidate": "Automático",
+      "support": "Extensão própria do motor",
+      "gap": "Outros editores podem ignorar a regra; não a apresentar como propriedade OOXML padrão",
+      "fields": [],
+      "estadoConferido": "existente; automático",
+      "grupoProposto": "Requisito de persistência",
+      "decisao": "Sem controle adicional. Preservar propriedade personalizada versionada ScopelNoIndentAfterStyles; outros editores podem ignorá-la.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/contextual-indent/engine.js",
+        "line": 7,
+        "symbol": "ScopelNoIndentAfterStyles"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    },
+    {
+      "id": "08-003",
+      "category": "08 Recuo contextual próprio",
+      "option": "Conservação do recuo original",
+      "values": "Projeção de layout sem zerar a definição original do parágrafo",
+      "mechanism": "function project",
+      "production": "Automático",
+      "candidate": "Automático",
+      "support": "Extensão própria do motor",
+      "gap": "Não criar um controle concorrente; é requisito da implementação existente",
+      "fields": [],
+      "estadoConferido": "existente; automático",
+      "grupoProposto": "Requisito de preservação",
+      "decisao": "Sem controle adicional. A regra projeta FirstLine=0 no próximo; não apagar recuo definido originalmente.",
+      "evidenciaEstudo": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/contextual-indent/engine.js",
+        "line": 15,
+        "symbol": "function project"
+      },
+      "notaEvidencia": "Estudo é histórico; estado conferido nos fontes equivalentes de produção/testes em 23/10/2026. Não houve teste documental nesta etapa de design."
+    }
+  ],
+  "estadosTransversais": {
+    "herancaParagrafo": "Proposta visual pendente de leitura de origem e reset por campo; suporte atual de caractere não prova suporte de parágrafo.",
+    "automatico": "Estado explícito; não equivale a zero, indefinido ou desligado.",
+    "corpoDoTexto": "Não tratar remoção de OutlineLvl como corpo explícito quando a base define um título.",
+    "misto": "Fora deste contexto: edição de um único estilo."
+  },
+  "revisaoTextos": "Explicações redundantes e notas de implementação removidas da interface conforme a skill atualizada pelo usuário. Orientação complementar permanece na especificação/tooltip previsto."
+}

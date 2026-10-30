@@ -1,0 +1,424 @@
+{
+  "date": "2026-10-24",
+  "figmaOnly": true,
+  "implementationChanged": false,
+  "scope": {
+    "width": 1040,
+    "height": 704,
+    "themes": [
+      "Claro",
+      "Escuro"
+    ],
+    "preview": "lateral",
+    "compact": "Histórico fora do escopo; não validado nesta fase"
+  },
+  "screens": [
+    {
+      "root": "47:3",
+      "theme": "Claro",
+      "compact": false,
+      "viewport": "327:15125",
+      "basic": "327:15126",
+      "scripts": "327:15151",
+      "fonts": "327:15152",
+      "complex": "327:15577",
+      "tabs": "327:15127",
+      "contentHeight": 32,
+      "resourceRoot": "59:755"
+    },
+    {
+      "root": "59:1795",
+      "theme": "Escuro",
+      "compact": false,
+      "viewport": "327:16633",
+      "basic": "327:16634",
+      "scripts": "327:16659",
+      "fonts": "327:16660",
+      "complex": "327:17085",
+      "tabs": "327:16635",
+      "contentHeight": 32,
+      "resourceRoot": "59:2529"
+    }
+  ],
+  "confirmation": {
+    "content": [
+      {
+        "type": "text",
+        "text": "[{\"id\":\"138:11711\",\"name\":\"Transição · 0 · 1 · Claro\",\"draft\":20,\"applied\":0},{\"id\":\"138:12111\",\"name\":\"Transição · 5 · 1 · Escuro\",\"draft\":20,\"applied\":0},{\"id\":\"138:11730\",\"name\":\"Transição · 1 · 4 · Claro\",\"draft\":0,\"applied\":20},{\"id\":\"138:11751\",\"name\":\"Transição · 2 · 4 · Claro\",\"draft\":0,\"applied\":20},{\"id\":\"138:12130\",\"name\":\"Transição · 6 · 4 · Escuro\",\"draft\":0,\"applied\":20},{\"id\":\"138:12151\",\"name\":\"Transição · 7 · 4 · Escuro\",\"draft\":0,\"applied\":20}]"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "fixes": {
+    "fontTabMasterFixData": {
+      "createdNodeIds": [],
+      "mutatedNodeIds": [
+        "7:77",
+        "7:73",
+        "7:78",
+        "7:80",
+        "7:74",
+        "7:81",
+        "7:83",
+        "7:75",
+        "7:84",
+        "7:86",
+        "7:76",
+        "7:87",
+        "7:89"
+      ],
+      "variants": [
+        {
+          "id": "7:73",
+          "selected": true,
+          "width": 120,
+          "height": 40,
+          "labelHeight": 37,
+          "indicatorHeight": 3,
+          "fill": [
+            "FILL",
+            "FILL"
+          ]
+        },
+        {
+          "id": "7:74",
+          "selected": true,
+          "width": 120,
+          "height": 40,
+          "labelHeight": 37,
+          "indicatorHeight": 3,
+          "fill": [
+            "FILL",
+            "FILL"
+          ]
+        },
+        {
+          "id": "7:75",
+          "selected": false,
+          "width": 120,
+          "height": 40,
+          "labelHeight": 38,
+          "indicatorHeight": 2,
+          "fill": [
+            "FILL",
+            "FILL"
+          ]
+        },
+        {
+          "id": "7:76",
+          "selected": false,
+          "width": 120,
+          "height": 40,
+          "labelHeight": 38,
+          "indicatorHeight": 2,
+          "fill": [
+            "FILL",
+            "FILL"
+          ]
+        }
+      ],
+      "scope": "Componente compartilhado necessário às abas da versão fixa",
+      "applicationChanged": false
+    },
+    "fontFamilyInheritFixData": {
+      "createdNodeIds": [],
+      "mutatedNodeIds": [
+        "47:37",
+        "59:1829"
+      ],
+      "inheritScope": [
+        "Ascii",
+        "HAnsi",
+        "EastAsia",
+        "CS",
+        "Hint"
+      ],
+      "formatCS": "preservado",
+      "implementationChanged": false
+    },
+    "fontBasicDividerFixData": {
+      "createdNodeIds": [],
+      "mutatedNodeIds": [
+        "202:11602",
+        "202:11603",
+        "202:11858",
+        "202:11859"
+      ],
+      "scope": "Separadores do Básico acompanham a visibilidade da subaba"
+    },
+    "fontComplexIndicatorFixData": {
+      "createdNodeIds": [],
+      "mutatedNodeIds": [
+        "327:16427",
+        "327:16438",
+        "327:17935",
+        "327:17946"
+      ],
+      "indicator": {
+        "y": 28,
+        "h": 2
+      }
+    },
+    "fontOriginInfoFixData": {
+      "createdNodeIds": [
+        "VariableID:339:15011",
+        "339:15012",
+        "VariableID:339:15017",
+        "339:15018",
+        "339:15229",
+        "339:15234"
+      ],
+      "mutatedNodeIds": [
+        "327:15234",
+        "327:15339",
+        "327:15445",
+        "327:15550",
+        "327:15709",
+        "327:16500",
+        "327:16553",
+        "327:16606",
+        "327:16444",
+        "327:16439",
+        "327:16742",
+        "327:16847",
+        "327:16953",
+        "327:17058",
+        "327:17217",
+        "327:18008",
+        "327:18059",
+        "327:18110",
+        "327:17952",
+        "327:17947",
+        "318:13975",
+        "318:14109",
+        "318:14243",
+        "318:14366",
+        "318:14500",
+        "318:14634"
+      ],
+      "readableOriginItems": [
+        "327:15234",
+        "327:15339",
+        "327:15445",
+        "327:15550",
+        "327:15709",
+        "327:16500",
+        "327:16553",
+        "327:16606",
+        "327:16742",
+        "327:16847",
+        "327:16953",
+        "327:17058",
+        "327:17217",
+        "327:18008",
+        "327:18059",
+        "327:18110",
+        "318:13975",
+        "318:14109",
+        "318:14243",
+        "318:14366",
+        "318:14500",
+        "318:14634"
+      ],
+      "biMenus": [
+        "327:16441",
+        "327:17949"
+      ],
+      "scope": "Informação de origem legível; estados indisponíveis mantidos nas ações e campos"
+    },
+    "fontViewportFitData": {
+      "createdNodeIds": [],
+      "mutatedNodeIds": [
+        "327:15125",
+        "327:16633",
+        "340:3339",
+        "340:3995"
+      ],
+      "viewport": {
+        "width": 640,
+        "height": 448,
+        "endY": 632,
+        "bottomGap": 8
+      },
+      "loadedFonts": [
+        {
+          "family": "Source Serif 4",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        }
+      ]
+    }
+  },
+  "examples": {
+    "frame": "340:3312",
+    "screens": [
+      {
+        "id": "340:3314",
+        "theme": "Claro",
+        "width": 1040,
+        "height": 704
+      },
+      {
+        "id": "340:3970",
+        "theme": "Escuro",
+        "width": 1040,
+        "height": 704
+      }
+    ]
+  },
+  "evidence": [
+    "fonte-escritas-fixo-claro.png",
+    "fonte-escritas-fixo-escuro.png"
+  ],
+  "runtime": [
+    "CS por tema → Source Serif 4 efetiva, demais três slots Minion 3; tamanho14pt e negrito CS independentes",
+    "Aplicar preserva fonte do tema,14pt,BoldCS=true,CS=true,RTL=true",
+    "BoldCS=false permanece definição própria; origem distingue false de ausência",
+    "Reset só do slot CS volta ao padrão sem alterar tamanho CS",
+    "Cancelar/reabrir restaura fonte do tema,14pt,negrito e CS/RTL aplicados; confirmado na janela fixa escura",
+    "Escolha global Source Serif4 troca os quatro slots e reinicializa Hint, preservando tamanho/negrito CS",
+    "Cancelar essa escolha global e reabrir restaura três slots Minion3 e CS por tema",
+    "Dois temas, abas, indicadores, contorno inferior e prévia lateral conferidos visualmente"
+  ],
+  "notVerified": [
+    "Escrita no documento e DOCX",
+    "Teclado/foco e axe-core",
+    "Reset individual da família geral ao vivo; ação inspecionada estruturalmente",
+    "Política completa de estilos vinculados06-007",
+    "Efeito de shaping e catálogo por escrita no texto da prévia"
+  ],
+  "contract": {
+    "date": "2026-10-24",
+    "figmaOnly": true,
+    "implementationChanged": false,
+    "scope": {
+      "width": 1040,
+      "height": 704,
+      "themes": [
+        "Claro",
+        "Escuro"
+      ],
+      "preview": "lateral",
+      "compact": "Histórico fora do escopo; não validado nesta fase"
+    },
+    "frames": {
+      "claro": "47:3",
+      "escuro": "59:1795"
+    },
+    "libraryExample": "340:3312",
+    "destination": "Fonte > Escritas",
+    "properties": [
+      "RFonts.Ascii",
+      "RFonts.HAnsi",
+      "RFonts.EastAsia",
+      "RFonts.CS",
+      "RFonts.AsciiTheme",
+      "RFonts.HAnsiTheme",
+      "RFonts.EastAsiaTheme",
+      "RFonts.CSTheme",
+      "RFonts.Hint",
+      "FontSizeCS",
+      "BoldCS",
+      "ItalicCS",
+      "CS",
+      "RTL"
+    ],
+    "nativeRead": "Ler definição própria e valor efetivo por folha; resolver as quatro referências de tema no esquema real do documento.",
+    "nativeWrite": "Editar somente a folha de uma cópia nativa de TextPr/RFonts e confirmar por SetTextPr. Escolha de tema limpa somente o nome do slot; escolha fixa limpa somente seu tema. Não fazer roundtrip JSON destrutivo.",
+    "inheritance": "Remover o par nome/tema do slot pedido; tamanho/B/I/Hint/CS/RTL têm reset independente. False/zero são definições próprias. Não apagar RFonts inteiro num reset por escrita.",
+    "basicFamily": "A família geral mantém o contrato nativo SetAll: quatro slots, limpa quatro temas, Hint=Default0. Reset da família geral reinicia RFonts; não altera tamanho/B/I complexos. Com fontes distintas, mostrar Fontes por escrita.",
+    "themeFixtures": "Cabeçalhos→Source Serif4 e Corpo→Minion3 são amostras do Figma. Implementação deve resolver major/minor para cada escrita e idioma no tema real, sem converter a referência em nome fixo.",
+    "catalog": "As oito escolhas de família e treze tamanhos são fixtures, não limite. Usar catálogo completo do aplicativo; manter nomes importados ausentes do catálogo. Tamanho.5–1638pt é limite da integração vigente.",
+    "hint": "Automática0 e Leste asiático2 editáveis no conceito; CS1 importado preservado, sem inventar efeito distinto. Pré-condição de merge registrada.",
+    "linked": "Read-only conserva a restrição vigente da integração. Capacidade/política do par vinculado ainda será reconciliada em06-007; não é ausência de suporte nativo de TextPr.",
+    "preview": "Amostra representativa; não certifica shaping, alternância de script, fallback de fontes ou efeito RTL real. Fonte real da amostra carregada para renderização no Figma.",
+    "componentsReused": [
+      "7:77",
+      "5:226",
+      "5:87",
+      "7:209",
+      "7:121",
+      "229:1179",
+      "18:282"
+    ],
+    "componentEvolution": "Aba7:77: rótulo/indicador agora FILL em vez de120px fixos; seleção40px e indicador3px preservados. Benefício: alinhamento em abas96/188px e nas demais instâncias; sem novos conjuntos.",
+    "design": "Somente1040×704, dois temas, prévia lateral. Fontes2×2; seção complexa com linhas32px/gap12. Área de controles640×448; origem legível no⋯, B/I com resets independentes. Sem textos repetindo controles.",
+    "nativePrerequisite": "CRFonts.Merge, Styles.js12641, testa if(oRFonts.Hint), e ignora Default=0. Pela leitura do SDK, Automática explícita pode não sobrepor EastAsia=2 herdado. Validar no documento e corrigir a comparação na origem antes da integração. Não mapear Automática para CS=1: o resolvedor não lhe dá efeito distinto de Default. Nenhum patch foi aplicado; a simulação Figma não prova o efeito documental.",
+    "sourceEvidence": [
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 12592,
+        "symbol": "CRFonts.Merge: temas e nomes por slot; Hint usa truthiness",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 12725,
+        "symbol": "CRFonts.SetAll: quatro famílias, Hint=0, limpa temas",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 13902,
+        "symbol": "CTextPr.ReplaceThemeFonts: resolução no esquema do documento",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 15340,
+        "symbol": "GetFontInfo: tamanho/B/I independentes para CS",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17223,
+        "symbol": "ApiStyle.SetTextPr: confirmação de cópia nativa",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17653,
+        "symbol": "SetFontFamily: escrita global; null reinicia todo RFonts",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
+        "line": 221,
+        "symbol": "GetFontSlot: Hint, idioma, CS e RTL",
+        "sha256": "2b7d23f37874125eda6ce9384116e04bab0afc552b9b623f70b0225c3cbd7856"
+      }
+    ],
+    "runtime": [
+      "CS por tema → Source Serif 4 efetiva, demais três slots Minion 3; tamanho14pt e negrito CS independentes",
+      "Aplicar preserva fonte do tema,14pt,BoldCS=true,CS=true,RTL=true",
+      "BoldCS=false permanece definição própria; origem distingue false de ausência",
+      "Reset só do slot CS volta ao padrão sem alterar tamanho CS",
+      "Cancelar/reabrir restaura fonte do tema,14pt,negrito e CS/RTL aplicados; confirmado na janela fixa escura",
+      "Escolha global Source Serif4 troca os quatro slots e reinicializa Hint, preservando tamanho/negrito CS",
+      "Cancelar essa escolha global e reabrir restaura três slots Minion3 e CS por tema",
+      "Dois temas, abas, indicadores, contorno inferior e prévia lateral conferidos visualmente"
+    ],
+    "notVerified": [
+      "Escrita no documento e DOCX",
+      "Teclado/foco e axe-core",
+      "Reset individual da família geral ao vivo; ação inspecionada estruturalmente",
+      "Política completa de estilos vinculados06-007",
+      "Efeito de shaping e catálogo por escrita no texto da prévia"
+    ],
+    "evidence": [
+      "fonte-escritas-fixo-claro.png",
+      "fonte-escritas-fixo-escuro.png"
+    ],
+    "acceptance": [
+      "Catálogo completo e pesquisa, nomes/temas importados preservados",
+      "Escrita por folha e reset próprio sobre cópia nativa; tema e família efetiva independentes",
+      "Validar Hint0 sobre baseHint2 sem workaround; histórico e DOCX",
+      "Não confundir RTL do trecho com Bidi de parágrafo ou idioma",
+      "Teclado/foco, tooltips por ponteiro/foco, contraste e axe-core na implementação",
+      "Validar shaping, fallback e catálogo real da face por escrita antes de prometer prévia fiel"
+    ]
+  }
+}

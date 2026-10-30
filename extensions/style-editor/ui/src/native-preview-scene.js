@@ -105,7 +105,8 @@ export function createNativePreviewScene(host, prepared, options = {}) {
   } else if (prepared.creation && prepared.type === 'numbering') {
     number = createNumber({ create: 'numbered' }); root.ParaPr.NumPr = new word.NumPr(number.GetId(), 0); number.GetAbstractNum().StyleLink = prepared.id;
   }
-  const scene = { owner, styles, numbering, styleId: prepared.id, selectedLevel: options.selectedLevel };
+  const scene = { owner, styles, numbering, styleId: prepared.id, selectedLevel: options.selectedLevel,
+    ...(prepared.type === 'table' ? { tableStyleId: prepared.id } : {}) };
   if (prepared.type === 'paragraph') {
     const next = styles.Get_Next?.(prepared.id) ?? root.Next;
     scene.nextStyleId = styles.Style[next]?.Type === word.styletype_Paragraph ? next : prepared.id;

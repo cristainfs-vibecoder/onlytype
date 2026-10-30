@@ -1,0 +1,5926 @@
+{
+  "date": "2026-10-26",
+  "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+  "sessionId": "64f7fcd2-1b81-4119-869c-f57309c302e1",
+  "status": "Entregue: percursos representativos conferidos em apresentação",
+  "controls": {
+    "createdNodeIds": [
+      "529:2291",
+      "529:2271",
+      "529:2272",
+      "529:2273",
+      "529:2274",
+      "529:2275",
+      "529:2276",
+      "529:2277",
+      "529:2278",
+      "529:2279",
+      "529:2280",
+      "529:2281",
+      "529:2282",
+      "529:2283",
+      "529:2284",
+      "529:2285",
+      "529:2286",
+      "529:2287",
+      "529:2288",
+      "529:2289",
+      "529:2290",
+      "529:2318",
+      "529:2298",
+      "529:2299",
+      "529:2300",
+      "529:2301",
+      "529:2302",
+      "529:2303",
+      "529:2304",
+      "529:2305",
+      "529:2306",
+      "529:2307",
+      "529:2308",
+      "529:2309",
+      "529:2310",
+      "529:2311",
+      "529:2312",
+      "529:2313",
+      "529:2314",
+      "529:2315",
+      "529:2316",
+      "529:2317",
+      "529:2375",
+      "529:2345",
+      "529:2346",
+      "529:2347",
+      "529:2348",
+      "529:2349",
+      "529:2350",
+      "529:2351",
+      "529:2352",
+      "529:2353",
+      "529:2354",
+      "529:2355",
+      "529:2356",
+      "529:2357",
+      "529:2358",
+      "529:2359",
+      "529:2360",
+      "529:2361",
+      "529:2362",
+      "529:2363",
+      "529:2364",
+      "529:2365",
+      "529:2366",
+      "529:2367",
+      "529:2368",
+      "529:2369",
+      "529:2370",
+      "529:2371",
+      "529:2372",
+      "529:2373",
+      "529:2374"
+    ],
+    "sets": [
+      {
+        "kind": "button",
+        "id": "529:2291",
+        "variants": [
+          {
+            "id": "529:2271",
+            "name": "Tipo=Secundário, Estado=Normal, Tema=Claro"
+          },
+          {
+            "id": "529:2273",
+            "name": "Tipo=Secundário, Estado=Normal, Tema=Escuro"
+          },
+          {
+            "id": "529:2275",
+            "name": "Tipo=Secundário, Estado=Sobrevoo, Tema=Claro"
+          },
+          {
+            "id": "529:2277",
+            "name": "Tipo=Secundário, Estado=Sobrevoo, Tema=Escuro"
+          },
+          {
+            "id": "529:2279",
+            "name": "Tipo=Secundário, Estado=Foco, Tema=Claro"
+          },
+          {
+            "id": "529:2281",
+            "name": "Tipo=Secundário, Estado=Foco, Tema=Escuro"
+          },
+          {
+            "id": "529:2283",
+            "name": "Tipo=Secundário, Estado=Indisponível, Tema=Claro"
+          },
+          {
+            "id": "529:2285",
+            "name": "Tipo=Secundário, Estado=Indisponível, Tema=Escuro"
+          },
+          {
+            "id": "529:2287",
+            "name": "Tipo=Secundário, Estado=Pressionado, Tema=Claro"
+          },
+          {
+            "id": "529:2289",
+            "name": "Tipo=Secundário, Estado=Pressionado, Tema=Escuro"
+          }
+        ]
+      },
+      {
+        "kind": "icon",
+        "id": "529:2318",
+        "variants": [
+          {
+            "id": "529:2298",
+            "name": "Estado=Normal, Tema=Claro"
+          },
+          {
+            "id": "529:2300",
+            "name": "Estado=Indisponível, Tema=Claro"
+          },
+          {
+            "id": "529:2302",
+            "name": "Estado=Foco, Tema=Claro"
+          },
+          {
+            "id": "529:2304",
+            "name": "Estado=Hover, Tema=Claro"
+          },
+          {
+            "id": "529:2306",
+            "name": "Estado=Normal, Tema=Escuro"
+          },
+          {
+            "id": "529:2308",
+            "name": "Estado=Indisponível, Tema=Escuro"
+          },
+          {
+            "id": "529:2310",
+            "name": "Estado=Foco, Tema=Escuro"
+          },
+          {
+            "id": "529:2312",
+            "name": "Estado=Hover, Tema=Escuro"
+          },
+          {
+            "id": "529:2314",
+            "name": "Estado=Pressionado, Tema=Claro"
+          },
+          {
+            "id": "529:2316",
+            "name": "Estado=Pressionado, Tema=Escuro"
+          }
+        ]
+      },
+      {
+        "kind": "menu",
+        "id": "529:2375",
+        "variants": [
+          {
+            "id": "529:2345",
+            "name": "Estado=Normal, Tema=Claro"
+          },
+          {
+            "id": "529:2348",
+            "name": "Estado=Normal, Tema=Escuro"
+          },
+          {
+            "id": "529:2351",
+            "name": "Estado=Realçado, Tema=Claro"
+          },
+          {
+            "id": "529:2354",
+            "name": "Estado=Realçado, Tema=Escuro"
+          },
+          {
+            "id": "529:2357",
+            "name": "Estado=Indisponível, Tema=Claro"
+          },
+          {
+            "id": "529:2360",
+            "name": "Estado=Indisponível, Tema=Escuro"
+          },
+          {
+            "id": "529:2363",
+            "name": "Estado=Pressionado, Tema=Claro"
+          },
+          {
+            "id": "529:2366",
+            "name": "Estado=Foco, Tema=Claro"
+          },
+          {
+            "id": "529:2369",
+            "name": "Estado=Pressionado, Tema=Escuro"
+          },
+          {
+            "id": "529:2372",
+            "name": "Estado=Foco, Tema=Escuro"
+          }
+        ]
+      }
+    ]
+  },
+  "selectedButtons": {
+    "createdNodeIds": [
+      "533:2413",
+      "533:2414",
+      "533:2415",
+      "533:2416",
+      "533:2417",
+      "533:2418",
+      "533:2422",
+      "533:2423",
+      "533:2424",
+      "533:2425",
+      "533:2426",
+      "533:2427"
+    ],
+    "mutatedNodeIds": [
+      "529:2291",
+      "529:2287",
+      "529:2289",
+      "529:2314",
+      "529:2316",
+      "529:2363",
+      "529:2369"
+    ],
+    "buttonVariants": [
+      {
+        "id": "529:2271",
+        "name": "Tipo=Secundário, Estado=Normal, Tema=Claro"
+      },
+      {
+        "id": "529:2273",
+        "name": "Tipo=Secundário, Estado=Normal, Tema=Escuro"
+      },
+      {
+        "id": "529:2275",
+        "name": "Tipo=Secundário, Estado=Sobrevoo, Tema=Claro"
+      },
+      {
+        "id": "529:2277",
+        "name": "Tipo=Secundário, Estado=Sobrevoo, Tema=Escuro"
+      },
+      {
+        "id": "529:2279",
+        "name": "Tipo=Secundário, Estado=Foco, Tema=Claro"
+      },
+      {
+        "id": "529:2281",
+        "name": "Tipo=Secundário, Estado=Foco, Tema=Escuro"
+      },
+      {
+        "id": "529:2283",
+        "name": "Tipo=Secundário, Estado=Indisponível, Tema=Claro"
+      },
+      {
+        "id": "529:2285",
+        "name": "Tipo=Secundário, Estado=Indisponível, Tema=Escuro"
+      },
+      {
+        "id": "529:2287",
+        "name": "Tipo=Secundário, Estado=Pressionado, Tema=Claro"
+      },
+      {
+        "id": "529:2289",
+        "name": "Tipo=Secundário, Estado=Pressionado, Tema=Escuro"
+      },
+      {
+        "id": "533:2413",
+        "name": "Tipo=Secundário, Estado=Selecionado, Tema=Claro"
+      },
+      {
+        "id": "533:2415",
+        "name": "Tipo=Secundário, Estado=Selecionado hover, Tema=Claro"
+      },
+      {
+        "id": "533:2417",
+        "name": "Tipo=Secundário, Estado=Selecionado pressionado, Tema=Claro"
+      },
+      {
+        "id": "533:2422",
+        "name": "Tipo=Secundário, Estado=Selecionado, Tema=Escuro"
+      },
+      {
+        "id": "533:2424",
+        "name": "Tipo=Secundário, Estado=Selecionado hover, Tema=Escuro"
+      },
+      {
+        "id": "533:2426",
+        "name": "Tipo=Secundário, Estado=Selecionado pressionado, Tema=Escuro"
+      }
+    ]
+  },
+  "structuralStates": {
+    "createdNodeIds": [
+      "530:2312",
+      "530:2313",
+      "530:2314",
+      "530:2315",
+      "530:2316",
+      "530:2317",
+      "530:2325",
+      "530:2326",
+      "530:2327",
+      "530:2328",
+      "530:2329",
+      "530:2330",
+      "530:2331",
+      "530:2339",
+      "530:2340",
+      "530:2341",
+      "530:2342",
+      "530:2343",
+      "530:2344",
+      "530:2345",
+      "530:2353",
+      "530:2354",
+      "530:2355",
+      "530:2356",
+      "530:2357",
+      "530:2358",
+      "530:2366",
+      "530:2367",
+      "530:2368",
+      "530:2369",
+      "530:2370",
+      "530:2371",
+      "530:2372",
+      "530:2380",
+      "530:2381",
+      "530:2382",
+      "530:2383",
+      "530:2384",
+      "530:2385",
+      "530:2386",
+      "530:2394",
+      "530:2397",
+      "530:2399",
+      "530:2402",
+      "530:2404",
+      "530:2406",
+      "530:2407",
+      "530:2410",
+      "530:2412",
+      "530:2415",
+      "530:2417",
+      "530:2419",
+      "530:2420",
+      "530:2421",
+      "530:2423",
+      "530:2424",
+      "530:2425",
+      "530:2427",
+      "530:2428",
+      "530:2429",
+      "530:2430",
+      "530:2431",
+      "530:2432",
+      "530:2438",
+      "530:2439",
+      "530:2440",
+      "530:2441",
+      "530:2442",
+      "530:2448",
+      "530:2449",
+      "530:2450",
+      "530:2451",
+      "530:2452",
+      "530:2453",
+      "530:2459",
+      "530:2460",
+      "530:2461",
+      "530:2462",
+      "530:2463",
+      "530:2469",
+      "530:2470",
+      "530:2471",
+      "530:2472",
+      "530:2473",
+      "530:2479",
+      "530:2480",
+      "530:2481",
+      "530:2482",
+      "530:2483",
+      "530:2484",
+      "530:2490",
+      "530:2491",
+      "530:2492",
+      "530:2493",
+      "530:2494",
+      "530:2500",
+      "530:2501",
+      "530:2502",
+      "530:2503",
+      "530:2504",
+      "530:2510",
+      "530:2511",
+      "530:2512",
+      "530:2513",
+      "530:2514",
+      "530:2515",
+      "530:2521",
+      "530:2522",
+      "530:2523",
+      "530:2524",
+      "530:2525",
+      "530:2531",
+      "530:2532",
+      "530:2533",
+      "530:2534",
+      "530:2535",
+      "530:2541",
+      "530:2542",
+      "530:2543",
+      "530:2544",
+      "530:2545",
+      "530:2546",
+      "530:2552",
+      "530:2555",
+      "530:2558",
+      "530:2561",
+      "530:2564",
+      "530:2566",
+      "530:2567",
+      "530:2569",
+      "530:2571",
+      "530:2572",
+      "530:2574",
+      "530:2576",
+      "530:2577",
+      "530:2579",
+      "530:2581",
+      "530:2582"
+    ],
+    "mutatedNodeIds": [
+      "495:2215",
+      "495:2223",
+      "495:2227",
+      "495:2237",
+      "495:2241",
+      "495:2251",
+      "495:2255",
+      "495:2265",
+      "495:2269",
+      "495:2279",
+      "495:2283",
+      "495:2293",
+      "495:2297",
+      "495:2307",
+      "495:2311",
+      "495:2321",
+      "495:2325",
+      "495:2335",
+      "495:2339",
+      "495:2349",
+      "495:2353",
+      "495:2363",
+      "495:2367",
+      "495:2377",
+      "530:2312",
+      "530:2317",
+      "530:2325",
+      "530:2330",
+      "530:2339",
+      "530:2344",
+      "530:2353",
+      "530:2358",
+      "530:2366",
+      "530:2371",
+      "530:2380",
+      "530:2385",
+      "509:2259",
+      "509:2314",
+      "509:2318",
+      "509:2383",
+      "509:2444",
+      "509:2509",
+      "509:2513",
+      "509:2580",
+      "530:2428",
+      "530:2432",
+      "530:2438",
+      "530:2442",
+      "530:2448",
+      "530:2452",
+      "530:2459",
+      "530:2463",
+      "530:2469",
+      "530:2473",
+      "530:2479",
+      "530:2483",
+      "530:2490",
+      "530:2494",
+      "530:2500",
+      "530:2504",
+      "530:2510",
+      "530:2514",
+      "530:2521",
+      "530:2525",
+      "530:2531",
+      "530:2535",
+      "530:2541",
+      "530:2545"
+    ],
+    "rows": [
+      {
+        "id": "495:2215",
+        "name": "Tema=Claro, Estado=Normal"
+      },
+      {
+        "id": "495:2227",
+        "name": "Tema=Claro, Estado=Sobrevoo"
+      },
+      {
+        "id": "495:2241",
+        "name": "Tema=Claro, Estado=Selecionado"
+      },
+      {
+        "id": "495:2255",
+        "name": "Tema=Claro, Estado=Foco"
+      },
+      {
+        "id": "495:2269",
+        "name": "Tema=Claro, Estado=Selecionado foco"
+      },
+      {
+        "id": "495:2283",
+        "name": "Tema=Claro, Estado=Indisponível"
+      },
+      {
+        "id": "495:2297",
+        "name": "Tema=Escuro, Estado=Normal"
+      },
+      {
+        "id": "495:2311",
+        "name": "Tema=Escuro, Estado=Sobrevoo"
+      },
+      {
+        "id": "495:2325",
+        "name": "Tema=Escuro, Estado=Selecionado"
+      },
+      {
+        "id": "495:2339",
+        "name": "Tema=Escuro, Estado=Foco"
+      },
+      {
+        "id": "495:2353",
+        "name": "Tema=Escuro, Estado=Selecionado foco"
+      },
+      {
+        "id": "495:2367",
+        "name": "Tema=Escuro, Estado=Indisponível"
+      },
+      {
+        "id": "530:2312",
+        "name": "Tema=Claro, Estado=Pressionado"
+      },
+      {
+        "id": "530:2325",
+        "name": "Tema=Claro, Estado=Selecionado hover"
+      },
+      {
+        "id": "530:2339",
+        "name": "Tema=Claro, Estado=Selecionado pressionado"
+      },
+      {
+        "id": "530:2353",
+        "name": "Tema=Escuro, Estado=Pressionado"
+      },
+      {
+        "id": "530:2366",
+        "name": "Tema=Escuro, Estado=Selecionado hover"
+      },
+      {
+        "id": "530:2380",
+        "name": "Tema=Escuro, Estado=Selecionado pressionado"
+      }
+    ],
+    "groups": [
+      {
+        "id": "509:2259",
+        "name": "Tema=Claro, Estado=Expandido, Interação=Normal"
+      },
+      {
+        "id": "509:2318",
+        "name": "Tema=Claro, Estado=Recolhido, Interação=Normal"
+      },
+      {
+        "id": "509:2444",
+        "name": "Tema=Escuro, Estado=Expandido, Interação=Normal"
+      },
+      {
+        "id": "509:2513",
+        "name": "Tema=Escuro, Estado=Recolhido, Interação=Normal"
+      },
+      {
+        "id": "530:2428",
+        "name": "Tema=Claro, Estado=Expandido, Interação=Hover"
+      },
+      {
+        "id": "530:2438",
+        "name": "Tema=Claro, Estado=Expandido, Interação=Pressionado"
+      },
+      {
+        "id": "530:2448",
+        "name": "Tema=Claro, Estado=Expandido, Interação=Foco"
+      },
+      {
+        "id": "530:2459",
+        "name": "Tema=Claro, Estado=Recolhido, Interação=Hover"
+      },
+      {
+        "id": "530:2469",
+        "name": "Tema=Claro, Estado=Recolhido, Interação=Pressionado"
+      },
+      {
+        "id": "530:2479",
+        "name": "Tema=Claro, Estado=Recolhido, Interação=Foco"
+      },
+      {
+        "id": "530:2490",
+        "name": "Tema=Escuro, Estado=Expandido, Interação=Hover"
+      },
+      {
+        "id": "530:2500",
+        "name": "Tema=Escuro, Estado=Expandido, Interação=Pressionado"
+      },
+      {
+        "id": "530:2510",
+        "name": "Tema=Escuro, Estado=Expandido, Interação=Foco"
+      },
+      {
+        "id": "530:2521",
+        "name": "Tema=Escuro, Estado=Recolhido, Interação=Hover"
+      },
+      {
+        "id": "530:2531",
+        "name": "Tema=Escuro, Estado=Recolhido, Interação=Pressionado"
+      },
+      {
+        "id": "530:2541",
+        "name": "Tema=Escuro, Estado=Recolhido, Interação=Foco"
+      }
+    ],
+    "effectStyleId": "S:0ae55bf380997e9aafa8bf1ae998641dfdac88ba,"
+  },
+  "core": {
+    "createdNodeIds": [
+      "VariableID:536:28141",
+      "VariableID:536:28142",
+      "VariableID:536:28143",
+      "VariableID:536:28144",
+      "VariableID:536:28145",
+      "VariableID:536:28146",
+      "VariableID:536:28147",
+      "VariableID:536:28148",
+      "VariableID:536:28149",
+      "VariableID:536:28150",
+      "VariableID:536:28151",
+      "VariableID:536:28152",
+      "VariableID:536:28153",
+      "VariableID:536:28154",
+      "VariableID:536:28155",
+      "VariableID:536:28156",
+      "VariableID:536:28157",
+      "VariableID:536:28158",
+      "VariableID:536:28159",
+      "VariableID:536:28160",
+      "VariableID:536:28161",
+      "VariableID:536:28162",
+      "VariableID:536:28163",
+      "VariableID:536:28164",
+      "536:28165",
+      "536:28166",
+      "536:28167",
+      "536:28168",
+      "536:28169",
+      "536:28170",
+      "536:28171",
+      "536:28172",
+      "536:28173",
+      "536:28174",
+      "536:28175",
+      "536:28176",
+      "536:28177",
+      "536:28178",
+      "536:28179",
+      "536:28180",
+      "536:28181",
+      "536:28182",
+      "536:28183",
+      "536:28184",
+      "536:28185",
+      "536:28186",
+      "536:28187",
+      "536:28188",
+      "536:28189",
+      "536:28190",
+      "536:28191",
+      "536:28192",
+      "536:28193",
+      "536:28194",
+      "536:28195",
+      "536:28340",
+      "536:28341",
+      "536:28342",
+      "536:28343",
+      "536:28344",
+      "536:28345",
+      "536:28346",
+      "536:28347",
+      "536:28348",
+      "536:28349",
+      "536:28350",
+      "536:28351",
+      "536:28352",
+      "536:28353",
+      "536:28354",
+      "536:28355",
+      "536:28356",
+      "536:28357",
+      "536:28358",
+      "536:28359",
+      "536:28360",
+      "536:28361",
+      "536:28362",
+      "536:28363",
+      "536:28364",
+      "536:28365",
+      "536:28366",
+      "536:28367",
+      "536:28368",
+      "536:28369",
+      "536:28370",
+      "536:28515",
+      "536:28516",
+      "536:28517",
+      "536:28518",
+      "536:28519",
+      "536:28520",
+      "536:28521",
+      "536:28522",
+      "536:28523",
+      "536:28524",
+      "536:28525",
+      "536:28526",
+      "536:28527",
+      "536:28528",
+      "536:28529",
+      "536:28530",
+      "536:28531",
+      "536:28532",
+      "536:28533",
+      "536:28534",
+      "536:28535",
+      "536:28536",
+      "536:28537",
+      "536:28644",
+      "536:28645",
+      "536:28646",
+      "536:28647",
+      "536:28648",
+      "536:28649",
+      "536:28650",
+      "536:28651",
+      "536:28652",
+      "536:28653",
+      "536:28654",
+      "536:28655",
+      "536:28656",
+      "536:28657",
+      "536:28658",
+      "536:28659",
+      "536:28660",
+      "536:28661",
+      "536:28662",
+      "536:28663",
+      "536:28664",
+      "536:28665",
+      "536:28666",
+      "536:28773",
+      "536:28774",
+      "536:28775",
+      "536:28776",
+      "536:28777",
+      "536:28778",
+      "536:28779",
+      "536:28780",
+      "536:28781",
+      "536:28782",
+      "536:28783",
+      "536:28784",
+      "536:28785",
+      "536:28786",
+      "536:28787",
+      "536:28788",
+      "536:28789",
+      "536:28790",
+      "536:28791",
+      "536:28792",
+      "536:28793",
+      "536:28794",
+      "536:28795",
+      "536:28902",
+      "496:57",
+      "496:78",
+      "496:92",
+      "536:28904",
+      "496:119",
+      "496:140",
+      "536:28906",
+      "496:167",
+      "496:181",
+      "536:28908",
+      "536:28909",
+      "VariableID:536:28911",
+      "VariableID:536:28912",
+      "VariableID:536:28913",
+      "VariableID:536:28914",
+      "VariableID:536:28915",
+      "VariableID:536:28916",
+      "VariableID:536:28930",
+      "VariableID:536:28945",
+      "VariableID:536:28946",
+      "VariableID:536:28947",
+      "VariableID:536:28948",
+      "VariableID:536:28949",
+      "VariableID:536:28950",
+      "VariableID:536:28951",
+      "VariableID:536:28971",
+      "536:28973",
+      "496:261",
+      "496:282",
+      "496:296",
+      "536:28975",
+      "496:323",
+      "496:344",
+      "536:28977",
+      "496:371",
+      "496:385",
+      "536:28979",
+      "536:28980",
+      "VariableID:536:28995",
+      "VariableID:536:28998",
+      "VariableID:536:28999",
+      "VariableID:536:29000",
+      "VariableID:536:29001",
+      "VariableID:536:29002",
+      "VariableID:536:29016",
+      "VariableID:536:29031",
+      "VariableID:536:29032",
+      "VariableID:536:29033",
+      "VariableID:536:29034",
+      "VariableID:536:29035",
+      "VariableID:536:29036",
+      "VariableID:536:29037",
+      "VariableID:536:29057",
+      "VariableID:536:29059",
+      "VariableID:536:29060",
+      "VariableID:536:29061",
+      "VariableID:536:29062",
+      "VariableID:536:29063",
+      "VariableID:536:29091",
+      "VariableID:536:29092",
+      "VariableID:536:29093",
+      "VariableID:536:29107",
+      "VariableID:536:29110",
+      "VariableID:536:29125",
+      "536:29127",
+      "536:29129",
+      "536:29131",
+      "536:29133",
+      "536:29134",
+      "536:29183",
+      "536:29185",
+      "536:29187",
+      "536:29189",
+      "536:29190",
+      "VariableID:536:29254",
+      "VariableID:536:29255",
+      "VariableID:536:29256",
+      "VariableID:536:29257",
+      "VariableID:536:29285",
+      "VariableID:536:29286",
+      "VariableID:536:29302",
+      "VariableID:536:29317",
+      "VariableID:536:29334",
+      "VariableID:536:29350",
+      "VariableID:536:29366",
+      "VariableID:536:29380",
+      "VariableID:536:29383",
+      "VariableID:536:29411",
+      "VariableID:536:29425",
+      "VariableID:536:29428",
+      "VariableID:536:29442",
+      "VariableID:536:29445",
+      "VariableID:536:29460"
+    ],
+    "mutatedNodeIds": [
+      "496:42",
+      "518:622",
+      "I518:622;530:2552",
+      "496:106",
+      "518:636",
+      "I518:636;530:2552",
+      "496:154",
+      "518:645",
+      "I518:645;530:2552",
+      "496:195",
+      "518:654",
+      "I518:654;530:2555",
+      "496:57",
+      "I496:57;530:2394",
+      "I496:57;495:2223",
+      "496:78",
+      "I496:78;530:2394",
+      "I496:78;495:2223",
+      "496:92",
+      "I496:92;530:2394",
+      "I496:92;495:2223",
+      "496:119",
+      "I496:119;530:2399",
+      "I496:119;495:2251",
+      "496:140",
+      "I496:140;530:2394",
+      "I496:140;495:2223",
+      "496:167",
+      "I496:167;530:2394",
+      "I496:167;495:2223",
+      "496:181",
+      "I496:181;530:2394",
+      "I496:181;495:2223",
+      "496:12",
+      "496:29",
+      "496:31",
+      "496:14",
+      "496:34",
+      "496:23",
+      "496:246",
+      "518:668",
+      "I518:668;530:2558",
+      "496:310",
+      "518:682",
+      "I518:682;530:2558",
+      "496:358",
+      "518:691",
+      "I518:691;530:2558",
+      "496:399",
+      "518:700",
+      "I518:700;530:2561",
+      "496:261",
+      "I496:261;530:2394",
+      "I496:261;495:2223",
+      "496:282",
+      "I496:282;530:2407",
+      "I496:282;495:2307",
+      "496:296",
+      "I496:296;530:2407",
+      "I496:296;495:2307",
+      "496:323",
+      "I496:323;530:2412",
+      "I496:323;495:2335",
+      "496:344",
+      "I496:344;530:2407",
+      "I496:344;495:2307",
+      "496:371",
+      "I496:371;530:2407",
+      "I496:371;495:2307",
+      "496:385",
+      "I496:385;530:2407",
+      "I496:385;495:2307",
+      "496:216",
+      "496:233",
+      "496:235",
+      "496:218",
+      "496:238",
+      "496:227",
+      "496:449",
+      "I496:449;530:2394",
+      "I496:449;495:2223",
+      "496:463",
+      "I496:463;530:2394",
+      "I496:463;495:2223",
+      "496:477",
+      "I496:477;530:2394",
+      "I496:477;495:2223",
+      "496:491",
+      "I496:491;530:2394",
+      "I496:491;495:2223",
+      "496:505",
+      "I496:505;530:2399",
+      "I496:505;495:2251",
+      "496:519",
+      "I496:519;530:2394",
+      "I496:519;495:2223",
+      "496:533",
+      "I496:533;530:2394",
+      "I496:533;495:2223",
+      "496:420",
+      "496:435",
+      "496:437",
+      "496:422",
+      "496:429",
+      "536:28181",
+      "536:28182",
+      "I536:28182;530:2552",
+      "536:28186",
+      "536:28187",
+      "I536:28187;530:2552",
+      "536:28190",
+      "536:28191",
+      "I536:28191;530:2552",
+      "536:28194",
+      "536:28195",
+      "I536:28195;530:2555",
+      "536:28183",
+      "I536:28183;530:2394",
+      "I536:28183;495:2223",
+      "536:28184",
+      "I536:28184;530:2394",
+      "I536:28184;495:2223",
+      "536:28185",
+      "I536:28185;530:2394",
+      "I536:28185;495:2223",
+      "536:28188",
+      "I536:28188;530:2399",
+      "I536:28188;495:2251",
+      "536:28189",
+      "I536:28189;530:2394",
+      "I536:28189;495:2223",
+      "536:28192",
+      "I536:28192;530:2394",
+      "I536:28192;495:2223",
+      "536:28193",
+      "I536:28193;530:2394",
+      "I536:28193;495:2223",
+      "536:28169",
+      "536:28175",
+      "536:28176",
+      "536:28170",
+      "536:28178",
+      "536:28172",
+      "536:28356",
+      "536:28357",
+      "I536:28357;530:2558",
+      "536:28361",
+      "536:28362",
+      "I536:28362;530:2558",
+      "536:28365",
+      "536:28366",
+      "I536:28366;530:2558",
+      "536:28369",
+      "536:28370",
+      "I536:28370;530:2561",
+      "536:28358",
+      "I536:28358;530:2394",
+      "I536:28358;495:2223",
+      "536:28359",
+      "I536:28359;530:2407",
+      "I536:28359;495:2307",
+      "536:28360",
+      "I536:28360;530:2407",
+      "I536:28360;495:2307",
+      "536:28363",
+      "I536:28363;530:2412",
+      "I536:28363;495:2335",
+      "536:28364",
+      "I536:28364;530:2407",
+      "I536:28364;495:2307",
+      "536:28367",
+      "I536:28367;530:2407",
+      "I536:28367;495:2307",
+      "536:28368",
+      "I536:28368;530:2407",
+      "I536:28368;495:2307",
+      "536:28344",
+      "536:28350",
+      "536:28351",
+      "536:28345",
+      "536:28353",
+      "536:28347",
+      "536:28531",
+      "I536:28531;530:2394",
+      "I536:28531;495:2223",
+      "536:28532",
+      "I536:28532;530:2394",
+      "I536:28532;495:2223",
+      "536:28533",
+      "I536:28533;530:2394",
+      "I536:28533;495:2223",
+      "536:28534",
+      "I536:28534;530:2394",
+      "I536:28534;495:2223",
+      "536:28535",
+      "I536:28535;530:2399",
+      "I536:28535;495:2251",
+      "536:28536",
+      "I536:28536;530:2394",
+      "I536:28536;495:2223",
+      "536:28537",
+      "I536:28537;530:2394",
+      "I536:28537;495:2223",
+      "536:28519",
+      "536:28525",
+      "536:28526",
+      "536:28520",
+      "536:28522",
+      "536:28660",
+      "I536:28660;530:2407",
+      "I536:28660;495:2307",
+      "536:28661",
+      "I536:28661;530:2407",
+      "I536:28661;495:2307",
+      "536:28662",
+      "I536:28662;530:2407",
+      "I536:28662;495:2307",
+      "536:28663",
+      "I536:28663;530:2407",
+      "I536:28663;495:2307",
+      "536:28664",
+      "I536:28664;530:2412",
+      "I536:28664;495:2335",
+      "536:28665",
+      "I536:28665;530:2407",
+      "I536:28665;495:2307",
+      "536:28666",
+      "I536:28666;530:2407",
+      "I536:28666;495:2307",
+      "536:28648",
+      "536:28654",
+      "536:28655",
+      "536:28649",
+      "536:28651",
+      "536:28789",
+      "I536:28789;530:2394",
+      "I536:28789;495:2223",
+      "536:28790",
+      "I536:28790;530:2394",
+      "I536:28790;495:2223",
+      "536:28791",
+      "I536:28791;530:2394",
+      "I536:28791;495:2223",
+      "536:28792",
+      "I536:28792;530:2394",
+      "I536:28792;495:2223",
+      "536:28793",
+      "I536:28793;530:2399",
+      "I536:28793;495:2251",
+      "536:28794",
+      "I536:28794;530:2394",
+      "I536:28794;495:2223",
+      "536:28795",
+      "I536:28795;530:2394",
+      "I536:28795;495:2223",
+      "536:28777",
+      "536:28783",
+      "536:28784",
+      "536:28778",
+      "536:28780"
+    ],
+    "collectionId": "VariableCollectionId:536:28140",
+    "variables": [
+      {
+        "id": "VariableID:536:28141",
+        "name": "painel/Claro/selecionado/paragrafo",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28142",
+        "name": "painel/Claro/selecionado/caractere",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28143",
+        "name": "painel/Claro/menu/estilo",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28144",
+        "name": "painel/Claro/menu/top",
+        "type": "FLOAT"
+      },
+      {
+        "id": "VariableID:536:28145",
+        "name": "painel/Claro/grupos/Títulos/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28146",
+        "name": "painel/Claro/grupos/Títulos/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28147",
+        "name": "painel/Claro/grupos/Textos/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28148",
+        "name": "painel/Claro/grupos/Textos/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28149",
+        "name": "painel/Claro/grupos/Caractere/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28150",
+        "name": "painel/Claro/grupos/Caractere/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28151",
+        "name": "painel/Claro/grupos/Notas e elementos/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28152",
+        "name": "painel/Claro/grupos/Notas e elementos/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28153",
+        "name": "painel/Escuro/selecionado/paragrafo",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28154",
+        "name": "painel/Escuro/selecionado/caractere",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28155",
+        "name": "painel/Escuro/menu/estilo",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28156",
+        "name": "painel/Escuro/menu/top",
+        "type": "FLOAT"
+      },
+      {
+        "id": "VariableID:536:28157",
+        "name": "painel/Escuro/grupos/Títulos/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28158",
+        "name": "painel/Escuro/grupos/Títulos/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28159",
+        "name": "painel/Escuro/grupos/Textos/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28160",
+        "name": "painel/Escuro/grupos/Textos/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28161",
+        "name": "painel/Escuro/grupos/Caractere/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28162",
+        "name": "painel/Escuro/grupos/Caractere/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28163",
+        "name": "painel/Escuro/grupos/Notas e elementos/aberto",
+        "type": "BOOLEAN"
+      },
+      {
+        "id": "VariableID:536:28164",
+        "name": "painel/Escuro/grupos/Notas e elementos/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28911",
+        "name": "painel/Claro/estilos/Parágrafo/Título 1/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28912",
+        "name": "painel/Claro/Grupos320/opções/Título 1",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28913",
+        "name": "painel/Claro/estilos/Parágrafo/Título 2/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28914",
+        "name": "painel/Claro/Grupos320/opções/Título 2",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28915",
+        "name": "painel/Claro/estilos/Parágrafo/Título 3/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28916",
+        "name": "painel/Claro/Grupos320/opções/Título 3",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28930",
+        "name": "painel/Claro/estilos/Parágrafo/Normal/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28945",
+        "name": "painel/Claro/Grupos320/opções/Normal",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28946",
+        "name": "painel/Claro/estilos/Parágrafo/Corpo do texto/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28947",
+        "name": "painel/Claro/Grupos320/opções/Corpo do texto",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28948",
+        "name": "painel/Claro/estilos/Caractere/Ênfase/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28949",
+        "name": "painel/Claro/Grupos320/opções/Ênfase",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28950",
+        "name": "painel/Claro/estilos/Caractere/Destaque/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28951",
+        "name": "painel/Claro/Grupos320/opções/Destaque",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28971",
+        "name": "painel/Claro/Grupos320/busca/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28995",
+        "name": "painel/Escuro/estilos/Parágrafo/Título 1/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28998",
+        "name": "painel/Escuro/Grupos320/opções/Título 1",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:28999",
+        "name": "painel/Escuro/estilos/Parágrafo/Título 2/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29000",
+        "name": "painel/Escuro/Grupos320/opções/Título 2",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29001",
+        "name": "painel/Escuro/estilos/Parágrafo/Título 3/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29002",
+        "name": "painel/Escuro/Grupos320/opções/Título 3",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29016",
+        "name": "painel/Escuro/estilos/Parágrafo/Normal/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29031",
+        "name": "painel/Escuro/Grupos320/opções/Normal",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29032",
+        "name": "painel/Escuro/estilos/Parágrafo/Corpo do texto/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29033",
+        "name": "painel/Escuro/Grupos320/opções/Corpo do texto",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29034",
+        "name": "painel/Escuro/estilos/Caractere/Ênfase/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29035",
+        "name": "painel/Escuro/Grupos320/opções/Ênfase",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29036",
+        "name": "painel/Escuro/estilos/Caractere/Destaque/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29037",
+        "name": "painel/Escuro/Grupos320/opções/Destaque",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29057",
+        "name": "painel/Escuro/Grupos320/busca/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29059",
+        "name": "painel/Claro/Lista280/opções/Corpo do texto",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29060",
+        "name": "painel/Claro/Lista280/opções/Destaque",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29061",
+        "name": "painel/Claro/Lista280/opções/Ênfase",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29062",
+        "name": "painel/Claro/estilos/Numeração/Lista numerada/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29063",
+        "name": "painel/Claro/Lista280/opções/Lista numerada",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29091",
+        "name": "painel/Claro/Lista280/opções/Normal",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29092",
+        "name": "painel/Claro/estilos/Tabela/Tabela simples/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29093",
+        "name": "painel/Claro/Lista280/opções/Tabela simples",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29107",
+        "name": "painel/Claro/estilos/Parágrafo/Título de seção com nome extenso/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29110",
+        "name": "painel/Claro/Lista280/opções/Título de seção com nome extenso",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29125",
+        "name": "painel/Claro/Lista280/busca/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29254",
+        "name": "painel/Claro/Lista320/opções/Corpo do texto",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29255",
+        "name": "painel/Claro/Lista320/opções/Destaque",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29256",
+        "name": "painel/Claro/Lista320/opções/Ênfase",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29257",
+        "name": "painel/Claro/Lista320/opções/Lista numerada",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29285",
+        "name": "painel/Claro/Lista320/opções/Normal",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29286",
+        "name": "painel/Claro/Lista320/opções/Tabela simples",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29302",
+        "name": "painel/Claro/Lista320/opções/Título de seção com nome extenso",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29317",
+        "name": "painel/Claro/Lista320/busca/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29334",
+        "name": "painel/Escuro/Lista320/opções/Corpo do texto",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29350",
+        "name": "painel/Escuro/Lista320/opções/Destaque",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29366",
+        "name": "painel/Escuro/Lista320/opções/Ênfase",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29380",
+        "name": "painel/Escuro/estilos/Numeração/Lista numerada/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29383",
+        "name": "painel/Escuro/Lista320/opções/Lista numerada",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29411",
+        "name": "painel/Escuro/Lista320/opções/Normal",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29425",
+        "name": "painel/Escuro/estilos/Tabela/Tabela simples/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29428",
+        "name": "painel/Escuro/Lista320/opções/Tabela simples",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29442",
+        "name": "painel/Escuro/estilos/Parágrafo/Título de seção com nome extenso/estado",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29445",
+        "name": "painel/Escuro/Lista320/opções/Título de seção com nome extenso",
+        "type": "STRING"
+      },
+      {
+        "id": "VariableID:536:29460",
+        "name": "painel/Escuro/Lista320/busca/estado",
+        "type": "STRING"
+      }
+    ],
+    "flows": [
+      {
+        "id": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320
+      },
+      {
+        "id": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320
+      },
+      {
+        "id": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320
+      },
+      {
+        "id": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320
+      },
+      {
+        "id": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280
+      }
+    ],
+    "roots": [
+      {
+        "id": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "comparison": true
+      },
+      {
+        "id": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "comparison": true
+      },
+      {
+        "id": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "comparison": true
+      },
+      {
+        "id": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "comparison": false
+      },
+      {
+        "id": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "comparison": false
+      },
+      {
+        "id": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "comparison": false
+      },
+      {
+        "id": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "comparison": false
+      },
+      {
+        "id": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "comparison": false
+      }
+    ],
+    "groups": [
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "name": "Títulos",
+        "header": "518:622",
+        "hotspot": "I518:622;530:2552",
+        "body": "536:28902",
+        "openVar": "VariableID:536:28145",
+        "stateVar": "VariableID:536:28146",
+        "bodyHeight": 168
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "name": "Textos",
+        "header": "518:636",
+        "hotspot": "I518:636;530:2552",
+        "body": "536:28904",
+        "openVar": "VariableID:536:28147",
+        "stateVar": "VariableID:536:28148",
+        "bodyHeight": 110
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "name": "Caractere",
+        "header": "518:645",
+        "hotspot": "I518:645;530:2552",
+        "body": "536:28906",
+        "openVar": "VariableID:536:28149",
+        "stateVar": "VariableID:536:28150",
+        "bodyHeight": 110
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "name": "Notas e elementos",
+        "header": "518:654",
+        "hotspot": "I518:654;530:2555",
+        "body": "536:28908",
+        "openVar": "VariableID:536:28151",
+        "stateVar": "VariableID:536:28152",
+        "bodyHeight": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "name": "Títulos",
+        "header": "518:668",
+        "hotspot": "I518:668;530:2558",
+        "body": "536:28973",
+        "openVar": "VariableID:536:28157",
+        "stateVar": "VariableID:536:28158",
+        "bodyHeight": 168
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "name": "Textos",
+        "header": "518:682",
+        "hotspot": "I518:682;530:2558",
+        "body": "536:28975",
+        "openVar": "VariableID:536:28159",
+        "stateVar": "VariableID:536:28160",
+        "bodyHeight": 110
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "name": "Caractere",
+        "header": "518:691",
+        "hotspot": "I518:691;530:2558",
+        "body": "536:28977",
+        "openVar": "VariableID:536:28161",
+        "stateVar": "VariableID:536:28162",
+        "bodyHeight": 110
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "name": "Notas e elementos",
+        "header": "518:700",
+        "hotspot": "I518:700;530:2561",
+        "body": "536:28979",
+        "openVar": "VariableID:536:28163",
+        "stateVar": "VariableID:536:28164",
+        "bodyHeight": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "name": "Títulos",
+        "header": "536:28182",
+        "hotspot": "I536:28182;530:2552",
+        "body": "536:29127",
+        "openVar": "VariableID:536:28145",
+        "stateVar": "VariableID:536:28146",
+        "bodyHeight": 168
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "name": "Textos",
+        "header": "536:28187",
+        "hotspot": "I536:28187;530:2552",
+        "body": "536:29129",
+        "openVar": "VariableID:536:28147",
+        "stateVar": "VariableID:536:28148",
+        "bodyHeight": 110
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "name": "Caractere",
+        "header": "536:28191",
+        "hotspot": "I536:28191;530:2552",
+        "body": "536:29131",
+        "openVar": "VariableID:536:28149",
+        "stateVar": "VariableID:536:28150",
+        "bodyHeight": 110
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "name": "Notas e elementos",
+        "header": "536:28195",
+        "hotspot": "I536:28195;530:2555",
+        "body": "536:29133",
+        "openVar": "VariableID:536:28151",
+        "stateVar": "VariableID:536:28152",
+        "bodyHeight": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "name": "Títulos",
+        "header": "536:28357",
+        "hotspot": "I536:28357;530:2558",
+        "body": "536:29183",
+        "openVar": "VariableID:536:28157",
+        "stateVar": "VariableID:536:28158",
+        "bodyHeight": 168
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "name": "Textos",
+        "header": "536:28362",
+        "hotspot": "I536:28362;530:2558",
+        "body": "536:29185",
+        "openVar": "VariableID:536:28159",
+        "stateVar": "VariableID:536:28160",
+        "bodyHeight": 110
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "name": "Caractere",
+        "header": "536:28366",
+        "hotspot": "I536:28366;530:2558",
+        "body": "536:29187",
+        "openVar": "VariableID:536:28161",
+        "stateVar": "VariableID:536:28162",
+        "bodyHeight": 110
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "name": "Notas e elementos",
+        "header": "536:28370",
+        "hotspot": "I536:28370;530:2561",
+        "body": "536:29189",
+        "openVar": "VariableID:536:28163",
+        "stateVar": "VariableID:536:28164",
+        "bodyHeight": 52
+      }
+    ],
+    "rows": [
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 1",
+        "type": "Parágrafo",
+        "id": "496:57",
+        "hotspot": "I496:57;530:2394",
+        "options": "I496:57;495:2223",
+        "optionsState": "VariableID:536:28912",
+        "stateVar": "VariableID:536:28911",
+        "y": 203,
+        "height": 52
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 2",
+        "type": "Parágrafo",
+        "id": "496:78",
+        "hotspot": "I496:78;530:2394",
+        "options": "I496:78;495:2223",
+        "optionsState": "VariableID:536:28914",
+        "stateVar": "VariableID:536:28913",
+        "y": 261,
+        "height": 52
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 3",
+        "type": "Parágrafo",
+        "id": "496:92",
+        "hotspot": "I496:92;530:2394",
+        "options": "I496:92;495:2223",
+        "optionsState": "VariableID:536:28916",
+        "stateVar": "VariableID:536:28915",
+        "y": 319,
+        "height": 52
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "496:119",
+        "hotspot": "I496:119;530:2399",
+        "options": "I496:119;495:2251",
+        "optionsState": "VariableID:536:28945",
+        "stateVar": "VariableID:536:28930",
+        "y": 433,
+        "height": 52
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "496:140",
+        "hotspot": "I496:140;530:2394",
+        "options": "I496:140;495:2223",
+        "optionsState": "VariableID:536:28947",
+        "stateVar": "VariableID:536:28946",
+        "y": 491,
+        "height": 52
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "496:167",
+        "hotspot": "I496:167;530:2394",
+        "options": "I496:167;495:2223",
+        "optionsState": "VariableID:536:28949",
+        "stateVar": "VariableID:536:28948",
+        "y": 605,
+        "height": 52
+      },
+      {
+        "root": "496:8",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "496:181",
+        "hotspot": "I496:181;530:2394",
+        "options": "I496:181;495:2223",
+        "optionsState": "VariableID:536:28951",
+        "stateVar": "VariableID:536:28950",
+        "y": 663,
+        "height": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 1",
+        "type": "Parágrafo",
+        "id": "496:261",
+        "hotspot": "I496:261;530:2394",
+        "options": "I496:261;495:2223",
+        "optionsState": "VariableID:536:28998",
+        "stateVar": "VariableID:536:28995",
+        "y": 203,
+        "height": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 2",
+        "type": "Parágrafo",
+        "id": "496:282",
+        "hotspot": "I496:282;530:2407",
+        "options": "I496:282;495:2307",
+        "optionsState": "VariableID:536:29000",
+        "stateVar": "VariableID:536:28999",
+        "y": 261,
+        "height": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 3",
+        "type": "Parágrafo",
+        "id": "496:296",
+        "hotspot": "I496:296;530:2407",
+        "options": "I496:296;495:2307",
+        "optionsState": "VariableID:536:29002",
+        "stateVar": "VariableID:536:29001",
+        "y": 319,
+        "height": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "496:323",
+        "hotspot": "I496:323;530:2412",
+        "options": "I496:323;495:2335",
+        "optionsState": "VariableID:536:29031",
+        "stateVar": "VariableID:536:29016",
+        "y": 433,
+        "height": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "496:344",
+        "hotspot": "I496:344;530:2407",
+        "options": "I496:344;495:2307",
+        "optionsState": "VariableID:536:29033",
+        "stateVar": "VariableID:536:29032",
+        "y": 491,
+        "height": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "496:371",
+        "hotspot": "I496:371;530:2407",
+        "options": "I496:371;495:2307",
+        "optionsState": "VariableID:536:29035",
+        "stateVar": "VariableID:536:29034",
+        "y": 605,
+        "height": 52
+      },
+      {
+        "root": "496:212",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "496:385",
+        "hotspot": "I496:385;530:2407",
+        "options": "I496:385;495:2307",
+        "optionsState": "VariableID:536:29037",
+        "stateVar": "VariableID:536:29036",
+        "y": 663,
+        "height": 52
+      },
+      {
+        "root": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "496:449",
+        "hotspot": "I496:449;530:2394",
+        "options": "I496:449;495:2223",
+        "optionsState": "VariableID:536:29059",
+        "stateVar": "VariableID:536:28946",
+        "y": 153,
+        "height": 52
+      },
+      {
+        "root": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "496:463",
+        "hotspot": "I496:463;530:2394",
+        "options": "I496:463;495:2223",
+        "optionsState": "VariableID:536:29060",
+        "stateVar": "VariableID:536:28950",
+        "y": 211,
+        "height": 52
+      },
+      {
+        "root": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "496:477",
+        "hotspot": "I496:477;530:2394",
+        "options": "I496:477;495:2223",
+        "optionsState": "VariableID:536:29061",
+        "stateVar": "VariableID:536:28948",
+        "y": 269,
+        "height": 52
+      },
+      {
+        "root": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Lista numerada",
+        "type": "Numeração",
+        "id": "496:491",
+        "hotspot": "I496:491;530:2394",
+        "options": "I496:491;495:2223",
+        "optionsState": "VariableID:536:29063",
+        "stateVar": "VariableID:536:29062",
+        "y": 327,
+        "height": 52
+      },
+      {
+        "root": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "496:505",
+        "hotspot": "I496:505;530:2399",
+        "options": "I496:505;495:2251",
+        "optionsState": "VariableID:536:29091",
+        "stateVar": "VariableID:536:28930",
+        "y": 385,
+        "height": 52
+      },
+      {
+        "root": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Tabela simples",
+        "type": "Tabela",
+        "id": "496:519",
+        "hotspot": "I496:519;530:2394",
+        "options": "I496:519;495:2223",
+        "optionsState": "VariableID:536:29093",
+        "stateVar": "VariableID:536:29092",
+        "y": 443,
+        "height": 52
+      },
+      {
+        "root": "496:416",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Título de seção com nome extenso",
+        "type": "Parágrafo",
+        "id": "496:533",
+        "hotspot": "I496:533;530:2394",
+        "options": "I496:533;495:2223",
+        "optionsState": "VariableID:536:29110",
+        "stateVar": "VariableID:536:29107",
+        "y": 501,
+        "height": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 1",
+        "type": "Parágrafo",
+        "id": "536:28183",
+        "hotspot": "I536:28183;530:2394",
+        "options": "I536:28183;495:2223",
+        "optionsState": "VariableID:536:28912",
+        "stateVar": "VariableID:536:28911",
+        "y": 203,
+        "height": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 2",
+        "type": "Parágrafo",
+        "id": "536:28184",
+        "hotspot": "I536:28184;530:2394",
+        "options": "I536:28184;495:2223",
+        "optionsState": "VariableID:536:28914",
+        "stateVar": "VariableID:536:28913",
+        "y": 261,
+        "height": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 3",
+        "type": "Parágrafo",
+        "id": "536:28185",
+        "hotspot": "I536:28185;530:2394",
+        "options": "I536:28185;495:2223",
+        "optionsState": "VariableID:536:28916",
+        "stateVar": "VariableID:536:28915",
+        "y": 319,
+        "height": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "536:28188",
+        "hotspot": "I536:28188;530:2399",
+        "options": "I536:28188;495:2251",
+        "optionsState": "VariableID:536:28945",
+        "stateVar": "VariableID:536:28930",
+        "y": 433,
+        "height": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "536:28189",
+        "hotspot": "I536:28189;530:2394",
+        "options": "I536:28189;495:2223",
+        "optionsState": "VariableID:536:28947",
+        "stateVar": "VariableID:536:28946",
+        "y": 491,
+        "height": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "536:28192",
+        "hotspot": "I536:28192;530:2394",
+        "options": "I536:28192;495:2223",
+        "optionsState": "VariableID:536:28949",
+        "stateVar": "VariableID:536:28948",
+        "y": 605,
+        "height": 52
+      },
+      {
+        "root": "536:28165",
+        "theme": "Claro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "536:28193",
+        "hotspot": "I536:28193;530:2394",
+        "options": "I536:28193;495:2223",
+        "optionsState": "VariableID:536:28951",
+        "stateVar": "VariableID:536:28950",
+        "y": 663,
+        "height": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 1",
+        "type": "Parágrafo",
+        "id": "536:28358",
+        "hotspot": "I536:28358;530:2394",
+        "options": "I536:28358;495:2223",
+        "optionsState": "VariableID:536:28998",
+        "stateVar": "VariableID:536:28995",
+        "y": 203,
+        "height": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 2",
+        "type": "Parágrafo",
+        "id": "536:28359",
+        "hotspot": "I536:28359;530:2407",
+        "options": "I536:28359;495:2307",
+        "optionsState": "VariableID:536:29000",
+        "stateVar": "VariableID:536:28999",
+        "y": 261,
+        "height": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Título 3",
+        "type": "Parágrafo",
+        "id": "536:28360",
+        "hotspot": "I536:28360;530:2407",
+        "options": "I536:28360;495:2307",
+        "optionsState": "VariableID:536:29002",
+        "stateVar": "VariableID:536:29001",
+        "y": 319,
+        "height": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "536:28363",
+        "hotspot": "I536:28363;530:2412",
+        "options": "I536:28363;495:2335",
+        "optionsState": "VariableID:536:29031",
+        "stateVar": "VariableID:536:29016",
+        "y": 433,
+        "height": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "536:28364",
+        "hotspot": "I536:28364;530:2407",
+        "options": "I536:28364;495:2307",
+        "optionsState": "VariableID:536:29033",
+        "stateVar": "VariableID:536:29032",
+        "y": 491,
+        "height": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "536:28367",
+        "hotspot": "I536:28367;530:2407",
+        "options": "I536:28367;495:2307",
+        "optionsState": "VariableID:536:29035",
+        "stateVar": "VariableID:536:29034",
+        "y": 605,
+        "height": 52
+      },
+      {
+        "root": "536:28340",
+        "theme": "Escuro",
+        "view": "Grupos",
+        "width": 320,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "536:28368",
+        "hotspot": "I536:28368;530:2407",
+        "options": "I536:28368;495:2307",
+        "optionsState": "VariableID:536:29037",
+        "stateVar": "VariableID:536:29036",
+        "y": 663,
+        "height": 52
+      },
+      {
+        "root": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "536:28531",
+        "hotspot": "I536:28531;530:2394",
+        "options": "I536:28531;495:2223",
+        "optionsState": "VariableID:536:29254",
+        "stateVar": "VariableID:536:28946",
+        "y": 153,
+        "height": 52
+      },
+      {
+        "root": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "536:28532",
+        "hotspot": "I536:28532;530:2394",
+        "options": "I536:28532;495:2223",
+        "optionsState": "VariableID:536:29255",
+        "stateVar": "VariableID:536:28950",
+        "y": 211,
+        "height": 52
+      },
+      {
+        "root": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "536:28533",
+        "hotspot": "I536:28533;530:2394",
+        "options": "I536:28533;495:2223",
+        "optionsState": "VariableID:536:29256",
+        "stateVar": "VariableID:536:28948",
+        "y": 269,
+        "height": 52
+      },
+      {
+        "root": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Lista numerada",
+        "type": "Numeração",
+        "id": "536:28534",
+        "hotspot": "I536:28534;530:2394",
+        "options": "I536:28534;495:2223",
+        "optionsState": "VariableID:536:29257",
+        "stateVar": "VariableID:536:29062",
+        "y": 327,
+        "height": 52
+      },
+      {
+        "root": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "536:28535",
+        "hotspot": "I536:28535;530:2399",
+        "options": "I536:28535;495:2251",
+        "optionsState": "VariableID:536:29285",
+        "stateVar": "VariableID:536:28930",
+        "y": 385,
+        "height": 52
+      },
+      {
+        "root": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Tabela simples",
+        "type": "Tabela",
+        "id": "536:28536",
+        "hotspot": "I536:28536;530:2394",
+        "options": "I536:28536;495:2223",
+        "optionsState": "VariableID:536:29286",
+        "stateVar": "VariableID:536:29092",
+        "y": 443,
+        "height": 52
+      },
+      {
+        "root": "536:28515",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Título de seção com nome extenso",
+        "type": "Parágrafo",
+        "id": "536:28537",
+        "hotspot": "I536:28537;530:2394",
+        "options": "I536:28537;495:2223",
+        "optionsState": "VariableID:536:29302",
+        "stateVar": "VariableID:536:29107",
+        "y": 501,
+        "height": 52
+      },
+      {
+        "root": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "536:28660",
+        "hotspot": "I536:28660;530:2407",
+        "options": "I536:28660;495:2307",
+        "optionsState": "VariableID:536:29334",
+        "stateVar": "VariableID:536:29032",
+        "y": 153,
+        "height": 52
+      },
+      {
+        "root": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "536:28661",
+        "hotspot": "I536:28661;530:2407",
+        "options": "I536:28661;495:2307",
+        "optionsState": "VariableID:536:29350",
+        "stateVar": "VariableID:536:29036",
+        "y": 211,
+        "height": 52
+      },
+      {
+        "root": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "536:28662",
+        "hotspot": "I536:28662;530:2407",
+        "options": "I536:28662;495:2307",
+        "optionsState": "VariableID:536:29366",
+        "stateVar": "VariableID:536:29034",
+        "y": 269,
+        "height": 52
+      },
+      {
+        "root": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Lista numerada",
+        "type": "Numeração",
+        "id": "536:28663",
+        "hotspot": "I536:28663;530:2407",
+        "options": "I536:28663;495:2307",
+        "optionsState": "VariableID:536:29383",
+        "stateVar": "VariableID:536:29380",
+        "y": 327,
+        "height": 52
+      },
+      {
+        "root": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "536:28664",
+        "hotspot": "I536:28664;530:2412",
+        "options": "I536:28664;495:2335",
+        "optionsState": "VariableID:536:29411",
+        "stateVar": "VariableID:536:29016",
+        "y": 385,
+        "height": 52
+      },
+      {
+        "root": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Tabela simples",
+        "type": "Tabela",
+        "id": "536:28665",
+        "hotspot": "I536:28665;530:2407",
+        "options": "I536:28665;495:2307",
+        "optionsState": "VariableID:536:29428",
+        "stateVar": "VariableID:536:29425",
+        "y": 443,
+        "height": 52
+      },
+      {
+        "root": "536:28644",
+        "theme": "Escuro",
+        "view": "Lista",
+        "width": 320,
+        "name": "Título de seção com nome extenso",
+        "type": "Parágrafo",
+        "id": "536:28666",
+        "hotspot": "I536:28666;530:2407",
+        "options": "I536:28666;495:2307",
+        "optionsState": "VariableID:536:29445",
+        "stateVar": "VariableID:536:29442",
+        "y": 501,
+        "height": 52
+      },
+      {
+        "root": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Corpo do texto",
+        "type": "Parágrafo",
+        "id": "536:28789",
+        "hotspot": "I536:28789;530:2394",
+        "options": "I536:28789;495:2223",
+        "optionsState": "VariableID:536:29059",
+        "stateVar": "VariableID:536:28946",
+        "y": 153,
+        "height": 52
+      },
+      {
+        "root": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Destaque",
+        "type": "Caractere",
+        "id": "536:28790",
+        "hotspot": "I536:28790;530:2394",
+        "options": "I536:28790;495:2223",
+        "optionsState": "VariableID:536:29060",
+        "stateVar": "VariableID:536:28950",
+        "y": 211,
+        "height": 52
+      },
+      {
+        "root": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Ênfase",
+        "type": "Caractere",
+        "id": "536:28791",
+        "hotspot": "I536:28791;530:2394",
+        "options": "I536:28791;495:2223",
+        "optionsState": "VariableID:536:29061",
+        "stateVar": "VariableID:536:28948",
+        "y": 269,
+        "height": 52
+      },
+      {
+        "root": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Lista numerada",
+        "type": "Numeração",
+        "id": "536:28792",
+        "hotspot": "I536:28792;530:2394",
+        "options": "I536:28792;495:2223",
+        "optionsState": "VariableID:536:29063",
+        "stateVar": "VariableID:536:29062",
+        "y": 327,
+        "height": 52
+      },
+      {
+        "root": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Normal",
+        "type": "Parágrafo",
+        "id": "536:28793",
+        "hotspot": "I536:28793;530:2399",
+        "options": "I536:28793;495:2251",
+        "optionsState": "VariableID:536:29091",
+        "stateVar": "VariableID:536:28930",
+        "y": 385,
+        "height": 52
+      },
+      {
+        "root": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Tabela simples",
+        "type": "Tabela",
+        "id": "536:28794",
+        "hotspot": "I536:28794;530:2394",
+        "options": "I536:28794;495:2223",
+        "optionsState": "VariableID:536:29093",
+        "stateVar": "VariableID:536:29092",
+        "y": 443,
+        "height": 52
+      },
+      {
+        "root": "536:28773",
+        "theme": "Claro",
+        "view": "Lista",
+        "width": 280,
+        "name": "Título de seção com nome extenso",
+        "type": "Parágrafo",
+        "id": "536:28795",
+        "hotspot": "I536:28795;530:2394",
+        "options": "I536:28795;495:2223",
+        "optionsState": "VariableID:536:29110",
+        "stateVar": "VariableID:536:29107",
+        "y": 501,
+        "height": 52
+      }
+    ],
+    "controls": [
+      {
+        "root": "496:8",
+        "id": "496:12",
+        "theme": "Claro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "496:8",
+        "id": "496:29",
+        "theme": "Claro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "496:8",
+        "id": "496:31",
+        "theme": "Claro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "496:8",
+        "id": "496:14",
+        "theme": "Claro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "496:8",
+        "id": "496:34",
+        "theme": "Claro",
+        "label": "Criar grupo",
+        "kind": "icon"
+      },
+      {
+        "root": "496:8",
+        "id": "496:23",
+        "theme": "Claro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:28971"
+      },
+      {
+        "root": "496:212",
+        "id": "496:216",
+        "theme": "Escuro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "496:212",
+        "id": "496:233",
+        "theme": "Escuro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "496:212",
+        "id": "496:235",
+        "theme": "Escuro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "496:212",
+        "id": "496:218",
+        "theme": "Escuro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "496:212",
+        "id": "496:238",
+        "theme": "Escuro",
+        "label": "Criar grupo",
+        "kind": "icon"
+      },
+      {
+        "root": "496:212",
+        "id": "496:227",
+        "theme": "Escuro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:29057"
+      },
+      {
+        "root": "496:416",
+        "id": "496:420",
+        "theme": "Claro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "496:416",
+        "id": "496:435",
+        "theme": "Claro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "496:416",
+        "id": "496:437",
+        "theme": "Claro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "496:416",
+        "id": "496:422",
+        "theme": "Claro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "496:416",
+        "id": "496:429",
+        "theme": "Claro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:29125"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28169",
+        "theme": "Claro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28175",
+        "theme": "Claro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28176",
+        "theme": "Claro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28170",
+        "theme": "Claro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28178",
+        "theme": "Claro",
+        "label": "Criar grupo",
+        "kind": "icon"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28172",
+        "theme": "Claro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:28971"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28344",
+        "theme": "Escuro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28350",
+        "theme": "Escuro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28351",
+        "theme": "Escuro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28345",
+        "theme": "Escuro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28353",
+        "theme": "Escuro",
+        "label": "Criar grupo",
+        "kind": "icon"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28347",
+        "theme": "Escuro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:29057"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28519",
+        "theme": "Claro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28525",
+        "theme": "Claro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28526",
+        "theme": "Claro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28520",
+        "theme": "Claro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28522",
+        "theme": "Claro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:29317"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28648",
+        "theme": "Escuro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28654",
+        "theme": "Escuro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28655",
+        "theme": "Escuro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28649",
+        "theme": "Escuro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28651",
+        "theme": "Escuro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:29460"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28777",
+        "theme": "Claro",
+        "label": "Novo estilo",
+        "kind": "button"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28783",
+        "theme": "Claro",
+        "label": "Grupos",
+        "kind": "button"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28784",
+        "theme": "Claro",
+        "label": "Lista",
+        "kind": "button"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28778",
+        "theme": "Claro",
+        "label": "Fechar painel",
+        "kind": "icon"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28780",
+        "theme": "Claro",
+        "label": "Buscar estilos",
+        "kind": "field",
+        "stateVar": "VariableID:536:29125"
+      }
+    ],
+    "currentVariables": [
+      {
+        "theme": "Claro",
+        "style": "VariableID:536:28141",
+        "character": "VariableID:536:28142",
+        "lastOption": "VariableID:536:28143",
+        "menuTop": "VariableID:536:28144"
+      },
+      {
+        "theme": "Escuro",
+        "style": "VariableID:536:28153",
+        "character": "VariableID:536:28154",
+        "lastOption": "VariableID:536:28155",
+        "menuTop": "VariableID:536:28156"
+      }
+    ]
+  },
+  "menus": {
+    "createdNodeIds": [
+      "541:1292",
+      "541:1293",
+      "541:1298",
+      "541:1299",
+      "VariableID:541:1304",
+      "VariableID:541:1305",
+      "VariableID:541:1306",
+      "VariableID:541:1307",
+      "VariableID:541:1308",
+      "541:1309",
+      "541:1310",
+      "541:1312",
+      "541:1313",
+      "541:1314",
+      "541:1328",
+      "541:1336",
+      "541:1343",
+      "VariableID:541:1373",
+      "VariableID:541:1374",
+      "VariableID:541:1375",
+      "VariableID:541:1376",
+      "541:1377",
+      "VariableID:541:1382",
+      "VariableID:541:1383",
+      "VariableID:541:1384",
+      "VariableID:541:1385",
+      "541:1386",
+      "VariableID:541:1391",
+      "VariableID:541:1392",
+      "VariableID:541:1393",
+      "VariableID:541:1394",
+      "541:1395",
+      "VariableID:541:1400",
+      "VariableID:541:1401",
+      "VariableID:541:1402",
+      "VariableID:541:1403",
+      "541:1404",
+      "VariableID:541:1411",
+      "VariableID:541:1415",
+      "VariableID:541:1419",
+      "VariableID:541:1423",
+      "VariableID:541:1427",
+      "VariableID:541:1431",
+      "VariableID:541:1432",
+      "VariableID:541:1433",
+      "VariableID:541:1434",
+      "VariableID:541:1435",
+      "541:1436",
+      "541:1437",
+      "541:1439",
+      "541:1440",
+      "541:1441",
+      "541:1455",
+      "541:1463",
+      "541:1470",
+      "VariableID:541:1500",
+      "VariableID:541:1501",
+      "VariableID:541:1502",
+      "VariableID:541:1503",
+      "541:1504",
+      "VariableID:541:1509",
+      "VariableID:541:1510",
+      "VariableID:541:1511",
+      "VariableID:541:1512",
+      "541:1513",
+      "VariableID:541:1518",
+      "VariableID:541:1519",
+      "VariableID:541:1520",
+      "VariableID:541:1521",
+      "541:1522",
+      "VariableID:541:1527",
+      "VariableID:541:1528",
+      "VariableID:541:1529",
+      "VariableID:541:1530",
+      "541:1531",
+      "VariableID:541:1538",
+      "VariableID:541:1542",
+      "VariableID:541:1546",
+      "VariableID:541:1550",
+      "VariableID:541:1554",
+      "VariableID:541:1558",
+      "VariableID:541:1559",
+      "VariableID:541:1560",
+      "VariableID:541:1561",
+      "VariableID:541:1562",
+      "541:1563",
+      "541:1564",
+      "541:1566",
+      "541:1567",
+      "541:1568",
+      "541:1578",
+      "541:1586",
+      "541:1591",
+      "VariableID:541:1621",
+      "VariableID:541:1625",
+      "VariableID:541:1629",
+      "VariableID:541:1633",
+      "VariableID:541:1637",
+      "VariableID:541:1638",
+      "VariableID:541:1639",
+      "VariableID:541:1640",
+      "VariableID:541:1641",
+      "541:1642",
+      "541:1643",
+      "541:1645",
+      "541:1646",
+      "541:1647",
+      "541:1657",
+      "541:1665",
+      "541:1670",
+      "541:1700",
+      "541:1705",
+      "541:1710",
+      "541:1715",
+      "VariableID:541:1737",
+      "VariableID:541:1738",
+      "VariableID:541:1739",
+      "VariableID:541:1740",
+      "VariableID:541:1741",
+      "541:1742",
+      "541:1743",
+      "541:1745",
+      "541:1746",
+      "541:1747",
+      "541:1757",
+      "541:1765",
+      "541:1770",
+      "541:1800",
+      "541:1805",
+      "541:1810",
+      "541:1815",
+      "VariableID:541:1837",
+      "VariableID:541:1838",
+      "VariableID:541:1839",
+      "VariableID:541:1840",
+      "VariableID:541:1841",
+      "541:1842",
+      "541:1843",
+      "541:1845",
+      "541:1846",
+      "541:1847",
+      "541:1857",
+      "541:1865",
+      "541:1870",
+      "VariableID:541:1900",
+      "VariableID:541:1904",
+      "VariableID:541:1908",
+      "VariableID:541:1912",
+      "VariableID:541:1916",
+      "VariableID:541:1917",
+      "VariableID:541:1918",
+      "VariableID:541:1919",
+      "VariableID:541:1920",
+      "541:1921",
+      "541:1922",
+      "541:1924",
+      "541:1925",
+      "541:1926",
+      "541:1936",
+      "541:1944",
+      "541:1949",
+      "VariableID:541:1979",
+      "VariableID:541:1983",
+      "VariableID:541:1987",
+      "VariableID:541:1991",
+      "VariableID:541:1995",
+      "VariableID:541:1996",
+      "VariableID:541:1997",
+      "VariableID:541:1998",
+      "VariableID:541:1999",
+      "541:2000",
+      "541:2001",
+      "541:2003",
+      "541:2004",
+      "541:2005",
+      "541:2015",
+      "541:2023",
+      "541:2028"
+    ],
+    "mutatedNodeIds": [
+      "I496:57;495:2223",
+      "I496:78;495:2223",
+      "I496:92;495:2223",
+      "I496:119;495:2251",
+      "I496:140;495:2223",
+      "I496:167;495:2223",
+      "I496:181;495:2223",
+      "518:622",
+      "I518:622;509:2314",
+      "518:636",
+      "I518:636;509:2314",
+      "518:645",
+      "I518:645;509:2314",
+      "518:654",
+      "I518:654;509:2383",
+      "496:12",
+      "496:29",
+      "496:31",
+      "496:14",
+      "496:34",
+      "I496:261;495:2223",
+      "I496:282;495:2307",
+      "I496:296;495:2307",
+      "I496:323;495:2335",
+      "I496:344;495:2307",
+      "I496:371;495:2307",
+      "I496:385;495:2307",
+      "518:668",
+      "I518:668;509:2509",
+      "518:682",
+      "I518:682;509:2509",
+      "518:691",
+      "I518:691;509:2509",
+      "518:700",
+      "I518:700;509:2580",
+      "496:216",
+      "496:233",
+      "496:235",
+      "496:218",
+      "496:238",
+      "I496:449;495:2223",
+      "I496:463;495:2223",
+      "I496:477;495:2223",
+      "I496:491;495:2223",
+      "I496:505;495:2251",
+      "I496:519;495:2223",
+      "I496:533;495:2223",
+      "496:420",
+      "496:435",
+      "496:437",
+      "496:422",
+      "I536:28183;495:2223",
+      "I536:28184;495:2223",
+      "I536:28185;495:2223",
+      "I536:28188;495:2251",
+      "I536:28189;495:2223",
+      "I536:28192;495:2223",
+      "I536:28193;495:2223",
+      "536:28182",
+      "I536:28182;509:2314",
+      "536:28187",
+      "I536:28187;509:2314",
+      "536:28191",
+      "I536:28191;509:2314",
+      "536:28195",
+      "I536:28195;509:2383",
+      "536:28169",
+      "536:28175",
+      "536:28176",
+      "536:28170",
+      "536:28178",
+      "I536:28358;495:2223",
+      "I536:28359;495:2307",
+      "I536:28360;495:2307",
+      "I536:28363;495:2335",
+      "I536:28364;495:2307",
+      "I536:28367;495:2307",
+      "I536:28368;495:2307",
+      "536:28357",
+      "I536:28357;509:2509",
+      "536:28362",
+      "I536:28362;509:2509",
+      "536:28366",
+      "I536:28366;509:2509",
+      "536:28370",
+      "I536:28370;509:2580",
+      "536:28344",
+      "536:28350",
+      "536:28351",
+      "536:28345",
+      "536:28353",
+      "I536:28531;495:2223",
+      "I536:28532;495:2223",
+      "I536:28533;495:2223",
+      "I536:28534;495:2223",
+      "I536:28535;495:2251",
+      "I536:28536;495:2223",
+      "I536:28537;495:2223",
+      "536:28519",
+      "536:28525",
+      "536:28526",
+      "536:28520",
+      "I536:28660;495:2307",
+      "I536:28661;495:2307",
+      "I536:28662;495:2307",
+      "I536:28663;495:2307",
+      "I536:28664;495:2335",
+      "I536:28665;495:2307",
+      "I536:28666;495:2307",
+      "536:28648",
+      "536:28654",
+      "536:28655",
+      "536:28649",
+      "I536:28789;495:2223",
+      "I536:28790;495:2223",
+      "I536:28791;495:2223",
+      "I536:28792;495:2223",
+      "I536:28793;495:2251",
+      "I536:28794;495:2223",
+      "I536:28795;495:2223",
+      "536:28777",
+      "536:28783",
+      "536:28784",
+      "536:28778"
+    ],
+    "menus": [
+      {
+        "root": "496:8",
+        "id": "541:1309",
+        "theme": "Claro",
+        "width": 320,
+        "items": [
+          "541:1314",
+          "541:1328",
+          "541:1343"
+        ],
+        "editState": "VariableID:541:1308",
+        "updateState": "VariableID:541:1307",
+        "canUpdate": "VariableID:541:1305",
+        "top": "VariableID:541:1304"
+      },
+      {
+        "root": "496:212",
+        "id": "541:1436",
+        "theme": "Escuro",
+        "width": 320,
+        "items": [
+          "541:1441",
+          "541:1455",
+          "541:1470"
+        ],
+        "editState": "VariableID:541:1435",
+        "updateState": "VariableID:541:1434",
+        "canUpdate": "VariableID:541:1432",
+        "top": "VariableID:541:1431"
+      },
+      {
+        "root": "496:416",
+        "id": "541:1563",
+        "theme": "Claro",
+        "width": 280,
+        "items": [
+          "541:1568",
+          "541:1578",
+          "541:1591"
+        ],
+        "editState": "VariableID:541:1562",
+        "updateState": "VariableID:541:1561",
+        "canUpdate": "VariableID:541:1559",
+        "top": "VariableID:541:1558"
+      },
+      {
+        "root": "536:28165",
+        "id": "541:1642",
+        "theme": "Claro",
+        "width": 320,
+        "items": [
+          "541:1647",
+          "541:1657",
+          "541:1670"
+        ],
+        "editState": "VariableID:541:1641",
+        "updateState": "VariableID:541:1640",
+        "canUpdate": "VariableID:541:1638",
+        "top": "VariableID:541:1637"
+      },
+      {
+        "root": "536:28340",
+        "id": "541:1742",
+        "theme": "Escuro",
+        "width": 320,
+        "items": [
+          "541:1747",
+          "541:1757",
+          "541:1770"
+        ],
+        "editState": "VariableID:541:1741",
+        "updateState": "VariableID:541:1740",
+        "canUpdate": "VariableID:541:1738",
+        "top": "VariableID:541:1737"
+      },
+      {
+        "root": "536:28515",
+        "id": "541:1842",
+        "theme": "Claro",
+        "width": 320,
+        "items": [
+          "541:1847",
+          "541:1857",
+          "541:1870"
+        ],
+        "editState": "VariableID:541:1841",
+        "updateState": "VariableID:541:1840",
+        "canUpdate": "VariableID:541:1838",
+        "top": "VariableID:541:1837"
+      },
+      {
+        "root": "536:28644",
+        "id": "541:1921",
+        "theme": "Escuro",
+        "width": 320,
+        "items": [
+          "541:1926",
+          "541:1936",
+          "541:1949"
+        ],
+        "editState": "VariableID:541:1920",
+        "updateState": "VariableID:541:1919",
+        "canUpdate": "VariableID:541:1917",
+        "top": "VariableID:541:1916"
+      },
+      {
+        "root": "536:28773",
+        "id": "541:2000",
+        "theme": "Claro",
+        "width": 280,
+        "items": [
+          "541:2005",
+          "541:2015",
+          "541:2028"
+        ],
+        "editState": "VariableID:541:1999",
+        "updateState": "VariableID:541:1998",
+        "canUpdate": "VariableID:541:1996",
+        "top": "VariableID:541:1995"
+      }
+    ],
+    "editing": [
+      {
+        "root": "496:8",
+        "name": "Títulos",
+        "header": "518:622",
+        "field": "541:1377",
+        "button": "I518:622;509:2314",
+        "editingVar": "VariableID:541:1373"
+      },
+      {
+        "root": "496:8",
+        "name": "Textos",
+        "header": "518:636",
+        "field": "541:1386",
+        "button": "I518:636;509:2314",
+        "editingVar": "VariableID:541:1382"
+      },
+      {
+        "root": "496:8",
+        "name": "Caractere",
+        "header": "518:645",
+        "field": "541:1395",
+        "button": "I518:645;509:2314",
+        "editingVar": "VariableID:541:1391"
+      },
+      {
+        "root": "496:8",
+        "name": "Notas e elementos",
+        "header": "518:654",
+        "field": "541:1404",
+        "button": "I518:654;509:2383",
+        "editingVar": "VariableID:541:1400"
+      },
+      {
+        "root": "496:212",
+        "name": "Títulos",
+        "header": "518:668",
+        "field": "541:1504",
+        "button": "I518:668;509:2509",
+        "editingVar": "VariableID:541:1500"
+      },
+      {
+        "root": "496:212",
+        "name": "Textos",
+        "header": "518:682",
+        "field": "541:1513",
+        "button": "I518:682;509:2509",
+        "editingVar": "VariableID:541:1509"
+      },
+      {
+        "root": "496:212",
+        "name": "Caractere",
+        "header": "518:691",
+        "field": "541:1522",
+        "button": "I518:691;509:2509",
+        "editingVar": "VariableID:541:1518"
+      },
+      {
+        "root": "496:212",
+        "name": "Notas e elementos",
+        "header": "518:700",
+        "field": "541:1531",
+        "button": "I518:700;509:2580",
+        "editingVar": "VariableID:541:1527"
+      },
+      {
+        "root": "536:28165",
+        "name": "Títulos",
+        "header": "536:28182",
+        "field": "541:1700",
+        "button": "I536:28182;509:2314",
+        "editingVar": "VariableID:541:1373"
+      },
+      {
+        "root": "536:28165",
+        "name": "Textos",
+        "header": "536:28187",
+        "field": "541:1705",
+        "button": "I536:28187;509:2314",
+        "editingVar": "VariableID:541:1382"
+      },
+      {
+        "root": "536:28165",
+        "name": "Caractere",
+        "header": "536:28191",
+        "field": "541:1710",
+        "button": "I536:28191;509:2314",
+        "editingVar": "VariableID:541:1391"
+      },
+      {
+        "root": "536:28165",
+        "name": "Notas e elementos",
+        "header": "536:28195",
+        "field": "541:1715",
+        "button": "I536:28195;509:2383",
+        "editingVar": "VariableID:541:1400"
+      },
+      {
+        "root": "536:28340",
+        "name": "Títulos",
+        "header": "536:28357",
+        "field": "541:1800",
+        "button": "I536:28357;509:2509",
+        "editingVar": "VariableID:541:1500"
+      },
+      {
+        "root": "536:28340",
+        "name": "Textos",
+        "header": "536:28362",
+        "field": "541:1805",
+        "button": "I536:28362;509:2509",
+        "editingVar": "VariableID:541:1509"
+      },
+      {
+        "root": "536:28340",
+        "name": "Caractere",
+        "header": "536:28366",
+        "field": "541:1810",
+        "button": "I536:28366;509:2509",
+        "editingVar": "VariableID:541:1518"
+      },
+      {
+        "root": "536:28340",
+        "name": "Notas e elementos",
+        "header": "536:28370",
+        "field": "541:1815",
+        "button": "I536:28370;509:2580",
+        "editingVar": "VariableID:541:1527"
+      }
+    ],
+    "focus": [
+      {
+        "root": "496:8",
+        "id": "496:12",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1411"
+      },
+      {
+        "root": "496:8",
+        "id": "496:29",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1415"
+      },
+      {
+        "root": "496:8",
+        "id": "496:31",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1419"
+      },
+      {
+        "root": "496:8",
+        "id": "496:14",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1423"
+      },
+      {
+        "root": "496:8",
+        "id": "496:34",
+        "label": "Criar grupo",
+        "stateVar": "VariableID:541:1427"
+      },
+      {
+        "root": "496:212",
+        "id": "496:216",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1538"
+      },
+      {
+        "root": "496:212",
+        "id": "496:233",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1542"
+      },
+      {
+        "root": "496:212",
+        "id": "496:235",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1546"
+      },
+      {
+        "root": "496:212",
+        "id": "496:218",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1550"
+      },
+      {
+        "root": "496:212",
+        "id": "496:238",
+        "label": "Criar grupo",
+        "stateVar": "VariableID:541:1554"
+      },
+      {
+        "root": "496:416",
+        "id": "496:420",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1621"
+      },
+      {
+        "root": "496:416",
+        "id": "496:435",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1625"
+      },
+      {
+        "root": "496:416",
+        "id": "496:437",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1629"
+      },
+      {
+        "root": "496:416",
+        "id": "496:422",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1633"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28169",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1411"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28175",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1415"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28176",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1419"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28170",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1423"
+      },
+      {
+        "root": "536:28165",
+        "id": "536:28178",
+        "label": "Criar grupo",
+        "stateVar": "VariableID:541:1427"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28344",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1538"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28350",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1542"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28351",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1546"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28345",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1550"
+      },
+      {
+        "root": "536:28340",
+        "id": "536:28353",
+        "label": "Criar grupo",
+        "stateVar": "VariableID:541:1554"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28519",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1900"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28525",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1904"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28526",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1908"
+      },
+      {
+        "root": "536:28515",
+        "id": "536:28520",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1912"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28648",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1979"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28654",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1983"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28655",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1987"
+      },
+      {
+        "root": "536:28644",
+        "id": "536:28649",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1991"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28777",
+        "label": "Novo estilo",
+        "stateVar": "VariableID:541:1621"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28783",
+        "label": "Grupos",
+        "stateVar": "VariableID:541:1625"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28784",
+        "label": "Lista",
+        "stateVar": "VariableID:541:1629"
+      },
+      {
+        "root": "536:28773",
+        "id": "536:28778",
+        "label": "Fechar painel",
+        "stateVar": "VariableID:541:1633"
+      }
+    ],
+    "closed": [
+      {
+        "theme": "Claro",
+        "id": "541:1292"
+      },
+      {
+        "theme": "Escuro",
+        "id": "541:1298"
+      }
+    ],
+    "variableCount": 178
+  },
+  "routed": {
+    "mutatedNodeIds": [
+      "496:12",
+      "I496:12;545:2413",
+      "496:14",
+      "I496:14;545:2429",
+      "496:29",
+      "I496:29;545:2423",
+      "496:31",
+      "I496:31;545:2413",
+      "496:34",
+      "I496:34;545:2429",
+      "I518:622;509:2314",
+      "I518:622;509:2314;545:2429",
+      "I496:57;495:2223",
+      "I496:57;495:2223;545:2429",
+      "I496:78;495:2223",
+      "I496:78;495:2223;545:2429",
+      "I496:92;495:2223",
+      "I496:92;495:2223;545:2429",
+      "I518:636;509:2314",
+      "I518:636;509:2314;545:2429",
+      "I496:119;495:2251",
+      "I496:119;495:2251;545:2429",
+      "I496:140;495:2223",
+      "I496:140;495:2223;545:2429",
+      "I518:645;509:2314",
+      "I518:645;509:2314;545:2429",
+      "I496:167;495:2223",
+      "I496:167;495:2223;545:2429",
+      "I496:181;495:2223",
+      "I496:181;495:2223;545:2429",
+      "I518:654;509:2383",
+      "I518:654;509:2383;545:2429",
+      "496:216",
+      "I496:216;545:2414",
+      "496:218",
+      "I496:218;545:2433",
+      "496:233",
+      "I496:233;545:2426",
+      "496:235",
+      "I496:235;545:2414",
+      "496:238",
+      "I496:238;545:2433",
+      "I518:668;509:2509",
+      "I518:668;509:2509;545:2433",
+      "I496:261;495:2223",
+      "I496:261;495:2223;545:2429",
+      "I496:282;495:2307",
+      "I496:282;495:2307;545:2433",
+      "I496:296;495:2307",
+      "I496:296;495:2307;545:2433",
+      "I518:682;509:2509",
+      "I518:682;509:2509;545:2433",
+      "I496:323;495:2335",
+      "I496:323;495:2335;545:2433",
+      "I496:344;495:2307",
+      "I496:344;495:2307;545:2433",
+      "I518:691;509:2509",
+      "I518:691;509:2509;545:2433",
+      "I496:371;495:2307",
+      "I496:371;495:2307;545:2433",
+      "I496:385;495:2307",
+      "I496:385;495:2307;545:2433",
+      "I518:700;509:2580",
+      "I518:700;509:2580;545:2433",
+      "496:420",
+      "I496:420;545:2413",
+      "496:422",
+      "I496:422;545:2429",
+      "496:435",
+      "I496:435;545:2413",
+      "496:437",
+      "I496:437;545:2423",
+      "I496:449;495:2223",
+      "I496:449;495:2223;545:2429",
+      "I496:463;495:2223",
+      "I496:463;495:2223;545:2429",
+      "I496:477;495:2223",
+      "I496:477;495:2223;545:2429",
+      "I496:491;495:2223",
+      "I496:491;495:2223;545:2429",
+      "I496:505;495:2251",
+      "I496:505;495:2251;545:2429",
+      "I496:519;495:2223",
+      "I496:519;495:2223;545:2429",
+      "I496:533;495:2223",
+      "I496:533;495:2223;545:2429",
+      "536:28169",
+      "I536:28169;545:2413",
+      "536:28170",
+      "I536:28170;545:2429",
+      "536:28175",
+      "I536:28175;545:2423",
+      "536:28178",
+      "I536:28178;545:2429",
+      "I536:28182;509:2314",
+      "I536:28182;509:2314;545:2429",
+      "I536:28183;495:2223",
+      "I536:28183;495:2223;545:2429",
+      "I536:28184;495:2223",
+      "I536:28184;495:2223;545:2429",
+      "I536:28185;495:2223",
+      "I536:28185;495:2223;545:2429",
+      "I536:28187;509:2314",
+      "I536:28187;509:2314;545:2429",
+      "I536:28189;495:2223",
+      "I536:28189;495:2223;545:2429",
+      "I536:28191;509:2314",
+      "I536:28191;509:2314;545:2429",
+      "I536:28192;495:2223",
+      "I536:28192;495:2223;545:2429",
+      "I536:28193;495:2223",
+      "I536:28193;495:2223;545:2429",
+      "I536:28195;509:2383",
+      "I536:28195;509:2383;545:2429",
+      "536:28344",
+      "I536:28344;545:2414",
+      "536:28345",
+      "I536:28345;545:2433",
+      "536:28350",
+      "I536:28350;545:2426",
+      "536:28351",
+      "I536:28351;545:2414",
+      "536:28353",
+      "I536:28353;545:2433",
+      "I536:28357;509:2509",
+      "I536:28357;509:2509;545:2433",
+      "I536:28358;495:2223",
+      "I536:28358;495:2223;545:2429",
+      "I536:28359;495:2307",
+      "I536:28359;495:2307;545:2433",
+      "I536:28360;495:2307",
+      "I536:28360;495:2307;545:2433",
+      "I536:28362;509:2509",
+      "I536:28362;509:2509;545:2433",
+      "I536:28363;495:2335",
+      "I536:28363;495:2335;545:2433",
+      "I536:28364;495:2307",
+      "I536:28364;495:2307;545:2433",
+      "I536:28366;509:2509",
+      "I536:28366;509:2509;545:2433",
+      "I536:28367;495:2307",
+      "I536:28367;495:2307;545:2433",
+      "I536:28368;495:2307",
+      "I536:28368;495:2307;545:2433",
+      "I536:28370;509:2580",
+      "I536:28370;509:2580;545:2433",
+      "536:28519",
+      "I536:28519;545:2413",
+      "536:28520",
+      "I536:28520;545:2429",
+      "536:28525",
+      "I536:28525;545:2413",
+      "536:28526",
+      "I536:28526;545:2423",
+      "I536:28531;495:2223",
+      "I536:28531;495:2223;545:2429",
+      "I536:28532;495:2223",
+      "I536:28532;495:2223;545:2429",
+      "I536:28533;495:2223",
+      "I536:28533;495:2223;545:2429",
+      "I536:28534;495:2223",
+      "I536:28534;495:2223;545:2429",
+      "I536:28535;495:2251",
+      "I536:28535;495:2251;545:2429",
+      "I536:28536;495:2223",
+      "I536:28536;495:2223;545:2429",
+      "I536:28537;495:2223",
+      "I536:28537;495:2223;545:2429",
+      "536:28648",
+      "I536:28648;545:2414",
+      "536:28649",
+      "I536:28649;545:2433",
+      "536:28654",
+      "I536:28654;545:2414",
+      "536:28655",
+      "I536:28655;545:2426",
+      "I536:28660;495:2307",
+      "I536:28660;495:2307;545:2433",
+      "I536:28661;495:2307",
+      "I536:28661;495:2307;545:2433",
+      "I536:28662;495:2307",
+      "I536:28662;495:2307;545:2433",
+      "I536:28663;495:2307",
+      "I536:28663;495:2307;545:2433",
+      "I536:28664;495:2335",
+      "I536:28664;495:2335;545:2433",
+      "I536:28665;495:2307",
+      "I536:28665;495:2307;545:2433",
+      "I536:28666;495:2307",
+      "I536:28666;495:2307;545:2433",
+      "536:28777",
+      "I536:28777;545:2413",
+      "536:28778",
+      "I536:28778;545:2429",
+      "536:28783",
+      "I536:28783;545:2413",
+      "536:28784",
+      "I536:28784;545:2423",
+      "I536:28789;495:2223",
+      "I536:28789;495:2223;545:2429",
+      "I536:28790;495:2223",
+      "I536:28790;495:2223;545:2429",
+      "I536:28791;495:2223",
+      "I536:28791;495:2223;545:2429",
+      "I536:28792;495:2223",
+      "I536:28792;495:2223;545:2429",
+      "I536:28793;495:2251",
+      "I536:28793;495:2251;545:2429",
+      "I536:28794;495:2223",
+      "I536:28794;495:2223;545:2429",
+      "I536:28795;495:2223",
+      "I536:28795;495:2223;545:2429",
+      "541:1293",
+      "I541:1293;545:2413",
+      "541:1299",
+      "I541:1299;545:2414",
+      "541:1314",
+      "I541:1314;545:2446",
+      "541:1328",
+      "I541:1328;545:2439",
+      "541:1441",
+      "I541:1441;545:2448",
+      "541:1455",
+      "I541:1455;545:2440",
+      "541:1568",
+      "I541:1568;545:2446",
+      "541:1578",
+      "I541:1578;545:2439",
+      "541:1647",
+      "I541:1647;545:2446",
+      "541:1657",
+      "I541:1657;545:2439",
+      "541:1747",
+      "I541:1747;545:2448",
+      "541:1757",
+      "I541:1757;545:2440",
+      "541:1847",
+      "I541:1847;545:2446",
+      "541:1857",
+      "I541:1857;545:2439",
+      "541:1926",
+      "I541:1926;545:2448",
+      "541:1936",
+      "I541:1936;545:2440",
+      "541:2005",
+      "I541:2005;545:2446",
+      "541:2015",
+      "I541:2015;545:2439"
+    ],
+    "routedClicks": [
+      {
+        "id": "496:12",
+        "hit": "I496:12;545:2413",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "496:14",
+        "hit": "I496:14;545:2429",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "496:29",
+        "hit": "I496:29;545:2423",
+        "name": "Grupos"
+      },
+      {
+        "id": "496:31",
+        "hit": "I496:31;545:2413",
+        "name": "Lista"
+      },
+      {
+        "id": "496:34",
+        "hit": "I496:34;545:2429",
+        "name": "Criar grupo"
+      },
+      {
+        "id": "I518:622;509:2314",
+        "hit": "I518:622;509:2314;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I496:57;495:2223",
+        "hit": "I496:57;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:78;495:2223",
+        "hit": "I496:78;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:92;495:2223",
+        "hit": "I496:92;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I518:636;509:2314",
+        "hit": "I518:636;509:2314;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I496:119;495:2251",
+        "hit": "I496:119;495:2251;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:140;495:2223",
+        "hit": "I496:140;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I518:645;509:2314",
+        "hit": "I518:645;509:2314;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I496:167;495:2223",
+        "hit": "I496:167;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:181;495:2223",
+        "hit": "I496:181;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I518:654;509:2383",
+        "hit": "I518:654;509:2383;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "496:216",
+        "hit": "I496:216;545:2414",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "496:218",
+        "hit": "I496:218;545:2433",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "496:233",
+        "hit": "I496:233;545:2426",
+        "name": "Grupos"
+      },
+      {
+        "id": "496:235",
+        "hit": "I496:235;545:2414",
+        "name": "Lista"
+      },
+      {
+        "id": "496:238",
+        "hit": "I496:238;545:2433",
+        "name": "Criar grupo"
+      },
+      {
+        "id": "I518:668;509:2509",
+        "hit": "I518:668;509:2509;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I496:261;495:2223",
+        "hit": "I496:261;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:282;495:2307",
+        "hit": "I496:282;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:296;495:2307",
+        "hit": "I496:296;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I518:682;509:2509",
+        "hit": "I518:682;509:2509;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I496:323;495:2335",
+        "hit": "I496:323;495:2335;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:344;495:2307",
+        "hit": "I496:344;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I518:691;509:2509",
+        "hit": "I518:691;509:2509;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I496:371;495:2307",
+        "hit": "I496:371;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:385;495:2307",
+        "hit": "I496:385;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I518:700;509:2580",
+        "hit": "I518:700;509:2580;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "496:420",
+        "hit": "I496:420;545:2413",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "496:422",
+        "hit": "I496:422;545:2429",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "496:435",
+        "hit": "I496:435;545:2413",
+        "name": "Grupos"
+      },
+      {
+        "id": "496:437",
+        "hit": "I496:437;545:2423",
+        "name": "Lista"
+      },
+      {
+        "id": "I496:449;495:2223",
+        "hit": "I496:449;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:463;495:2223",
+        "hit": "I496:463;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:477;495:2223",
+        "hit": "I496:477;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:491;495:2223",
+        "hit": "I496:491;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:505;495:2251",
+        "hit": "I496:505;495:2251;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:519;495:2223",
+        "hit": "I496:519;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I496:533;495:2223",
+        "hit": "I496:533;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "536:28169",
+        "hit": "I536:28169;545:2413",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "536:28170",
+        "hit": "I536:28170;545:2429",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "536:28175",
+        "hit": "I536:28175;545:2423",
+        "name": "Grupos"
+      },
+      {
+        "id": "536:28178",
+        "hit": "I536:28178;545:2429",
+        "name": "Criar grupo"
+      },
+      {
+        "id": "I536:28182;509:2314",
+        "hit": "I536:28182;509:2314;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I536:28183;495:2223",
+        "hit": "I536:28183;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28184;495:2223",
+        "hit": "I536:28184;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28185;495:2223",
+        "hit": "I536:28185;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28187;509:2314",
+        "hit": "I536:28187;509:2314;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I536:28189;495:2223",
+        "hit": "I536:28189;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28191;509:2314",
+        "hit": "I536:28191;509:2314;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I536:28192;495:2223",
+        "hit": "I536:28192;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28193;495:2223",
+        "hit": "I536:28193;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28195;509:2383",
+        "hit": "I536:28195;509:2383;545:2429",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "536:28344",
+        "hit": "I536:28344;545:2414",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "536:28345",
+        "hit": "I536:28345;545:2433",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "536:28350",
+        "hit": "I536:28350;545:2426",
+        "name": "Grupos"
+      },
+      {
+        "id": "536:28351",
+        "hit": "I536:28351;545:2414",
+        "name": "Lista"
+      },
+      {
+        "id": "536:28353",
+        "hit": "I536:28353;545:2433",
+        "name": "Criar grupo"
+      },
+      {
+        "id": "I536:28357;509:2509",
+        "hit": "I536:28357;509:2509;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I536:28358;495:2223",
+        "hit": "I536:28358;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28359;495:2307",
+        "hit": "I536:28359;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28360;495:2307",
+        "hit": "I536:28360;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28362;509:2509",
+        "hit": "I536:28362;509:2509;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I536:28363;495:2335",
+        "hit": "I536:28363;495:2335;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28364;495:2307",
+        "hit": "I536:28364;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28366;509:2509",
+        "hit": "I536:28366;509:2509;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "I536:28367;495:2307",
+        "hit": "I536:28367;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28368;495:2307",
+        "hit": "I536:28368;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28370;509:2580",
+        "hit": "I536:28370;509:2580;545:2433",
+        "name": "Opções do grupo"
+      },
+      {
+        "id": "536:28519",
+        "hit": "I536:28519;545:2413",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "536:28520",
+        "hit": "I536:28520;545:2429",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "536:28525",
+        "hit": "I536:28525;545:2413",
+        "name": "Grupos"
+      },
+      {
+        "id": "536:28526",
+        "hit": "I536:28526;545:2423",
+        "name": "Lista"
+      },
+      {
+        "id": "I536:28531;495:2223",
+        "hit": "I536:28531;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28532;495:2223",
+        "hit": "I536:28532;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28533;495:2223",
+        "hit": "I536:28533;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28534;495:2223",
+        "hit": "I536:28534;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28535;495:2251",
+        "hit": "I536:28535;495:2251;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28536;495:2223",
+        "hit": "I536:28536;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28537;495:2223",
+        "hit": "I536:28537;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "536:28648",
+        "hit": "I536:28648;545:2414",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "536:28649",
+        "hit": "I536:28649;545:2433",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "536:28654",
+        "hit": "I536:28654;545:2414",
+        "name": "Grupos"
+      },
+      {
+        "id": "536:28655",
+        "hit": "I536:28655;545:2426",
+        "name": "Lista"
+      },
+      {
+        "id": "I536:28660;495:2307",
+        "hit": "I536:28660;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28661;495:2307",
+        "hit": "I536:28661;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28662;495:2307",
+        "hit": "I536:28662;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28663;495:2307",
+        "hit": "I536:28663;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28664;495:2335",
+        "hit": "I536:28664;495:2335;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28665;495:2307",
+        "hit": "I536:28665;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28666;495:2307",
+        "hit": "I536:28666;495:2307;545:2433",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "536:28777",
+        "hit": "I536:28777;545:2413",
+        "name": "Novo estilo"
+      },
+      {
+        "id": "536:28778",
+        "hit": "I536:28778;545:2429",
+        "name": "Fechar painel"
+      },
+      {
+        "id": "536:28783",
+        "hit": "I536:28783;545:2413",
+        "name": "Grupos"
+      },
+      {
+        "id": "536:28784",
+        "hit": "I536:28784;545:2423",
+        "name": "Lista"
+      },
+      {
+        "id": "I536:28789;495:2223",
+        "hit": "I536:28789;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28790;495:2223",
+        "hit": "I536:28790;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28791;495:2223",
+        "hit": "I536:28791;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28792;495:2223",
+        "hit": "I536:28792;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28793;495:2251",
+        "hit": "I536:28793;495:2251;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28794;495:2223",
+        "hit": "I536:28794;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "I536:28795;495:2223",
+        "hit": "I536:28795;495:2223;545:2429",
+        "name": "Opções do estilo"
+      },
+      {
+        "id": "541:1293",
+        "hit": "I541:1293;545:2413",
+        "name": "ONLYOFFICE / Painel / Botão"
+      },
+      {
+        "id": "541:1299",
+        "hit": "I541:1299;545:2414",
+        "name": "ONLYOFFICE / Painel / Botão"
+      },
+      {
+        "id": "541:1314",
+        "hit": "I541:1314;545:2446",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:1328",
+        "hit": "I541:1328;545:2439",
+        "name": "Atualizar da seleção"
+      },
+      {
+        "id": "541:1441",
+        "hit": "I541:1441;545:2448",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:1455",
+        "hit": "I541:1455;545:2440",
+        "name": "Atualizar da seleção"
+      },
+      {
+        "id": "541:1568",
+        "hit": "I541:1568;545:2446",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:1578",
+        "hit": "I541:1578;545:2439",
+        "name": "Atualizar da seleção"
+      },
+      {
+        "id": "541:1647",
+        "hit": "I541:1647;545:2446",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:1657",
+        "hit": "I541:1657;545:2439",
+        "name": "Atualizar da seleção"
+      },
+      {
+        "id": "541:1747",
+        "hit": "I541:1747;545:2448",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:1757",
+        "hit": "I541:1757;545:2440",
+        "name": "Atualizar da seleção"
+      },
+      {
+        "id": "541:1847",
+        "hit": "I541:1847;545:2446",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:1857",
+        "hit": "I541:1857;545:2439",
+        "name": "Atualizar da seleção"
+      },
+      {
+        "id": "541:1926",
+        "hit": "I541:1926;545:2448",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:1936",
+        "hit": "I541:1936;545:2440",
+        "name": "Atualizar da seleção"
+      },
+      {
+        "id": "541:2005",
+        "hit": "I541:2005;545:2446",
+        "name": "Editar estilo…"
+      },
+      {
+        "id": "541:2015",
+        "hit": "I541:2015;545:2439",
+        "name": "Atualizar da seleção"
+      }
+    ]
+  },
+  "focus": {
+    "createdNodeIds": [
+      "VariableID:558:29240",
+      "VariableID:558:29241",
+      "VariableID:558:29242",
+      "VariableID:558:29243",
+      "VariableID:558:29244",
+      "VariableID:558:29245",
+      "VariableID:558:29246",
+      "VariableID:558:29247",
+      "VariableID:558:29248",
+      "VariableID:558:29249",
+      "VariableID:558:29250",
+      "VariableID:558:29251",
+      "VariableID:558:29252",
+      "VariableID:558:29253",
+      "VariableID:558:29254",
+      "VariableID:558:29255",
+      "VariableID:558:29256",
+      "VariableID:558:29257",
+      "VariableID:558:29258",
+      "VariableID:558:29259",
+      "VariableID:558:29260",
+      "VariableID:558:29261",
+      "VariableID:558:29262",
+      "VariableID:558:29263",
+      "VariableID:558:29264",
+      "VariableID:558:29265",
+      "VariableID:558:29266",
+      "VariableID:558:29267",
+      "VariableID:558:29268",
+      "VariableID:558:29269",
+      "VariableID:558:29270",
+      "VariableID:558:29271",
+      "VariableID:558:29272",
+      "VariableID:558:29273",
+      "VariableID:558:29274",
+      "VariableID:558:29275",
+      "VariableID:558:29276",
+      "VariableID:558:29277",
+      "VariableID:558:29278",
+      "VariableID:558:29279",
+      "VariableID:558:29280",
+      "VariableID:558:29281",
+      "VariableID:558:29282",
+      "VariableID:558:29283",
+      "VariableID:558:29284",
+      "VariableID:558:29285",
+      "VariableID:558:29286",
+      "VariableID:558:29287",
+      "VariableID:558:29288",
+      "VariableID:558:29289",
+      "VariableID:558:29290",
+      "VariableID:558:29291",
+      "VariableID:558:29292",
+      "VariableID:558:29293",
+      "VariableID:558:29294",
+      "VariableID:558:29295",
+      "VariableID:558:29296",
+      "VariableID:558:29297",
+      "VariableID:558:29298",
+      "VariableID:558:29299",
+      "VariableID:558:29300",
+      "VariableID:558:29301",
+      "VariableID:558:29302",
+      "VariableID:558:29303",
+      "VariableID:558:29304",
+      "VariableID:558:29305",
+      "VariableID:558:29306",
+      "VariableID:558:29307",
+      "VariableID:558:29308",
+      "VariableID:558:29309",
+      "VariableID:558:29310",
+      "VariableID:558:29311",
+      "VariableID:558:29312",
+      "VariableID:558:29313",
+      "VariableID:558:29314",
+      "VariableID:558:29315",
+      "VariableID:558:29316",
+      "VariableID:558:29317",
+      "VariableID:558:29318",
+      "VariableID:558:29319",
+      "VariableID:558:29320"
+    ],
+    "mutatedNodeIds": [
+      "496:12",
+      "496:14",
+      "496:29",
+      "496:31",
+      "496:34",
+      "I518:622;509:2314",
+      "I496:57;495:2223",
+      "I496:78;495:2223",
+      "I496:92;495:2223",
+      "I518:636;509:2314",
+      "I496:119;495:2251",
+      "I496:140;495:2223",
+      "I518:645;509:2314",
+      "I496:167;495:2223",
+      "I496:181;495:2223",
+      "I518:654;509:2383",
+      "496:216",
+      "496:218",
+      "496:233",
+      "496:235",
+      "496:238",
+      "I518:668;509:2509",
+      "I496:261;495:2223",
+      "I496:282;495:2307",
+      "I496:296;495:2307",
+      "I518:682;509:2509",
+      "I496:323;495:2335",
+      "I496:344;495:2307",
+      "I518:691;509:2509",
+      "I496:371;495:2307",
+      "I496:385;495:2307",
+      "I518:700;509:2580",
+      "496:420",
+      "496:422",
+      "496:435",
+      "496:437",
+      "I496:449;495:2223",
+      "I496:463;495:2223",
+      "I496:477;495:2223",
+      "I496:491;495:2223",
+      "I496:505;495:2251",
+      "I496:519;495:2223",
+      "I496:533;495:2223",
+      "I496:562;495:2223",
+      "I496:576;495:2237",
+      "I496:597;495:2223",
+      "I496:611;495:2265",
+      "I496:625;495:2279",
+      "I496:646;495:2293",
+      "I496:669;495:2307",
+      "I496:683;495:2321",
+      "I496:704;495:2307",
+      "I496:718;495:2349",
+      "I496:739;495:2363",
+      "I496:760;495:2377",
+      "I496:783;495:2251",
+      "536:28169",
+      "536:28170",
+      "536:28175",
+      "536:28176",
+      "536:28178",
+      "I536:28182;509:2314",
+      "I536:28183;495:2223",
+      "I536:28184;495:2223",
+      "I536:28185;495:2223",
+      "I536:28187;509:2314",
+      "I536:28188;495:2251",
+      "I536:28189;495:2223",
+      "I536:28191;509:2314",
+      "I536:28192;495:2223",
+      "I536:28193;495:2223",
+      "I536:28195;509:2383",
+      "536:28344",
+      "536:28345",
+      "536:28350",
+      "536:28351",
+      "536:28353",
+      "I536:28357;509:2509",
+      "I536:28358;495:2223",
+      "I536:28359;495:2307",
+      "I536:28360;495:2307",
+      "I536:28362;509:2509",
+      "I536:28363;495:2335",
+      "I536:28364;495:2307",
+      "I536:28366;509:2509",
+      "I536:28367;495:2307",
+      "I536:28368;495:2307",
+      "I536:28370;509:2580",
+      "536:28519",
+      "536:28520",
+      "536:28525",
+      "536:28526",
+      "I536:28531;495:2223",
+      "I536:28532;495:2223",
+      "I536:28533;495:2223",
+      "I536:28534;495:2223",
+      "I536:28535;495:2251",
+      "I536:28536;495:2223",
+      "I536:28537;495:2223",
+      "536:28648",
+      "536:28649",
+      "536:28654",
+      "536:28655",
+      "I536:28660;495:2307",
+      "I536:28661;495:2307",
+      "I536:28662;495:2307",
+      "I536:28663;495:2307",
+      "I536:28664;495:2335",
+      "I536:28665;495:2307",
+      "I536:28666;495:2307",
+      "536:28777",
+      "536:28778",
+      "536:28783",
+      "536:28784",
+      "I536:28789;495:2223",
+      "I536:28790;495:2223",
+      "I536:28791;495:2223",
+      "I536:28792;495:2223",
+      "I536:28793;495:2251",
+      "I536:28794;495:2223",
+      "I536:28795;495:2223",
+      "541:1293",
+      "541:1299",
+      "541:1314",
+      "541:1328",
+      "541:1336",
+      "541:1343",
+      "541:1441",
+      "541:1455",
+      "541:1463",
+      "541:1470",
+      "541:1568",
+      "541:1578",
+      "541:1586",
+      "541:1591",
+      "541:1647",
+      "541:1657",
+      "541:1665",
+      "541:1670",
+      "541:1747",
+      "541:1757",
+      "541:1765",
+      "541:1770",
+      "541:1847",
+      "541:1857",
+      "541:1865",
+      "541:1870",
+      "541:1926",
+      "541:1936",
+      "541:1944",
+      "541:1949",
+      "541:2005",
+      "541:2015",
+      "541:2023",
+      "541:2028",
+      "I518:622;509:2314;545:2429",
+      "I518:636;509:2314;545:2429",
+      "I518:645;509:2314;545:2429",
+      "I518:654;509:2383;545:2429",
+      "I518:668;509:2509;545:2433",
+      "I518:682;509:2509;545:2433",
+      "I518:691;509:2509;545:2433",
+      "I518:700;509:2580;545:2433",
+      "I536:28182;509:2314;545:2429",
+      "I536:28187;509:2314;545:2429",
+      "I536:28191;509:2314;545:2429",
+      "I536:28195;509:2383;545:2429",
+      "I536:28357;509:2509;545:2433",
+      "I536:28362;509:2509;545:2433",
+      "I536:28366;509:2509;545:2433",
+      "I536:28370;509:2580;545:2433",
+      "496:8",
+      "496:212",
+      "536:28165",
+      "536:28340",
+      "I496:12;545:2413",
+      "I496:14;545:2429",
+      "496:23",
+      "I496:29;545:2423",
+      "I496:31;545:2413",
+      "I496:34;545:2429",
+      "I518:622;530:2552",
+      "I496:57;495:2223;545:2429",
+      "I496:57;530:2394",
+      "I496:78;495:2223;545:2429",
+      "I496:78;530:2394",
+      "I496:92;495:2223;545:2429",
+      "I496:92;530:2394",
+      "I518:636;530:2552",
+      "I496:119;495:2251;545:2429",
+      "I496:119;530:2399",
+      "I496:140;495:2223;545:2429",
+      "I496:140;530:2394",
+      "I518:645;530:2552",
+      "I496:167;495:2223;545:2429",
+      "I496:167;530:2394",
+      "I496:181;495:2223;545:2429",
+      "I496:181;530:2394",
+      "I518:654;530:2555",
+      "I496:216;545:2414",
+      "I496:218;545:2433",
+      "496:227",
+      "I496:233;545:2426",
+      "I496:235;545:2414",
+      "I496:238;545:2433",
+      "I518:668;530:2558",
+      "I496:261;495:2223;545:2429",
+      "I496:261;530:2394",
+      "I496:282;495:2307;545:2433",
+      "I496:282;530:2407",
+      "I496:296;495:2307;545:2433",
+      "I496:296;530:2407",
+      "I518:682;530:2558",
+      "I496:323;495:2335;545:2433",
+      "I496:323;530:2412",
+      "I496:344;495:2307;545:2433",
+      "I496:344;530:2407",
+      "I518:691;530:2558",
+      "I496:371;495:2307;545:2433",
+      "I496:371;530:2407",
+      "I496:385;495:2307;545:2433",
+      "I496:385;530:2407",
+      "I518:700;530:2561",
+      "I496:420;545:2413",
+      "I496:422;545:2429",
+      "496:429",
+      "I496:435;545:2413",
+      "I496:437;545:2423",
+      "I496:449;495:2223;545:2429",
+      "I496:449;530:2394",
+      "I496:463;495:2223;545:2429",
+      "I496:463;530:2394",
+      "I496:477;495:2223;545:2429",
+      "I496:477;530:2394",
+      "I496:491;495:2223;545:2429",
+      "I496:491;530:2394",
+      "I496:505;495:2251;545:2429",
+      "I496:505;530:2399",
+      "I496:519;495:2223;545:2429",
+      "I496:519;530:2394",
+      "I496:533;495:2223;545:2429",
+      "I496:533;530:2394",
+      "I536:28169;545:2413",
+      "I536:28170;545:2429",
+      "536:28172",
+      "I536:28175;545:2423",
+      "I536:28176;545:2413",
+      "I536:28178;545:2429",
+      "I536:28182;530:2552",
+      "I536:28183;495:2223;545:2429",
+      "I536:28183;530:2394",
+      "I536:28184;495:2223;545:2429",
+      "I536:28184;530:2394",
+      "I536:28185;495:2223;545:2429",
+      "I536:28185;530:2394",
+      "I536:28187;530:2552",
+      "I536:28188;495:2251;545:2429",
+      "I536:28188;530:2399",
+      "I536:28189;495:2223;545:2429",
+      "I536:28189;530:2394",
+      "I536:28191;530:2552",
+      "I536:28192;495:2223;545:2429",
+      "I536:28192;530:2394",
+      "I536:28193;495:2223;545:2429",
+      "I536:28193;530:2394",
+      "I536:28195;530:2555",
+      "I536:28344;545:2414",
+      "I536:28345;545:2433",
+      "536:28347",
+      "I536:28350;545:2426",
+      "I536:28351;545:2414",
+      "I536:28353;545:2433",
+      "I536:28357;530:2558",
+      "I536:28358;495:2223;545:2429",
+      "I536:28358;530:2394",
+      "I536:28359;495:2307;545:2433",
+      "I536:28359;530:2407",
+      "I536:28360;495:2307;545:2433",
+      "I536:28360;530:2407",
+      "I536:28362;530:2558",
+      "I536:28363;495:2335;545:2433",
+      "I536:28363;530:2412",
+      "I536:28364;495:2307;545:2433",
+      "I536:28364;530:2407",
+      "I536:28366;530:2558",
+      "I536:28367;495:2307;545:2433",
+      "I536:28367;530:2407",
+      "I536:28368;495:2307;545:2433",
+      "I536:28368;530:2407",
+      "I536:28370;530:2561",
+      "I536:28519;545:2413",
+      "I536:28520;545:2429",
+      "536:28522",
+      "I536:28525;545:2413",
+      "I536:28526;545:2423",
+      "I536:28531;495:2223;545:2429",
+      "I536:28531;530:2394",
+      "I536:28532;495:2223;545:2429",
+      "I536:28532;530:2394",
+      "I536:28533;495:2223;545:2429",
+      "I536:28533;530:2394",
+      "I536:28534;495:2223;545:2429",
+      "I536:28534;530:2394",
+      "I536:28535;495:2251;545:2429",
+      "I536:28535;530:2399",
+      "I536:28536;495:2223;545:2429",
+      "I536:28536;530:2394",
+      "I536:28537;495:2223;545:2429",
+      "I536:28537;530:2394",
+      "I536:28648;545:2414",
+      "I536:28649;545:2433",
+      "536:28651",
+      "I536:28654;545:2414",
+      "I536:28655;545:2426",
+      "I536:28660;495:2307;545:2433",
+      "I536:28660;530:2407",
+      "I536:28661;495:2307;545:2433",
+      "I536:28661;530:2407",
+      "I536:28662;495:2307;545:2433",
+      "I536:28662;530:2407",
+      "I536:28663;495:2307;545:2433",
+      "I536:28663;530:2407",
+      "I536:28664;495:2335;545:2433",
+      "I536:28664;530:2412",
+      "I536:28665;495:2307;545:2433",
+      "I536:28665;530:2407",
+      "I536:28666;495:2307;545:2433",
+      "I536:28666;530:2407",
+      "I536:28777;545:2413",
+      "I536:28778;545:2429",
+      "536:28780",
+      "I536:28783;545:2413",
+      "I536:28784;545:2423",
+      "I536:28789;495:2223;545:2429",
+      "I536:28789;530:2394",
+      "I536:28790;495:2223;545:2429",
+      "I536:28790;530:2394",
+      "I536:28791;495:2223;545:2429",
+      "I536:28791;530:2394",
+      "I536:28792;495:2223;545:2429",
+      "I536:28792;530:2394",
+      "I536:28793;495:2251;545:2429",
+      "I536:28793;530:2399",
+      "I536:28794;495:2223;545:2429",
+      "I536:28794;530:2394",
+      "I536:28795;495:2223;545:2429",
+      "I536:28795;530:2394",
+      "I541:1293;545:2413",
+      "I541:1299;545:2414",
+      "541:1309",
+      "541:1310",
+      "I541:1314;545:2446",
+      "I541:1328;545:2439",
+      "541:1436",
+      "541:1437",
+      "I541:1441;545:2448",
+      "I541:1455;545:2440",
+      "541:1563",
+      "541:1564",
+      "I541:1568;545:2446",
+      "I541:1578;545:2439",
+      "541:1642",
+      "541:1643",
+      "I541:1647;545:2446",
+      "I541:1657;545:2439",
+      "541:1742",
+      "541:1743",
+      "I541:1747;545:2448",
+      "I541:1757;545:2440",
+      "541:1842",
+      "541:1843",
+      "I541:1847;545:2446",
+      "I541:1857;545:2439",
+      "541:1921",
+      "541:1922",
+      "I541:1926;545:2448",
+      "I541:1936;545:2440",
+      "541:2000",
+      "541:2001",
+      "I541:2005;545:2446",
+      "I541:2015;545:2439"
+    ],
+    "focusBindings": [
+      {
+        "id": "496:12",
+        "stateVar": "VariableID:541:1411",
+        "focusVar": "VariableID:558:29240"
+      },
+      {
+        "id": "496:14",
+        "stateVar": "VariableID:541:1423",
+        "focusVar": "VariableID:558:29241"
+      },
+      {
+        "id": "496:29",
+        "stateVar": "VariableID:541:1415",
+        "focusVar": "VariableID:558:29242"
+      },
+      {
+        "id": "496:31",
+        "stateVar": "VariableID:541:1419",
+        "focusVar": "VariableID:558:29243"
+      },
+      {
+        "id": "496:34",
+        "stateVar": "VariableID:541:1427",
+        "focusVar": "VariableID:558:29244"
+      },
+      {
+        "id": "I518:622;509:2314",
+        "stateVar": "VariableID:541:1376",
+        "focusVar": "VariableID:558:29245"
+      },
+      {
+        "id": "I496:57;495:2223",
+        "stateVar": "VariableID:536:28912",
+        "focusVar": "VariableID:558:29246"
+      },
+      {
+        "id": "I496:78;495:2223",
+        "stateVar": "VariableID:536:28914",
+        "focusVar": "VariableID:558:29247"
+      },
+      {
+        "id": "I496:92;495:2223",
+        "stateVar": "VariableID:536:28916",
+        "focusVar": "VariableID:558:29248"
+      },
+      {
+        "id": "I518:636;509:2314",
+        "stateVar": "VariableID:541:1385",
+        "focusVar": "VariableID:558:29249"
+      },
+      {
+        "id": "I496:119;495:2251",
+        "stateVar": "VariableID:536:28945",
+        "focusVar": "VariableID:558:29250"
+      },
+      {
+        "id": "I496:140;495:2223",
+        "stateVar": "VariableID:536:28947",
+        "focusVar": "VariableID:558:29251"
+      },
+      {
+        "id": "I518:645;509:2314",
+        "stateVar": "VariableID:541:1394",
+        "focusVar": "VariableID:558:29252"
+      },
+      {
+        "id": "I496:167;495:2223",
+        "stateVar": "VariableID:536:28949",
+        "focusVar": "VariableID:558:29253"
+      },
+      {
+        "id": "I496:181;495:2223",
+        "stateVar": "VariableID:536:28951",
+        "focusVar": "VariableID:558:29254"
+      },
+      {
+        "id": "I518:654;509:2383",
+        "stateVar": "VariableID:541:1403",
+        "focusVar": "VariableID:558:29255"
+      },
+      {
+        "id": "496:216",
+        "stateVar": "VariableID:541:1538",
+        "focusVar": "VariableID:558:29256"
+      },
+      {
+        "id": "496:218",
+        "stateVar": "VariableID:541:1550",
+        "focusVar": "VariableID:558:29257"
+      },
+      {
+        "id": "496:233",
+        "stateVar": "VariableID:541:1542",
+        "focusVar": "VariableID:558:29258"
+      },
+      {
+        "id": "496:235",
+        "stateVar": "VariableID:541:1546",
+        "focusVar": "VariableID:558:29259"
+      },
+      {
+        "id": "496:238",
+        "stateVar": "VariableID:541:1554",
+        "focusVar": "VariableID:558:29260"
+      },
+      {
+        "id": "I518:668;509:2509",
+        "stateVar": "VariableID:541:1503",
+        "focusVar": "VariableID:558:29261"
+      },
+      {
+        "id": "I496:261;495:2223",
+        "stateVar": "VariableID:536:28998",
+        "focusVar": "VariableID:558:29262"
+      },
+      {
+        "id": "I496:282;495:2307",
+        "stateVar": "VariableID:536:29000",
+        "focusVar": "VariableID:558:29263"
+      },
+      {
+        "id": "I496:296;495:2307",
+        "stateVar": "VariableID:536:29002",
+        "focusVar": "VariableID:558:29264"
+      },
+      {
+        "id": "I518:682;509:2509",
+        "stateVar": "VariableID:541:1512",
+        "focusVar": "VariableID:558:29265"
+      },
+      {
+        "id": "I496:323;495:2335",
+        "stateVar": "VariableID:536:29031",
+        "focusVar": "VariableID:558:29266"
+      },
+      {
+        "id": "I496:344;495:2307",
+        "stateVar": "VariableID:536:29033",
+        "focusVar": "VariableID:558:29267"
+      },
+      {
+        "id": "I518:691;509:2509",
+        "stateVar": "VariableID:541:1521",
+        "focusVar": "VariableID:558:29268"
+      },
+      {
+        "id": "I496:371;495:2307",
+        "stateVar": "VariableID:536:29035",
+        "focusVar": "VariableID:558:29269"
+      },
+      {
+        "id": "I496:385;495:2307",
+        "stateVar": "VariableID:536:29037",
+        "focusVar": "VariableID:558:29270"
+      },
+      {
+        "id": "I518:700;509:2580",
+        "stateVar": "VariableID:541:1530",
+        "focusVar": "VariableID:558:29271"
+      },
+      {
+        "id": "496:420",
+        "stateVar": "VariableID:541:1621",
+        "focusVar": "VariableID:558:29272"
+      },
+      {
+        "id": "496:422",
+        "stateVar": "VariableID:541:1633",
+        "focusVar": "VariableID:558:29273"
+      },
+      {
+        "id": "496:435",
+        "stateVar": "VariableID:541:1625",
+        "focusVar": "VariableID:558:29274"
+      },
+      {
+        "id": "496:437",
+        "stateVar": "VariableID:541:1629",
+        "focusVar": "VariableID:558:29275"
+      },
+      {
+        "id": "I496:449;495:2223",
+        "stateVar": "VariableID:536:29059",
+        "focusVar": "VariableID:558:29276"
+      },
+      {
+        "id": "I496:463;495:2223",
+        "stateVar": "VariableID:536:29060",
+        "focusVar": "VariableID:558:29277"
+      },
+      {
+        "id": "I496:477;495:2223",
+        "stateVar": "VariableID:536:29061",
+        "focusVar": "VariableID:558:29278"
+      },
+      {
+        "id": "I496:491;495:2223",
+        "stateVar": "VariableID:536:29063",
+        "focusVar": "VariableID:558:29279"
+      },
+      {
+        "id": "I496:505;495:2251",
+        "stateVar": "VariableID:536:29091",
+        "focusVar": "VariableID:558:29280"
+      },
+      {
+        "id": "I496:519;495:2223",
+        "stateVar": "VariableID:536:29093",
+        "focusVar": "VariableID:558:29281"
+      },
+      {
+        "id": "I496:533;495:2223",
+        "stateVar": "VariableID:536:29110",
+        "focusVar": "VariableID:558:29282"
+      },
+      {
+        "id": "536:28169",
+        "stateVar": "VariableID:541:1411",
+        "focusVar": "VariableID:558:29240"
+      },
+      {
+        "id": "536:28170",
+        "stateVar": "VariableID:541:1423",
+        "focusVar": "VariableID:558:29241"
+      },
+      {
+        "id": "536:28175",
+        "stateVar": "VariableID:541:1415",
+        "focusVar": "VariableID:558:29242"
+      },
+      {
+        "id": "536:28176",
+        "stateVar": "VariableID:541:1419",
+        "focusVar": "VariableID:558:29243"
+      },
+      {
+        "id": "536:28178",
+        "stateVar": "VariableID:541:1427",
+        "focusVar": "VariableID:558:29244"
+      },
+      {
+        "id": "I536:28182;509:2314",
+        "stateVar": "VariableID:541:1376",
+        "focusVar": "VariableID:558:29245"
+      },
+      {
+        "id": "I536:28183;495:2223",
+        "stateVar": "VariableID:536:28912",
+        "focusVar": "VariableID:558:29246"
+      },
+      {
+        "id": "I536:28184;495:2223",
+        "stateVar": "VariableID:536:28914",
+        "focusVar": "VariableID:558:29247"
+      },
+      {
+        "id": "I536:28185;495:2223",
+        "stateVar": "VariableID:536:28916",
+        "focusVar": "VariableID:558:29248"
+      },
+      {
+        "id": "I536:28187;509:2314",
+        "stateVar": "VariableID:541:1385",
+        "focusVar": "VariableID:558:29249"
+      },
+      {
+        "id": "I536:28188;495:2251",
+        "stateVar": "VariableID:536:28945",
+        "focusVar": "VariableID:558:29250"
+      },
+      {
+        "id": "I536:28189;495:2223",
+        "stateVar": "VariableID:536:28947",
+        "focusVar": "VariableID:558:29251"
+      },
+      {
+        "id": "I536:28191;509:2314",
+        "stateVar": "VariableID:541:1394",
+        "focusVar": "VariableID:558:29252"
+      },
+      {
+        "id": "I536:28192;495:2223",
+        "stateVar": "VariableID:536:28949",
+        "focusVar": "VariableID:558:29253"
+      },
+      {
+        "id": "I536:28193;495:2223",
+        "stateVar": "VariableID:536:28951",
+        "focusVar": "VariableID:558:29254"
+      },
+      {
+        "id": "I536:28195;509:2383",
+        "stateVar": "VariableID:541:1403",
+        "focusVar": "VariableID:558:29255"
+      },
+      {
+        "id": "536:28344",
+        "stateVar": "VariableID:541:1538",
+        "focusVar": "VariableID:558:29256"
+      },
+      {
+        "id": "536:28345",
+        "stateVar": "VariableID:541:1550",
+        "focusVar": "VariableID:558:29257"
+      },
+      {
+        "id": "536:28350",
+        "stateVar": "VariableID:541:1542",
+        "focusVar": "VariableID:558:29258"
+      },
+      {
+        "id": "536:28351",
+        "stateVar": "VariableID:541:1546",
+        "focusVar": "VariableID:558:29259"
+      },
+      {
+        "id": "536:28353",
+        "stateVar": "VariableID:541:1554",
+        "focusVar": "VariableID:558:29260"
+      },
+      {
+        "id": "I536:28357;509:2509",
+        "stateVar": "VariableID:541:1503",
+        "focusVar": "VariableID:558:29261"
+      },
+      {
+        "id": "I536:28358;495:2223",
+        "stateVar": "VariableID:536:28998",
+        "focusVar": "VariableID:558:29262"
+      },
+      {
+        "id": "I536:28359;495:2307",
+        "stateVar": "VariableID:536:29000",
+        "focusVar": "VariableID:558:29263"
+      },
+      {
+        "id": "I536:28360;495:2307",
+        "stateVar": "VariableID:536:29002",
+        "focusVar": "VariableID:558:29264"
+      },
+      {
+        "id": "I536:28362;509:2509",
+        "stateVar": "VariableID:541:1512",
+        "focusVar": "VariableID:558:29265"
+      },
+      {
+        "id": "I536:28363;495:2335",
+        "stateVar": "VariableID:536:29031",
+        "focusVar": "VariableID:558:29266"
+      },
+      {
+        "id": "I536:28364;495:2307",
+        "stateVar": "VariableID:536:29033",
+        "focusVar": "VariableID:558:29267"
+      },
+      {
+        "id": "I536:28366;509:2509",
+        "stateVar": "VariableID:541:1521",
+        "focusVar": "VariableID:558:29268"
+      },
+      {
+        "id": "I536:28367;495:2307",
+        "stateVar": "VariableID:536:29035",
+        "focusVar": "VariableID:558:29269"
+      },
+      {
+        "id": "I536:28368;495:2307",
+        "stateVar": "VariableID:536:29037",
+        "focusVar": "VariableID:558:29270"
+      },
+      {
+        "id": "I536:28370;509:2580",
+        "stateVar": "VariableID:541:1530",
+        "focusVar": "VariableID:558:29271"
+      },
+      {
+        "id": "536:28519",
+        "stateVar": "VariableID:541:1900",
+        "focusVar": "VariableID:558:29283"
+      },
+      {
+        "id": "536:28520",
+        "stateVar": "VariableID:541:1912",
+        "focusVar": "VariableID:558:29284"
+      },
+      {
+        "id": "536:28525",
+        "stateVar": "VariableID:541:1904",
+        "focusVar": "VariableID:558:29285"
+      },
+      {
+        "id": "536:28526",
+        "stateVar": "VariableID:541:1908",
+        "focusVar": "VariableID:558:29286"
+      },
+      {
+        "id": "I536:28531;495:2223",
+        "stateVar": "VariableID:536:29254",
+        "focusVar": "VariableID:558:29287"
+      },
+      {
+        "id": "I536:28532;495:2223",
+        "stateVar": "VariableID:536:29255",
+        "focusVar": "VariableID:558:29288"
+      },
+      {
+        "id": "I536:28533;495:2223",
+        "stateVar": "VariableID:536:29256",
+        "focusVar": "VariableID:558:29289"
+      },
+      {
+        "id": "I536:28534;495:2223",
+        "stateVar": "VariableID:536:29257",
+        "focusVar": "VariableID:558:29290"
+      },
+      {
+        "id": "I536:28535;495:2251",
+        "stateVar": "VariableID:536:29285",
+        "focusVar": "VariableID:558:29291"
+      },
+      {
+        "id": "I536:28536;495:2223",
+        "stateVar": "VariableID:536:29286",
+        "focusVar": "VariableID:558:29292"
+      },
+      {
+        "id": "I536:28537;495:2223",
+        "stateVar": "VariableID:536:29302",
+        "focusVar": "VariableID:558:29293"
+      },
+      {
+        "id": "536:28648",
+        "stateVar": "VariableID:541:1979",
+        "focusVar": "VariableID:558:29294"
+      },
+      {
+        "id": "536:28649",
+        "stateVar": "VariableID:541:1991",
+        "focusVar": "VariableID:558:29295"
+      },
+      {
+        "id": "536:28654",
+        "stateVar": "VariableID:541:1983",
+        "focusVar": "VariableID:558:29296"
+      },
+      {
+        "id": "536:28655",
+        "stateVar": "VariableID:541:1987",
+        "focusVar": "VariableID:558:29297"
+      },
+      {
+        "id": "I536:28660;495:2307",
+        "stateVar": "VariableID:536:29334",
+        "focusVar": "VariableID:558:29298"
+      },
+      {
+        "id": "I536:28661;495:2307",
+        "stateVar": "VariableID:536:29350",
+        "focusVar": "VariableID:558:29299"
+      },
+      {
+        "id": "I536:28662;495:2307",
+        "stateVar": "VariableID:536:29366",
+        "focusVar": "VariableID:558:29300"
+      },
+      {
+        "id": "I536:28663;495:2307",
+        "stateVar": "VariableID:536:29383",
+        "focusVar": "VariableID:558:29301"
+      },
+      {
+        "id": "I536:28664;495:2335",
+        "stateVar": "VariableID:536:29411",
+        "focusVar": "VariableID:558:29302"
+      },
+      {
+        "id": "I536:28665;495:2307",
+        "stateVar": "VariableID:536:29428",
+        "focusVar": "VariableID:558:29303"
+      },
+      {
+        "id": "I536:28666;495:2307",
+        "stateVar": "VariableID:536:29445",
+        "focusVar": "VariableID:558:29304"
+      },
+      {
+        "id": "536:28777",
+        "stateVar": "VariableID:541:1621",
+        "focusVar": "VariableID:558:29272"
+      },
+      {
+        "id": "536:28778",
+        "stateVar": "VariableID:541:1633",
+        "focusVar": "VariableID:558:29273"
+      },
+      {
+        "id": "536:28783",
+        "stateVar": "VariableID:541:1625",
+        "focusVar": "VariableID:558:29274"
+      },
+      {
+        "id": "536:28784",
+        "stateVar": "VariableID:541:1629",
+        "focusVar": "VariableID:558:29275"
+      },
+      {
+        "id": "I536:28789;495:2223",
+        "stateVar": "VariableID:536:29059",
+        "focusVar": "VariableID:558:29276"
+      },
+      {
+        "id": "I536:28790;495:2223",
+        "stateVar": "VariableID:536:29060",
+        "focusVar": "VariableID:558:29277"
+      },
+      {
+        "id": "I536:28791;495:2223",
+        "stateVar": "VariableID:536:29061",
+        "focusVar": "VariableID:558:29278"
+      },
+      {
+        "id": "I536:28792;495:2223",
+        "stateVar": "VariableID:536:29063",
+        "focusVar": "VariableID:558:29279"
+      },
+      {
+        "id": "I536:28793;495:2251",
+        "stateVar": "VariableID:536:29091",
+        "focusVar": "VariableID:558:29280"
+      },
+      {
+        "id": "I536:28794;495:2223",
+        "stateVar": "VariableID:536:29093",
+        "focusVar": "VariableID:558:29281"
+      },
+      {
+        "id": "I536:28795;495:2223",
+        "stateVar": "VariableID:536:29110",
+        "focusVar": "VariableID:558:29282"
+      },
+      {
+        "id": "541:1314",
+        "stateVar": "VariableID:541:1308",
+        "focusVar": "VariableID:558:29305"
+      },
+      {
+        "id": "541:1328",
+        "stateVar": "VariableID:541:1307",
+        "focusVar": "VariableID:558:29306"
+      },
+      {
+        "id": "541:1441",
+        "stateVar": "VariableID:541:1435",
+        "focusVar": "VariableID:558:29307"
+      },
+      {
+        "id": "541:1455",
+        "stateVar": "VariableID:541:1434",
+        "focusVar": "VariableID:558:29308"
+      },
+      {
+        "id": "541:1568",
+        "stateVar": "VariableID:541:1562",
+        "focusVar": "VariableID:558:29309"
+      },
+      {
+        "id": "541:1578",
+        "stateVar": "VariableID:541:1561",
+        "focusVar": "VariableID:558:29310"
+      },
+      {
+        "id": "541:1647",
+        "stateVar": "VariableID:541:1641",
+        "focusVar": "VariableID:558:29311"
+      },
+      {
+        "id": "541:1657",
+        "stateVar": "VariableID:541:1640",
+        "focusVar": "VariableID:558:29312"
+      },
+      {
+        "id": "541:1747",
+        "stateVar": "VariableID:541:1741",
+        "focusVar": "VariableID:558:29313"
+      },
+      {
+        "id": "541:1757",
+        "stateVar": "VariableID:541:1740",
+        "focusVar": "VariableID:558:29314"
+      },
+      {
+        "id": "541:1847",
+        "stateVar": "VariableID:541:1841",
+        "focusVar": "VariableID:558:29315"
+      },
+      {
+        "id": "541:1857",
+        "stateVar": "VariableID:541:1840",
+        "focusVar": "VariableID:558:29316"
+      },
+      {
+        "id": "541:1926",
+        "stateVar": "VariableID:541:1920",
+        "focusVar": "VariableID:558:29317"
+      },
+      {
+        "id": "541:1936",
+        "stateVar": "VariableID:541:1919",
+        "focusVar": "VariableID:558:29318"
+      },
+      {
+        "id": "541:2005",
+        "stateVar": "VariableID:541:1999",
+        "focusVar": "VariableID:558:29319"
+      },
+      {
+        "id": "541:2015",
+        "stateVar": "VariableID:541:1998",
+        "focusVar": "VariableID:558:29320"
+      }
+    ],
+    "focusVariableCount": 81,
+    "glyphProperty": "Ícone#555:28"
+  },
+  "statesBoard": {
+    "createdNodeIds": [
+      "559:4521",
+      "559:4522",
+      "559:4523",
+      "559:4524",
+      "559:4525",
+      "559:4526",
+      "559:4527",
+      "559:4528",
+      "559:4532",
+      "559:4540",
+      "559:4547",
+      "559:4548",
+      "559:4549",
+      "559:4553",
+      "559:4563",
+      "559:4572",
+      "559:4573",
+      "559:4574",
+      "559:4578",
+      "559:4588",
+      "559:4597",
+      "559:4598",
+      "559:4599",
+      "559:4603",
+      "559:4613",
+      "559:4620",
+      "559:4621",
+      "559:4622",
+      "559:4626",
+      "559:4636",
+      "559:4643",
+      "559:4644",
+      "559:4645",
+      "559:4646",
+      "559:4647",
+      "559:4651",
+      "559:4659",
+      "559:4666",
+      "559:4667",
+      "559:4668",
+      "559:4672",
+      "559:4682",
+      "559:4691",
+      "559:4692",
+      "559:4693",
+      "559:4697",
+      "559:4707",
+      "559:4716",
+      "559:4717",
+      "559:4718",
+      "559:4722",
+      "559:4732",
+      "559:4739",
+      "559:4740",
+      "559:4741",
+      "559:4745",
+      "559:4755",
+      "559:4762"
+    ],
+    "boardId": "559:4521",
+    "controls": 30,
+    "lightFlow": {
+      "id": "536:28165",
+      "groupToggles": 4,
+      "buttonActions": 16
+    },
+    "focusVariables": 81,
+    "flows": [
+      {
+        "nodeId": "536:28165",
+        "name": "Painel · Claro"
+      },
+      {
+        "nodeId": "536:28340",
+        "name": "Painel · Escuro"
+      },
+      {
+        "nodeId": "536:28773",
+        "name": "Painel · Lista estreita"
+      }
+    ]
+  },
+  "propertyRepair": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"mutatedNodeIds\":[\"495:2219\",\"495:2216\",\"495:2233\",\"495:2228\",\"495:2247\",\"495:2242\",\"495:2261\",\"495:2256\",\"495:2275\",\"495:2270\",\"495:2289\",\"495:2284\",\"495:2303\",\"495:2298\",\"495:2317\",\"495:2312\",\"495:2331\",\"495:2326\",\"495:2345\",\"495:2340\",\"495:2359\",\"495:2354\",\"495:2373\",\"495:2368\",\"530:2314\",\"530:2316\",\"530:2327\",\"530:2329\",\"530:2341\",\"530:2343\",\"530:2355\",\"530:2357\",\"530:2368\",\"530:2370\",\"530:2382\",\"530:2384\"],\"variantCount\":18}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "disabledClickGuard": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"createdVariableIds\":[\"VariableID:564:29869\"],\"mutatedNodeIds\":[\"I541:1336;545:2443\",\"I541:1343;545:2443\",\"I541:1463;545:2444\",\"I541:1470;545:2444\",\"I541:1586;545:2443\",\"I541:1591;545:2443\",\"I541:1665;545:2443\",\"I541:1670;545:2443\",\"I541:1765;545:2444\",\"I541:1770;545:2444\",\"I541:1865;545:2443\",\"I541:1870;545:2443\",\"I541:1944;545:2444\",\"I541:1949;545:2444\",\"I541:2023;545:2443\",\"I541:2028;545:2443\"]}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "verification": {
+    "browser": "IAB",
+    "date": "2026-10-26",
+    "passed": [
+      "Light select hover press",
+      "Dark collapse and anchored menu",
+      "Esc persistent focus",
+      "Disabled no-op",
+      "Menu Down focus",
+      "Group inline edit Esc",
+      "Close reopen",
+      "Empty group expand"
+    ],
+    "limitations": [
+      "Digitação livre, formulários Novo/Criar grupo e comandos documentais não simulados integralmente",
+      "Acessibilidade DOM e contratos documentais pertencem à implementação"
+    ]
+  }
+}

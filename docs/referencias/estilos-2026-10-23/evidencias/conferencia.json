@@ -1,0 +1,35 @@
+{
+  "rows": 475,
+  "categories": 22,
+  "production": {
+    "Sim": 92,
+    "Só leitura": 1,
+    "Não": 251,
+    "Identifica": 1,
+    "Automático": 3,
+    "Não se edita": 23,
+    "Parcial": 7,
+    "Preserva parcialmente": 1,
+    "Implícito": 1,
+    "Preserva": 46,
+    "Fora do estilo": 43,
+    "Conteúdo": 1,
+    "Contêiner": 5
+  },
+  "candidate": {
+    "Sim": 106,
+    "Parcial": 8,
+    "Não": 180,
+    "Identifica": 1,
+    "Automático": 3,
+    "Não se edita": 23,
+    "Preserva": 47,
+    "Condicional": 57,
+    "Implícito": 1,
+    "Fora do estilo": 43,
+    "Conteúdo": 1,
+    "Contêiner": 5
+  },
+  "constructorFields": 182,
+  "unmappedFields": []
+}

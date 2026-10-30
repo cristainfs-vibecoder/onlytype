@@ -1,0 +1,1843 @@
+{
+  "date": "2026-10-24",
+  "scope": "Aba Numeração e propriedades do marcador, categorias 11 e 12; não é nova auditoria das outras abas",
+  "applicationChanged": false,
+  "engineVersion": "10.0.0-169",
+  "entries": 66,
+  "counts": {
+    "Desenhado": 43,
+    "Parcial": 9,
+    "Preservar": 6,
+    "Pendente": 2,
+    "Sem efeito demonstrado": 5,
+    "Consulta desenhada; efeito não demonstrado": 1
+  },
+  "frames": {
+    "claro": "59:1406",
+    "escuro": "59:3157",
+    "compactoClaro": "135:25730",
+    "compactoEscuro": "135:27806"
+  },
+  "formatCatalog": {
+    "nativeEnum": 74,
+    "documentCodec": 69,
+    "figmaChoices": 69,
+    "activeChoices": 66,
+    "preservedChoices": [
+      "BahtText",
+      "DollarText",
+      "Custom"
+    ],
+    "presentationAliasesExcluded": [
+      "Ea1JpnKor",
+      "CircleNumWdBlack",
+      "Ea1JpnChsDb",
+      "Ea1Cht",
+      "CircleNumWdWhitePlain"
+    ]
+  },
+  "rows": [
+    {
+      "id": "11-001",
+      "opcao": "Lista associada ao estilo",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Lista e níveis",
+      "controle": "Seletor de lista",
+      "contratoOuPendencia": "Separar NumId da definição compartilhada. Não alocar nova lista antes de Aplicar.",
+      "mecanismo": "this.PStyle",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 42,
+        "symbol": "this.PStyle"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-002",
+      "opcao": "Nível associado ao estilo",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Lista e níveis",
+      "controle": "Nível deste estilo + Editar nível + estilo por nível",
+      "contratoOuPendencia": "LinkWithStyle confirma capacidade nativa; a ponte atual só vincula o estilo aberto. Ampliar comando para os demais estilos e tratar conflitos.",
+      "mecanismo": "this.PStyle",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 42,
+        "symbol": "this.PStyle"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-003",
+      "opcao": "Criar lista numerada",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Lista e níveis",
+      "controle": "Ação de criar lista numerada",
+      "contratoOuPendencia": "Criar no rascunho; alocar ao confirmar.",
+      "mecanismo": "this.Format",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 41,
+        "symbol": "this.Format"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-004",
+      "opcao": "Criar hierarquia",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Lista e níveis",
+      "controle": "Ação de criar hierarquia",
+      "contratoOuPendencia": "A hierarquia real depende dos nove níveis; criação numbered isolada não a garante.",
+      "mecanismo": "this.Restart",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 44,
+        "symbol": "this.Restart"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-005",
+      "opcao": "Criar lista com marcadores",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Lista e níveis",
+      "controle": "Ação de criar marcadores",
+      "contratoOuPendencia": "Manter símbolo e fonte compatíveis.",
+      "mecanismo": "this.Format",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 41,
+        "symbol": "this.Format"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-006",
+      "opcao": "Retirar vínculo próprio",
+      "situacaoDesign": "Parcial",
+      "grupo": "Lista e níveis",
+      "controle": "Lista sem vínculo próprio",
+      "contratoOuPendencia": "A retirada do vínculo do estilo aberto existe; falta ação explícita de limpar o estilo principal de qualquer nível no novo mapa. Conferir NumPr do estilo e PStyle do nível, não só um deles.",
+      "mecanismo": "this.PStyle",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 42,
+        "symbol": "this.PStyle"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-007",
+      "opcao": "Formato numérico do nível",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Catálogo com amostra e nome em português",
+      "contratoOuPendencia": "69 códigos serializáveis representados: 66 escolhas ativas e 3 somente preservadas. Cinco aliases de apresentação excluídos. SetCustomType público só cobre oito tipos; usar codec nativo para os demais.",
+      "mecanismo": "this.Format",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 41,
+        "symbol": "this.Format"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-008",
+      "opcao": "Símbolo do marcador",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Escolher marcador e grade de símbolos",
+      "contratoOuPendencia": "Unicode + fonte; 87 fixtures representativas. Catálogo real de glifos e fontes é dinâmico; marcador por imagem não foi demonstrado.",
+      "mecanismo": "this.LvlText",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 48,
+        "symbol": "this.LvlText"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-009",
+      "opcao": "Texto e pontuação do número",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Texto da numeração",
+      "contratoOuPendencia": "Entrada de texto, pontuação e tokens. Não é select. Alterar LvlText sem reinicializar TextPr; cursor real é critério de implementação.",
+      "mecanismo": "this.LvlText",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 48,
+        "symbol": "this.LvlText"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-010",
+      "opcao": "Incluir número de outros níveis",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Inserir nível",
+      "contratoOuPendencia": "Ação que insere um token de nível anterior; não substituir o padrão inteiro. No Figma, inserção demonstrada no final do campo.",
+      "mecanismo": "this.LvlText",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 48,
+        "symbol": "this.LvlText"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-011",
+      "opcao": "Número inicial compartilhado",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Iniciar em",
+      "contratoOuPendencia": "Start compartilhado; validação da ponte: inteiro 0–32767, com mínimo dependente do formato. O protótipo usa amostras finitas, historicamente até 16383, e não comprova entrada contínua completa.",
+      "mecanismo": "this.Start",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 43,
+        "symbol": "this.Start"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-012",
+      "opcao": "Reiniciar após nível anterior",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Reiniciar: após o nível anterior",
+      "contratoOuPendencia": "O wrapper SetRestart aceita booleano, apesar de trecho ambíguo da documentação. Mapear para a semântica nativa -1/0; não passar índice a esse wrapper.",
+      "mecanismo": "this.Restart",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 44,
+        "symbol": "this.Restart"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-013",
+      "opcao": "Nunca reiniciar",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Reiniciar: nunca",
+      "contratoOuPendencia": "Restart=0, independente de Start e StartOverride.",
+      "mecanismo": "this.Restart",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 44,
+        "symbol": "this.Restart"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-014",
+      "opcao": "Separador após número",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Posição e tabulação",
+      "controle": "Após o número: Tab / Espaço / Nada",
+      "contratoOuPendencia": "API pública usa none; codec nativo usa nothing. Normalizar no transporte.",
+      "mecanismo": "this.Suff",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 45,
+        "symbol": "this.Suff"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-015",
+      "opcao": "Alinhamento do número",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Posição e tabulação",
+      "controle": "Três ícones de alinhamento",
+      "contratoOuPendencia": "Esquerda, centro, direita do marcador. both/distribute importados não viram controles sem prova de efeito.",
+      "mecanismo": "this.Jc",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 40,
+        "symbol": "this.Jc"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-016",
+      "opcao": "Posição do marcador",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Posição e tabulação",
+      "controle": "Número em",
+      "contratoOuPendencia": "Posição nativa = recuo esquerdo + primeira linha. Não bloquear valores negativos só porque as fixtures do Figma começam em zero. Medidas nativas em mm; apresentação em cm.",
+      "mecanismo": "this.ParaPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 47,
+        "symbol": "this.ParaPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-017",
+      "opcao": "Recuo do texto da lista",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Posição e tabulação",
+      "controle": "Início do texto",
+      "contratoOuPendencia": "Ind.Left do nível; independente do alinhamento do parágrafo e da posição do marcador.",
+      "mecanismo": "this.ParaPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 47,
+        "symbol": "this.ParaPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-018",
+      "opcao": "Parada de tabulação independente da lista",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Posição e tabulação",
+      "controle": "Tabulação em: checkbox + medida",
+      "contratoOuPendencia": "GetStopTab cobre exatamente uma parada. SetStopTab(null) apaga ParaPr.Tabs; preservar múltiplas paradas importadas e não usar esse reset indiscriminadamente.",
+      "mecanismo": "this.ParaPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 47,
+        "symbol": "this.ParaPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-019",
+      "opcao": "Fonte do marcador",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Fonte do marcador / Escritas",
+      "controle": "Família uniforme + famílias/temas por escrita",
+      "contratoOuPendencia": "Família básica e quatro slots específicos desenhados. SetFontFamily uniforme escreve todos os slots; aplicar diferenças de cada slot e preservar os não editados. Nomes e temas são estados distintos; catálogo real dinâmico na implementação.",
+      "mecanismo": "this.TextPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-020",
+      "opcao": "Tamanho do marcador",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Fonte do marcador",
+      "controle": "Tamanho em pt + igual ao texto",
+      "contratoOuPendencia": "SetFontSize/GetFontSize do builder usam meios pontos; UI em pt exige conversão explícita. Preservar FontSizeCS.",
+      "mecanismo": "this.TextPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-021",
+      "opcao": "Negrito do marcador",
+      "situacaoDesign": "Desenhado no fixo",
+      "grupo": "Fonte do marcador",
+      "controle": "B/I juntos de U, origem no tooltip e retorno ao texto no⋯",
+      "contratoOuPendencia": "Alterar cria definição própria, inclusive false. Restaurar remove somente Bold/Italic do nível e resolve o texto do parágrafo.",
+      "mecanismo": "this.TextPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157"
+      }
+    },
+    {
+      "id": "11-022",
+      "opcao": "Itálico do marcador",
+      "situacaoDesign": "Desenhado no fixo",
+      "grupo": "Fonte do marcador",
+      "controle": "B/I juntos de U, origem no tooltip e retorno ao texto no⋯",
+      "contratoOuPendencia": "Alterar cria definição própria, inclusive false. Restaurar remove somente Bold/Italic do nível e resolve o texto do parágrafo.",
+      "mecanismo": "this.TextPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157"
+      }
+    },
+    {
+      "id": "11-023",
+      "opcao": "Cor do marcador",
+      "situacaoDesign": "Parcial",
+      "grupo": "Fonte do marcador",
+      "controle": "Paleta de cor",
+      "contratoOuPendencia": "Cor efetiva, automática e de tema são distintas da ausência de propriedade. Catálogo de tema e reset completo ainda exigem validação.",
+      "mecanismo": "this.TextPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-024",
+      "opcao": "Numeração jurídica",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Sequência",
+      "controle": "Níveis anteriores em decimal",
+      "contratoOuPendencia": "IsLgl tem leitura/escrita pelo codec e está nos campos aceitos pela ponte. Novo checkbox recolhível; depende da implementação para escrever no documento.",
+      "mecanismo": "this.IsLgl",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 50,
+        "symbol": "this.IsLgl"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-025",
+      "opcao": "Numeração legada",
+      "situacaoDesign": "Preservar",
+      "grupo": "Compatibilidade",
+      "controle": "Sem editor ativo",
+      "contratoOuPendencia": "Legacy, Indent e Space pertencem à compatibilidade. O codec os transporta; a lista de campos graváveis da ponte não inclui Legacy.",
+      "mecanismo": "this.Legacy",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 49,
+        "symbol": "this.Legacy"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "11-026",
+      "opcao": "Override do início da instância",
+      "situacaoDesign": "Desenhado no fixo",
+      "grupo": "Sequência da instância",
+      "controle": "Início próprio nesta lista + inteiro sem unidade, no grupo Sequência",
+      "contratoOuPendencia": "Desligar usa o início do nível, sem alterar Start. Zero continua distinto de ausência; opção indisponível para marcador. Preservar outros overrides.",
+      "mecanismo": "StartOverride",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/style-editor/plugin/commands.js",
+        "line": 349,
+        "symbol": "StartOverride"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157"
+      }
+    },
+    {
+      "id": "11-027",
+      "opcao": "Overrides de nível da instância",
+      "situacaoDesign": "Preservar",
+      "grupo": "Instância de lista",
+      "controle": "Sem editor próprio de overrides",
+      "contratoOuPendencia": "Copiar LvlOverride e nível efetivo sem achatá-los na definição compartilhada. Falta desenho específico desse alcance.",
+      "mecanismo": "StartOverride",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/style-editor/plugin/commands.js",
+        "line": 349,
+        "symbol": "StartOverride"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "11-028",
+      "opcao": "Reiniciar após um nível específico",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formato",
+      "controle": "Reiniciar após nível específico",
+      "contratoOuPendencia": "Novo menu restringe os níveis de origem aos anteriores e evita duplicar o imediatamente anterior. Restart positivo é aceito pelo codec/ponte; o wrapper booleano público não serve para essa edição.",
+      "mecanismo": "CNumberingLvl.Restart",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 44,
+        "symbol": "this.Restart"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "11-029",
+      "opcao": "Demais propriedades do parágrafo do nível",
+      "situacaoDesign": "Pendente",
+      "grupo": "Parágrafo do nível",
+      "controle": "61 referências discriminadas no anexo",
+      "contratoOuPendencia": "GetParaPr/SetParaPr permitem transporte amplo. O merge de ParaPr difere entre NumPr direto e herdado de estilo; armazenar não comprova efeito. Não declarar as 61 propriedades editadas por esta tela.",
+      "mecanismo": "CNumberingLvl.ParaPr",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 47,
+        "symbol": "this.ParaPr"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "12-001",
+      "opcao": "Sublinhado simples",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Fonte do marcador",
+      "controle": "U, junto de B/I",
+      "contratoOuPendencia": "Sublinhado simples consumido pela rotina de desenho do marcador.",
+      "mecanismo": "ApiTextPr.prototype.SetUnderline",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-002",
+      "opcao": "Tachado simples",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formatação do marcador",
+      "controle": "Ícones Nenhum / Simples",
+      "contratoOuPendencia": "Tachado simples consumido pela rotina de desenho. Componente específico do marcador não oferece Duplo.",
+      "mecanismo": "ApiTextPr.prototype.SetStrikeout",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-003",
+      "opcao": "Tachado duplo",
+      "situacaoDesign": "Sem efeito demonstrado",
+      "grupo": "Compatibilidade",
+      "controle": "Sem controle ativo",
+      "contratoOuPendencia": "DStrikeout pode ser armazenado, mas a rotina inspecionada desenha Strikeout e Underline e não consome DStrikeout. Preservar e validar DOCX; não prometer efeito.",
+      "mecanismo": "ApiTextPr.prototype.SetDoubleStrikeout",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "12-004",
+      "opcao": "Maiúsculas visuais",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formatação do marcador",
+      "controle": "Caixa: maiúsculas",
+      "contratoOuPendencia": "Caps afeta o texto literal do marcador. Os algarismos/letras gerados seguem o formato numérico; ajuda deve explicar esse alcance.",
+      "mecanismo": "ApiTextPr.prototype.SetCaps",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-005",
+      "opcao": "Versalete simulado",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formatação do marcador",
+      "controle": "Caixa: versalete",
+      "contratoOuPendencia": "SmallCaps simulado para texto literal; não é seleção automática da feature OpenType smcp.",
+      "mecanismo": "ApiTextPr.prototype.SetSmallCaps",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-006",
+      "opcao": "Sobrescrito simulado",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formatação do marcador",
+      "controle": "Ícone de sobrescrito",
+      "contratoOuPendencia": "VertAlign altera escala e baseline na rotina nativa do marcador.",
+      "mecanismo": "ApiTextPr.prototype.SetVertAlign",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-007",
+      "opcao": "Subscrito simulado",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formatação do marcador",
+      "controle": "Ícone de subscrito",
+      "contratoOuPendencia": "Exclusivo com sobrescrito. Normal explícito difere de remover VertAlign.",
+      "mecanismo": "ApiTextPr.prototype.SetVertAlign",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-008",
+      "opcao": "Espaçamento de caracteres",
+      "situacaoDesign": "Sem efeito demonstrado",
+      "grupo": "Compatibilidade",
+      "controle": "Sem controle ativo",
+      "contratoOuPendencia": "SetSpacing armazena twips. Desenho/medição do marcador percorrem pontos de código sem consumir Spacing; não oferecer tracking com efeito prometido.",
+      "mecanismo": "ApiTextPr.prototype.SetSpacing",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "12-009",
+      "opcao": "Deslocamento vertical",
+      "situacaoDesign": "Sem efeito demonstrado",
+      "grupo": "Compatibilidade",
+      "controle": "Sem controle ativo",
+      "contratoOuPendencia": "SetPosition armazena meios pontos, mas não é consumido pela rotina inspecionada do marcador; VertAlign é a alternativa confirmada, com outro significado.",
+      "mecanismo": "ApiTextPr.prototype.SetPosition",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "12-010",
+      "opcao": "Cor automática do texto",
+      "situacaoDesign": "Parcial",
+      "grupo": "Fonte do marcador",
+      "controle": "Paleta: cor automática",
+      "contratoOuPendencia": "Color.Auto é usado no desenho. Não confundir preto fixo, automático e herdado; completar os estados e a remoção no fluxo do marcador.",
+      "mecanismo": "ApiTextPr.prototype.SetColor",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-011",
+      "opcao": "Cor de tema do texto",
+      "situacaoDesign": "Parcial",
+      "grupo": "Fonte do marcador",
+      "controle": "Paleta: tema",
+      "contratoOuPendencia": "O desenho resolve cor de tema/Unifill, mas não foi demonstrado um editor completo de esquema, tint e shade nessa tela.",
+      "mecanismo": "ApiTextPr.prototype.SetColor",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-012",
+      "opcao": "Realce",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Formatação do marcador",
+      "controle": "Realce: 16 cores e Nenhum",
+      "contratoOuPendencia": "HighLight é consumido na passagem de realce do marcador. A paleta do Figma contém as 16 cores + Nenhum; a origem fica separada do valor efetivo.",
+      "mecanismo": "ApiTextPr.prototype.SetHighlight",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-013",
+      "opcao": "Fundo do caractere",
+      "situacaoDesign": "Parcial",
+      "grupo": "Formatação do marcador",
+      "controle": "Fundo, independente de Realce",
+      "contratoOuPendencia": "Shd é consumido na passagem de realce. Controle novo com amostras RGB; seletor de cor arbitrária/tema completo ainda é critério de implementação e de ampliação do protótipo.",
+      "mecanismo": "ApiTextPr.prototype.SetShd",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-014",
+      "opcao": "Preenchimento visual do texto",
+      "situacaoDesign": "Sem efeito demonstrado",
+      "grupo": "Compatibilidade",
+      "controle": "Sem controle ativo",
+      "contratoOuPendencia": "TextFill é armazenável, porém não consumido pela rotina inspecionada do marcador; não tratar como equivalente de Unifill.",
+      "mecanismo": "ApiTextPr.prototype.SetTextFill",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "12-015",
+      "opcao": "Preenchimento da cor do texto",
+      "situacaoDesign": "Parcial",
+      "grupo": "Fonte do marcador",
+      "controle": "Cor efetiva; demais preenchimentos preservados",
+      "contratoOuPendencia": "O marcador usa cor calculada de Unifill. Isso não comprova gradientes/imagens por glifo nem cobertura pública de SetFill no contexto de documento.",
+      "mecanismo": "ApiTextPr.prototype.SetFill",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-016",
+      "opcao": "Contorno do texto",
+      "situacaoDesign": "Sem efeito demonstrado",
+      "grupo": "Compatibilidade",
+      "controle": "Sem controle ativo",
+      "contratoOuPendencia": "TextOutline é armazenável, mas não consumido pela rotina inspecionada do marcador.",
+      "mecanismo": "ApiTextPr.prototype.SetOutLine",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {}
+    },
+    {
+      "id": "12-017",
+      "opcao": "Fonte ASCII",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Latina básica / ASCII · família e igual ao texto",
+      "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
+      "mecanismo": "this.Ascii",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-018",
+      "opcao": "Fonte latina estendida",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Latina estendida / HAnsi · família e igual ao texto",
+      "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
+      "mecanismo": "this.HAnsi",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-019",
+      "opcao": "Fonte do leste asiático",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Leste asiático · família e igual ao texto",
+      "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
+      "mecanismo": "this.EastAsia",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-020",
+      "opcao": "Fonte de script complexo",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Escrita complexa / CS · família e igual ao texto",
+      "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
+      "mecanismo": "this.CS",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-021",
+      "opcao": "Fonte de tema ASCII",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Latina básica · Cabeçalhos do tema / Corpo do tema",
+      "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.asciiTheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
+      "mecanismo": "this.AsciiTheme",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-022",
+      "opcao": "Fonte de tema latina estendida",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Latina estendida · Cabeçalhos do tema / Corpo do tema",
+      "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.hAnsiTheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
+      "mecanismo": "this.HAnsiTheme",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-023",
+      "opcao": "Fonte de tema asiática",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Leste asiático · Cabeçalhos do tema / Corpo do tema",
+      "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.eastAsiaTheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
+      "mecanismo": "this.EastAsiaTheme",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-024",
+      "opcao": "Fonte de tema complexa",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Escrita complexa · Cabeçalhos do tema / Corpo do tema",
+      "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.cstheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
+      "mecanismo": "this.CSTheme",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-025",
+      "opcao": "Preferência de resolução de script",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Preferência de escrita",
+      "contratoOuPendencia": "RFonts.Hint participa da classificação junto de Lang.EastAsia; representar automático/leste asiático e preservar hint CS especial. A classificação depende dos pontos de código. Origem e reset independentes do valor efetivo.",
+      "mecanismo": "this.Hint",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-026",
+      "opcao": "Tamanho de script complexo",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Tamanho complexo em pt",
+      "contratoOuPendencia": "Graphics.SetFontSlot e o medidor usam FontSizeCS no slot CS. Modelo nativo em pt; JSON szCs e ApiTextPr.SetFontSize em meios pontos. Igual ao texto remove somente a propriedade deste nível.",
+      "mecanismo": "this.FontSizeCS",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-027",
+      "opcao": "Negrito de script complexo",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "B complexo + reset individual no ⋯",
+      "contratoOuPendencia": "Graphics.SetFontSlot usa BoldCS no slot CS. False explícito difere de ausência. O rascunho por nível conserva esses estados; não copiar Bold comum para BoldCS.",
+      "mecanismo": "this.BoldCS",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-028",
+      "opcao": "Itálico de script complexo",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "I complexo + reset individual no ⋯",
+      "contratoOuPendencia": "Graphics.SetFontSlot usa ItalicCS no slot CS. False explícito difere de ausência. Não copiar Italic comum para ItalicCS.",
+      "mecanismo": "this.ItalicCS",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-029",
+      "opcao": "Forçar tratamento como script complexo",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Forçar escrita complexa",
+      "contratoOuPendencia": "CTextPr.CS influencia GetFontSlotByTextPr no alcance dos pontos de código classificados; não promete transformar todos os caracteres ASCII. Reset individual no ⋯.",
+      "mecanismo": "this.CS",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-030",
+      "opcao": "Direção do trecho de texto",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Texto RTL",
+      "contratoOuPendencia": "CTextPr.RTL participa da resolução de slot. Não é o controle Bidi/direção do parágrafo nem comprova reordenação arbitrária de símbolos. Tooltip e implementação devem manter esse alcance; reset individual no ⋯.",
+      "mecanismo": "this.RTL",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-031",
+      "opcao": "Texto oculto",
+      "situacaoDesign": "Preservar",
+      "grupo": "Recursos · Efeitos preservados",
+      "controle": "Texto oculto · somente leitura",
+      "contratoOuPendencia": "Vanish preservado no TextPr; efeito sobre o marcador não demonstrado. Sem edição ativa fictícia.",
+      "mecanismo": "this.Vanish",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-032",
+      "opcao": "Ligaturas nativas",
+      "situacaoDesign": "Preservar",
+      "grupo": "Recursos",
+      "controle": "Ligaturas nativas · somente leitura",
+      "contratoOuPendencia": "Ligatures existe no modelo, mas a rotina do marcador usa FillTextCode/MeasureCode, sem shaping. Não há Ligatures em fromToJSON.js. A ponte substitui TextPr pelo rPr parseado quando qualquer rPr muda: risco de perda de propriedade omitida pelo codec. Exigir diferenças por folha sobre cópia nativa e teste documental; não afirmar preservação por JSON integral.",
+      "mecanismo": "this.Ligatures",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-033",
+      "opcao": "Referência de fonte do tema",
+      "situacaoDesign": "Preservar",
+      "grupo": "Recursos · Efeitos preservados",
+      "controle": "Referência de fonte do tema · somente leitura",
+      "contratoOuPendencia": "FontRef não equivale a AsciiTheme/HAnsiTheme/EastAsiaTheme/CSTheme. Preservar sem normalizar e sem inferir efeito do marcador a partir do TextPr genérico.",
+      "mecanismo": "this.FontRef",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-034",
+      "opcao": "Idioma latino",
+      "situacaoDesign": "Parcial",
+      "grupo": "Formatação do marcador",
+      "controle": "Idioma",
+      "contratoOuPendencia": "Lang.Val pode influenciar os formatos por extenso. Seletor demonstrativo tem quatro idiomas + herança; implementação exige catálogo real, LCID e valor efetivo.",
+      "mecanismo": "this.Val",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-035",
+      "opcao": "Idioma do leste asiático",
+      "situacaoDesign": "Desenhado",
+      "grupo": "Escritas",
+      "controle": "Idioma asiático",
+      "contratoOuPendencia": "Lang.EastAsia participa de GetFontSlotByTextPr com Hint. Seletor demonstrativo separado de Lang.Val; implementação requer LCID, catálogo real e valor efetivo. Reset individual igual ao texto.",
+      "mecanismo": "function CLang",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-036",
+      "opcao": "Idioma bidirecional",
+      "situacaoDesign": "Preservar",
+      "grupo": "Escritas",
+      "controle": "Idioma complexo · somente leitura",
+      "contratoOuPendencia": "Lang.Bidi é distinto de Lang.Val/EastAsia. Efeito no desenho do marcador não demonstrado; preservar o valor importado, sem editor ativo fictício.",
+      "mecanismo": "function CLang",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    },
+    {
+      "id": "12-037",
+      "opcao": "Recursos OpenType de cada nível",
+      "situacaoDesign": "Consulta desenhada; efeito não demonstrado",
+      "grupo": "Recursos",
+      "controle": "Consulta por escrita, família e face + catálogo real",
+      "contratoOuPendencia": "Correção da auditoria: WriterToJSON.SerTextPr chama CTextPr.ToJson(true), que escreve fontFeatures; FromJson também lê. O JSON do nível preserva FontFeatures. A limitação demonstrada é de desenho: NumBidiDraw usa FillTextCode/MeasureCode, sem shaping das tags. Consulta de nove catálogos reais, sem botões ativos de features. Round-trip DOCX e efeito documental continuam não certificados.",
+      "mecanismo": "CNumberingLvl.TextPr.FontFeatures",
+      "origemHistorica": {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "line": 46,
+        "symbol": "this.TextPr"
+      },
+      "figmaFrames": {
+        "claro": "59:1406",
+        "escuro": "59:3157",
+        "compactoClaro": "135:25730",
+        "compactoEscuro": "135:27806"
+      }
+    }
+  ],
+  "paragraphCrossReferences": [
+    {
+      "id": "07-001",
+      "opcao": "Alinhamento horizontal",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-002",
+      "opcao": "Recuo à esquerda",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-003",
+      "opcao": "Recuo à direita",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-004",
+      "opcao": "Recuo da primeira linha",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-005",
+      "opcao": "Espaço antes em pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-006",
+      "opcao": "Espaço depois em pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-007",
+      "opcao": "Espaço antes automático",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-008",
+      "opcao": "Espaço depois automático",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-009",
+      "opcao": "Regra de entrelinha",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-010",
+      "opcao": "Valor da entrelinha",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-011",
+      "opcao": "Não espaçar parágrafos do mesmo estilo",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-012",
+      "opcao": "Manter linhas juntas",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-013",
+      "opcao": "Manter com o próximo",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-014",
+      "opcao": "Controle de viúvas e órfãs",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-015",
+      "opcao": "Quebra de página antes",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-016",
+      "opcao": "Nível estrutural",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-017",
+      "opcao": "Direção do parágrafo",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-018",
+      "opcao": "Alinhamento distribuído",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-019",
+      "opcao": "Suprimir números de linha",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-020",
+      "opcao": "Espaço antes em linhas",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-021",
+      "opcao": "Espaço depois em linhas",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-022",
+      "opcao": "Espaço antes percentual",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "07-023",
+      "opcao": "Espaço depois percentual",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-001",
+      "opcao": "Posição de cada parada",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-002",
+      "opcao": "Alinhamento de cada parada",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-003",
+      "opcao": "Remover uma tabulação herdada",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-004",
+      "opcao": "Líder sem preenchimento",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-005",
+      "opcao": "Líder com pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-006",
+      "opcao": "Líder com hífens",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-007",
+      "opcao": "Líder com ponto médio",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-008",
+      "opcao": "Líder com sublinhado",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-009",
+      "opcao": "Excluir todas as paradas próprias",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-010",
+      "opcao": "Tabulação decimal",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-011",
+      "opcao": "Tabulação de barra",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "09-012",
+      "opcao": "Tabulação de numeração interna",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-001",
+      "opcao": "Borda superior — presença: contínuo ou nenhum",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-002",
+      "opcao": "Borda superior — espessura em oitavos de ponto",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-003",
+      "opcao": "Borda superior — distância em pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-004",
+      "opcao": "Borda superior — cor rgb",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-005",
+      "opcao": "Borda inferior — presença: contínuo ou nenhum",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-006",
+      "opcao": "Borda inferior — espessura em oitavos de ponto",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-007",
+      "opcao": "Borda inferior — distância em pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-008",
+      "opcao": "Borda inferior — cor rgb",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-009",
+      "opcao": "Borda esquerda — presença: contínuo ou nenhum",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-010",
+      "opcao": "Borda esquerda — espessura em oitavos de ponto",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-011",
+      "opcao": "Borda esquerda — distância em pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-012",
+      "opcao": "Borda esquerda — cor rgb",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-013",
+      "opcao": "Borda direita — presença: contínuo ou nenhum",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-014",
+      "opcao": "Borda direita — espessura em oitavos de ponto",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-015",
+      "opcao": "Borda direita — distância em pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-016",
+      "opcao": "Borda direita — cor rgb",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-017",
+      "opcao": "Borda entre parágrafos — presença: contínuo ou nenhum",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-018",
+      "opcao": "Borda entre parágrafos — espessura em oitavos de ponto",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-019",
+      "opcao": "Borda entre parágrafos — distância em pontos",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-020",
+      "opcao": "Borda entre parágrafos — cor rgb",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-021",
+      "opcao": "Cor de tema nas bordas",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-022",
+      "opcao": "Cor de fundo do parágrafo",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-023",
+      "opcao": "Sem fundo versus fundo herdado",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-024",
+      "opcao": "Padrão de sombreamento",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-025",
+      "opcao": "Cor do padrão",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    },
+    {
+      "id": "10-026",
+      "opcao": "Fundo de tema",
+      "situacao": "Referência de ParaPr; edição e efeito no contexto de estilo vinculado ainda não demonstrados integralmente",
+      "contratoDePrecedencia": "Ver paragraphByLevelNativeRefinement; consumo do grupo não comprova efeito individual de propriedades já classificadas como sem consumo/contextuais.",
+      "consumoDoObjetoParaPrConfirmado": true,
+      "efeitoIndividual": "Preserva a classificação do estudo para esta propriedade; a mesclagem do objeto não demonstra renderização individual."
+    }
+  ],
+  "advancedFontRevision": {
+    "date": "2026-10-24",
+    "ledger": "fonte-avancada-marcador-ids.json",
+    "evidence": [
+      "fonte-avancada-marcador-escritas.png",
+      "fonte-avancada-marcador-recursos.png"
+    ],
+    "runtimeChecks": {
+      "open": true,
+      "perLevel": {
+        "level1": "Source Serif 4 · 14 pt · negrito complexo ligado",
+        "level2": "Minion 3 · 11 pt · negrito complexo desligado",
+        "roundTrip": "1→2→1 preservou valores"
+      },
+      "apply": "passou: Alterações aplicadas, Source Serif 4/14 pt/negrito complexo mantidos",
+      "cancel": "passou: alterado de 14 para 16 pt sem Aplicar; Cancelar e reabrir restaurou 14 pt e os demais valores confirmados",
+      "newList": "passou: Numeração simples redefiniu fonte complexa Minion 3, 11 pt, B/I desligados; nível 1 vinculado ao estilo aberto e nível 2 Sem estilo vinculado",
+      "resourceCatalog": "passou: Escrita complexa exibiu Source Serif 4 · Bold · 24 recursos"
+    },
+    "sourceCorrection": "SerTextPr delega a CTextPr.ToJson; FontFeatures está no JSON. A limitação é o desenho sem shaping.",
+    "applicationChanged": false
+  },
+  "paragraphByLevelNativeRefinement": {
+    "capability": "O modelo ParaPr do nível tem consumo real em dois caminhos. Não limitar o estudo a recuos/tabulações nem afirmar que toda propriedade é ignorada por estilos.",
+    "stylePath": {
+      "source": "Styles.js:8384–8425 (CStyles.Internal_Get_Pr)",
+      "effect": "ParaPr do nível é mesclado antes de ParaPr próprio do estilo que estabelece NumPr; o estilo pode prevalecer. Quando NumPr é herdado de um estilo base, a mesclagem ocorre no ponto correspondente da cadeia."
+    },
+    "directPath": {
+      "source": "Paragraph.js:11231–11244 e11320",
+      "effect": "NumPr direto válido mescla ParaPr do nível depois do estilo compilado. ParaPr direto do parágrafo é aplicado por último."
+    },
+    "getter": "CNumbering.GetParaPr em Numbering.js:238–242 retorna CNumberingLvl.GetParaPr do nível efetivo.",
+    "designImplication": "Reutilizar os grupos de Parágrafo, Tabulações e Bordas para o dono CNumberingLvl.ParaPr, com valores e restauração por nível. A prévia e a origem devem distinguir vínculo via estilo e NumPr direto; uma definição de nível pode estar sobreposta por configuração do estilo.",
+    "preservation": "Alterar somente as folhas editadas na cópia nativa do nível, preservando TextPr, PStyle, Legacy, StartOverride e campos não editados. Não aplicar SetCustomType como atalho para essas mudanças.",
+    "pending": "Composição contextual desse editor ainda pendente. As61referências do anexo precisam manter os mesmos limites de contexto e consumo já demonstrados em cada propriedade."
+  },
+  "fixedRefinementContract": "numeracao-refino-fixo-conferencia.json"
+}

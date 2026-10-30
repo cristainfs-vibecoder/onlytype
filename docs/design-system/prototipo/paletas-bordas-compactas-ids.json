@@ -1,0 +1,32 @@
+{
+  "createdNodeIds": [
+    "164:11704",
+    "164:11719",
+    "164:11734",
+    "164:11749"
+  ],
+  "mutatedNodeIds": [
+    "135:25626",
+    "135:25627",
+    "135:27702",
+    "135:27703"
+  ],
+  "roots": [
+    {
+      "id": "164:11704",
+      "name": "Compacto · Paleta · Cor da borda · Claro"
+    },
+    {
+      "id": "164:11719",
+      "name": "Compacto · Paleta · Fundo · Claro"
+    },
+    {
+      "id": "164:11734",
+      "name": "Compacto · Paleta · Cor da borda · Escuro"
+    },
+    {
+      "id": "164:11749",
+      "name": "Compacto · Paleta · Fundo · Escuro"
+    }
+  ]
+}
