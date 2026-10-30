@@ -1,0 +1,392 @@
+--- a/common/HistoryCommon.js
++++ b/common/HistoryCommon.js
+@@ -2193,6 +2193,7 @@
+ 	window['AscDFH'].historyitem_Style_Custom          = window['AscDFH'].historyitem_type_Style | 111;
+ 	window['AscDFH'].historyitem_Style_StyleId         = window['AscDFH'].historyitem_type_Style | 112;
+ 	window['AscDFH'].historyitem_Style_NoIndentAfter = window['AscDFH'].historyitem_type_Style | 113;
++	window['AscDFH'].historyitem_Style_NoSpacingAfter = window['AscDFH'].historyitem_type_Style | 114;
+ 	//------------------------------------------------------------------------------------------------------------------
+ 	// Types of changes in CStyle classs
+ 	//------------------------------------------------------------------------------------------------------------------
+--- a/configs/word.json
++++ b/configs/word.json
+@@ -490,7 +490,8 @@
+ 
+ 			"vendor/easysax.js",
+ 			"common/openxml.js",
+-			"word/Editor/ContextualFirstLine.js"
++			"word/Editor/ContextualFirstLine.js",
++			"word/Editor/ContextualParagraphSpacing.js"
+ 		],
+ 		"desktop": {
+ 			"min": [
+--- a/word/Editor/ContextualFirstLine.js
++++ b/word/Editor/ContextualFirstLine.js
+@@ -6,26 +6,27 @@
+   'use strict';
+   var names={rules:'ScopelNoIndentAfterStyles',originals:'ScopelOriginalFirstLineIndents'};
+   function property(doc,name){var all=doc.CustomProperties.getAllProperties();for(var i=0;i<all.length;i++)if(all[i].asc_getName()===name)return all[i].asc_getValue();return null;}
+-  function decode(raw){if(!raw)return null;var data=JSON.parse(raw);if(data.version!==1&&data.version!==2)throw Error('Unsupported contextual indent metadata version');if(!Array.isArray(data.styles)||data.styles.some(function(id){return typeof id!=='string'||!id||id.length>256;}))throw Error('Invalid contextual indent style identities');return data;}
++  function decode(raw){if(!raw)return null;var data=JSON.parse(raw);if(data.version!==1&&data.version!==2&&data.version!==3)throw Error('Unsupported contextual indent metadata version');if(!Array.isArray(data.styles)||data.styles.some(function(entry){var id=data.version===3?entry&&entry.id:entry;return typeof id!=='string'||!id||id.length>256||data.version===3&&typeof entry.value!=='boolean';}))throw Error('Invalid contextual indent style identities');return data;}
+   function withoutHistory(fn){AscCommon.History.TurnOff();try{return fn();}finally{AscCommon.History.TurnOn();}}
+   function remove(doc,name){var all=doc.CustomProperties.getAllProperties();for(var i=0;i<all.length;i++)if(all[i].asc_getName()===name){doc.CustomProperties.RemoveProperty(i);return;}}
+-  function enabled(doc,id){var style=doc.GetStyles().Get(id);return Boolean(style&&style.NoIndentAfter);}
+-  function set(doc,id,value){var style=doc.GetStyles().Get(id);if(!style||style.Get_Type()!==1||typeof value!=='boolean')throw Error('Invalid paragraph style rule');style.Set_NoIndentAfter(value);return true;}
++  function enabled(doc,id){var styles=doc.GetStyles(),seen=new Set();while(id&&!seen.has(id)){seen.add(id);var style=styles.Get(id);if(!style)return false;if(typeof style.NoIndentAfter==='boolean')return style.NoIndentAfter;id=style.BasedOn;}return false;}
++  function set(doc,id,value){var style=doc.GetStyles().Get(id);if(!style||style.Get_Type()!==1||value!==null&&typeof value!=='boolean')throw Error('Invalid paragraph style rule');style.Set_NoIndentAfter(value===null?undefined:value);return true;}
+   function applies(p){var doc=p.GetLogicDocument(),previous=p.Get_DocumentPrev();if(!doc||!(previous instanceof AscWord.Paragraph)||previous.Parent!==p.Parent)return false;return enabled(doc,previous.Style_Get()||doc.GetStyles().Get_Default_Paragraph());}
+   function project(p,copy){if(applies(p))copy.Ind.FirstLine=0;return copy;}
+   function prepare(doc){
+     if(!doc.CustomProperties)return;
+-    var styles=doc.GetStyles().Style,ids=Object.keys(styles).filter(function(id){return styles[id].Get_Type()===1&&styles[id].NoIndentAfter===true;}).sort();
+-    if(!ids.length&&!property(doc,names.rules)&&!property(doc,names.originals))return;
+-    withoutHistory(function(){doc.CustomProperties.AddProperty(names.rules,AscCommon.c_oVariantTypes.vtLpwstr,JSON.stringify({version:2,styles:ids}));remove(doc,names.originals);});
++    var styles=doc.GetStyles().Style,entries=Object.keys(styles).filter(function(id){return styles[id].Get_Type()===1&&typeof styles[id].NoIndentAfter==='boolean';}).sort().map(function(id){return {id:id,value:styles[id].NoIndentAfter};});
++    // Version 3 is written even for an empty set: absence is intentional inheritance.
++    withoutHistory(function(){doc.CustomProperties.AddProperty(names.rules,AscCommon.c_oVariantTypes.vtLpwstr,JSON.stringify({version:3,styles:entries}));remove(doc,names.originals);});
+   }
+   function restore(doc,sourceStyles){
+     if(!doc.CustomProperties)return;
+-    var data=decode(property(doc,names.rules));if(!data)return;
++    var data=decode(property(doc,names.rules));
+     var snapshot=null,raw=property(doc,names.originals);
+-    if(data.version===1&&raw){snapshot=JSON.parse(raw);if(snapshot.version!==1||!snapshot.paragraphs||Array.isArray(snapshot.paragraphs)||Object.values(snapshot.paragraphs).some(function(v){return v!==null&&(!Number.isFinite(v)||Math.abs(v)>558.81);}))throw Error('Invalid contextual indent snapshot');}
++    if(data&&data.version===1&&raw){snapshot=JSON.parse(raw);if(snapshot.version!==1||!snapshot.paragraphs||Array.isArray(snapshot.paragraphs)||Object.values(snapshot.paragraphs).some(function(v){return v!==null&&(!Number.isFinite(v)||Math.abs(v)>558.81);}))throw Error('Invalid contextual indent snapshot');}
+     withoutHistory(function(){
+-      data.styles.forEach(function(id){var entry=sourceStyles[id];if(entry&&doc.GetStyles().Get(entry.style.Get_Id())&&entry.style.Get_Type()===1)entry.style.Set_NoIndentAfter(true);});
++      Object.keys(sourceStyles).forEach(function(id){var entry=sourceStyles[id],style=entry&&entry.style;if(style&&doc.GetStyles().Get(style.Get_Id())&&style.Get_Type()===1){if(data&&data.version===3)style.Set_NoIndentAfter(undefined);else if(typeof style.NoIndentAfter!=='boolean')style.Set_NoIndentAfter(false);}});
++      if(data)data.styles.forEach(function(item){var id=data.version===3?item.id:item,entry=sourceStyles[id];if(entry&&doc.GetStyles().Get(entry.style.Get_Id())&&entry.style.Get_Type()===1)entry.style.Set_NoIndentAfter(data.version===3?item.value:true);});
+       // Revision 1 materialized zero in DOCX. Migrate only unchanged zeros;
+       // a nonzero value is an external edit and must never be overwritten.
+       if(snapshot){var ps=doc.GetAllParagraphs(),counts={};ps.forEach(function(p){var id=String(p.GetParaId());counts[id]=(counts[id]||0)+1;});ps.forEach(function(p){var id=String(p.GetParaId());if(counts[id]!==1||p.Pr.Ind.FirstLine!==0||!Object.prototype.hasOwnProperty.call(snapshot.paragraphs,id))return;var value=snapshot.paragraphs[id];p.Pr.Ind.FirstLine=value===null?undefined:value;p.CompiledPr.NeedRecalc=true;});}
+--- /dev/null
++++ b/word/Editor/ContextualParagraphSpacing.js
+@@ -0,0 +1,71 @@
++/* Native style rule, SDK 10.0.0-169. Only compiled layout is projected;
++ * DOCX keeps original spacing and transports the rule as document metadata. */
++(function (window) {
++  'use strict';
++  var name = 'ScopelNoSpacingAfterStyles';
++  function property(doc) {
++    var all = doc.CustomProperties.getAllProperties();
++    for (var i = 0; i < all.length; i++) if (all[i].asc_getName() === name) return all[i].asc_getValue();
++    return null;
++  }
++  function enabled(doc, id) {
++    var styles = doc.GetStyles(), seen = new Set();
++    while (id && !seen.has(id)) {
++      seen.add(id);
++      var style = styles.Get(id);
++      if (!style) return false;
++      if (typeof style.NoSpacingAfter === 'boolean') return style.NoSpacingAfter;
++      id = style.BasedOn;
++    }
++    return false;
++  }
++  function set(doc, id, value) {
++    var style = doc.GetStyles().Get(id);
++    if (!style || style.Get_Type() !== 1 || value !== null && typeof value !== 'boolean') throw Error('Invalid contextual spacing rule');
++    style.Set_NoSpacingAfter(value === null ? undefined : value);
++    return true;
++  }
++  function project(paragraph, copy, previous) {
++    var doc = paragraph.GetLogicDocument();
++    if (!doc) return copy;
++    var styles = doc.GetStyles();
++    if (enabled(doc, paragraph.Style_Get() || styles.Get_Default_Paragraph())) copy.Spacing.After = 0;
++    // Previous is resolved by the native layout, respecting frames and stories.
++    if (previous instanceof AscWord.Paragraph && enabled(doc, previous.Style_Get() || styles.Get_Default_Paragraph())) copy.Spacing.Before = 0;
++    return copy;
++  }
++  function withoutHistory(fn) {
++    AscCommon.History.TurnOff();
++    try { fn(); } finally { AscCommon.History.TurnOn(); }
++  }
++  function prepare(doc) {
++    if (!doc.CustomProperties) return;
++    var styles = doc.GetStyles().Style;
++    var entries = Object.keys(styles).filter(function (id) { return styles[id].Get_Type() === 1 && typeof styles[id].NoSpacingAfter === 'boolean'; }).sort().map(function (id) { return { id: id, value: styles[id].NoSpacingAfter }; });
++    if (!entries.length && property(doc) === null) return;
++    withoutHistory(function () { doc.CustomProperties.AddProperty(name, AscCommon.c_oVariantTypes.vtLpwstr, JSON.stringify({ version: 1, styles: entries })); });
++  }
++  function restore(doc, sourceStyles) {
++    if (!doc.CustomProperties) return;
++    var data;
++    try { data = JSON.parse(property(doc)); } catch (error) { return; }
++    if (!data || data.version !== 1 || !Array.isArray(data.styles) || data.styles.length > 10000) return;
++    var seen = new Set();
++    if (data.styles.some(function (entry) {
++      if (!entry || typeof entry.id !== 'string' || !entry.id || entry.id.length > 256 || typeof entry.value !== 'boolean' || seen.has(entry.id)) return true;
++      seen.add(entry.id);
++      return false;
++    })) return;
++    withoutHistory(function () {
++      Object.keys(sourceStyles).forEach(function (id) {
++        var style = sourceStyles[id] && sourceStyles[id].style;
++        if (style && doc.GetStyles().Get(style.Get_Id()) === style && style.Get_Type() === 1) style.Set_NoSpacingAfter(undefined);
++      });
++      data.styles.forEach(function (entry) {
++        var style = sourceStyles[entry.id] && sourceStyles[entry.id].style;
++        if (style && doc.GetStyles().Get(style.Get_Id()) === style && style.Get_Type() === 1) style.Set_NoSpacingAfter(entry.value);
++      });
++    });
++  }
++  window.AscWord.ContextualParagraphSpacing = { name: name, enabled: enabled, set: set, project: project, prepare: prepare, restore: restore };
++})(window);
+--- a/word/Editor/Paragraph.js
++++ b/word/Editor/Paragraph.js
+@@ -10906,6 +10906,8 @@
+ 		PrevEl = PrevEl.GetLastElement();
+ 	}
+ 
++	var spacingPrevious = PrevEl;
++
+ 	if (PrevEl && PrevEl.IsParagraph())
+ 	{
+ 		var oPrevPr = PrevEl.Get_CompiledPr2(false).ParaPr;
+@@ -11111,6 +11113,7 @@
+ 	}
+ 
+ 	AscWord.ContextualFirstLine.project(this, Pr.ParaPr);
++	AscWord.ContextualParagraphSpacing.project(this, Pr.ParaPr, spacingPrevious);
+ 	return Pr;
+ };
+ Paragraph.prototype.getCompiledPr = function()
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -189,7 +189,8 @@
+ 	Style_Personal: 23,
+ 	Style_PersonalCompose: 24,
+ 	Style_PersonalReply: 25,
+-	Style_NoIndentAfter: 26
++	Style_NoIndentAfter: 26,
++	Style_NoSpacingAfter: 27
+ };
+ var c_oSerProp_tblStylePrType = {
+ 	TblStylePr: 0,
+@@ -1947,6 +1948,7 @@
+ 	this.WriteMainTableContent = function()
+     {
+ 		AscWord.ContextualFirstLine.prepare(this.Document);
++		AscWord.ContextualParagraphSpacing.prepare(this.Document);
+ 		var t = this;
+         //Write SignatureTable
+         this.WriteTable(c_oSerTableTypes.Signature, new BinarySigTableWriter(this.memory, this.Document));
+@@ -2297,7 +2299,8 @@
+ 			this.memory.WriteByte(c_oSer_sts.Style_Link);
+ 			this.memory.WriteString2(style.Link);
+ 		}
+-        this.bs.WriteItem(c_oSer_sts.Style_NoIndentAfter, function(){oThis.memory.WriteBool(style.NoIndentAfter === true);});
++        if (style.NoIndentAfter !== undefined) this.bs.WriteItem(c_oSer_sts.Style_NoIndentAfter, function(){oThis.memory.WriteBool(style.NoIndentAfter === true);});
++        if (style.NoSpacingAfter !== undefined) this.bs.WriteItem(c_oSer_sts.Style_NoSpacingAfter, function(){oThis.memory.WriteBool(style.NoSpacingAfter === true);});
+         //qFormat
+         if(null != style.qFormat)
+             this.bs.WriteItem(c_oSer_sts.Style_qFormat, function(){oThis.memory.WriteBool(style.qFormat);});
+@@ -7892,7 +7895,10 @@
+ 		this.PreLoadPrepare(bClearStreamOnly, true);
+ 		this.ReadMainTable();
+ 		this.PostLoadPrepare(undefined, true);
+-		if (!this.openParams.bCopyPaste) AscWord.ContextualFirstLine.restore(this.Document, this.oReadResult.styles);
++		if (!this.openParams.bCopyPaste) {
++			AscWord.ContextualFirstLine.restore(this.Document, this.oReadResult.styles);
++			AscWord.ContextualParagraphSpacing.restore(this.Document, this.oReadResult.styles);
++		}
+ 		return true;
+ 	};
+     this.Read = function(data)
+@@ -9017,6 +9023,8 @@
+ 			style.Set_Link(this.stream.GetString2LE(length));
+         else if(c_oSer_sts.Style_NoIndentAfter == type)
+             style.Set_NoIndentAfter(this.stream.GetBool());
++        else if(c_oSer_sts.Style_NoSpacingAfter == type)
++            style.Set_NoSpacingAfter(this.stream.GetBool());
+         else if(c_oSer_sts.Style_qFormat == type)
+             style.Set_QFormat(this.stream.GetBool());
+         else if(c_oSer_sts.Style_uiPriority == type)
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -255,7 +255,8 @@
+     this.Type    = (null != type ? type : styletype_Paragraph);
+     this.Link    = null;
+     this.Custom  = false;
+-    this.NoIndentAfter = false;
++    this.NoIndentAfter = undefined;
++    this.NoSpacingAfter = undefined;
+ 
+     this.qFormat        = null;// false
+     this.uiPriority     = null;// -1
+@@ -300,6 +301,7 @@
+ 
+         Style.Name           = this.Name;
+         Style.NoIndentAfter  = this.NoIndentAfter;
++        Style.NoSpacingAfter = this.NoSpacingAfter;
+         Style.BasedOn        = this.BasedOn;
+         Style.Next           = this.Next;
+         Style.Type           = this.Type;
+@@ -342,6 +344,7 @@
+ 
+ 		this.Set_Name(style.Name);
+ 		this.Set_NoIndentAfter(style.NoIndentAfter);
++		this.Set_NoSpacingAfter(style.NoSpacingAfter);
+ 		this.Set_BasedOn(style.BasedOn);
+ 		this.Set_Next(style.Next);
+ 		this.Set_Type(style.Type);
+@@ -641,11 +644,20 @@
+ 
+ 	Set_NoIndentAfter : function(Value)
+ 	{
+-		Value = Value === true;
++		Value = Value === null ? undefined : Value;
++		if (Value !== undefined && typeof Value !== "boolean") throw Error("Invalid contextual indent rule");
+ 		if (this.NoIndentAfter === Value) return;
+ 		AscCommon.History.Add(new CChangesStyleNoIndentAfter(this, this.NoIndentAfter, Value));
+ 		this.NoIndentAfter = Value;
+ 	},
++	Set_NoSpacingAfter : function(Value)
++	{
++		Value = Value === null ? undefined : Value;
++		if (Value !== undefined && typeof Value !== "boolean") throw Error("Invalid contextual indent rule");
++		if (this.NoSpacingAfter === Value) return;
++		AscCommon.History.Add(new CChangesStyleNoSpacingAfter(this, this.NoSpacingAfter, Value));
++		this.NoSpacingAfter = Value;
++	},
+ 
+ 	Set_Link : function(Value)
+ 	{
+@@ -701,7 +713,8 @@
+ 
+     Clear : function(Name, BasedOnId, NextId, Type)
+     {
+-        this.Set_NoIndentAfter(false);
++        this.Set_NoIndentAfter(undefined);
++        this.Set_NoSpacingAfter(undefined);
+         this.Set_Name(Name);
+         this.Set_BasedOn(BasedOnId);
+         this.Set_Next(NextId);
+@@ -5944,7 +5957,7 @@
+ 
+     isEqual: function(cStyles, isSimplifyName)
+     {
+-        if (Boolean(this.NoIndentAfter) !== Boolean(cStyles.NoIndentAfter)) return false;
++        if (this.NoIndentAfter !== cStyles.NoIndentAfter || this.NoSpacingAfter !== cStyles.NoSpacingAfter) return false;
+         var result = false;
+         if(this.BasedOn == cStyles.BasedOn && this.GetName(isSimplifyName) == cStyles.GetName(isSimplifyName) && this.Next == cStyles.Next && this.Type == cStyles.Type && this.hidden == cStyles.hidden)
+         {
+@@ -5965,7 +5978,8 @@
+             || this.BasedOn !== oStyle.BasedOn
+             || this.Next !== oStyle.Next
+             || this.Type !== oStyle.Type
+-            || Boolean(this.NoIndentAfter) !== Boolean(oStyle.NoIndentAfter)
++            || this.NoIndentAfter !== oStyle.NoIndentAfter
++            || this.NoSpacingAfter !== oStyle.NoSpacingAfter
+             || this.Link !== oStyle.Link
+             || this.StyleId !== oStyle.StyleId
+             || this.qFormat !== oStyle.qFormat
+@@ -6002,7 +6016,7 @@
+ 
+ 	Is_Similar : function(oStyle, bSkipLink)
+     {
+-        if (Boolean(this.NoIndentAfter) !== Boolean(oStyle.NoIndentAfter)) return false;
++        if (this.NoIndentAfter !== oStyle.NoIndentAfter || this.NoSpacingAfter !== oStyle.NoSpacingAfter) return false;
+ 		if (this.BasedOn && oStyle.BasedOn)
+ 		{
+ 			let oStyles = this.Parent;
+@@ -6107,6 +6121,7 @@
+             case AscDFH.historyitem_Style_UnhideWhenUsed  :
+             case AscDFH.historyitem_Style_Link            :
+             case AscDFH.historyitem_Style_NoIndentAfter   :
++            case AscDFH.historyitem_Style_NoSpacingAfter  :
+             {
+                 bNeedRecalc = true;
+                 break;
+@@ -6212,7 +6227,8 @@
+         this.private_WriterUndefinedNullBool(Writer, this.hidden);
+         this.private_WriterUndefinedNullBool(Writer, this.semiHidden);
+         this.private_WriterUndefinedNullBool(Writer, this.unhideWhenUsed);
+-        Writer.WriteBool(this.NoIndentAfter === true);
++        Writer.WriteByte(this.NoIndentAfter === undefined ? 2 : this.NoIndentAfter === true ? 1 : 0);
++        Writer.WriteByte(this.NoSpacingAfter === undefined ? 2 : this.NoSpacingAfter === true ? 1 : 0);
+ 
+         this.TextPr.Write_ToBinary(Writer);
+         this.ParaPr.Write_ToBinary(Writer);
+@@ -6380,7 +6396,10 @@
+         this.hidden         = this.private_ReadUndefinedNullBool(Reader);
+         this.semiHidden     = this.private_ReadUndefinedNullBool(Reader);
+         this.unhideWhenUsed = this.private_ReadUndefinedNullBool(Reader);
+-        this.NoIndentAfter = Reader.GetBool();
++        var contextualRule = Reader.GetUChar();
++        this.NoIndentAfter = contextualRule === 2 ? undefined : contextualRule === 1;
++        var spacingRule = Reader.GetUChar();
++        this.NoSpacingAfter = spacingRule === 2 ? undefined : spacingRule === 1;
+ 
+         this.TextPr.Read_FromBinary(Reader);
+         this.ParaPr.Read_FromBinary(Reader);
+--- a/word/Editor/StylesChanges.js
++++ b/word/Editor/StylesChanges.js
+@@ -64,6 +64,7 @@
+ AscDFH.changesFactory[AscDFH.historyitem_Style_UnhideWhenUsed]  = CChangesStyleUnhideWhenUsed;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_Link]            = CChangesStyleLink;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_NoIndentAfter] = CChangesStyleNoIndentAfter;
++AscDFH.changesFactory[AscDFH.historyitem_Style_NoSpacingAfter] = CChangesStyleNoSpacingAfter;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_Custom]          = CChangesStyleCustom;
+ AscDFH.changesFactory[AscDFH.historyitem_Style_StyleId]         = CChangesStyleStyleId;
+ 
+@@ -102,6 +103,7 @@
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_SemiHidden]      = [AscDFH.historyitem_Style_SemiHidden];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_UnhideWhenUsed]  = [AscDFH.historyitem_Style_UnhideWhenUsed];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_NoIndentAfter] = [AscDFH.historyitem_Style_NoIndentAfter];
++AscDFH.changesRelationMap[AscDFH.historyitem_Style_NoSpacingAfter] = [AscDFH.historyitem_Style_NoSpacingAfter];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_Link]            = [AscDFH.historyitem_Style_Link];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Style_StyleId]         = [AscDFH.historyitem_Style_StyleId];
+ 
+@@ -1060,4 +1062,13 @@
+ CChangesStyleNoIndentAfter.prototype = Object.create(CChangesStyleBaseBoolProperty.prototype);
+ CChangesStyleNoIndentAfter.prototype.constructor = CChangesStyleNoIndentAfter;
+ CChangesStyleNoIndentAfter.prototype.Type = AscDFH.historyitem_Style_NoIndentAfter;
+-CChangesStyleNoIndentAfter.prototype.private_SetValue = function(Value) { this.Class.NoIndentAfter = Value === true; };
++CChangesStyleNoIndentAfter.prototype.private_SetValue = function(Value) { this.Class.NoIndentAfter = Value === null ? undefined : Value; };
++
++function CChangesStyleNoSpacingAfter(Class, Old, New)
++{
++	CChangesStyleBaseBoolProperty.call(this, Class, Old, New);
++}
++CChangesStyleNoSpacingAfter.prototype = Object.create(CChangesStyleBaseBoolProperty.prototype);
++CChangesStyleNoSpacingAfter.prototype.constructor = CChangesStyleNoSpacingAfter;
++CChangesStyleNoSpacingAfter.prototype.Type = AscDFH.historyitem_Style_NoSpacingAfter;
++CChangesStyleNoSpacingAfter.prototype.private_SetValue = function(Value) { this.Class.NoSpacingAfter = Value === null ? undefined : Value; };
+--- a/word/apiBuilder.js
++++ b/word/apiBuilder.js
+@@ -17165,8 +17165,15 @@
+ 		return AscWord.ContextualFirstLine.enabled(private_GetLogicDocument(), this.Style.Get_Id());
+ 	};
+ 	ApiStyle.prototype.SetNoIndentAfter = function(value) {
+-		if (this.GetType() !== 'paragraph' || typeof value !== 'boolean') return false;
++		if (this.GetType() !== 'paragraph' || value !== null && typeof value !== 'boolean') return false;
+ 		return AscWord.ContextualFirstLine.set(private_GetLogicDocument(), this.Style.Get_Id(), value);
++	};
++	ApiStyle.prototype.GetNoSpacingAfter = function() {
++		return AscWord.ContextualParagraphSpacing.enabled(private_GetLogicDocument(), this.Style.Get_Id());
++	};
++	ApiStyle.prototype.SetNoSpacingAfter = function(value) {
++		if (this.GetType() !== 'paragraph' || value !== null && typeof value !== 'boolean') return false;
++		return AscWord.ContextualParagraphSpacing.set(private_GetLogicDocument(), this.Style.Get_Id(), value);
+ 	};
+ 	ApiStyle.prototype.SetName = function(sStyleName)
+ 	{
+@@ -17429,6 +17436,7 @@
+ 		var oWriter = new AscJsonConverter.WriterToJSON();
+ 		var oJSON = oWriter.SerWordStyle(this.Style);
+ 		oJSON["noIndentAfter"] = this.GetNoIndentAfter();
++		oJSON["noSpacingAfter"] = this.GetNoSpacingAfter();
+ 		if (bWriteNumberings)
+ 			oJSON["numbering"] = oWriter.jsonWordNumberings;
+ 		return JSON.stringify(oJSON);
+@@ -35351,6 +35359,8 @@
+ 	ApiStyle.prototype["GetName"]                    = ApiStyle.prototype.GetName;
+ 	ApiStyle.prototype["GetNoIndentAfter"] = ApiStyle.prototype.GetNoIndentAfter;
+ 	ApiStyle.prototype["SetNoIndentAfter"] = ApiStyle.prototype.SetNoIndentAfter;
++	ApiStyle.prototype["GetNoSpacingAfter"] = ApiStyle.prototype.GetNoSpacingAfter;
++	ApiStyle.prototype["SetNoSpacingAfter"] = ApiStyle.prototype.SetNoSpacingAfter;
+ 	ApiStyle.prototype["SetName"]                    = ApiStyle.prototype.SetName;
+ 	ApiStyle.prototype["GetType"]                    = ApiStyle.prototype.GetType;
+ 	ApiStyle.prototype["GetTextPr"]                  = ApiStyle.prototype.GetTextPr;

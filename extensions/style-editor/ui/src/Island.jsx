@@ -1,14 +1,18 @@
 /* Origem: SuperDoc/prototypes/editor-de-estilos/src/Island.jsx; cópia local para o ONLYOFFICE. */
+import { useInheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { ArrowResetRegular } from '@fluentui/react-icons';
 import { IconButton } from './shared/components/ui.jsx';
 
 /** Ilha estática do inspetor do Quill: mesma superfície, cabeçalho de 38 px. */
-export function Island({ title, onReset, children, className = '' }) {
+export function Island({ title, onReset, resetLabel, actions, children, className = '' }) {
+  const { presentation } = useInheritanceScope();
+  if (presentation === 'paragraph') onReset = undefined;
   return <section className={`inspector-accordion is-open sd-island ${className}`.trim()}>
-    <header className="sd-island-head">
+    {(title || onReset) && <header className="sd-island-head">
       <h3>{title}</h3>
-      {onReset && <IconButton label={'Herdar ' + title.toLocaleLowerCase('pt-BR')} onClick={onReset}><ArrowResetRegular /></IconButton>}
-    </header>
+      {actions && <div className="sd-island-actions">{actions}</div>}
+      {onReset && <IconButton label={resetLabel || 'Herdar ' + title.toLocaleLowerCase('pt-BR')} onClick={onReset}><ArrowResetRegular /></IconButton>}
+    </header>}
     <div className="accordion-content">{children}</div>
   </section>;
 }

@@ -8,10 +8,10 @@ const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const xml = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-export async function buildDesktop({ output = join(root, 'bin/ONLYOFFICE Local.app'), execute = run } = {}) {
+export async function buildDesktop({ output = join(root, 'bin/OnlyOffice.app'), execute = run } = {}) {
   await mkdir(dirname(output), { recursive: true });
   const staging = await mkdtemp(join(dirname(output), '.onlyoffice-desktop-build-'));
-  const bundle = join(staging, 'ONLYOFFICE Local.app');
+  const bundle = join(staging, 'OnlyOffice.app');
   const contents = join(bundle, 'Contents');
   const macOS = join(contents, 'MacOS');
   const backup = output + '.previous';
@@ -29,8 +29,14 @@ export async function buildDesktop({ output = join(root, 'bin/ONLYOFFICE Local.a
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>local.onlyoffice.desktop</string>
 <key>CFBundleExecutable</key><string>onlyoffice-desktop</string>
-<key>CFBundleName</key><string>ONLYOFFICE Local</string>
-<key>CFBundleDisplayName</key><string>ONLYOFFICE Local</string>
+<key>CFBundleName</key><string>OnlyOffice</string>
+<key>CFBundleDisplayName</key><string>OnlyOffice</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>Documento Word</string>
+<key>CFBundleTypeRole</key><string>Editor</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>org.openxmlformats.wordprocessingml.document</string></array>
+</dict></array>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>

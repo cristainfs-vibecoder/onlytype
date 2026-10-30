@@ -1,5 +1,6 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
+import { pipeline } from 'node:stream/promises';
 import { open, rename, rm, readFile, mkdtemp } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { dirname, extname, resolve, join } from 'node:path';
@@ -29,6 +30,8 @@ export async function native(...args) {
       ({ stdout } = await execute(helper, args, { timeout: 120000, maxBuffer: args[0] === 'font-catalog' ? 33554432 : 65536 }));
     }
   } catch (error) {
+    console.error('Falha no helper nativo:', JSON.stringify({ operation: args[0], code: error.code, signal: error.signal,
+      killed: Boolean(error.killed), stdoutBytes: Buffer.byteLength(error.stdout || ''), stderrBytes: Buffer.byteLength(error.stderr || '') }));
     if (!error.stdout) throw failure('FILE_ERROR', 'Não foi possível acessar o arquivo pelo macOS.');
     stdout = error.stdout;
   } finally {
@@ -36,7 +39,10 @@ export async function native(...args) {
   }
   let result;
   try { result = JSON.parse(stdout); }
-  catch { throw failure('FILE_ERROR', 'Não foi possível acessar o arquivo pelo macOS.'); }
+  catch {
+    console.error('Resposta inválida do helper nativo:', JSON.stringify({ operation: args[0], stdoutBytes: Buffer.byteLength(stdout || '') }));
+    throw failure('FILE_ERROR', 'Não foi possível acessar o arquivo pelo macOS.');
+  }
   if (result.error) throw failure(result.error, result.message, result.error === 'CONFLICT' ? 409 : 400);
   return result;
 }
@@ -57,6 +63,28 @@ export async function atomicWrite(path, bytes) {
     await rm(temporary, { force: true });
   }
 }
+async function validateXMLPart(path, part) {
+  // Stream the part through the system parser without buffering the inflated XML.
+  // Keep parser limits and disable network access; never expand external entities.
+  const extraction = spawn('/usr/bin/unzip', ['-p', resolve(path), part], {
+    stdio: ['ignore', 'pipe', 'ignore'], timeout: 15000, killSignal: 'SIGKILL',
+  });
+  const parsing = spawn('/usr/bin/xmllint', ['--stream', '--nonet', '--noout', '-'], {
+    stdio: ['pipe', 'ignore', 'ignore'], timeout: 15000, killSignal: 'SIGKILL',
+  });
+  const completed = child => new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', code => code === 0 ? resolve() : reject(new Error('XML inválido.')));
+  });
+  const jobs = [completed(extraction), completed(parsing), pipeline(extraction.stdout, parsing.stdin)];
+  try { await Promise.all(jobs); }
+  catch (error) {
+    extraction.kill('SIGKILL');
+    parsing.kill('SIGKILL');
+    await Promise.allSettled(jobs);
+    throw error;
+  }
+}
 export async function validateDocument(path, extension = extname(path).slice(1).toLowerCase()) {
   if (!formats[extension]) throw failure('FORMAT', 'Use DOCX, DOTX, XLSX, PPTX ou PDF para editar o original sem conversão de formato.');
   if (extension === 'pdf') {
@@ -74,6 +102,8 @@ export async function validateDocument(path, extension = extname(path).slice(1).
     const { stdout } = await execute('/usr/bin/unzip', ['-Z1', resolve(path)], { timeout: 15000, maxBuffer: 1048576 });
     const entries = stdout.split('\n');
     if (!entries.includes('[Content_Types].xml') || !entries.includes(part)) throw new Error('missing parts');
+    await validateXMLPart(path, '\\[Content_Types\\].xml');
+    await validateXMLPart(path, part);
     if (extension === 'dotx') {
       const { stdout: types } = await execute('/usr/bin/unzip', ['-p', resolve(path), '\\[Content_Types\\].xml'], { timeout: 15000, maxBuffer: 1048576 });
       const main = types.match(/<Override\b(?=[^>]*\bPartName=["']\/word\/document\.xml["'])[^>]*>/)?.[0];

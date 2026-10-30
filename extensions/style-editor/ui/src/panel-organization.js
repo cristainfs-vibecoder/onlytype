@@ -1,26 +1,28 @@
 const groups = [['headings', 'Títulos'], ['body', 'Textos'], ['quotes', 'Citações'], ['notes', 'Notas e elementos'], ['toc', 'Sumários'], ['characters', 'Caractere'], ['other', 'Outros']];
 const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
 export const normalizeName = value => String(value).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
-// Runtime SDK ids change on reopening. This is only a presentation preference.
+// Runtime SDK ids change on reopening. Names and types also survive copies and documents created from a DOTX.
 export const styleKey = style => JSON.stringify([style.type, style.name]);
 export const defaultOrganization = () => ({ version: 1, view: 'groups', sort: 'az', groupSort: 'structure', groups: groups.map(([id, name]) => ({ id, name })), closed: ['body', 'quotes', 'notes', 'toc', 'characters', 'other'], overrides: {}, orders: {}, next: 1 });
 
-export function readOrganization(json) {
+export function parseOrganization(json) {
   const fallback = defaultOrganization();
-  try {
-    if (!json || json.length > 262144) return fallback;
-    const data = JSON.parse(json);
-    if (data.version !== 1 || !Array.isArray(data.groups) || data.groups.length > 30) return fallback;
-    const valid = data.groups.every(g => g && typeof g.id === 'string' && /^(headings|body|quotes|notes|toc|characters|other|custom-\d+)$/.test(g.id) && typeof g.name === 'string' && g.name.trim().length > 0 && g.name.length <= 60);
-    const ids = new Set(data.groups.map(g => g.id));
-    if (!valid || ids.size !== data.groups.length || groups.some(([id]) => !ids.has(id))) return fallback;
-    return { ...fallback, groups: data.groups.map(({ id, name }) => ({ id, name })),
-      view: data.view === 'list' ? 'list' : 'groups', sort: ['az', 'za', 'original', 'manual'].includes(data.sort) ? data.sort : 'az', groupSort: data.groupSort === 'manual' ? 'manual' : 'structure',
-      closed: Array.isArray(data.closed) ? data.closed.filter(id => ids.has(id)) : fallback.closed,
-      overrides: Object.fromEntries(Object.entries(data.overrides || {}).filter(([key, id]) => key.length < 1024 && ids.has(id))),
-      orders: Object.fromEntries(Object.entries(data.orders || {}).filter(([id, keys]) => (['_all', '_original'].includes(id) || ids.has(id)) && Array.isArray(keys) && keys.length <= 5000 && keys.every(key => typeof key === 'string' && key.length < 1024))),
-      next: Number.isSafeInteger(data.next) && data.next > 0 ? data.next : 1 };
-  } catch { return fallback; }
+  if (!json || json.length > 262144) throw Error('Organização de estilos inválida ou incompatível.');
+  const data = JSON.parse(json);
+  if (data.version !== 1 || !Array.isArray(data.groups) || data.groups.length > 30) throw Error('Organização de estilos inválida ou incompatível.');
+  const valid = data.groups.every(g => g && typeof g.id === 'string' && /^(headings|body|quotes|notes|toc|characters|other|custom-\d+)$/.test(g.id) && typeof g.name === 'string' && g.name.trim().length > 0 && g.name.length <= 60);
+  const ids = new Set(data.groups.map(g => g.id));
+  if (!valid || ids.size !== data.groups.length || groups.some(([id]) => !ids.has(id))) throw Error('Organização de estilos inválida ou incompatível.');
+  return { ...fallback, groups: data.groups.map(({ id, name }) => ({ id, name })),
+    view: data.view === 'list' ? 'list' : 'groups', sort: ['az', 'za', 'original', 'manual'].includes(data.sort) ? data.sort : 'az', groupSort: data.groupSort === 'manual' ? 'manual' : 'structure',
+    closed: Array.isArray(data.closed) ? data.closed.filter(id => ids.has(id)) : fallback.closed,
+    overrides: Object.fromEntries(Object.entries(data.overrides || {}).filter(([key, id]) => key.length < 1024 && ids.has(id))),
+    orders: Object.fromEntries(Object.entries(data.orders || {}).filter(([id, keys]) => (['_all', '_original'].includes(id) || ids.has(id)) && Array.isArray(keys) && keys.length <= 5000 && keys.every(key => typeof key === 'string' && key.length < 1024))),
+    next: Number.isSafeInteger(data.next) && data.next > 0 ? data.next : 1 };
+}
+
+export function readOrganization(json) {
+  try { return parseOrganization(json); } catch { return defaultOrganization(); }
 }
 
 function automaticGroup(style, byId) {
@@ -148,4 +150,17 @@ export function moveStyle(organization, styles, key, targetGroup, targetKey, bef
   const byId = new Map(styles.map(item => [item.id, item]));
   const overrides = !flat && assignedGroup(style, organization, byId) !== targetGroup ? { ...organization.overrides, [key]: targetGroup } : organization.overrides;
   return { ...organization, orders, overrides, ...(flat ? { sort: 'manual' } : {}), closed: organization.closed.filter(id => id !== targetGroup) };
+}
+
+// Preserve the visible positions inside the same native action that edits a
+// style. Reads and Undo/Redo must never create a second history action.
+export function organizationForStyleEdit(organization, styles) {
+  const groups = displayStyles(styles, { ...organization, view: 'groups' }, '').groups;
+  return { ...organization,
+    overrides: { ...organization.overrides, ...Object.fromEntries(groups.flatMap(group => group.styles.map(style => [styleKey(style), group.id]))) },
+    orders: { ...organization.orders,
+      ...Object.fromEntries(groups.filter(group => group.styles.length).map(group => [group.id, group.styles.map(styleKey)])),
+      _original: displayStyles(styles, { ...organization, view: 'list', sort: 'original' }, '').list.map(styleKey),
+    },
+  };
 }

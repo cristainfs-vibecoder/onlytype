@@ -65,15 +65,15 @@ test('native style edits accept proven font properties without replacing the def
   assert.deepEqual(applied, [['caps', true], ['tracking', 20]]);
 });
 
-test('linked paragraph and native run styles can change text without replacing their identity', async () => {
+test('linked paragraph and native run styles refuse text edits that would propagate to their pair', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
   for (const type of ['paragraph', 'run']) {
     const definition = { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next' };
     const text = { SetBold: value => { definition.bold = value; } };
     const style = { GetType: () => type, ToJSON: () => JSON.stringify(definition), GetTextPr: () => text, GetParaPr: () => ({}), SetTextPr: value => assert.equal(value, text) };
     const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Vinculado', styleChanges: { bold: true } } } });
-    assert.equal(result.saved, true, `${type}: ${result.error}`);
-    assert.deepEqual(definition, { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next', bold: true });
+    assert.match(result.error, /vinculado/i);
+    assert.deepEqual(definition, { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next' });
   }
 });
 
@@ -114,10 +114,12 @@ async function numberingCase({ decorated = false, changeFormat = false, stopRest
   const currentDefinition = alreadyNever ? JSON.stringify({ num: { num: { abstractNumId: 'abstract', lvlOverride: [] } }, abstractNum: { abstract: { lvl: originalLevels } } }) : definition;
   const mutations = [];
   const numbering = { ToJSON: () => currentDefinition, GetLevel: index => ({ SetRestart: value => mutations.push([index, value]), SetCustomType: () => mutations.push('format'), LinkWithStyle: () => true }) };
+  const nativeLevels = originalLevels.map((level, index) => ({ Restart: level.restart ?? -1, PStyle: index === 0 ? 'target' : undefined, GetPStyle() { return this.PStyle; }, SetPStyle(id) { this.PStyle = id; }, Copy() { return { ...this }; }, IsEqual(other) { return this.Restart === other.Restart && this.PStyle === other.PStyle; } }));
+  numbering.Num = { GetId: () => 'num', GetLvl: index => nativeLevels[index], SetLvl: (copy, index) => { nativeLevels[index] = copy; mutations.push([index, copy.Restart]); } };
   const candidate = { GetNumbering: () => numbering, GetLevelIndex: () => 0 };
-  const style = { GetName: () => 'Teste', GetType: () => 'paragraph', ToJSON: () => '{"styleId":"target"}', GetParaPr: () => ({ GetNumPr: () => candidate }), GetTextPr: () => ({}) };
+  const style = { GetName: () => 'Teste', GetType: () => 'paragraph', ToJSON: () => '{"styleId":"target"}', GetParaPr: () => ({ ParaPr: { NumPr: { NumId: 'num', Lvl: 0 } }, GetNumPr: () => candidate, SetNumPr() { this.ParaPr.NumPr = { NumId: 'num' }; return true; } }), SetParaPr() {}, GetTextPr: () => ({}) };
   const levels = originalLevels.map((level, index) => ({ listFormat: changeFormat && index === 0 ? 'lowerRoman' : 'decimal', listText: level.lvlText, listStart: 1, listLeft: 36, listHanging: 18, restart: index === 0 || stopRestart && index === 1 ? 'never' : 'parent', separator: 'tab', alignment: 'left', markerFont: 'inherit' }));
-  const context = { Api: { GetDocument: () => ({ GetStyle: () => style, GetAllStyles: () => [style], GetAllParagraphs: () => [] }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { numbering: { id: 'num', level: 0, baseline: currentDefinition, levels } } } } };
+  const context = { Api: { GetDocument: () => ({ GetStyle: () => style, GetAllStyles: () => [style], GetAllParagraphs: () => [] }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { numbering: { id: 'num', level: 0, baseline: currentDefinition, attachToStyle: false, ...(changeFormat ? { levels } : { levels: [], levelChanges: stopRestart ? [{ index: 1, restart: 0 }] : [] }) } } } } };
   const result = runInNewContext(`${source}\nwriteStyle()`, context);
   const read = JSON.parse(runInNewContext(`${source}\nreadNumbering()`, context));
   return { result, mutations, read };
@@ -125,14 +127,14 @@ async function numberingCase({ decorated = false, changeFormat = false, stopRest
 
 test('number format changes cannot discard unexposed marker typography', async () => {
   const { result, mutations } = await numberingCase({ decorated: true, changeFormat: true });
-  assert.match(result.error, /tipografia própria/);
+  assert.match(result.error, /alterações explícitas/);
   assert.deepEqual(mutations, []);
 });
 
-test('the installed restart API receives a boolean, not a level index', async () => {
+test('an explicit restart delta stores native zero only in the selected level', async () => {
   const { result, mutations } = await numberingCase({ stopRestart: true });
   assert.equal(result.saved, true);
-  assert.deepEqual(mutations, [[1, false]]);
+  assert.deepEqual(mutations, [[1, 0]]);
 });
 
 test('native JSON restart zero is read back as never without rewriting it', async () => {

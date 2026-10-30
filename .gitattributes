@@ -2,3 +2,6 @@
 extensions/contextual-indent/sdkjs.patch -whitespace
 validation/upstream/sdkjs/word/Editor/Styles.js -whitespace
 validation/engine-built/*.js -whitespace
+# Patch context and generated upstream code must retain their exact bytes.
+extensions/**/*.patch -whitespace
+extensions/font-features/assets/fonts_native.js -whitespace

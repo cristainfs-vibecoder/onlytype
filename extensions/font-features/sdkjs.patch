@@ -1,0 +1,593 @@
+diff --git a/common/FontFeatureShaper.js b/common/FontFeatureShaper.js
+new file mode 100644
+index 0000000..13de02f
+--- /dev/null
++++ b/common/FontFeatureShaper.js
+@@ -0,0 +1,60 @@
++(function (window) {
++    'use strict';
++    var fonts = window.AscFonts;
++    var engine = null;
++    function getEngine() {
++        if (!engine) engine = OnlyOfficeOpenType();
++        return engine;
++    }
++    function allocate(module, bytes) {
++        var pointer = module._malloc(bytes.length);
++        if (!pointer) throw new Error('Cannot allocate OpenType shaping data');
++        module.HEAPU8.set(bytes, pointer);
++        return pointer;
++    }
++    function fontHandle(fontFile, module) {
++        if (fontFile.OpenTypeFont) return fontFile.OpenTypeFont;
++        var source = fontFile.OpenTypeSource;
++        if (!source) throw new Error('Missing source for OpenType font face');
++        var stream = source.stream;
++        var bytes = typeof stream.data === 'number'
++            ? fonts.GetUint8ArrayFromPointer(stream.data, stream.len)
++            : new Uint8Array(stream.data.buffer || stream.data, stream.data.byteOffset || 0, stream.len);
++        var memory = allocate(module, bytes);
++        var handle = module._ot_create_font(memory, bytes.length, source.index);
++        if (!handle) {
++            module._free(memory);
++            throw new Error('Cannot open the selected OpenType font face');
++        }
++        fontFile.OpenTypeFont = handle;
++        return handle;
++    }
++    fonts.ReleaseFontFeatures = function (fontFile) {
++        if (engine && fontFile.OpenTypeFont) {
++            engine._ot_destroy_font(fontFile.OpenTypeFont);
++            fontFile.OpenTypeFont = null;
++        }
++    };
++    fonts.HB_ShapeTextFeatures = function (fontFile, text, flags, script, direction, language, settings, reader) {
++        if (window.NATIVE_EDITOR_ENJINE)
++            return fonts.HB_ShapeText(fontFile, text, { flags: flags, settings: settings }, script, direction, language, reader);
++        var module = getEngine();
++        var handle = fontHandle(fontFile, module);
++        var temporary = [];
++        var result = 0;
++        try {
++            var length = fonts.HB_GetStringLength() - 1;
++            var input = allocate(module, text.getBuffer().subarray(0, length)); temporary.push(input);
++            var encoder = new TextEncoder();
++            var lang = allocate(module, encoder.encode(language + '\0')); temporary.push(lang);
++            var choices = allocate(module, encoder.encode(settings + '\0')); temporary.push(choices);
++            result = module._ot_shape(handle, input, length, flags, script, direction, lang, choices);
++            if (!result) throw new Error('Cannot apply the selected OpenType features');
++            var size = new DataView(module.HEAPU8.buffer).getUint32(result, true);
++            reader.init(module.HEAPU8, result + 4, size - 4);
++            return { count: (size - 4) / 26, error: 0, free: function () { module._free(result); } };
++        } finally {
++            temporary.forEach(function (pointer) { module._free(pointer); });
++        }
++    };
++})(window);
+diff --git a/common/FontFeatures.js b/common/FontFeatures.js
+new file mode 100644
+index 0000000..2219eec
+--- /dev/null
++++ b/common/FontFeatures.js
+@@ -0,0 +1,34 @@
++/* OpenType settings for the maintained 10.0.0.169 document engine. */
++(function (window) {
++    'use strict';
++    var fonts = window.AscFonts = window.AscFonts || {};
++    function parse(value) {
++        if (typeof value !== 'string' || value.length > 4096)
++            throw new Error('Invalid OpenType feature settings');
++        var result = Object.create(null);
++        var entries = value ? value.split(';') : [];
++        if (entries.length > 128)
++            throw new Error('Too many OpenType features');
++        entries.forEach(function (entry) {
++            var match = /^([a-zA-Z0-9]{4})=(0|[1-9][0-9]{0,4})$/.exec(entry);
++            if (!match || Number(match[2]) > 65535 || Object.prototype.hasOwnProperty.call(result, match[1]))
++                throw new Error('Invalid OpenType feature setting');
++            result[match[1]] = Number(match[2]);
++        });
++        return result;
++    }
++    function stringify(values) {
++        return Object.keys(values).sort().map(function (tag) { return tag + '=' + values[tag]; }).join(';');
++    }
++    fonts.FontFeatures = {
++        parse: parse,
++        normalize: function (value) { return stringify(parse(value)); },
++        merge: function (parent, child) {
++            if (undefined === child) return parent;
++            if ('' === child || undefined === parent) return child;
++            var result = parse(parent), patch = parse(child);
++            Object.keys(patch).forEach(function (tag) { result[tag] = patch[tag]; });
++            return stringify(result);
++        }
++    };
++})(window);
+diff --git a/common/libfont/engine.js b/common/libfont/engine.js
+index a9c267e..0480b76 100644
+--- a/common/libfont/engine.js
++++ b/common/libfont/engine.js
+@@ -561,12 +561,14 @@ function onLoadFontsModule(window, undefined)
+ 	{
+ 		return STRING_LEN;
+ 	};
+-	AscFonts.HB_ShapeString = function(textShaper, fontId, fontStyle, fontFile, features, script, direction, language)
++	AscFonts.HB_ShapeString = function(textShaper, fontId, fontStyle, fontFile, features, script, direction, language, fontFeatures)
+ 	{
+ 		if (!STRING_POINTER)
+ 			return;
+ 
+-		let retObj = AscFonts.HB_ShapeText(fontFile, STRING_POINTER, features, script, direction, language, READER);
++		let retObj = fontFeatures
++			? AscFonts.HB_ShapeTextFeatures(fontFile, STRING_POINTER, features, script, direction, language, fontFeatures, READER)
++			: AscFonts.HB_ShapeText(fontFile, STRING_POINTER, features, script, direction, language, READER);
+ 		if (retObj["error"])
+ 			return;
+ 		
+diff --git a/common/libfont/engine/fonts_native.js b/common/libfont/engine/fonts_native.js
+index 93e0141..0472b7f 100644
+--- a/common/libfont/engine/fonts_native.js
++++ b/common/libfont/engine/fonts_native.js
+@@ -198,7 +198,16 @@ AscFonts.HB_ShapeText = function(fontFile, text, features, script, direction, la
+ 	if (!fontFile["GetHBFont"]())
+ 		fontFile["SetHBFont"](g_native_engine["HB_FontMalloc"]());
+ 
+-	let data = g_native_engine["HB_ShapeText"](fontFile["GetFace"](), fontFile["GetHBFont"](), text.pointer, features, script, direction, hb_cache_languages[language]);
++	let input = text.pointer;
++	if (features && typeof features === 'object') {
++		// Canonical settings contain ASCII tags, digits and separators only.
++		let prefix = features.settings + '\n';
++		input = new Uint8Array(prefix.length + text.pointer.length);
++		for (let i = 0; i < prefix.length; ++i) input[i] = prefix.charCodeAt(i);
++		input.set(text.pointer, prefix.length);
++		features = features.flags | 0x80000000;
++	}
++	let data = g_native_engine["HB_ShapeText"](fontFile["GetFace"](), fontFile["GetHBFont"](), input, features, script, direction, hb_cache_languages[language]);
+ 	if (!data)
+ 	{
+ 		g_return_obj_count.error = 1;
+diff --git a/common/libfont/file.js b/common/libfont/file.js
+index 29dad35..473da55 100644
+--- a/common/libfont/file.js
++++ b/common/libfont/file.js
+@@ -925,6 +925,7 @@
+ 
+ 		this.Destroy = function()
+ 		{
++			if (AscFonts.ReleaseFontFeatures) AscFonts.ReleaseFontFeatures(this);
+ 			if (this.m_oFontManager != null && this.m_oFontManager.RasterMemory != null)
+ 			{
+ 				var _arr = this.m_arrCacheSizes;
+diff --git a/common/libfont/manager.js b/common/libfont/manager.js
+index 6deb926..34765d7 100644
+--- a/common/libfont/manager.js
++++ b/common/libfont/manager.js
+@@ -49,6 +49,7 @@
+ 				return null;
+ 
+ 			var font = new AscFonts.CFontFile();
++			font.OpenTypeSource = { stream: stream, index: faceindex };
+ 			font.SetFace(face, this.manager);
+ 
+ 			if (!font.IsSuccess())
+diff --git a/common/libfont/stringshaper.js b/common/libfont/stringshaper.js
+index ef7926a..41702db 100644
+--- a/common/libfont/stringshaper.js
++++ b/common/libfont/stringshaper.js
+@@ -77,6 +77,10 @@
+ 		else
+ 			this.BufferIndex += codePointCount;
+ 	};
++	StringShaper.prototype.GetFontFeatures = function()
++	{
++		return this.textPr ? this.textPr.FontFeatures : undefined;
++	};
+ 	StringShaper.prototype.GetFontSlot = function(codePoint)
+ 	{
+ 		if (!this.textPr)
+diff --git a/common/libfont/textshaper.js b/common/libfont/textshaper.js
+index fecec22..d914df0 100644
+--- a/common/libfont/textshaper.js
++++ b/common/libfont/textshaper.js
+@@ -121,7 +121,7 @@
+ 
+ 		this.FontSize = oFontInfo.Size;
+ 
+-		AscFonts.HB_ShapeString(this, nFontId, oFontInfo.Style, this.FontId, this.GetLigaturesType(nScript), nScript, this.Direction, "en");
++		AscFonts.HB_ShapeString(this, nFontId, oFontInfo.Style, this.FontId, this.GetLigaturesType(nScript), nScript, this.Direction, "en", this.GetFontFeatures());
+ 
+ 		// This means the font was substituted, restore the renderer state
+ 		if (this.FontId.m_pFaceInfo.family_name !== oFontInfo.Name)
+@@ -136,6 +136,10 @@
+ 	{
+ 		return Asc.LigaturesType.None;
+ 	};
++	CTextShaper.prototype.GetFontFeatures = function()
++	{
++		return undefined;
++	};
+ 	CTextShaper.prototype.GetTextScript = function(nUnicode)
+ 	{
+ 		return AscFonts.hb_get_script_by_unicode(nUnicode);
+diff --git a/configs/word.json b/configs/word.json
+index fce628b..fa52439 100644
+--- a/configs/word.json
++++ b/configs/word.json
+@@ -65,6 +65,9 @@
+ 			"common/SerializeChart.js",
+ 
+ 			"common/libfont/common.js",
++			"common/FontFeatures.js",
++			"common/libfont/engine/opentype.js",
++			"common/FontFeatureShaper.js",
+ 			"common/libfont/map.js",
+ 			"common/libfont/rasterheap.js",
+ 			"common/libfont/glyphstring.js",
+diff --git a/word/Editor/Paragraph/ParaTextPr.js b/word/Editor/Paragraph/ParaTextPr.js
+index 72f3321..7bd88c1 100644
+--- a/word/Editor/Paragraph/ParaTextPr.js
++++ b/word/Editor/Paragraph/ParaTextPr.js
+@@ -230,6 +230,12 @@ ParaTextPr.prototype.Apply_TextPr = function(TextPr)
+ 
+ 	if (undefined !== TextPr.Ligatures)
+ 		this.SetLigatures(TextPr.Ligatures);
++	if (undefined !== TextPr.FontFeatures)
++	{
++		let next = this.Value.Copy(true);
++		next.FontFeatures = null === TextPr.FontFeatures ? undefined : AscFonts.FontFeatures.merge(next.FontFeatures, TextPr.FontFeatures);
++		this.Set_Value(next);
++	}
+ };
+ ParaTextPr.prototype.Clear_Style = function()
+ {
+diff --git a/word/Editor/Paragraph/TextShaper.js b/word/Editor/Paragraph/TextShaper.js
+index e677a71..66f624a 100644
+--- a/word/Editor/Paragraph/TextShaper.js
++++ b/word/Editor/Paragraph/TextShaper.js
+@@ -89,6 +89,10 @@
+ 
+ 		return nCodePoint;
+ 	};
++	CParagraphTextShaper.prototype.GetFontFeatures = function()
++	{
++		return this.TextPr ? this.TextPr.FontFeatures : undefined;
++	};
+ 	CParagraphTextShaper.prototype.GetFontInfo = function(nFontSlot)
+ 	{
+ 		if (!this.TextPr)
+@@ -333,6 +337,7 @@
+ 			&& t.RTL === oTextPr.RTL
+ 			&& t.Vanish === oTextPr.Vanish
+ 			&& t.Ligatures === oTextPr.Ligatures
++			&& t.FontFeatures === oTextPr.FontFeatures
+ 			&& t.RFonts.IsEqualSlot(oTextPr.RFonts, this.FontSlot));
+ 	};
+ 	CParagraphTextShaper.prototype.GetTextScript = function(nUnicode)
+diff --git a/word/Editor/Run.js b/word/Editor/Run.js
+index 161e8b6..a477237 100644
+--- a/word/Editor/Run.js
++++ b/word/Editor/Run.js
+@@ -8134,6 +8134,8 @@ ParaRun.prototype.Apply_Pr = function(TextPr)
+ 
+ 	if (undefined !== TextPr.Ligatures)
+ 		this.SetLigatures(null === TextPr.Ligatures ? undefined : TextPr.Ligatures);
++	if (undefined !== TextPr.FontFeatures)
++		this.SetFontFeatures(null === TextPr.FontFeatures ? undefined : TextPr.FontFeatures);
+ 
+ 	for (var nPos = 0, nCount = this.Content.length; nPos < nCount; ++nPos)
+ 	{
+@@ -8925,6 +8927,14 @@ ParaRun.prototype.Set_Shd = function(Shd)
+     this.Recalc_CompiledPr(false);
+     this.private_UpdateTrackRevisionOnChangeTextPr(true);
+ };
++ParaRun.prototype.SetFontFeatures = function(value)
++{
++	let next = undefined === value ? undefined : AscFonts.FontFeatures.merge(this.Pr.FontFeatures, value);
++	if (this.Pr.FontFeatures === next) return;
++	let properties = this.Pr.Copy(true);
++	properties.FontFeatures = next;
++	this.SetPr(properties);
++};
+ ParaRun.prototype.SetLigatures = function(nType)
+ {
+ 	if (this.Pr.Ligatures === nType)
+diff --git a/word/Editor/Serialize2.js b/word/Editor/Serialize2.js
+index 361e3f2..b2a3cc6 100644
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -347,7 +347,8 @@ var c_oSerProp_rPrType = {
+ 	Reflection: 52,
+ 	Glow: 53,
+ 	Props3d: 54,
+-	Scene3d: 55
++	Scene3d: 55,
++	FontFeatures: 58
+ };
+ var c_oSerProp_rowPrType = {
+     CantSplit:0,
+@@ -3430,6 +3431,12 @@ function Binary_rPrWriter(memory, saveParams)
+ 			this.memory.WriteByte(c_oSerPropLenType.Byte);
+ 			this.memory.WriteByte(rPr.Ligatures);
+ 		}
++		if (undefined != rPr.FontFeatures)
++		{
++			this.memory.WriteByte(c_oSerProp_rPrType.FontFeatures);
++			this.memory.WriteByte(c_oSerPropLenType.Variable);
++			this.memory.WriteString2(AscFonts.FontFeatures.normalize(rPr.FontFeatures));
++		}
+     };
+ };
+ function Binary_oMathWriter(memory, oMathPara, saveParams)
+@@ -10396,6 +10403,21 @@ function Binary_rPrReader(doc, oReadResult, stream)
+ 			case c_oSerProp_rPrType.Ligatures:
+ 				rPr.Ligatures = this.stream.GetByte();
+ 				break;
++			case c_oSerProp_rPrType.FontFeatures:
++				try { rPr.FontFeatures = AscFonts.FontFeatures.normalize(this.stream.GetString2LE(length)); }
++				catch (error) { /* A malformed optional extension does not invalidate unrelated text. */ }
++				break;
++			case c_oSerProp_rPrType.NumForm:
++				var form = this.stream.GetByte();
++				rPr.FontFeatures = AscFonts.FontFeatures.merge(rPr.FontFeatures, 'lnum=' + (form === 1 ? 1 : 0) + ';onum=' + (form === 2 ? 1 : 0));
++				break;
++			case c_oSerProp_rPrType.NumSpacing:
++				var spacing = this.stream.GetByte();
++				rPr.FontFeatures = AscFonts.FontFeatures.merge(rPr.FontFeatures, 'pnum=' + (spacing === 1 ? 1 : 0) + ';tnum=' + (spacing === 2 ? 1 : 0));
++				break;
++			case c_oSerProp_rPrType.CntxtAlts:
++				rPr.FontFeatures = AscFonts.FontFeatures.merge(rPr.FontFeatures, 'calt=' + (this.stream.GetByte() ? 1 : 0));
++				break;
+             default:
+                 res = c_oSerConstants.ReadUnknown;
+                 break;
+diff --git a/word/Editor/Styles.js b/word/Editor/Styles.js
+index 1e7be0c..7b18aac 100644
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -13123,6 +13123,7 @@ function CTextPr()
+     this.Shd        = undefined;
+     this.Vanish     = undefined;
+ 	this.Ligatures  = undefined;
++	this.FontFeatures = undefined;
+ 
+     this.TextOutline    = undefined;
+     this.TextFill       = undefined;
+@@ -13165,6 +13166,7 @@ CTextPr.prototype.Clear = function()
+ 	this.Shd            = undefined;
+ 	this.Vanish         = undefined;
+ 	this.Ligatures      = undefined;
++	this.FontFeatures   = undefined;
+ 	this.TextOutline    = undefined;
+ 	this.TextFill       = undefined;
+ 	this.HighlightColor = undefined;
+@@ -13230,6 +13232,7 @@ CTextPr.prototype.Copy = function(bCopyPrChange, oPr)
+ 
+ 	TextPr.Vanish    = this.Vanish;
+ 	TextPr.Ligatures = this.Ligatures;
++	TextPr.FontFeatures = this.FontFeatures;
+ 
+ 	if (true === bCopyPrChange && undefined !== this.PrChange)
+ 	{
+@@ -13269,6 +13272,7 @@ CTextPr.prototype.createDuplicateForSmartArt = function(oPr)
+ 
+ 	TextPr.Vanish    = this.Vanish;
+ 	TextPr.Ligatures = this.Ligatures;
++	TextPr.FontFeatures = this.FontFeatures;
+ 
+ 	if (oPr.custT) {
+ 		TextPr.FontSize = this.FontSize;
+@@ -13421,6 +13425,8 @@ CTextPr.prototype.Merge = function(TextPr)
+ 
+ 	if (undefined !== TextPr.Ligatures && null !== TextPr.Ligatures)
+ 		this.Ligatures = TextPr.Ligatures;
++	if (undefined !== TextPr.FontFeatures && null !== TextPr.FontFeatures)
++		this.FontFeatures = AscFonts.FontFeatures.merge(this.FontFeatures, TextPr.FontFeatures);
+ 
+ 	if (TextPr.TextOutline)
+ 		this.TextOutline = TextPr.TextOutline.createDuplicate();
+@@ -13600,6 +13606,10 @@ CTextPr.prototype.Apply = function(textPr)
+ 		this.Ligatures = undefined;
+ 	else if (undefined !== textPr.Ligatures)
+ 		this.Ligatures = textPr.Ligatures;
++	if (null === textPr.FontFeatures)
++		this.FontFeatures = undefined;
++	else if (undefined !== textPr.FontFeatures)
++		this.FontFeatures = AscFonts.FontFeatures.merge(this.FontFeatures, textPr.FontFeatures);
+ 	
+ 	if (null === textPr.FontScale)
+ 		this.FontScale = undefined;
+@@ -13638,6 +13648,7 @@ CTextPr.prototype.InitDefault = function(nCompatibilityMode)
+ 	this.Shd     = undefined;
+ 	this.Vanish  = false;
+ 	this.Ligatures  = Asc.LigaturesType.None;
++	this.FontFeatures = undefined;
+ 
+ 	this.TextOutline    = undefined;
+ 	this.TextFill       = undefined;
+@@ -13717,6 +13728,7 @@ CTextPr.prototype.Set_FromObject = function(TextPr, isUndefinedToNull)
+ 
+ 	this.Vanish         = CheckUndefinedToNull(isUndefinedToNull, TextPr.Vanish);
+ 	this.Ligatures      = CheckUndefinedToNull(isUndefinedToNull, TextPr.Ligatures);
++	this.FontFeatures   = CheckUndefinedToNull(isUndefinedToNull, TextPr.FontFeatures);
+ 	this.Unifill        = CheckUndefinedToNull(isUndefinedToNull, TextPr.Unifill);
+ 	this.FontRef        = CheckUndefinedToNull(isUndefinedToNull, TextPr.FontRef);
+ 	this.TextFill       = CheckUndefinedToNull(isUndefinedToNull, TextPr.TextFill);
+@@ -13833,6 +13845,8 @@ CTextPr.prototype.Compare = function(TextPr)
+ 
+ 	if (undefined !== this.Ligatures && this.Ligatures !== TextPr.Ligatures)
+ 		this.Ligatures = undefined;
++	if (undefined !== this.FontFeatures && this.FontFeatures !== TextPr.FontFeatures)
++		this.FontFeatures = undefined;
+ 
+ 	if (undefined !== this.FontScale && this.FontScale !== TextPr.FontScale)
+ 		this.FontScale = undefined;
+@@ -14211,9 +14225,16 @@ CTextPr.prototype.Write_ToBinary = function(Writer)
+ 		Flags |= 1073741824;
+ 	}
+ 
+-	if (undefined != this.Ligatures)
++	if (undefined != this.Ligatures || undefined != this.FontFeatures)
+ 	{
+-		Writer.WriteByte(this.Ligatures);
++		// Ligatures occupy bits 0..3. The optional extension is present only
++		// in this maintained SDK; normal records retain their original bytes.
++		let value = this.Ligatures || 0;
++		if (undefined != this.FontFeatures)
++			value |= 128 | (undefined === this.Ligatures ? 64 : 0);
++		Writer.WriteByte(value);
++		if (undefined != this.FontFeatures)
++			Writer.WriteString2(this.FontFeatures);
+ 		Flags |= (1 << 31);
+ 	}
+ 
+@@ -14383,7 +14404,12 @@ CTextPr.prototype.Read_FromBinary = function(Reader)
+ 	}
+ 
+ 	if (Flags & (1 << 31))
+-		this.Ligatures = Reader.GetByte();
++	{
++		let value = Reader.GetByte();
++		this.Ligatures = (value & 64) ? undefined : value & 15;
++		if (value & 128)
++			this.FontFeatures = Reader.GetString2();
++	}
+ };
+ CTextPr.prototype.Check_NeedRecalc = function()
+ {
+@@ -14647,6 +14673,8 @@ CTextPr.prototype.Is_Equal = function(TextPr)
+ 
+ 	if (this.Ligatures !== TextPr.Ligatures)
+ 		return false;
++	if (this.FontFeatures !== TextPr.FontFeatures)
++		return false;
+ 
+ 	if (!IsEqualStyleObjects(this.Shd, TextPr.Shd))
+ 		return false;
+@@ -14698,6 +14726,7 @@ CTextPr.prototype.Is_Empty = function()
+ 		|| undefined !== this.Shd
+ 		|| undefined !== this.Vanish
+ 		|| undefined !== this.Ligatures
++		|| undefined !== this.FontFeatures
+ 		|| undefined !== this.TextOutline
+ 		|| undefined !== this.TextFill
+ 		|| undefined !== this.HighlightColor)
+@@ -14810,6 +14839,8 @@ CTextPr.prototype.GetDiff = function(oTextPr)
+ 
+ 	if (this.Ligatures !== oTextPr.Ligatures)
+ 		oResultTextPr.Ligatures = this.Ligatures;
++	if (this.FontFeatures !== oTextPr.FontFeatures)
++		oResultTextPr.FontFeatures = this.FontFeatures;
+ 
+ 	if (this.Shd && !this.Shd.IsEqual(oTextPr.Shd))
+ 		oResultTextPr.Shd = this.Shd.Copy();
+diff --git a/word/apiBuilder.js b/word/apiBuilder.js
+index 03d2779..b4d3b0a 100644
+--- a/word/apiBuilder.js
++++ b/word/apiBuilder.js
+@@ -2908,6 +2908,16 @@
+ 	 * @since 8.2.0
+ 	 * @see office-js-api/Examples/{Editor}/ApiRange/Methods/GetTextPr.js
+ 	 */
++	ApiRange.prototype.SetFontFeatures = function(value)
++	{
++		let textPr = new CTextPr();
++		textPr.FontFeatures = null === value ? null : AscFonts.FontFeatures.normalize(value);
++		return this.SetTextPr(new ApiTextPr(null, textPr));
++	};
++	ApiRange.prototype.GetFontFeatureContext = function()
++	{
++		return new ApiTextPr(null, this.private_GetTextPr()).GetFontFeatureContext();
++	};
+ 	ApiRange.prototype.GetTextPr = function()
+ 	{
+ 		let oTextPr = this.private_GetTextPr();
+@@ -17196,6 +17206,12 @@
+ 	{
+ 		return new ApiTextPr(this, this.Style.TextPr.Copy());
+ 	};
++	ApiStyle.prototype.GetEffectiveTextPr = function()
++	{
++		let styles = private_GetLogicDocument().GetStyles();
++		let properties = styles.Get_Pr(this.Style.Get_Id(), this.Style.Get_Type()).TextPr;
++		return new ApiTextPr(null, properties.Copy());
++	};
+ 	/**
+ 	 * Sets the text properties to the current style.
+ 	 * @memberof ApiStyle
+@@ -18013,6 +18029,27 @@
+ 	 * @return {ApiTextPr} - this text properties.
+ 	 * @see office-js-api/Examples/{Editor}/ApiTextPr/Methods/SetSmallCaps.js
+ 	 */
++	ApiTextPr.prototype.GetFontFeatures = function()
++	{
++		return this.TextPr.FontFeatures;
++	};
++	ApiTextPr.prototype.GetLigatures = function()
++	{
++		return this.TextPr.Ligatures;
++	};
++	ApiTextPr.prototype.GetFontFeatureContext = function()
++	{
++		// The calculated FontFamily is the same value used by the native toolbar;
++		// RFonts may be mixed solely because a selected paragraph mark inherits it.
++		return {family: this.GetFontFamily() || this.TextPr.FontFamily && this.TextPr.FontFamily.Name, bold: this.TextPr.Bold, italic: this.TextPr.Italic,
++			settings: this.TextPr.FontFeatures, ligatures: this.TextPr.Ligatures};
++	};
++	ApiTextPr.prototype.SetFontFeatures = function(value)
++	{
++		this.TextPr.FontFeatures = null === value ? undefined : AscFonts.FontFeatures.merge(this.TextPr.FontFeatures, AscFonts.FontFeatures.normalize(value));
++		this.private_OnChange();
++		return this;
++	};
+ 	ApiTextPr.prototype.SetSmallCaps = function(isSmallCaps)
+ 	{
+ 		this.TextPr.SmallCaps = isSmallCaps;
+@@ -34901,6 +34938,8 @@
+ 	ApiRange.prototype["SetStyle"]                   = ApiRange.prototype.SetStyle;
+ 	ApiRange.prototype["SetTextPr"]                  = ApiRange.prototype.SetTextPr;
+ 	ApiRange.prototype["GetTextPr"]                  = ApiRange.prototype.GetTextPr;
++	ApiRange.prototype["SetFontFeatures"]            = ApiRange.prototype.SetFontFeatures;
++	ApiRange.prototype["GetFontFeatureContext"]       = ApiRange.prototype.GetFontFeatureContext;
+ 	ApiRange.prototype["Delete"]                     = ApiRange.prototype.Delete;
+ 	ApiRange.prototype["ToJSON"]                     = ApiRange.prototype.ToJSON;
+ 	ApiRange.prototype["AddComment"]                 = ApiRange.prototype.AddComment;
+@@ -35315,6 +35354,7 @@
+ 	ApiStyle.prototype["SetName"]                    = ApiStyle.prototype.SetName;
+ 	ApiStyle.prototype["GetType"]                    = ApiStyle.prototype.GetType;
+ 	ApiStyle.prototype["GetTextPr"]                  = ApiStyle.prototype.GetTextPr;
++	ApiStyle.prototype["GetEffectiveTextPr"]         = ApiStyle.prototype.GetEffectiveTextPr;
+ 	ApiStyle.prototype["SetTextPr"]                  = ApiStyle.prototype.SetTextPr;
+ 	ApiStyle.prototype["GetParaPr"]                  = ApiStyle.prototype.GetParaPr;
+ 	ApiStyle.prototype["SetParaPr"]                  = ApiStyle.prototype.SetParaPr;
+@@ -35373,6 +35413,10 @@
+ 	ApiTextPr.prototype["SetCaps"]                   = ApiTextPr.prototype.SetCaps;
+ 	ApiTextPr.prototype["GetCaps"]                   = ApiTextPr.prototype.GetCaps;
+ 	ApiTextPr.prototype["SetSmallCaps"]              = ApiTextPr.prototype.SetSmallCaps;
++	ApiTextPr.prototype["GetFontFeatures"]           = ApiTextPr.prototype.GetFontFeatures;
++	ApiTextPr.prototype["GetLigatures"]              = ApiTextPr.prototype.GetLigatures;
++	ApiTextPr.prototype["GetFontFeatureContext"]      = ApiTextPr.prototype.GetFontFeatureContext;
++	ApiTextPr.prototype["SetFontFeatures"]           = ApiTextPr.prototype.SetFontFeatures;
+ 	ApiTextPr.prototype["GetSmallCaps"]              = ApiTextPr.prototype.GetSmallCaps;
+ 	ApiTextPr.prototype["SetPosition"]               = ApiTextPr.prototype.SetPosition;
+ 	ApiTextPr.prototype["GetPosition"]               = ApiTextPr.prototype.GetPosition;
+diff --git a/word/fromToJSON.js b/word/fromToJSON.js
+index 7af1f65..0fc7cee 100644
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -17030,11 +17030,15 @@
+ 			oResult["bFromDocument"] = true;
+ 		}
+ 		
++		if (undefined !== this.FontFeatures)
++			oResult["fontFeatures"] = this.FontFeatures;
+ 		oResult["type"] = "textPr";
+ 		return oResult;
+ 	};
+ 	AscWord.CTextPr.prototype.FromJson = function(oParsedJson, bFromDocument)
+ 	{
++		if (typeof oParsedJson["fontFeatures"] === 'string')
++			this.FontFeatures = AscFonts.FontFeatures.normalize(oParsedJson["fontFeatures"]);
+ 		if (bFromDocument === false)
+ 		{
+ 			if (oParsedJson["baseline"] != null)

@@ -1,0 +1,169 @@
+diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
+--- a/word/Editor/Numbering/Num.js
++++ b/word/Editor/Numbering/Num.js
+@@ -611,6 +611,12 @@
+ 	oContext.SetTextPr(oNumTextPr, oTheme);
+ 	oContext.SetFontSlot(AscWord.fontslot_ASCII, dKoef);
+ 	var nAscent = oContext.GetAscender();
++	var featureMeasure = null;
++	if (oNumTextPr.FontFeatures)
++	{
++		featureMeasure = new AscWord.NumBidiDraw();
++		featureMeasure.begin(0, 0, null, oContext, oNumTextPr, false);
++	}
+ 
+ 	for (var nTextIndex = 0, nTextLen = arrText.length; nTextIndex < nTextLen; ++nTextIndex)
+ 	{
+@@ -632,8 +638,13 @@
+ 
+ 				var FontSlot = AscWord.GetFontSlotByTextPr(codePoint, oNumTextPr);
+ 
+-				oContext.SetFontSlot(FontSlot, curCoef);
+-				nX += oContext.MeasureCode(codePoint).Width;
++				if (featureMeasure)
++					featureMeasure.addTextString(strValue, curCoef);
++				else
++				{
++					oContext.SetFontSlot(FontSlot, curCoef);
++					nX += oContext.MeasureCode(codePoint).Width;
++				}
+ 
+ 				break;
+ 			}
+@@ -647,7 +658,9 @@
+ 				if (nCurLvl < oNumInfo.length)
+ 					T = this.private_GetNumberedLvlText(nCurLvl, oNumInfo[nCurLvl], oLvl.IsLegalStyle() && nCurLvl < nLvl, sLangForTextNumbering);
+ 
+-				for (var iter = T.getUnicodeIterator(); iter.check(); iter.next())
++				if (featureMeasure)
++					featureMeasure.addTextString(T, dKoef);
++				else for (var iter = T.getUnicodeIterator(); iter.check(); iter.next())
+ 				{
+ 					var CharCode = iter.value();
+ 					nX += oContext.MeasureCode(CharCode).Width;
+@@ -658,6 +671,11 @@
+ 		}
+ 	}
+ 
++	if (featureMeasure)
++	{
++		featureMeasure.end();
++		nX = featureMeasure.x;
++	}
+ 	return {
+ 		Width  : nX,
+ 		Ascent : nAscent
+@@ -1124,6 +1142,12 @@
+ 		this.measurer = null;
+ 		this.textPr   = null;
+ 	}
++	function collectFeatureGrapheme(grapheme, width, count, isLigature)
++	{
++		if (count > 0)
++			this.sourceCodePoints.push(this.Buffer[this.BufferIndex]);
++		AscFonts.StringShaper.prototype.FlushGrapheme.call(this, grapheme, width, count, isLigature);
++	}
+ 	
+ 	NumBidiDraw.prototype.begin = function(x, y, graphics, measurer, textPr, isRtl)
+ 	{
+@@ -1133,6 +1157,11 @@
+ 		this.graphics = graphics;
+ 		this.measurer = measurer;
+ 		this.textPr   = textPr;
++		this.featureText = textPr.FontFeatures ? [] : null;
++		this.featureCoeff = 1;
++		this.featureShaper = textPr.FontFeatures ? new AscFonts.StringShaper() : null;
++		if (this.featureShaper)
++			this.featureShaper.FlushGrapheme = collectFeatureGrapheme;
+ 		
+ 		this.bidiFlow.begin(isRtl);
+ 	};
+@@ -1145,24 +1174,85 @@
+ 	};
+ 	NumBidiDraw.prototype.addCodePoint = function(codePoint, fontCoeff)
+ 	{
++		if (this.featureText)
++		{
++			if (this.featureCoeff !== fontCoeff)
++				this.flushFeatureText();
++			this.featureCoeff = fontCoeff;
++			this.featureText.push(codePoint);
++			return;
++		}
+ 		this.bidiFlow.add([codePoint, fontCoeff], AscBidi.getType(codePoint));
+ 	};
++	NumBidiDraw.prototype.flushFeatureText = function()
++	{
++		if (!this.featureText || !this.featureText.length)
++			return;
++		// StringShaper is LTR. Keep native rendering for RTL scripts and
++		// directional controls rather than choosing incorrect contextual forms.
++		let legacyFlags = AscBidi.FLAG.RTL | AscBidi.FLAG.EXPLICIT | AscBidi.FLAG.ISOLATE;
++		if (this.featureText.some(codePoint => AscBidi.getType(codePoint) & legacyFlags))
++		{
++			for (let codePoint of this.featureText)
++				this.bidiFlow.add([codePoint, this.featureCoeff], AscBidi.getType(codePoint));
++			this.featureText.length = 0;
++			return;
++		}
++		// Use the same shaper and grapheme painter as page-number fields.
++		// Keep the bidi flow and scale boundaries of the original marker.
++		let shaper = this.featureShaper;
++		shaper.sourceCodePoints = [];
++		shaper.Shape(this.featureText, this.textPr);
++		let graphemes = shaper.GetGraphemes();
++		let widths = shaper.GetWidths();
++		let sourceCodePoints = shaper.sourceCodePoints;
++		for (let i = 0; i < graphemes.length; ++i)
++		{
++			// Grapheme IDs can alias different Unicode characters; bidi must
++			// use the original source, never the shared glyph-cache metadata.
++			let codePoint = sourceCodePoints[i];
++			this.bidiFlow.add([codePoint, this.featureCoeff, graphemes[i], widths[i]], AscBidi.getType(codePoint));
++		}
++		this.featureText.length = 0;
++	};
+ 	NumBidiDraw.prototype.end = function()
+ 	{
++		this.flushFeatureText();
+ 		this.bidiFlow.end();
+ 	};
+ 	NumBidiDraw.prototype.handleBidiFlow = function(data, direction)
+ 	{
+ 		let codePoint = data[0];
+ 		let fontCoeff = data[1];
++		let mirrored = AscBidi.DIRECTION.R === direction && AscBidi.isPairedBracket(codePoint);
+ 		
+-		if (AscBidi.DIRECTION.R === direction && AscBidi.isPairedBracket(codePoint))
++		if (mirrored)
+ 			codePoint = AscBidi.getPairedBracket(codePoint);
+ 		
+ 		let fontSlot = AscWord.GetFontSlotByTextPr(codePoint, this.textPr);
++		if (undefined !== data[2])
++		{
++			let grapheme = data[2], width = data[3];
++			if (mirrored)
++			{
++				let shaper = this.featureShaper;
++				shaper.sourceCodePoints = [];
++				shaper.Shape([codePoint], this.textPr);
++				grapheme = shaper.GetGraphemes()[0];
++				width = shaper.GetWidths()[0];
++			}
++			let fontSize = this.textPr.GetFontInfo(fontSlot).Size * fontCoeff;
++			if (this.graphics)
++				AscFonts.DrawGrapheme(grapheme, this.graphics, this.x, this.y, fontSize);
++			this.x += width * fontSize;
++			return;
++		}
+ 		
+-		this.graphics.SetFontSlot(fontSlot, fontCoeff);
+-		this.graphics.FillTextCode(this.x, this.y, codePoint);
++		if (this.graphics)
++		{
++			this.graphics.SetFontSlot(fontSlot, fontCoeff);
++			this.graphics.FillTextCode(this.x, this.y, codePoint);
++		}
+ 		
+ 		this.measurer.SetFontSlot(fontSlot, fontCoeff);
+ 		this.x += this.measurer.MeasureCode(codePoint).Width;

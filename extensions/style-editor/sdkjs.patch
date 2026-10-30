@@ -1,0 +1,131 @@
+diff --git a/word/apiBuilder.js b/word/apiBuilder.js
+--- a/word/apiBuilder.js
++++ b/word/apiBuilder.js
+@@ -10264,8 +10264,8 @@
+ 		let aApiStyles = [];
+ 		var aStyles  = this.Document.Get_Styles().Style;
+ 		
+-		aStyles.forEach(function(style) {
+-			aApiStyles.push(new ApiStyle(style));
++		Object.keys(aStyles).forEach(function(styleId) {
++			aApiStyles.push(new ApiStyle(aStyles[styleId]));
+ 		});
+ 
+ 		return aApiStyles;
+diff --git a/word/Editor/Styles.js b/word/Editor/Styles.js
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -12635,7 +12635,7 @@
+ 		this.CSTheme = undefined;
+ 	}
+ 
+-	if (oRFonts.Hint)
++	if (undefined !== oRFonts.Hint)
+ 		this.Hint = oRFonts.Hint;
+ };
+ CRFonts.prototype.InitDefault = function()
+@@ -15463,9 +15463,9 @@
+ };
+ CParaTab.prototype.IsEqual = function(Tab)
+ {
+-	// TODO: Если таб точно такого же типа и в той же позиции, то неясно нужно ли проверять совпадение Tab.Leader
+ 	if (this.Value !== Tab.Value
+-		|| this.Pos !== Tab.Pos)
++		|| this.Pos !== Tab.Pos
++		|| this.Leader !== Tab.Leader)
+ 		return false;
+ 
+ 	return true;
+@@ -16483,7 +16483,7 @@
+ 	if (undefined != ParaPr.Spacing)
+ 		this.Spacing.Merge(ParaPr.Spacing);
+ 
+-	if (undefined != ParaPr.Shd && (!this.Shd || !ParaPr.Shd.IsNil()))
++	if (undefined != ParaPr.Shd)
+ 		this.Shd = ParaPr.Shd.Copy();
+ 	
+ 	if (ParaPr.Brd)
+diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
+--- a/word/Editor/Numbering/Num.js
++++ b/word/Editor/Numbering/Num.js
+@@ -88,8 +88,11 @@
+ 
+ 	for (var nLvl = 0; nLvl < 9; ++nLvl)
+ 	{
+-		if (this.LvlOverride[nLvl] && this.LvlOverride[nLvl].NumberingLvl)
+-			oNum.SetLvlOverride(this.LvlOverride[nLvl].GetLvl().Copy(), nLvl, this.LvlOverride[nLvl].GetStartOverride());
++		if (this.LvlOverride[nLvl])
++		{
++			var oLvl = this.LvlOverride[nLvl].GetLvl();
++			oNum.SetLvlOverride(oLvl ? oLvl.Copy() : undefined, nLvl, this.LvlOverride[nLvl].GetStartOverride());
++		}
+ 	}
+ 
+ 	return oNum;
+diff --git a/word/Editor/Serialize2.js b/word/Editor/Serialize2.js
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -1483,6 +1483,12 @@
+ 	var res = {Color: null, Tint: null, Shade: null};
+ 	if (null != unifill && null != unifill.fill && null != unifill.fill.color && unifill.fill.color.color instanceof AscFormat.CSchemeColor) {
+ 		var uniColor = unifill.fill.color;
++		// Api.ThemeColor uses DrawingML luminosity modifiers. Word's color
++		// record stores tint/shade bytes; convert only a disposable native copy.
++		if (uniColor.canConvertPPTXModsToWord()) {
++			uniColor = uniColor.createDuplicate();
++			uniColor.convertToWordMods();
++		}
+ 		if(null != uniColor.color){
+ 			var EThemeColor = AscCommonWord.EThemeColor;
+ 			var nFormatId = EThemeColor.themecolorNone;
+diff --git a/common/Drawings/Format/Format.js b/common/Drawings/Format/Format.js
+--- a/common/Drawings/Format/Format.js
++++ b/common/Drawings/Format/Format.js
+@@ -2358,10 +2358,10 @@
+ 		};
+ 		CColorModifiers.prototype.getShadeOrTint = function() {
+ 			const M = this.Mods;
+-			if(M.length === 1 && M[0].name === "lumMod" && M[0].val > 0) {//shade
++			if(M.length === 1 && M[0].name === "lumMod" && M[0].val >= 0 && M[0].val <= 100000) {//shade
+ 				return -(100000 - M[0].val);
+ 			}
+-			if(M.length === 2 && M[0].name === "lumMod" && M[0].val > 0 && M[1].name === "lumOff" && M[1].val > 0) {
++			if(M.length === 2 && M[0].name === "lumMod" && M[0].val >= 0 && M[1].name === "lumOff" && M[1].val >= 0 && M[0].val + M[1].val === 100000) {
+ 				return (100000 - M[0].val);
+ 			}
+ 			return null;
+diff --git a/word/Editor/Styles.js b/word/Editor/Styles.js
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -8383,7 +8383,7 @@
+ 		}
+ 
+ 		// Копируем свойства из стиля нумерации
+-		var oLogicDocument = private_GetWordLogicDocument();
++		var oLogicDocument = this.LogicDocument || private_GetWordLogicDocument();
+ 		if (oLogicDocument
+ 			&& Style.ParaPr.NumPr
+ 			&& (styletype_Paragraph === Type || styletype_Table === Type))
+diff --git a/word/Editor/Numbering/Numbering.js b/word/Editor/Numbering/Numbering.js
+--- a/word/Editor/Numbering/Numbering.js
++++ b/word/Editor/Numbering/Numbering.js
+@@ -189,7 +189,8 @@
+ 		
+ 		if (abstractNum.GetNumStyleLink())
+ 		{
+-			var oStyles   = editor.WordControl.m_oLogicDocument.GetStyles();
++			var oLogicDocument = this.LogicDocument || editor.WordControl.m_oLogicDocument;
++			var oStyles   = oLogicDocument.GetStyles();
+ 			var oNumStyle = oStyles.Get(abstractNum.GetNumStyleLink());
+ 
+ 			if (oNumStyle && oNumStyle.ParaPr.NumPr && undefined !== oNumStyle.ParaPr.NumPr.NumId)
+diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
+--- a/word/Editor/Numbering/Num.js
++++ b/word/Editor/Numbering/Num.js
+@@ -1178,4 +1178,5 @@
+ 
+ window['AscWord'] = window['AscWord'] || {};
+ window['AscWord'].CNum = CNum;
+-
++window['AscWord'].CLvlOverride = CLvlOverride;
++

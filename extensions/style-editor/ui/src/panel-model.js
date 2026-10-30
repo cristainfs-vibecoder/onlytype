@@ -13,7 +13,8 @@ export function panelStyles(data) {
     const text = { ...base.text, ...style.text, rFonts: { ...base.text?.rFonts, ...style.text?.rFonts } };
     const listIndent = style.numbering?.levels[style.numbering.level]?.paragraph?.ind;
     const paragraph = { ...base.paragraph, ...style.paragraph, ind: { ...base.paragraph?.ind, ...listIndent, ...style.paragraph?.ind } };
-    const value = { text, paragraph, numbering: style.numbering || base.numbering };
+    const definedText = { ...(parent ? base.definedText : {}), ...style.text };
+    const value = { text, paragraph, definedText, numbering: style.numbering || base.numbering };
     resolved.set(style.id, value);
     return value;
   };
@@ -22,14 +23,14 @@ export function panelStyles(data) {
     const text = effective.text;
     const paragraph = effective.paragraph;
     const color = text.color;
-    const rgb = color && [color.r, color.g, color.b].every(Number.isFinite) ? '#' + [color.r, color.g, color.b].map(value => value.toString(16).padStart(2, '0')).join('') : null;
+    const rgb = color && !color.auto && [color.r, color.g, color.b].every(Number.isFinite) ? '#' + [color.r, color.g, color.b].map(value => value.toString(16).padStart(2, '0')).join('') : null;
     const numbering = effective.numbering;
     const level = numbering?.levels[numbering.level];
     const marker = level ? (level.listText || '').replace(/%(\d)/g, (match, index) => {
       const source = numbering.levels[Number(index) - 1];
       return source ? previewCounter(source.listStart, source.listFormat) : '';
     }) : '';
-    return { ...style, marker, surface: previewSurface(rgb), outlineLevel: style.type === 'paragraph' && Number.isInteger(paragraph.outlineLvl) && paragraph.outlineLvl >= 0 && paragraph.outlineLvl <= 8 ? paragraph.outlineLvl + 1 : null, font: {
+    return { ...style, marker, fontSizeInherited: style.type === 'character' && effective.definedText.sz == null, surface: previewSurface(rgb), outlineLevel: style.type === 'paragraph' && Number.isInteger(paragraph.outlineLvl) && paragraph.outlineLvl >= 0 && paragraph.outlineLvl <= 8 ? paragraph.outlineLvl + 1 : null, font: {
       fontFamily: text.fontFamily || (typeof text.rFonts?.ascii === 'string' ? text.rFonts.ascii : text.rFonts?.ascii?.name) || (typeof text.rFonts?.hAnsi === 'string' ? text.rFonts.hAnsi : text.rFonts?.hAnsi?.name) || 'Arial', fontSize: (text.sz || 24) / 2,
       bold: Boolean(text.b), italic: Boolean(text.i), underline: Boolean(text.u),
       strike: Boolean(text.strike || text.dstrike), doubleStrike: Boolean(text.dstrike), caps: Boolean(text.caps), smallCaps: Boolean(text.smallCaps),

@@ -6,6 +6,8 @@ import { FontSync } from './fonts.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
+const verifiedTypography = JSON.parse((await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extensions/font-features/install.mjs', import.meta.url)), 'verify'], { timeout: 60000, maxBuffer: 65536 })).stdout);
+if (!verifiedTypography.verified || verifiedTypography.recoveryRequired) throw Error('Recupere a instalação dos recursos tipográficos antes de iniciar a ponte.');
 const verifiedEngine = JSON.parse((await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extensions/contextual-indent/install.mjs', import.meta.url)), 'verify'], { timeout: 30000, maxBuffer: 65536 })).stdout);
 if (!verifiedEngine.verified || verifiedEngine.recoveryRequired) throw Error('Confira ou recupere os assets do motor antes de iniciar a ponte.');
 const engineState = await readFile(new URL('../data/contextual-indent/state.json', import.meta.url), 'utf8').then(JSON.parse).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
@@ -17,6 +19,7 @@ await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/s
   .catch(error => console.error(`Painel de estilos indisponível: ${error.message}`));
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/grid.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Grade de referência indisponível: ${error.message}`));
+await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extensions/notes/install.mjs', import.meta.url)), 'sync'], { timeout: 30000 });
 const syncHeader = () => promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/header.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Cabeçalho simplificado indisponível: ${error.message}`));
 await syncHeader();

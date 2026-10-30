@@ -1,0 +1,60 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { transform } from '../style-editor/ui/node_modules/esbuild/lib/main.js';
+
+const run = promisify(execFile);
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const sdk = join(root, 'validation/sources/sdkjs');
+const upstream = (await run('git', ['-C', sdk, 'rev-parse', 'HEAD'])).stdout.trim();
+if (upstream !== '3679e0375a758d7dc59d31337a45461be3525ed8') throw new Error('SDK source revision is not recognized');
+const builderSource = await readFile(join(sdk, 'word/apiBuilder.js'), 'utf8');
+if (!builderSource.includes('Object.keys(aStyles).forEach')) throw new Error('Apply extensions/style-editor/sdkjs.patch before building');
+if (!builderSource.includes('ApiRange.prototype.GetFontFeatureContext')) throw new Error('Apply the maintained font feature patch before building');
+// The incremental patch must be present in the source tree, not merely listed in provenance.
+// spacing.patch composes inheritance + spacing on the same style transport.
+// Apply it after sdkjs.patch instead of inheritance.patch; verify exact source.
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/contextual-indent/spacing.patch')]);
+if (await readFile(join(root, 'extensions/contextual-indent/spacing.js'), 'utf8') !== await readFile(join(sdk, 'word/Editor/ContextualParagraphSpacing.js'), 'utf8')) throw Error('Contextual spacing source differs from its maintained patch');
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/notes/sdkjs.patch')]);
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/hyphenation/sdkjs.patch')]);
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/font-features/numbering.patch')]);
+await copyFile(join(root, 'extensions/font-features/assets/shaper.js'), join(sdk, 'common/libfont/engine/opentype.js'));
+await run('python3', ['build/build.py', '--product', 'word'], {
+  cwd: sdk, env: { ...process.env, PRODUCT_VERSION: '10.0.0', BUILD_NUMBER: '169' }, maxBuffer: 65536,
+});
+const backup = join(root, 'validation/opentype/baseline-sdk');
+await mkdir(backup, { recursive: true });
+await mkdir(join(root, 'validation/engine-built'), { recursive: true });
+const hashes = {};
+for (const name of ['sdk-all.js', 'sdk-all-min.js']) {
+  const target = join(root, 'validation/engine-built', name);
+  await copyFile(target, join(backup, name), constants.COPYFILE_EXCL).catch(error => { if (error.code !== 'EEXIST') throw error; });
+  const source = await readFile(join(sdk, 'deploy/sdkjs/word', name), 'utf8');
+  const result = await transform(source, { minify: true, target: 'es2015', legalComments: 'eof' });
+  await writeFile(target, result.code);
+  hashes[name] = createHash('sha256').update(result.code).digest('hex');
+}
+await writeFile(join(root, 'validation/opentype/sdk-build.json'), JSON.stringify({ version: '10.0.0-169', upstream, hashes }, null, 2));
+// Reuse the verified native build when only the SDK changes. Its bytes and source
+// provenance must still match; rebuilding codecs is unrelated to this API fix.
+const manifestPath = join(root, 'extensions/font-features/assets/manifest.json');
+const previousManifest = await readFile(manifestPath, 'utf8').then(JSON.parse).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
+if (previousManifest) {
+  const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+  for (const [name, expected] of Object.entries(previousManifest.hashes)) {
+    if (digest(await readFile(join(root, 'extensions/font-features/assets', name))) !== expected) throw Error('Native build changed: ' + name);
+  }
+  for (const [name, expected] of Object.entries(previousManifest.sourceHashes)) {
+    if (name === '../hyphenation/sdkjs.patch' || name === '../contextual-indent/spacing.patch' || name === '../style-editor/sdkjs.patch' || name === '../contextual-indent/inheritance.patch' || name === '../notes/sdkjs.patch' || name === 'numbering.patch') continue; // SDK-only source being rebuilt.
+    if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Native source provenance changed: ' + name);
+  }
+  const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/sdkjs.patch': digest(await readFile(join(root, 'extensions/hyphenation/sdkjs.patch'))), '../contextual-indent/spacing.patch': digest(await readFile(join(root, 'extensions/contextual-indent/spacing.patch'))), 'numbering.patch': digest(await readFile(join(root, 'extensions/font-features/numbering.patch'))), '../notes/sdkjs.patch': digest(await readFile(join(root, 'extensions/notes/sdkjs.patch'))), '../style-editor/sdkjs.patch': digest(await readFile(join(root, 'extensions/style-editor/sdkjs.patch'))), '../contextual-indent/inheritance.patch': digest(await readFile(join(root, 'extensions/contextual-indent/inheritance.patch'))) };
+  const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));
+  await writeFile(manifestPath, JSON.stringify({ ...previousManifest, sourceHashes, sdk: hashes, revision }, null, 2));
+}
+console.log(JSON.stringify({ version: '10.0.0-169', hashes }));

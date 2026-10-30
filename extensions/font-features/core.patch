@@ -1,0 +1,342 @@
+diff --git a/OOXML/Binary/Document/BinReader/BinaryReaderD.cpp b/OOXML/Binary/Document/BinReader/BinaryReaderD.cpp
+index 7b47d842..92aae491 100644
+--- a/OOXML/Binary/Document/BinReader/BinaryReaderD.cpp
++++ b/OOXML/Binary/Document/BinReader/BinaryReaderD.cpp
+@@ -34,6 +34,7 @@
+  */
+ 
+ #include "BinaryReaderD.h"
++#include "../../../Common/FontFeatureSettings.h"
+ 
+ #include "../BinWriter/BinReaderWriterDefines.h"
+ #include "../../Sheets/Writer/BinaryReaderS.h"
+@@ -874,6 +875,14 @@ int Binary_rPrReader::ReadContent(BYTE type, long length, void* poResult)
+ 				m_oBufferedStream.Seek(nCurPos + length);
+ 			}
+ 		}break;
++		// Maintained extension: validated canonical settings are owned by rPr.
++		case c_oSerProp_rPrType::FontFeatures:
++		{
++			std::wstring value = m_oBufferedStream.GetString3(length);
++			OOX::FontFeatureSettings::Settings settings;
++			if (OOX::FontFeatureSettings::Parse(value, settings))
++				pRPr->m_sFontFeatures = OOX::FontFeatureSettings::Format(settings);
++		}break;
+ 		case c_oSerProp_rPrType::CntxtAlts:
+ 		{
+ 			pRPr->m_oCntxtAlts.Init();
+diff --git a/OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h b/OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h
+index a2d799f4..aadfccc0 100644
+--- a/OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h
++++ b/OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h
+@@ -423,7 +423,8 @@ extern int g_nCurFormatVersion;
+ 		Props3d = 54,
+ 		Scene3d = 55,
+ 		Kern = 56,
+-		EastAsianLayout = 57
++		EastAsianLayout = 57,
++		FontFeatures = 58
+ 	};}
+ 	namespace c_oSerProp_EastAsianLayoute {enum c_oSerProp_EastAsianLayoute
+ 	{
+diff --git a/OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp b/OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp
+index 581d209a..9e512a66 100644
+--- a/OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp
++++ b/OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp
+@@ -886,6 +886,12 @@ void Binary_rPrWriter::Write_rPr(OOX::Logic::CRunProperty* rPr)
+ 		m_oBcw.m_oStream.WriteBYTE(c_oSerPropLenType::Byte);
+ 		m_oBcw.m_oStream.WriteBOOL(rPr->m_oCntxtAlts->m_oVal.ToBool());
+ 	}	
++	const auto featureSettings = rPr->GetFontFeatures();
++	if (featureSettings.IsInit()) {
++		m_oBcw.m_oStream.WriteBYTE(c_oSerProp_rPrType::FontFeatures);
++		m_oBcw.m_oStream.WriteBYTE(c_oSerPropLenType::Variable);
++		m_oBcw.m_oStream.WriteStringW(*featureSettings);
++	}
+ 	if (rPr->m_oShadowExt.IsInit())
+ 	{
+ 		m_oBcw.m_oStream.WriteBYTE(c_oSerProp_rPrType::ShadowExt);
+diff --git a/OOXML/Common/FontFeatureSettings.h b/OOXML/Common/FontFeatureSettings.h
+new file mode 100644
+index 00000000..eac230ab
+--- /dev/null
++++ b/OOXML/Common/FontFeatureSettings.h
+@@ -0,0 +1,65 @@
++#pragma once
++#include <map>
++#include <string>
++
++namespace OOX { namespace FontFeatureSettings {
++typedef std::map<std::wstring, unsigned int> Settings;
++
++inline bool Parse(const std::wstring& source, Settings& result)
++{
++    result.clear();
++    if (source.size() > 4096) return false;
++    size_t pos = 0;
++    while (pos < source.size()) {
++        if (result.size() >= 128 || pos + 6 > source.size()) return false;
++        std::wstring tag = source.substr(pos, 4);
++        for (wchar_t c : tag)
++            if (!((c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9'))) return false;
++        if (source[pos + 4] != L'=' || result.count(tag)) return false;
++        pos += 5;
++        size_t start = pos;
++        unsigned int value = 0;
++        while (pos < source.size() && source[pos] != L';') {
++            wchar_t c = source[pos++];
++            if (c < L'0' || c > L'9' || pos - start > 5) return false;
++            value = value * 10 + (c - L'0');
++            if (value > 65535) return false;
++        }
++        if (pos == start || (pos - start > 1 && source[start] == L'0')) return false;
++        result[tag] = value;
++        if (pos < source.size() && ++pos == source.size()) return false;
++    }
++    return true;
++}
++
++inline std::wstring Format(const Settings& settings)
++{
++    std::wstring result;
++    for (const auto& entry : settings) {
++        if (!result.empty()) result += L';';
++        result += entry.first + L'=' + std::to_wstring(entry.second);
++    }
++    return result;
++}
++
++inline std::wstring WordXml(const Settings& settings)
++{
++    auto enabled = [&](const wchar_t* tag) { auto i = settings.find(tag); return i != settings.end() && i->second != 0; };
++    std::wstring result;
++    if (settings.count(L"onum") || settings.count(L"lnum"))
++        result += std::wstring(L"<w14:numForm w14:val=\"") + (enabled(L"lnum") ? L"lining" : enabled(L"onum") ? L"oldStyle" : L"default") + L"\"/>";
++    if (settings.count(L"tnum") || settings.count(L"pnum"))
++        result += std::wstring(L"<w14:numSpacing w14:val=\"") + (enabled(L"tnum") ? L"tabular" : enabled(L"pnum") ? L"proportional" : L"default") + L"\"/>";
++    std::wstring sets;
++    for (unsigned int id = 1; id <= 20; ++id) {
++        std::wstring tag = std::wstring(L"ss") + (id < 10 ? L"0" : L"") + std::to_wstring(id);
++        auto entry = settings.find(tag);
++        if (entry != settings.end())
++            sets += L"<w14:styleSet w14:id=\"" + std::to_wstring(id) + L"\" w14:val=\"" + (entry->second ? L"1" : L"0") + L"\"/>";
++    }
++    if (!sets.empty()) result += L"<w14:stylisticSets>" + sets + L"</w14:stylisticSets>";
++    if (settings.count(L"calt"))
++        result += std::wstring(L"<w14:cntxtAlts w14:val=\"") + (enabled(L"calt") ? L"1" : L"0") + L"\"/>";
++    return result;
++}
++} }
+diff --git a/OOXML/DocxFormat/Logic/RunProperty.cpp b/OOXML/DocxFormat/Logic/RunProperty.cpp
+index d01baeae..cd060f15 100644
+--- a/OOXML/DocxFormat/Logic/RunProperty.cpp
++++ b/OOXML/DocxFormat/Logic/RunProperty.cpp
+@@ -33,6 +33,7 @@
+  * SPDX-License-Identifier: AGPL-3.0-only
+  */
+ #include "RunProperty.h"
++#include "../../Common/FontFeatureSettings.h"
+ #include "RunContent.h"
+ #include "Run.h"
+ 
+@@ -72,7 +73,7 @@ namespace OOX
+ 			{
+ 				std::wstring sName = oReader.GetNameNoNS();
+ 
+-				if (L"stylisticSet" == sName)
++				if (L"styleSet" == sName || L"stylisticSet" == sName)
+ 				{
+ 					m_arrItems.push_back(PPTX::CreatePtrXmlContent<ComplexTypes::Word::CStylisticSet>(oReader));
+ 				}
+@@ -89,7 +90,7 @@ namespace OOX
+ 			{
+ 				if (m_arrItems[i])
+ 				{
+-					sResult += m_arrItems[i]->ValNode(L"w14:stylisticSet");
++					sResult += m_arrItems[i]->ValNode(L"w14:styleSet");
+ 				}
+ 			}
+ 
+@@ -252,6 +253,16 @@ namespace OOX
+ 		}
+ 		void CRunProperty::fromXML(XmlUtils::CXmlLiteReader& oReader, CRun* pRun)
+ 		{
++			if (oReader.MoveToFirstAttribute()) {
++				do {
++					if (oReader.GetName() == L"oof:features") {
++						OOX::FontFeatureSettings::Settings values;
++						if (OOX::FontFeatureSettings::Parse(oReader.GetText(), values))
++							m_sFontFeatures = OOX::FontFeatureSettings::Format(values);
++					}
++				} while (oReader.MoveToNextAttribute());
++				oReader.MoveToElement();
++			}
+ 			//pRun for Run object -> XpertdocOnlineDemoEn.docx
+ 			if ( oReader.IsEmptyNode() )
+ 				return;
+@@ -406,6 +417,12 @@ namespace OOX
+ 				return;
+ 
+ 			XmlUtils::CXmlNode oChild;
++			std::wstring featureText;
++			if (oNode.GetAttributeIfExist(L"oof:features", featureText)) {
++				OOX::FontFeatureSettings::Settings values;
++				if (OOX::FontFeatureSettings::Parse(featureText, values))
++					m_sFontFeatures = OOX::FontFeatureSettings::Format(values);
++			}
+ 
+ 			if ( oNode.GetNode( L"w:b", oChild ) )
+ 				m_oBold = oChild;
+@@ -559,7 +576,11 @@ namespace OOX
+ 		}
+         std::wstring CRunProperty::toXML() const
+ 		{
+-            std::wstring sResult = L"<w:rPr>";
++            OOX::FontFeatureSettings::Settings featureValues;
++            bool hasFeatures = m_sFontFeatures.IsInit() && OOX::FontFeatureSettings::Parse(*m_sFontFeatures, featureValues);
++            std::wstring sResult = hasFeatures
++                ? L"<w:rPr xmlns:oof=\"urn:onlyoffice:font-features:1\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" mc:Ignorable=\"oof\" oof:features=\"" + OOX::FontFeatureSettings::Format(featureValues) + L"\">"
++                : L"<w:rPr>";
+ 
+ 			if (m_oDel.IsInit())		sResult += m_oDel->ValNode(L"w:del");
+ 			if (m_oIns.IsInit())		sResult += m_oIns->ValNode(L"w:ins");
+@@ -647,10 +668,13 @@ namespace OOX
+ 			sResult += xmlWriter.GetXmlString();
+ 
+ 			if (m_oLigatures.IsInit())		sResult += m_oLigatures->ValNode(L"w14:ligatures");
+-			if (m_oNumForm.IsInit())		sResult += m_oNumForm->ValNode(L"w14:numForm");
+-			if (m_oNumSpacing.IsInit())		sResult += m_oNumSpacing->ValNode(L"w14:numSpacing");
+-			if (m_oStylisticSets.IsInit())	sResult += m_oStylisticSets->toXML();
+-			if (m_oCntxtAlts.IsInit())		sResult += m_oCntxtAlts->ValNode(L"w14:cntxtAlts");
++			if (hasFeatures) sResult += OOX::FontFeatureSettings::WordXml(featureValues);
++			else {
++				if (m_oNumForm.IsInit()) sResult += m_oNumForm->ValNode(L"w14:numForm");
++				if (m_oNumSpacing.IsInit()) sResult += m_oNumSpacing->ValNode(L"w14:numSpacing");
++				if (m_oStylisticSets.IsInit()) sResult += m_oStylisticSets->toXML();
++				if (m_oCntxtAlts.IsInit()) sResult += m_oCntxtAlts->ValNode(L"w14:cntxtAlts");
++			}
+ 
+ 			//----------------------------------------------------------------------------------------------------------			
+ 			if (!m_bRPRChange && m_oRPrChange.IsInit())
+@@ -711,6 +735,7 @@ namespace OOX
+ 			m_oNumSpacing.reset();
+ 			m_oNumForm.reset();
+ 			m_oStylisticSets.reset();
++			m_sFontFeatures.reset();
+ 			m_oCntxtAlts.reset();
+ 			m_oReflection.reset();
+ 			m_oGlow.reset();
+@@ -720,7 +745,7 @@ namespace OOX
+ 		}
+ 		bool CRunProperty::IsNoEmpty()
+ 		{
+-			return (m_oBold.IsInit() || m_oBoldCs.IsInit() || m_oBdr.IsInit() || m_oCaps.IsInit() ||
++			return (m_sFontFeatures.IsInit() || m_oBold.IsInit() || m_oBoldCs.IsInit() || m_oBdr.IsInit() || m_oCaps.IsInit() ||
+ 				 m_oColor.IsInit() || m_oCs.IsInit() || m_oDel.IsInit() || m_oDStrike.IsInit() || m_oEastAsianLayout.IsInit() ||
+ 				 m_oEffect.IsInit() || m_oEm.IsInit() || m_oEmboss.IsInit() || m_oFitText.IsInit() || m_oHighlight.IsInit() ||
+ 				 m_oIns.IsInit() || m_oItalic.IsInit() || m_oItalicCs.IsInit() || m_oImprint.IsInit() ||
+@@ -780,6 +805,7 @@ namespace OOX
+ 			oProperties.m_oVertAlign = Merge(oPrev.m_oVertAlign, oCurrent.m_oVertAlign);
+ 			oProperties.m_oW = Merge(oPrev.m_oW, oCurrent.m_oW);
+ 			oProperties.m_oWebHidden = Merge(oPrev.m_oWebHidden, oCurrent.m_oWebHidden);
++			oProperties.m_sFontFeatures = Merge(oPrev.m_sFontFeatures, oCurrent.m_sFontFeatures);
+ 
+ 			return oProperties;
+ 		}
+@@ -787,6 +813,33 @@ namespace OOX
+ 		{
+ 			return et_w_rPr;
+ 		}
++		nullable<std::wstring> CRunProperty::GetFontFeatures() const
++		{
++			OOX::FontFeatureSettings::Settings values;
++			bool present = m_sFontFeatures.IsInit() && OOX::FontFeatureSettings::Parse(*m_sFontFeatures, values);
++			if (m_oNumForm.IsInit() && m_oNumForm->m_oVal.IsInit()) {
++				int form = m_oNumForm->m_oVal->GetValue();
++				values[L"lnum"] = form == 1; values[L"onum"] = form == 2; present = true;
++			}
++			if (m_oNumSpacing.IsInit() && m_oNumSpacing->m_oVal.IsInit()) {
++				int spacing = m_oNumSpacing->m_oVal->GetValue();
++				values[L"pnum"] = spacing == 1; values[L"tnum"] = spacing == 2; present = true;
++			}
++			if (m_oCntxtAlts.IsInit()) { values[L"calt"] = m_oCntxtAlts->m_oVal.ToBool(); present = true; }
++			if (m_oStylisticSets.IsInit()) {
++				present = true;
++				for (auto item : m_oStylisticSets->m_arrItems) {
++					if (!item || !item->m_oId.IsInit()) continue;
++					unsigned int id = item->m_oId->GetValue();
++					if (id < 1 || id > 20) continue;
++					std::wstring tag = std::wstring(L"ss") + (id < 10 ? L"0" : L"") + std::to_wstring(id);
++					values[tag] = !item->m_oVal.IsInit() || item->m_oVal->ToBool();
++				}
++			}
++			nullable<std::wstring> result;
++			if (present) result = OOX::FontFeatureSettings::Format(values);
++			return result;
++		}
+ 
+ 
+ 	} // Logic
+diff --git a/OOXML/DocxFormat/Logic/RunProperty.h b/OOXML/DocxFormat/Logic/RunProperty.h
+index ec98d388..90996d52 100644
+--- a/OOXML/DocxFormat/Logic/RunProperty.h
++++ b/OOXML/DocxFormat/Logic/RunProperty.h
+@@ -189,6 +189,8 @@ namespace OOX
+ 			nullable<PPTX::Logic::Scene3d>			m_oScene3d;
+ 
+ 			OOX::WritingElement*	m_pText = NULL; //temp ... for Run object -> XpertdocOnlineDemoEn.docx
++			nullable<std::wstring> m_sFontFeatures;
++			nullable<std::wstring> GetFontFeatures() const;
+ 		};
+ 
+ 	} // namespace Logic
+diff --git a/OOXML/XlsxFormat/Worksheets/SheetData.cpp b/OOXML/XlsxFormat/Worksheets/SheetData.cpp
+index 9a8142ad..5f80e4b6 100644
+--- a/OOXML/XlsxFormat/Worksheets/SheetData.cpp
++++ b/OOXML/XlsxFormat/Worksheets/SheetData.cpp
+@@ -33,6 +33,7 @@
+  * SPDX-License-Identifier: AGPL-3.0-only
+  */
+ 
++#include <cfloat>
+ #include "../Workbook/Workbook.h"
+ 
+ #include "../Common.h"
+diff --git a/OOXML/Binary/Document/BinReader/ReaderClasses.cpp b/OOXML/Binary/Document/BinReader/ReaderClasses.cpp
+index 963856b9..e999c049 100644
+--- a/OOXML/Binary/Document/BinReader/ReaderClasses.cpp
++++ b/OOXML/Binary/Document/BinReader/ReaderClasses.cpp
+@@ -254,7 +254,7 @@ namespace BinDocxRW {
+ 				if (hidden)
+ 					pCStringWriter->WriteString(L"<w:hidden/>");
+ 				else
+-					pCStringWriter->WriteString(L"<w:hidden val=\"false\"/>");
++					pCStringWriter->WriteString(L"<w:hidden w:val=\"false\"/>");
+ 			}
+ 			if (buiPriority)
+ 			{
+@@ -265,21 +265,21 @@ namespace BinDocxRW {
+ 				if (semiHidden)
+ 					pCStringWriter->WriteString(L"<w:semiHidden/>");
+ 				else
+-					pCStringWriter->WriteString(L"<w:semiHidden val=\"false\"/>");
++					pCStringWriter->WriteString(L"<w:semiHidden w:val=\"false\"/>");
+ 			}
+ 			if (bunhideWhenUsed)
+ 			{
+ 				if (unhideWhenUsed)
+ 					pCStringWriter->WriteString(L"<w:unhideWhenUsed/>");
+ 				else
+-					pCStringWriter->WriteString(L"<w:unhideWhenUsed val=\"false\"/>");
++					pCStringWriter->WriteString(L"<w:unhideWhenUsed w:val=\"false\"/>");
+ 			}
+ 			if (bqFormat)
+ 			{
+ 				if (qFormat)
+ 					pCStringWriter->WriteString(L"<w:qFormat/>");
+ 				else
+-					pCStringWriter->WriteString(L"<w:qFormat val=\"false\"/>");
++					pCStringWriter->WriteString(L"<w:qFormat w:val=\"false\"/>");
+ 			}
+ 			if (blocked)
+ 			{

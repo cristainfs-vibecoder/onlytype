@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+const engine=await readFile(new URL('../extensions/notes/engine.js',import.meta.url),'utf8');
+function fixture(){
+ function CDocument(){};
+ class Text{constructor(value){this.Value=value;this.Type=1;}GetCodePoint(){return this.Value;}}
+ class Space extends Text{constructor(){super(32);this.Type=2;}}
+ class Tab extends Text{constructor(){super(9);this.Type=21;}}
+ class Tabs{constructor(){this.Tabs=[];}Add(tab){this.Tabs.push(tab);}}
+ class ParaTab{constructor(value,pos){this.Value=value;this.Pos=pos;}}
+ class Props{put_Pos(){}put_NumRestart(){}put_NumFormat(){}put_NumStart(){}}
+ runInNewContext(engine,{CDocument,Asc:{CAscFootnotePr:Props},AscWord:{CRunText:Text,CRunSpace:Space,CRunTab:Tab},CParaTabs:Tabs,CParaTab:ParaTab,tab_Left:0,para_FootnoteRef:64,para_EndnoteRef:74,para_Space:2,para_Tab:21,AscCommon:{},AscDFH:{historydescription_Document_SetFootnotePr:1},changestype_Paragraph_Content:1,changestype_None:0,changestype_2_ElementsArray_and_Type:2});
+ const section={},other={},notes=[],endnotes=[],d=new CDocument();let actions=0,locked=false;
+ Object.assign(d,{CustomProperties:{getAllProperties:()=>[],AddProperty(){}},IsSelectionLocked:()=>locked,GetCurrentSectionPr:()=>section,GetLocalNoteBounds:()=>({widthMm:100,markWidthMm:2}),GetFootnotesList:()=>notes,GetEndnotesList:()=>endnotes,StartAction(){actions++;},FinalizeAction(){},Recalculate(){},SetFootnotePr(){},SetEndnotePr(){}});
+ function note(parts=[' ', 'Linked text'],sect=section,custom){
+  const runs=parts.map(text=>({Content:Array.from(text,c=>c===' '?new Space():c==='\t'?new Tab():new Text(c.codePointAt(0))),RemoveFromContent(i,n){this.Content.splice(i,n);},AddToContent(i,v){this.Content.splice(i,0,v);}}));
+  const mark=custom?Array.from(custom,c=>new Text(c.codePointAt(0))):[{Type:64,GetCodePoint:()=>0}];runs.unshift({Content:mark,RemoveFromContent(i,n){this.Content.splice(i,n);},AddToContent(i,v){this.Content.splice(i,0,v);}});
+  const p={runs,CheckRunContent(fn){for(const r of runs)if(fn(r,0,r.Content.length))break;},Get_CompiledPr2:()=>({ParaPr:{Tabs:{Tabs:[new ParaTab(0,4),new ParaTab(0,40)]}}}),Set_Tabs(t){this.tabs=t;}};
+  const n={GetFirstParagraph:()=>p,GetReferenceSectPr:()=>sect,GetRef:()=>({CustomMark:custom}),IsCustomMarkFollows:()=>Boolean(custom)};notes.push(n);return{n,p,runs,text:()=>runs.map(r=>r.Content.map(c=>c.Type===64?'#':String.fromCodePoint(c.GetCodePoint())).join('')).join('')};
+ }
+ const apply=(patch={})=>d.ApplyLocalNoteSettings({footnote:{format:0,start:1,restart:0,position:0,punctuation:'',spacing:'tab',tabMm:8.4666666667,applyToAll:true,...patch}},'footnote',false);
+ return{d,notes,endnotes,note,apply,other,actions:()=>actions,setLocked:v=>locked=v};
+}
+test('Apply replaces existing spaces across runs with a native tab and preserves note text runs',()=>{
+ const f=fixture(),a=f.note([' ','  ','Linked text']),text=a.runs.at(-1),items=[...text.Content];
+ f.apply();assert.equal(a.text(),'#\tLinked text');assert.deepEqual(text.Content,items);assert.equal(a.runs.at(-1),text);
+ assert.deepEqual(a.p.tabs.Tabs.map(t=>t.Pos),[40,8.4666666667]);f.apply();assert.equal(a.text(),'#\tLinked text');assert.equal(f.actions(),2);
+});
+test('current-section apply preserves notes referenced in another section and the other class',()=>{
+ const f=fixture(),a=f.note(),b=f.note([' ','Other'],f.other);f.d.SectionsInfo={GetFirstParagraph:()=>({AddToContent(){}}),Find:()=>0};f.d.BookmarksManager={GetNewBookmarkId:()=>1};
+ // Existing scoped entry avoids creating a bookmark in this content-focused test.
+ f.d.CustomProperties.getAllProperties=()=>[{name:'ONLYOFFICE.LocalNoteSeparators.v1',asc_getValue:()=>JSON.stringify({version:1,footnote:{sections:[{anchor:'scope',value:{punctuation:'',spacing:'space',tabMm:7.5}}]},endnote:{sections:[]}})}];
+ f.d.BookmarksManager.GetBookmarkByName=()=>[{GetParagraph:()=>({})}];f.d.SectionsInfo.GetSectPrByElement=()=>f.d.GetCurrentSectionPr();
+ f.apply({applyToAll:false});assert.equal(a.text(),'#\tLinked text');assert.equal(b.text(),'# Other');
+});
+test('custom marker remains intact; repeated punctuation changes do not duplicate the separator',()=>{
+ const f=fixture(),a=f.note(['. ','Text'],'unused','†‡');f.apply({punctuation:')'});assert.equal(a.text(),'†‡)\tText');f.apply({punctuation:'-'});assert.equal(a.text(),'†‡-\tText');f.apply({punctuation:'',spacing:'none'});assert.equal(a.text(),'†‡Text');
+});
+test('a leading text hyphen without separating whitespace remains part of the note',()=>{
+ const f=fixture(),a=f.note(['-item']);f.apply();assert.equal(a.text(),'#\t-item');
+});
+test('imported customMarkFollows uses the literal marker after the body reference',()=>{
+ const f=fixture(),a=f.note([' ','Text'],undefined,'†‡'),bodyRun={Content:[{GetCodePoint:()=>8224},{GetCodePoint:()=>8225}]};
+ const ref={CustomMark:true};ref.Run={GetParagraph:()=>({CheckRunContent(fn){if(!fn({Content:[ref]},0,1))fn(bodyRun,0,2);}})};a.n.GetRef=()=>ref;
+ f.apply();assert.equal(a.text(),'†‡\tText');
+});
+test('locked notes cannot be changed or start a partial history action',()=>{
+ const f=fixture(),a=f.note();f.setLocked(true);assert.equal(f.apply(),false);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
+});
+test('endnote Apply leaves footnotes intact',()=>{
+ const f=fixture(),foot=f.note(),end=f.note();f.notes.pop();f.endnotes.push(end.n);end.runs[0].Content[0].Type=74;
+ f.d.ApplyLocalNoteSettings({endnote:{format:0,start:1,restart:0,position:0,punctuation:'.',spacing:'tab',tabMm:9,applyToAll:true}},'endnote',false);
+ assert.equal(foot.text(),'# Linked text');assert.equal(end.runs[1].Content.length,0);assert.equal(end.runs[0].Content[1].GetCodePoint(),46);assert.equal(end.runs[0].Content[2].Type,21);
+});
+test('an unidentified mark aborts before touching any existing note',()=>{
+ const f=fixture(),a=f.note(),b=f.note();b.runs[0].Content=[];
+ assert.throws(()=>f.apply(),/identificar|identificável/);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
+});

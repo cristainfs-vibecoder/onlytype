@@ -27,8 +27,8 @@ async function put(path, bytes, staging) {
   await docker('exec', 'onlyoffice-local', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-header-new`, path);
 }
 async function flush(revision) {
-  const fonts = (await get(`${base}/.mac-fonts-revision`)).toString().trim();
-  if (!/^[a-f0-9]{64}$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
+  const fonts = (await get(`${base}/.mac-fonts-cache-revision`).catch(() => get(`${base}/.mac-fonts-revision`))).toString().trim();
+  if (!/^[a-f0-9]{64}(?:_web_[a-f0-9]{16})?$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
   const styles = await optionalJSON(join(root, 'data/style-editor/state.json'));
   const grid = await optionalJSON(join(root, 'data/grid/state.json'));
   const nativeState = await optionalJSON(join(root, 'data/contextual-indent/state.json'));

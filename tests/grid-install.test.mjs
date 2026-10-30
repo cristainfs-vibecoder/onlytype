@@ -26,7 +26,8 @@ async function fixture(context) {
   const paths = { controller: native + 'web-apps/apps/documenteditor/main/app/controller/ViewTab.js', sdk: native + 'sdkjs/word/sdk-all.js', sdkMin: native + 'sdkjs/word/sdk-all-min.js' };
   let patch = await readFile(join(root, 'extensions/grid/patch.mjs'), 'utf8');
   for (const key of Object.keys(sources)) patch = patch.replace(hashes[key], digest(sources[key]));
-  const maintainedSources = { sdkMaintained: 'sdk-maintained-main', sdkMinMaintained: 'sdk-maintained-min', sdkMaintainedPrevious: 'sdk-maintained-previous-main' };
+  const maintainedSources = { sdkMaintained: 'sdk-maintained-main', sdkMinMaintained: 'sdk-maintained-min', sdkMaintainedPrevious: 'sdk-maintained-previous-main',
+    sdkContextualSpacing: 'sdk-spacing-current', sdkMinContextualSpacing: 'sdk-spacing-common', sdkFontFeatures: 'sdk-font-current', sdkFontFeaturesPrevious: 'sdk-font-previous', sdkMinFontFeatures: 'sdk-font-common' };
   for (const [key, source] of Object.entries(maintainedSources)) if (hashes[key]) patch = patch.replace(hashes[key], digest(source));
   await writeFile(join(root, 'extensions/grid/patch.mjs'), patch);
   const asset = key => join(root, 'engine', paths[key]);
@@ -187,7 +188,7 @@ test('grid and style installers serialize shared cache changes across both exten
   }
   await cp(new URL('../extensions/style-editor/plugin', import.meta.url), join(setup.root, 'extensions/style-editor/plugin'), { recursive: true });
   const { hashes } = await import('../extensions/style-editor/menu-patch.mjs');
-  const samples = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});' };
+  const samples = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});\n                listStyles.fillComboView((styleRec) ? styleRec : listStyles.menuPicker.store.at(0), true);\n                Common.NotificationCenter.trigger(\'edit:complete\', this);' };
   let patch = await readFile(join(setup.root, 'extensions/style-editor/menu-patch.mjs'), 'utf8');
   for (const [kind, source] of Object.entries(samples)) {
     patch = patch.replace(hashes[kind], digest(source));
@@ -247,6 +248,25 @@ test('the verified maintained SDK pair is accepted while a mixed pair is refused
   assert.equal((await setup.state()).ready, false);
 });
 
+test('font-feature SDK upgrades and rollback retain the grid only for exact approved pairs', async context => {
+  const setup = await fixture(context);
+  const min = setup.maintainedSources.sdkMinFontFeatures;
+  for (const main of [setup.maintainedSources.sdkFontFeatures, setup.maintainedSources.sdkFontFeaturesPrevious]) {
+    await writeFile(setup.asset('sdk'), main);
+    await writeFile(setup.asset('sdkMin'), min);
+    await mkdir(join(setup.root, 'data/contextual-indent'), { recursive: true });
+    await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify({
+      enabled: true, installing: false, version: '10.0.0-169', fontFeaturesRevision: 'a'.repeat(64),
+      built: { 'sdk-all.js': digest(main), 'sdk-all-min.js': digest(min) },
+    }));
+    await setup.run('enable');
+    assert.equal((await setup.state()).ready, true);
+  }
+  await writeFile(setup.asset('sdkMin'), 'unknown-mixed-common');
+  await assert.rejects(setup.run('sync'), /SDK incompatível/);
+  assert.equal((await setup.state()).ready, false);
+});
+
 
 test('grid remains active when a failed SDK activation rolls back to the previous approved pair', async context => {
   const setup = await fixture(context);
@@ -267,4 +287,21 @@ test('grid remains active when a failed SDK activation rolls back to the previou
   await setup.run('sync');
   assert.equal((await setup.state()).ready, true);
   assert.equal(digest(await readFile(setup.asset('controller'))), controller);
+});
+
+
+test('contextual spacing SDK uses its exact pair and rejects a mixed previous common SDK', async context => {
+  const setup = await fixture(context);
+  const main = setup.maintainedSources.sdkContextualSpacing, min = setup.maintainedSources.sdkMinContextualSpacing;
+  await writeFile(setup.asset('sdk'), main);
+  await writeFile(setup.asset('sdkMin'), min);
+  await mkdir(join(setup.root, 'data/contextual-indent'), { recursive: true });
+  const state = { enabled: true, installing: false, version: '10.0.0-169', fontFeaturesRevision: 'a'.repeat(64), built: { 'sdk-all.js': digest(main), 'sdk-all-min.js': digest(min) } };
+  await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify(state));
+  await setup.run('enable');
+  assert.equal((await setup.state()).ready, true);
+  await writeFile(setup.asset('sdkMin'), setup.maintainedSources.sdkMinFontFeatures);
+  state.built['sdk-all-min.js'] = digest(setup.maintainedSources.sdkMinFontFeatures);
+  await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify(state));
+  await assert.rejects(setup.run('sync'), /SDK incompatível/);
 });

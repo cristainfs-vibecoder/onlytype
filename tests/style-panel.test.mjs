@@ -41,15 +41,21 @@ test('previews resolve base fonts, explicit false, numbering and indentation wit
   assert.equal(JSON.stringify(data), before);
 });
 
-test('applying a paragraph style targets only the selected paragraphs without touching runs', async () => {
+test('applying a paragraph style resets the selected paragraphs through native style and text formatting actions', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
   const style = { ToJSON: () => '{}', GetType: () => 'paragraph' };
   const applied = [];
-  const selected = [1, 2].map(index => ({ SetStyle(next) { assert.equal(next, style); applied.push(index); return this; } }));
+  const selected = [1, 2].map(index => ({
+    SetStyle() { throw Error('The Builder setter preserves pasted direct formatting'); },
+    Paragraph: {
+      SetParagraphStyle(name) { applied.push([index, 'style', name]); },
+      Clear_TextFormatting(highlight) { applied.push([index, 'clear', highlight]); },
+    },
+  }));
   const document = { GetStyle: () => style, GetRangeBySelect: () => ({ GetAllParagraphs: () => selected }) };
   const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Título' } } });
   assert.equal(result.applied, true);
-  assert.deepEqual(applied, [1, 2]);
+  assert.deepEqual(applied, [[1, 'style', 'Título'], [1, 'clear', true], [2, 'style', 'Título'], [2, 'clear', true]]);
 });
 
 test('list indentation takes precedence over zero document defaults and SDK font objects stay strings', () => {
@@ -141,6 +147,7 @@ async function panelRuntime() {
     setCurrent: value => { current = typeof value === 'function' ? value(current) : value; },
     lastCatalog: { current: [] },
     updateOrganization: transform => { organization = transform(organization); }, reconcileOrganization,
+    organizationStore: { current: { load: () => organization, present: next => { organization = next; } } },
     setStyles() {}, setMessage: value => { if (value) messages.push(value); }, panelStyles, setTimeout, clearTimeout,
     addEventListener: (event, callback) => lifecycle.set(event, callback),
     removeEventListener: (event, callback) => { if (lifecycle.get(event) === callback) lifecycle.delete(event); },
@@ -220,26 +227,88 @@ test('native style notifications update the panel without a cursor-query feedbac
 });
 
 
-test('applying a style to the current paragraph accepts the native chainable return', async () => {
+test('applying a style with a collapsed selection resets the whole current paragraph', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
   const style = { ToJSON: () => '{}', GetType: () => 'paragraph' };
-  const paragraph = { style: 'Normal', SetStyle(next) { this.style = next; return this; } };
+  const calls = [];
+  const paragraph = { Paragraph: { SetParagraphStyle(name) { calls.push(name); }, Clear_TextFormatting(highlight) { calls.push(highlight); } } };
   const document = { GetStyle: () => style, GetRangeBySelect: () => null, GetCurrentParagraph: () => paragraph };
   const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Título' } } });
   assert.equal(result.applied, true);
-  assert.equal(paragraph.style, style);
+  assert.deepEqual(calls, ['Título', true]);
 });
 
-test('an explicit paragraph style rejection or exception is not reported as success', async () => {
+test('missing native reset support is rejected for every selected paragraph before any mutation', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
   const style = { ToJSON: () => '{}', GetType: () => 'paragraph' };
-  for (const behavior of ['false', 'null', 'throw']) {
-    let later = 0;
-    const selected = [{ SetStyle() { if (behavior === 'throw') throw Error('native failure'); return behavior === 'false' ? false : null; } }, { SetStyle() { later++; return this; } }];
+  for (const missing of ['SetParagraphStyle', 'Clear_TextFormatting']) {
+    let writes = 0;
+    const valid = () => ({ Paragraph: { SetParagraphStyle() { writes++; }, Clear_TextFormatting() { writes++; } } });
+    const selected = [valid(), valid()];
+    delete selected[1].Paragraph[missing];
     const document = { GetStyle: () => style, GetRangeBySelect: () => ({ GetAllParagraphs: () => selected }) };
     const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Título' } } });
-    assert.ok(result.error, behavior);
-    assert.equal(result.applied, undefined, behavior);
-    assert.equal(later, 0, behavior);
+    assert.ok(result.error, missing);
+    assert.equal(result.applied, undefined, missing);
+    assert.equal(writes, 0, missing);
   }
+});
+
+test('paragraph preflight validates native reset support without changing formatting', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  let writes = 0;
+  const paragraph = { Paragraph: { SetParagraphStyle() { writes++; }, Clear_TextFormatting() { writes++; } } };
+  const api = { GetDocument: () => ({ GetStyle: () => ({ ToJSON: () => '{}', GetType: () => 'paragraph' }), GetRangeBySelect: () => null, GetCurrentParagraph: () => paragraph }) };
+  const result = runInNewContext(`${source}\napplyPanelStyle(nativeApi, scope)`, { nativeApi: api, scope: { panelStyleName: 'Título' } });
+  assert.equal(result.validated, true);
+  assert.equal(writes, 0);
+});
+
+test('table styles require the active table and preflight never applies to paragraphs', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  let writes = 0;
+  const style = { GetType: () => 'table', ToJSON: () => '{}' };
+  let table = null;
+  const document = { GetStyle: () => style, GetRangeBySelect: () => null, GetActiveTable: () => table };
+  const api = { GetDocument: () => document }, scope = { panelStyleName: 'Tabela' };
+  const run = preflight => runInNewContext(`${source}\napplyPanelStyle(${preflight ? 'nativeApi, scope' : ''})`, { nativeApi: api, scope, Api: api, Asc: { scope } });
+  assert.match(run().error, /tabela/);
+  table = { SetStyle: value => { assert.equal(value, style); writes++; return true; } };
+  assert.equal(run(true).validated, true);
+  assert.equal(writes, 0);
+  assert.equal(run().applied, true);
+  assert.equal(writes, 1);
+});
+
+test('numbering styles apply their native level and reject missing links or invalid levels before mutation', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
+  const writes = [];
+  const nativeLevel = { index: 2 };
+  let binding = null;
+  const style = { GetType: () => 'numbering', ToJSON: () => '{"pPr":{"numPr":{"ilvl":2}}}', GetParaPr: () => ({ GetNumPr: () => binding }) };
+  const paragraph = { SetNumbering: value => { writes.push(value); return true; }, SetStyle: () => { throw Error('Numbering is not a paragraph style'); } };
+  const api = { GetDocument: () => ({ GetStyle: () => style, GetRangeBySelect: () => null, GetCurrentParagraph: () => paragraph }) };
+  const scope = { panelStyleName: 'Lista' };
+  const run = preflight => runInNewContext(`${source}\napplyPanelStyle(${preflight ? 'nativeApi, scope' : ''})`, { nativeApi: api, scope, Api: api, Asc: { scope } });
+  assert.match(run().error, /lista/);
+  binding = { GetNumbering: () => ({ GetLevel: index => { assert.equal(index, 2); return nativeLevel; } }) };
+  assert.equal(run(true).validated, true);
+  assert.deepEqual(writes, []);
+  scope.panelStyleLevel = 9;
+  assert.match(run().error, /inválido/);
+  delete scope.panelStyleLevel;
+  assert.equal(run().applied, true);
+  assert.deepEqual(writes, [nativeLevel]);
+});
+
+test('automatic document color uses the panel theme while explicit RGB keeps its contrast surface', () => {
+  const defaults = { text: { color: { r: 0, g: 0, b: 0, auto: true } }, paragraph: {} };
+  const [automatic, explicit] = panelStyles({ defaults, styles: [
+    { id: 'auto', type: 'paragraph', name: 'Normal', text: {}, paragraph: {} },
+    { id: 'rgb', type: 'paragraph', name: 'Cor própria', text: { color: { r: 0, g: 0, b: 0, auto: false } }, paragraph: {} },
+  ] });
+  assert.equal(automatic.font.color, null);
+  assert.deepEqual(automatic.surface, {});
+  assert.equal(explicit.font.color, '#000000');
+  assert.equal(explicit.surface['--sp-preview-bg'], '#ffffff');
 });

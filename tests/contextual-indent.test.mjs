@@ -29,7 +29,7 @@ test('multiple styles can be marked and unmarked independently',async()=>{
 test('export preserves raw values and IDs, writes only style metadata and leaves history balanced',async()=>{
  const {doc,ps,props,engine,off}=await fixture();ps[1].id=undefined;ps[4].id=1;engine.set(doc,'title',true);engine.set(doc,'other',true);engine.prepare(doc);
  assert.equal(ps[1].id,undefined);assert.equal(ps[4].id,1);assert.equal(off(),0);
- assert.equal(props.has(engine.names.originals),false);assert.deepEqual(JSON.parse(props.get(engine.names.rules)),{version:2,styles:['other','title']});assert.equal(ps[4].Pr.Ind.FirstLine,19.05);
+ assert.equal(props.has(engine.names.originals),false);assert.deepEqual(JSON.parse(props.get(engine.names.rules)),{version:3,styles:[{id:'body',value:false},{id:'other',value:true},{id:'title',value:true}]});assert.equal(ps[4].Pr.Ind.FirstLine,19.05);
 });
 test('reopen remaps stored style identities independently of names and restores direct indentation',async()=>{
  const {doc,ps,props,styles,engine}=await fixture();props.set(engine.names.rules,JSON.stringify({version:1,styles:['old-id']}));props.set(engine.names.originals,JSON.stringify({version:1,paragraphs:{'2':null,'5':19.05}}));ps[1].Pr.Ind.FirstLine=0;ps[4].Pr.Ind.FirstLine=0;

@@ -1,0 +1,55 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { readStyleData } from './read-style-data.js';
+import { createNativePreviewScene } from './native-preview-scene.js';
+import { updateNativePreview } from './native-preview.js';
+
+export function NativePreview({ request, active, snapshot, type, numberingId, selectedLevel }) {
+  const canvas = useRef(null);
+  const viewport = useRef(null);
+  const [state, setState] = useState({});
+  useEffect(() => {
+    let current = true;
+    const render = async () => {
+      setState({ loading: true });
+      try {
+        if (request.error) throw Error(request.error);
+        const host = window.parent;
+        const prepared = request.prepared || readStyleData(host, window.writeStyle, request.scope);
+        const scene = createNativePreviewScene(host, prepared, { active, numberingId, selectedLevel, contextStyleId: snapshot.paragraphContext?.id });
+        if (viewport.current) { scene.width = viewport.current.clientWidth; scene.pagePixels = viewport.current.clientHeight; }
+        const result = await updateNativePreview(host, canvas.current, scene, () => current);
+        if (current) setState({ result });
+      } catch (error) {
+        if (current) { canvas.current.width = 0; canvas.current.height = 0; canvas.current.style.height = '0px'; setState({ error: error.message }); }
+      }
+    };
+    render();
+    return () => { current = false; };
+  }, [request, active, snapshot, numberingId, selectedLevel]);
+  const row = active === 'numbering' && state.result?.paragraphs.find(row => row.number);
+  const bounds = row?.bounds, pixelsPerMM = 1 / state.result?.mmPerPixel;
+  useLayoutEffect(() => {
+    if (!bounds || !viewport.current) return;
+    const element = viewport.current, top = bounds.Top * pixelsPerMM, bottom = bounds.Bottom * pixelsPerMM;
+    if (top < element.scrollTop) element.scrollTop = top;
+    else if (bottom > element.scrollTop + element.clientHeight) element.scrollTop = bottom - top > element.clientHeight ? top : bottom - element.clientHeight;
+  }, [bounds, pixelsPerMM]);
+  const description = state.result?.paragraphs.map(row => [row.number,row.text].filter(Boolean).join(' ')).join('; ');
+  const multiplePages = state.result?.pageCount > 1 && !state.result.truncated;
+  return <aside className="sd-preview" aria-label="Prévia">
+    <div className="sd-preview-head"><h3>Prévia</h3></div>
+    <div ref={viewport} className="sd-native-preview-scroll" role="region" tabIndex={0} aria-label="Página de prévia" aria-busy={Boolean(state.loading)}>
+      <div className="sd-native-paper"><canvas ref={canvas} role="img" aria-label={(description || 'Amostra do estilo renderizada pelo ONLYOFFICE') + (multiplePages ? '; ' + state.result.pageCount + ' páginas' : '')} />
+        {bounds && <div aria-hidden="true" className="sd-native-selected-level" style={{ top: bounds.Top * pixelsPerMM, height: Math.max(4, (bounds.Bottom - bounds.Top) * pixelsPerMM) }} />}
+      </div>
+    </div>
+    {(type === 'character' || active === 'tabs' || row || multiplePages) && <div className="sd-summary">
+      {type === 'character' && <p>Contexto: {snapshot.paragraphContext?.name || 'parágrafo atual'}</p>}
+      {active === 'tabs' && <p>Uma tabulação separa A e B.</p>}
+      {active === 'numbering' && row && <p>Nível {selectedLevel + 1} em edição</p>}
+      {multiplePages && <p>{state.result.pageCount} páginas na amostra</p>}
+    </div>}
+    {state.result?.truncated && <p className="sd-info" role="status">A amostra excede o espaço da prévia; somente a parte inicial é exibida.</p>}
+    {state.error && <p className="sd-preview-error" role="status">{state.error}</p>}
+  </aside>;
+}

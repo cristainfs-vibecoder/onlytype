@@ -1,0 +1,10 @@
+import { build } from '../style-editor/ui/node_modules/esbuild/lib/main.js';
+import { readFile,writeFile } from 'node:fs/promises';
+const result=await build({entryPoints:[new URL('NotesDialog.jsx',import.meta.url).pathname],bundle:true,nodePaths:[new URL('../style-editor/ui/node_modules',import.meta.url).pathname],write:false,outfile:'notes.js',format:'iife',globalName:'OnlyofficeNotesModule',jsx:'automatic',minify:true,target:'safari17',define:{'process.env.NODE_ENV':'"production"','import.meta.env.DEV':'false','import.meta.hot':'false'}});
+const js=result.outputFiles.find(file=>file.path.endsWith('.js')).text;
+const dialogCSS=await readFile(new URL('../style-editor/ui/src/dialog.css',import.meta.url),'utf8');
+const themeCSS=dialogCSS.split('\n').filter(line=>/^:root(?:\[data-theme[^}]+)? \{/.test(line)).join('\n').replaceAll(':root[data-theme=dark]','[data-theme=dark]').replaceAll(':root[data-theme=light]','[data-theme=light]').replaceAll(':root',':host');
+const css=themeCSS+'\n'+result.outputFiles.find(file=>file.path.endsWith('.css')).text.replaceAll(':root',':host');
+const runtime=js+'\nOnlyofficeNotesModule.installNotesDialog('+JSON.stringify({css})+');\n';
+await writeFile(new URL('runtime.js',import.meta.url),runtime);
+console.log('Notas: '+Buffer.byteLength(runtime)+' bytes');

@@ -25,6 +25,9 @@ export function patchView(source) {
 `);
 }
 export function patchController(source) {
+  source = replaceOnce(source, `                listStyles.fillComboView((styleRec) ? styleRec : listStyles.menuPicker.store.at(0), true);
+                Common.NotificationCenter.trigger('edit:complete', this);`, `                listStyles.fillComboView((styleRec) ? styleRec : listStyles.menuPicker.store.at(0), true);
+                if (!Common.Utils.ModalWindow.isVisible()) Common.NotificationCenter.trigger('edit:complete', this);`);
   source = replaceOnce(source, 'menu.items[1].setVisible(!isDefault);', `menu.items[1].setVisible(!isDefault && !localStyleDeleteEnabled);`);
   source = replaceOnce(source, '            var arr = [];\n            var mainController', `            var arr = [];
             var nativeStyles = this.api.WordControl.m_oLogicDocument.GetStyles();

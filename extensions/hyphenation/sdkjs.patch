@@ -1,0 +1,307 @@
+--- a/common/HistoryCommon.js
++++ b/common/HistoryCommon.js
+@@ -1995,6 +1995,7 @@
+ 	window['AscDFH'].historyitem_Paragraph_TextId                    = window['AscDFH'].historyitem_type_Paragraph | 44;
+ 	window['AscDFH'].historyitem_Paragraph_Spacing_BeforeLines      = window['AscDFH'].historyitem_type_Paragraph | 45;
+ 	window['AscDFH'].historyitem_Paragraph_Spacing_AfterLines       = window['AscDFH'].historyitem_type_Paragraph | 46;
++	window['AscDFH'].historyitem_Paragraph_SuppressAutoHyphens       = window['AscDFH'].historyitem_type_Paragraph | 47;
+ 	//------------------------------------------------------------------------------------------------------------------
+ 	// Types of changes in ParaTextPr class
+ 	//------------------------------------------------------------------------------------------------------------------
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -16586,6 +16586,8 @@
+ 				oResult["pageBreakBefore"] = this.PageBreakBefore;
+ 			if (this.SuppressLineNumbers != null)
+ 				oResult["suppressLineNumbers"] = this.SuppressLineNumbers;
++			if (this.SuppressAutoHyphens != null)
++				oResult["suppressAutoHyphens"] = this.SuppressAutoHyphens;
+ 
+ 			if (!this.IsEmptyBorders())
+ 			{
+@@ -16785,6 +16787,8 @@
+ 				this.PageBreakBefore = oParsedJson["pageBreakBefore"];
+ 			if (oParsedJson["suppressLineNumbers"] != null)
+ 				this.SuppressLineNumbers = oParsedJson["suppressLineNumbers"];
++			if (oParsedJson["suppressAutoHyphens"] != null)
++				this.SuppressAutoHyphens = oParsedJson["suppressAutoHyphens"];
+ 			if (oParsedJson["shd"] != null)
+ 				this.Shd = ReaderFromJSON.prototype.ShadeFromJSON(oParsedJson["shd"]);
+ 			if (oParsedJson["tabs"] != null)
+--- a/word/Editor/ParagraphChanges.js
++++ b/word/Editor/ParagraphChanges.js
+@@ -76,6 +76,7 @@
+ AscDFH.changesFactory[AscDFH.historyitem_Paragraph_OutlineLvl]                = CChangesParagraphOutlineLvl;
+ AscDFH.changesFactory[AscDFH.historyitem_Paragraph_DefaultTabSize]            = CChangesParagraphDefaultTabSize;
+ AscDFH.changesFactory[AscDFH.historyitem_Paragraph_SuppressLineNumbers]       = CChangesParagraphSuppressLineNumbers;
++AscDFH.changesFactory[AscDFH.historyitem_Paragraph_SuppressAutoHyphens]       = CChangesParagraphSuppressAutoHyphens;
+ AscDFH.changesFactory[AscDFH.historyitem_Paragraph_Shd_Fill]                  = CChangesParagraphShdFill;
+ AscDFH.changesFactory[AscDFH.historyitem_Paragraph_Shd_ThemeFill]             = CChangesParagraphShdThemeFill;
+ AscDFH.changesFactory[AscDFH.historyitem_Paragraph_Bidi]                      = CChangesParagraphBidi;
+@@ -274,6 +275,7 @@
+ 	AscDFH.historyitem_Paragraph_PrReviewInfo,
+ 	AscDFH.historyitem_Paragraph_OutlineLvl,
+ 	AscDFH.historyitem_Paragraph_SuppressLineNumbers,
++	AscDFH.historyitem_Paragraph_SuppressAutoHyphens,
+ 	AscDFH.historyitem_Paragraph_Bidi
+ ];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Paragraph_PresentationPr_Bullet]     = [
+@@ -306,6 +308,10 @@
+ ];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Paragraph_SuppressLineNumbers]       = [
+ 	AscDFH.historyitem_Paragraph_SuppressLineNumbers,
++	AscDFH.historyitem_Paragraph_Pr
++];
++AscDFH.changesRelationMap[AscDFH.historyitem_Paragraph_SuppressAutoHyphens]       = [
++	AscDFH.historyitem_Paragraph_SuppressAutoHyphens,
+ 	AscDFH.historyitem_Paragraph_Pr
+ ];
+ AscDFH.changesRelationMap[AscDFH.historyitem_Paragraph_Shd_Fill]                  = [
+@@ -2079,6 +2085,29 @@
+ 	return true;
+ };
+ CChangesParagraphSuppressLineNumbers.prototype.CheckLock = private_ParagraphContentChangesCheckLock;
++function CChangesParagraphSuppressAutoHyphens(Class, Old, New, Color)
++{
++	AscDFH.CChangesBaseBoolProperty.call(this, Class, Old, New, Color);
++}
++CChangesParagraphSuppressAutoHyphens.prototype = Object.create(AscDFH.CChangesBaseBoolProperty.prototype);
++CChangesParagraphSuppressAutoHyphens.prototype.constructor = CChangesParagraphSuppressAutoHyphens;
++CChangesParagraphSuppressAutoHyphens.prototype.Type = AscDFH.historyitem_Paragraph_SuppressAutoHyphens;
++CChangesParagraphSuppressAutoHyphens.prototype.private_SetValue = function(Value)
++{
++	var oParagraph = this.Class;
++	oParagraph.Pr.SuppressAutoHyphens = Value;
++
++	oParagraph.CompiledPr.NeedRecalc = true;
++	oParagraph.private_UpdateTrackRevisionOnChangeParaPr(false);
++
++};
++CChangesParagraphSuppressAutoHyphens.prototype.Merge = private_ParagraphChangesOnMergePr;
++CChangesParagraphSuppressAutoHyphens.prototype.Load = private_ParagraphChangesOnLoadPr;
++CChangesParagraphSuppressAutoHyphens.prototype.IsNeedRecalculate = function()
++{
++	return true;
++};
++CChangesParagraphSuppressAutoHyphens.prototype.CheckLock = private_ParagraphContentChangesCheckLock;
+ /**
+  * @constructor
+  * @extends {AscDFH.CChangesBaseObjectProperty}
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -290,7 +290,8 @@
+ 	SnapToGrid: 46,
+ 	Bidi: 47,
+ 	Spacing_AfterLines: 48,
+-	Spacing_BeforeLines: 49
++	Spacing_BeforeLines: 49,
++	SuppressAutoHyphens: 50
+ };
+ var c_oSerProp_rPrType = {
+     Bold:0,
+@@ -2567,6 +2568,12 @@
+ 			this.memory.WriteByte(c_oSerPropLenType.Byte);
+ 			this.memory.WriteBool(pPr.SuppressLineNumbers);
+ 		}
++		if(null != pPr.SuppressAutoHyphens)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.SuppressAutoHyphens);
++			this.memory.WriteByte(c_oSerPropLenType.Byte);
++			this.memory.WriteBool(pPr.SuppressAutoHyphens);
++		}
+ 		if(null != pPr.Bidi)
+ 		{
+ 			this.memory.WriteByte(c_oSerProp_pPrType.Bidi);
+@@ -9438,6 +9445,9 @@
+ 				break;
+ 			case c_oSerProp_pPrType.SuppressLineNumbers:
+ 				pPr.SuppressLineNumbers = this.stream.GetBool();
++				break;
++			case c_oSerProp_pPrType.SuppressAutoHyphens:
++				pPr.SuppressAutoHyphens = this.stream.GetBool();
+ 				break;
+             default:
+                 res = c_oSerConstants.ReadUnknown;
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16349,6 +16349,7 @@
+ 	this.ReviewInfo        = undefined;
+ 
+ 	this.SuppressLineNumbers = undefined;
++	this.SuppressAutoHyphens = undefined;
+ }
+ 
+ CParaPr.fromObject = function(obj)
+@@ -16456,6 +16457,8 @@
+ 
+ 	if (undefined !== this.SuppressLineNumbers)
+ 		ParaPr.SuppressLineNumbers = this.SuppressLineNumbers;
++	if (undefined !== this.SuppressAutoHyphens)
++		ParaPr.SuppressAutoHyphens = this.SuppressAutoHyphens;
+ 
+ 	return ParaPr;
+ };
+@@ -16631,6 +16634,8 @@
+ 
+ 	if (undefined !== ParaPr.SuppressLineNumbers)
+ 		this.SuppressLineNumbers = ParaPr.SuppressLineNumbers;
++	if (undefined !== ParaPr.SuppressAutoHyphens)
++		this.SuppressAutoHyphens = ParaPr.SuppressAutoHyphens;
+ };
+ CParaPr.prototype.InitDefault = function(nCompatibilityMode)
+ {
+@@ -16666,6 +16671,7 @@
+ 	this.FramePr                   = undefined;
+ 	this.OutlineLvl                = undefined;
+ 	this.SuppressLineNumbers       = false;
++	this.SuppressAutoHyphens       = false;
+ 
+ 	this.DefaultRunPr   = undefined;
+ 	this.Bullet         = undefined;
+@@ -16799,6 +16805,8 @@
+ 
+ 	if (undefined !== ParaPr.SuppressLineNumbers)
+ 		this.SuppressLineNumbers = ParaPr.SuppressLineNumbers;
++	if (undefined !== ParaPr.SuppressAutoHyphens)
++		this.SuppressAutoHyphens = ParaPr.SuppressAutoHyphens;
+ };
+ CParaPr.prototype.SetFromObject = function(oPr)
+ {
+@@ -16933,6 +16941,8 @@
+ 
+ 	if (this.SuppressLineNumbers === ParaPr.SuppressLineNumbers)
+ 		Result_ParaPr.SuppressLineNumbers = this.SuppressLineNumbers;
++	if (this.SuppressAutoHyphens === ParaPr.SuppressAutoHyphens)
++		Result_ParaPr.SuppressAutoHyphens = this.SuppressAutoHyphens;
+ 
+ 	return Result_ParaPr;
+ };
+@@ -17097,6 +17107,12 @@
+ 	{
+ 		Writer.WriteBool(this.Bidi);
+ 		Flags |= (1 << 25);
++	}
++
++	if (undefined !== this.SuppressAutoHyphens)
++	{
++		Writer.WriteBool(this.SuppressAutoHyphens);
++		Flags |= (1 << 26);
+ 	}
+ 
+ 	var EndPos = Writer.GetCurPosition();
+@@ -17233,6 +17249,8 @@
+ 	
+ 	if (Flags & (1 << 25))
+ 		this.Bidi = Reader.GetBool();
++	if (Flags & (1 << 26))
++		this.SuppressAutoHyphens = Reader.GetBool();
+ };
+ CParaPr.prototype.isEqual = function(ParaPrUOld,ParaPrNew)
+ {
+@@ -17280,6 +17298,7 @@
+ 		|| true !== IsEqualStyleObjects(this.FramePr, ParaPr.FramePr)
+ 		|| this.OutlineLvl !== ParaPr.OutlineLvl
+ 		|| this.SuppressLineNumbers !== ParaPr.SuppressLineNumbers
++		|| this.SuppressAutoHyphens !== ParaPr.SuppressAutoHyphens
+ 		|| this.Bidi !== ParaPr.Bidi
+ 	);
+ };
+@@ -17358,6 +17377,8 @@
+ 
+ 	if (this.SuppressLineNumbers !== oParaPr.SuppressLineNumbers)
+ 		oResultParaPr.SuppressLineNumbers = this.SuppressLineNumbers;
++	if (this.SuppressAutoHyphens !== oParaPr.SuppressAutoHyphens)
++		oResultParaPr.SuppressAutoHyphens = this.SuppressAutoHyphens;
+ 	
+ 	if (this.Bidi !== oParaPr.Bidi)
+ 		oResultParaPr.Bidi = this.Bidi;
+@@ -17493,6 +17514,7 @@
+ 		|| undefined !== this.PStyle
+ 		|| undefined !== this.OutlineLvl
+ 		|| undefined !== this.SuppressLineNumbers
++		|| undefined !== this.SuppressAutoHyphens
+ 		|| undefined !== this.Bidi
+ 	);
+ };
+@@ -17747,6 +17769,14 @@
+ CParaPr.prototype.SetSuppressLineNumbers = function(isSuppress)
+ {
+ 	this.SuppressLineNumbers = isSuppress;
++};
++CParaPr.prototype.GetSuppressAutoHyphens = function()
++{
++	return this.SuppressAutoHyphens;
++};
++CParaPr.prototype.SetSuppressAutoHyphens = function(isSuppress)
++{
++	this.SuppressAutoHyphens = isSuppress;
+ };
+ CParaPr.prototype.WriteToBinary = function(oWriter)
+ {
+@@ -17820,6 +17850,8 @@
+ CParaPr.prototype['put_OutlineLvl']               = CParaPr.prototype.put_OutlineLvl               = CParaPr.prototype.SetOutlineLvl;
+ CParaPr.prototype['get_SuppressLineNumbers']      = CParaPr.prototype.get_SuppressLineNumbers      = CParaPr.prototype['Get_SuppressLineNumbers']      = CParaPr.prototype.GetSuppressLineNumbers;
+ CParaPr.prototype['pet_SuppressLineNumbers']      = CParaPr.prototype.put_SuppressLineNumbers      = CParaPr.prototype.SetSuppressLineNumbers;
++CParaPr.prototype['get_SuppressAutoHyphens'] = CParaPr.prototype.get_SuppressAutoHyphens = CParaPr.prototype.GetSuppressAutoHyphens;
++CParaPr.prototype['put_SuppressAutoHyphens'] = CParaPr.prototype.put_SuppressAutoHyphens = CParaPr.prototype.SetSuppressAutoHyphens;
+ //----------------------------------------------------------------------------------------------------------------------
+ 
+ function Copy_Bounds(Bounds)
+--- a/word/Editor/Paragraph.js
++++ b/word/Editor/Paragraph.js
+@@ -12336,6 +12336,21 @@
+ {
+ 	return this.Get_CompiledPr2(false).ParaPr.SuppressLineNumbers;
+ };
++Paragraph.prototype.SetSuppressAutoHyphens = function(isSuppress)
++{
++	if (null === isSuppress)
++		isSuppress = undefined;
++
++	this.private_AddPrChange();
++	AscCommon.History.Add(new CChangesParagraphSuppressAutoHyphens(this, this.Pr.SuppressAutoHyphens, isSuppress));
++	this.Pr.SuppressAutoHyphens = isSuppress;
++	this.CompiledPr.NeedRecalc = true;
++	this.private_UpdateTrackRevisionOnChangeParaPr(true);
++};
++Paragraph.prototype.IsSuppressAutoHyphens = function()
++{
++	return this.Get_CompiledPr2(false).ParaPr.SuppressAutoHyphens;
++};
+ /**
+  * Проверяем начинается ли текущий параграф с новой страницы.
+  */
+@@ -14587,6 +14602,12 @@
+ 
+ 			break;
+ 		}
++		case AscDFH.historyitem_Paragraph_SuppressAutoHyphens:
++		{
++			this.NeedHyphenateText();
++			bNeedRecalc = true;
++			break;
++		}
+ 		case AscDFH.historyitem_Paragraph_Bidi:
+ 		case AscDFH.historyitem_Paragraph_Align:
+ 		case AscDFH.historyitem_Paragraph_DefaultTabSize:
+@@ -18522,7 +18543,8 @@
+ {
+ 	let logicDocument = this.GetLogicDocument();
+ 	if (logicDocument && logicDocument.IsDocumentEditor())
+-		return logicDocument.GetDocumentSettings().isAutoHyphenation();
++		return logicDocument.GetDocumentSettings().isAutoHyphenation()
++			&& true !== this.Get_CompiledPr2(false).ParaPr.SuppressAutoHyphens;
+ 	
+ 	return false;
+ };
+--- a/word/Editor/Paragraph/recalc/wrap-recalc-state.js
++++ b/word/Editor/Paragraph/recalc/wrap-recalc-state.js
+@@ -218,7 +218,7 @@
+ 		this.BalanceSBDB     = Paragraph.IsBalanceSingleByteDoubleByteWidth();
+ 
+ 		let settings = this.getDocumentSettings();
+-		this.autoHyphenation = settings.isAutoHyphenation();
++		this.autoHyphenation = Paragraph.isAutoHyphenation();
+ 		this.autoHyphenLimit = settings.getConsecutiveHyphenLimit();
+ 		this.hyphenationZone = AscCommon.TwipsToMM(settings.getHyphenationZone());
+ 

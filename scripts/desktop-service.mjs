@@ -26,6 +26,11 @@ export async function stopDesktop(options = {}) {
   if (!response.ok) throw Object.assign(new Error(result.message || 'O serviço recusou o encerramento.'), { code: result.error });
   if (result.stopped !== true) throw new Error('O serviço não confirmou o encerramento seguro.');
   try {
+    // Let supervisord remove its PID/socket before Docker stops PID 1. A stale PID
+    // can belong to another startup process and make the image skip its supervisor.
+    await execute('docker', ['--context', context, 'exec', container, 'sh', '-ec',
+      'supervisorctl shutdown; for attempt in $(seq 1 30); do test ! -e /var/run/supervisord.pid && exit 0; sleep 1; done; exit 1'],
+    { timeout: 40000, maxBuffer: 65536 });
     await execute('docker', ['--context', context, 'stop', '--timeout', '60', container], { timeout: 90000, maxBuffer: 65536 });
   } catch (error) { throw Object.assign(new Error(error.message), { code: 'PARTIAL_STOP', bridgeStopped: true }); }
   // Colima is shared infrastructure. A container snapshot cannot safely authorize stopping it.
@@ -40,7 +45,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       while (true) {
         try { await stopDesktop(); break; }
         catch (error) {
-          if (!['EDITOR_OPEN', 'EDITOR_FINISHING'].includes(error.code) || Date.now() >= deadline) throw error;
+          if (!['EDITOR_OPEN', 'EDITOR_FINISHING', 'FONT_SYNC_ACTIVE'].includes(error.code) || Date.now() >= deadline) throw error;
           await new Promise(resolve => setTimeout(resolve, 750));
         }
       }

@@ -1,0 +1,257 @@
+--- a/word/Editor/Document.js
++++ b/word/Editor/Document.js
+@@ -23014,7 +23014,7 @@
+ };
+ CDocument.prototype.controller_GetCurrentSectionPr = function()
+ {
+-	let paragraph = this.controller_GetCurrentParagraph();
++	let paragraph = this.controller_GetCurrentParagraph(false, null);
+ 	return this.SectionsInfo.GetSectPrByElement(paragraph);
+ };
+ CDocument.prototype.controller_AddContentControl = function(nContentControlType)
+@@ -29531,3 +29531,173 @@
+ window['AscCommon'].Y_Bottom_Margin = Y_Bottom_Margin;
+ window['AscCommon'].Y_Top_Margin = Y_Top_Margin;
+ window['AscCommon'].selectionflag_Common = selectionflag_Common;
++
++/* Maintained SDK 10.0.0-169. Native custom properties + hidden bookmarks and
++ * history own persistence. Existing separators change only on explicit Apply. */
++(function () {
++    'use strict';
++    var propertyName = 'ONLYOFFICE.LocalNoteSeparators.v1';
++    function read(document) {
++        var properties = document.CustomProperties.getAllProperties();
++        for (var i = 0; i < properties.length; i++) {
++            if (properties[i].name === propertyName) {
++                var state = JSON.parse(properties[i].asc_getValue());
++                if (state.version !== 1) throw Error('Preferência de notas incompatível.');
++                return state;
++            }
++        }
++        return {version: 1, footnote: {sections: []}, endnote: {sections: []}};
++    }
++    function sectionEntry(document, entries, section) {
++        for (var i = 0; i < entries.length; i++) {
++            var bookmark = document.BookmarksManager.GetBookmarkByName(entries[i].anchor);
++            if (bookmark && document.SectionsInfo.GetSectPrByElement(bookmark[0].GetParagraph()) === section) return entries[i];
++        }
++        return null;
++    }
++    function preference(document, endnote, section) {
++        var state = read(document)[endnote ? 'endnote' : 'footnote'];
++        var entry = sectionEntry(document, state.sections, section);
++        return entry ? entry.value : state.document || {punctuation: '', spacing: 'space', tabMm: 7.5};
++    }
++    function existingSeparator(note, endnote, previous) {
++        var paragraph = note.GetFirstParagraph(), ref = note.GetRef();
++        var custom = ref && ref.CustomMark;
++        // DOCX imports may retain only customMarkFollows=true. The literal
++        // marker then follows the native reference in its own body text run.
++        if (custom === true) {
++            custom = ''; var after = false;
++            ref.Run.GetParagraph().CheckRunContent(function(run, start, end) {
++                for (var i = start; i < end; i++) {
++                    var item = run.Content[i];
++                    if (item === ref) { after = true; continue; }
++                    if (!after) continue;
++                    var point = item.GetCodePoint();
++                    if (!point) return true;
++                    custom += String.fromCodePoint(point);
++                }
++                return Boolean(custom);
++            });
++            if (!custom) throw Error('Marca personalizada importada não identificável. Nenhuma alteração foi aplicada.');
++        }
++        var mark = custom ? Array.from(custom) : null;
++        var matched = 0, boundary = null, removed = [], candidate = null;
++        paragraph.CheckRunContent(function(run, start, end) {
++            for (var i = start; i < end; i++) {
++                var item = run.Content[i], point = item.GetCodePoint(), character = point ? String.fromCodePoint(point) : '';
++                if (!boundary) {
++                    if (mark ? character !== mark[matched++] : item.Type !== (endnote ? para_EndnoteRef : para_FootnoteRef))
++                        throw Error('Não foi possível identificar a marca de uma nota. Nenhuma alteração foi aplicada.');
++                    if (!mark || matched === mark.length) boundary = {run: run, index: i + 1};
++                } else if (!removed.length && !candidate && ['.', ')', '-'].indexOf(character) >= 0) {
++                    candidate = {run: run, index: i, character: character};
++                } else if (item.Type === para_Space || item.Type === para_Tab) {
++                    removed.push({run: run, index: i});
++                } else return true;
++            }
++            return false;
++        });
++        if (!boundary) throw Error('Nota sem marca identificável. Nenhuma alteração foi aplicada.');
++        // A lone leading hyphen can be note text. Remove punctuation only when
++        // separated from the text, or when it matches the saved preference.
++        if (candidate && (removed.length || candidate.character === previous.punctuation)) removed.unshift(candidate);
++        return {paragraph: paragraph, boundary: boundary, removed: removed};
++    }
++    function replaceSeparator(plan, value) {
++        for (var i = plan.removed.length - 1; i >= 0; i--) {
++            var item = plan.removed[i]; item.run.RemoveFromContent(item.index, 1, true);
++        }
++        var items = [];
++        if (value.punctuation) items.push(new AscWord.CRunText(value.punctuation.codePointAt(0)));
++        if (value.spacing === 'space') items.push(new AscWord.CRunSpace());
++        else if (value.spacing === 'tab') {
++            items.push(new AscWord.CRunTab());
++            var tabs = new CParaTabs(), current = plan.paragraph.Get_CompiledPr2(false).ParaPr.Tabs.Tabs;
++            for (var i = 0; i < current.length; i++) if (current[i].Pos > value.tabMm + 0.001) tabs.Add(current[i]);
++            tabs.Add(new CParaTab(tab_Left, value.tabMm));
++            plan.paragraph.Set_Tabs(tabs);
++        }
++        for (var i = items.length - 1; i >= 0; i--) plan.boundary.run.AddToContent(plan.boundary.index, items[i], true);
++    }
++    CDocument.prototype.GetLocalNotePreferences = function(endnote) {
++        return preference(this, endnote, this.GetCurrentSectionPr());
++    };
++    CDocument.prototype.GetLocalNoteBounds = function(endnote, setting) {
++        var section = this.GetCurrentSectionPr(), styles = this.GetStyles();
++        var text = styles.Get_Pr(endnote ? styles.GetDefaultEndnoteText() : styles.GetDefaultFootnoteText(), styletype_Paragraph).TextPr.Copy();
++        text.Merge(styles.Get_Pr(endnote ? styles.GetDefaultEndnoteReference() : styles.GetDefaultFootnoteReference(), styletype_Character).TextPr);
++        var font = text.GetFontInfo(AscWord.fontslot_ASCII), ratio = text.VertAlign === AscCommon.vertalign_Baseline ? 1 : AscCommon.vaKSize;
++        g_oTextMeasurer.SetFontInternal(font.Name, font.Size * ratio, font.Style);
++        var mark = setting.mark;
++        if (setting.format !== 'custom') {
++            var ref = new AscWord.CRunFootnoteReference(null);
++            ref.Number = setting.start; ref.NumFormat = setting.format;
++            mark = ref.private_GetString();
++        }
++        var width = 0, string = mark + setting.punctuation;
++        for (var i = 0; i < string.length; i++) width += g_oTextMeasurer.Measure(string.charAt(i)).Width;
++        return {widthMm: section.GetContentFrameWidth(), markWidthMm: width};
++    };
++    CDocument.prototype.ApplyLocalNoteSettings = function(settings, active, insert) {
++        if (this.IsSelectionLocked(AscCommon.changestype_Document_SectPr) || this.IsSelectionLocked(AscCommon.changestype_CustomPr, null) || (insert && this.IsSelectionLocked(changestype_Paragraph_Content))) return false;
++        if (insert && ((this.GetDocPosType() !== docpostype_Content && this.GetDocPosType() !== (active === 'endnote' ? docpostype_Endnotes : docpostype_Footnotes)) || this.GetSelectedElementsInfo().GetMath())) return false;
++        var section = this.GetCurrentSectionPr(), state = read(this), names = ['footnote', 'endnote'], plans = {};
++        for (var i = 0; i < names.length; i++) {
++            var value = settings[names[i]];
++            if (!value) continue;
++            if (['', '.', ')', '-'].indexOf(value.punctuation) < 0 || ['none', 'space', 'tab'].indexOf(value.spacing) < 0 || !isFinite(value.tabMm)) throw Error('Separador inválido.');
++            if (value.format !== 'custom' && (value.start !== Math.floor(value.start) || value.start < 1 || value.start > 16383)) throw Error('Início inválido.');
++            if (value.format === 'custom' && (!value.mark || !value.mark.trim())) throw Error('Digite a marca personalizada.');
++            var bounds = this.GetLocalNoteBounds(names[i] === 'endnote', value);
++            if (value.spacing === 'tab' && (value.tabMm <= bounds.markWidthMm || value.tabMm >= bounds.widthMm)) throw Error('Tabulação fora da área válida.');
++            if (!insert) {
++                var endnote = names[i] === 'endnote', notes = endnote ? this.GetEndnotesList(null, null) : this.GetFootnotesList(null, null);
++                plans[names[i]] = [];
++                for (var j = 0; j < notes.length; j++) {
++                    var noteSection = notes[j].GetReferenceSectPr();
++                    if (value.applyToAll || noteSection === section) plans[names[i]].push(existingSeparator(notes[j], endnote, preference(this, endnote, noteSection)));
++                }
++            }
++        }
++        var paragraphs = [];
++        for (var i = 0; i < names.length; i++) for (var j = 0; j < (plans[names[i]] || []).length; j++) paragraphs.push(plans[names[i]][j].paragraph);
++        if (paragraphs.length && this.IsSelectionLocked(AscCommon.changestype_None, {Type: AscCommon.changestype_2_ElementsArray_and_Type, Elements: paragraphs, CheckType: changestype_Paragraph_Content})) return false;
++        this.StartAction(AscDFH.historydescription_Document_SetFootnotePr);
++        try {
++            for (var i = 0; i < names.length; i++) {
++                var name = names[i], value = settings[name];
++                if (!value) continue;
++                var props = new Asc.CAscFootnotePr();
++                props.put_Pos(value.position);
++                props.put_NumRestart(value.restart);
++                if (value.format !== 'custom') { props.put_NumFormat(value.format); props.put_NumStart(value.start); }
++                if (name === 'endnote') this.SetEndnotePr(props, value.applyToAll); else this.SetFootnotePr(props, value.applyToAll);
++                for (var j = 0; j < (plans[name] || []).length; j++) replaceSeparator(plans[name][j], value);
++                var separator = {punctuation: value.punctuation, spacing: value.spacing, tabMm: value.tabMm};
++                if (value.applyToAll) { state[name].document = separator; state[name].sections = []; }
++                else {
++                    var entry = sectionEntry(this, state[name].sections, section);
++                    if (!entry) {
++                        var paragraph = this.SectionsInfo.GetFirstParagraph(this.SectionsInfo.Find(section));
++                        var anchor = '_LocalNote_' + AscCommon.CreateGUID().replace(/[^a-zA-Z0-9]/g, '').slice(0, 28);
++                        var id = this.BookmarksManager.GetNewBookmarkId();
++                        paragraph.AddToContent(0, new AscWord.CParagraphBookmark(false, id, anchor));
++                        paragraph.AddToContent(0, new AscWord.CParagraphBookmark(true, id, anchor));
++                        entry = {anchor: anchor}; state[name].sections.push(entry);
++                    }
++                    entry.value = separator;
++                }
++            }
++            if (settings.footnote || settings.endnote) this.CustomProperties.AddProperty(propertyName, 22, JSON.stringify(state));
++            if (insert) {
++                var current = settings[active], custom = current && current.format === 'custom' ? current.mark : undefined;
++                if (active === 'endnote') this._addEndnote(custom); else this._addFootnote(custom);
++            }
++            this.Recalculate();
++        } finally { this.FinalizeAction(); }
++        return true;
++    };
++    CDocument.prototype['GetLocalNotePreferences'] = CDocument.prototype.GetLocalNotePreferences;
++    CDocument.prototype['GetLocalNoteBounds'] = CDocument.prototype.GetLocalNoteBounds;
++    CDocument.prototype['ApplyLocalNoteSettings'] = CDocument.prototype.ApplyLocalNoteSettings;
++})();
+--- a/word/Editor/FootEndNote.js
++++ b/word/Editor/FootEndNote.js
+@@ -157,7 +157,15 @@
+ 
+ 	oParagraph.AddToContent(0, oRun);
+ 	oRun = new ParaRun(oParagraph, false);
+-	oRun.AddToContent(0, new AscWord.CRunSpace());
++	var separator = this.LogicDocument.GetLocalNotePreferences(false);
++	if (separator.punctuation) oRun.AddText(separator.punctuation);
++	if (separator.spacing === 'space') oRun.AddToContent(oRun.Content.length, new AscWord.CRunSpace());
++	else if (separator.spacing === 'tab') {
++		oRun.AddToContent(oRun.Content.length, new AscWord.CRunTab());
++		var tabs = new CParaTabs();
++		tabs.Add(new CParaTab(tab_Left, separator.tabMm));
++		oParagraph.Set_Tabs(tabs);
++	}
+ 	oParagraph.AddToContent(1, oRun);
+ 
+ 	this.MoveCursorToEndPos(false);
+@@ -177,7 +185,15 @@
+ 
+ 	oParagraph.AddToContent(0, oRun);
+ 	oRun = new ParaRun(oParagraph, false);
+-	oRun.AddToContent(0, new AscWord.CRunSpace());
++	var separator = this.LogicDocument.GetLocalNotePreferences(true);
++	if (separator.punctuation) oRun.AddText(separator.punctuation);
++	if (separator.spacing === 'space') oRun.AddToContent(oRun.Content.length, new AscWord.CRunSpace());
++	else if (separator.spacing === 'tab') {
++		oRun.AddToContent(oRun.Content.length, new AscWord.CRunTab());
++		var tabs = new CParaTabs();
++		tabs.Add(new CParaTab(tab_Left, separator.tabMm));
++		oParagraph.Set_Tabs(tabs);
++	}
+ 	oParagraph.AddToContent(1, oRun);
+ 
+ 	this.MoveCursorToEndPos(false);
+--- a/word/api.js
++++ b/word/api.js
+@@ -5450,6 +5450,9 @@
+ 	{
+ 		this.WordControl.m_oLogicDocument.ConvertFootnoteType(isCurrent, isFootnotes, isEndnotes);
+ 	};
++	asc_docs_api.prototype['asc_GetLocalNotePreferences'] = function(endnote) { return this.WordControl.m_oLogicDocument.GetLocalNotePreferences(endnote); };
++	asc_docs_api.prototype['asc_GetLocalNoteBounds'] = function(endnote, setting) { return this.WordControl.m_oLogicDocument.GetLocalNoteBounds(endnote, setting); };
++	asc_docs_api.prototype['asc_ApplyLocalNoteSettings'] = function(settings, active, insert) { return this.WordControl.m_oLogicDocument.ApplyLocalNoteSettings(settings, active, insert); };
+ 	asc_docs_api.prototype["asc_AddFootnote"]         = asc_docs_api.prototype.asc_AddFootnote;
+ 	asc_docs_api.prototype["asc_RemoveAllFootnotes"]  = asc_docs_api.prototype.asc_RemoveAllFootnotes;
+ 	asc_docs_api.prototype["asc_GetFootnoteProps"]    = asc_docs_api.prototype.asc_GetFootnoteProps;
+--- a/word/Editor/Paragraph/recalc/wrap-recalc-state.js
++++ b/word/Editor/Paragraph/recalc/wrap-recalc-state.js
+@@ -764,17 +764,19 @@
+ 		if (this.Endnotes.length <= 0 || this.Endnotes[0].EndnoteReference === oEndnoteReference)
+ 			return -1;
+ 
++		var firstReference = this.Endnotes[0].EndnoteReference;
++		var baseNumber = firstReference.Number + (firstReference.IsCustomMarkFollows() ? 1 : 0);
+ 		var nRefsCount = 0;
+ 		for (var nIndex = 0, nCount = this.Endnotes.length; nIndex < nCount; ++nIndex)
+ 		{
+ 			if (this.Endnotes[nIndex].EndnoteReference === oEndnoteReference)
+-				return (this.Endnotes[0].EndnoteReference.Number + nRefsCount);
++				return (baseNumber + nRefsCount);
+ 
+ 			if (true !== this.Endnotes[nIndex].EndnoteReference.IsCustomMarkFollows())
+ 				nRefsCount++;
+ 		}
+ 
+-		return (this.Endnotes[0].EndnoteReference.Number + nRefsCount);
++		return (baseNumber + nRefsCount);
+ 	};
+ 	WrapRecalcState.prototype.GetEndnoteReferenceCount = function()
+ 	{

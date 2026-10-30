@@ -2,22 +2,25 @@ import AppKit
 import WebKit
 
 @MainActor
-final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     private var window: NSWindow!
     private var web: WKWebView!
     private var statusItem: NSStatusItem!
     private var service: Process?
+    private var pendingFile: String?
+    private var openingFile = false
+    private var interfaceReady = false
     private var starting = false
     private var startupFailed = false
     private var quitting = false
     private var allowTermination = false
-    private var quitURL: URL?
     private var loading: NSView!
     private var loadingLabel: NSTextField!
     private var popups: [NSWindow] = []
     private var downloads: [ObjectIdentifier: (temporary: URL, destination: URL)] = [:]
     private var activeDownloads: [ObjectIdentifier: WKDownload] = [:]
     private var failedDownloads: Set<ObjectIdentifier> = []
+    private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "OnlyOffice"
     private let root = Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICERoot") as? String ?? ""
     private let node = Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICENode") as? String ?? ""
     private let origin = URL(string: Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICEOrigin") as? String ?? "")!
@@ -26,6 +29,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenus()
         let configuration = WKWebViewConfiguration()
+        configuration.userContentController.add(self, name: "desktopReady")
         configuration.websiteDataStore = .default()
         web = WKWebView(frame: .zero, configuration: configuration)
         web.navigationDelegate = self
@@ -33,7 +37,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         web.allowsBackForwardNavigationGestures = false
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "ONLYOFFICE Local"
+        window.title = appName
         window.minSize = NSSize(width: 800, height: 580)
         window.isReleasedWhenClosed = false
         window.delegate = self
@@ -52,7 +56,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     private func buildMenus() {
         let main = NSMenu()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Ocultar ONLYOFFICE", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "Ocultar " + appName, action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Encerrar completamente", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let appItem = NSMenuItem(); appItem.submenu = appMenu; main.addItem(appItem)
@@ -65,7 +69,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         let editItem = NSMenuItem(); editItem.submenu = edit; main.addItem(editItem)
         let windows = NSMenu(title: "Janela")
         windows.addItem(withTitle: "Fechar janela", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        let reopen = windows.addItem(withTitle: "Abrir ONLYOFFICE", action: #selector(showWindow(_:)), keyEquivalent: "0")
+        let reopen = windows.addItem(withTitle: "Abrir " + appName, action: #selector(showWindow(_:)), keyEquivalent: "0")
         reopen.target = self
         let recover = windows.addItem(withTitle: "Recuperar download…", action: #selector(recoverDownload(_:)), keyEquivalent: "")
         recover.target = self
@@ -74,10 +78,10 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         NSApp.mainMenu = main
         NSApp.windowsMenu = windows
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "doc.text", accessibilityDescription: "ONLYOFFICE Local")
-        statusItem.button?.toolTip = "ONLYOFFICE Local — em segundo plano"
+        statusItem.button?.image = NSImage(systemSymbolName: "doc.text", accessibilityDescription: appName)
+        statusItem.button?.toolTip = appName
         let menu = NSMenu()
-        let open = menu.addItem(withTitle: "Abrir ONLYOFFICE", action: #selector(showWindow(_:)), keyEquivalent: "")
+        let open = menu.addItem(withTitle: "Abrir " + appName, action: #selector(showWindow(_:)), keyEquivalent: "")
         open.target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Encerrar completamente", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
@@ -110,9 +114,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        // Preserve the WKWebView and its live editing session, including pending saves.
-        sender.orderOut(nil)
-        if sender === window && popups.allSatisfy({ !$0.isVisible }) { NSApp.setActivationPolicy(.accessory) }
+        if sender !== window { return true }
+        NSApp.terminate(nil)
         return false
     }
 
@@ -120,6 +123,47 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showWindow(nil)
         return true
+    }
+
+    func application(_ sender: NSApplication, openFiles filenames: [String]) {
+        guard filenames.count == 1, let path = filenames.first,
+              URL(fileURLWithPath: path).pathExtension.lowercased() == "docx",
+              pendingFile == nil, !openingFile, !quitting else {
+            if window != nil { alert("Não foi possível abrir o arquivo", "Abra um documento DOCX por vez e conclua a operação atual antes de continuar.") }
+            sender.reply(toOpenOrPrint: .failure)
+            return
+        }
+        pendingFile = path
+        if window != nil { showWindow(nil) }
+        openPendingFile()
+    }
+
+    private func openPendingFile() {
+        guard interfaceReady, !starting, !openingFile, !quitting, let path = pendingFile else { return }
+        pendingFile = nil
+        openingFile = true
+        web.callAsyncJavaScript("""
+          if (!window.onlyofficeDesktop) throw new Error('Aguarde a interface terminar de abrir.');
+          return await window.onlyofficeDesktop.openDocument(path);
+          """, arguments: ["path": path], in: nil, in: .page) { [weak self] result in
+            guard let self else { return }
+            self.openingFile = false
+            switch result {
+            case .success(let value):
+                guard let address = value as? String, let url = URL(string: address),
+                      url.scheme == self.origin.scheme, url.host == self.origin.host, url.port == self.origin.port else {
+                    NSApp.reply(toOpenOrPrint: .failure)
+                    self.alert("Não foi possível abrir o arquivo", "O serviço não retornou um endereço local válido.")
+                    return
+                }
+                self.interfaceReady = false
+                self.web.load(URLRequest(url: url))
+                NSApp.reply(toOpenOrPrint: .success)
+            case .failure(let error):
+                NSApp.reply(toOpenOrPrint: .failure)
+                self.alert("Não foi possível abrir o arquivo", self.javaScriptMessage(error))
+            }
+        }
     }
 
     private func startServices() {
@@ -134,6 +178,10 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 self.loadingLabel.stringValue = "O serviço não iniciou. Use Abrir ONLYOFFICE para tentar novamente."
                 self.alert("Não foi possível iniciar o ONLYOFFICE", error)
                 self.startupFailed = true
+                if self.pendingFile != nil {
+                    self.pendingFile = nil
+                    NSApp.reply(toOpenOrPrint: .failure)
+                }
             } else { self.web.load(URLRequest(url: self.origin)) }
         }
     }
@@ -180,56 +228,98 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if allowTermination { return .terminateNow }
         if starting {
-            alert("O ONLYOFFICE ainda está iniciando", "Aguarde a preparação dos serviços para encerrar completamente. Você pode fechar a janela e continuar em segundo plano.")
+            alert("O ONLYOFFICE ainda está iniciando", "Aguarde a preparação dos serviços para encerrar completamente.")
             return .terminateCancel
         }
         if quitting { return .terminateCancel }
+        if openingFile || pendingFile != nil {
+            alert("Há um arquivo sendo aberto", "Aguarde a abertura terminar antes de encerrar.")
+            return .terminateCancel
+        }
         if !activeDownloads.isEmpty {
             alert("Há um download em andamento", "Conclua ou cancele o download antes de encerrar.")
             return .terminateCancel
         }
         quitting = true
-        quitURL = web.url
         showWindow(nil)
-        showLoading("Salvando e encerrando ONLYOFFICE…")
+        if startupFailed {
+            allowTermination = true
+            return .terminateNow
+        }
         web.callAsyncJavaScript("""
           if (!window.onlyofficeDesktop) throw new Error('Aguarde a interface terminar de abrir antes de encerrar.');
+          return window.onlyofficeDesktop.getCloseState();
+          """, arguments: [:], in: nil, in: .page) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let value):
+                guard let state = value as? [String: Any], let pending = state["pending"] as? Bool,
+                      let ready = state["ready"] as? Bool, let busy = state["busy"] as? Bool else {
+                    self.cancelQuit("Não foi possível consultar o estado do documento.")
+                    return
+                }
+                guard ready && !busy else {
+                    self.cancelQuit(busy ? "Conclua ou cancele a operação de arquivo antes de encerrar." : "Aguarde o documento terminar de abrir antes de encerrar.")
+                    return
+                }
+                if pending {
+                    let confirmation = NSAlert()
+                    confirmation.messageText = "Salvar alterações antes de encerrar?"
+                    confirmation.informativeText = "O documento tem alterações que ainda não foram salvas no arquivo original."
+                    confirmation.addButton(withTitle: "Salvar e encerrar")
+                    confirmation.addButton(withTitle: "Cancelar").keyEquivalent = "\u{1b}"
+                    guard confirmation.runModal() == .alertFirstButtonReturn else {
+                        self.cancelQuit()
+                        return
+                    }
+                }
+                self.prepareQuit()
+            case .failure(let error): self.cancelQuit(self.javaScriptMessage(error))
+            }
+        }
+        return .terminateLater
+    }
+
+    private func prepareQuit() {
+        showLoading("Salvando e encerrando ONLYOFFICE…")
+        web.callAsyncJavaScript("""
           await window.onlyofficeDesktop.prepareToQuit();
           return true;
           """, arguments: [:], in: nil, in: .page) { [weak self] result in
             guard let self else { return }
             switch result {
             case .success:
-                // Unload only after the existing save flow confirms preservation in the original.
+                // Keep the editor intact until the existing save flow confirms preservation.
                 self.web.load(URLRequest(url: URL(string: "about:blank")!))
-            case .failure(let error): self.cancelQuit(error.localizedDescription)
+            case .failure(let error): self.cancelQuit(self.javaScriptMessage(error))
             }
         }
-        return .terminateLater
     }
 
     private func stopServices() {
         runService("stop") { [weak self] error in
             guard let self else { return }
             if let error {
-                self.loadingLabel.stringValue = "Restabelecendo os serviços locais…"
-                self.runService("start") { restartError in
-                    if restartError == nil { self.web.load(URLRequest(url: self.quitURL ?? self.origin)) }
-                    self.cancelQuit(error + (restartError.map { "\nNão foi possível restabelecer os serviços: " + $0 } ?? "\nOs serviços foram restabelecidos. Feche os demais documentos antes de tentar novamente."))
-                    self.startupFailed = restartError != nil
-                }
-            } else {
-                self.allowTermination = true
-                NSApp.reply(toApplicationShouldTerminate: true)
+                // The document was preserved and unloaded. Other editors may still need
+                // the services, or the services may already be stopped. Neither keeps
+                // this application open or authorizes starting services again.
+                NSLog("ONLYOFFICE: aplicativo encerrado; parada dos serviços não confirmada: %@", error)
             }
+            self.allowTermination = true
+            NSApp.reply(toApplicationShouldTerminate: true)
         }
     }
 
-    private func cancelQuit(_ message: String) {
+    private func cancelQuit(_ message: String? = nil) {
         quitting = false
         loading.removeFromSuperview()
         NSApp.reply(toApplicationShouldTerminate: false)
-        alert("Não foi possível encerrar o ONLYOFFICE", message)
+        if let message { alert("Não foi possível encerrar o ONLYOFFICE", message) }
+    }
+
+    private func javaScriptMessage(_ error: Error) -> String {
+        let message = (error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription
+        return message.hasPrefix("Error: ") ? String(message.dropFirst(7)) : message
     }
 
     private func alert(_ title: String, _ message: String) {
@@ -260,8 +350,22 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if webView === web {
             if quitting && webView.url?.absoluteString == "about:blank" { stopServices() }
-            else if !starting, let url = webView.url, isLocal(url) { loading.removeFromSuperview() }
+            else if !starting, let url = webView.url, isLocal(url) {
+                loading.removeFromSuperview()
+            }
         }
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "desktopReady", message.frameInfo.isMainFrame,
+              let url = message.frameInfo.request.url,
+              url.scheme == origin.scheme, url.host == origin.host, url.port == origin.port else { return }
+        interfaceReady = true
+        openPendingFile()
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        if webView === web { interfaceReady = false }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -280,7 +384,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         child.navigationDelegate = self
         child.uiDelegate = self
         let popup = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-        popup.title = "ONLYOFFICE — Visualização"
+        popup.title = appName + " — Visualização"
         popup.isReleasedWhenClosed = false
         popup.contentView = child
         popups.append(popup)

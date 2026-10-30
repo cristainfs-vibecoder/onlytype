@@ -10,6 +10,28 @@ import { pathToFileURL } from 'node:url';
 const execute = promisify(execFile);
 const binary = resolve('bin/onlyoffice-files');
 
+test('native helper diagnostics identify process/protocol failures without logging file contents or paths', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-helper-failure-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'bin'));
+  await mkdir(join(root, 'server'));
+  await writeFile(join(root, 'server/files.mjs'), await readFile(new URL('../server/files.mjs', import.meta.url)));
+  const helper = join(root, 'bin/onlyoffice-files');
+  const harness = `import {native} from './server/files.mjs'; try { await native('snapshot','/private/document.docx','/private/copy.docx'); } catch(e) { console.log(JSON.stringify({code:e.code,message:e.message})); }`;
+  for (const [script, expected] of [
+    [`process.stderr.write('/private/document.docx: confidential');process.exitCode=17`, { code: 17, stdoutBytes: 0 }],
+    [`process.stdout.write('confidential /private/document.docx')`, { stdoutBytes: 35 }],
+  ]) {
+    await writeFile(helper, `#!/usr/bin/env node\n${script}\n`, { mode: 0o700 });
+    const result = await execute(process.execPath, ['--input-type=module', '-e', harness], { cwd: root });
+    assert.equal(JSON.parse(result.stdout).code, 'FILE_ERROR');
+    const diagnostic = JSON.parse(result.stderr.slice(result.stderr.indexOf('{')).trim());
+    assert.equal(diagnostic.operation, 'snapshot');
+    for (const [key, value] of Object.entries(expected)) assert.equal(diagnostic[key], value);
+    assert.doesNotMatch(result.stderr, /confidential|\/private\/document/);
+  }
+});
+
 test('native font discovery accepts a large catalog in one helper invocation', async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-large-fonts-'));
   context.after(() => rm(root, { recursive: true, force: true }));

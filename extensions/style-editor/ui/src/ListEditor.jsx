@@ -1,71 +1,143 @@
-/* Origem visual: SuperDoc/prototypes/editor-de-estilos/src/ListEditor.jsx. */
-import { useEffect, useMemo, useState } from 'react';
-import { Tabs } from '@base-ui/react';
-import { AppSelect, Toggle } from './shared/components/ui.jsx';
-import { NumberField } from './shared/components/InspectorFields.jsx';
+import { numberingOptions } from './brazil-authoring.js';
+import { useState } from 'react';
+import { InheritanceScope } from './shared/components/InheritanceContext.jsx';
+import { AppSelect, Toggle, Button } from './shared/components/ui.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
-import { ColorPicker } from './shared/components/ColorPicker.jsx';
+import { NumberField } from './shared/components/InspectorFields.jsx';
 import { Island } from './Island.jsx';
-const formats = [['decimal', '1, 2, 3'], ['decimalZero', '01, 02, 03'], ['lowerLetter', 'a, b, c'], ['upperLetter', 'A, B, C'], ['lowerRoman', 'i, ii, iii'], ['upperRoman', 'I, II, III'], ['bullet', 'Marcador'], ['none', 'Sem marcador']];
-const options = pairs => pairs.map(([value, label]) => ({ value, label }));
-export function ListEditor({ creation, header, name, levels, initialLevel, family, fonts = [], bindings = [], counter, onChange, disabled = false }) {
-  const [level, setLevel] = useState(initialLevel);
-  const [section, setSection] = useState('numbering');
-  useEffect(() => setLevel(initialLevel), [initialLevel]);
-  const current = levels?.[level];
-  const fontOptions = useMemo(() => [{ value: 'inherit', label: 'Igual ao texto' }, ...[...new Set([...fonts, ...(current?.markerFont && current.markerFont !== 'inherit' ? [current.markerFont] : [])])].sort((a,b) => a.localeCompare(b)).map(value => ({value,label:value}))], [fonts, current?.markerFont]);
-  const change = (key, value) => onChange(levels.map((item, i) => i === level ? { ...item, [key]: value } : item));
-  const choose = (label, key, choices, disabled = false) => <PropertyRow label={label}><AppSelect label={label} className="sd-wide" value={current[key]} disabled={disabled} options={options(choices)} onValueChange={value => change(key, value)} /></PropertyRow>;
-  const markerAt = current ? current.listLeft - current.listHanging : 0;
-  const marker = (index, offset = 0) => levels[index].listFormat === 'none' ? '' : levels[index].listText.replace(/%([1-9])/g, (_, n) => levels[Number(n)-1] ? counter(Number(levels[Number(n)-1].listStart) + (Number(n)-1 === index ? offset : 0), levels[Number(n)-1].listFormat) : '%' + n);
-  const triState = (label, key) => <PropertyRow label={label}><AppSelect label={label} className="sd-wide" value={current[key] == null ? 'inherit' : current[key] ? 'on' : 'off'} options={options([['inherit','Igual ao texto'],['on','Sim'],['off','Não']])} onValueChange={value => change(key,value==='inherit'?null:value==='on')} /></PropertyRow>;
-  const changeFormat = value => onChange(levels.map((item,i) => i !== level ? item : {...item, listFormat:value, listText: value==='bullet'?'•':value==='none'?'': ['bullet','none'].includes(item.listFormat)?'%'+(level+1)+'.':item.listText}));
-  const controls = current ? <div className="sd-numbering-controls">
-    {header}
-    <Island title={'Nível ' + (level + 1)} className="sd-level-editor">
-      <Tabs.Root className="numbering-level-tabs" value={section} onValueChange={setSection}>
-        <Tabs.List className="numbering-level-tab-list typography-tab-list" aria-label="Propriedades do nível">
-          <Tabs.Tab className="typography-tab" value="numbering">Numeração</Tabs.Tab>
-          <Tabs.Tab className="typography-tab" value="after">Posição</Tabs.Tab>
-          <Tabs.Tab className="typography-tab" value="font">Tipografia</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel className="sd-level-panel" value="numbering">
-          <PropertyRow label="Formato"><AppSelect label="Formato" className="sd-wide" value={current.listFormat} disabled={!current.formatEditable} options={options(formats)} onValueChange={changeFormat} /></PropertyRow>
-          <PropertyRow label={current.listFormat === 'bullet' ? 'Marcador' : 'Padrão do número'}><input className="sd-text-input sd-compact-input" aria-label="Padrão do número" disabled={!current.formatEditable || current.listFormat==='none'} maxLength={128} value={current.listText} onChange={e=>change('listText',e.target.value)} /></PropertyRow>
-          {!current.formatEditable && <p className="sd-info">Formato especial preservado.</p>}
-          {!['bullet','none'].includes(current.listFormat) && <>
-            {choose('Reiniciar após','restart',level ? [['parent','Nível anterior'],['never','Não reiniciar']] : [['never','Não reiniciar']])}
-            <NumberField label="Iniciar em" unit={null} min={1} max={9999} value={current.listStart} onValueChange={value=>change('listStart',value)} />
-          </>}
-        </Tabs.Panel>
-        <Tabs.Panel className="sd-level-panel" value="after">
-          {choose('Separação','separator',[['tab','Tabulação'],['space','Espaço'],['nothing','Nada']])}
-          {choose('Alinhamento','alignment',[['left','À esquerda'],['center','Centralizado'],['right','À direita']],!current.formatEditable)}
-          <NumberField label="Marcador em" min={-100} max={current.listLeft} step={.5} value={markerAt} onValueChange={value=>change('listHanging',current.listLeft-value)} />
-          <NumberField label="Texto em" min={Math.max(-100,markerAt)} max={720} step={.5} value={current.listLeft} onValueChange={value=>onChange(levels.map((item,i)=>i===level?{...item,listLeft:value,listHanging:value-markerAt}:item))} />
-        </Tabs.Panel>
-        <Tabs.Panel className="sd-level-panel" value="font">
-          <PropertyRow label="Fonte do marcador"><AppSelect label="Fonte do marcador" className="sd-wide" value={current.markerFont} options={fontOptions} onValueChange={value=>change('markerFont',value)} /></PropertyRow>
-          <Toggle label="Mesmo tamanho do texto" value={current.markerSize == null} onValueChange={value=>change('markerSize',value?null:24)} />
-          {current.markerSize != null && <NumberField label="Tamanho do marcador" min={.5} max={1638} step={.5} value={current.markerSize/2} onValueChange={value=>change('markerSize',Math.round(value*2))} />}
-          {triState('Negrito do marcador','markerBold')}{triState('Itálico do marcador','markerItalic')}
-          <Toggle label="Mesma cor do texto" value={current.markerColor == null} onValueChange={value=>change('markerColor',value?null:'#000000')} />
-          {current.markerColor != null && <PropertyRow label="Cor do marcador"><ColorPicker label="Cor do marcador" value={current.markerColor} onChange={value=>change('markerColor',value)} /></PropertyRow>}
-        </Tabs.Panel>
-      </Tabs.Root>
+import { FontPanel } from './FontPanel.jsx';
+import { MarkerFontBasic } from './MarkerFontBasic.jsx';
+import { NumberingPatternFields } from './NumberingPatternFields.jsx';
+import { ParagraphPanel } from './ParagraphPanel.jsx';
+import { TabsPanel } from './TabsPanel.jsx';
+import { BorderPanel } from './BorderPanel.jsx';
+import { nativePropertyState } from './native-property-state.js';
+import { paintPropertyState, resolveNativePaint } from './paint-state.js';
+import { borderState } from './border-state.js';
+import { tabState, removeTabChanges, inheritTabChanges, prepareTabForm } from './tabs-state.js';
+import { pointToMM, mmToPoints } from './paragraph-properties.js';
+import { markerPatch, markerValues, markerSources } from './numbering-draft-state.js';
 
-    </Island>
-    <Island title="Estrutura" className="sd-structure"><div className="numbering-structure-list" role="group" aria-label={'Níveis: '+name}>
-      {levels.map((item,i)=><button type="button" key={i} className={`numbering-structure-row ${level===i?'is-current':''}`} aria-pressed={level===i} onClick={()=>setLevel(i)}><span className="numbering-structure-marker" aria-hidden="true">{marker(i)}</span><span>Nível {i+1}{bindings.filter(b=>b.level===i).map(b=>' · '+b.name).join('')}</span></button>)}
-    </div></Island>
-  </div> : <div className="sd-columns">{header}{name && <Island title="Configuração preservada"><p className="sd-info">Lista com propriedades especiais.</p></Island>}</div>;
-  return <>
-    <fieldset className="sd-fieldset sd-list-create" disabled={disabled} aria-label="Criar nova lista">{creation}</fieldset>
-    <section className="sd-panel sd-numbering-panel" role="tabpanel" id="panel-numbering" aria-labelledby="tab-numbering"><fieldset className="sd-fieldset" disabled={disabled}>{controls}</fieldset></section>
-    <aside className="sd-preview sd-numbering-preview" aria-label="Prévia"><div className="sd-preview-head"><h3>Prévia</h3></div>{current && (
-      <div className="sd-list-preview sd-paper" aria-label="Prévia da lista">
-        {[0,1,2].map(offset=><div key={offset} style={{paddingLeft:Math.min(current.listLeft,100)+'pt'}}><span style={{display:'inline-block',width:current.separator==='tab'?Math.max(0,current.listHanging)+'pt':undefined,whiteSpace:'pre',textAlign:current.alignment,fontFamily:current.markerFont==='inherit'?family:current.markerFont,fontSize:current.markerSize==null?undefined:current.markerSize/2+'pt',fontWeight:current.markerBold?'bold':undefined,fontStyle:current.markerItalic?'italic':undefined,color:current.markerColor||undefined}}>{marker(level,offset)}{current.separator==='space'?' ':''}</span><span>{['Primeiro item','Segundo item','Terceiro item'][offset]}</span></div>)}
-      </div>
-    )}</aside>
+const tabName = (map, value) => Object.keys(map).find(key => map[key] === value);
+const markOwner = state => state && ({ ...state, sources: Object.fromEntries(Object.entries(state.sources).map(([key, source]) => [key, source?.kind === 'self' ? { ...source, owner: 'level' } : source])) });
+
+export const numberingGroups = [['basic', 'Lista e fonte'], ['sequence', 'Sequência e posição'], ['paragraph', 'Parágrafo do nível']];
+
+export function ListEditor({ view: controlledView, onViewChange, showNavigation = true, creation, header, list, bindingLevel, index, onIndexChange, read, tabForm, onTabFormChange, onCommitTabs, draft, fonts, highlights, fontFeaturesSupported, onLevelChange, onError, disabled = false }) {
+  const [localView, setLocalView] = useState('basic');
+  const view = controlledView ?? localView;
+  const [sequencePanel, setSequencePanel] = useState('sequence');
+  const [sequencePart, setSequencePart] = useState(0);
+  const [levelPanel, setLevelPanel] = useState('paragraph');
+  const { editor: tabEditor, position: tabPosition, pending } = tabForm;
+  const delta = draft?.levelChanges?.find(item => item.index === index) || {}, properties = delta.properties || {};
+  const snapshot = read.snapshot;
+  const resolvePaint = paint => resolveNativePaint(window.parent, paint);
+  const text = markOwner(paintPropertyState(paintPropertyState(nativePropertyState(snapshot?.nativeText, { ...properties.textNative, ...('highlight' in properties ? { HighLight: properties.highlight } : {}), ...('fontFeatures' in properties ? { FontFeatures: properties.fontFeatures } : {}) }), 'Color', properties.textPaint, resolvePaint), 'Shd', properties.textShading, resolvePaint));
+  const paragraph = markOwner(borderState(paintPropertyState(nativePropertyState(snapshot?.nativeParagraph, properties.paragraphNative), 'Shd', properties.paragraphShading, resolvePaint), properties.borderChanges, resolvePaint));
+  const tabDraftState = tabState(snapshot?.nativeTabs, properties.tabChanges);
+  const tabs = tabDraftState && { ...tabDraftState, values: tabDraftState.values.map(row => ({ ...row, source: row.source?.kind === 'self' ? { ...row.source, owner: 'level' } : row.source })) };
+  const level = { ...snapshot, ...delta };
+  const selectedStyle = snapshot && ('styleId' in delta ? delta.styleId : snapshot.boundStyleId);
+  const selectedReference = snapshot?.styles.find(style => style.id === selectedStyle)?.reference;
+  const priorReference = snapshot?.styles.find(style => style.id === snapshot.boundStyleId)?.reference;
+  const otherOwner = snapshot?.boundStyleId && snapshot.boundStyleId !== selectedStyle && priorReference?.NumId === list.id && (priorReference.Lvl ?? 0) === index;
+  const movingStyle = selectedReference && (selectedReference.NumId !== list?.id || (selectedReference.Lvl ?? 0) !== index);
+  const needsReassignment = 'styleId' in delta && selectedStyle !== null && Boolean(otherOwner || movingStyle);
+  const change = patch => onLevelChange({ index, ...patch });
+  const changeProperties = patch => change({ properties: patch });
+  const attempt = action => { try { action(); return true; } catch (error) { onError(error.message); return false; } };
+  const selectLevel = next => attempt(() => { onCommitTabs(); onIndexChange(next); onTabFormChange({ pending: false, position: null, editor: { position: 36, alignment: 'Left', leader: 'None' } }); });
+  const selectTab = row => attempt(() => { onCommitTabs(); onTabFormChange({ pending: false, position: row.position, editor: { position: mmToPoints(row.position), alignment: tabName(snapshot.nativeTabs.types, row.alignment), leader: tabName(snapshot.nativeTabs.leaders, row.leader) } }); });
+  const newTab = () => attempt(() => { onCommitTabs(); onTabFormChange({ pending: false, position: null, editor: { position: 36, alignment: 'Left', leader: 'None' } }); });
+  const tabsChanged = operations => { changeProperties({ tabChanges: operations }); onTabFormChange({ ...tabForm, position: null, pending: false }); };
+  const numberPosition = (paragraph?.values['Ind.Left'] || 0) + (paragraph?.values['Ind.FirstLine'] || 0);
+  // Native GetStopTab also recognises a single ordinary imported stop.
+  // Multiple imported stops stay in the contextual editor until one is chosen.
+  const independentTab = tabs?.values.find(row => row.alignment === snapshot?.nativeTabs.types.Num) || (tabs?.values.length === 1 && ['Left', 'Center', 'Right'].some(type => snapshot.nativeTabs.types[type] === tabs.values[0].alignment) ? tabs.values[0] : undefined);
+  const prepareIndependentTab = () => {
+    const changes = prepareTabForm(snapshot.nativeTabs, properties.tabChanges || [], tabForm) || properties.tabChanges || [];
+    const rows = tabState(snapshot.nativeTabs, changes).values;
+    const from = independentTab?.nativeFrom ?? independentTab?.position;
+    const previous = rows.find(row => row.alignment === snapshot.nativeTabs.types.Num) || (from !== undefined && rows.find(row => Math.abs((row.nativeFrom ?? row.position) - from) < .001));
+    return { changes, previous };
+  };
+  const changeIndependentTab = points => attempt(() => {
+    if (points * pointToMM < numberPosition - .001) throw Error('A tabulação deve ficar na posição do número ou depois.');
+    const { changes, previous } = prepareIndependentTab();
+    tabsChanged(prepareTabForm(snapshot.nativeTabs, changes, { pending: true, position: previous?.position ?? null, editor: { position: points, alignment: 'Num', leader: tabName(snapshot.nativeTabs.leaders, previous?.leader ?? snapshot.nativeTabs.leaders.None) } }));
+  });
+  const removeIndependentTab = () => attempt(() => { const { changes, previous } = prepareIndependentTab(); tabsChanged(previous ? removeTabChanges(snapshot.nativeTabs, changes, previous) : changes); });
+  const levelTabs = [['paragraph', 'Parágrafo'], ['tabs', 'Tabulações'], ['borders', 'Bordas'], ['background', 'Fundo']];
+  const selectLevelPanel = next => attempt(() => { onCommitTabs(); setLevelPanel(next); });
+  const inheritedMarker = key => changeProperties(markerPatch({ [key]: null }));
+
+  const group = view === 'font' ? 'basic' : view;
+  const selectView = next => onViewChange ? onViewChange(next) : attempt(() => { onCommitTabs(); setLocalView(next); });
+  const levelButtons = <div className="sd-edit-level"><span>Nível {index + 1}</span><div role="group" aria-label="Nível em edição" className="sd-level-buttons" onKeyDown={event => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault(); const next = event.key === 'Home' ? 0 : event.key === 'End' ? 8 : (index + (event.key === 'ArrowRight' ? 1 : -1) + 9) % 9;
+    if (selectLevel(next)) event.currentTarget.querySelectorAll('button')[next]?.focus();
+  }}>{Array.from({ length: 9 }, (_, value) => <button type="button" key={value} aria-label={'Editar nível ' + (value + 1)} aria-pressed={index === value} tabIndex={index === value ? 0 : -1} onClick={() => selectLevel(value)}>{value + 1}</button>)}</div></div>;
+  const binding = snapshot && <>
+    {header}
+    <PropertyRow className="sd-level-style" label="Estilo do nível">{draft?.create && index === bindingLevel ? <p className="sd-info">Este nível será vinculado ao estilo em edição.</p> : <AppSelect label={'Estilo do nível ' + (index + 1)} value={selectedStyle || '__none__'} options={[{ value: '__none__', label: 'Sem estilo vinculado' }, ...snapshot.styles.map(style => ({ value: style.id, label: style.name }))]} onValueChange={id => change({ styleId: id === '__none__' ? null : id, reassign: false })} />}</PropertyRow>
+    {needsReassignment && <div className="sd-level-reassignment"><p className="sd-info">{otherOwner ? 'O estilo que ocupa este nível perderá esse vínculo. ' : ''}{movingStyle ? 'O estilo escolhido será retirado do nível anterior. ' : ''}As outras propriedades serão mantidas.</p><Toggle label="Reassociar os vínculos existentes" value={Boolean(delta.reassign)} onValueChange={reassign => change({ reassign })} /></div>}
   </>;
+  return <section className="sd-panel sd-inline-numbering sd-numbering-concept" role="tabpanel" id="panel-numbering" aria-labelledby={'numbering-group-' + group} data-numbering-view={view}>
+    {showNavigation && <div className="sd-numbering-groups" role="tablist" aria-label="Configuração do nível" onKeyDown={event => {
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault(); const current = numberingGroups.findIndex(([key]) => key === group), next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (current + (event.key === 'ArrowRight' ? 1 : -1) + 3) % 3;
+      if (selectView(numberingGroups[next][0]) !== false) event.currentTarget.querySelectorAll('button')[next]?.focus();
+    }}>{numberingGroups.map(([key, label]) => <button key={key} type="button" role="tab" id={'numbering-group-' + key} aria-selected={group === key} aria-controls="panel-numbering" tabIndex={group === key ? 0 : -1} onClick={() => selectView(key)}>{label}</button>)}</div>}
+    <fieldset className="sd-fieldset" disabled={disabled}>
+      {!list ? <Island title="Lista"><div className="sd-list-header">{header}<div className="sd-list-creation" role="group" aria-label="Criar lista">{creation}</div></div><p className="sd-info">Escolha uma lista ou crie uma nova para configurar os níveis.</p></Island> : !snapshot ? <p className="sd-info" role="alert">{read.error}</p> : <>
+          <Island className="sd-concept-levels">
+            {levelButtons}
+            {view === 'basic' && <div className="sd-concept-format">
+              <PropertyRow label="Formato" stacked><AppSelect label="Formato do número" value={level.format} options={numberingOptions(snapshot.formats)} preservedValueLabel={(snapshot.formats.find(format => format.value === level.format)?.name || level.format) + ' · preservado'} onValueChange={format => change({ format })} /></PropertyRow>
+              <NumberField label="Início do nível" value={level.start} unit="" min={0} max={32767} step={1} onValueChange={start => change({ start })} />
+            </div>}
+          </Island>
+        {view === 'basic' && <>
+          <MarkerFontBasic state={text} fonts={fonts} themeColors={snapshot.themeColors} onChange={changeProperties} advanced={false} onAdvancedChange={() => selectView('font')} />
+        </>}
+        {view === 'font' && <InheritanceScope presentation="marker"><div id="marker-font-advanced" className="sd-concept-font"><FontPanel context="marker" shadingLabel="Fundo do marcador" nativeState={text} themeColors={snapshot.themeColors} inheritanceEnabled sources={markerSources(text.sources)} onInherit={inheritedMarker} values={markerValues(text.values)} fonts={fonts} highlights={highlights} onChange={patch => changeProperties(markerPatch(patch))} fontFeaturesSupported={fontFeaturesSupported} ownFontFeatures={'fontFeatures' in properties ? properties.fontFeatures : snapshot.nativeText.own.FontFeatures} inheritedFontFeatures={snapshot.nativeText.inherited.FontFeatures} /></div></InheritanceScope>}
+        {view === 'sequence' && <>
+          <div className="sd-concept-subnav sd-font-tabs" role="tablist" aria-label="Sequência e posição">{[['sequence','Sequência'],['position','Posição e tabulação']].map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={sequencePanel === key} aria-controls="numbering-sequence-panel" id={'numbering-sequence-' + key} onClick={() => setSequencePanel(key)}>{label}</button>)}</div>
+          <Island className={'sd-concept-sequence sd-concept-rows ' + (sequencePanel === 'position' ? 'sd-concept-position' : '')}>
+            <div id="numbering-sequence-panel" role="tabpanel" aria-labelledby={'numbering-sequence-' + sequencePanel}>
+              {sequencePanel === 'sequence' ? sequencePart === 0 ? <>
+                {binding}
+                <NumberingPatternFields key={index} text={level.text} index={index} format={level.format} onChange={text => change({ text })} />
+                <PropertyRow label="Reiniciar"><AppSelect label="Reiniciar numeração" disabled={index === 0 || ['bullet', 'none'].includes(level.format)} value={level.restart} options={[{ value: 0, label: 'Nunca' }, { value: -1, label: 'Após o nível anterior' }, ...Array.from({ length: index }, (_, value) => ({ value: value + 1, label: 'Após o nível ' + (value + 1) }))]} onValueChange={restart => change({ restart })} /></PropertyRow>
+              </> : <>
+                <Toggle label="Níveis anteriores em decimal" disabled={['bullet', 'none'].includes(level.format)} value={level.legal} onValueChange={legal => change({ legal })} />
+                <Toggle label="Início próprio nesta lista" disabled={['bullet', 'none'].includes(level.format)} value={level.startOverride >= 0} onValueChange={enabled => change({ startOverride: enabled ? level.start : -1 })} />
+                <NumberField label="Início nesta lista" value={level.startOverride >= 0 ? level.startOverride : level.start} disabled={['bullet', 'none'].includes(level.format) || level.startOverride < 0} unit="" min={0} max={32767} step={1} onValueChange={startOverride => change({ startOverride })} />
+              </> : <>
+                <PropertyRow label="Alinhamento do número"><AppSelect label="Alinhamento do número" value={level.alignment} options={[{value:'left',label:'Esquerda'},{value:'center',label:'Centro'},{value:'right',label:'Direita'}]} onValueChange={alignment => change({alignment})} /></PropertyRow>
+                <NumberField label="Número em" value={mmToPoints(numberPosition)} min={-1584} max={1584} step={.5} onValueChange={value => changeProperties({ paragraphNative: { 'Ind.FirstLine': value * pointToMM - (paragraph.values['Ind.Left'] || 0) } })} />
+                <NumberField label="Início do texto" value={mmToPoints(paragraph.values['Ind.Left'] || 0)} min={-1584} max={1584} step={.5} onValueChange={value => changeProperties({ paragraphNative: { 'Ind.Left': value * pointToMM, 'Ind.FirstLine': numberPosition - value * pointToMM } })} />
+                <PropertyRow label="Após o número"><AppSelect label="Após o número" value={level.separator} options={[{value:'tab',label:'Tabulação'},{value:'space',label:'Espaço'},{value:'nothing',label:'Nada'}]} onValueChange={separator => change({separator})} /></PropertyRow>
+                <Toggle label="Tabulação independente" value={Boolean(independentTab)} disabled={level.separator !== 'tab'} onValueChange={enabled => enabled ? changeIndependentTab(Math.max(0,mmToPoints(numberPosition),mmToPoints(paragraph.values['Ind.Left'] || 0))) : removeIndependentTab()} />
+                <NumberField label="Tabulação em" value={mmToPoints(independentTab?.position ?? paragraph.values['Ind.Left'] ?? 0)} disabled={level.separator !== 'tab' || !independentTab} min={0} max={1584} step={.5} onValueChange={changeIndependentTab} />
+              </>}
+            </div>
+          </Island>
+          <div className="sd-concept-pager"><div className="sd-list-creation" role="group" aria-label="Criar lista">{creation}</div>{sequencePanel === 'sequence' && <><span>{sequencePart + 1} / 2</span><Button onClick={() => setSequencePart(sequencePart ? 0 : 1)}>{sequencePart ? 'Anterior' : 'Próximo'}</Button></>}</div>
+        </>}
+        {view === 'paragraph' && <>
+          <div className="sd-level-context-tabs sd-font-tabs" role="tablist" aria-label="Parágrafo do nível" onKeyDown={event => {
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault(); const current = levelTabs.findIndex(([key]) => key === levelPanel), next = event.key === 'Home' ? 0 : event.key === 'End' ? 3 : (current + (event.key === 'ArrowRight' ? 1 : -1) + 4) % 4;
+            if (selectLevelPanel(levelTabs[next][0])) event.currentTarget.querySelectorAll('button')[next]?.focus();
+          }}>{levelTabs.map(([key, label]) => <button key={key} id={'level-tab-' + key} type="button" role="tab" aria-controls="level-paragraph-panel" aria-selected={levelPanel === key} tabIndex={levelPanel === key ? 0 : -1} onClick={() => selectLevelPanel(key)}>{label}</button>)}</div>
+          <InheritanceScope presentation="level"><div id="level-paragraph-panel" role="tabpanel" aria-labelledby={'level-tab-' + levelPanel}>
+            {levelPanel === 'paragraph' ? <ParagraphPanel key={index} state={paragraph} onChange={changeProperties} /> : levelPanel === 'tabs' ? <TabsPanel snapshot={snapshot.nativeTabs} state={tabs} selectedPosition={tabPosition} editor={tabEditor} pending={pending} onSelect={selectTab} onEditorChange={patch => onTabFormChange({ ...tabForm, editor: { ...tabEditor, ...patch }, pending: true })} onConfirm={() => attempt(() => onCommitTabs())} onAdd={() => attempt(() => onCommitTabs(true))} onNew={newTab} onRemove={row => tabsChanged(removeTabChanges(snapshot.nativeTabs, properties.tabChanges || [], row))} onRestore={position => tabsChanged(inheritTabChanges(properties.tabChanges || [], position))} onRestoreAll={() => tabsChanged([{ action: 'inheritAll' }])} onRemoveAll={() => tabsChanged(tabs.values.reduce((operations, row) => removeTabChanges(snapshot.nativeTabs, operations, row), properties.tabChanges || []))} /> : <BorderPanel key={index} state={paragraph} themeColors={snapshot.themeColors} onChange={changeProperties} section={levelPanel} onSectionChange={setLevelPanel} hideTabs />}
+          </div></InheritanceScope>
+        </>}
+      </>}
+    </fieldset>
+  </section>;
 }

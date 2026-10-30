@@ -20,7 +20,7 @@ async function fixture(context) {
     await cp(new URL(`../${file}`, import.meta.url), join(root, file));
   }
   await cp(new URL('../extensions/style-editor/plugin', import.meta.url), join(root, 'extensions/style-editor/plugin'), { recursive: true });
-  const sources = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});' };
+  const sources = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});\n                listStyles.fillComboView((styleRec) ? styleRec : listStyles.menuPicker.store.at(0), true);\n                Common.NotificationCenter.trigger(\'edit:complete\', this);' };
   let patchSource = await readFile(join(root, 'extensions/style-editor/menu-patch.mjs'), 'utf8');
   for (const kind of Object.keys(sources)) patchSource = patchSource.replace(hashes[kind], digest(sources[kind]));
   await writeFile(join(root, 'extensions/style-editor/menu-patch.mjs'), patchSource);

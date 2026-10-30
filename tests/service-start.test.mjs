@@ -21,7 +21,7 @@ test('concurrent cold starts share one bridge and await plugin initialization lo
   });
   for (const folder of ['scripts', 'native', 'server', 'bin/ONLYOFFICE Files.app/Contents/MacOS']) await mkdir(join(root, folder), { recursive: true });
   const source = await readFile(new URL('../scripts/service.mjs', import.meta.url), 'utf8');
-  await writeFile(join(root, 'scripts/service.mjs'), source.replace(/http:\/\/127\.0\.0\.1:\d+/, `http://127.0.0.1:${port}`));
+  await writeFile(join(root, 'scripts/service.mjs'), source.replace(/http:\/\/(?:127\.0\.0\.1|localhost):\d+/, `http://127.0.0.1:${port}`));
   await writeFile(join(root, 'native/Files.swift'), 'fixture');
   await writeFile(join(root, 'scripts/build-native.mjs'), 'throw Error("Unexpected rebuild")');
   const future = new Date(Date.now() + 60000);

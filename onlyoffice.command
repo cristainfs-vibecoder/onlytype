@@ -30,7 +30,7 @@ case "${1:-start}" in
         --name "$CONTAINER" --restart unless-stopped \
         --platform linux/arm64 --publish 127.0.0.1:80:80 \
         --env-file "$APP_DIR/.env" --env JWT_ENABLED=true \
-        --env EXAMPLE_ENABLED=false \
+        --env EXAMPLE_ENABLED=false --env GENERATE_FONTS=false \
         --mount type=volume,source=onlyoffice-data,target=/var/www/onlyoffice/Data \
         --mount type=volume,source=onlyoffice-lib,target=/var/lib/onlyoffice \
         --mount type=volume,source=onlyoffice-db,target=/var/lib/postgresql \
@@ -39,9 +39,11 @@ case "${1:-start}" in
         "$IMAGE" >/dev/null
     fi
     for attempt in {1..300}; do
-      if [[ "$(curl --silent --max-time 2 http://127.0.0.1/healthcheck || true)" == "true" ]] && \
+      if [[ "$(curl --silent --max-time 2 http://127.0.0.1:80/healthcheck || true)" == "true" ]] && \
         docker --context "$DOCKER_CONTEXT" exec "$CONTAINER" sh -ec \
-          'test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all.js.gz && test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all-min.js.gz'; then
+          'test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all.js.gz &&
+           test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all-min.js.gz &&
+           ! pgrep -f "^(/bin/(ba)?sh )?/usr/bin/documentserver-(generate-allfonts|static-gzip)( |$)" >/dev/null'; then
         "$NODE" "$APP_DIR/scripts/service.mjs" start >/dev/null
         printf '\nONLYOFFICE pronto. Abra no navegador interno do Codex:\n%s\n' "$URL"
         exit 0
@@ -56,7 +58,7 @@ case "${1:-start}" in
     if docker --context "$DOCKER_CONTEXT" info >/dev/null 2>&1; then
       docker --context "$DOCKER_CONTEXT" stop --timeout 60 "$CONTAINER" >/dev/null
     fi
-    colima stop onlyoffice
+    # Colima compartilhado permanece ativo
     ;;
   status)
     "$NODE" "$APP_DIR/scripts/service.mjs" status
