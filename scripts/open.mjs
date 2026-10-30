@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const execute = promisify(execFile);
 await execute(fileURLToPath(new URL('../onlyoffice.command', import.meta.url)), ['start'], { timeout: 300000 });
-const origin = 'http://127.0.0.1:4319';
+const origin = 'http://localhost:4351';
 const path = process.argv[2];
 if (!path) { console.log(`${origin}/`); }
 else {

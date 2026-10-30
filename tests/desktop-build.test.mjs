@@ -25,7 +25,7 @@ test('a failed signature preserves the previous working application bundle', asy
 test('the test bundle has its own exact name and declares DOCX without claiming the default', async t => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-desktop-identity-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const output = join(root, 'OnlyOffice.app');
+  const output = join(root, 'OnlyOffice - Teste.app');
   const { buildDesktop } = await import('../scripts/desktop-bundle.mjs');
   await buildDesktop({ output, execute: async (program, args) => {
     if (program === '/usr/bin/xcrun') await writeFile(args[args.indexOf('-o') + 1], 'binary');
@@ -34,7 +34,7 @@ test('the test bundle has its own exact name and declares DOCX without claiming 
   const plist = await readFile(join(output, 'Contents/Info.plist'), 'utf8');
   assert.match(plist, /<key>CFBundleName<\/key><string>OnlyOffice<\/string>/);
   assert.match(plist, /<key>CFBundleDisplayName<\/key><string>OnlyOffice<\/string>/);
-  assert.match(plist, /local.onlyoffice.desktop/);
+  assert.match(plist, /local.onlyoffice.desktop.test/);
   assert.match(plist, /org.openxmlformats.wordprocessingml.document/);
   assert.match(plist, /<key>LSHandlerRank<\/key><string>Alternate<\/string>/);
   assert.match(plist, /<key>CFBundleTypeRole<\/key><string>Editor<\/string>/);

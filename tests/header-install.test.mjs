@@ -48,7 +48,7 @@ if(args[2] === 'dpkg-query' && process.env.HEADER_TEST_ROLE) {
   }
 }
 if(args[0] === 'cp') {
-  const destination = local(args[2].replace('onlyoffice-local:', ''));
+  const destination = local(args[2].replace('onlyoffice-desktop-test:', ''));
   mkdirSync(dirname(destination), {recursive:true});
   if(args[1].endsWith('/.')) cpSync(args[1], destination, {recursive:true});
   else copyFileSync(args[1], destination);

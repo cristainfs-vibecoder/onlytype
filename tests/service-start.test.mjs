@@ -30,7 +30,7 @@ test('concurrent cold starts share one bridge and await plugin initialization lo
   }
   await writeFile(join(root, 'server/main.mjs'), `import {createServer} from 'node:http';import {appendFileSync} from 'node:fs';
 appendFileSync(${JSON.stringify(join(root, 'started'))},String(process.pid)+'\\n');
-setTimeout(()=>createServer((q,s)=>s.end(JSON.stringify({app:'onlyoffice-local-files',ready:true}))).listen(${port},'127.0.0.1'),11000);
+setTimeout(()=>createServer((q,s)=>s.end(JSON.stringify({app:'onlyoffice-desktop-test-files',ready:true}))).listen(${port},'127.0.0.1'),11000);
 `);
   const execute = promisify(execFile);
   const results = await Promise.allSettled([1,2].map(() => execute(process.execPath, [join(root, 'scripts/service.mjs'), 'start'], { timeout: 30000 })));

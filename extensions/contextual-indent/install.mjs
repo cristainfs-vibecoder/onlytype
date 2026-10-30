@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {installEngine,assets} from './install-core.mjs';
 import {nativeCacheTag} from './cache-tag.mjs';
 const run=promisify(execFile),root=fileURLToPath(new URL('../../',import.meta.url)),directory=join(root,'data/contextual-indent');
-const container='onlyoffice-local',base='/var/www/onlyoffice/documentserver/sdkjs/word/';
+const container='onlyoffice-desktop-test',base='/var/www/onlyoffice/documentserver/sdkjs/word/';
 const stockHashes={'sdk-all.js':'1367619eca9d6348997ab46b67ee18d5389028af78832b12b43b656259e3d25c','sdk-all-min.js':'e47811041aa5c3470fc5c0920104ba94e93f47f9658d4547847b2fed0ed3e2a5'};
 async function optional(path){try{return await readFile(path)}catch(e){if(e.code==='ENOENT')return null;throw e}}
 async function stateAt(path){const bytes=await optional(path);return bytes?JSON.parse(bytes):null}
@@ -14,7 +14,7 @@ const docker=async(...args)=>(await run('docker',['--context','colima-onlyoffice
 async function readRemote(path){const result=await docker('exec',container,'sh','-ec','if [ -f "$1" ]; then cat "$1"; else exit 44; fi','read',path).catch(e=>{if(e.code===44)return null;throw e});return result;}
 async function putAsset(name,bytes){const file=join(directory,'staging');await writeFile(file,bytes,{mode:0o600});await docker('cp',file,container+':'+base+name+'.contextual-new');await docker('exec',container,'sh','-ec','chmod 644 "$1"; mv "$1" "$2"','install',base+name+'.contextual-new',base+name);}
 async function ensureIdle(){
-  try{if((await run('lsof',['-t','-iTCP:4319','-sTCP:LISTEN'])).stdout.trim())throw Error('Stop the local bridge before changing its engine')}catch(e){if(e.code!==1)throw e}
+  try{if((await run('lsof',['-t','-iTCP:4351','-sTCP:LISTEN'])).stdout.trim())throw Error('Stop the local bridge before changing its engine')}catch(e){if(e.code!==1)throw e}
   const sessions=join(root,'data/sessions');
   for(const e of await readdir(sessions,{withFileTypes:true}).catch(error=>{if(error.code==='ENOENT')return [];throw error})){
     if(!e.isDirectory()||!/^[a-f0-9-]{36}$/.test(e.name))continue;

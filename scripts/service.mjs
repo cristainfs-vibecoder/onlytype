@@ -6,11 +6,11 @@ import { resolve, join } from 'node:path';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
-const origin = 'http://127.0.0.1:4319';
+const origin = 'http://localhost:4351';
 async function health() {
   try {
     const response = await fetch(`${origin}/api/health`, { signal: AbortSignal.timeout(1000) });
-    return (await response.json()).app === 'onlyoffice-local-files';
+    return (await response.json()).app === 'onlyoffice-desktop-test-files';
   } catch { return false; }
 }
 async function startBridge() {

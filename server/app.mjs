@@ -41,7 +41,7 @@ function json(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, engineRevision = '',
+export async function createApp({ root, engineOrigin = 'http://localhost:8102', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, engineRevision = '',
   revealFile = path => native('reveal', path) } = {}) {
   await mkdir(root, { recursive: true, mode: 0o700 });
   const credentials = join(root, 'local.json');
@@ -158,7 +158,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         return;
       }
       if (url.pathname === '/api/health' && request.method === 'GET') {
-        json(response, { app: 'onlyoffice-local-files', ready: true, fonts: fonts?.state });
+        json(response, { app: 'onlyoffice-desktop-test-files', ready: true, fonts: fonts?.state });
         return;
       }
       if (url.pathname === '/' && request.method === 'GET') {
@@ -306,12 +306,12 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
     }
   });
   app.server.requestTimeout = 180000;
-  app.listen = async (port = 4319) => {
+  app.listen = async (port = 4351) => {
     await new Promise((resolve, reject) => {
       app.server.once('error', reject);
       app.server.listen(port, '127.0.0.1', resolve);
     });
-    app.origin = `http://127.0.0.1:${app.server.address().port}`;
+    app.origin = `http://localhost:${app.server.address().port}`;
     bridgeOrigin ||= `http://host.docker.internal:${app.server.address().port}`;
     return app.origin;
   };

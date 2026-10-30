@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 await promisify(execFile)(fileURLToPath(new URL('../onlyoffice.command', import.meta.url)), ['start'], { timeout: 300000 });
-const origin = 'http://127.0.0.1:4319';
+const origin = 'http://localhost:4351';
 const { secret } = JSON.parse(await readFile(new URL('../data/local.json', import.meta.url), 'utf8'));
 const [id, path] = process.argv.slice(2);
 const listing = !id || id === '--list';

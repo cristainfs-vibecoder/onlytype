@@ -28,7 +28,7 @@ else if (operation === 'disable') {
   const lock = join(root, 'data/extensions-install.lock');
   await execute('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]);
   try {
-    const version = (await docker('exec', 'onlyoffice-local', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.trim();
+    const version = (await docker('exec', 'onlyoffice-desktop-test', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.trim();
     if (version !== '10.0.0-169') {
       await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
       throw Error('Painel desativado: versão do motor não verificada.');
@@ -39,10 +39,10 @@ else if (operation === 'disable') {
     if (config.variations[0].url !== 'entry.html' || match?.[1] !== release.revision) throw Error('Entrada do painel incompatível.');
     if (!match) throw Error('Compile o painel antes de instalar.');
     await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
-    await docker('exec', 'onlyoffice-local', 'mkdir', '-p', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
-    await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, 'onlyoffice-local:/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor/');
-    await docker('exec', 'onlyoffice-local', 'find', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor', '-type', 'f', '-name', '*.gz', '-delete');
-    await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
+    await docker('exec', 'onlyoffice-desktop-test', 'mkdir', '-p', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
+    await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, 'onlyoffice-desktop-test:/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor/');
+    await docker('exec', 'onlyoffice-desktop-test', 'find', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor', '-type', 'f', '-name', '*.gz', '-delete');
+    await docker('exec', 'onlyoffice-desktop-test', 'chmod', '-R', 'a+rX', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
     await atomicWrite(path, JSON.stringify({ ready: true, enabled: operation === 'sync' ? previous.enabled : test < 0, documents, version, revision: match[1] }));
     console.log('Painel instalado sem modificar arquivos internos do motor.');
   } finally { await rm(lock, { force: true }); }

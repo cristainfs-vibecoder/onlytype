@@ -19,12 +19,12 @@ const plugin = '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-edi
 const paths = { view: `${base}/view/Toolbar.js`, controller: `${base}/controller/Toolbar.js` };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 async function docker(...args) { return execute('docker', ['--context', 'colima-onlyoffice', ...args], { maxBuffer: 2097152, encoding: 'buffer', timeout: 5000 }); }
-async function get(path) { return (await docker('exec', 'onlyoffice-local', 'cat', path)).stdout; }
+async function get(path) { return (await docker('exec', 'onlyoffice-desktop-test', 'cat', path)).stdout; }
 async function put(path, bytes, staging) {
   const local = join(staging, 'asset');
   await writeFile(local, bytes, { mode: 0o600 });
-  await docker('cp', local, `onlyoffice-local:${path}.local-style-new`);
-  await docker('exec', 'onlyoffice-local', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-style-new`, path);
+  await docker('cp', local, `onlyoffice-desktop-test:${path}.local-style-new`);
+  await docker('exec', 'onlyoffice-desktop-test', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-style-new`, path);
 }
 async function run() {
 let state;
@@ -39,7 +39,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
   if (documents.some(id => !/^[a-f0-9-]{36}$/.test(id || ''))) throw new Error('Identificador de documento de teste inválido.');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   await atomicWrite(statePath, JSON.stringify({ ...state, ready: false, enabled: false }));
-  const currentVersion = (await docker('exec', 'onlyoffice-local', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
+  const currentVersion = (await docker('exec', 'onlyoffice-desktop-test', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
   if (currentVersion !== version) {
     throw new Error(`Extensão desativada: versão ${currentVersion} diferente de ${version}.`);
   }
@@ -81,10 +81,10 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
   try {
     await atomicWrite(statePath, JSON.stringify({ ready: false, enabled: false, installing: true, version, patched: patchedHashes, previousPatched: state?.previousPatched || state?.patched }));
     if (operation !== 'disable') {
-      await docker('exec', 'onlyoffice-local', 'mkdir', '-p', plugin);
-      await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, `onlyoffice-local:${plugin}/`);
-      await docker('exec', 'onlyoffice-local', 'find', plugin, '-type', 'f', '-name', '*.gz', '-delete');
-      await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', plugin);
+      await docker('exec', 'onlyoffice-desktop-test', 'mkdir', '-p', plugin);
+      await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, `onlyoffice-desktop-test:${plugin}/`);
+      await docker('exec', 'onlyoffice-desktop-test', 'find', plugin, '-type', 'f', '-name', '*.gz', '-delete');
+      await docker('exec', 'onlyoffice-desktop-test', 'chmod', '-R', 'a+rX', plugin);
     }
     for (const [kind, path] of Object.entries(paths)) {
       const bytes = operation === 'disable' ? originals[kind] : patched[kind];
@@ -101,7 +101,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       const pluginAssets = await Promise.all(files.map(file => readFile(join(root, 'extensions/style-editor/plugin', file))));
       revision = digest(Buffer.concat([...pluginAssets, patched.view, patched.controller])).slice(0, 16);
     }
-    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
+    await docker('exec', 'onlyoffice-desktop-test', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: operation !== 'disable', enabled: operation === 'disable' ? false : operation === 'sync' ? state.enabled : testIndex < 0,
       documents: operation === 'disable' ? [] : documents, version, revision, patched: patchedHashes }));
     console.log(operation === 'disable' ? 'Interface original restaurada. Reabra a aba para remover a extensão.' : 'Extensão instalada. Reabra apenas o documento autorizado para carregar a interface.');
@@ -110,7 +110,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       await put(path, originals[kind], staging);
       await put(`${path}.gz`, await readFile(join(directory, `${kind}.original.js.gz`)), staging);
     }
-    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', cacheBase + headerTag);
+    await docker('exec', 'onlyoffice-desktop-test', '/usr/bin/documentserver-flush-cache.sh', '--hash', cacheBase + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: false, enabled: false, documents: [], version, patched: patchedHashes }));
     throw error;
   } finally { await rm(staging, { recursive: true, force: true }); }

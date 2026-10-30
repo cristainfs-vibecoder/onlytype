@@ -9,9 +9,9 @@ import { nativeCacheTag } from '../contextual-indent/cache-tag.mjs';
 import { installFontFeatures, digest } from './install-core.mjs';
 
 const run = promisify(execFile), root = fileURLToPath(new URL('../../', import.meta.url));
-if (root !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE/') throw Error('Use the single test instance');
+if (root !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/') throw Error('Use the single test instance');
 const directory = join(root, 'data/font-features'), assetRoot = join(root, 'extensions/font-features/assets');
-const container = 'onlyoffice-local', ds = '/var/www/onlyoffice/documentserver/';
+const container = 'onlyoffice-desktop-test', ds = '/var/www/onlyoffice/documentserver/';
 const converter = ds + 'server/FileConverter/bin/', sdk = ds + 'sdkjs/word/';
 const paths = Object.fromEntries([
   ...['sdk-all.js', 'sdk-all.js.gz', 'sdk-all-min.js', 'sdk-all-min.js.gz', 'sdk-all.bin', 'sdk-all.cache'].map(n => [n, sdk + n]),
@@ -36,7 +36,7 @@ async function putAsset(n, bytes) {
   await docker('exec', container, 'sh', '-ec', 'chmod "$1" "$2"; mv "$2" "$3"', 'publish', n.startsWith('x2t') ? '755' : '644', temporary, paths[n]);
 }
 async function ensureIdle() {
-  try { if ((await run('lsof', ['-t', '-iTCP:4319', '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
+  try { if ((await run('lsof', ['-t', '-iTCP:4351', '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
   catch (e) { if (e.code !== 1) throw e; }
   for (const entry of await readdir(join(root, 'data/sessions'), { withFileTypes: true }).catch(e => { if (e.code === 'ENOENT') return []; throw e; })) {
     if (!entry.isDirectory() || !/^[a-f0-9-]{36}$/.test(entry.name)) continue;

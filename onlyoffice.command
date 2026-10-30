@@ -5,8 +5,8 @@ NODE="${ONLYOFFICE_NODE:-node}"
 
 APP_DIR="${0:A:h}"
 DOCKER_CONTEXT="colima-onlyoffice"
-CONTAINER="onlyoffice-local"
-URL="http://127.0.0.1:4319/"
+CONTAINER="onlyoffice-desktop-test"
+URL="http://localhost:4351/"
 
 case "${1:-start}" in
   start)
@@ -28,18 +28,18 @@ case "${1:-start}" in
       IMAGE="$(<"$APP_DIR/image.txt")"
       docker --context "$DOCKER_CONTEXT" run --detach \
         --name "$CONTAINER" --restart unless-stopped \
-        --platform linux/arm64 --publish 127.0.0.1:80:80 \
+        --platform linux/arm64 --publish 127.0.0.1:8102:80 \
         --env-file "$APP_DIR/.env" --env JWT_ENABLED=true \
         --env EXAMPLE_ENABLED=false --env GENERATE_FONTS=false \
-        --mount type=volume,source=onlyoffice-data,target=/var/www/onlyoffice/Data \
-        --mount type=volume,source=onlyoffice-lib,target=/var/lib/onlyoffice \
-        --mount type=volume,source=onlyoffice-db,target=/var/lib/postgresql \
-        --mount type=volume,source=onlyoffice-logs,target=/var/log/onlyoffice \
+        --mount type=volume,source=onlyoffice-desktop-test-data,target=/var/www/onlyoffice/Data \
+        --mount type=volume,source=onlyoffice-desktop-test-lib,target=/var/lib/onlyoffice \
+        --mount type=volume,source=onlyoffice-desktop-test-db,target=/var/lib/postgresql \
+        --mount type=volume,source=onlyoffice-desktop-test-logs,target=/var/log/onlyoffice \
         --log-opt max-size=10m --log-opt max-file=3 \
         "$IMAGE" >/dev/null
     fi
     for attempt in {1..300}; do
-      if [[ "$(curl --silent --max-time 2 http://127.0.0.1:80/healthcheck || true)" == "true" ]] && \
+      if [[ "$(curl --silent --max-time 2 http://localhost:8102/healthcheck || true)" == "true" ]] && \
         docker --context "$DOCKER_CONTEXT" exec "$CONTAINER" sh -ec \
           'test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all.js.gz &&
            test -s /var/www/onlyoffice/documentserver/sdkjs/word/sdk-all-min.js.gz &&

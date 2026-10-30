@@ -7,8 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const run = promisify(execFile);
 const defaults = {
   root: fileURLToPath(new URL('../', import.meta.url)),
-  origin: 'http://127.0.0.1:4319',
-  context: 'colima-onlyoffice', container: 'onlyoffice-local',
+  origin: 'http://localhost:4351',
+  context: 'colima-onlyoffice', container: 'onlyoffice-desktop-test',
 };
 
 export async function startDesktop({ root = defaults.root } = {}) {

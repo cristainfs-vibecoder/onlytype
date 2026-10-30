@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import { digest } from './install-core.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-if (root !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE/') throw Error('Use the single test instance');
+if (root !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/') throw Error('Use the single test instance');
 const run = promisify(execFile);
 const docker = async (...args) => (await run('docker', ['--context', 'colima-onlyoffice', ...args], { maxBuffer: 65536, timeout: 0 })).stdout;
-const container = 'onlyoffice-local', build = '/opt/opentype-build';
+const container = 'onlyoffice-desktop-test', build = '/opt/opentype-build';
 const originalGraphics = '9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006';
 for (const [name, expected] of [['core', '76af764fcb777291098c73728044249b6893af6a'], ['harfbuzz', '894a1f72ee93a1fd8dc1d9218cb3fd8f048be29a']]) {
   if ((await run('git', ['-C', join(root, 'validation/sources', name), 'rev-parse', 'HEAD'])).stdout.trim() !== expected) throw Error('Unrecognized source: ' + name);

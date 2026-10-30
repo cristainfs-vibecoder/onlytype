@@ -19,12 +19,12 @@ const editor = `${base}/web-apps/apps/documenteditor/main/index.html`;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const optionalJSON = path => readJSON(path).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
 const docker = (...args) => execute('docker', ['--context', 'colima-onlyoffice', ...args], { encoding: 'buffer', maxBuffer: 2097152, timeout: 5000 });
-const get = async path => (await docker('exec', 'onlyoffice-local', 'cat', path)).stdout;
+const get = async path => (await docker('exec', 'onlyoffice-desktop-test', 'cat', path)).stdout;
 async function put(path, bytes, staging) {
   const file = join(staging, 'asset');
   await writeFile(file, bytes, { mode: 0o600 });
-  await docker('cp', file, `onlyoffice-local:${path}.local-header-new`);
-  await docker('exec', 'onlyoffice-local', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-header-new`, path);
+  await docker('cp', file, `onlyoffice-desktop-test:${path}.local-header-new`);
+  await docker('exec', 'onlyoffice-desktop-test', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-header-new`, path);
 }
 async function flush(revision) {
   const fonts = (await get(`${base}/.mac-fonts-cache-revision`).catch(() => get(`${base}/.mac-fonts-revision`))).toString().trim();
@@ -33,7 +33,7 @@ async function flush(revision) {
   const grid = await optionalJSON(join(root, 'data/grid/state.json'));
   const nativeState = await optionalJSON(join(root, 'data/contextual-indent/state.json'));
   const tag = fonts + (grid?.ready ? `_grid_${grid.revision}` : '') + (styles?.ready ? `_style_${styles.revision}` : '') + (revision ? `_header_${revision}` : '');
-  await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag + nativeCacheTag(nativeState));
+  await docker('exec', 'onlyoffice-desktop-test', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag + nativeCacheTag(nativeState));
 }
 
 async function readAssets(state) {
@@ -88,9 +88,9 @@ async function run() {
   // Journal before every fallible preflight read, including reconciliation of an existing patch.
   await atomicWrite(statePath, JSON.stringify({ ...state, ready: false, installing: true }));
   try {
-    const installed = (await docker('exec', 'onlyoffice-local', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
+    const installed = (await docker('exec', 'onlyoffice-desktop-test', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
     if (installed !== version) throw new Error(`Cabeçalho desativado: versão incompatível (${installed}).`);
-    const hash = (await docker('exec', 'onlyoffice-local', 'sha256sum', `${base}/web-apps/apps/common/main/lib/view/Header.js`)).stdout.toString().split(/\s/)[0];
+    const hash = (await docker('exec', 'onlyoffice-desktop-test', 'sha256sum', `${base}/web-apps/apps/common/main/lib/view/Header.js`)).stdout.toString().split(/\s/)[0];
     if (hash !== hashes.header) throw new Error('Cabeçalho desativado: interface incompatível.');
   } catch (error) {
     if (await restoreOwned(state)) {

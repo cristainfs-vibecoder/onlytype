@@ -15,7 +15,7 @@ async function page({ respond } = {}) {
   };
   const context = createContext({
     document: { getElementById: element, body: { classList: { toggle() {} } } },
-    location: { href: 'http://127.0.0.1:4319/?document=fixture' }, URL,
+    location: { href: 'http://localhost:4351/?document=fixture' }, URL,
     window: { addEventListener() {} },
     Date: class extends Date { static now() { return clock; } },
     setTimeout: (callback, milliseconds) => {
