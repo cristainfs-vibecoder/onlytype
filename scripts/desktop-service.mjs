@@ -29,7 +29,7 @@ export async function stopDesktop(options = {}) {
     // Let supervisord remove its PID/socket before Docker stops PID 1. A stale PID
     // can belong to another startup process and make the image skip its supervisor.
     await execute('docker', ['--context', context, 'exec', container, 'sh', '-ec',
-      'supervisorctl shutdown; for attempt in $(seq 1 30); do test ! -e /var/run/supervisord.pid && exit 0; sleep 1; done; exit 1'],
+      'supervisorctl shutdown; for attempt in $(seq 1 300); do test ! -e /var/run/supervisord.pid && exit 0; sleep 0.1; done; exit 1'],
     { timeout: 40000, maxBuffer: 65536 });
     await execute('docker', ['--context', context, 'stop', '--timeout', '60', container], { timeout: 90000, maxBuffer: 65536 });
   } catch (error) { throw Object.assign(new Error(error.message), { code: 'PARTIAL_STOP', bridgeStopped: true }); }

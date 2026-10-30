@@ -4805,5 +4805,15 @@
         ]
       }
     ]
+  },
+  "prPreparation": {
+    "base": "96762a3",
+    "exactIndexTreeTested": "918018bec7fc1082ff69c51bcf8a9e229d2efc25",
+    "testsPassed": 689,
+    "testsFailed": 0,
+    "installerTargetTests": "production/test profiles in VM; unknown checkout rejected before state access",
+    "sdkUnchanged": true,
+    "ciConfigured": false,
+    "automaticDeploymentDetected": false
   }
 }
