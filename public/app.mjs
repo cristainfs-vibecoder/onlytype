@@ -3,6 +3,8 @@ const id = new URL(location.href).searchParams.get('document');
 document.body.classList.toggle('is-editor', Boolean(id));
 let state;
 let editor;
+let documentReady = false;
+let recoveryCopied = false;
 let cacheDirty = false;
 let changes = Promise.resolve();
 let saving;
@@ -45,6 +47,7 @@ function render(next) {
 }
 async function refresh() { render(await api(`documents/${id}/state`)); }
 function registerChanges() {
+  recoveryCopied = false;
   unregisteredChanges = true;
   changes = changes.catch(() => {}).then(() => api(`documents/${id}/dirty`, {})).then(next => {
     unregisteredChanges = false;
@@ -59,16 +62,21 @@ async function saveOriginal() {
     element('save').disabled = true;
     try {
       const deadline = Date.now() + 60000;
-      while (cacheDirty && Date.now() < deadline) await delay(150);
-      if (cacheDirty) throw new Error('O editor ainda não confirmou o envio das últimas alterações. Mantenha o documento aberto e tente novamente.');
-      if (unregisteredChanges) registerChanges();
-      await changes;
-      render(await api(`documents/${id}/save`, {}));
       do {
-        if (!state.pending && !state.saving) return;
-        if (state.error) throw new Error(state.error.message);
-        await delay(500);
-        await refresh();
+        while (cacheDirty && Date.now() < deadline) await delay(150);
+        if (cacheDirty) throw new Error('O editor ainda não confirmou o envio das últimas alterações. Mantenha o documento aberto e tente novamente.');
+        if (unregisteredChanges) registerChanges();
+        await changes;
+        render(await api(`documents/${id}/save`, {}));
+        do {
+          if (state.error) throw new Error(state.error.message);
+          if (!state.saving) {
+            if (!state.pending && !cacheDirty && !unregisteredChanges) return;
+            break;
+          }
+          await delay(500);
+          await refresh();
+        } while (Date.now() < deadline);
       } while (Date.now() < deadline);
       throw new Error('A gravação ainda não foi confirmada. Mantenha o documento aberto; suas alterações não foram descartadas.');
     } finally { element('save').disabled = false; }
@@ -77,12 +85,17 @@ async function saveOriginal() {
 }
 function scheduleSave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveOriginal().catch(error => message(error.message)), 2000);
+  saveTimer = setTimeout(() => {
+    if (cacheDirty || unregisteredChanges || state?.pending || state?.saving) {
+      return saveOriginal().catch(error => message(error.message));
+    }
+  }, 2000);
 }
 async function prepareToLeave() {
   if (templateBusy) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
-  if (id && !state) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
-  if (id && (cacheDirty || unregisteredChanges || state?.pending || state?.saving)) await saveOriginal();
+  if (id && (!state || (!documentReady && !recoveryCopied))) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
+  if (id && (cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving)) await saveOriginal();
+  if (state?.error && !recoveryCopied) throw new Error(state.error.message);
   if (state?.pending || state?.saving || cacheDirty || unregisteredChanges) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
 }
 async function leave() {
@@ -124,7 +137,7 @@ element('recover').onclick = action(async () => {
   } while (Date.now() < deadline);
   if (state.recoveryVersion < state.version || state.saving) throw new Error('Ainda não foi possível obter todas as alterações. Mantenha o editor aberto e tente novamente.');
   const copied = await api(`documents/${id}/recover`, {});
-  if (copied.path) message(`Cópia de recuperação salva em:\n${copied.path}\nO original foi preservado.`);
+  if (copied.path) { recoveryCopied = true; message(`Cópia de recuperação salva em:\n${copied.path}\nO original foi preservado.`); }
 });
 element('path-form').onsubmit = event => {
   event.preventDefault();
@@ -329,7 +342,20 @@ window.addEventListener('keydown', event => {
   }
 });
 
-window.onlyofficeDesktop = Object.freeze({ prepareToQuit: prepareToLeave });
+window.onlyofficeDesktop = Object.freeze({
+  getCloseState: () => ({
+    ready: !id || Boolean(state && (documentReady || recoveryCopied)),
+    pending: Boolean(cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving || state?.error && !recoveryCopied),
+    busy: templateBusy,
+  }),
+  prepareToQuit: prepareToLeave,
+  openDocument: async path => {
+    await prepareToLeave();
+    const opened = await api('open', { path });
+    return opened.url;
+  },
+});
+window.webkit?.messageHandlers?.desktopReady?.postMessage(null);
 
 if (!id) {
   try { await loadTemplates(); }
@@ -352,7 +378,7 @@ if (!id) {
         } else if (state.pending) scheduleSave();
         render(state);
       },
-      onDocumentReady: () => { if (state.pending) scheduleSave(); },
+      onDocumentReady: () => { documentReady = true; if (state.pending) scheduleSave(); },
       onRequestClose: action(leave),
       onError: event => message(`O editor informou um erro: ${event.data?.errorDescription || event.data?.errorCode || 'verifique a conexão local'}. O original foi preservado.`),
     };

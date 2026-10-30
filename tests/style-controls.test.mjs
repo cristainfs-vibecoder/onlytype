@@ -21,16 +21,40 @@ test('numeric steppers expose one keyboard stop rather than their arrow buttons'
   assert.match(html, /<input[^>]*aria-label="Tamanho"/);
 });
 
-test('the style dialog leaves theme and close controls to the native editor frame', async () => {
+test('inherited measure displays its effective value and unit while keeping reset separate', async () => {
+  const compiled = await build({ entryPoints: [fileURLToPath(new URL('../extensions/style-editor/ui/src/shared/components/ui.jsx', import.meta.url))], bundle: true, packages: 'external', platform: 'node', format: 'cjs', jsx: 'automatic', write: false, define: { 'import.meta.env.DEV': 'false' } });
+  const module = { exports: {} };
+  runInNewContext(compiled.outputFiles[0].text, { require: requireUI, module, exports: module.exports, console });
+  const html = renderToStaticMarkup(React.createElement(module.exports.NumericStepper, { label: 'Tamanho', value: 16, inherited: true, onInherit() {} }));
+  assert.match(html, /<input[^>]*value="16"/);
+  assert.match(html, /<span[^>]*aria-hidden="true"[^>]*>pt<\/span>/);
+});
+
+test('the style dialog content leaves theme and close controls to the native editor frame', async () => {
   const source = await readFile(new URL('../extensions/style-editor/ui/src/App.jsx', import.meta.url), 'utf8');
   const compiled = await build({ stdin: { contents: source + '\nexport { App };', loader: 'jsx', resolveDir: fileURLToPath(new URL('../extensions/style-editor/ui/src/', import.meta.url)) }, loader: { '.css': 'empty' }, bundle: true, packages: 'external', platform: 'node', format: 'cjs', jsx: 'automatic', write: false, define: { 'import.meta.hot': 'false', 'import.meta.env.DEV': 'false' } });
   const module = { exports: {} };
   const document = { documentElement: { dataset: {} }, addEventListener() {}, getElementById: () => ({}) };
-  const require = name => name === 'react-dom/client' ? { createRoot: () => ({ render() {} }) } : requireUI(name);
+  // Portals have no server markup. Flatten only the portal shell for this
+  // content assertion; focus, dismissal and keyboard are verified in the app.
+  const dialogShell = { Root: ({ children }) => children, Portal: ({ children }) => children,
+    Popup: ({ children, render, initialFocus, finalFocus, ref, ...props }) => React.createElement('section', props, children) };
+  const require = name => name === 'react-dom/client' ? { createRoot: () => ({ render() {} }) } : name === '@base-ui/react/dialog' ? { Dialog: dialogShell } : requireUI(name);
   runInNewContext(compiled.outputFiles[0].text, { require, module, exports: module.exports, console, document, AbortController, URLSearchParams, location: { search: '?theme-type=dark' }, Asc: { plugin: {} } });
   const initial = { name: 'Amostra', type: 'paragraph', linked: false, values: { fontFamily: 'Arial', fontSize: 24 }, catalog: [{ id: 'test', name: 'Amostra', type: 'paragraph' }] };
   const html = renderToStaticMarkup(React.createElement(module.exports.App, { initial }));
   assert.doesNotMatch(html, /aria-label="(?:Tema claro|Tema escuro|Fechar)"/);
   assert.match(html, /aria-label="Selecionar estilo"/);
   assert.match(html, /Cancelar/);
+  const numbered = renderToStaticMarkup(React.createElement(module.exports.App, { initial: { ...initial, type: 'numbering' } }));
+  assert.match(numbered, /id="panel-general"/);
+  const header = numbered.match(/<header[\s\S]*?<\/header>/)[0];
+  assert.match(header, /aria-label="Selecionar estilo"/);
+  assert.equal((numbered.match(/aria-label="Selecionar estilo"/g) || []).length, 1);
+  const primary = numbered.match(/aria-label="Formatação do estilo"[\s\S]*?<\/div>/)[0];
+  const tabIds = [...primary.matchAll(/id="tab-([^" ]+)"/g)].map(match => match[1]);
+  assert.deepEqual(tabIds, ['general', 'font', 'paragraph', 'tabs', 'borders', 'numbering', 'language']);
+  for (const id of ['font', 'paragraph', 'tabs', 'borders', 'language']) assert.match(primary, new RegExp('id="tab-' + id + '"[^>]*disabled=""'));
+  assert.doesNotMatch(header, />Claro<|>Escuro<|>Voltar</);
+  assert.doesNotMatch(numbered, /id="panel-font"/);
 });

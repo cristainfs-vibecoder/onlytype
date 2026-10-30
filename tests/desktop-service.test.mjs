@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, realpath, rm } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
@@ -15,8 +17,9 @@ async function fixture(t, status = 200, body = { stopped: true }) {
   const requests = [];
   const server = createServer((req, res) => {
     requests.push({ url: req.url, method: req.method, auth: req.headers.authorization });
-    res.writeHead(status, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(body));
+    const answer = typeof body === 'function' ? body(requests.length) : { status, body };
+    res.writeHead(answer.status, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(answer.body));
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -49,9 +52,11 @@ test('desktop shutdown stops only its motor and never stops the shared virtual m
     commands.push([program, ...args]);
     return { stdout: args.includes('ps') ? 'other-test\n' : '' };
   } });
-  assert.deepEqual(commands, [
-    ['docker', '--context', 'colima-onlyoffice', 'stop', '--timeout', '60', 'onlyoffice-local'],
-  ]);
+  assert.equal(commands.length, 2);
+  assert.deepEqual(commands[0].slice(0, 7), ['docker', '--context', 'colima-onlyoffice', 'exec', 'onlyoffice-local', 'sh', '-ec']);
+  assert.match(commands[0][7], /supervisorctl shutdown/);
+  assert.match(commands[0][7], /test ! -e \/var\/run\/supervisord.pid/);
+  assert.deepEqual(commands[1], ['docker', '--context', 'colima-onlyoffice', 'stop', '--timeout', '60', 'onlyoffice-local']);
 });
 
 test('desktop shutdown cannot race a new container starting in the shared VM', async t => {
@@ -62,14 +67,17 @@ test('desktop shutdown cannot race a new container starting in the shared VM', a
     commands.push([program, ...args]);
     return { stdout: '' };
   } });
-  assert.equal(commands.length, 1, 'Nenhuma decisão sobre a VM pode se basear num snapshot de contêineres');
-  assert.equal(commands[0][0], 'docker');
+  assert.equal(commands.length, 2, 'Somente o supervisor e o contêiner desta instalação podem ser parados');
+  assert.ok(commands.every(command => command[0] === 'docker' && command.includes('onlyoffice-local')));
 });
 
-test('a failed motor stop reports partial shutdown so the app can restore the bridge', async t => {
+test('a failed supervisor shutdown reports partial stop without forcing the container down', async t => {
   const f = await fixture(t);
-  await assert.rejects(desktop.stopDesktop({ ...f, execute: async () => { throw new Error('Docker indisponível'); } }),
+  const calls = [];
+  await assert.rejects(desktop.stopDesktop({ ...f, execute: async (_, args) => { calls.push(args); throw new Error('Docker indisponível'); } }),
     error => error.code === 'PARTIAL_STOP' && error.bridgeStopped === true && /Docker indisponível/.test(error.message));
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes('exec'));
 });
 
 test('an unavailable bridge cannot authorize a destructive shutdown', async t => {
@@ -86,4 +94,21 @@ test('an unexpected successful shutdown response cannot authorize stopping the m
   let commands = 0;
   await assert.rejects(desktop.stopDesktop({ ...f, execute: async () => { commands++; } }));
   assert.equal(commands, 0);
+});
+
+test('the native shutdown command waits for an ongoing font sync before stopping services', async t => {
+  const f = await fixture(t, 409, count => count < 3
+    ? { status: 409, body: { error: 'FONT_SYNC_ACTIVE', message: 'Aguarde as fontes.' } }
+    : { status: 200, body: { stopped: true } });
+  await mkdir(join(f.root, 'scripts'));
+  await mkdir(join(f.root, 'bin'));
+  const source = (await readFile(new URL('../scripts/desktop-service.mjs', import.meta.url), 'utf8')).replace("origin: 'http://127.0.0.1:4319'", `origin: '${f.origin}'`);
+  const script = join(f.root, 'scripts/desktop-service.mjs');
+  await writeFile(script, source);
+  await writeFile(join(f.root, 'bin/docker'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });
+  const result = await promisify(execFile)(process.execPath, [await realpath(script), 'stop'], {
+    timeout: 10000, env: { ...process.env, PATH: `${join(f.root, 'bin')}:${process.env.PATH}` },
+  });
+  assert.equal(result.stderr, '');
+  assert.equal(f.requests.length, 3, 'A parada só continua após a ponte confirmar que as fontes terminaram');
 });

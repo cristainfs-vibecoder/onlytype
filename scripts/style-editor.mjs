@@ -64,8 +64,8 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
     if (digest(gunzipSync(await readFile(join(directory, `${kind}.original.js.gz`)))) !== hashes[kind]) throw new Error('Backup comprimido incompatível.');
   }
   const patchedHashes = Object.fromEntries(Object.entries(patched).map(([key, bytes]) => [key, digest(bytes)]));
-  const fontRevision = (await get('/var/www/onlyoffice/documentserver/.mac-fonts-revision')).toString().trim();
-  if (!/^[a-f0-9]{64}$/.test(fontRevision)) throw new Error('Revisão do catálogo de fontes não identificada.');
+  const fontRevision = (await get('/var/www/onlyoffice/documentserver/.mac-fonts-cache-revision').catch(() => get('/var/www/onlyoffice/documentserver/.mac-fonts-revision'))).toString().trim();
+  if (!/^[a-f0-9]{64}(?:_web_[a-f0-9]{16})?$/.test(fontRevision)) throw new Error('Revisão do catálogo de fontes não identificada.');
   const gridState = await readJSON(join(root, 'data/grid/state.json')).catch(error => {
     if (error.code !== 'ENOENT') throw error;
     return null;

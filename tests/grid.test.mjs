@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
+test('the grid accepts the exact approved OpenType and inheritance SDK pair', async () => {
+  const { hashes } = await import('../extensions/grid/patch.mjs');
+  const manifest = JSON.parse(await readFile(new URL('../extensions/font-features/assets/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(hashes.sdkStyleHyphenation, manifest.sdk['sdk-all.js']);
+  assert.equal(hashes.sdkMinStyleHyphenation, manifest.sdk['sdk-all-min.js']);
+});
+
 async function fixture(stored) {
   const source = await readFile(new URL('../extensions/grid/grid.js', import.meta.url), 'utf8').catch(error => error.code === 'ENOENT' ? '' : Promise.reject(error));
   const saved = new Map();

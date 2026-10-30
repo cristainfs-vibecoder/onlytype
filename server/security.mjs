@@ -37,9 +37,9 @@ export function authenticateCallback(body, authorization, secret) {
   if (!isDeepStrictEqual(comparison, unsigned)) throw failure('UNAUTHORIZED', 'O callback não corresponde à assinatura.', 401);
   return unsigned;
 }
-export function authorizeBrowser(request, { origin, secret }) {
+export function authorizeBrowser(request, { origin, secret, frameOrigin }) {
   if (request.headers.host !== new URL(origin).host ||
-      (request.headers.origin && request.headers.origin !== origin) ||
+      (request.headers.origin && request.headers.origin !== origin && request.headers.origin !== frameOrigin) ||
       request.headers['sec-fetch-site'] === 'cross-site') {
     throw failure('FORBIDDEN', 'Esta operação aceita apenas a interface local.', 403);
   }

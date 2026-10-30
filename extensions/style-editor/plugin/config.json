@@ -5,7 +5,7 @@
   "variations": [
     {
       "description": "Modificar estilo",
-      "url": "dialog-f376fe6ffb192a4a.html",
+      "url": "dialog-6f36700a491cbcf5.html",
       "isViewer": false,
       "EditorsSupport": [
         "word"
@@ -20,7 +20,8 @@
       "size": [
         1040,
         704
-      ]
+      ],
+      "isCustomWindow": true
     }
   ]
 }

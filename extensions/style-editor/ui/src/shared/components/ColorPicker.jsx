@@ -58,7 +58,7 @@ function Swatches({ colors, label, value, onApply }) {
   </div>;
 }
 
-function ColorSession({ value, targetLabel, onApply, onCancel, onInherit, inheritLabel, inherited, pickingRef }) {
+function ColorSession({ value, targetLabel, onApply, onCancel, onInherit, inheritLabel, inherited, pickingRef, allowAutomatic, automatic }) {
   useUILanguage();
   const [advanced, setAdvanced] = useState(false);
   const [hex, setHex] = useState(value);
@@ -101,6 +101,7 @@ function ColorSession({ value, targetLabel, onApply, onCancel, onInherit, inheri
     {!advanced ? <>
       <Popover.Title className="color-picker-title">{targetLabel}</Popover.Title>
       {onInherit && <button type="button" className="color-picker-action" onClick={onInherit}><LinkMultipleRegular />{inheritLabel}{inherited && <CheckmarkRegular className="color-picker-end" />}</button>}
+      {allowAutomatic && <button type="button" className="color-picker-action" onClick={() => onApply('auto')}>{t("Automática")}{automatic && <CheckmarkRegular className="color-picker-end" />}</button>}
       <Swatches colors={PALETTE.map(({ value, hue, tone }) => ({ value, name: paletteColorName(hue, tone) }))} label={t("Cores predefinidas")} value={inherited ? null : value} onApply={apply} />
       <div className="color-picker-label">{t("Neutros")}</div>
       <Swatches colors={NEUTRALS.map((color) => ({ ...color, name: t(color.name) }))} label={t("Cores neutras")} value={inherited ? null : value} onApply={apply} />
@@ -130,23 +131,23 @@ function ColorSession({ value, targetLabel, onApply, onCancel, onInherit, inheri
   </div>;
 }
 
-export function ColorPicker({ value, onChange, label = t("Cor"), targetLabel = label, disabled = false, inherited = false, onInherit, inheritLabel = t("Do estilo"), restoreFocus = true, appearance = "swatch" }) {
+export function ColorPicker({ value, onChange, label = t("Cor"), targetLabel = label, disabled = false, inherited = false, onInherit, inheritLabel = t("Do estilo"), restoreFocus = true, appearance = "swatch", allowAutomatic = false }) {
   useUILanguage();
   const [open, setOpen] = useState(false);
   const pickingRef = useRef(false);
   const appliedRef = useRef(false);
   const color = normalizeHex(value) || "#000000";
   return <Popover.Root open={open} onOpenChange={(next, details) => { if (pickingRef.current) { details.cancel(); return; } if (next) appliedRef.current = false; setOpen(next); }} modal={false}>
-    <Popover.Trigger className={`font-color-well color-picker-trigger${appearance === "text" ? " color-picker-trigger--text" : ""}`} aria-label={label} title={inherited ? t("{0}: herdada do estilo", [label]) : label} disabled={disabled}>
+    <Popover.Trigger className={`font-color-well color-picker-trigger${appearance === "text" ? " color-picker-trigger--text" : ""}`} aria-label={label} title={inherited ? t("{0}: herdada", [label]) : value === "auto" ? t("Cor automática") : label} disabled={disabled}>
       {appearance === "text" ? <span className="color-picker-text-sample" aria-hidden="true">
         <span className="color-picker-letter">A</span>
         <span className="color-picker-ink" style={{ backgroundColor: color }} />
-      </span> : <><span className="font-color-preview" style={{ backgroundColor: color }} aria-hidden="true" /><span className="font-color-value">{inherited ? t("Herdar") : color.toUpperCase()}</span></>}
+      </span> : <><span className="font-color-preview" style={{ backgroundColor: color }} aria-hidden="true" /><span className="font-color-value">{inherited ? t("Herdado") : value === "auto" ? t("Automática") : color.toUpperCase()}</span></>}
       <ChevronDownRegular aria-hidden="true" />
     </Popover.Trigger>
     <Popover.Portal><Popover.Positioner className="color-picker-positioner" side="bottom" align="end" sideOffset={6} collisionPadding={12}>
       <Popover.Popup className="color-picker-popup" aria-label={label} finalFocus={() => !appliedRef.current || restoreFocus}>
-        {open && <ColorSession pickingRef={pickingRef} value={color} targetLabel={targetLabel} inherited={inherited} inheritLabel={inheritLabel} onCancel={() => setOpen(false)} onApply={(next) => { appliedRef.current = true; setOpen(false); onChange(next); }} onInherit={onInherit ? () => { appliedRef.current = true; setOpen(false); onInherit(); } : undefined} />}
+        {open && <ColorSession allowAutomatic={allowAutomatic} automatic={value === "auto" && !inherited} pickingRef={pickingRef} value={color} targetLabel={targetLabel} inherited={inherited} inheritLabel={inheritLabel} onCancel={() => setOpen(false)} onApply={(next) => { appliedRef.current = true; setOpen(false); onChange(next); }} onInherit={onInherit ? () => { appliedRef.current = true; setOpen(false); onInherit(); } : undefined} />}
       </Popover.Popup>
     </Popover.Positioner></Popover.Portal>
   </Popover.Root>;

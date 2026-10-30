@@ -5,3 +5,12 @@ bin/
 data/
 node_modules/
 .DS_Store
+
+# Evidências, recuperações, cópias de implantação e checkouts do motor são locais.
+# Os SDKs distribuídos continuam versionados; não remover os arquivos rastreados.
+validation/*
+!validation/engine-built/
+validation/engine-built/*
+!validation/engine-built/sdk-all.js
+!validation/engine-built/sdk-all-min.js
+!validation/upstream/

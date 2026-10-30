@@ -12,3 +12,20 @@ export function defaultListLevels(kind = 'numbered') {
 export function availableListLevel(list, styleName) {
   return Array.from({ length: 9 }, (_, index) => index).find(index => !list.bindings?.some(binding => binding.level === index && binding.name !== styleName)) ?? -1;
 }
+
+// Presentation only: the native level codec continues to receive %1 … %9.
+// Escape literal opening brackets so imported text cannot become a token.
+export function formatNumberingText(native) {
+  return native.replace(/\\|⟨|%([1-9])/g, (match, level) => level ? '⟨' + level + '⟩' : '\\' + match);
+}
+
+export function parseNumberingText(display) {
+  return display.replace(/\\([\\⟨])|⟨([1-9])⟩/g, (match, literal, level) => literal ?? '%' + level);
+}
+
+export function insertNumberingToken(display, start, end, level) {
+  if (!Number.isInteger(level) || level < 1 || level > 9) throw RangeError('Nível inválido.');
+  const token = '⟨' + level + '⟩';
+  const next = display.slice(0, start) + token + display.slice(end);
+  return { display: next, native: parseNumberingText(next), cursor: start + token.length };
+}

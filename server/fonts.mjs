@@ -148,9 +148,11 @@ export class DockerFonts {
       REVISION=$(cat "$DIR/.mac-fonts-revision" 2>/dev/null || true)
       case "$REVISION" in ""|*[!a-f0-9]*) exit 0;; esac
       [ "$(cat /var/www/onlyoffice/Data/custom-fonts/mac-catalog/.revision 2>/dev/null || true)" = "$REVISION" ] || exit 0
-      test -d "$DIR/fonts/mac-$REVISION" || exit 0
+      WEB_PREFIX=$(grep -Eo "mac-$REVISION-[a-f0-9]{16}/" "$DIR/sdkjs/common/AllFonts.js" | head -n 1)
+      test -n "$WEB_PREFIX" && test -d "$DIR/fonts/\${WEB_PREFIX%/}" || exit 0
+      test -s "$DIR/.mac-fonts-cache-revision" || exit 0
       test -s "$DIR/server/FileConverter/bin/font_selection.bin" || exit 0
-      grep -Fq "mac-$REVISION/" "$DIR/sdkjs/common/AllFonts.js" || exit 0
+      grep -Fq "$WEB_PREFIX" "$DIR/sdkjs/common/AllFonts.js" || exit 0
       grep -Fq "$REVISION" "$DIR/web-apps/apps/api/documents/api.js" || exit 0
       grep -Fq "$REVISION" /etc/nginx/includes/ds-cache.conf || exit 0
       (cd "$DIR" && sha256sum -c .mac-fonts-catalog.sha256 >/dev/null 2>&1) || exit 0
@@ -160,7 +162,6 @@ export class DockerFonts {
   }
   async install({ directory, files, revision }) {
     const nativeState = await readJSON(new URL('contextual-indent/state.json', new URL(String(this.extensionStateRoot).replace(/\/?$/, '/'), 'file:///'))).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
-    const cacheRevision = revision + nativeCacheTag(nativeState);
     const identifier = randomUUID();
     const archive = join(directory, '..', `catalog-${identifier}.tar`);
     const catalog = join(directory, '..', `catalog-${identifier}.js`);
@@ -185,7 +186,10 @@ export class DockerFonts {
       `);
       await this.generate(generated);
       await this.command(['cp', `onlyoffice-local:${generated}/AllFonts.js`, catalog]);
-      await atomicWrite(catalog, versionFontCatalog(await readFile(catalog, 'utf8'), `mac-${revision}`));
+      const generatedCatalog = await readFile(catalog, 'utf8');
+      const publication = digest(generatedCatalog).slice(0, 16);
+      const webPrefix = `mac-${revision}-${publication}`;
+      await atomicWrite(catalog, versionFontCatalog(generatedCatalog, webPrefix));
       await this.command(['cp', catalog, `onlyoffice-local:${generated}/AllFonts.js`]);
       await this.shell(`
         DIR=/var/www/onlyoffice/documentserver
@@ -195,9 +199,11 @@ export class DockerFonts {
         cp -p "$DIR/web-apps/apps/api/documents/api.js" '${generated}/old-api.js'
         cp -p /etc/nginx/includes/ds-cache.conf '${generated}/old-cache.conf'
         if [ -f "$DIR/.mac-fonts-revision" ]; then cp -p "$DIR/.mac-fonts-revision" '${generated}/old-revision'; fi
+        if [ -f "$DIR/.mac-fonts-cache-revision" ]; then cp -p "$DIR/.mac-fonts-cache-revision" '${generated}/old-cache-revision'; fi
         if [ -f "$DIR/.mac-fonts-catalog.sha256" ]; then cp -p "$DIR/.mac-fonts-catalog.sha256" '${generated}/old-integrity'; fi
-        (cd '${generated}' && sha256sum AllFonts.js ConverterFonts.js font_selection.bin) > '${generated}/catalog-files.sha256'
-        sed -e 's@  AllFonts.js$@  sdkjs/common/AllFonts.js@' -e 's@  ConverterFonts.js$@  server/FileConverter/bin/AllFonts.js@' -e 's@  font_selection.bin$@  server/FileConverter/bin/font_selection.bin@' '${generated}/catalog-files.sha256' > '${generated}/catalog.sha256'
+        printf '%s' '${revision}_web_${publication}' > '${generated}/cache-revision'
+        (cd '${generated}' && sha256sum AllFonts.js ConverterFonts.js font_selection.bin cache-revision) > '${generated}/catalog-files.sha256'
+        sed -e 's@  AllFonts.js$@  sdkjs/common/AllFonts.js@' -e 's@  ConverterFonts.js$@  server/FileConverter/bin/AllFonts.js@' -e 's@  font_selection.bin$@  server/FileConverter/bin/font_selection.bin@' -e 's@  cache-revision$@  .mac-fonts-cache-revision@' '${generated}/catalog-files.sha256' > '${generated}/catalog.sha256'
         mkdir -p '${generated}/old-images'
         for image in '${generated}/Images/'*; do
           [ -f "$image" ] || continue
@@ -205,8 +211,8 @@ export class DockerFonts {
           if [ -f "$DIR/sdkjs/common/Images/$name" ]; then cp -p "$DIR/sdkjs/common/Images/$name" '${generated}/old-images/'; fi
         done
         touch '${generated}/committing'
-        if [ ! -d "$DIR/fonts/mac-${revision}" ]; then mv '${generated}/fonts' "$DIR/fonts/mac-${revision}"; fi
-        chmod -R a+rX "$DIR/fonts/mac-${revision}"
+        if [ ! -d "$DIR/fonts/${webPrefix}" ]; then mv '${generated}/fonts' "$DIR/fonts/${webPrefix}"; fi
+        chmod -R a+rX "$DIR/fonts/${webPrefix}"
         for image in '${generated}/Images/'*; do
           [ -f "$image" ] || continue
           name=$(basename "$image")
@@ -218,7 +224,8 @@ export class DockerFonts {
         mv '${generated}/font_selection.bin' "$DIR/server/FileConverter/bin/font_selection.bin"
         mv '${generated}/AllFonts.js' "$DIR/sdkjs/common/AllFonts.js"
         rm -f "$DIR/sdkjs/common/AllFonts.js.gz" "$DIR/sdkjs/common/Images/"*.gz
-        /usr/bin/documentserver-flush-cache.sh --hash '${cacheRevision}'
+        mv '${generated}/cache-revision' "$DIR/.mac-fonts-cache-revision"
+        /usr/bin/documentserver-flush-cache.sh --hash '${revision}_web_${publication}${nativeCacheTag(nativeState)}'
         chmod a+r '${generated}/catalog.sha256'
         mv '${generated}/catalog.sha256' "$DIR/.mac-fonts-catalog.sha256"
         (cd "$DIR" && sha256sum -c .mac-fonts-catalog.sha256 >/dev/null)
@@ -247,6 +254,8 @@ export class DockerFonts {
                 mv "$image" "$DIR/sdkjs/common/Images/$(basename "$image")"
               done
               rm -f "$DIR/.mac-fonts-revision" "$DIR/.mac-fonts-catalog.sha256" "$DIR/sdkjs/common/AllFonts.js.gz" "$DIR/sdkjs/common/Images/"*.gz
+              rm -f "$DIR/.mac-fonts-cache-revision"
+              if [ -f '${generated}/old-cache-revision' ]; then mv '${generated}/old-cache-revision' "$DIR/.mac-fonts-cache-revision"; fi
               if [ -f '${generated}/old-revision' ]; then mv '${generated}/old-revision' "$DIR/.mac-fonts-revision"; fi
               if [ -f '${generated}/old-integrity' ]; then mv '${generated}/old-integrity' "$DIR/.mac-fonts-catalog.sha256"; fi
             fi

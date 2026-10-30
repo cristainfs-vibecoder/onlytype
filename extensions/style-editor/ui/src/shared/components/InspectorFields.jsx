@@ -21,11 +21,11 @@ export function AccordionSection({ title, icon: Icon, open, onToggle, children, 
   );
 }
 
-export function NumberField({ label, value, unit = "pt", min = 0, max = 720, step = 1, disabled = false, onValueChange, onChange, onCommit, inherited = false, onInherit, icon }) {
+export function NumberField({ label, value, unit = "pt", min = 0, max = 720, step = 1, disabled = false, onValueChange, onChange, onCommit, inherited = false, onInherit, inheritance, icon }) {
   useDeprecatedAlias("NumberField", "onChange", "onValueChange", onChange);
   return (
     <PropertyRow className="compact-field" label={label} icon={icon}>
-      <NumericStepper label={label} value={value} unit={unit} min={min} max={max} step={step} disabled={disabled} onValueChange={onValueChange ?? onChange} onCommit={onCommit} inherited={inherited} onInherit={onInherit} />
+      <NumericStepper inheritance={inheritance} label={label} value={value} unit={unit} min={min} max={max} step={step} disabled={disabled} onValueChange={onValueChange ?? onChange} onCommit={onCommit} inherited={inherited} onInherit={onInherit} />
     </PropertyRow>
   );
 }

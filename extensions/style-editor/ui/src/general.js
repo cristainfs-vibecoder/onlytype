@@ -1,3 +1,5 @@
+export const styleTypes = [{ value: 'character', label: 'Caractere' }, { value: 'paragraph', label: 'Parágrafo' }, { value: 'table', label: 'Tabela' }, { value: 'numbering', label: 'Numeração' }];
+
 export function nameError(name, catalog, id) {
   if (typeof name !== 'string' || !name.trim()) return 'Informe o nome do estilo.';
   if (name.trim().length > 128) return 'Use no máximo 128 caracteres.';
@@ -17,4 +19,8 @@ export function baseChoices(snapshot) {
     }
     return { value: item.name, label: item.name, disabled };
   });
+}
+
+export function hasParagraphChanges(draft) {
+  return 'next' in (draft.styleMeta || {}) || ['paragraphNative', 'paragraphShading', 'borderChanges', 'tabChanges', 'numbering', 'noIndentAfter', 'noSpacingAfter', 'alignment', 'left', 'right', 'firstLine', 'before', 'after', 'lineRule', 'lineValue', 'keepNext', 'keepLines', 'widows', 'contextual', 'breakBefore', 'outline', 'fill', 'tabs', 'borders'].some(key => key in draft);
 }

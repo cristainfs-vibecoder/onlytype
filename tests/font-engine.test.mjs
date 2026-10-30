@@ -18,7 +18,7 @@ async function fixture(context, failure) {
   const documentserver = translate('/var/www/onlyoffice/documentserver');
   await mkdir(target, { recursive: true });
   await writeFile(join(target, 'old.otf'), 'fonte anterior');
-  const parts = ['sdkjs/common/AllFonts.js', 'server/FileConverter/bin/AllFonts.js', 'server/FileConverter/bin/font_selection.bin', 'web-apps/apps/api/documents/api.js', '.mac-fonts-revision', '.mac-fonts-catalog.sha256'];
+  const parts = ['sdkjs/common/AllFonts.js', 'server/FileConverter/bin/AllFonts.js', 'server/FileConverter/bin/font_selection.bin', 'web-apps/apps/api/documents/api.js', '.mac-fonts-revision', '.mac-fonts-cache-revision', '.mac-fonts-catalog.sha256'];
   for (const part of parts) {
     await mkdir(dirname(join(documentserver, part)), { recursive: true });
     await writeFile(join(documentserver, part), `anterior:${part}`);
@@ -55,10 +55,10 @@ async function fixture(context, failure) {
     }
     async generate(path) {
       const generated = translate(path);
-      await writeFile(join(generated, 'AllFonts.js'), 'window["__fonts_files"] = ["0000"];');
+      await writeFile(join(generated, 'AllFonts.js'), `window["__fonts_files"] = ["0000"];${this.catalogSuffix || ''}`);
       await writeFile(join(generated, 'ConverterFonts.js'), 'conversor novo');
       await writeFile(join(generated, 'font_selection.bin'), 'seleção nova');
-      await writeFile(join(generated, 'fonts/0000'), 'arquivo web da fonte');
+      await writeFile(join(generated, 'fonts/0000'), this.fontPayload || 'arquivo web da fonte');
       await writeFile(join(generated, 'Images/font.png'), 'imagem nova');
     }
   }
@@ -81,10 +81,26 @@ test('a successful publication commits a namespaced catalog and matching revisio
   await files.engine.install(files.plan);
   assert.equal(await files.engine.revision(), files.plan.revision);
   const catalog = await readFile(join(files.documentserver, 'sdkjs/common/AllFonts.js'), 'utf8');
-  assert.ok(catalog.includes(`mac-${files.plan.revision}/0000`));
-  assert.equal(await readFile(join(files.documentserver, `fonts/mac-${files.plan.revision}/0000`), 'utf8'), 'arquivo web da fonte');
+  const prefix = JSON.parse(catalog.match(/= (\[[^;]+\])/)[1])[0];
+  assert.ok(prefix.startsWith(`mac-${files.plan.revision}-`));
+  assert.equal(await readFile(join(files.documentserver, 'fonts', prefix), 'utf8'), 'arquivo web da fonte');
   await rm(files.target, { recursive: true });
   assert.equal(await files.engine.revision(), '', 'Perder o catálogo persistente invalida a revisão do motor');
+});
+
+test('a changed generated mapping gets a new font URL even when the Mac font revision stays the same', async context => {
+  const files = await fixture(context);
+  await files.engine.install(files.plan);
+  const oldCatalog = await readFile(join(files.documentserver, 'sdkjs/common/AllFonts.js'), 'utf8');
+  files.engine.catalogSuffix = '// a system font changed the generated file indices';
+  files.engine.fontPayload = 'different font at the same generated numeric index';
+  await files.engine.install(files.plan);
+  const catalog = await readFile(join(files.documentserver, 'sdkjs/common/AllFonts.js'), 'utf8');
+  const path = source => JSON.parse(source.match(/= (\[[^;]+\])/)[1])[0];
+  assert.notEqual(path(catalog), path(oldCatalog));
+  assert.equal(await readFile(join(files.documentserver, 'fonts', path(catalog)), 'utf8'), files.engine.fontPayload);
+  assert.equal(await readFile(join(files.documentserver, 'fonts', path(oldCatalog)), 'utf8'), 'arquivo web da fonte');
+  assert.equal(await files.engine.revision(), files.plan.revision);
 });
 
 for (const part of ['nginx/ds-cache.conf', 'onlyoffice/documentserver/web-apps/apps/api/documents/api.js']) {

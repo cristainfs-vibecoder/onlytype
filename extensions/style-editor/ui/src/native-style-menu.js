@@ -9,7 +9,7 @@ export function styleMenuActions(host, style) {
   const view = host.DE?.getController('Toolbar')?.getView('Toolbar');
   const api = host.Asc?.editor || host.editor;
   if (!view || !api) throw Error('O menu nativo de estilos não está disponível.');
-  if (!canEditStyles(host)) return [];
+  if (!canEditStyles(host) || ['table', 'numbering'].includes(style.type)) return [];
   const defaults = api.asc_IsStyleDefault(style.name);
   const styles = host.styles.get_MergedStyles();
   const inGallery = styles.some(item => item.get_Name() === style.name);

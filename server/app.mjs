@@ -6,6 +6,7 @@ import { SessionStore } from './sessions.mjs';
 import { Engine } from './engine.mjs';
 import { Templates } from './templates.mjs';
 import { styleEditorPlugin } from './style-editor.mjs';
+import { FontFeatureCatalog } from './font-features.mjs';
 import { sign, sameSecret, authenticateCallback, authorizeBrowser } from './security.mjs';
 import { atomicWrite, readJSON, native, formats, failure } from './files.mjs';
 
@@ -54,6 +55,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
   }
   if (!secret || !jwtSecret) throw new Error('Segredos locais ausentes.');
   const engine = new Engine({ origin: engineOrigin, secret: jwtSecret });
+  const fontFeatures = new FontFeatureCatalog();
   const refreshEditors = async session => {
     const key = session.key;
     const revision = session.presenceRevision || 0;
@@ -145,6 +147,16 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
       }
       if (!hostAllowed) throw failure('HOST', 'Use o endereço local do ONLYOFFICE.', 403);
+      if (url.pathname === '/api/font-features' && request.method === 'GET') {
+        if (request.headers.origin === engine.origin) {
+          response.setHeader('access-control-allow-origin', engine.origin);
+          response.setHeader('access-control-allow-credentials', 'true');
+          response.setHeader('vary', 'Origin');
+        }
+        authorizeBrowser(request, { origin: app.origin, secret, frameOrigin: engine.origin });
+        json(response, await fontFeatures.get(url.searchParams, fonts?.state?.revision || ''));
+        return;
+      }
       if (url.pathname === '/api/health' && request.method === 'GET') {
         json(response, { app: 'onlyoffice-local-files', ready: true, fonts: fonts?.state });
         return;

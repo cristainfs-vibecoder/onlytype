@@ -35,6 +35,8 @@ function init() {
                 arr.push({
                     imageUrl: style.asc_getImage(),
                 });
+                listStyles.fillComboView((styleRec) ? styleRec : listStyles.menuPicker.store.at(0), true);
+                Common.NotificationCenter.trigger('edit:complete', this);
 }`);
   toolbar.styleMenu.items[1].setVisible = () => {};
   const record = { get: () => 'Título escolhido' };
@@ -56,4 +58,29 @@ test('an incompatible native source is rejected rather than patched approximatel
   const { patchView, patchController } = await import('../extensions/style-editor/menu-patch.mjs');
   assert.throws(() => patchView('different native source'), /incompatível/);
   assert.throws(() => patchController('different native source'), /incompatível/);
+});
+
+test('native preview refresh keeps modal keyboard ownership and preserves normal gallery focus', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { patchController } = await import('../extensions/style-editor/menu-patch.mjs');
+  const source = await readFile(new URL('./fixtures/native-style-gallery.js', import.meta.url), 'utf8');
+  for (const visible of [true, false]) {
+    const events = [], fills = [];
+    const store = { length: 0, rows: [], reset(rows) { this.rows = rows; this.length = rows.length; }, at(index) { return this.rows[index]; } };
+    const window = {};
+    const controller = runInNewContext(patchController(source), { window,
+      _: { each: (items, callback) => items.forEach(callback) },
+      Common: { enumLock: { noStyles: 'styles' }, Utils: { ModalWindow: { isVisible: () => visible } }, UI: { getId: () => 'preview' }, NotificationCenter: { trigger: (...args) => events.push(args) } },
+    });
+    controller.toolbar = { lockToolbar() {}, listStyles: { rendered: true, menuPicker: { store }, fillComboView: (...args) => fills.push(args) } };
+    controller._state = {};
+    controller.api = { WordControl: { m_oLogicDocument: { GetStyles: () => ({ GetStyleIdByName: name => name, Get: () => ({ GetHidden: () => false }) }) } } };
+    controller.getApplication = () => ({ getController: () => ({ translationTable: {} }) });
+    controller._onInitEditorStyles({ get_MergedStyles: () => [{ get_Name: () => 'Destaque', asc_getImage: () => 'image' }] });
+    assert.equal(fills.length, 1, 'As prévias continuam atualizando com o modal aberto');
+    assert.equal(window.styles_loaded, true);
+    assert.equal(store.rows[0].title, 'Destaque');
+    assert.equal(events.length, visible ? 0 : 1, 'Atualizar prévias não pode devolver o teclado ao documento com modal aberto');
+    if (!visible) assert.equal(events[0][0], 'edit:complete');
+  }
 });

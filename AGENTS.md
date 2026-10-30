@@ -2,7 +2,7 @@
 
 Antes de planejar, analisar, alterar, depurar, revisar ou testar código, aplique `karpathy-guidelines` e a skill `onlyoffice-nativo-e-leve` em `/Users/usuario/.codex/skills/onlyoffice-nativo-e-leve/SKILL.md`.
 
-Alterações maiores devem ser implementadas e verificadas em instância separada, na raiz permanente `/Users/usuario/Developer/ONLYOFFICE-testes`, e promovidas para produção somente após aprovação explícita do usuário para a candidata verificada. Respeite as cópias e threads em andamento conforme a skill.
+Alterações maiores devem ser implementadas e verificadas em instância separada, na raiz permanente `/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes`, e promovidas para produção somente após aprovação explícita do usuário para a candidata verificada. Respeite as cópias e threads em andamento conforme a skill.
 
 - Preserve o funcionamento nativo e reutilize primeiro configurações, APIs e extensões oficiais da versão instalada.
 - Acrescente apenas a interface ou capacidade comprovadamente ausente. Não recrie documento, seleção, histórico, estilos ou paginação fora do motor.

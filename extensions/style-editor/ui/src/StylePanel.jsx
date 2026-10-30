@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Menu } from '@base-ui/react';
-import { ChevronRightRegular, EditRegular, FolderAddRegular, MoreHorizontalRegular, SearchRegular } from '@fluentui/react-icons';
+import { Menu, Tooltip } from '@base-ui/react';
+import { CheckmarkRegular, ChevronRightRegular, FolderAddRegular, MoreHorizontalRegular, SearchRegular, TableRegular, TextCaseTitleRegular, TextNumberListLtrRegular, TextParagraphRegular } from '@fluentui/react-icons';
 import { IconButton } from './shared/components/ui.jsx';
+import { createOrganizationStore } from './panel-organization-storage.js';
 import { panelStyles } from './panel-model.js';
 import { canEditStyles, styleMenuActions } from './native-style-menu.js';
 import { readStyleData } from './read-style-data.js';
-import { createGroup, defaultOrganization, displayStyles, moveGroup, moveStyle, readOrganization, reconcileOrganization, renameGroup, styleKey } from './panel-organization.js';
+import { installPanelHeader } from './panel-header.js';
+import { createGroup, defaultOrganization, displayStyles, organizationForStyleEdit, parseOrganization, moveGroup, moveStyle, reconcileOrganization, renameGroup, styleKey } from './panel-organization.js';
 import './shared/lib/focus-modality.js';
 import './tokens.css';
 import './controls.css';
@@ -46,8 +48,8 @@ function GroupHeading({ group, collapsed, searching, onToggle, onRename, onCance
     {renaming ? <div className="sp-group-name-editor"><input autoFocus aria-label={`Nome do grupo ${group.name}`} maxLength={60} value={name} onFocus={event => event.target.select()} onChange={event => setName(event.target.value)} onBlur={event => { if (!finish() && document.hasFocus()) event.currentTarget.focus(); }} onKeyDown={event => {
       if (event.key === 'Enter') { event.preventDefault(); if (finish()) menu.current?.focus(); }
       if (event.key === 'Escape') { event.preventDefault(); cancel.current = true; setRenaming(false); onCancel(); menu.current?.focus(); }
-    }} /><ChevronRightRegular aria-hidden="true" className={`sp-chevron${collapsed ? '' : ' is-open'}`} /></div> : <button type="button" className="sp-group-toggle" draggable={false} aria-expanded={!collapsed} disabled={searching} onClick={onToggle}><strong>{group.name}</strong><ChevronRightRegular aria-hidden="true" className={`sp-chevron${collapsed ? '' : ' is-open'}`} /></button>}
-    <button ref={menu} type="button" className="sp-group-options" aria-label={`Editar grupo ${group.name}`} onMouseDown={event => { if (renaming) event.preventDefault(); }} onClick={() => { if (renaming) { if (finish()) menu.current?.focus(); return; } onCancel(); cancel.current = false; setName(group.name); setRenaming(true); }}><MoreHorizontalRegular /></button>
+    }} /></div> : <button type="button" className="sp-group-toggle" draggable={false} aria-expanded={!collapsed} aria-controls={`sp-group-${group.id}`} disabled={searching} onClick={onToggle}><strong title={group.name}>{group.name}</strong><ChevronRightRegular aria-hidden="true" className={`sp-chevron${collapsed ? '' : ' is-open'}`} /></button>}
+    <Tooltip.Root><Tooltip.Trigger ref={menu} render={<button type="button" className="sp-group-options" aria-label={`Editar grupo ${group.name}`} />} onMouseDown={event => { if (renaming) event.preventDefault(); }} onClick={() => { if (renaming) { if (finish()) menu.current?.focus(); return; } onCancel(); cancel.current = false; setName(group.name); setRenaming(true); }}><MoreHorizontalRegular aria-hidden="true" /></Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner sideOffset={6} className="sp-tooltip-positioner"><Tooltip.Popup className="sp-tooltip">Editar grupo {group.name}</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root>
   </header>;
 }
 
@@ -84,10 +86,7 @@ function StylePanel() {
   const closeModal = useRef(null);
   const refresh = useRef(null);
   const [preferenceKey] = useState(preferenceStorageKey);
-  const [organization, setOrganization] = useState(() => {
-    try { return readOrganization(preferenceKey && localStorage.getItem(preferenceKey)); }
-    catch { return defaultOrganization(); }
-  });
+  const [organization, setOrganization] = useState(defaultOrganization);
   const organizationRef = useRef(organization);
   organizationRef.current = organization;
   const lastCatalog = useRef([]);
@@ -95,15 +94,28 @@ function StylePanel() {
   const [groupName, setGroupName] = useState('');
   const pointerDrag = useRef(null);
   const list = useRef(null);
+  const header = useRef(null);
+  const createStyle = useRef(null);
   // Selection notifications change only `current`: catalog sorting is not repeated.
   const display = useMemo(() => displayStyles(styles, organization, query), [styles, organization, query]);
+  const organizationStore = useRef(null);
+  if (!organizationStore.current) {
+    let legacy;
+    try { legacy = preferenceKey && localStorage.getItem(preferenceKey); } catch {}
+    organizationStore.current = createOrganizationStore({
+      legacy,
+      read: () => readStyleData(window.parent, window.readPanelOrganization).organization,
+      write: (serialized, options) => {
+        if (!canEditStyles(window.parent)) throw Error('O arquivo não permite gravar a organização neste momento.');
+        const snapshot = organizationForStyleEdit(parseOrganization(serialized), lastCatalog.current);
+        return request(window.writePanelOrganization, { panelOrganization: JSON.stringify(snapshot), panelOrganizationOnlyIfMissing: options?.onlyIfMissing === true });
+      },
+      onChange: next => { organizationRef.current = next; setOrganization(next); },
+      onError: setMessage,
+    });
+  }
   const updateOrganization = transform => {
-    const current = organizationRef.current;
-    const next = transform(current);
-    if (next === current) return;
-    organizationRef.current = next;
-    setOrganization(next);
-    try { if (preferenceKey) localStorage.setItem(preferenceKey, JSON.stringify(next)); } catch {}
+    organizationStore.current.update(transform);
   };
   const toggleGroup = id => updateOrganization(value => ({ ...value, closed: value.closed.includes(id) ? value.closed.filter(item => item !== id) : [...value.closed, id] }));
   const startPointer = (event, kind, key) => {
@@ -152,11 +164,12 @@ function StylePanel() {
         const data = await readStyleData(window.parent, window.readPanelStyles);
         if (mounted) {
           const nextStyles = panelStyles(data);
-          updateOrganization(current => reconcileOrganization(current, lastCatalog.current, nextStyles));
+          const currentOrganization = organizationStore.current.load();
+          organizationStore.current.present(reconcileOrganization(currentOrganization, lastCatalog.current, nextStyles));
           lastCatalog.current = nextStyles;
           setStyles(nextStyles);
           if (revision === styleRevision) setCurrent(data.current || '');
-          setMessage('');
+          setMessage(organizationStore.current.message || '');
         }
       } catch (error) { if (mounted) setMessage(error.message); }
     };
@@ -230,19 +243,21 @@ function StylePanel() {
       readStyleData(window.parent, window.applyPanelStyle, { panelStyleName: style.name });
       await request(window.applyPanelStyle, { panelStyleName: style.name }, true);
       setMessage('');
+      window.parent.focus();
       Asc.plugin.executeMethod('FocusEditor', []);
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   };
-  const edit = style => {
+  const edit = (style, create = false) => {
     if (!canEditStyles(window.parent)) { setMessage('O documento não permite editar estilos neste momento.'); return; }
     if (editing.current) return;
     const modal = new Asc.PluginWindow();
     editing.current = modal;
     modal.attachEvent('styleDialogClose', () => closeModal.current?.());
     const url = new URL(window.styleDialogUrl, location.href);
-    url.searchParams.set('styleName', style.name);
-    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1040, 704], buttons: [] });
+    if (style) url.searchParams.set('styleName', style.name);
+    if (create) url.searchParams.set('newStyle', '1');
+    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1040, 704], buttons: [] });
   };
 
   const openMenu = style => {
@@ -257,37 +272,52 @@ function StylePanel() {
       if (!action || action.disabled) return;
       action.run();
       await refresh.current?.();
+      window.parent.focus();
       Asc.plugin.executeMethod('FocusEditor', []);
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   };
 
-  const styleRow = style => <li key={style.id} data-style-key={styleKey(style)} style={style.surface} onPointerDown={event => startPointer(event, 'style', styleKey(style))} className={`sp-card${style.name === current ? ' is-current' : ''}`}>
-        <button type="button" className="sp-apply" disabled={busy} draggable={false} aria-label={`Aplicar ${style.name}`} aria-pressed={style.name === current} onClick={() => apply(style)}>
-          <span className="sp-preview" style={{ paddingInlineStart: `${Math.max(0, style.paragraph.left)}pt`, paddingInlineEnd: `${Math.max(0, style.paragraph.right)}pt`, textIndent: `${style.paragraph.firstLine}pt`, textAlign: style.paragraph.alignment === 'both' ? 'justify' : style.paragraph.alignment }}>
-            <span style={{ fontFamily: JSON.stringify(style.font.fontFamily), fontSize: `${style.font.fontSize}pt`, fontWeight: style.font.bold ? 700 : 400, fontStyle: style.font.italic ? 'italic' : 'normal', color: style.font.color || 'var(--ui-text)',
+  createStyle.current = () => edit(null, true);
+  useEffect(() => {
+    header.current = installPanelHeader(Asc.plugin, window.frameElement.id, () => createStyle.current());
+    return () => { header.current.destroy(); header.current = null; };
+  }, []);
+  useEffect(() => { header.current?.setDisabled(busy); }, [busy]);
+
+  const styleRow = style => {
+    const type = ({ paragraph: 'Parágrafo', character: 'Caractere', table: 'Tabela', numbering: 'Numeração' })[style.type];
+    const TypeIcon = ({ paragraph: TextParagraphRegular, character: TextCaseTitleRegular, table: TableRegular, numbering: TextNumberListLtrRegular })[style.type] || TextParagraphRegular;
+    const description = `${style.name} · ${type}${style.fontSizeInherited ? ' · Tamanho herdado do parágrafo' : ''}`;
+    return <li key={style.id} data-style-key={styleKey(style)} style={style.surface} onPointerDown={event => startPointer(event, 'style', styleKey(style))} className={`sp-card${style.name === current ? ' is-current' : ''}`}>
+        <Tooltip.Root><Tooltip.Trigger render={<button type="button" className="sp-apply" disabled={busy} draggable={false} aria-label={`Aplicar ${style.name}`} aria-description={description} aria-pressed={style.name === current} />} onClick={() => apply(style)}>
+          <span className="sp-preview">
+            <span style={{ fontFamily: JSON.stringify(style.font.fontFamily), fontSize: style.fontSizeInherited ? 'inherit' : `${Math.min(22, style.font.fontSize * 4 / 3)}px`, fontWeight: style.font.bold ? 700 : 400, fontStyle: style.font.italic ? 'italic' : 'normal', color: style.font.color || 'var(--ui-text)',
               fontVariantCaps: style.font.smallCaps ? 'small-caps' : 'normal', textTransform: style.font.caps ? 'uppercase' : 'none', letterSpacing: `${style.font.tracking}pt`, position: 'relative', top: `${-style.font.position}pt`,
               textDecorationLine: [style.font.underline && 'underline', style.font.strike && 'line-through'].filter(Boolean).join(' ') || 'none', textDecorationStyle: style.font.doubleStrike ? 'double' : 'solid' }}>{style.marker ? `${style.marker}\u00a0` : ''}{style.name}</span>
           </span>
-        </button>
+          <CheckmarkRegular aria-hidden="true" className="sp-current-mark" />
+          <span className="sp-style-type" role="img" aria-label={type} title={type}><TypeIcon aria-hidden="true" /></span>
+        </Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner side="left" sideOffset={6} className="sp-tooltip-positioner"><Tooltip.Popup className="sp-tooltip">{description}</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root>
         <Menu.Root modal={false} open={openStyleMenu === styleKey(style)} onOpenChange={open => { if (open) { outsideClose.current = false; openMenu(style); } setOpenStyleMenu(current => open ? styleKey(style) : current === styleKey(style) ? null : current); }}><Menu.Trigger disabled={busy} render={<IconButton label={`Opções de ${style.name}`} />}><MoreHorizontalRegular /></Menu.Trigger>
-          <Menu.Portal><Menu.Positioner side="bottom" align="end" sideOffset={4} className="sp-menu-positioner"><Menu.Popup className="sp-menu" finalFocus={() => !outsideClose.current}>{menuActions.map(action => <Menu.Item key={action.id} disabled={action.disabled || busy} onClick={() => runMenuAction(style, action.id)}>{action.label}</Menu.Item>)}<Menu.Item disabled={busy || !menuEditable} onClick={() => edit(style)}><EditRegular />Editar estilo…</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal>
+          <Menu.Portal><Menu.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={8} className="sp-menu-positioner"><Menu.Popup className="sp-menu" finalFocus={() => !outsideClose.current}><Menu.Item disabled={busy || !menuEditable} onClick={() => edit(style)}>Editar estilo…</Menu.Item>{menuActions.map(action => <Menu.Item key={action.id} disabled={action.disabled || busy} onClick={() => runMenuAction(style, action.id)}>{action.label}</Menu.Item>)}</Menu.Popup></Menu.Positioner></Menu.Portal>
         </Menu.Root>
       </li>;
+  };
 
-  return <section ref={panel} className="sp-panel" aria-label="Estilos">
+  return <Tooltip.Provider delay={500}><section ref={panel} className="sp-panel" aria-label="Estilos">
     <div className="sp-search"><SearchRegular aria-hidden="true" /><input className="sd-text-input" type="search" aria-label="Buscar estilos" placeholder="Buscar estilos" value={query} onChange={event => setQuery(event.target.value)} /></div>
-    <div className="sp-view"><div className="sp-segment" aria-label="Visualização"><button type="button" aria-pressed={organization.view === 'groups'} onClick={() => updateOrganization(value => ({ ...value, view: 'groups' }))}>Grupos</button><button type="button" aria-pressed={organization.view === 'list'} onClick={() => { setCreating(false); setMessage(''); updateOrganization(value => ({ ...value, view: 'list' })); }}>Lista</button></div>{organization.view === 'list' && <select aria-label="Ordenar estilos" value={organization.sort} onChange={event => updateOrganization(value => ({ ...value, sort: event.target.value }))}><option value="az">Nome A–Z</option><option value="za">Nome Z–A</option><option value="original">Ordem original</option><option value="manual">Minha ordem</option></select>}{organization.view === 'groups' && <button type="button" className="sp-create" onClick={() => { setCreating(true); setGroupName(''); setMessage(''); }}><FolderAddRegular />Criar grupo</button>}</div>
+    <div className="sp-view"><div className="sp-segment" role="group" aria-label="Visualização"><button type="button" aria-pressed={organization.view === 'groups'} onClick={() => updateOrganization(value => ({ ...value, view: 'groups' }))}>Grupos</button><button type="button" aria-pressed={organization.view === 'list'} onClick={() => { setCreating(false); setMessage(''); updateOrganization(value => ({ ...value, view: 'list' })); }}>Lista</button></div>{organization.view === 'list' && <select aria-label="Ordenar estilos" value={organization.sort} onChange={event => updateOrganization(value => ({ ...value, sort: event.target.value }))}><option value="az">Nome A–Z</option><option value="za">Nome Z–A</option><option value="original">Ordem original</option><option value="manual">Minha ordem</option></select>}{organization.view === 'groups' && <Tooltip.Root><Tooltip.Trigger render={<IconButton label="Criar grupo" />} onClick={() => { setCreating(true); setGroupName(''); setMessage(''); }}><FolderAddRegular aria-hidden="true" /></Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner sideOffset={6} className="sp-tooltip-positioner"><Tooltip.Popup className="sp-tooltip">Criar grupo</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root>}</div>
     {creating && organization.view === 'groups' && <section className="sp-create-form" aria-label="Criar grupo"><label>Nome do grupo<input autoFocus className="sd-text-input" maxLength={60} value={groupName} onChange={event => setGroupName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addGroup(); } if (event.key === 'Escape') { setCreating(false); setMessage(''); } }} /></label><div><button type="button" onClick={() => { setCreating(false); setMessage(''); }}>Cancelar</button><button type="button" onClick={addGroup}>Criar</button></div></section>}
     {message && <p className="sp-message" role="alert">{message}</p>}
-    <div ref={list} className="sp-list" aria-label="Estilos disponíveis" aria-busy={busy} data-group-id={organization.view === 'list' ? '_all' : undefined}>
+    <div ref={list} className="sp-list" role="region" aria-label="Estilos disponíveis" aria-busy={busy} data-group-id={organization.view === 'list' ? '_all' : undefined}>
       {organization.view === 'list' ? <ul className="sp-flat-list">{display.list.map(styleRow)}</ul> : display.groups.map(group => <section key={group.id} className="sp-group" data-group-id={group.id}>
         <GroupHeading group={group} onCancel={() => setMessage('')} collapsed={!query && organization.closed.includes(group.id)} searching={Boolean(query)} onToggle={() => toggleGroup(group.id)} onPointerDown={event => startPointer(event, 'group', group.id)} onRename={name => { try { updateOrganization(value => renameGroup(value, group.id, name)); setMessage(''); return true; } catch (error) { setMessage(error.message); return false; } }} />
-        {(query || !organization.closed.includes(group.id)) && (group.styles.length ? <ul className="sp-group-list">{group.styles.map(styleRow)}</ul> : <p className="sp-empty">Solte estilos aqui.</p>)}
+        <div id={`sp-group-${group.id}`} hidden={!query && organization.closed.includes(group.id)}>{(query || !organization.closed.includes(group.id)) && (group.styles.length ? <ul className="sp-group-list">{group.styles.map(styleRow)}</ul> : <p className="sp-empty">Solte estilos aqui.</p>)}</div>
       </section>)}
       {!display.list.length && !display.groups.some(group => group.styles.length) && styles.length > 0 && <p className="sp-message">Nenhum estilo encontrado.</p>}
     </div>
-  </section>;
+  </section></Tooltip.Provider>;
 }
 
 const root = createRoot(document.getElementById('root'));

@@ -1,0 +1,4 @@
+#!/bin/sh
+directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+export LD_PRELOAD="$directory/libfontfeatures.so${LD_PRELOAD:+:$LD_PRELOAD}"
+exec "$directory/x2t.font-features" "$@"

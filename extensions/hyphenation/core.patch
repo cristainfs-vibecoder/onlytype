@@ -1,0 +1,41 @@
+--- a/OOXML/Binary/Document/BinReader/BinaryReaderD.cpp
++++ b/OOXML/Binary/Document/BinReader/BinaryReaderD.cpp
+@@ -1104,6 +1104,11 @@
+ 		pPPr->m_oSuppressLineNumbers.Init();
+ 		pPPr->m_oSuppressLineNumbers->m_oVal.FromBool(m_oBufferedStream.GetBool());
+ 	}break;
++	case c_oSerProp_pPrType::SuppressAutoHyphens:
++	{
++		pPPr->m_oSuppressAutoHyphens.Init();
++		pPPr->m_oSuppressAutoHyphens->m_oVal.FromBool(m_oBufferedStream.GetBool());
++	}break;
+ 	case c_oSerProp_pPrType::CnfStyle:
+ 	{
+ 		pPPr->m_oCnfStyle.Init();
+--- a/OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp
++++ b/OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp
+@@ -1092,6 +1092,12 @@
+ 		m_oBcw.m_oStream.WriteBYTE(c_oSerProp_pPrType::SuppressLineNumbers);
+ 		m_oBcw.m_oStream.WriteBYTE(c_oSerPropLenType::Byte);
+ 		m_oBcw.m_oStream.WriteBOOL(pPr.m_oSuppressLineNumbers->m_oVal.ToBool());
++	}
++	if (pPr.m_oSuppressAutoHyphens.IsInit())
++	{
++		m_oBcw.m_oStream.WriteBYTE(c_oSerProp_pPrType::SuppressAutoHyphens);
++		m_oBcw.m_oStream.WriteBYTE(c_oSerPropLenType::Byte);
++		m_oBcw.m_oStream.WriteBOOL(pPr.m_oSuppressAutoHyphens->m_oVal.ToBool());
+ 	}
+ //pBdr
+ 	if (false != pPr.m_oPBdr.IsInit())
+--- a/OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h
++++ b/OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h
+@@ -362,7 +362,8 @@
+ 		SnapToGrid = 46,
+ 		Bidi = 47,
+ 		Spacing_AfterLines = 48,
+-		Spacing_BeforeLines = 49
++		Spacing_BeforeLines = 49,
++		SuppressAutoHyphens = 50
+ 	};}
+ 	namespace c_oSerProp_rPrType{enum c_oSerProp_rPrType
+ 	{

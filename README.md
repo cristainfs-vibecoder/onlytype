@@ -24,17 +24,17 @@ Credenciais, sessões, fontes copiadas do Mac, documentos e recuperações em `d
 
 ## Aplicativo macOS
 
-O aplicativo está em `~/Applications/ONLYOFFICE Local.app`. Abra pelo Finder ou Spotlight, mesmo com o Codex fechado: ele inicia ou reutiliza os mesmos serviços de produção. A janela usa AppKit/WKWebView, sem dependências novas de execução. As personalizações vêm desta instalação; reabrir o editor recebe mudanças de interface, e mudanças no servidor ou motor exigem o reinício apropriado dos serviços.
+O aplicativo está em `~/Applications/OnlyOffice.app`. Abra pelo Finder ou Spotlight, mesmo com o Codex fechado: ele inicia ou reutiliza os mesmos serviços de produção. A janela usa AppKit/WKWebView, sem dependências novas de execução. As personalizações vêm desta instalação; reabrir o editor recebe mudanças de interface, e mudanças no servidor ou motor exigem o reinício apropriado dos serviços.
 
-Fechar a janela mantém o editor e os serviços em segundo plano. O ícone de documento na barra de menus permite **Abrir ONLYOFFICE** ou **Encerrar completamente**. ⌘Q também solicita o encerramento completo: salva o documento, verifica sessões e operações pendentes e só então para a ponte e o contêiner. Documentos abertos no Codex impedem essa parada. O Colima compartilhado permanece ativo para preservar os outros ambientes.
+Fechar a janela, ⌘W e ⌘Q encerram o aplicativo. Havendo alterações ainda não gravadas no original, o alerta oferece **Salvar e encerrar** ou **Cancelar**. Falha no salvamento mantém o documento aberto. Outros editores podem impedir a parada dos serviços, mas não a saída deste aplicativo após preservar seu documento. Não há reinício nem reabertura automática após esse encerramento. O Colima compartilhado permanece ativo.
 
 Para recompilar o aplicativo após mudar a janela nativa:
 
 ```sh
-npm run build:desktop -- "/Users/usuario/Applications/ONLYOFFICE Local.app"
+npm run build:desktop -- "/Users/usuario/Applications/OnlyOffice.app"
 ```
 
-O bundle novo é assinado e verificado antes de substituir o anterior, que fica em `.previous`. Preferências da janela usam armazenamento próprio, separado do navegador do Codex. Se outra sessão impedir um encerramento completo, o documento é reaberto pela mesma URL, podendo reiniciar seleção e histórico; fechar e reabrir apenas a janela preserva a sessão.
+O bundle é assinado e verificado antes de substituir o anterior, preservado em `.previous`. Os nomes da janela e dos menus vêm da identidade do bundle. O Finder oferece **Abrir Com → OnlyOffice** para DOCX, preservando o documento atual antes da troca. O registro mantém o aplicativo padrão de DOCX já escolhido pelo usuário. A instalação, os dados e os caches ficam nesta pasta local; documentos e modelos podem continuar no iCloud quando escolhidos pelo usuário.
 
 ## Abrir e salvar
 

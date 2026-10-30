@@ -19,12 +19,12 @@ async function ensureIdle(){
   for(const e of await readdir(sessions,{withFileTypes:true}).catch(error=>{if(error.code==='ENOENT')return [];throw error})){
     if(!e.isDirectory()||!/^[a-f0-9-]{36}$/.test(e.name))continue;
     const s=await stateAt(join(sessions,e.name,'session.json'));
-    if(s&&(s.activeEditors>0||s.inflight||s.version>Math.max(s.committed||0,s.recovered||0)))throw Error('Close editors and preserve pending changes before changing the local engine');
+    if(s&&(!s.closed||s.activeEditors>0||s.inflight||s.version>Math.max(s.committed||0,s.recovered||0)))throw Error('Close editors and preserve pending changes before changing the local engine');
   }
 }
 async function flush(target){
-  const fonts=(await readRemote('/var/www/onlyoffice/documentserver/.mac-fonts-revision')).toString().trim();
-  if(!/^[a-f0-9]{64}$/.test(fonts))throw Error('Unknown font cache revision');
+  const fonts=(await readRemote('/var/www/onlyoffice/documentserver/.mac-fonts-cache-revision').then(b => b || readRemote('/var/www/onlyoffice/documentserver/.mac-fonts-revision'))).toString().trim();
+  if(!/^[a-f0-9]{64}(?:_web_[a-f0-9]{16})?$/.test(fonts))throw Error('Unknown font cache revision');
   let tag=fonts;
   for(const [name,prefix]of [['grid','grid'],['style-editor','style'],['header','header']]){const s=await stateAt(join(root,'data',name,'state.json'));if(s?.ready&&/^[a-f0-9]{16}$/.test(s.revision))tag+='_'+prefix+'_'+s.revision;}
   tag+=nativeCacheTag(target);

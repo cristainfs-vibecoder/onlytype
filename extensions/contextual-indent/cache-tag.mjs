@@ -7,7 +7,12 @@ export function revisionForEngine(state) {
   if (state.version !== '10.0.0-169' || names.some(name => !/^[a-f0-9]{64}$/.test(state.built?.[name] || ''))) {
     throw new Error('Revisão do motor contextual inválida ou incompatível.');
   }
-  return createHash('sha256').update(names.map(name => state.built[name]).join(':')).digest('hex');
+  const identities = names.map(name => state.built[name]);
+  if (state.fontFeaturesRevision !== undefined) {
+    if (!/^[a-f0-9]{64}$/.test(state.fontFeaturesRevision)) throw Error('Revisão tipográfica inválida.');
+    identities.push(state.fontFeaturesRevision);
+  }
+  return createHash('sha256').update(identities.join(':')).digest('hex');
 }
 
 export function nativeCacheTag(state) {

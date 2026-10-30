@@ -28,8 +28,8 @@ async function put(path, bytes, staging) {
   await docker('exec', 'onlyoffice-local', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-grid-new`, path);
 }
 async function flush(revision) {
-  const fonts = (await get(`${base}/.mac-fonts-revision`)).toString().trim();
-  if (!/^[a-f0-9]{64}$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
+  const fonts = (await get(`${base}/.mac-fonts-cache-revision`).catch(() => get(`${base}/.mac-fonts-revision`))).toString().trim();
+  if (!/^[a-f0-9]{64}(?:_web_[a-f0-9]{16})?$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
   const styles = await optionalJSON(join(root, 'data/style-editor/state.json'));
   const header = await optionalJSON(join(root, 'data/header/state.json'));
   const nativeState = await optionalJSON(join(root, 'data/contextual-indent/state.json'));
@@ -98,7 +98,11 @@ async function run() {
       actualSdk[path] = hash;
     }
     const stock = actualSdk['sdk-all.js'] === hashes.sdk && actualSdk['sdk-all-min.js'] === hashes.sdkMin;
-    const maintained = [hashes.sdkMaintained, hashes.sdkMaintainedPrevious].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinMaintained
+    const acceptedPair = ([hashes.sdkMaintained, hashes.sdkMaintainedPrevious].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinMaintained)
+      || ([hashes.sdkFontFeatures, hashes.sdkFontFeaturesPrevious].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinFontFeatures && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
+      || (actualSdk['sdk-all.js'] === hashes.sdkStyleHyphenation && actualSdk['sdk-all-min.js'] === hashes.sdkMinStyleHyphenation && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
+      || (actualSdk['sdk-all.js'] === hashes.sdkContextualSpacing && actualSdk['sdk-all-min.js'] === hashes.sdkMinContextualSpacing && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''));
+    const maintained = acceptedPair
       && nativeState?.enabled && !nativeState.installing && nativeState.version === version && Object.entries(actualSdk).every(([name, hash]) => nativeState.built[name] === hash);
     if (!stock && !maintained) throw new Error('Grade desativada: SDK incompatível.');
   } catch (error) {

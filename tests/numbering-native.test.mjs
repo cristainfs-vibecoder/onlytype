@@ -6,8 +6,10 @@ const source = await readFile(new URL('../extensions/style-editor/plugin/command
 const levels = () => Array.from({length:9},(_,i)=>({listFormat:'decimal',listText:Array.from({length:i+1},(_,n)=>'%'+(n+1)).join('.')+'.',listStart:1,listLeft:18*(i+1),listHanging:18,restart:i?'parent':'never',separator:'tab',alignment:'left',markerFont:'inherit',markerSize:null,markerBold:null,markerItalic:null,markerColor:null}));
 function fixture(changes) {
  const calls=[];
- const style={GetName:()=> 'Amostra',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"test"}',GetTextPr:()=>({}),GetParaPr:()=>({SetNumPr:v=>{calls.push(['remove',v]);return true;}})};
+ const style={GetName:()=> 'Amostra',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"test"}',GetTextPr:()=>({}),GetParaPr:()=>({ParaPr:{},SetNumPr(v){calls.push([v?'bind':'remove',v?true:null]);this.ParaPr.NumPr=v?{NumId:'created'}:undefined;return true;}}),SetParaPr:p=>{assert.equal(typeof p.SetNumPr,'function');calls.push(['commit']);return true;}};
  const num={GetLevel:i=>({SetCustomType:(...a)=>{calls.push(['format',i,...a]);return true},SetStart:()=>true,SetSuff:()=>true,SetRestart:()=>true,GetParaPr:()=>({SetIndLeft:()=>true,SetIndFirstLine:()=>true}),GetTextPr:()=>({SetFontFamily:()=>true}),LinkWithStyle:s=>{calls.push(['link',i]);assert.equal(s,style);return true;}})};
+ const nativeLevels=Array.from({length:9},()=>({PStyle:undefined,Copy(){return {...this}},GetPStyle(){return this.PStyle},SetPStyle(id){this.PStyle=id}}));
+ num.Num={GetId:()=> 'created',GetLvl:i=>nativeLevels[i],SetLvl:(copy,i)=>{nativeLevels[i]=copy;calls.push(['link',i]);}};
  const doc={GetStyle:()=>style,GetAllStyles:()=>[],GetAllParagraphs:()=>[],CreateNumbering:t=>{calls.push(['create',t]);return num;}};
  const scope={styleName:'Amostra',styleChanges:{numbering:changes}};
  const context={Api:{GetDocument:()=>doc},Asc:{scope}};
@@ -16,10 +18,10 @@ function fixture(changes) {
 test('create is validated without allocating numbering; commit uses native creation and binding',()=>{
  const f=fixture({create:'numbered',id:'__new__',level:0,levels:levels()});
  assert.equal(f.run(true).validated,true);assert.deepEqual(f.calls,[]);
- assert.equal(f.run().saved,true);assert.deepEqual(f.calls[0],['create','numbered']);assert.deepEqual(f.calls.at(-1),['link',0]);
+ assert.equal(f.run().saved,true);assert.deepEqual(f.calls[0],['create','numbered']);assert.ok(f.calls.some(call=>call[0]==='link'&&call[1]===0));assert.deepEqual(f.calls.at(-1),['commit']);
 });
-test('removing a style binding uses SetNumPr without deleting the shared list',()=>{
- const f=fixture({remove:true});assert.equal(f.run().saved,true);assert.deepEqual(f.calls,[['remove',null]]);
+test('removing a style binding commits detached ParaPr without deleting the shared list',()=>{
+ const f=fixture({remove:true});assert.equal(f.run().saved,true);assert.deepEqual(f.calls,[['remove',null],['commit']]);
 });
 test('invalid references and marker formatting fail before native creation',()=>{
  for(const patch of [{listText:'%9.'},{markerSize:-2},{markerColor:'red'},{listFormat:'bogus'}]){
@@ -33,10 +35,12 @@ function existingCase(rawFonts, stale = false) {
  const json=JSON.stringify({num:{old:{abstractNumId:'abstract',lvlOverride:[]}},abstractNum:{abstract:{lvl:oldLevels}}});
  let ownerBound=stale;
  const nativeLevel={GetLevelIndex:()=>0,GetNumbering:()=>({ToJSON:()=>'{"num":{"current":{}}}'}),LinkWithStyle:()=>{ownerBound=true;calls.push('restore');return true;}};
- const owner={GetName:()=> 'A',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"A"}',GetParaPr:()=>({GetNumPr:()=>ownerBound?nativeLevel:null})};
+ const owner={GetName:()=> 'A',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"A"}',GetParaPr:()=>({ParaPr:{NumPr:ownerBound?{NumId:'current',Lvl:0}:undefined},GetNumPr:()=>ownerBound?nativeLevel:null})};
  const numbering={ToJSON:()=>json,GetLevel:()=>({SetCustomType:()=>{calls.push('format');return true;},LinkWithStyle:()=>{ownerBound=false;calls.push('link');return true;}})};
+ let nativeOwner={PStyle:'A',Copy(){return {...this}},GetPStyle(){return this.PStyle},SetPStyle(id){this.PStyle=id}};
+ numbering.Num={GetId:()=> 'old',GetLvl:()=>nativeOwner,SetLvl:copy=>{nativeOwner=copy;calls.push('owner');}};
  const candidate={GetNumbering:()=>numbering,GetLevelIndex:()=>0};
- const target={GetName:()=> 'B',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"B"}',GetParaPr:()=>({GetNumPr:()=>null}),GetTextPr:()=>({})};
+ const target={GetName:()=> 'B',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"B"}',GetParaPr:()=>({ParaPr:{},GetNumPr:()=>null,SetNumPr(){this.ParaPr.NumPr={NumId:'old'};return true}}),SetParaPr:()=>calls.push('commit'),GetTextPr:()=>({})};
  const doc={GetStyle:()=>target,GetAllStyles:()=>[owner,target],GetAllParagraphs:()=>[{GetNumbering:()=>candidate}]};
  const next=levels();next.forEach((n,i)=>{n.listText=oldLevels[i].lvlText;n.listLeft=0;n.listHanging=0;});next[0].listText='Art. %1';
  const context={Api:{GetDocument:()=>doc},Asc:{scope:{styleName:'B',styleChanges:{numbering:{id:'old',level:0,baseline:json,levels:stale?[]:next}}}}};
@@ -47,6 +51,6 @@ test('format edit preserves noncanonical imported font slots and hints by reject
   const f=existingCase(fonts);assert.match(f.run().error,/tipografia/);assert.deepEqual(f.calls,[]);
  }
 });
-test('reusing an obsolete pStyle restores its owner current native binding',()=>{
- const f=existingCase(undefined,true);assert.equal(f.run().saved,true);assert.equal(f.ownerBound,true);assert.deepEqual(f.calls,['link','restore']);
+test('reusing an obsolete pStyle leaves its owner current native binding untouched',()=>{
+ const f=existingCase(undefined,true);assert.equal(f.run().saved,true);assert.equal(f.ownerBound,true);assert.deepEqual(f.calls,['owner','commit']);
 });

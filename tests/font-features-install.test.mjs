@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { installFontFeatures, digest } from '../extensions/font-features/install-core.mjs';
+
+async function fixture(t) {
+  const directory = await mkdtemp(join(tmpdir(), 'onlyoffice-font-install-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const original = { x2t: Buffer.from('original converter'), 'sdk.js.gz': gzipSync(Buffer.from('original sdk')), cache: null, metadata: Buffer.from('original metadata') };
+  const source = { x2t: Buffer.from('maintained converter'), 'sdk.js.gz': gzipSync(Buffer.from('maintained sdk')), cache: null, metadata: Buffer.from('maintained metadata') };
+  let live = { ...original }, writes = 0, flushFailure = false;
+  const options = {
+    directory, names: Object.keys(original), source, revision: 'a'.repeat(64), baseline: original,
+    derived: ['cache'], ensureIdle: async () => {}, flush: async () => { if (flushFailure) { flushFailure = false; throw Error('flush failed'); } },
+    readAsset: async n => live[n], putAsset: async (n, b) => { writes++; live[n] = b; },
+  };
+  return { options, original, source, get live() { return live; }, get writes() { return writes; }, failFlush() { flushFailure = true; } };
+}
+test('the entire font tuple and engine metadata are restored byte for byte on disable', async t => {
+  const f = await fixture(t);
+  await installFontFeatures({ ...f.options, mode: 'enable' });
+  assert.deepEqual(f.live, f.source);
+  f.live.cache = Buffer.from('runtime generated cache');
+  assert.equal((await installFontFeatures({ ...f.options, mode: 'verify' })).verified, true);
+  await installFontFeatures({ ...f.options, mode: 'disable', source: undefined });
+  assert.deepEqual(f.live, f.original);
+});
+test('a failed publication rolls back the converter, SDK and metadata together', async t => {
+  const f = await fixture(t); f.failFlush();
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'enable' }), /flush failed/);
+  assert.deepEqual(f.live, f.original);
+  assert.equal((await installFontFeatures({ ...f.options, mode: 'verify' })).enabled, false);
+});
+test('unknown assets and corrupt rollback blobs are rejected before any write', async t => {
+  const f = await fixture(t); f.live.x2t = Buffer.from('foreign');
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'enable' }), /Unknown/);
+  assert.equal(f.writes, 0);
+  f.live.x2t = f.original.x2t;
+  await installFontFeatures({ ...f.options, mode: 'enable' });
+  const count = f.writes;
+  await writeFile(join(f.options.directory, 'blobs', digest(f.original.x2t)), 'corrupt');
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'disable' }), /Corrupt/);
+  assert.equal(f.writes, count);
+});
+test('recompression of the same JavaScript remains valid; an unknown payload does not', async t => {
+  const f = await fixture(t); await installFontFeatures({ ...f.options, mode: 'enable' });
+  f.live['sdk.js.gz'] = gzipSync(Buffer.from('maintained sdk'), { level: 1 });
+  assert.equal((await installFontFeatures({ ...f.options, mode: 'verify' })).verified, true);
+  f.live['sdk.js.gz'] = gzipSync(Buffer.from('foreign sdk'));
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'verify' }), /Unknown/);
+});
+test('interrupted mixed tuples recover from the journal and preserve foreign changes', async t => {
+  const f = await fixture(t);
+  await installFontFeatures({ ...f.options, mode: 'enable' });
+  const path = join(f.options.directory, 'state.json');
+  const enabled = JSON.parse(await readFile(path));
+  const original = JSON.parse(await readFile(join(f.options.directory, 'originals.json')));
+  const previous = { ...enabled, enabled: false, ready: false, current: original.assets };
+  await writeFile(path, JSON.stringify({ ...previous, installing: true, transaction: { before: previous.current, after: enabled.current, previous, target: enabled } }));
+  f.live.metadata = f.original.metadata;
+  assert.equal((await installFontFeatures({ ...f.options, mode: 'verify' })).recoveryRequired, true);
+  f.live.x2t = Buffer.from('foreign converter');
+  const count = f.writes;
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'sync' }), /Unknown/);
+  assert.equal(f.writes, count);
+  f.live.x2t = f.source.x2t;
+  assert.equal((await installFontFeatures({ ...f.options, mode: 'sync' })).recovered, true);
+  assert.deepEqual(f.live, f.original);
+});
