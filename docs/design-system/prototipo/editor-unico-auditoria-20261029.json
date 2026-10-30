@@ -1,0 +1,272 @@
+{
+  "date": "2026-10-29",
+  "scope": "Figma e documentação; sem alterações do aplicativo",
+  "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+  "page": "47:2",
+  "structuralAudit": {
+    "nodes": 25706,
+    "brokenDestinations": [],
+    "urlActions": [],
+    "remoteVariableReferences": [],
+    "panelCount": 42,
+    "panelWidths": [
+      524
+    ],
+    "flows": [
+      {
+        "nodeId": "59:425",
+        "name": "Editor de estilos"
+      },
+      {
+        "nodeId": "81:1072",
+        "name": "Documento e estilos do documento"
+      }
+    ],
+    "otherFlows": [
+      {
+        "id": "496:2",
+        "flows": [
+          {
+            "nodeId": "536:28165",
+            "name": "Painel · Claro"
+          },
+          {
+            "nodeId": "536:28340",
+            "name": "Painel · Escuro"
+          },
+          {
+            "nodeId": "536:28773",
+            "name": "Painel · Lista estreita"
+          }
+        ]
+      },
+      {
+        "id": "533:24889",
+        "flows": [
+          {
+            "nodeId": "558:2212",
+            "name": "Notas · interativo · cm/pt · Claro/Escuro"
+          }
+        ]
+      }
+    ]
+  },
+  "incrementalVerification": {
+    "numberingGroups": [
+      {
+        "root": "903:12915",
+        "group": "966:1577",
+        "children": 260,
+        "preservedPositionsActionsBindings": true
+      },
+      {
+        "root": "903:14285",
+        "group": "966:3154",
+        "children": 260,
+        "preservedPositionsActionsBindings": true
+      }
+    ],
+    "entryDestinations": {
+      "changed": [
+        {
+          "id": "81:1105",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:2592",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:1150",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:2637",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:1193",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:2680",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:1281",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:2768",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:1324",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:2811",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:1410",
+          "replacedDestinations": 1
+        },
+        {
+          "id": "81:2897",
+          "replacedDestinations": 1
+        }
+      ],
+      "themes": [
+        {
+          "id": "605:397",
+          "visible": true
+        },
+        {
+          "id": "605:1110",
+          "visible": true
+        }
+      ],
+      "preservedAllOtherActions": true
+    },
+    "themeContext": {
+      "themeContextAddedTo": 26,
+      "ids": [
+        "923:7492",
+        "81:1105",
+        "923:7731",
+        "81:2592",
+        "923:7513",
+        "81:1150",
+        "923:7752",
+        "81:2637",
+        "923:7534",
+        "81:1193",
+        "923:7773",
+        "81:2680",
+        "923:7555",
+        "81:1281",
+        "923:7794",
+        "81:2768",
+        "923:7576",
+        "81:1324",
+        "923:7815",
+        "81:2811",
+        "923:7597",
+        "81:1410",
+        "923:7836",
+        "81:2897",
+        "923:7618",
+        "923:7857"
+      ],
+      "otherActionsPreserved": true
+    },
+    "numberingDeepLinkTheme": [
+      {
+        "id": "903:12925",
+        "theme": "Claro"
+      },
+      {
+        "id": "903:15517",
+        "theme": "Escuro"
+      }
+    ],
+    "sequenceNavigation": [
+      {
+        "root": "903:12915",
+        "tabs": 6,
+        "panels": 3,
+        "pagers": 3,
+        "menus": 15,
+        "actionsPreserved": true
+      },
+      {
+        "root": "903:14285",
+        "tabs": 6,
+        "panels": 3,
+        "pagers": 3,
+        "menus": 15,
+        "actionsPreserved": true
+      }
+    ],
+    "localComponents": {
+      "changes": [
+        {
+          "from": "903:6397",
+          "to": "7:115",
+          "instances": 611,
+          "sameComponentKey": true
+        },
+        {
+          "from": "903:6253",
+          "to": "5:20",
+          "instances": 0,
+          "sameComponentKey": true
+        }
+      ],
+      "remainingRemoteComponents": []
+    },
+    "finalFlowsAndPanels": {
+      "flows": [
+        {
+          "nodeId": "59:425",
+          "name": "Editor de estilos"
+        },
+        {
+          "nodeId": "81:1072",
+          "name": "Documento e estilos do documento"
+        }
+      ],
+      "panelCount": 42,
+      "internalTriggers": [
+        {
+          "id": "903:16769",
+          "trigger": [
+            {
+              "type": "AFTER_TIMEOUT",
+              "timeout": 0.009999999776482582
+            }
+          ]
+        },
+        {
+          "id": "903:16782",
+          "trigger": [
+            {
+              "type": "AFTER_TIMEOUT",
+              "timeout": 0.009999999776482582
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "functionalChecks": {
+    "sevenTabs": "passou; mesmo arquivo",
+    "fontAndParagraph": "refinamentos atuais preservados em claro/escuro",
+    "numberingThreeDivisions": "passou",
+    "numberingLevelAndAdvancedResources": "passou em percursos representativos",
+    "numberingStyleSwitch": "passou; Lista editorial e Lista de títulos",
+    "numberingApply": "passou",
+    "numberingCancel": "passou: itálico aplicado do nível 2 restaurado após trocar de estilo e reabrir",
+    "numberingOK": "passou: negrito/itálico reapareceram após fechar, reabrir e mudar o tema",
+    "table": "padrão, exceção de cabeçalho, prévia, Aplicar, Cancelar, OK e temas passaram",
+    "sequenceNavigation": "duas páginas, Posição e tabulação e menu Após o número passaram nos dois temas"
+  },
+  "cleanup": {
+    "unreachableFramesRemoved": 654,
+    "obsoleteAuxiliaryFile": {
+      "fileKey": "nN4rn1IfcuDneUfxdqdUQ0",
+      "status": "Movido para a lixeira do Figma após conferir referências locais"
+    },
+    "temporaryVersionMarker": "Informações de Antes da consolidação do editor de estilos · 29/10/2026 excluídas; histórico automático nativo preservado",
+    "backupBoardsCreated": 0,
+    "mainPrototypeReloadedAfterAuxiliaryRemoval": true
+  },
+  "limits": [
+    "Os 42 painéis foram conferidos estruturalmente; os percursos no player são representativos, não uma combinação exaustiva de todos os campos.",
+    "O player exigiu atualização nativa de enquadramento em algumas capturas para completar o redesenho.",
+    "Teclado integral, acessibilidade documental e persistência DOCX pertencem à implementação futura."
+  ],
+  "status": "Concluído no Figma; aguardando aprovação visual do usuário",
+  "handoffUrl": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+}

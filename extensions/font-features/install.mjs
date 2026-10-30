@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -57,7 +57,9 @@ async function flush() {
 }
 const mode = process.argv[2] || 'status';
 if (mode === 'status') { const s = await json(join(directory, 'state.json')); console.log(JSON.stringify(s ? { enabled: s.enabled, ready: s.ready, installing: s.installing, revision: s.revision } : { enabled: false })); process.exit(0); }
-if (!['enable', 'disable', 'verify', 'sync'].includes(mode)) throw Error('Use enable, disable, verify, sync or status');
+if (!['enable', 'disable', 'verify', 'sync', 'restore'].includes(mode)) throw Error('Use enable, disable, verify, sync, restore or status');
+if (mode === 'restore' && !process.argv[3]) throw Error('Use restore <snapshot.json>');
+const snapshotPath = mode === 'restore' ? resolve(root, process.argv[3]) : undefined;
 await mkdir(directory, { recursive: true, mode: 0o700 });
 const lock = join(root, 'data/extensions-install.lock');
 let locked = false;
@@ -100,6 +102,6 @@ try {
         if (digest(gunzipSync(baseline[n + '.gz'])) !== digest(baseline[n])) throw Error('Unknown baseline gzip: ' + n);
     }
   } else revision = state?.revision;
-  const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline, readAsset, putAsset, flush, ensureIdle });
+  const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline, readAsset, putAsset, flush, ensureIdle, snapshotPath });
   console.log(JSON.stringify(result));
 } finally { await rm(join(directory, 'staging'), { force: true }); await rm(lock, { force: true }); }

@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-24",
+  "frames": {
+    "claro": "59:242",
+    "escuro": "59:2018"
+  },
+  "size": [
+    1040,
+    704
+  ],
+  "removedNodes": [
+    "292:13643",
+    "292:13658",
+    "292:13642",
+    "292:14130",
+    "292:14145",
+    "292:14129"
+  ],
+  "rows": [
+    "07-018",
+    "07-022",
+    "07-023"
+  ],
+  "reason": "Notas de auditoria não pertencem ao menu do produto; questões permanecem em investigação no estudo.",
+  "verification": "Bloco e contêiner vazio ausentes nos dois temas fixos; corpo com528px. Captura atual do tema escuro conferida.",
+  "implementationChanged": false,
+  "screenshot": "paragrafo-sem-notas-auditoria.png"
+}

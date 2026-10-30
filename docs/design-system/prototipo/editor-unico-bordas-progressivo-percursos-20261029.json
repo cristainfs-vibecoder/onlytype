@@ -1,0 +1,103 @@
+{
+  "date": "2026-10-29",
+  "checks": [
+    {
+      "point": [
+        476,
+        508
+      ],
+      "root": "59-1169",
+      "trace": []
+    },
+    {
+      "point": [
+        368,
+        168
+      ],
+      "root": "59-1169",
+      "trace": []
+    },
+    {
+      "point": [
+        476,
+        508
+      ],
+      "root": "59-1169",
+      "trace": []
+    },
+    {
+      "point": [
+        960,
+        36
+      ],
+      "root": "59-2930",
+      "trace": [
+        "59-2930"
+      ]
+    },
+    {
+      "point": [
+        368,
+        168
+      ],
+      "root": "59-2930",
+      "trace": []
+    },
+    {
+      "point": [
+        476,
+        508
+      ],
+      "root": "59-2930",
+      "trace": []
+    },
+    {
+      "point": [
+        174,
+        370
+      ],
+      "root": "59-2930",
+      "trace": []
+    },
+    {
+      "point": [
+        368,
+        168
+      ],
+      "root": "59-2930",
+      "trace": []
+    },
+    {
+      "point": [
+        476,
+        508
+      ],
+      "root": "59-2930",
+      "trace": []
+    },
+    {
+      "point": [
+        960,
+        36
+      ],
+      "root": "59-1169",
+      "trace": [
+        "59-1169"
+      ]
+    }
+  ],
+  "visual": {
+    "noSubtabs": true,
+    "expandCollapseBothThemes": true,
+    "themeKeepsScroll": true,
+    "scrollUpShowsBordersAndExpandedBackground": true,
+    "fixedPreviewAndFooter": true
+  },
+  "draft": {
+    "density": 25,
+    "preservedAfterCollapseAndTheme": true,
+    "border": "Inferior · 0,5 pt permaneceu ao recolher"
+  },
+  "scope": "Figma",
+  "limits": "Percursos representativos; não esgota todas as cores e densidades."
+}

@@ -1,0 +1,608 @@
+{
+  "createdNodeIds": [
+    "129:6156",
+    "129:6159",
+    "129:6160",
+    "129:6162",
+    "129:6163",
+    "129:6169",
+    "129:6175",
+    "129:6181",
+    "129:6187",
+    "129:6195",
+    "129:6196",
+    "129:6198",
+    "129:6199",
+    "129:6205",
+    "129:6211",
+    "129:6217",
+    "129:6225",
+    "129:6226",
+    "129:6228",
+    "129:6229",
+    "129:6235",
+    "129:6241",
+    "129:6247",
+    "129:6253",
+    "129:6254",
+    "129:6256",
+    "129:6257",
+    "129:6263",
+    "129:6269",
+    "129:6275",
+    "129:6281",
+    "129:6282",
+    "129:6284",
+    "129:6285",
+    "129:6291",
+    "129:6297",
+    "129:6303",
+    "129:6309",
+    "129:6310",
+    "129:6312",
+    "129:6313",
+    "129:6319",
+    "129:6325",
+    "129:6330",
+    "129:6336",
+    "129:6337",
+    "129:6339",
+    "129:6340",
+    "129:6346",
+    "129:6352",
+    "129:6358",
+    "129:6364",
+    "129:6365",
+    "129:6367",
+    "129:6368",
+    "129:6374",
+    "129:6380",
+    "129:6385",
+    "129:6391",
+    "129:6392",
+    "129:6394",
+    "129:6395",
+    "129:6401",
+    "129:6407",
+    "129:6413",
+    "129:6414",
+    "129:6416",
+    "129:6417",
+    "129:6423",
+    "129:6428",
+    "129:6435",
+    "129:6436",
+    "129:6437",
+    "129:6458"
+  ],
+  "mutatedNodeIds": [
+    "59:2512",
+    "129:6160",
+    "129:6163",
+    "129:6169",
+    "129:6175",
+    "129:6181",
+    "129:6187",
+    "129:6159",
+    "59:2510",
+    "129:6196",
+    "129:6199",
+    "129:6205",
+    "129:6211",
+    "129:6217",
+    "129:6195",
+    "59:2514",
+    "129:6226",
+    "129:6229",
+    "129:6235",
+    "129:6241",
+    "129:6225",
+    "129:6254",
+    "129:6257",
+    "129:6263",
+    "129:6269",
+    "129:6253",
+    "129:6282",
+    "129:6285",
+    "129:6291",
+    "129:6297",
+    "129:6281",
+    "129:6310",
+    "129:6313",
+    "129:6319",
+    "129:6309",
+    "129:6337",
+    "129:6340",
+    "129:6346",
+    "129:6352",
+    "129:6336",
+    "129:6365",
+    "129:6368",
+    "129:6374",
+    "129:6364",
+    "129:6392",
+    "129:6395",
+    "129:6401",
+    "129:6391",
+    "129:6414",
+    "129:6417",
+    "129:6413",
+    "59:2520",
+    "59:2507",
+    "82:2699",
+    "82:2705",
+    "82:2711",
+    "82:2717",
+    "82:2723",
+    "82:2729",
+    "59:3534",
+    "I82:2798;7:145",
+    "82:2803",
+    "59:1837",
+    "I121:6371;119:1142",
+    "I121:6371;119:1149",
+    "I121:6391;119:1168",
+    "I121:6391;119:1174",
+    "I121:6412;119:1142",
+    "I121:6412;119:1149",
+    "I121:6426;119:1168",
+    "I121:6426;119:1174",
+    "59:2079",
+    "59:2080",
+    "59:2081",
+    "59:2082",
+    "93:5348",
+    "93:5351",
+    "93:5390",
+    "93:5393",
+    "93:5432",
+    "93:5435",
+    "93:5474",
+    "93:5477",
+    "93:5516",
+    "93:5519",
+    "93:5658",
+    "93:5664",
+    "93:5670",
+    "93:5676",
+    "93:5682",
+    "93:5688",
+    "93:5694",
+    "93:5703",
+    "93:5712",
+    "93:5724",
+    "126:8434",
+    "126:8437",
+    "59:2922",
+    "59:2924",
+    "59:2926",
+    "I121:5837;119:913",
+    "I121:5837;119:923",
+    "I121:5867;119:949",
+    "I121:5867;119:958",
+    "I105:6058;100:1163",
+    "I105:6058;100:1171",
+    "I105:6058;100:1179",
+    "I105:6058;100:1188",
+    "I105:6058;100:1196",
+    "I105:6058;100:1204",
+    "I105:6058;100:1213",
+    "126:8474",
+    "126:8477",
+    "126:8480",
+    "126:8483"
+  ],
+  "general": "59:2201",
+  "language": "59:3353",
+  "mode": "VariableID:128:6078",
+  "contractError": "VariableID:128:6103",
+  "newMetadata": [
+    "VariableID:128:6078",
+    "VariableID:128:6080",
+    "VariableID:128:6082",
+    "VariableID:128:6090",
+    "VariableID:128:6092",
+    "VariableID:128:6094",
+    "VariableID:128:6086",
+    "VariableID:128:6088"
+  ],
+  "refreshActions": [
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:128:6096",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "OR",
+          "expressionArguments": [
+            {
+              "type": "EXPRESSION",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "expressionFunction": "NOT",
+                "expressionArguments": [
+                  {
+                    "type": "EXPRESSION",
+                    "resolvedType": "BOOLEAN",
+                    "value": {
+                      "expressionFunction": "EQUALS",
+                      "expressionArguments": [
+                        {
+                          "type": "VARIABLE_ALIAS",
+                          "resolvedType": "STRING",
+                          "value": {
+                            "type": "VARIABLE_ALIAS",
+                            "id": "VariableID:128:6078"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "resolvedType": "STRING",
+                          "value": "edit"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "VARIABLE_ALIAS",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:128:6080"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:128:6097",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "NOT",
+          "expressionArguments": [
+            {
+              "type": "EXPRESSION",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "expressionFunction": "OR",
+                "expressionArguments": [
+                  {
+                    "type": "EXPRESSION",
+                    "resolvedType": "BOOLEAN",
+                    "value": {
+                      "expressionFunction": "NOT",
+                      "expressionArguments": [
+                        {
+                          "type": "EXPRESSION",
+                          "resolvedType": "BOOLEAN",
+                          "value": {
+                            "expressionFunction": "EQUALS",
+                            "expressionArguments": [
+                              {
+                                "type": "VARIABLE_ALIAS",
+                                "resolvedType": "STRING",
+                                "value": {
+                                  "type": "VARIABLE_ALIAS",
+                                  "id": "VariableID:128:6078"
+                                }
+                              },
+                              {
+                                "type": "STRING",
+                                "resolvedType": "STRING",
+                                "value": "edit"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "resolvedType": "BOOLEAN",
+                    "value": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:128:6080"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:128:6098",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "NOT",
+          "expressionArguments": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:59:186"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:128:6099",
+      "variableValue": {
+        "type": "VARIABLE_ALIAS",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:59:186"
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:81:1070",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "AND",
+          "expressionArguments": [
+            {
+              "type": "EXPRESSION",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "expressionFunction": "AND",
+                "expressionArguments": [
+                  {
+                    "type": "EXPRESSION",
+                    "resolvedType": "BOOLEAN",
+                    "value": {
+                      "expressionFunction": "EQUALS",
+                      "expressionArguments": [
+                        {
+                          "type": "VARIABLE_ALIAS",
+                          "resolvedType": "STRING",
+                          "value": {
+                            "type": "VARIABLE_ALIAS",
+                            "id": "VariableID:59:180"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "resolvedType": "STRING",
+                          "value": "Caractere"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "EXPRESSION",
+                    "resolvedType": "BOOLEAN",
+                    "value": {
+                      "expressionFunction": "NOT",
+                      "expressionArguments": [
+                        {
+                          "type": "VARIABLE_ALIAS",
+                          "resolvedType": "BOOLEAN",
+                          "value": {
+                            "type": "VARIABLE_ALIAS",
+                            "id": "VariableID:59:186"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "VARIABLE_ALIAS",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:128:6082"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:128:6100",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "EQUALS",
+          "expressionArguments": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "resolvedType": "STRING",
+              "value": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:128:6078"
+              }
+            },
+            {
+              "type": "STRING",
+              "resolvedType": "STRING",
+              "value": "new"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:128:6101",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "EQUALS",
+          "expressionArguments": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "resolvedType": "STRING",
+              "value": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:128:6078"
+              }
+            },
+            {
+              "type": "STRING",
+              "resolvedType": "STRING",
+              "value": "copy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:128:6103",
+      "variableValue": {
+        "type": "VARIABLE_ALIAS",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:128:6088"
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:81:1067",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "NOT",
+          "expressionArguments": [
+            {
+              "type": "EXPRESSION",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "expressionFunction": "EQUALS",
+                "expressionArguments": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "resolvedType": "STRING",
+                    "value": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:59:180"
+                    }
+                  },
+                  {
+                    "type": "STRING",
+                    "resolvedType": "STRING",
+                    "value": "Numeração"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:81:1068",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "EQUALS",
+          "expressionArguments": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "resolvedType": "STRING",
+              "value": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:59:180"
+              }
+            },
+            {
+              "type": "STRING",
+              "resolvedType": "STRING",
+              "value": "Parágrafo"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SET_VARIABLE",
+      "variableId": "VariableID:81:1069",
+      "variableValue": {
+        "type": "EXPRESSION",
+        "resolvedType": "BOOLEAN",
+        "value": {
+          "expressionFunction": "OR",
+          "expressionArguments": [
+            {
+              "type": "EXPRESSION",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "expressionFunction": "EQUALS",
+                "expressionArguments": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "resolvedType": "STRING",
+                    "value": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:59:180"
+                    }
+                  },
+                  {
+                    "type": "STRING",
+                    "resolvedType": "STRING",
+                    "value": "Parágrafo"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "EXPRESSION",
+              "resolvedType": "BOOLEAN",
+              "value": {
+                "expressionFunction": "EQUALS",
+                "expressionArguments": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "resolvedType": "STRING",
+                    "value": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:59:180"
+                    }
+                  },
+                  {
+                    "type": "STRING",
+                    "resolvedType": "STRING",
+                    "value": "Numeração"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

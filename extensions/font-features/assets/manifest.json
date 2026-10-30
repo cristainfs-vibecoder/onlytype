@@ -1,10 +1,10 @@
 {
   "version": "10.0.0-169",
-  "revision": "a06947a13d971aff528a8e81d22e1d622714594310278ac3c5133ad03542b933",
+  "revision": "99d99e5e96471f322ad2ceaf3ed191ea633deb073ce4fbcae31df0d29535da9d",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
-    "x2t.font-features": "a784ddcc495dbf4e4c5fb8f2914e57d40d8153523292013e734ea7d5fb0599bb",
+    "x2t.font-features": "7e1434551a279daf0c7cba8e9dced376a7d71d370b554b2e042e42d1677ed632",
     "libfontfeatures.so": "c88f727f969d1486f8f55b3f72a71ac9862e92f0f702bad12a157fe5a42ece30",
     "fonts_native.js": "4198a7fabe00c0c6af9f8de00684aff64ab48fd6bc31b3444ad3281454332d72"
   },
@@ -20,7 +20,8 @@
     "numbering.patch": "fc713fbd60c9c2af5fb21a07956ceb2ab7da5c6a75c5c8e14f1fac9ba55b4c07",
     "../contextual-indent/spacing.patch": "c69fe65b469bd1c2a7f2799c2e4dda8f6b2d78864fb35a6c39fd157235e3d178",
     "../hyphenation/sdkjs.patch": "51fa80c156dbadf79825eafda51f3b956e224a31ae4ffb00d22779d39ae589cb",
-    "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121"
+    "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121",
+    "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3"
   },
   "sdk": {
     "sdk-all.js": "846bdc127d66b511e728c9e39c0cfd9eb067736e3d5b53acfe8712acdfc1844f",

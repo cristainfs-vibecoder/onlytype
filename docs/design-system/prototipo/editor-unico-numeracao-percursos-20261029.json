@@ -1,0 +1,511 @@
+{
+  "date": "2026-10-29",
+  "scope": "Navegação da Numeração",
+  "checks": [
+    {
+      "expected": "47-3",
+      "node": "47-3",
+      "trace": [
+        "47-3"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    },
+    {
+      "expected": "59-242",
+      "node": "59-242",
+      "trace": [
+        "59-242"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    },
+    {
+      "expected": "59-951",
+      "node": "59-951",
+      "trace": [
+        "59-951"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    },
+    {
+      "expected": "59-1169",
+      "node": "59-1169",
+      "trace": [
+        "59-1169"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    },
+    {
+      "expected": "59-1610",
+      "node": "59-1610",
+      "trace": [
+        "59-1610"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    },
+    {
+      "expected": "903-14285",
+      "node": "903-14285",
+      "trace": [
+        "903-14285"
+      ]
+    },
+    {
+      "expected": "59-1795",
+      "node": "59-1795",
+      "trace": [
+        "59-1795"
+      ]
+    },
+    {
+      "expected": "903-14285",
+      "node": "903-14285",
+      "trace": [
+        "903-14285"
+      ]
+    },
+    {
+      "expected": "59-2018",
+      "node": "59-2018",
+      "trace": [
+        "59-2018"
+      ]
+    },
+    {
+      "expected": "903-14285",
+      "node": "903-14285",
+      "trace": [
+        "903-14285"
+      ]
+    },
+    {
+      "expected": "59-2723",
+      "node": "59-2723",
+      "trace": [
+        "59-2723"
+      ]
+    },
+    {
+      "expected": "903-14285",
+      "node": "903-14285",
+      "trace": [
+        "903-14285"
+      ]
+    },
+    {
+      "expected": "59-2930",
+      "node": "59-2930",
+      "trace": [
+        "59-2930"
+      ]
+    },
+    {
+      "expected": "903-14285",
+      "node": "903-14285",
+      "trace": [
+        "903-14285"
+      ]
+    },
+    {
+      "expected": "59-3353",
+      "node": "59-3353",
+      "trace": [
+        "59-3353"
+      ]
+    },
+    {
+      "expected": "903-14285",
+      "node": "903-14285",
+      "trace": [
+        "903-14285"
+      ]
+    },
+    {
+      "expected": "59-1795",
+      "node": "59-1795",
+      "trace": [
+        "59-1795"
+      ]
+    },
+    {
+      "expected": "59-2201",
+      "node": "59-2201",
+      "trace": [
+        "59-2201"
+      ]
+    },
+    {
+      "expected": "903-14285",
+      "node": "903-14285",
+      "trace": [
+        "903-14285"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    },
+    {
+      "expected": "47-3",
+      "node": "47-3",
+      "trace": [
+        "47-3"
+      ]
+    },
+    {
+      "expected": "59-425",
+      "node": "59-425",
+      "trace": [
+        "59-425"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    },
+    {
+      "node": "903-16701",
+      "trace": [
+        "903-16701"
+      ]
+    },
+    {
+      "node": "903-16635",
+      "trace": [
+        "903-16635"
+      ]
+    },
+    {
+      "expected": "903-12915",
+      "node": "903-12915",
+      "trace": [
+        "903-12915"
+      ]
+    }
+  ],
+  "draft": {
+    "level": 2,
+    "italic": true,
+    "preservedAcross": "cinco abas, Geral e tema claro/escuro",
+    "cancel": "retornou ao Geral; reentrada direta exibiu Regular e Sem alterações"
+  },
+  "renderingNote": "Capturas do player podem exigir movimento do ponteiro para completar o redesenho; as entradas registradas tiveram somente o quadro final.",
+  "finalErrors": [
+    {
+      "timestamp": "2026-10-29T21:20:56.619Z",
+      "message": "Error: Node TS API not initialized"
+    }
+  ],
+  "sectionNavigation": {
+    "date": "2026-10-29",
+    "scope": "Três divisões e navegação interna de Sequência e Parágrafo do nível",
+    "checks": [
+      {
+        "control": [
+          90,
+          208
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          594,
+          164
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          330,
+          164
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          648,
+          616
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          264,
+          616
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          252
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          352
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          396
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          440
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          308
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          164
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          960,
+          36
+        ],
+        "node": "903-14285",
+        "trace": [
+          "903-14285"
+        ]
+      },
+      {
+        "control": [
+          90,
+          208
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          594,
+          164
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          330,
+          164
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          648,
+          616
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          264,
+          616
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          252
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          352
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          396
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          440
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          308
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          164
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          208
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          252
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          208
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          252
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          164
+        ],
+        "node": "903-14285",
+        "trace": []
+      },
+      {
+        "control": [
+          960,
+          36
+        ],
+        "node": "903-12915",
+        "trace": [
+          "903-12915"
+        ]
+      },
+      {
+        "control": [
+          90,
+          208
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          252
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          164
+        ],
+        "node": "903-12915",
+        "trace": []
+      },
+      {
+        "control": [
+          90,
+          208
+        ],
+        "node": "903-12915",
+        "trace": []
+      }
+    ],
+    "draft": "Nível 2 em itálico e Alterações pendentes preservados ao trocar as três divisões nos dois temas",
+    "result": "Trocas locais registradas sem navegação de documento. Mudança de tema permanece navegação normal entre os dois quadros.",
+    "limits": "Percursos representativos; não esgota combinações de tabulações pendentes e demais propriedades."
+  }
+}

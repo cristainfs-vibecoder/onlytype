@@ -1,0 +1,638 @@
+{
+  "createdNodeIds": [
+    "162:11552",
+    "162:11558",
+    "162:11564",
+    "162:11570",
+    "162:11576",
+    "162:11582",
+    "162:11588",
+    "162:11594",
+    "162:11600",
+    "162:11606",
+    "162:11612",
+    "162:11618",
+    "162:11624",
+    "162:11630",
+    "162:11636",
+    "162:11642",
+    "162:11648",
+    "162:11654",
+    "162:11660",
+    "162:11666",
+    "162:11672",
+    "162:11678",
+    "162:11684",
+    "162:11689",
+    "162:11694",
+    "162:11699",
+    "162:11704",
+    "162:11709",
+    "162:11714",
+    "162:11719",
+    "162:11724",
+    "162:11729",
+    "162:11734",
+    "162:11739",
+    "162:11744",
+    "162:11749",
+    "162:11754",
+    "162:11758",
+    "162:11762",
+    "162:11766",
+    "162:11770",
+    "162:11774",
+    "162:11778",
+    "162:11782",
+    "162:11786",
+    "162:11790",
+    "162:11794",
+    "162:11798",
+    "162:11802",
+    "162:11806",
+    "162:11810",
+    "162:11814",
+    "162:11818",
+    "162:11822",
+    "162:11826",
+    "162:11830",
+    "162:11834",
+    "162:11838",
+    "162:11842",
+    "162:11846",
+    "162:11850",
+    "162:11854",
+    "162:11858",
+    "162:11862",
+    "162:11866",
+    "162:11870",
+    "162:11874",
+    "162:11878",
+    "162:11882",
+    "162:11886",
+    "162:11890",
+    "162:11894",
+    "162:11898",
+    "162:11902",
+    "162:11906",
+    "162:11910",
+    "162:11914",
+    "162:11918",
+    "162:11922",
+    "162:11926",
+    "162:11930",
+    "162:11934",
+    "162:11938",
+    "162:11942",
+    "162:11946",
+    "162:11950",
+    "162:11954",
+    "162:11958",
+    "162:11962",
+    "162:11966",
+    "162:11970",
+    "162:11974",
+    "162:11978",
+    "162:11982",
+    "162:11986",
+    "162:11990",
+    "162:11994",
+    "162:11998",
+    "162:12002",
+    "162:12006",
+    "162:12010",
+    "162:12014",
+    "162:12018",
+    "162:12022",
+    "162:12026",
+    "162:12030",
+    "162:12034",
+    "162:12038",
+    "162:12042",
+    "162:12046",
+    "162:12050",
+    "162:12054",
+    "162:12058",
+    "162:12062",
+    "162:12066",
+    "162:12070",
+    "162:12074",
+    "162:12078",
+    "162:12082",
+    "162:12086",
+    "162:12090",
+    "162:12099",
+    "162:12123",
+    "162:12133",
+    "162:12142",
+    "162:12166"
+  ],
+  "extras": 126,
+  "rewired": 150,
+  "roots": [
+    {
+      "id": "162:11552",
+      "name": "Compacto · Tooltip · Negrito · Claro"
+    },
+    {
+      "id": "162:11558",
+      "name": "Compacto · Tooltip · Itálico · Claro"
+    },
+    {
+      "id": "162:11564",
+      "name": "Compacto · Tooltip · Sublinhado · Claro"
+    },
+    {
+      "id": "162:11570",
+      "name": "Compacto · Tooltip · Sobrescrito · Claro"
+    },
+    {
+      "id": "162:11576",
+      "name": "Compacto · Tooltip · Subscrito · Claro"
+    },
+    {
+      "id": "162:11582",
+      "name": "Compacto · Tooltip · Negrito · Escuro"
+    },
+    {
+      "id": "162:11588",
+      "name": "Compacto · Tooltip · Itálico · Escuro"
+    },
+    {
+      "id": "162:11594",
+      "name": "Compacto · Tooltip · Sublinhado · Escuro"
+    },
+    {
+      "id": "162:11600",
+      "name": "Compacto · Tooltip · Sobrescrito · Escuro"
+    },
+    {
+      "id": "162:11606",
+      "name": "Compacto · Tooltip · Subscrito · Escuro"
+    },
+    {
+      "id": "162:11612",
+      "name": "Compacto · Tooltip · Tachado Nenhum · Claro"
+    },
+    {
+      "id": "162:11618",
+      "name": "Compacto · Tooltip · Tachado Simples · Claro"
+    },
+    {
+      "id": "162:11624",
+      "name": "Compacto · Tooltip · Tachado Duplo · Claro"
+    },
+    {
+      "id": "162:11630",
+      "name": "Compacto · Tooltip · Caixa Normal · Claro"
+    },
+    {
+      "id": "162:11636",
+      "name": "Compacto · Tooltip · Caixa Maiúsculas · Claro"
+    },
+    {
+      "id": "162:11642",
+      "name": "Compacto · Tooltip · Caixa Versalete · Claro"
+    },
+    {
+      "id": "162:11648",
+      "name": "Compacto · Tooltip · Tachado Nenhum · Escuro"
+    },
+    {
+      "id": "162:11654",
+      "name": "Compacto · Tooltip · Tachado Simples · Escuro"
+    },
+    {
+      "id": "162:11660",
+      "name": "Compacto · Tooltip · Tachado Duplo · Escuro"
+    },
+    {
+      "id": "162:11666",
+      "name": "Compacto · Tooltip · Caixa Normal · Escuro"
+    },
+    {
+      "id": "162:11672",
+      "name": "Compacto · Tooltip · Caixa Maiúsculas · Escuro"
+    },
+    {
+      "id": "162:11678",
+      "name": "Compacto · Tooltip · Caixa Versalete · Escuro"
+    },
+    {
+      "id": "162:11684",
+      "name": "Compacto · Tooltip · Borda Nenhuma · Claro"
+    },
+    {
+      "id": "162:11689",
+      "name": "Compacto · Tooltip · Borda Superior · Claro"
+    },
+    {
+      "id": "162:11694",
+      "name": "Compacto · Tooltip · Borda Inferior · Claro"
+    },
+    {
+      "id": "162:11699",
+      "name": "Compacto · Tooltip · Borda Esquerda · Claro"
+    },
+    {
+      "id": "162:11704",
+      "name": "Compacto · Tooltip · Borda Direita · Claro"
+    },
+    {
+      "id": "162:11709",
+      "name": "Compacto · Tooltip · Borda Entre parágrafos · Claro"
+    },
+    {
+      "id": "162:11714",
+      "name": "Compacto · Tooltip · Borda Externas · Claro"
+    },
+    {
+      "id": "162:11719",
+      "name": "Compacto · Tooltip · Borda Nenhuma · Escuro"
+    },
+    {
+      "id": "162:11724",
+      "name": "Compacto · Tooltip · Borda Superior · Escuro"
+    },
+    {
+      "id": "162:11729",
+      "name": "Compacto · Tooltip · Borda Inferior · Escuro"
+    },
+    {
+      "id": "162:11734",
+      "name": "Compacto · Tooltip · Borda Esquerda · Escuro"
+    },
+    {
+      "id": "162:11739",
+      "name": "Compacto · Tooltip · Borda Direita · Escuro"
+    },
+    {
+      "id": "162:11744",
+      "name": "Compacto · Tooltip · Borda Entre parágrafos · Escuro"
+    },
+    {
+      "id": "162:11749",
+      "name": "Compacto · Tooltip · Borda Externas · Escuro"
+    },
+    {
+      "id": "162:11754",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Criar numeração simples"
+    },
+    {
+      "id": "162:11758",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Criar marcadores"
+    },
+    {
+      "id": "162:11762",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Criar hierarquia"
+    },
+    {
+      "id": "162:11766",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Claro Sem traço no lado em edição"
+    },
+    {
+      "id": "162:11770",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Claro Traço contínuo no lado em edição"
+    },
+    {
+      "id": "162:11774",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Claro Sem traço no lado em edição"
+    },
+    {
+      "id": "162:11778",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Claro Traço contínuo no lado em edição"
+    },
+    {
+      "id": "162:11782",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Esquerda"
+    },
+    {
+      "id": "162:11786",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Centro"
+    },
+    {
+      "id": "162:11790",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Direita"
+    },
+    {
+      "id": "162:11794",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Esquerda"
+    },
+    {
+      "id": "162:11798",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Centro"
+    },
+    {
+      "id": "162:11802",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Direita"
+    },
+    {
+      "id": "162:11806",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Esquerda"
+    },
+    {
+      "id": "162:11810",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Centro"
+    },
+    {
+      "id": "162:11814",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Claro Direita"
+    },
+    {
+      "id": "162:11818",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Esquerda"
+    },
+    {
+      "id": "162:11822",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Centro"
+    },
+    {
+      "id": "162:11826",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Direita"
+    },
+    {
+      "id": "162:11830",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Esquerda"
+    },
+    {
+      "id": "162:11834",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Centro"
+    },
+    {
+      "id": "162:11838",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Direita"
+    },
+    {
+      "id": "162:11842",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Esquerda"
+    },
+    {
+      "id": "162:11846",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Centro"
+    },
+    {
+      "id": "162:11850",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Direita"
+    },
+    {
+      "id": "162:11854",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Tabulação"
+    },
+    {
+      "id": "162:11858",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Espaço"
+    },
+    {
+      "id": "162:11862",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Nada"
+    },
+    {
+      "id": "162:11866",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Tabulação"
+    },
+    {
+      "id": "162:11870",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Espaço"
+    },
+    {
+      "id": "162:11874",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Nada"
+    },
+    {
+      "id": "162:11878",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Tabulação"
+    },
+    {
+      "id": "162:11882",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Espaço"
+    },
+    {
+      "id": "162:11886",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Claro Nada"
+    },
+    {
+      "id": "162:11890",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Manual"
+    },
+    {
+      "id": "162:11894",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Automático"
+    },
+    {
+      "id": "162:11898",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Manual"
+    },
+    {
+      "id": "162:11902",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Automático"
+    },
+    {
+      "id": "162:11906",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Manual"
+    },
+    {
+      "id": "162:11910",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Automático"
+    },
+    {
+      "id": "162:11914",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Manual"
+    },
+    {
+      "id": "162:11918",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Claro Automático"
+    },
+    {
+      "id": "162:11922",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Criar numeração simples"
+    },
+    {
+      "id": "162:11926",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Criar marcadores"
+    },
+    {
+      "id": "162:11930",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Criar hierarquia"
+    },
+    {
+      "id": "162:11934",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Escuro Sem traço no lado em edição"
+    },
+    {
+      "id": "162:11938",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Escuro Traço contínuo no lado em edição"
+    },
+    {
+      "id": "162:11942",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Escuro Sem traço no lado em edição"
+    },
+    {
+      "id": "162:11946",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Bordas e fundo · Escuro Traço contínuo no lado em edição"
+    },
+    {
+      "id": "162:11950",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Esquerda"
+    },
+    {
+      "id": "162:11954",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Centro"
+    },
+    {
+      "id": "162:11958",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Direita"
+    },
+    {
+      "id": "162:11962",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Esquerda"
+    },
+    {
+      "id": "162:11966",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Centro"
+    },
+    {
+      "id": "162:11970",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Direita"
+    },
+    {
+      "id": "162:11974",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Esquerda"
+    },
+    {
+      "id": "162:11978",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Centro"
+    },
+    {
+      "id": "162:11982",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Tabulações · Escuro Direita"
+    },
+    {
+      "id": "162:11986",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Esquerda"
+    },
+    {
+      "id": "162:11990",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Centro"
+    },
+    {
+      "id": "162:11994",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Direita"
+    },
+    {
+      "id": "162:11998",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Esquerda"
+    },
+    {
+      "id": "162:12002",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Centro"
+    },
+    {
+      "id": "162:12006",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Direita"
+    },
+    {
+      "id": "162:12010",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Esquerda"
+    },
+    {
+      "id": "162:12014",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Centro"
+    },
+    {
+      "id": "162:12018",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Direita"
+    },
+    {
+      "id": "162:12022",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Tabulação"
+    },
+    {
+      "id": "162:12026",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Espaço"
+    },
+    {
+      "id": "162:12030",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Nada"
+    },
+    {
+      "id": "162:12034",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Tabulação"
+    },
+    {
+      "id": "162:12038",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Espaço"
+    },
+    {
+      "id": "162:12042",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Nada"
+    },
+    {
+      "id": "162:12046",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Tabulação"
+    },
+    {
+      "id": "162:12050",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Espaço"
+    },
+    {
+      "id": "162:12054",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Numeração · Escuro Nada"
+    },
+    {
+      "id": "162:12058",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Manual"
+    },
+    {
+      "id": "162:12062",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Automático"
+    },
+    {
+      "id": "162:12066",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Manual"
+    },
+    {
+      "id": "162:12070",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Automático"
+    },
+    {
+      "id": "162:12074",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Manual"
+    },
+    {
+      "id": "162:12078",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Automático"
+    },
+    {
+      "id": "162:12082",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Manual"
+    },
+    {
+      "id": "162:12086",
+      "name": "Compacto · Tooltip · Ação direta Protótipo · Parágrafo · Escuro Automático"
+    },
+    {
+      "id": "162:12090",
+      "name": "Compacto · Paleta direta · Cor do texto · Claro"
+    },
+    {
+      "id": "162:12099",
+      "name": "Compacto · Paleta direta · Realce · Claro"
+    },
+    {
+      "id": "162:12123",
+      "name": "Compacto · Paleta direta · Cor do marcador · Claro"
+    },
+    {
+      "id": "162:12133",
+      "name": "Compacto · Paleta direta · Cor do texto · Escuro"
+    },
+    {
+      "id": "162:12142",
+      "name": "Compacto · Paleta direta · Realce · Escuro"
+    },
+    {
+      "id": "162:12166",
+      "name": "Compacto · Paleta direta · Cor do marcador · Escuro"
+    }
+  ]
+}

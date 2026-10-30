@@ -1021,6 +1021,24 @@ function writeStyle(api, scope) {
       noIndentAfter: 'noIndentAfter' in changes ? changes.noIndentAfter === null ? undefined : changes.noIndentAfter : style.Style?.NoIndentAfter,
       noSpacingAfter: 'noSpacingAfter' in changes ? changes.noSpacingAfter === null ? undefined : changes.noSpacingAfter : style.Style?.NoSpacingAfter,
       numbering: numberingEdit, oldBinding, styleMeta: metadataEdits, table:tableEdit, creation: Boolean(creation) };
+    const tableRefresh = [];
+    if (!creation && style.GetType() === 'table' && Object.keys(changes).some(key => !['name', 'styleMeta'].includes(key))) {
+      if (typeof document.GetAllTables !== 'function' || typeof document.GetAllStyles !== 'function') throw Error('A atualização nativa das tabelas não está disponível.');
+      const catalog = new Map(document.GetAllStyles().filter(item => item.GetType() === 'table').map(item => [item.Style.Get_Id(), item]));
+      for (const table of document.GetAllTables()) {
+        const ownId = table.Table.Get_TableStyle(), visited = new Set();
+        let id = ownId;
+        while (id && !visited.has(id)) {
+          if (id === styleId) {
+            const ownStyle = catalog.get(ownId);
+            if (!ownStyle || typeof table.SetStyle !== 'function') throw Error('A tabela não permite atualizar seu estilo.');
+            tableRefresh.push({ table, style: ownStyle });
+            break;
+          }
+          visited.add(id); id = catalog.get(id)?.Style.BasedOn;
+        }
+      }
+    }
     if (creation && sourceStyle && creation.type !== 'numbering' || tableEdit?.rootTextResets.length || Object.keys(changes).some(key => key === 'color' || key === 'textPaint' || key === 'textShading' || key === 'fontFeatures' || key === 'textNative' || setters[key]?.[0] === 'text')) style.SetTextPr(text);
     if (tableEdit) {
       if (tableEdit.roots) for (const [field,value] of Object.entries(tableEdit.roots)) style.Style['Set_'+field](value);
@@ -1137,6 +1155,10 @@ function writeStyle(api, scope) {
       }
 
     }
+    // ApiTable.SetStyle reuses the current ID without clearing direct formatting.
+    // Its native history item invalidates table/row/cell caches on Apply and
+    // Undo/Redo; changing conditional style fields alone only refreshes paragraphs.
+    for (const entry of tableRefresh) entry.table.SetStyle(entry.style);
     return creation ? { created: true, saved: true, name: creation.name.trim(), id: JSON.parse(style.ToJSON()).styleId, type: creation.type } : { saved: true, name: renamed || commandScope.styleName };
   } catch (error) { return { error: 'Não foi possível atualizar o estilo: ' + error.message }; }
 }

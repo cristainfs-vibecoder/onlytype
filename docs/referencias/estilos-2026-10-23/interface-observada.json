@@ -1,0 +1,66 @@
+[
+  {
+    "dialog": "Parágrafo nativo",
+    "tab": "Fonte",
+    "text": "Parágrafo - configurações avançadas\nRecuos e espaçamento\nQuebras de linha e página\nBordas e Preenchimento\nFonte\nAba\nPreenchimentos\nEfeitos\nTachado\n\t\nSubscrito\n\n\nTachado duplo\n\t\nVersalete\n\n\nSobrescrito\n\t\nTodas maiúsculas\nEspaçamento entre caracteres\nEspaçamento\n Posição\nRecursos OpenType\nLigaduras \nOKCancelar"
+  },
+  {
+    "dialog": "Parágrafo nativo",
+    "tab": "Aba",
+    "text": "Parágrafo - configurações avançadas\nRecuos e espaçamento\nQuebras de linha e página\nBordas e Preenchimento\nFonte\nAba\nPreenchimentos\nAba padrão\nPosição da aba\n Alinhamento\n Líder\nAs abas especificadas aparecerão neste campo\nEspecificar Excluir Excluir todos\nOKCancelar"
+  },
+  {
+    "dialog": "Parágrafo nativo",
+    "tab": "Quebras de linha e página",
+    "text": "Parágrafo - configurações avançadas\nRecuos e espaçamento\nQuebras de linha e página\nBordas e Preenchimento\nFonte\nAba\nPreenchimentos\nQuebra de página antes\n\t\nManter as linhas juntas\n\n\nControle de órfão\n\t\nManter com o próximo\n\n\nSuprimir números de linha\nOKCancelar"
+  },
+  {
+    "dialog": "Parágrafo nativo",
+    "tab": "Bordas e Preenchimento",
+    "text": "Parágrafo - configurações avançadas\nRecuos e espaçamento\nQuebras de linha e página\nBordas e Preenchimento\nFonte\nAba\nPreenchimentos\nTamanho da borda\nCor da borda\n \nClique no diagrama ou use os botões para selecionar bordas e aplicar o estilo escolhido a elas\n                \nCor de fundo\n \nOKCancelar"
+  },
+  {
+    "dialog": "Parágrafo nativo",
+    "tab": "Preenchimentos",
+    "text": "Parágrafo - configurações avançadas\nRecuos e espaçamento\nQuebras de linha e página\nBordas e Preenchimento\nFonte\nAba\nPreenchimentos\nParte superior\n Esquerda\nInferior\n Direita\nOKCancelar"
+  },
+  {
+    "dialog": "Modificar estilo candidata",
+    "tab": "Fonte",
+    "text": "Modificar estilo\nNovo estilo\nEstilo de teste\nTipo\nParágrafo\nGeral\nFonte\nParágrafo\nTabulações\nBordas e fundo\nNumeração\nIdioma\nFamília\nMinion 3\nTamanho\npt\nCor\nA\nRealce\nNenhum\nRecursos da fonte\n\nMinion 3 · Regular\n\nGlifos alternativos aalt\nHerdado / padrão\nMaiúsculas em versaletes c2sc\nHerdado / padrão\nAlternativas contextuais calt\nHerdado / padrão\nPontuação para maiúsculas case\nHerdado / padrão\nccmp ccmp\nHerdado / padrão\nCharacter Variant 1 cv01\nHerdado / padrão\nCharacter Variant 2 cv02\nHerdado / padrão\nCharacter Variant 3 cv03\nHerdado / padrão\nCharacter Variant 4 cv04\nHerdado / padrão\nCharacter Variant 5 cv05\nHerdado / padrão\nCharacter Variant 6 cv06\nHerdado / padrão\nCharacter Variant 7 cv07\nHerdado / padrão\nCharacter Variant 8 cv08\nHerdado / padrão\nCharacter Variant 9 cv09\nHerdado / padrão\nLigaturas discricionárias dlig\nHerdado / padrão\nDenominadores dnom\nHerdado / padrão\nfina fina\nHerdado / padrão\nFrações frac\nHerdado / padrão\nFormas históricas hist\nHerdado / padrão\nAjuste entre pares kern\nHerdado / padrão\nLigaturas comuns liga\nHerdado / padrão\nNúmeros alinhados lnum\nHerdado / padrão\nlocl locl\nHerdado / padrão\nmark mark\nHerdado / padrão\nmkmk mkmk\nHerdado / padrão\nNumeradores numr\nHerdado / padrão\nNúmeros antigos onum\nHerdado / padrão\nOrdinais ordn\nHerdado / padrão\nOrnaments ornm\nHerdado / padrão\nNúmeros proporcionais pnum\nHerdado / padrão\nInferiores científicos sinf\nHerdado / padrão\nVersaletes smcp\nHerdado / padrão\nConjunto estilístico 1 ss01\nHerdado / padrão\nConjunto estilístico 2 ss02\nHerdado / padrão\nConjunto estilístico 3 ss03\nHerdado / padrão\nConjunto estilístico 4 ss04\nHerdado / padrão\nConjunto estilístico 5 ss05\nHerdado / padrão\nConjunto estilístico 6 ss06\nHerdado / padrão\nConjunto estilístico 7 ss07\nHerdado / padrão\nConjunto estilístico 8 ss08\nHerdado / padrão\nSubscritos subs\nHerdado / padrão\nSobrescritos sups\nHerdado / padrão\nNúmeros tabulares tnum\nHerdado / padrão\nZero cortado zero\nHerdado / padrão\nTipografia avançada\nTachado\nNenhum\nEspaçamento\npt\nPosição vertical\npt\nPrévia\n100%\n\nO texto também organiza o pensamento.\n\nUma boa leitura: office, ABC, 0123456789, 1/2 e 3/4.\n\nO próximo parágrafo continua a leitura.\n\nEstilo de teste\nMinion 3 · 14 pt\nPrévia aproximada\nCancelar\nAplicar\nOK"
+  },
+  {
+    "dialog": "Modificar estilo candidata",
+    "tab": "Geral",
+    "text": "Modificar estilo\nNovo estilo\nEstilo de teste\nTipo\nParágrafo\nGeral\nFonte\nParágrafo\nTabulações\nBordas e fundo\nNumeração\nIdioma\nEstilo\nTipo do estilo\nParágrafo\nNome do estilo\nBaseado em\nNormal\n\nAs alterações atualizam os trechos que usam este estilo.\n\nPrévia\n100%\n\nO texto também organiza o pensamento.\n\nUma boa formatação dá ritmo à leitura. O espaço entre os parágrafos organiza as ideias e mantém o texto confortável.\n\nO próximo parágrafo continua a leitura.\n\nEstilo de teste\nMinion 3 · 14 pt\nPrévia aproximada\nCancelar\nAplicar\nOK"
+  },
+  {
+    "dialog": "Modificar estilo candidata",
+    "tab": "Parágrafo",
+    "text": "Modificar estilo\nNovo estilo\nEstilo de teste\nTipo\nParágrafo\nGeral\nFonte\nParágrafo\nTabulações\nBordas e fundo\nNumeração\nIdioma\nAlinhamento e recuos\nAlinhamento\nÀ esquerda\npt\nÀ direita\npt\nPrimeira linha\npt\nPróximo parágrafo sem recuo na primeira linha\nEspaçamento\nAntes\npt\nDepois\npt\nEntre linhas\nMúltiplos\nEm\nli\nNão espaçar mesmo estilo\nQuebras e fluxo\nManter com o próximo\nManter linhas juntas\nControlar viúvas e órfãs\nQuebra de página antes\nEstrutura\nNível\nCorpo do texto\nPrévia\n100%\n\nO texto também organiza o pensamento.\n\nUma boa formatação dá ritmo à leitura. O espaço entre os parágrafos organiza as ideias e mantém o texto confortável.\n\nO próximo parágrafo continua a leitura.\n\nEstilo de teste\nMinion 3 · 14 pt\nPrévia aproximada\nCancelar\nAplicar\nOK"
+  },
+  {
+    "dialog": "Modificar estilo candidata",
+    "tab": "Tabulações",
+    "text": "Modificar estilo\nNovo estilo\nEstilo de teste\nTipo\nParágrafo\nGeral\nFonte\nParágrafo\nTabulações\nBordas e fundo\nNumeração\nIdioma\nPosições do estilo\n\nNenhuma tabulação\n\nRemover\nNova tabulação\nPosição\npt\nAlinhamento\nEsquerda\nAdicionar\nPrévia\n100%\n\nO texto também organiza o pensamento.\n\nUma boa formatação dá ritmo à leitura. O espaço entre os parágrafos organiza as ideias e mantém o texto confortável.\n\nO próximo parágrafo continua a leitura.\n\nEstilo de teste\nMinion 3 · 14 pt\nPrévia aproximada\nCancelar\nAplicar\nOK"
+  },
+  {
+    "dialog": "Modificar estilo candidata",
+    "tab": "Bordas e fundo",
+    "text": "Modificar estilo\nNovo estilo\nEstilo de teste\nTipo\nParágrafo\nGeral\nFonte\nParágrafo\nTabulações\nBordas e fundo\nNumeração\nIdioma\nBorda\nLado\nInferior\nTraço\nNenhum\nEspessura\npt\nDistância\npt\nCor da borda\n#000000\nFundo\nCor do parágrafo\n#FFFFFF\nPrévia\n100%\n\nO texto também organiza o pensamento.\n\nUma boa formatação dá ritmo à leitura. O espaço entre os parágrafos organiza as ideias e mantém o texto confortável.\n\nO próximo parágrafo continua a leitura.\n\nEstilo de teste\nMinion 3 · 14 pt\nPrévia aproximada\nCancelar\nAplicar\nOK"
+  },
+  {
+    "dialog": "Modificar estilo candidata",
+    "tab": "Idioma",
+    "text": "Modificar estilo\nNovo estilo\nEstilo de teste\nTipo\nParágrafo\nGeral\nFonte\nParágrafo\nTabulações\nBordas e fundo\nNumeração\nIdioma\nIdioma\nTexto latino\nPortuguês (Brasil)\nPrévia\n100%\n\nO texto também organiza o pensamento.\n\nUma boa formatação dá ritmo à leitura. O espaço entre os parágrafos organiza as ideias e mantém o texto confortável.\n\nO próximo parágrafo continua a leitura.\n\nEstilo de teste\nMinion 3 · 14 pt\nPrévia aproximada\nCancelar\nAplicar\nOK"
+  },
+  {
+    "dialog": "Modificar estilo candidata",
+    "tab": "Numeração",
+    "text": "Modificar estilo\nNovo estilo\nEstilo de teste\nTipo\nParágrafo\nGeral\nFonte\nParágrafo\nTabulações\nBordas e fundo\nNumeração\nIdioma\nNova lista\nNova lista\nNumeração simples\nCriar lista\nLista vinculada\nLista\nEstilo de teste\nNível do estilo\nNível 1\nConfiguração da numeração\n\nConfigure os nove níveis, o formato dos números, a fonte, os recuos e as tabulações na janela de configuração da lista.\n\nConfigurar numeração…\n\nAs alterações só serão gravadas ao aplicar o estilo.\n\nCancelar\nAplicar\nOK"
+  },
+  {
+    "dialog": "Numeração nativa vinculada",
+    "text": "Configurações da lista\nTipo\na, b, c,...\n\tTamanho\n\t\n \n\t\n \n\t\n \nFormato Numérico\n\t\n \nSelecione o nível\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n\t\nOKCancelar\n\t\nFonte\n\nIncluir número de nível\n\nComeçar em\n\n\nLista de reinicialização\n\nAlinhamento\tem\n\n\t\n\nRecuo de texto\n\nSiga o número com\n\n\nAdicionar parada de tabulação em\n\n"
+  }
+]

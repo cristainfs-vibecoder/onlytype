@@ -1,0 +1,316 @@
+{
+  "date": "2026-10-24",
+  "scope": "Somente1040×704, claro/escuro e prévia lateral",
+  "figmaOnly": true,
+  "appChanged": false,
+  "layout": {
+    "componentSet": "390:17157",
+    "masters": {
+      "Claro": "390:16911",
+      "Escuro": "390:17034"
+    },
+    "screens": [
+      {
+        "root": "59:1169",
+        "viewport": "390:17555",
+        "borders": "390:17556",
+        "left": "390:17557",
+        "right": "390:17558",
+        "summary": "390:17559",
+        "background": "390:17570",
+        "editor": "390:17571",
+        "subnav": "390:17749",
+        "origin": "390:17727"
+      },
+      {
+        "root": "59:2930",
+        "viewport": "390:17939",
+        "borders": "390:17940",
+        "left": "390:17941",
+        "right": "390:17942",
+        "summary": "390:17943",
+        "background": "390:17954",
+        "editor": "390:17955",
+        "subnav": "390:18133",
+        "origin": "390:18111"
+      }
+    ],
+    "palettes": [
+      {
+        "root": "59:1169",
+        "base": "105:4709",
+        "foreground": "390:17485"
+      },
+      {
+        "root": "59:2930",
+        "base": "105:6414",
+        "foreground": "390:17869"
+      }
+    ],
+    "densities": [
+      0,
+      5,
+      10,
+      12,
+      15,
+      20,
+      25,
+      30,
+      35,
+      37,
+      40,
+      45,
+      50,
+      55,
+      60,
+      62,
+      65,
+      70,
+      75,
+      80,
+      85,
+      87,
+      90,
+      95,
+      100
+    ],
+    "scope": "1040×704;claro/escuro;prévia lateral",
+    "pending": "Paleta de tema, origem por lado e percursos finais serão conferidos no próximo estágio.",
+    "appChanged": false
+  },
+  "origins": {
+    "sideOrigins": [
+      {
+        "root": "59:1169",
+        "menu": "391:15754",
+        "originButton": "391:15752"
+      },
+      {
+        "root": "59:2930",
+        "menu": "391:15953",
+        "originButton": "391:15951"
+      }
+    ],
+    "hooked": 114,
+    "backgroundSet": "390:17157",
+    "backgroundVariants": 4,
+    "examples": "391:20681",
+    "defaultsPreserved": true,
+    "appChanged": false
+  },
+  "native": {
+    "borders": "API e caminho Word inspecionados aceitam none/single; não confundir a enumeração ampla de BorderType com traços renderizados no parágrafo.",
+    "shading": "37 valores calculados por GetSimpleColor equivalem a25 densidades entre0e100%. Cores de Fill/ThemeFill e Color/Unifill são independentes; tramas são reduzidas à mistura de cores neste caminho.",
+    "inheritance": "Brd é mesclado por lado inteiro; Shd também é substituído como objeto. Reset é do lado ou do preenchimento inteiro, sem simular herança de uma folha isolada.",
+    "nilPrerequisite": "CParaPr.Merge só copia Shd próprio nil quando ainda não existe Shd herdado. Reproduzir o caso nil sobre base colorida na instância integrada antes de liberar Sem fundo como override; investigar a origem, sem compensação transparente."
+  },
+  "pending": [
+    "As escolhas de HEX, luminosidade e fontes do protótipo são fixtures finitas; a aplicação precisa de entradas reais e carregamento das referências nativas.",
+    "Contagens estruturais dos seis caminhos de transação não comprovam Aplicar/Cancelar/reabrir de todos os novos campos; percurso completo ainda pendente.",
+    "Troca de catálogo/criação/cópia deve carregar/preservar referências e modificadores reais; não usar defaults do protótipo como contrato de importação.",
+    "O SDK mistura37valores em25densidades; tramas importadas equivalentes conservam o enum original quando apenas a cor mudar.",
+    "Sem fundo próprio sobre Shd herdado exige reprodução/correção nativa no fluxo de implementação; nenhuma correção de motor feita aqui.",
+    "O teto6pt é da integração vigente, não um limite demonstrado do motor. Reconferir domínio nativo/OOXML antes de ampliar ou restringir a validação."
+  ],
+  "verification": "Estrutura, paletas de tema e estados de fundo conferidos; ver themeAndStableSelectionRefinement para limites e evidências.",
+  "sourceHashes": {
+    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006",
+    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph.js": "7de3aeebbc5cd651f85e0fb1ea900a2f6a078a7780e53e3bd9530f7a19d1c44c",
+    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+  },
+  "sources": {
+    "types": "Styles.js:10304 enum amplo; apiBuilder.js:36778 só mapeia none/single; Paragraph.js:3663..3758 desenho só single",
+    "shading": "Styles.js:9967 GetSimpleColor; Paragraph.js:2616 usa cor resultante",
+    "inheritance": "Styles.js:16490..16510 troca Shd e cada Brd.side por inteiro"
+  },
+  "libraryCounts": {
+    "sets": 40,
+    "variants": 356
+  },
+  "themeAndStableSelectionRefinement": {
+    "date": "2026-10-24",
+    "scope": "1040×704, Claro/Escuro, prévia lateral, somente Figma e documentação",
+    "componentSet": "390:17157",
+    "paletteSet": "349:1629",
+    "palettes": [
+      {
+        "id": "409:15806",
+        "name": "Overlay · Paleta de tema · border · Claro",
+        "panels": [
+          {
+            "id": "409:15809",
+            "w": 340,
+            "h": 342,
+            "choices": 24
+          }
+        ],
+        "escape": true
+      },
+      {
+        "id": "409:16009",
+        "name": "Overlay · Paleta de tema · base · Claro",
+        "panels": [
+          {
+            "id": "409:16012",
+            "w": 340,
+            "h": 342,
+            "choices": 24
+          }
+        ],
+        "escape": true
+      },
+      {
+        "id": "409:16213",
+        "name": "Overlay · Paleta de tema · foreground · Claro",
+        "panels": [
+          {
+            "id": "409:16216",
+            "w": 340,
+            "h": 298,
+            "choices": 24
+          }
+        ],
+        "escape": true
+      },
+      {
+        "id": "409:16577",
+        "name": "Overlay · Paleta de tema · border · Escuro",
+        "panels": [
+          {
+            "id": "409:16580",
+            "w": 340,
+            "h": 342,
+            "choices": 24
+          }
+        ],
+        "escape": true
+      },
+      {
+        "id": "409:16756",
+        "name": "Overlay · Paleta de tema · base · Escuro",
+        "panels": [
+          {
+            "id": "409:16759",
+            "w": 340,
+            "h": 342,
+            "choices": 24
+          }
+        ],
+        "escape": true
+      },
+      {
+        "id": "409:17048",
+        "name": "Overlay · Paleta de tema · foreground · Escuro",
+        "panels": [
+          {
+            "id": "409:17051",
+            "w": 340,
+            "h": 298,
+            "choices": 24
+          }
+        ],
+        "escape": true
+      }
+    ],
+    "transport": [
+      {
+        "id": "138:11711",
+        "themeWrites": 14
+      },
+      {
+        "id": "138:12111",
+        "themeWrites": 14
+      },
+      {
+        "id": "138:11730",
+        "themeWrites": 14
+      },
+      {
+        "id": "138:11751",
+        "themeWrites": 14
+      },
+      {
+        "id": "138:12130",
+        "themeWrites": 14
+      },
+      {
+        "id": "138:12151",
+        "themeWrites": 14
+      }
+    ],
+    "themeFields": 28,
+    "fullCompositionExamples": {
+      "board": "399:4584",
+      "screens": [
+        {
+          "root": "399:4586",
+          "theme": "Claro",
+          "samples": 25,
+          "size": [
+            1040,
+            704
+          ]
+        },
+        {
+          "root": "399:4925",
+          "theme": "Escuro",
+          "samples": 25,
+          "size": [
+            1040,
+            704
+          ]
+        }
+      ]
+    },
+    "selection": {
+      "masterVariants": 4,
+      "masterSamples": 100,
+      "prototypeSamples": 50,
+      "staticExampleSamples": 50,
+      "reactionsPatched": 120,
+      "mechanism": "Cor estável em Amostra Normal; contorno e marca em camada de seleção independente, por variável booleana. Evita troca de fill ao alternar variantes."
+    },
+    "verified": [
+      "Seis paletas com16referências de tema e8cores RGB, nos três contextos e nos dois temas; estrutura lida após timeout de autoria, sem repetir a gravação.",
+      "Borda inferior com Ênfase1+25% altera apenas a cor do lado selecionado no protótipo.",
+      "Base Ênfase2 e primeiro plano Ênfase1 combinam em50%; cor base reativa fundo após Sem fundo e volta a0% nesse caso.",
+      "Alternância0→50→0→50 mantém as amostras neutras e muda contorno/marca; segunda cor fica indisponível a0%.",
+      "Sem fundo remove a amostra na prévia e indisponibiliza densidades/primeiro plano; referência de origem fica no⋯.",
+      "Capturas completas1040×704 inspecionadas nos dois temas; nenhuma tela compacta foi alterada ou capturada."
+    ],
+    "evidence": [
+      "bordas-fixo-refino-final-claro.png",
+      "fundo-fixo-refino-final-claro.png",
+      "fundo-fixo-refino-final-escuro.png",
+      "borda-tema-variacao-runtime.png",
+      "fundo-duas-cores-tema-runtime.png",
+      "fundo-nenhum-fixo-runtime.png",
+      "fundo-selecao-estavel-runtime.png"
+    ],
+    "scripts": [
+      "125-bordas-lado-em-edicao.js",
+      "126-sombreamento-opacidade-figma.js",
+      "127-fundo-exemplos-fixos.js",
+      "128-densidades-cores-vinculadas.js",
+      "129-fundo-disponibilidade-dos-campos.js",
+      "130-bordas-fundo-temas.js",
+      "131-bordas-paleta-selecao-efetiva.js",
+      "132-fundo-selecao-sem-trocar-amostra.js",
+      "133-fundo-selecao-instancias.js",
+      "134-fundo-exemplos-estados-estaveis.js"
+    ],
+    "limitations": [
+      "As escolhas de HEX, luminosidade e fontes do protótipo são fixtures finitas; a aplicação precisa de entradas reais e carregamento das referências nativas.",
+      "Contagens estruturais dos seis caminhos de transação não comprovam Aplicar/Cancelar/reabrir de todos os novos campos; percurso completo ainda pendente.",
+      "Troca de catálogo/criação/cópia deve carregar/preservar referências e modificadores reais; não usar defaults do protótipo como contrato de importação.",
+      "O SDK mistura37valores em25densidades; tramas importadas equivalentes conservam o enum original quando apenas a cor mudar.",
+      "Sem fundo próprio sobre Shd herdado exige reprodução/correção nativa no fluxo de implementação; nenhuma correção de motor feita aqui.",
+      "O teto6pt é da integração vigente, não um limite demonstrado do motor. Reconferir domínio nativo/OOXML antes de ampliar ou restringir a validação."
+    ],
+    "libraryCounts": {
+      "sets": 40,
+      "variants": 356
+    },
+    "appChanged": false
+  }
+}

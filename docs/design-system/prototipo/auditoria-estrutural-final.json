@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-24",
+  "source": "Subagente test_auditor, inspeção Figma somente leitura",
+  "scope": "Oito painéis principais no tema claro; não é recontagem de todos os overlays/temas nem teste individual das 475 entradas.",
+  "method": "Controle visível deve ter reação própria, ancestral/descendente interativo correspondente ou estado indisponível explícito.",
+  "panels": {
+    "Fonte Básico": 30,
+    "Parágrafo": 41,
+    "Geral": 17,
+    "Fonte Recursos": 409,
+    "Tabulações": 20,
+    "Bordas e fundo": 15,
+    "Numeração": 37,
+    "Idioma": 13
+  },
+  "coveredVisibleControls": 582,
+  "visibleControlsWithoutBehavior": 0,
+  "inactiveTemplates": {
+    "nodes": [
+      "120:6652",
+      "120:6673"
+    ],
+    "visibilityVariables": [
+      "VariableID:120:6651",
+      "VariableID:120:6672"
+    ],
+    "finding": "Defaults false; nenhuma reação encontrada que os torne visíveis. Não são controles alcançáveis. Grupo visível 120:6631 contém as três ações reais."
+  },
+  "presentationEvidence": "estado.json#presentation24Oct",
+  "externalReview": "Claude CLI indisponível por política da organização; não é revisão externa aprovada."
+}

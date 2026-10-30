@@ -1,0 +1,380 @@
+{
+  "date": "2026-10-24",
+  "figmaOnly": true,
+  "implementationChanged": false,
+  "scope": "1040×704; claro/escuro, prévia lateral",
+  "resources": {
+    "loadingStates": [
+      "91:4296",
+      "91:5162",
+      "91:9007",
+      "91:9873"
+    ],
+    "groupSet": "374:16713",
+    "masters": {
+      "Claro": "374:16635",
+      "Escuro": "374:16674"
+    },
+    "groupIds": [
+      "374:16796",
+      "374:16841",
+      "374:16886",
+      "374:16931",
+      "374:16976",
+      "374:17104",
+      "374:17149",
+      "374:17194",
+      "374:17239",
+      "374:17284"
+    ],
+    "headerIds": [
+      "374:16714",
+      "374:17022"
+    ],
+    "menus": [
+      "374:16715",
+      "374:16745",
+      "374:17023",
+      "374:17053"
+    ],
+    "removedFeatureRows": [
+      "90:2259",
+      "90:2481",
+      "90:5295",
+      "90:5469",
+      "90:6668",
+      "90:7401",
+      "90:8530",
+      "90:8704",
+      "90:10195",
+      "90:10369",
+      "90:11559",
+      "90:12291"
+    ],
+    "navigationPatched": 4,
+    "transactions": 12,
+    "newFeatureVars": [
+      "rascunho/feature/clig/own",
+      "rascunho/feature/clig/origin",
+      "rascunho/feature/clig/on",
+      "rascunho/feature/clig/off",
+      "aplicado/feature/clig/own",
+      "aplicado/feature/clig/origin",
+      "aplicado/feature/clig/on",
+      "aplicado/feature/clig/off",
+      "rascunho/feature/hlig/own",
+      "rascunho/feature/hlig/origin",
+      "rascunho/feature/hlig/on",
+      "rascunho/feature/hlig/off",
+      "aplicado/feature/hlig/own",
+      "aplicado/feature/hlig/origin",
+      "aplicado/feature/hlig/on",
+      "aplicado/feature/hlig/off"
+    ],
+    "slotVariable": "VariableID:374:16611",
+    "scope": "Somente fixo 1040×704; duas cores",
+    "implementationChanged": false
+  },
+  "states": {
+    "library": [
+      {
+        "id": "100:788",
+        "name": "ONLYOFFICE / Tachado",
+        "variants": 20,
+        "width": 624,
+        "height": 376,
+        "normalDefault": "100:782"
+      },
+      {
+        "id": "100:951",
+        "name": "ONLYOFFICE / Caixa",
+        "variants": 12,
+        "width": 624,
+        "height": 232,
+        "normalDefault": "100:945"
+      },
+      {
+        "id": "28:950",
+        "name": "ONLYOFFICE / Barra de formato",
+        "variants": 24,
+        "width": 656,
+        "height": 2416,
+        "normalDefault": "27:954"
+      },
+      {
+        "id": "374:16713",
+        "name": "ONLYOFFICE / Ligaturas",
+        "variants": 4,
+        "width": 1280,
+        "height": 384,
+        "normalDefault": "374:16635"
+      }
+    ],
+    "boundCount": 624,
+    "originsConsultable": 264,
+    "featureMenus": 268,
+    "menuWritesGuarded": 578,
+    "translated": 208,
+    "states": [
+      "91:4296",
+      "91:5162",
+      "91:9007",
+      "91:9873"
+    ],
+    "implementationChanged": false
+  },
+  "structure": {
+    "screens": [
+      {
+        "id": "59:755",
+        "size": [
+          1040,
+          704
+        ],
+        "after": [],
+        "englishRemaining": 0
+      },
+      {
+        "id": "59:2529",
+        "size": [
+          1040,
+          704
+        ],
+        "after": [],
+        "englishRemaining": 0
+      },
+      {
+        "id": "91:4296",
+        "size": [
+          1040,
+          704
+        ],
+        "after": [
+          {
+            "trigger": {
+              "type": "AFTER_TIMEOUT",
+              "timeout": 1.2000000476837158
+            },
+            "actions": [
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [
+                  {
+                    "destination": "91:5162",
+                    "navigation": "NAVIGATE"
+                  }
+                ],
+                [
+                  {
+                    "destination": "59:755",
+                    "navigation": "NAVIGATE"
+                  }
+                ]
+              ]
+            ]
+          }
+        ],
+        "englishRemaining": 0
+      },
+      {
+        "id": "91:9007",
+        "size": [
+          1040,
+          704
+        ],
+        "after": [
+          {
+            "trigger": {
+              "type": "AFTER_TIMEOUT",
+              "timeout": 1.2000000476837158
+            },
+            "actions": [
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [],
+                []
+              ],
+              [
+                [
+                  {
+                    "destination": "91:9873",
+                    "navigation": "NAVIGATE"
+                  }
+                ],
+                [
+                  {
+                    "destination": "59:2529",
+                    "navigation": "NAVIGATE"
+                  }
+                ]
+              ]
+            ]
+          }
+        ],
+        "englishRemaining": 0
+      }
+    ],
+    "componentSets": 39,
+    "variants": 352
+  },
+  "runtime": {
+    "verified": [
+      "Entrada por Fonte>Recursos termina no catálogo após carregamento; tela fixa escura",
+      "Clique em Contextuais altera a marca e sinaliza alteração pendente",
+      "Campos enumerados exibem Desativado em vez de Herdado / padrão"
+    ],
+    "pending": [
+      "Cancelar/reabrir das novas ligaturas não validado",
+      "Consulta de cada escrita e vinculados ainda requer percurso representativo",
+      "Observação de retorno aParágrafo não foi isolada das transições seguintes. Alvos estruturais deAplicar corretos; conferir término de um único percurso antes de outra ação."
+    ],
+    "applyStructuralTargets": {
+      "47:17": "47:3",
+      "59:1809": "59:1795",
+      "59:769": "59:755",
+      "59:2543": "59:2529"
+    }
+  },
+  "nativeContract": {
+    "catalogScope": "Consultar fonte altera só a consulta. FontFeatures continua global ao texto. Resolver RFonts por escrita; CS usa BoldCS/ItalicCS, demais slots Bold/Italic. Os cinco catálogos do Figma são amostras, não o catálogo completo da implementação.",
+    "ligatures": "Um grupo para liga/clig/dlig/hlig. Ler a máscara nativa de quatro bits (16 combinações) junto aos overrides FontFeatures compilados. Extensões passam flags primeiro, tags explícitas depois. Editar CTextPr copiado, preservar os outros bits/tags; se a tag efetiva sobrepõe o bit editado, manter seu novo valor coerente. Não criar overrides desnecessários. Reset do grupo remove Ligatures próprio e apenas as quatro tags próprias; zero não é ausência.",
+    "effect": "Espaçamento não nulo/comb suprime a máscara no shaping nativo, e escrita árabe força comuns. Tags da extensão podem sobrepor flags. A preferência não garante glifo diferente em toda fonte.",
+    "linked": "Guardas da integração vigente impedem edição textual de vinculado; não é ausência de capacidade do motor. Política completa de edição do par ainda pendente.",
+    "colorsAndEffects": "Unifill é consumido como RGBA no corpo Word e compartilha o controle Cor. SetTextFill/SetOutLine existem para CDE e contextos TextArt; efeito no corpo do documento continua não demonstrado. Não descartar os itens da auditoria.",
+    "fixture": "Comuns inicialmente marcado é valor demonstrativo do protótipo, não default global certificado do motor."
+  },
+  "libraryCounts": {
+    "sets": 39,
+    "variants": 352
+  }
+}

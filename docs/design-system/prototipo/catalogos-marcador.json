@@ -1,0 +1,1412 @@
+[
+  {
+    "family": "Minion 3",
+    "bold": false,
+    "italic": false,
+    "postscript": "Minion3-Regular",
+    "style": "Regular",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 35
+      },
+      {
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes",
+        "options": 1
+      },
+      {
+        "tag": "calt",
+        "label": "Alternativas contextuais",
+        "options": 1
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "cv01",
+        "label": "Variante de caractere 1",
+        "options": 1
+      },
+      {
+        "tag": "cv02",
+        "label": "Variante de caractere 2",
+        "options": 1
+      },
+      {
+        "tag": "cv03",
+        "label": "Variante de caractere 3",
+        "options": 1
+      },
+      {
+        "tag": "cv04",
+        "label": "Variante de caractere 4",
+        "options": 1
+      },
+      {
+        "tag": "cv05",
+        "label": "Variante de caractere 5",
+        "options": 1
+      },
+      {
+        "tag": "cv06",
+        "label": "Variante de caractere 6",
+        "options": 1
+      },
+      {
+        "tag": "cv07",
+        "label": "Variante de caractere 7",
+        "options": 1
+      },
+      {
+        "tag": "cv08",
+        "label": "Variante de caractere 8",
+        "options": 1
+      },
+      {
+        "tag": "cv09",
+        "label": "Variante de caractere 9",
+        "options": 1
+      },
+      {
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias",
+        "options": 1
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "fina",
+        "label": "Formas finais",
+        "options": 0
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "hist",
+        "label": "Formas históricas",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "ornm",
+        "label": "Ornamentos",
+        "options": 34
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "smcp",
+        "label": "Versaletes",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3",
+        "options": 1
+      },
+      {
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4",
+        "options": 1
+      },
+      {
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5",
+        "options": 1
+      },
+      {
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6",
+        "options": 1
+      },
+      {
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7",
+        "options": 1
+      },
+      {
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  },
+  {
+    "family": "Minion 3",
+    "bold": true,
+    "italic": false,
+    "postscript": "Minion3-Bold",
+    "style": "Bold",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 35
+      },
+      {
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes",
+        "options": 1
+      },
+      {
+        "tag": "calt",
+        "label": "Alternativas contextuais",
+        "options": 1
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "cv01",
+        "label": "Variante de caractere 1",
+        "options": 1
+      },
+      {
+        "tag": "cv02",
+        "label": "Variante de caractere 2",
+        "options": 1
+      },
+      {
+        "tag": "cv03",
+        "label": "Variante de caractere 3",
+        "options": 1
+      },
+      {
+        "tag": "cv04",
+        "label": "Variante de caractere 4",
+        "options": 1
+      },
+      {
+        "tag": "cv05",
+        "label": "Variante de caractere 5",
+        "options": 1
+      },
+      {
+        "tag": "cv06",
+        "label": "Variante de caractere 6",
+        "options": 1
+      },
+      {
+        "tag": "cv07",
+        "label": "Variante de caractere 7",
+        "options": 1
+      },
+      {
+        "tag": "cv08",
+        "label": "Variante de caractere 8",
+        "options": 1
+      },
+      {
+        "tag": "cv09",
+        "label": "Variante de caractere 9",
+        "options": 1
+      },
+      {
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias",
+        "options": 1
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "fina",
+        "label": "Formas finais",
+        "options": 0
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "hist",
+        "label": "Formas históricas",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "ornm",
+        "label": "Ornamentos",
+        "options": 34
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "smcp",
+        "label": "Versaletes",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3",
+        "options": 1
+      },
+      {
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4",
+        "options": 1
+      },
+      {
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5",
+        "options": 1
+      },
+      {
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6",
+        "options": 1
+      },
+      {
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7",
+        "options": 1
+      },
+      {
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  },
+  {
+    "family": "Minion 3",
+    "bold": false,
+    "italic": true,
+    "postscript": "Minion3-Italic",
+    "style": "Italic",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 35
+      },
+      {
+        "tag": "calt",
+        "label": "Alternativas contextuais",
+        "options": 1
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "cv01",
+        "label": "Variante de caractere 1",
+        "options": 1
+      },
+      {
+        "tag": "cv02",
+        "label": "Variante de caractere 2",
+        "options": 1
+      },
+      {
+        "tag": "cv03",
+        "label": "Variante de caractere 3",
+        "options": 1
+      },
+      {
+        "tag": "cv04",
+        "label": "Variante de caractere 4",
+        "options": 1
+      },
+      {
+        "tag": "cv05",
+        "label": "Variante de caractere 5",
+        "options": 1
+      },
+      {
+        "tag": "cv06",
+        "label": "Variante de caractere 6",
+        "options": 1
+      },
+      {
+        "tag": "cv07",
+        "label": "Variante de caractere 7",
+        "options": 1
+      },
+      {
+        "tag": "cv08",
+        "label": "Variante de caractere 8",
+        "options": 1
+      },
+      {
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias",
+        "options": 1
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "fina",
+        "label": "Formas finais",
+        "options": 0
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "hist",
+        "label": "Formas históricas",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "ornm",
+        "label": "Ornamentos",
+        "options": 34
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3",
+        "options": 1
+      },
+      {
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4",
+        "options": 1
+      },
+      {
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5",
+        "options": 1
+      },
+      {
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6",
+        "options": 1
+      },
+      {
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7",
+        "options": 1
+      },
+      {
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "swsh",
+        "label": "Letras ornamentais",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  },
+  {
+    "family": "Source Serif 4",
+    "bold": false,
+    "italic": false,
+    "postscript": "SourceSerif4-Regular",
+    "style": "Regular",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 9
+      },
+      {
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes",
+        "options": 1
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "smcp",
+        "label": "Versaletes",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  },
+  {
+    "family": "Source Serif 4",
+    "bold": true,
+    "italic": false,
+    "postscript": "SourceSerif4-Bold",
+    "style": "Bold",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 9
+      },
+      {
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes",
+        "options": 1
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "smcp",
+        "label": "Versaletes",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  },
+  {
+    "family": "Source Serif 4",
+    "bold": false,
+    "italic": true,
+    "postscript": "SourceSerif4-Italic",
+    "style": "Italic",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 8
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  },
+  {
+    "family": "Zapf Dingbats",
+    "bold": false,
+    "italic": false,
+    "postscript": "ZapfDingbatsITC",
+    "style": "Regular",
+    "features": []
+  },
+  {
+    "family": "Minion 3",
+    "bold": true,
+    "italic": true,
+    "postscript": "Minion3-BoldItalic",
+    "style": "Bold Italic",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 35
+      },
+      {
+        "tag": "calt",
+        "label": "Alternativas contextuais",
+        "options": 1
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "cv01",
+        "label": "Variante de caractere 1",
+        "options": 1
+      },
+      {
+        "tag": "cv02",
+        "label": "Variante de caractere 2",
+        "options": 1
+      },
+      {
+        "tag": "cv03",
+        "label": "Variante de caractere 3",
+        "options": 1
+      },
+      {
+        "tag": "cv04",
+        "label": "Variante de caractere 4",
+        "options": 1
+      },
+      {
+        "tag": "cv05",
+        "label": "Variante de caractere 5",
+        "options": 1
+      },
+      {
+        "tag": "cv06",
+        "label": "Variante de caractere 6",
+        "options": 1
+      },
+      {
+        "tag": "cv07",
+        "label": "Variante de caractere 7",
+        "options": 1
+      },
+      {
+        "tag": "cv08",
+        "label": "Variante de caractere 8",
+        "options": 1
+      },
+      {
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias",
+        "options": 1
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "fina",
+        "label": "Formas finais",
+        "options": 0
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "hist",
+        "label": "Formas históricas",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "ornm",
+        "label": "Ornamentos",
+        "options": 34
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3",
+        "options": 1
+      },
+      {
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4",
+        "options": 1
+      },
+      {
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5",
+        "options": 1
+      },
+      {
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6",
+        "options": 1
+      },
+      {
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7",
+        "options": 1
+      },
+      {
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "swsh",
+        "label": "Letras ornamentais",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  },
+  {
+    "family": "Source Serif 4",
+    "bold": true,
+    "italic": true,
+    "postscript": "SourceSerif4-BoldItalic",
+    "style": "Bold Italic",
+    "features": [
+      {
+        "tag": "aalt",
+        "label": "Glifos alternativos",
+        "options": 8
+      },
+      {
+        "tag": "case",
+        "label": "Pontuação para maiúsculas",
+        "options": 1
+      },
+      {
+        "tag": "ccmp",
+        "label": "Composição de caracteres",
+        "options": 0
+      },
+      {
+        "tag": "dnom",
+        "label": "Denominadores",
+        "options": 1
+      },
+      {
+        "tag": "frac",
+        "label": "Frações",
+        "options": 1
+      },
+      {
+        "tag": "kern",
+        "label": "Ajuste entre pares",
+        "options": 1
+      },
+      {
+        "tag": "liga",
+        "label": "Ligaturas comuns",
+        "options": 1
+      },
+      {
+        "tag": "lnum",
+        "label": "Números alinhados",
+        "options": 1
+      },
+      {
+        "tag": "locl",
+        "label": "Formas localizadas",
+        "options": 0
+      },
+      {
+        "tag": "mark",
+        "label": "Posicionamento de marcas",
+        "options": 0
+      },
+      {
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas",
+        "options": 0
+      },
+      {
+        "tag": "numr",
+        "label": "Numeradores",
+        "options": 1
+      },
+      {
+        "tag": "onum",
+        "label": "Números antigos",
+        "options": 1
+      },
+      {
+        "tag": "ordn",
+        "label": "Ordinais",
+        "options": 1
+      },
+      {
+        "tag": "pnum",
+        "label": "Números proporcionais",
+        "options": 1
+      },
+      {
+        "tag": "sinf",
+        "label": "Inferiores científicos",
+        "options": 1
+      },
+      {
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1",
+        "options": 1
+      },
+      {
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2",
+        "options": 1
+      },
+      {
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3",
+        "options": 1
+      },
+      {
+        "tag": "subs",
+        "label": "Subscritos",
+        "options": 1
+      },
+      {
+        "tag": "sups",
+        "label": "Sobrescritos",
+        "options": 1
+      },
+      {
+        "tag": "tnum",
+        "label": "Números tabulares",
+        "options": 1
+      },
+      {
+        "tag": "zero",
+        "label": "Zero cortado",
+        "options": 1
+      }
+    ]
+  }
+]
