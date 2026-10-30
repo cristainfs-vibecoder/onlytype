@@ -13,8 +13,8 @@ async function json(path) {
 // One transaction covers the SDK, native converter and its revision metadata.
 // Blobs retain exact rollback bytes; gzip identity uses the uncompressed payload.
 export async function installFontFeatures({ directory, names, derived = [], mode, source, revision, baseline,
-  readAsset, putAsset, flush, ensureIdle }) {
-  if (!['enable', 'disable', 'verify', 'sync'].includes(mode)) throw Error('Unknown font installation operation');
+  readAsset, putAsset, flush, ensureIdle, snapshotPath }) {
+  if (!['enable', 'disable', 'verify', 'sync', 'restore'].includes(mode)) throw Error('Unknown font installation operation');
   const path = join(directory, 'state.json');
   let state = await json(path);
   if (!state && ['verify', 'sync', 'disable'].includes(mode)) return { enabled: false, verified: true };
@@ -79,10 +79,19 @@ export async function installFontFeatures({ directory, names, derived = [], mode
     await atomicWrite(join(directory, 'originals.json'), JSON.stringify(originals));
   }
   const originalSet = await load(originals.assets); // Check every rollback blob before mutation.
-  const desired = mode === 'enable' ? source : originalSet;
+  let desired = mode === 'enable' ? source : originalSet;
+  if (mode === 'restore') {
+    const saved = typeof snapshotPath === 'string' ? await json(snapshotPath) : null;
+    if (!saved || saved.version !== '10.0.0-169' || !saved.enabled || !saved.ready || saved.installing ||
+      !/^[a-f0-9]{64}$/.test(saved.revision) || !saved.current ||
+      JSON.stringify(Object.keys(saved.current).sort()) !== JSON.stringify([...names].sort()))
+      throw Error('Invalid font revision snapshot');
+    desired = await load(saved.current);
+    revision = saved.revision;
+  }
   const after = await store(desired);
   const previous = state || { enabled: false, ready: false, version: '10.0.0-169', current: before, installing: false };
-  const target = { enabled: mode === 'enable', ready: mode === 'enable', version: '10.0.0-169', revision,
+  const target = { enabled: mode !== 'disable', ready: mode !== 'disable', version: '10.0.0-169', revision,
     current: after, installing: false };
   const journal = { ...previous, ready: false, installing: true, transaction: { before, after, previous, target } };
   await atomicWrite(path, JSON.stringify(journal));

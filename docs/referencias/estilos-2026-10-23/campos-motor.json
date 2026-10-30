@@ -1,0 +1,259 @@
+{
+  "CStyle": {
+    "line": 244,
+    "fields": [
+      "Id",
+      "Parent",
+      "StyleId",
+      "Name",
+      "BasedOn",
+      "Next",
+      "Type",
+      "Link",
+      "Custom",
+      "NoIndentAfter",
+      "qFormat",
+      "uiPriority",
+      "hidden",
+      "semiHidden",
+      "unhideWhenUsed",
+      "TextPr",
+      "ParaPr",
+      "TablePr",
+      "TableRowPr",
+      "TableCellPr"
+    ]
+  },
+  "CTextPr": {
+    "line": 13095,
+    "fields": [
+      "Bold",
+      "Italic",
+      "Strikeout",
+      "Underline",
+      "FontFamily",
+      "FontSize",
+      "Color",
+      "VertAlign",
+      "HighLight",
+      "RStyle",
+      "Spacing",
+      "DStrikeout",
+      "Caps",
+      "SmallCaps",
+      "Position",
+      "RFonts",
+      "BoldCS",
+      "ItalicCS",
+      "FontSizeCS",
+      "CS",
+      "RTL",
+      "Lang",
+      "Unifill",
+      "FontRef",
+      "Shd",
+      "Vanish",
+      "Ligatures",
+      "FontFeatures",
+      "TextOutline",
+      "TextFill",
+      "HighlightColor",
+      "FontScale",
+      "FontSizeOrig",
+      "FontSizeCSOrig",
+      "PrChange",
+      "ReviewInfo"
+    ]
+  },
+  "CParaPr": {
+    "line": 16298,
+    "fields": [
+      "Bidi",
+      "ContextualSpacing",
+      "Ind",
+      "Jc",
+      "KeepLines",
+      "KeepNext",
+      "PageBreakBefore",
+      "Spacing",
+      "Shd",
+      "Brd",
+      "WidowControl",
+      "Tabs",
+      "NumPr",
+      "PStyle",
+      "FramePr",
+      "OutlineLvl",
+      "DefaultRunPr",
+      "Bullet",
+      "Lvl",
+      "DefaultTab",
+      "LnSpcReduction",
+      "PrChange",
+      "ReviewInfo",
+      "SuppressLineNumbers"
+    ]
+  },
+  "CRFonts": {
+    "line": 12518,
+    "fields": [
+      "Ascii",
+      "EastAsia",
+      "HAnsi",
+      "CS",
+      "Hint",
+      "AsciiTheme",
+      "EastAsiaTheme",
+      "HAnsiTheme",
+      "CSTheme"
+    ]
+  },
+  "CLang": {
+    "line": 12944,
+    "fields": [
+      "Bidi",
+      "EastAsia",
+      "Val"
+    ]
+  },
+  "CParaInd": {
+    "line": 15665,
+    "fields": [
+      "Left",
+      "Right",
+      "FirstLine"
+    ]
+  },
+  "CParaTab": {
+    "line": 15450,
+    "fields": [
+      "Value",
+      "Pos",
+      "Leader"
+    ]
+  },
+  "CDocumentBorder": {
+    "line": 10509,
+    "fields": [
+      "Color",
+      "Unifill",
+      "LineRef",
+      "Space",
+      "Size",
+      "Value"
+    ]
+  },
+  "CDocumentShd": {
+    "line": 9793,
+    "fields": [
+      "Value",
+      "Color",
+      "Fill",
+      "Unifill",
+      "FillRef",
+      "ThemeFill"
+    ]
+  },
+  "CTablePr": {
+    "line": 10957,
+    "fields": [
+      "TableStyleColBandSize",
+      "TableStyleRowBandSize",
+      "Jc",
+      "Shd",
+      "TableBorders",
+      "TableCellMar",
+      "TableCellSpacing",
+      "TableInd",
+      "TableW",
+      "TableLayout",
+      "TableDescription",
+      "TableCaption",
+      "PrChange",
+      "ReviewInfo"
+    ]
+  },
+  "CTableRowPr": {
+    "line": 11658,
+    "fields": [
+      "CantSplit",
+      "GridAfter",
+      "GridBefore",
+      "Jc",
+      "TableCellSpacing",
+      "Height",
+      "WAfter",
+      "WBefore",
+      "TableHeader",
+      "PrChange",
+      "ReviewInfo"
+    ]
+  },
+  "CTableCellPr": {
+    "line": 11950,
+    "fields": [
+      "GridSpan",
+      "Shd",
+      "TableCellMar",
+      "TableCellBorders",
+      "TableCellW",
+      "VAlign",
+      "VMerge",
+      "TextDirection",
+      "NoWrap",
+      "HMerge",
+      "PrChange",
+      "ReviewInfo"
+    ]
+  },
+  "CFramePr": {
+    "line": 15904,
+    "fields": [
+      "DropCap",
+      "H",
+      "HAnchor",
+      "HRule",
+      "HSpace",
+      "Lines",
+      "VAnchor",
+      "VSpace",
+      "W",
+      "Wrap",
+      "X",
+      "XAlign",
+      "Y",
+      "YAlign"
+    ]
+  },
+  "CNumberingLvl": {
+    "line": 38,
+    "fields": [
+      "Jc",
+      "Format",
+      "PStyle",
+      "Start",
+      "Restart",
+      "Suff",
+      "TextPr",
+      "ParaPr",
+      "LvlText",
+      "Legacy",
+      "IsLgl"
+    ]
+  },
+  "ParaSpacing": {
+    "line": 44,
+    "fields": [
+      "Line",
+      "LineRule",
+      "Before",
+      "BeforePct",
+      "BeforeAutoSpacing",
+      "After",
+      "AfterPct",
+      "AfterAutoSpacing",
+      "BeforeLines",
+      "AfterLines"
+    ]
+  }
+}

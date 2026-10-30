@@ -1,0 +1,11 @@
+--- /Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/release-audit-20261023/before/App.jsx	2026-10-23 08:17:55
++++ /Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/App.jsx	2026-10-23 08:17:55
+@@ -101,7 +101,7 @@
+     });
+     return () => { mounted = false; };
+   }, []);
+-  useEffect(() => { dialog.current?.querySelector('[role=tab][aria-selected=true]')?.focus(); }, []);
++  useEffect(() => { if (!busy) dialog.current?.querySelector('[role=tab][aria-selected=true]')?.focus(); }, [busy]);
+   useEffect(() => {
+     const cancel = event => {
+       if (event.key !== 'Escape' || event.defaultPrevented || busy) return;

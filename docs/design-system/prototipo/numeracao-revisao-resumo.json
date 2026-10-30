@@ -1,0 +1,331 @@
+{
+  "date": "2026-10-24",
+  "frames": {
+    "claro": "59:1406",
+    "escuro": "59:3157",
+    "compactClaro": "135:25730",
+    "compactEscuro": "135:27806"
+  },
+  "components": [
+    {
+      "id": "7:209",
+      "name": "ONLYOFFICE / Seção",
+      "properties": {
+        "Título livre#218:80": {
+          "type": "TEXT",
+          "defaultValue": "Seção"
+        },
+        "Tema": {
+          "type": "VARIANT",
+          "defaultValue": "Claro",
+          "variantOptions": [
+            "Claro",
+            "Escuro"
+          ]
+        },
+        "Conteúdo": {
+          "type": "VARIANT",
+          "defaultValue": "Exemplo",
+          "variantOptions": [
+            "Exemplo",
+            "Livre"
+          ]
+        }
+      },
+      "variants": [
+        {
+          "id": "7:207",
+          "name": "Tema=Claro, Conteúdo=Exemplo",
+          "width": 284,
+          "height": 134
+        },
+        {
+          "id": "7:208",
+          "name": "Tema=Escuro, Conteúdo=Exemplo",
+          "width": 284,
+          "height": 134
+        },
+        {
+          "id": "218:1418",
+          "name": "Tema=Claro, Conteúdo=Livre",
+          "width": 672,
+          "height": 164
+        },
+        {
+          "id": "218:1431",
+          "name": "Tema=Escuro, Conteúdo=Livre",
+          "width": 672,
+          "height": 164
+        }
+      ]
+    },
+    {
+      "id": "218:1776",
+      "name": "ONLYOFFICE / Vínculo de estilo por nível",
+      "properties": {
+        "Rótulo do vínculo#218:83": {
+          "type": "TEXT",
+          "defaultValue": "Estilo do nível 2"
+        },
+        "Estilo vinculado#218:90": {
+          "type": "TEXT",
+          "defaultValue": "Título 2"
+        },
+        "Nível 1 selecionado#218:97": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Nível 2 selecionado#218:104": {
+          "type": "BOOLEAN",
+          "defaultValue": true
+        },
+        "Nível 3 selecionado#218:111": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Nível 4 selecionado#218:118": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Nível 5 selecionado#218:125": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Nível 6 selecionado#218:132": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Nível 7 selecionado#218:139": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Nível 8 selecionado#218:146": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Nível 9 selecionado#218:153": {
+          "type": "BOOLEAN",
+          "defaultValue": false
+        },
+        "Tema": {
+          "type": "VARIANT",
+          "defaultValue": "Claro",
+          "variantOptions": [
+            "Claro",
+            "Escuro"
+          ]
+        },
+        "Estado": {
+          "type": "VARIANT",
+          "defaultValue": "Vinculado",
+          "variantOptions": [
+            "Vinculado",
+            "Indisponível",
+            "Conflito"
+          ]
+        }
+      },
+      "variants": [
+        {
+          "id": "218:1444",
+          "name": "Tema=Claro, Estado=Vinculado",
+          "width": 416,
+          "height": 76
+        },
+        {
+          "id": "218:1499",
+          "name": "Tema=Claro, Estado=Indisponível",
+          "width": 416,
+          "height": 76
+        },
+        {
+          "id": "218:1554",
+          "name": "Tema=Claro, Estado=Conflito",
+          "width": 416,
+          "height": 108
+        },
+        {
+          "id": "218:1610",
+          "name": "Tema=Escuro, Estado=Vinculado",
+          "width": 416,
+          "height": 76
+        },
+        {
+          "id": "218:1665",
+          "name": "Tema=Escuro, Estado=Indisponível",
+          "width": 416,
+          "height": 76
+        },
+        {
+          "id": "218:1720",
+          "name": "Tema=Escuro, Estado=Conflito",
+          "width": 416,
+          "height": 108
+        }
+      ]
+    },
+    {
+      "id": "218:1803",
+      "name": "ONLYOFFICE / Cabeçalho recolhível",
+      "properties": {
+        "Título#218:160": {
+          "type": "TEXT",
+          "defaultValue": "Recursos da fonte"
+        },
+        "Tema": {
+          "type": "VARIANT",
+          "defaultValue": "Claro",
+          "variantOptions": [
+            "Claro",
+            "Escuro"
+          ]
+        },
+        "Estado": {
+          "type": "VARIANT",
+          "defaultValue": "Recolhido",
+          "variantOptions": [
+            "Recolhido",
+            "Expandido"
+          ]
+        }
+      },
+      "variants": [
+        {
+          "id": "218:1783",
+          "name": "Tema=Claro, Estado=Recolhido",
+          "width": 304,
+          "height": 32
+        },
+        {
+          "id": "218:1788",
+          "name": "Tema=Claro, Estado=Expandido",
+          "width": 304,
+          "height": 32
+        },
+        {
+          "id": "218:1793",
+          "name": "Tema=Escuro, Estado=Recolhido",
+          "width": 304,
+          "height": 32
+        },
+        {
+          "id": "218:1798",
+          "name": "Tema=Escuro, Estado=Expandido",
+          "width": 304,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "id": "229:1179",
+      "name": "ONLYOFFICE / Caixa de seleção",
+      "properties": {
+        "Rótulo#229:0": {
+          "type": "TEXT",
+          "defaultValue": "Tabulação em"
+        },
+        "Tema": {
+          "type": "VARIANT",
+          "defaultValue": "Claro",
+          "variantOptions": [
+            "Claro",
+            "Escuro"
+          ]
+        },
+        "Estado": {
+          "type": "VARIANT",
+          "defaultValue": "Normal",
+          "variantOptions": [
+            "Normal",
+            "Indisponível"
+          ]
+        },
+        "Marcado": {
+          "type": "VARIANT",
+          "defaultValue": "Não",
+          "variantOptions": [
+            "Não",
+            "Sim"
+          ]
+        }
+      },
+      "variants": [
+        {
+          "id": "229:1151",
+          "name": "Tema=Claro, Estado=Normal, Marcado=Não",
+          "width": 168,
+          "height": 32
+        },
+        {
+          "id": "229:1154",
+          "name": "Tema=Claro, Estado=Normal, Marcado=Sim",
+          "width": 168,
+          "height": 32
+        },
+        {
+          "id": "229:1158",
+          "name": "Tema=Claro, Estado=Indisponível, Marcado=Não",
+          "width": 168,
+          "height": 32
+        },
+        {
+          "id": "229:1161",
+          "name": "Tema=Claro, Estado=Indisponível, Marcado=Sim",
+          "width": 168,
+          "height": 32
+        },
+        {
+          "id": "229:1165",
+          "name": "Tema=Escuro, Estado=Normal, Marcado=Não",
+          "width": 168,
+          "height": 32
+        },
+        {
+          "id": "229:1168",
+          "name": "Tema=Escuro, Estado=Normal, Marcado=Sim",
+          "width": 168,
+          "height": 32
+        },
+        {
+          "id": "229:1172",
+          "name": "Tema=Escuro, Estado=Indisponível, Marcado=Não",
+          "width": 168,
+          "height": 32
+        },
+        {
+          "id": "229:1175",
+          "name": "Tema=Escuro, Estado=Indisponível, Marcado=Sim",
+          "width": 168,
+          "height": 32
+        }
+      ]
+    }
+  ],
+  "componentSets": 33,
+  "variants": 264,
+  "examples": "228:1448",
+  "record": "prototipo/numeracao-conceito-ids.json",
+  "approvedConcept": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
+  "grouping": [
+    "Lista e níveis",
+    "Formato",
+    "Fonte do número",
+    "Posição e tabulação"
+  ],
+  "binding": "Estilo de parágrafo principal por nível1–9; distinto de Nível deste estilo e da fonte do número; rascunho por nível, conflitos e reassociação explícita.",
+  "verification": [
+    "Alternância2/3/2 conserva o estilo selecionado.",
+    "Aplicar confirma; alteração posterior/Cancelar/reabrir restaura o vínculo aplicado.",
+    "Reassociar Título3 ao nível2 libera o nível3.",
+    "Rolagem dos controles mantém prévia à direita.",
+    "Capturas do painel principal escuro, compacto claro e exemplos de componentes nos dois temas."
+  ],
+  "limitations": [
+    "Protótipo Figma com catálogo finito de estilos; busca livre e IDs reais pertencem à implementação.",
+    "Recursos OpenType do marcador preservados no motor; accordion é proposta sem editor conectado.",
+    "Posicionamento de menus no Figma é predefinido e não acompanha dinamicamente a rolagem.",
+    "Fonte/tamanho herdados usam amostra demonstrativa; resolver valor efetivo pela família e face reais na implementação.",
+    "Não houve testes em documentos, teclado integral, leitor de tela ou axe-core nesta rodada."
+  ],
+  "implementationChanged": false
+}

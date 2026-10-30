@@ -1,0 +1,585 @@
+{
+  "date": "2026-10-24",
+  "status": "Aplicado no Figma; sem implementação no aplicativo",
+  "sourceConcept": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
+  "library": {
+    "sets": 30,
+    "variants": 244,
+    "auto": {
+      "id": "119:1128",
+      "name": "ONLYOFFICE / Espaçamento automático",
+      "variants": [
+        {
+          "id": "119:1124",
+          "name": "Valor=Manual, Tema=Claro",
+          "size": [
+            72,
+            32
+          ],
+          "cells": [
+            "Automático"
+          ]
+        },
+        {
+          "id": "119:1125",
+          "name": "Valor=Manual, Tema=Escuro",
+          "size": [
+            72,
+            32
+          ],
+          "cells": [
+            "Automático"
+          ]
+        },
+        {
+          "id": "119:1126",
+          "name": "Valor=Automático, Tema=Claro",
+          "size": [
+            72,
+            32
+          ],
+          "cells": [
+            "Automático"
+          ]
+        },
+        {
+          "id": "119:1127",
+          "name": "Valor=Automático, Tema=Escuro",
+          "size": [
+            72,
+            32
+          ],
+          "cells": [
+            "Automático"
+          ]
+        }
+      ]
+    },
+    "borders": {
+      "id": "100:1104",
+      "variants": [
+        {
+          "id": "100:1102",
+          "name": "Tema=Claro, Tamanho=Regular",
+          "size": [
+            272,
+            336
+          ]
+        },
+        {
+          "id": "100:1103",
+          "name": "Tema=Escuro, Tamanho=Regular",
+          "size": [
+            272,
+            336
+          ]
+        },
+        {
+          "id": "204:997",
+          "name": "Tema=Claro, Tamanho=Compacto",
+          "size": [
+            200,
+            272
+          ]
+        },
+        {
+          "id": "204:1058",
+          "name": "Tema=Escuro, Tamanho=Compacto",
+          "size": [
+            200,
+            272
+          ]
+        }
+      ]
+    }
+  },
+  "screens": [
+    {
+      "id": "47:3",
+      "name": "Protótipo · Fonte Básico · Claro",
+      "overflow": [],
+      "auto": [],
+      "preview": "47:4"
+    },
+    {
+      "id": "59:1795",
+      "name": "Protótipo · Fonte Básico · Escuro",
+      "overflow": [],
+      "auto": [],
+      "preview": "59:1796"
+    },
+    {
+      "id": "135:24016",
+      "name": "Compacto · Protótipo · Fonte Básico · Claro",
+      "overflow": [],
+      "auto": [],
+      "preview": "187:13779"
+    },
+    {
+      "id": "135:26092",
+      "name": "Compacto · Protótipo · Fonte Básico · Escuro",
+      "overflow": [],
+      "auto": [],
+      "preview": "187:14014"
+    },
+    {
+      "id": "59:1169",
+      "name": "Protótipo · Bordas e fundo · Claro",
+      "overflow": [],
+      "auto": [],
+      "border": {
+        "id": "105:4326",
+        "variant": "100:1102",
+        "actions": [
+          {
+            "name": "Nenhuma",
+            "click": true
+          },
+          {
+            "name": "Superior",
+            "click": true
+          },
+          {
+            "name": "Inferior",
+            "click": true
+          },
+          {
+            "name": "Esquerda",
+            "click": true
+          },
+          {
+            "name": "Direita",
+            "click": true
+          },
+          {
+            "name": "Entre parágrafos",
+            "click": true
+          },
+          {
+            "name": "Externas",
+            "click": true
+          }
+        ]
+      },
+      "preview": "59:1170"
+    },
+    {
+      "id": "59:2930",
+      "name": "Protótipo · Bordas e fundo · Escuro",
+      "overflow": [],
+      "auto": [],
+      "border": {
+        "id": "105:6058",
+        "variant": "100:1103",
+        "actions": [
+          {
+            "name": "Nenhuma",
+            "click": true
+          },
+          {
+            "name": "Superior",
+            "click": true
+          },
+          {
+            "name": "Inferior",
+            "click": true
+          },
+          {
+            "name": "Esquerda",
+            "click": true
+          },
+          {
+            "name": "Direita",
+            "click": true
+          },
+          {
+            "name": "Entre parágrafos",
+            "click": true
+          },
+          {
+            "name": "Externas",
+            "click": true
+          }
+        ]
+      },
+      "preview": "59:2931"
+    },
+    {
+      "id": "135:25578",
+      "name": "Compacto · Protótipo · Bordas e fundo · Claro",
+      "overflow": [],
+      "auto": [],
+      "border": {
+        "id": "135:25619",
+        "variant": "204:997",
+        "actions": [
+          {
+            "name": "Nenhuma",
+            "click": true
+          },
+          {
+            "name": "Superior",
+            "click": true
+          },
+          {
+            "name": "Inferior",
+            "click": true
+          },
+          {
+            "name": "Esquerda",
+            "click": true
+          },
+          {
+            "name": "Direita",
+            "click": true
+          },
+          {
+            "name": "Entre parágrafos",
+            "click": true
+          },
+          {
+            "name": "Externas",
+            "click": true
+          }
+        ]
+      },
+      "preview": "187:13808"
+    },
+    {
+      "id": "135:27654",
+      "name": "Compacto · Protótipo · Bordas e fundo · Escuro",
+      "overflow": [],
+      "auto": [],
+      "border": {
+        "id": "135:27695",
+        "variant": "204:1058",
+        "actions": [
+          {
+            "name": "Nenhuma",
+            "click": true
+          },
+          {
+            "name": "Superior",
+            "click": true
+          },
+          {
+            "name": "Inferior",
+            "click": true
+          },
+          {
+            "name": "Esquerda",
+            "click": true
+          },
+          {
+            "name": "Direita",
+            "click": true
+          },
+          {
+            "name": "Entre parágrafos",
+            "click": true
+          },
+          {
+            "name": "Externas",
+            "click": true
+          }
+        ]
+      },
+      "preview": "187:14092"
+    },
+    {
+      "id": "59:242",
+      "name": "Protótipo · Parágrafo · Claro",
+      "overflow": [],
+      "auto": [
+        {
+          "id": "120:6695",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "120:6710",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "120:6726",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "120:6741",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        }
+      ],
+      "preview": "59:243"
+    },
+    {
+      "id": "59:2018",
+      "name": "Protótipo · Parágrafo · Escuro",
+      "overflow": [],
+      "auto": [
+        {
+          "id": "121:6371",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "121:6391",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "121:6412",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "121:6426",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        }
+      ],
+      "preview": "59:2019"
+    },
+    {
+      "id": "135:24360",
+      "name": "Compacto · Protótipo · Parágrafo · Claro",
+      "overflow": [],
+      "auto": [
+        {
+          "id": "135:24391",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "135:24392",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "135:24394",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "135:24395",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        }
+      ],
+      "preview": "187:13785"
+    },
+    {
+      "id": "135:26436",
+      "name": "Compacto · Protótipo · Parágrafo · Escuro",
+      "overflow": [],
+      "auto": [
+        {
+          "id": "135:26467",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "135:26468",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "135:26470",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        },
+        {
+          "id": "135:26471",
+          "width": 72,
+          "cells": [
+            "Automático"
+          ],
+          "clicks": 1
+        }
+      ],
+      "preview": "187:14052"
+    }
+  ],
+  "autoTogglePreparation": {
+    "updated": [
+      {
+        "root": "59:242",
+        "state": "120:6695",
+        "on": false,
+        "cell": "I120:6695;119:1136"
+      },
+      {
+        "root": "59:242",
+        "state": "120:6710",
+        "on": true,
+        "cell": "I120:6710;119:1161"
+      },
+      {
+        "root": "59:242",
+        "state": "120:6726",
+        "on": false,
+        "cell": "I120:6726;119:1136"
+      },
+      {
+        "root": "59:242",
+        "state": "120:6741",
+        "on": true,
+        "cell": "I120:6741;119:1161"
+      },
+      {
+        "root": "59:2018",
+        "state": "121:6371",
+        "on": false,
+        "cell": "I121:6371;119:1149"
+      },
+      {
+        "root": "59:2018",
+        "state": "121:6391",
+        "on": true,
+        "cell": "I121:6391;119:1174"
+      },
+      {
+        "root": "59:2018",
+        "state": "121:6412",
+        "on": false,
+        "cell": "I121:6412;119:1149"
+      },
+      {
+        "root": "59:2018",
+        "state": "121:6426",
+        "on": true,
+        "cell": "I121:6426;119:1174"
+      },
+      {
+        "root": "135:24360",
+        "state": "135:24391",
+        "on": false,
+        "cell": "I135:24391;119:1136"
+      },
+      {
+        "root": "135:24360",
+        "state": "135:24392",
+        "on": true,
+        "cell": "I135:24392;119:1161"
+      },
+      {
+        "root": "135:24360",
+        "state": "135:24394",
+        "on": false,
+        "cell": "I135:24394;119:1136"
+      },
+      {
+        "root": "135:24360",
+        "state": "135:24395",
+        "on": true,
+        "cell": "I135:24395;119:1161"
+      },
+      {
+        "root": "135:26436",
+        "state": "135:26467",
+        "on": false,
+        "cell": "I135:26467;119:1149"
+      },
+      {
+        "root": "135:26436",
+        "state": "135:26468",
+        "on": true,
+        "cell": "I135:26468;119:1174"
+      },
+      {
+        "root": "135:26436",
+        "state": "135:26470",
+        "on": false,
+        "cell": "I135:26470;119:1149"
+      },
+      {
+        "root": "135:26436",
+        "state": "135:26471",
+        "on": true,
+        "cell": "I135:26471;119:1174"
+      }
+    ],
+    "count": 16
+  },
+  "borderCompactVariants": {
+    "set": "100:1104",
+    "compact": [
+      {
+        "id": "204:997",
+        "theme": "Claro"
+      },
+      {
+        "id": "204:1058",
+        "theme": "Escuro"
+      }
+    ],
+    "variantCount": 4
+  },
+  "anchors": {
+    "triggerMappings": 180,
+    "anchored": 284
+  },
+  "verifiedPresentation": [
+    "Parágrafo escuro: Depois 6→6,5 pt; Auto liga e desabilita campo; tentativa de incremento não altera a medida; Auto desliga e restaura 6,5 pt editável.",
+    "Bordas escuras: Superior e Entre parágrafos ativados, com marca/realce e linhas correspondentes na prévia.",
+    "Fonte escura: Caixa Maiúsculas altera a prévia; paleta Realce abre no bloco de edição, sem cobrir a prévia."
+  ],
+  "visualChecks": [
+    "Telas principais claras de Fonte, Bordas e Parágrafo",
+    "Versões compactas escuras de Fonte e Bordas",
+    "12 painéis das três abas, nas duas larguras e nos dois temas, sem filhos diretos excedendo a coluna"
+  ],
+  "limitations": [
+    "A confirmação é simulação em variáveis do Figma; não escreve no documento.",
+    "Posicionamento de popups durante rolagem continua predefinido no protótipo.",
+    "A auditoria global anterior de 582 controles é histórica; esta revisão recebeu conferência focal em 12 painéis.",
+    "As variantes internas ainda usam Valor=Manual para Auto desligado, sem botão Manual na interface."
+  ]
+}

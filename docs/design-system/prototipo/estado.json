@@ -1,0 +1,4303 @@
+{
+  "date": "2026-10-23",
+  "objectiveSource": "/Users/cristianscopel/.codex/attachments/6d61926c-e475-4e4f-be65-aecef892b138/pasted-text-1.txt",
+  "sessionId": "3a2dd10c-6f66-446a-8960-98c5f1a5a2be",
+  "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+  "scope": "Sete abas, Fonte Básico/Recursos, dois temas, componentes vinculados e protótipo navegável; sem implementação no aplicativo.",
+  "approach": "Frames editáveis por aba/tema; variáveis compartilhadas para rascunho/aplicado; overlays somente para seletores/tooltips; configuração de numeração e símbolos dentro da aba.",
+  "steps": [
+    {
+      "id": "coverage",
+      "status": "complete",
+      "work": "475 entradas e 22 categorias consolidadas; contratos dos recortes atuais de produção/testes conferidos."
+    },
+    {
+      "id": "prototype_capabilities",
+      "status": "complete",
+      "work": "Variáveis, condições, navegação, overlays e etapas temporizadas gravados e verificados em apresentação."
+    },
+    {
+      "id": "screens",
+      "status": "complete",
+      "work": "Sete abas, duas subabas de Fonte, dois temas e janela compacta; numeração inline conforme decisão humana."
+    },
+    {
+      "id": "interactions",
+      "status": "complete",
+      "work": "Rascunho/aplicado, dependências, herança e confirmações conectados. Limites de simulação registrados."
+    },
+    {
+      "id": "verification",
+      "status": "complete",
+      "work": "Percursos representativos em apresentação e auditoria estrutural dos oito painéis claros concluídos. Não é teste individual de cada propriedade."
+    },
+    {
+      "id": "handoff",
+      "status": "complete",
+      "work": "Matriz, manifesto, documentação, evidências e links atualizados."
+    }
+  ],
+  "entities": {
+    "collection": "VariableCollectionId:46:880",
+    "probeBold": "VariableID:46:881",
+    "page": "47:2",
+    "fontBasicClaro": "47:3",
+    "family": "VariableID:47:226",
+    "frames": {
+      "Protótipo · Fonte Básico · Claro": "47:3",
+      "Protótipo · Parágrafo · Claro": "59:242",
+      "Protótipo · Geral · Claro": "59:425",
+      "Protótipo · Fonte Recursos · Claro": "59:755",
+      "Protótipo · Tabulações · Claro": "59:951",
+      "Protótipo · Bordas e fundo · Claro": "59:1169",
+      "Protótipo · Numeração · Claro": "59:1406",
+      "Protótipo · Idioma · Claro": "59:1610",
+      "Protótipo · Fonte Básico · Escuro": "59:1795",
+      "Protótipo · Parágrafo · Escuro": "59:2018",
+      "Protótipo · Geral · Escuro": "59:2201",
+      "Protótipo · Fonte Recursos · Escuro": "59:2529",
+      "Protótipo · Tabulações · Escuro": "59:2723",
+      "Protótipo · Bordas e fundo · Escuro": "59:2930",
+      "Protótipo · Numeração · Escuro": "59:3157",
+      "Protótipo · Idioma · Escuro": "59:3353"
+    }
+  },
+  "verifiedCapabilities": [
+    "NODE/NAVIGATE",
+    "SET_VARIABLE boolean",
+    "CONDITIONAL com resolvedType explícito",
+    "Binding de variável STRING a texto de instância"
+  ],
+  "pendingValidations": [],
+  "coverageFindings": {
+    "currentSources": "Agentes confirmaram igualdade dos fontes recortados entre produção/testes; inventário contém estados históricos superados.",
+    "types": {
+      "paragraph": [
+        "Geral",
+        "Fonte",
+        "Parágrafo",
+        "Tabulações",
+        "Bordas e fundo",
+        "Numeração",
+        "Idioma"
+      ],
+      "character": [
+        "Geral",
+        "Fonte",
+        "Idioma"
+      ],
+      "table": [
+        "Geral",
+        "Fonte",
+        "Idioma"
+      ],
+      "numbering": [
+        "Geral",
+        "Numeração"
+      ]
+    },
+    "inheritance": "Reset básico de caractere/idioma somente character não vinculado com capacidade; não generalizar a parágrafo.",
+    "tabs": "0–1584pt;64paradas;left/center/right. Líderes/decimal/barra especiais bloqueiam edição atual;clear herdado não integrado.",
+    "borders": "single/none;0.25–6pt;distância0–31pt;RGB. Metadado especial bloqueia conjunto;fundo RGB independente.",
+    "nativeNumbering": "Contrato do diálogo instalado 10.0.0-169 reaproveitado no design inline dos nove níveis; confirmação é simulada.",
+    "fonts": "Minion3 Regular/Bold44tags,Italic42;SourceSerif4 Regular/Bold24,Italic23;ZapfDingbats0tags;catálogos reais lidos pelo helper."
+  },
+  "transportInterruption": "Primeira composição perdeu resposta por Transport closed; leitura posterior confirmou16frames gravados. Não reiniciar composição.",
+  "updatedAt": "2026-10-24",
+  "scopeSteering": {
+    "source": "Mensagem humana24/10",
+    "font": "Tachado e Caixa devem usar ícones sem rótulos de botões; tooltip com nome/origem. Atualizar DS e todas telas fonte.",
+    "borders": "Ícones doslados ativos e conferir opções suportadas; cinco lados parágrafo não equivalem a diagonais ou grade de tabela.",
+    "numbering": "Configuração dos nove níveis na própria aba, substituindo a janela secundária por decisão humana; 65 formatos e símbolos inline."
+  },
+  "progress": {
+    "screens": "16 painéis principais editáveis, estados de catálogo e documento; página 47:2.",
+    "navigation": "40 painéis com footer (20 principais + 20 compactos); 539 pares de rascunho/aplicado.",
+    "general": "Identificação/galeria em seções com rolagem única; próximos parágrafos, qFormat e prioridade próprios; origem/reset e criação conferidos. Compatibilidade preservada sem simular ocultação.",
+    "fontBasic": "Conceito aprovado: Formato/Tachado/Caixa na mesma faixa principal; medidas e cores em grupos. Compacto reorganiza os grupos e mantém a prévia lateral. Caixa e paleta conferidas em apresentação.",
+    "features": "Catálogos reais distintos, alternativa, erro/retry, Zapf vazio com PostScript efetivo e preservação em vinculado verificados.",
+    "paragraph": "Direção LTR/RTL, supressão de números de linha e medida pt/lin acrescentadas; Auto preserva e desabilita manual. Reset estrutural retorna à base. Quatro layouts e confirmação conferidos; integração pendente.",
+    "tabs": "Lista e edição em grupos com contorno; cinco preenchimentos diretos; clear herdado, restauração individual/todas e remoção total simulados; duas larguras/dois temas conferidos. Correção de igualdade nativa do Leader é pré-condição da integração.",
+    "borders": "Cinco lados em disposição espacial, presets separados e parâmetros alinhados; quatro variantes Regular/Compacto × Claro/Escuro. Superior/Entre parágrafos e prévia percorridos.",
+    "numbering": "Configuração inline com nove níveis, 65 formatos e 87 glifos demonstrativos. Rascunho por nível, dependências, marcador, separador, cor e reinício importado percorridos.",
+    "responsive": "22 estados 760×640, sendo 20 painéis com controles/prévia lateral e dois estados de documento. Conteúdo em coluna de 488 px; prévia fixa à direita 232×368. Sete abas/subabas reorganizadas nos dois temas, rolagem inferior e paleta conferidas.",
+    "coverage": "475 IDs únicos / 22 categorias; 582 controles visíveis cobertos pela auditoria estrutural de oito painéis claros. Apresentação representativa por grupo, sem teste isolado de cada entrada.",
+    "confirmation": "539 pares, 80 guardas de nome obrigatório em Aplicar/OK. Herança de idioma, confirmação, descarte e reabertura percorridos; cópia com nome confirmada por OK.",
+    "focus": "27:Tab avançou B→I e Espaço ativou I com foco/origem preservados, verificado em apresentação; não comprova acessibilidade DOM."
+  },
+  "knownFixesRemaining": [],
+  "preliminaryPresentation": "Registros preliminares superados pelas evidências finais de presentation24Oct; iniciar pelo launcher para inicializar as variáveis.",
+  "numberingReviewFindings": [
+    "Catálogos de fonte/cor/símbolos e campos usam escolhas demonstrativas; implementação deve manter seletores completos e entradas livres.",
+    "Inserção de token conserva texto; no Figma é anexada ao final, no aplicativo deve usar o cursor real.",
+    "Início de1a3 tem amostras nativas nos65formatos; Decimal atualiza para demais valores; fora desses casos usa reticências, sem simular motor.",
+    "Validação de tabulação cobre escolhas finitas dos menus; validar todo intervalo na implementação.",
+    "Reinício positivo importado visível no nível 3, preservado como opção indisponível; escolha Nunca e Cancelar/reabrir restaurando importação conferidos."
+  ],
+  "presentation24Oct": {
+    "verified": [
+      "Rascunho por nível preservado ao alternar2/3/2",
+      "Seta início1→2 e prévia2. no nível2",
+      "Aplicar mantém aberto e confirma",
+      "Após aplicado2, editar3/Cancelar/reabrir restaura2",
+      "Alternância Claro/Escuro conserva valores",
+      "Marcadores: símbolo e família confirmados apenas no nível inspecionado",
+      "Token anterior inserido preservando texto já existente",
+      "Ícones Tachado duplo/Maiúsculas selecionados",
+      "Bordas Superior/Entre parágrafos ativas e prévia correspondente",
+      "B/I do marcador sem recorte no formulário inferior",
+      "Caractere herdouptPT,Aplicar manteve aberto,editarEN/Cancelar/reabrir restaurouptPT",
+      "Foco demonstrativo:TabB→I,EspaçoativouI",
+      "Geral após cenáriodecaractere mostrounomeÊnfase,TipoCaractere,3abas",
+      "7abascompactas navegadas emdoistemas;Numescuro135:27806confirmadoapósatrasoAX",
+      "Errocatálogoatingível→TentarNovamente→SourceSerif4Regular",
+      "OpenType:Alternativa1,Denominadoreson,catálogodistintodeSourceItalic",
+      "Geral: nome duplicado bloqueado; cópia exige nome; troca posterior de tipo preserva nome; OK fecha com nome confirmado.",
+      "Fonte: Zapf + intenção Itálico resolve ZapfDingbatsITC e catálogo vazio; recursos importados vinculados não são alterados.",
+      "Parágrafo: Exatamente usa pt/12; regra de próximo sem recuo e Manter com o próximo atualizam rascunho/prévia.",
+      "Tabulações: atualizar 36 para 36,5 pt/Centro; remover até vazio; atualizar/remover indisponíveis sem seleção.",
+      "Bordas especiais: fundo #EDF3FA atualiza sem liberar edição da borda importada; paleta direta abre/fecha.",
+      "Numeração importada: nível 3 mantém Após o nível 1; Nunca é explícito; Cancelar/reabrir restaura importação.",
+      "Compacto escuro: prévia branca, rolagem externa única e rodapé fixo; cor azul e Tab aplicados sobrevivem a alteração/Cancelar/reabertura."
+    ],
+    "evidence": [
+      "apresentacao-aplicar-cancelar.png",
+      "apresentacao-bordas-diretas-final.png",
+      "apresentacao-bordas-icones.png",
+      "apresentacao-bordas-paleta.png",
+      "apresentacao-catalogo-recuperado.png",
+      "apresentacao-compacto-cancelar-restaurado.png",
+      "apresentacao-compacto-escuro-final.png",
+      "apresentacao-erro-catalogo.png",
+      "apresentacao-foco-tab-espaco.png",
+      "apresentacao-fonte-icones.png",
+      "apresentacao-geral-copia-nome-preservado.png",
+      "apresentacao-geral-validacoes.png",
+      "apresentacao-idioma-cancelar-restaurado.png",
+      "apresentacao-idioma-herdado-aplicado.png",
+      "apresentacao-importacao-bordas.png",
+      "apresentacao-importacao-especial.png",
+      "apresentacao-numeracao-escuro.png",
+      "apresentacao-numeracao-formulario.png",
+      "apresentacao-numeracao-nivel2.png",
+      "apresentacao-ok-copia.png",
+      "apresentacao-opentype-alternativa.png",
+      "apresentacao-paleta-compacta.png",
+      "apresentacao-paragrafo-entrelinha-fluxo.png",
+      "apresentacao-reinicio-importado.png",
+      "apresentacao-source-italico.png",
+      "apresentacao-tabulacao-atualizada.png",
+      "apresentacao-tabulacao-removida.png",
+      "apresentacao-vinculado-opentype-preservado.png",
+      "apresentacao-zapf-sem-recursos.png"
+    ],
+    "limitations": [
+      "Evidência representativa por grupo e auditoria estrutural; não houve teste individual de cada uma das 475 propriedades.",
+      "Figma simula escolhas finitas e confirmação em variáveis; não escreve documentos nem usa o motor de layout.",
+      "Percurso Tab/Espaço foi verificado para Formato; teclado integral, leitor de tela, contraste calculado e axe-core pertencem à implementação.",
+      "Iniciar pelo launcher: links de frame identificam o desenho, mas podem mostrar defaults estáticos antes da primeira interação.",
+      "Menus do Figma usam posições predefinidas; reposicionamento dinâmico relativo ao campo durante rolagem é critério da implementação."
+    ]
+  },
+  "numberingSourceNote": "IntToNumberFormat exige {lang:{Val:1046,EastAsia:1046,Bidi:1046}}. O diálogo nativo instalado passa lang sem wrapper; constatado fallback inglês na amostra. Design usa Um/1º/Primeiro corretos para pt-BR; código do motor preservado.",
+  "directControlReview": {
+    "date": "2026-10-24",
+    "scope": "Todas as sete abas e subabas inventariadas; substituições locais de controles, sem implementação.",
+    "components": "componentes-acoes-diretas-ids.json",
+    "reviewFrame": "123:10728",
+    "replaced": [
+      {
+        "context": "Bordas e fundo / Traço",
+        "control": "Ícones Nenhum/Contínuo, 68×32",
+        "contract": "Apenas o lado em edição; none/single. Sem incluir duplo/tracejado."
+      },
+      {
+        "context": "Tabulações / Alinhamento",
+        "control": "Três ícones,104×32",
+        "contract": "Esquerda/Centro/Direita"
+      },
+      {
+        "context": "Numeração / Alinhamento",
+        "control": "Mesmo grupo de três ícones",
+        "contract": "Alinhamento do número, independente do parágrafo"
+      },
+      {
+        "context": "Parágrafo / Antes e Depois",
+        "control": "Auto único 72×32, alternância ligado/desligado; medida ao lado",
+        "contract": "Preserva a medida manual e a desabilita quando Auto está ligado; integração real continua proposta de design."
+      },
+      {
+        "context": "Numeração / Após o número",
+        "control": "Tab/Espaço/Nada diretos,216×32",
+        "contract": "Mantém dependência da parada independente"
+      },
+      {
+        "context": "Numeração / Criar lista",
+        "control": "Três ações por ícones,104×32",
+        "contract": "Numeração simples/Marcadores/Hierarquia; nove rascunhos e aplicação posterior"
+      },
+      {
+        "context": "Fonte / Cor e Realce; Numeração / Cor",
+        "control": "Amostra de cor e paleta visual",
+        "contract": "Automática, nenhum, igual ao texto e RGB preservados como estados distintos;16cores de realce"
+      }
+    ],
+    "kept": [
+      {
+        "context": "Família,face,idioma,estilo,base,formato de numeração e alternativas OpenType",
+        "control": "Lista",
+        "reason": "Catálogos nomeados, extensos ou dependentes da fonte; ícones não distinguem adequadamente todas as entradas"
+      },
+      {
+        "context": "Entrelinha e nível estrutural; vínculo ao nível da lista; reinício",
+        "control": "Seletor com rótulo",
+        "reason": "Significado semântico e valores importados demandam nomes claros; não impor símbolo ambíguo"
+      },
+      {
+        "context": "Tamanho,recuos,espaçamentos,deslocamento,espessura,distância e posições",
+        "control": "Campo numérico/stepper",
+        "reason": "São medidas editáveis com unidades e intervalos"
+      },
+      {
+        "context": "Fluxo e propriedades binárias OpenType",
+        "control": "Interruptor",
+        "reason": "Já é uma ação direta com rótulo compreensível"
+      }
+    ],
+    "verified": [
+      "Capturas do sistema em ambos temas, Bordas e Parágrafo sem recortes novos",
+      "Traço Nenhum remove linha e seleciona ícone; Contínuo restaura",
+      "Navegação após tooltip novo em um clique",
+      "Auto desabilita apenas a medida Antes",
+      "Ícone Centro e adicionar tabulação produzem36pt/Centro",
+      "Paleta de16cores e Nenhum abre; Amarelo atualiza amostra",
+      "Ícone Marcadores cria nove níveis na própria aba",
+      "Separador Espaço desabilita tabulação; Centro seleciona alinhamento do nível",
+      "Troca Claro/Escuro preserva escolhas",
+      "Componente Cor 7:94 evoluído com propriedades booleanas Exibir valor / Exibir seta, padrão true preserva campos existentes.",
+      "168 instâncias em 20 paletas usam amostra centralizada 32×32 sem valor/seta; ações de clique preservadas.",
+      "Paleta de fundo e edição independente em importação especial verificadas em apresentação."
+    ],
+    "limitations": [
+      "Amostras de cor, campos e catálogos do protótipo continuam finitos; contrato de escrita real não validado no aplicativo",
+      "Foco de teclado/acessibilidade real permanece critério da implementação"
+    ]
+  },
+  "newArtifacts24Oct": {
+    "scenarios": "130:6239",
+    "compact": "janela-compacta-ids.json",
+    "focus": "foco-revisao-ids.json",
+    "transitions": "transicoes-ids.json",
+    "matrix": "matriz-cobertura.json",
+    "matrixCsv": "matriz-cobertura.csv",
+    "compactPopovers": "popovers-compactos-ids.json",
+    "compactBorderPalettes": "paletas-bordas-compactas-ids.json",
+    "colorSwatches": "cor-amostras-ids.json",
+    "structuralAudit": "auditoria-estrutural-final.json",
+    "libraryCheck": "conferencia-biblioteca-final.json",
+    "lateralPreview": "previa-lateral-ids.json",
+    "densityAndAuto": "densidade-auto-ids.json",
+    "numberingGroupsAndLevelStyles": "numeracao-conceito-ids.json"
+  },
+  "runtimeConstraint": {
+    "observed": "RangeError Maximum call stack size exceeded ao inicializar cenário com array extenso",
+    "fix": "Etapas de protótipo comAFTER_TIMEOUT0.001 e blocos de até160ações ponderadas",
+    "verified": "790etapas/70grupos conectados; cenário de caractere, herança e Aplicar/Cancelar/reabrir executados após correção",
+    "limitation": "Pode aparecer Atualizando prévia entre estados; mecanismo da demonstração Figma, não comportamento de execução do aplicativo"
+  },
+  "reviewExternal": {
+    "status": "indisponível",
+    "reason": "Claude CLI: organização desativou acesso por assinatura; exige APIkey ou habilitação pelo administrador",
+    "evidence": "revisao-adversarial-autoria.txt",
+    "attempts": 1
+  },
+  "devMode": {
+    "verified": "UI Inspecionar mostra1040×704, tokensui-floating/ui-text/ui-border e conexões de variável/fechamento do overlayModoEspaçoAntesEscuro",
+    "evidence": "dev-mode-inspecao.png"
+  },
+  "recentFixes": {
+    "29/30": "Identidadefixtures catálogosegueNome eTipoapresentado porvariávelUI sincronizada nofimdastransições",
+    "31": "ManterrótulooriginalemAutoLayoutopacidade0preservaespaçoechevronàdireita;mesmatipografiausadanovalorapresentado",
+    "32": "Folhacomfundo brancoambostemas;numeraçãocompactaexpandeformuláriosemrolageminterna",
+    "33": "ZapfDingbatsusaPostscriptresolvidoZapfDingbatsITCindependentedaintençãodeB/I;evitafacestale",
+    "34–36": "Popovers compactos adicionais, paletas de borda, nome de rolagem por aba e estado de documento sem scroll.",
+    "37–39": "Snapshot de modo editar/cópia, nome obrigatório, rótulo do tipo, idioma de cópia e flag do reinício importado reconciliados.",
+    "40–42": "Paletas diretas e componente Cor reutilizável com propriedades booleanas; medidas e reações das instâncias preservadas.",
+    "43": "Menu principal de reinício alinhado ao campo de origem, nos dois temas.",
+    "44–47": "Prévia lateral restaurada em 20 painéis compactos; grupos/campos/formulário/símbolos/popups reorganizados, áreas de fechamento preservadas.",
+    "50–58": "Conceito de Fonte e Bordas aplicado; Auto único sem Manual; variantes compactas de borda vinculadas, ações preservadas, exemplos e ancoragem revisados.",
+    "59–65": "Numeração em quatro grupos; seletor de estilo por nível, conflitos/reassociação, confirmação, checkbox e prévia lateral nas duas larguras e temas."
+  },
+  "status": "Revisão encerrada; chat de implementação ativo e acompanhamento periódico configurado.",
+  "links": {
+    "prototype": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg?node-id=130-6239&starting-point-node-id=130%3A6239",
+    "directComponents": "https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg?node-id=123-10728",
+    "colorComponent": "https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg?node-id=7-94"
+  },
+  "previewLayoutRevision": {
+    "date": "2026-10-24",
+    "decision": "Prévia fixa na lateral direita em todas as larguras desenhadas; não empilhar acima dos controles na versão compacta.",
+    "reason": "Decisão explícita do usuário: comparar ajustes e resultado lado a lado sem gastar a altura de edição com uma faixa superior.",
+    "scope": "20 painéis/estados compactos, sete abas e duas subabas de Fonte, claro/escuro; telas maiores já mantinham prévia lateral.",
+    "viewport": [
+      760,
+      640
+    ],
+    "body": [
+      0,
+      144,
+      488,
+      408
+    ],
+    "divider": [
+      496,
+      144,
+      1,
+      408
+    ],
+    "preview": [
+      512,
+      184,
+      232,
+      368
+    ],
+    "actionsY": 592,
+    "record": "prototipo/previa-lateral-ids.json",
+    "evidence": "prototipo/previa-lateral-paragrafo.png",
+    "presentationEvidence": [
+      "prototipo/lateral-bordas-escuro.png",
+      "prototipo/lateral-fonte-claro.png",
+      "prototipo/lateral-geral-claro.png",
+      "prototipo/lateral-idioma-escuro.png",
+      "prototipo/lateral-numeracao-escuro.png",
+      "prototipo/lateral-paleta-escuro.png",
+      "prototipo/lateral-paragrafo-claro.png",
+      "prototipo/lateral-paragrafo-escuro.png",
+      "prototipo/lateral-paragrafo-rolagem.png",
+      "prototipo/lateral-recursos-claro.png",
+      "prototipo/lateral-tabulacoes-escuro.png"
+    ],
+    "composition": "Grupos de Parágrafo empilhados; campos de Geral em linhas; Fonte/Tabulações/Bordas/Idioma ajustados; formulário e símbolos de Numeração redimensionados; prévias completas substituem a amostra de uma linha.",
+    "components": "Instâncias e ações existentes preservadas; evolução de composição sem criar nova família de controles. 30 conjuntos/242 variantes permanecem.",
+    "verification": "20 prévias laterais, zero faixas superiores, zero filhos diretos da área de edição excedendo 488 px; apresentação percorrida nos recortes documentados.",
+    "limitation": "Popups continuam com posicionamento predefinido no Figma; reposicionamento dinâmico relativo à rolagem pertence à implementação.",
+    "implementationChanged": false
+  },
+  "spacingModeOrderRevision": {
+    "date": "2026-10-24",
+    "componentSet": "119:1128",
+    "order": [
+      "Automático",
+      "Manual"
+    ],
+    "manualNextToStepper": true,
+    "variantCount": 4,
+    "scope": "Componente compartilhado nos dois temas; instâncias de Antes/Depois dos painéis principais/compactos e exemplos vinculados.",
+    "tooltipOverlaysAligned": 32,
+    "record": "prototipo/ordem-auto-manual-ids.json",
+    "evidence": "prototipo/auto-manual-direita.png",
+    "implementationChanged": false,
+    "status": "Superada: Manual removido; Auto único."
+  },
+  "densityAndAutoRevision": {
+    "date": "2026-10-24",
+    "status": "Conceito aprovado aplicado no Figma e verificado; sem implementação no aplicativo",
+    "record": "prototipo/densidade-auto-ids.json",
+    "sourceConcept": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
+    "fontFrames": [
+      "47:3",
+      "59:1795",
+      "135:24016",
+      "135:26092"
+    ],
+    "paragraphFrames": [
+      "59:242",
+      "59:2018",
+      "135:24360",
+      "135:26436"
+    ],
+    "borderFrames": [
+      "59:1169",
+      "59:2930",
+      "135:25578",
+      "135:27654"
+    ],
+    "font": "Formato/Tachado/Caixa próximos; medidas e cores agrupadas com divisores e espaçamento regular. Compacto usa quebra de linha; cores permanecem na rolagem da coluna.",
+    "paragraph": "Auto 72×32 é uma alternância única. Ligado desabilita o stepper e preserva a medida própria. Desligado restaura edição; nenhum botão Manual na interface.",
+    "borders": "Cinco lados em disposição espacial; presets Sem bordas e Externas separados; parâmetros ao lado, fundo independente; ícones com parágrafos e lado destacado.",
+    "components": {
+      "auto": "119:1128",
+      "borderChooser": "100:1104",
+      "borderCompactClaro": "204:997",
+      "borderCompactEscuro": "204:1058"
+    },
+    "componentSets": 30,
+    "variants": 244,
+    "evidence": [
+      "prototipo/densidade-fonte-claro.png",
+      "prototipo/densidade-bordas-claro.png",
+      "prototipo/auto-unico-paragrafo-claro.png",
+      "prototipo/densidade-bordas-compacto-escuro.png",
+      "prototipo/densidade-fonte-compacto-escuro.png",
+      "prototipo/auto-unico-ligado-apresentacao.png",
+      "prototipo/auto-unico-desligado-restaurado.png",
+      "prototipo/bordas-espaciais-apresentacao.png",
+      "prototipo/fonte-densidade-apresentacao.png"
+    ],
+    "implementationChanged": false
+  },
+  "numberingGroupsAndLevelStylesRevision": {
+    "date": "2026-10-24",
+    "frames": {
+      "claro": "59:1406",
+      "escuro": "59:3157",
+      "compactClaro": "135:25730",
+      "compactEscuro": "135:27806"
+    },
+    "components": [
+      {
+        "id": "7:209",
+        "name": "ONLYOFFICE / Seção",
+        "properties": {
+          "Título livre#218:80": {
+            "type": "TEXT",
+            "defaultValue": "Seção"
+          },
+          "Tema": {
+            "type": "VARIANT",
+            "defaultValue": "Claro",
+            "variantOptions": [
+              "Claro",
+              "Escuro"
+            ]
+          },
+          "Conteúdo": {
+            "type": "VARIANT",
+            "defaultValue": "Exemplo",
+            "variantOptions": [
+              "Exemplo",
+              "Livre"
+            ]
+          }
+        },
+        "variants": [
+          {
+            "id": "7:207",
+            "name": "Tema=Claro, Conteúdo=Exemplo",
+            "width": 284,
+            "height": 134
+          },
+          {
+            "id": "7:208",
+            "name": "Tema=Escuro, Conteúdo=Exemplo",
+            "width": 284,
+            "height": 134
+          },
+          {
+            "id": "218:1418",
+            "name": "Tema=Claro, Conteúdo=Livre",
+            "width": 672,
+            "height": 164
+          },
+          {
+            "id": "218:1431",
+            "name": "Tema=Escuro, Conteúdo=Livre",
+            "width": 672,
+            "height": 164
+          }
+        ]
+      },
+      {
+        "id": "218:1776",
+        "name": "ONLYOFFICE / Vínculo de estilo por nível",
+        "properties": {
+          "Rótulo do vínculo#218:83": {
+            "type": "TEXT",
+            "defaultValue": "Estilo do nível 2"
+          },
+          "Estilo vinculado#218:90": {
+            "type": "TEXT",
+            "defaultValue": "Título 2"
+          },
+          "Nível 1 selecionado#218:97": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Nível 2 selecionado#218:104": {
+            "type": "BOOLEAN",
+            "defaultValue": true
+          },
+          "Nível 3 selecionado#218:111": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Nível 4 selecionado#218:118": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Nível 5 selecionado#218:125": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Nível 6 selecionado#218:132": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Nível 7 selecionado#218:139": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Nível 8 selecionado#218:146": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Nível 9 selecionado#218:153": {
+            "type": "BOOLEAN",
+            "defaultValue": false
+          },
+          "Tema": {
+            "type": "VARIANT",
+            "defaultValue": "Claro",
+            "variantOptions": [
+              "Claro",
+              "Escuro"
+            ]
+          },
+          "Estado": {
+            "type": "VARIANT",
+            "defaultValue": "Vinculado",
+            "variantOptions": [
+              "Vinculado",
+              "Indisponível",
+              "Conflito"
+            ]
+          }
+        },
+        "variants": [
+          {
+            "id": "218:1444",
+            "name": "Tema=Claro, Estado=Vinculado",
+            "width": 416,
+            "height": 76
+          },
+          {
+            "id": "218:1499",
+            "name": "Tema=Claro, Estado=Indisponível",
+            "width": 416,
+            "height": 76
+          },
+          {
+            "id": "218:1554",
+            "name": "Tema=Claro, Estado=Conflito",
+            "width": 416,
+            "height": 108
+          },
+          {
+            "id": "218:1610",
+            "name": "Tema=Escuro, Estado=Vinculado",
+            "width": 416,
+            "height": 76
+          },
+          {
+            "id": "218:1665",
+            "name": "Tema=Escuro, Estado=Indisponível",
+            "width": 416,
+            "height": 76
+          },
+          {
+            "id": "218:1720",
+            "name": "Tema=Escuro, Estado=Conflito",
+            "width": 416,
+            "height": 108
+          }
+        ]
+      },
+      {
+        "id": "218:1803",
+        "name": "ONLYOFFICE / Cabeçalho recolhível",
+        "properties": {
+          "Título#218:160": {
+            "type": "TEXT",
+            "defaultValue": "Recursos da fonte"
+          },
+          "Tema": {
+            "type": "VARIANT",
+            "defaultValue": "Claro",
+            "variantOptions": [
+              "Claro",
+              "Escuro"
+            ]
+          },
+          "Estado": {
+            "type": "VARIANT",
+            "defaultValue": "Recolhido",
+            "variantOptions": [
+              "Recolhido",
+              "Expandido"
+            ]
+          }
+        },
+        "variants": [
+          {
+            "id": "218:1783",
+            "name": "Tema=Claro, Estado=Recolhido",
+            "width": 304,
+            "height": 32
+          },
+          {
+            "id": "218:1788",
+            "name": "Tema=Claro, Estado=Expandido",
+            "width": 304,
+            "height": 32
+          },
+          {
+            "id": "218:1793",
+            "name": "Tema=Escuro, Estado=Recolhido",
+            "width": 304,
+            "height": 32
+          },
+          {
+            "id": "218:1798",
+            "name": "Tema=Escuro, Estado=Expandido",
+            "width": 304,
+            "height": 32
+          }
+        ]
+      },
+      {
+        "id": "229:1179",
+        "name": "ONLYOFFICE / Caixa de seleção",
+        "properties": {
+          "Rótulo#229:0": {
+            "type": "TEXT",
+            "defaultValue": "Tabulação em"
+          },
+          "Tema": {
+            "type": "VARIANT",
+            "defaultValue": "Claro",
+            "variantOptions": [
+              "Claro",
+              "Escuro"
+            ]
+          },
+          "Estado": {
+            "type": "VARIANT",
+            "defaultValue": "Normal",
+            "variantOptions": [
+              "Normal",
+              "Indisponível"
+            ]
+          },
+          "Marcado": {
+            "type": "VARIANT",
+            "defaultValue": "Não",
+            "variantOptions": [
+              "Não",
+              "Sim"
+            ]
+          }
+        },
+        "variants": [
+          {
+            "id": "229:1151",
+            "name": "Tema=Claro, Estado=Normal, Marcado=Não",
+            "width": 168,
+            "height": 32
+          },
+          {
+            "id": "229:1154",
+            "name": "Tema=Claro, Estado=Normal, Marcado=Sim",
+            "width": 168,
+            "height": 32
+          },
+          {
+            "id": "229:1158",
+            "name": "Tema=Claro, Estado=Indisponível, Marcado=Não",
+            "width": 168,
+            "height": 32
+          },
+          {
+            "id": "229:1161",
+            "name": "Tema=Claro, Estado=Indisponível, Marcado=Sim",
+            "width": 168,
+            "height": 32
+          },
+          {
+            "id": "229:1165",
+            "name": "Tema=Escuro, Estado=Normal, Marcado=Não",
+            "width": 168,
+            "height": 32
+          },
+          {
+            "id": "229:1168",
+            "name": "Tema=Escuro, Estado=Normal, Marcado=Sim",
+            "width": 168,
+            "height": 32
+          },
+          {
+            "id": "229:1172",
+            "name": "Tema=Escuro, Estado=Indisponível, Marcado=Não",
+            "width": 168,
+            "height": 32
+          },
+          {
+            "id": "229:1175",
+            "name": "Tema=Escuro, Estado=Indisponível, Marcado=Sim",
+            "width": 168,
+            "height": 32
+          }
+        ]
+      }
+    ],
+    "componentSets": 33,
+    "variants": 264,
+    "examples": "228:1448",
+    "record": "prototipo/numeracao-conceito-ids.json",
+    "approvedConcept": "/Users/cristianscopel/Documents/Codex/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
+    "grouping": [
+      "Lista e níveis",
+      "Formato",
+      "Fonte do número",
+      "Posição e tabulação"
+    ],
+    "binding": "Estilo de parágrafo principal por nível1–9; distinto de Nível deste estilo e da fonte do número; rascunho por nível, conflitos e reassociação explícita.",
+    "verification": [
+      "Alternância2/3/2 conserva o estilo selecionado.",
+      "Aplicar confirma; alteração posterior/Cancelar/reabrir restaura o vínculo aplicado.",
+      "Reassociar Título3 ao nível2 libera o nível3.",
+      "Rolagem dos controles mantém prévia à direita.",
+      "Capturas do painel principal escuro, compacto claro e exemplos de componentes nos dois temas."
+    ],
+    "limitations": [
+      "Protótipo Figma com catálogo finito de estilos; busca livre e IDs reais pertencem à implementação.",
+      "Recursos OpenType do marcador preservados no motor; accordion é proposta sem editor conectado.",
+      "Posicionamento de menus no Figma é predefinido e não acompanha dinamicamente a rolagem.",
+      "Fonte/tamanho herdados usam amostra demonstrativa; resolver valor efetivo pela família e face reais na implementação.",
+      "Não houve testes em documentos, teclado integral, leitor de tela ou axe-core nesta rodada."
+    ],
+    "implementationChanged": false
+  },
+  "numberingDoubleCheck": {
+    "date": "2026-10-24",
+    "scope": "Numeração e tipografia do marcador",
+    "figmaFile": "qVq7OzPrIS97ITDx0TVAfg",
+    "frames": [
+      {
+        "root": "59:1406",
+        "theme": "Claro",
+        "compact": false,
+        "advanced": "241:12365",
+        "sequence": "241:12762",
+        "underline": "241:12289",
+        "font": "223:12534",
+        "inherit": "241:12298",
+        "contentHeight": 592
+      },
+      {
+        "root": "59:3157",
+        "theme": "Escuro",
+        "compact": false,
+        "advanced": "241:13211",
+        "sequence": "241:13608",
+        "underline": "241:13135",
+        "font": "223:11944",
+        "inherit": "241:13144",
+        "contentHeight": 592
+      },
+      {
+        "root": "135:25730",
+        "theme": "Claro",
+        "compact": true,
+        "advanced": "241:13978",
+        "sequence": "241:14292",
+        "underline": "241:13904",
+        "font": "223:13031",
+        "inherit": "241:13911",
+        "contentHeight": 884
+      },
+      {
+        "root": "135:27806",
+        "theme": "Escuro",
+        "compact": true,
+        "advanced": "241:14662",
+        "sequence": "241:14976",
+        "underline": "241:14588",
+        "font": "223:13526",
+        "inherit": "241:14595",
+        "contentHeight": 884
+      }
+    ],
+    "library": {
+      "componentSets": 34,
+      "variants": 274,
+      "strike": {
+        "id": "100:788",
+        "newVariants": [
+          {
+            "id": "238:1151",
+            "Contexto": "Marcador",
+            "Tema": "Claro",
+            "Valor": "1"
+          },
+          {
+            "id": "238:1172",
+            "Contexto": "Marcador",
+            "Tema": "Claro",
+            "Valor": "2"
+          },
+          {
+            "id": "238:1193",
+            "Contexto": "Marcador",
+            "Tema": "Escuro",
+            "Valor": "1"
+          },
+          {
+            "id": "238:1214",
+            "Contexto": "Marcador",
+            "Tema": "Escuro",
+            "Valor": "2"
+          }
+        ]
+      },
+      "vertical": {
+        "id": "238:1355",
+        "variants": [
+          {
+            "id": "238:1235",
+            "Tema": "Claro",
+            "Valor": "Normal"
+          },
+          {
+            "id": "238:1255",
+            "Tema": "Claro",
+            "Valor": "Sobrescrito"
+          },
+          {
+            "id": "238:1275",
+            "Tema": "Claro",
+            "Valor": "Subscrito"
+          },
+          {
+            "id": "238:1295",
+            "Tema": "Escuro",
+            "Valor": "Normal"
+          },
+          {
+            "id": "238:1315",
+            "Tema": "Escuro",
+            "Valor": "Sobrescrito"
+          },
+          {
+            "id": "238:1335",
+            "Tema": "Escuro",
+            "Valor": "Subscrito"
+          }
+        ]
+      },
+      "examples": "249:17791"
+    },
+    "confirmation": {
+      "newKeys": [
+        "underline",
+        "strike",
+        "case",
+        "vertical",
+        "highlight",
+        "shade",
+        "language",
+        "legal"
+      ],
+      "levelCount": 9,
+      "commitSites": 8,
+      "discardSites": 4,
+      "matchingDraftApplied": 621,
+      "scopeNote": "621 pares existentes por nome/tipo; não é contagem de propriedades isoladamente testadas"
+    },
+    "catalog": {
+      "enum": 74,
+      "codec": 69,
+      "represented": 69,
+      "active": 66,
+      "preserved": 3
+    },
+    "pending": [
+      "StartOverride: desenho e reset da instância",
+      "desvincular qualquer nível e ampliar a ponte para outros estilos",
+      "origem por tooltip/reset individual de B/I e cores de tema",
+      "slots/scripts/idiomas e catálogos completos",
+      "ParaPr completo por nível: efeito dependente do caminho NumPr",
+      "FontFeatures/Spacing/Position e outros campos sem efeito demonstrado no marcador"
+    ],
+    "implementationChanged": false,
+    "status": "Auditoria e refino entregues; cobertura integral de edição não declarada",
+    "coverageRows": 66,
+    "paragraphCrossReferences": 61,
+    "report": "numeracao-double-check-2026-10-24.md",
+    "coverage": "numeracao-auditoria-cobertura.json",
+    "ids": "numeracao-auditoria-ids.json",
+    "evidence": [
+      "numeracao-auditoria-escuro.png",
+      "numeracao-auditoria-compacto.png",
+      "numeracao-auditoria-componentes.png"
+    ]
+  },
+  "advancedMarkerFontRevision": {
+    "date": "2026-10-24",
+    "scope": "Fonte avançada do marcador; demais abas continuam no objetivo integral",
+    "frames": {
+      "claro": "59:1406",
+      "escuro": "59:3157",
+      "compactoClaro": "135:25730",
+      "compactoEscuro": "135:27806"
+    },
+    "advancedGroups": [
+      "241:12365",
+      "241:13211",
+      "241:13978",
+      "241:14662"
+    ],
+    "subtabs": [
+      "Formatação",
+      "Escritas",
+      "Recursos"
+    ],
+    "newKeys": [
+      "fontAscii",
+      "fontHAnsi",
+      "fontEastAsia",
+      "fontCS",
+      "sizeCS",
+      "boldCS",
+      "italicCS",
+      "hint",
+      "forceCS",
+      "rtl",
+      "langEastAsia"
+    ],
+    "levelCount": 9,
+    "commitSites": 8,
+    "discardSites": 4,
+    "runtimeChecks": {
+      "open": true,
+      "perLevel": {
+        "level1": "Source Serif 4 · 14 pt · negrito complexo ligado",
+        "level2": "Minion 3 · 11 pt · negrito complexo desligado",
+        "roundTrip": "1→2→1 preservou valores"
+      },
+      "apply": "passou: Alterações aplicadas, Source Serif 4/14 pt/negrito complexo mantidos",
+      "cancel": "passou: alterado de 14 para 16 pt sem Aplicar; Cancelar e reabrir restaurou 14 pt e os demais valores confirmados",
+      "newList": "passou: Numeração simples redefiniu fonte complexa Minion 3, 11 pt, B/I desligados; nível 1 vinculado ao estilo aberto e nível 2 Sem estilo vinculado",
+      "resourceCatalog": "passou: Escrita complexa exibiu Source Serif 4 · Bold · 24 recursos"
+    },
+    "evidence": [
+      "fonte-avancada-marcador-escritas.png",
+      "fonte-avancada-marcador-recursos.png"
+    ],
+    "ledger": "fonte-avancada-marcador-ids.json",
+    "sourceCorrection": "SerTextPr delega a CTextPr.ToJson; FontFeatures está no JSON. A limitação é o desenho sem shaping.",
+    "library": {
+      "sets": 34,
+      "variants": 274,
+      "tabs": "7:77",
+      "height": 40,
+      "selectedText": "Inter Medium",
+      "selectedIndicatorHeight": 3,
+      "examples": {
+        "Escritas": "270:2030",
+        "Recursos": "270:3025"
+      }
+    },
+    "implementationChanged": false,
+    "accessRefinement": {
+      "createdNodeIds": [
+        "314:13847",
+        "314:13849",
+        "314:13851",
+        "314:13853"
+      ],
+      "mutatedNodeIds": [
+        "223:12578",
+        "223:11989",
+        "223:13075",
+        "223:13570"
+      ],
+      "rows": [
+        {
+          "rootId": "59:1406",
+          "buttonId": "223:12578",
+          "groupId": "241:12365",
+          "anchorId": "314:13847",
+          "openingTab": "Formatação",
+          "scrollTarget": "314:13847"
+        },
+        {
+          "rootId": "59:3157",
+          "buttonId": "223:11989",
+          "groupId": "241:13211",
+          "anchorId": "314:13849",
+          "openingTab": "Formatação",
+          "scrollTarget": "314:13849"
+        },
+        {
+          "rootId": "135:25730",
+          "buttonId": "223:13075",
+          "groupId": "241:13978",
+          "anchorId": "314:13851",
+          "openingTab": "Formatação",
+          "scrollTarget": "314:13851"
+        },
+        {
+          "rootId": "135:27806",
+          "buttonId": "223:13570",
+          "groupId": "241:14662",
+          "anchorId": "314:13853",
+          "openingTab": "Formatação",
+          "scrollTarget": "314:13853"
+        }
+      ],
+      "date": "2026-10-24",
+      "scope": "Acesso à fonte avançada do marcador",
+      "implementationChanged": false,
+      "openingTab": "Formatação",
+      "checks": {
+        "compactDark": "abertura trouxe Formatação à área visível; navegação Escritas e retorno conferidos",
+        "standardLight": "abertura trouxe Formatação à área visível; prévia lateral preservada",
+        "fourFrames": "reações gravadas nos quatro botões; destinos confirmados"
+      },
+      "evidence": [
+        "numeracao-fonte-avancada-acesso-claro.png",
+        "numeracao-fonte-avancada-acesso-compacto.png"
+      ]
+    }
+  },
+  "globalReviewRemaining": [],
+  "generalRefinement": {
+    "date": "2026-10-24",
+    "scope": "Geral · correções da revisão integral",
+    "frames": {
+      "claro": "59:425",
+      "escuro": "59:2201",
+      "compactoClaro": "135:24584",
+      "compactoEscuro": "135:26660"
+    },
+    "record": "prototipo/geral-refino-ids.json",
+    "example": "289:2200",
+    "evidence": [
+      "prototipo/geral-refino-exemplos.png",
+      "prototipo/geral-refino-escuro.png",
+      "prototipo/geral-refino-compacto.png"
+    ],
+    "runtime": {
+      "apply": "Título 1 / galeria desmarcada / prioridade 10 confirmados",
+      "cancel": "Normal / galeria marcada / prioridade 50 descartados; reabertura restaurou Título 1 / galeria desmarcada / prioridade 10",
+      "paragraphType": "Próximo parágrafo presente em Parágrafo e ausente em Caractere; erro de nome e aviso de cópia continuam visíveis",
+      "scroll": "Compatibilidade expandida com rolagem única e prévia fixa",
+      "galleryReset": "passou: marcar, ⋯ mostra Definido neste estilo; usar padrão desmarca e muda origem para Padrão do documento",
+      "newStyleReset": "passou: Novo estilo limpou nome, base, galeria e prioridade própria; medida mostra — e Próximo parágrafo ausente para caractere"
+    },
+    "newKeys": [
+      "general/nextStyle",
+      "general/nextOwn",
+      "general/qFormat",
+      "general/qFormatOwn",
+      "general/priority",
+      "general/priorityOwn"
+    ],
+    "confirmation": {
+      "commits": 8,
+      "discards": 4
+    },
+    "componentSetsAdded": 0,
+    "implementationChanged": false,
+    "wholeGoalComplete": false
+  },
+  "paragraphRefinement": {
+    "date": "2026-10-24",
+    "frames": {
+      "claro": "59:242",
+      "escuro": "59:2018",
+      "compactoClaro": "135:24360",
+      "compactoEscuro": "135:26436"
+    },
+    "record": "prototipo/paragrafo-refino-ids.json",
+    "directionComponent": "291:1289",
+    "example": "295:16313",
+    "evidence": [
+      "prototipo/paragrafo-escuro.png",
+      "prototipo/paragrafo-compacto.png",
+      "prototipo/direcao-estados.png",
+      "prototipo/paragrafo-exemplos.png"
+    ],
+    "runtime": {
+      "direction": "RTL selecionado com indicador além da cor; ⋯ mostrou origem própria e restaurar base voltou a LTR na fixture.",
+      "suppress": "Interruptor ativado e estado preservado após Aplicar/Cancelar/reabrir.",
+      "units": "Depois6pt →0,5lin; escolha1,5lin → Auto ligado manteve1,5lin indisponível; desligar reativou o campo; voltar a pontos mostrou18pt.",
+      "confirmation": "Aplicar confirmou RTL/suprimir ligado/1,5lin. Alterar direção, suprimir e medida, Cancelar/reabrir restaurou os três valores aplicados.",
+      "outline": "Selecionar Nível2 e restaurar base pelo menu com rolagem retornou Corpo do texto na fixture Normal.",
+      "creation": "Novo estilo abriu Caractere; trocar para Parágrafo inicializou LTR, supressão desligada, campos0pt e sem restos da unidade lin.",
+      "compact": "Parte inferior acessível com uma rolagem; prévia e rodapé fixos; Claro→Escuro preservou disposição."
+    },
+    "confirmation": {
+      "commits": 8,
+      "discards": 4
+    },
+    "newVariablePairs": 11,
+    "componentSetsAdded": 1,
+    "variantsAdded": 8,
+    "implementationChanged": false,
+    "wholeGoalComplete": false,
+    "limits": [
+      "Figma simula valores finitos; não comprova cálculo documental, bidi ou números de linha.",
+      "Origem/base são fixtures; integração precisa resolver o estilo base real por ID.",
+      "Tooltips por ponteiro/foco, teclado integral, contraste e axe-core são critérios da implementação; não foram certificados pelo protótipo.",
+      "Nomes/catálogos e campos numéricos reais precisam entradas livres e validação de todos os valores."
+    ]
+  },
+  "tabsRefinement": {
+    "date": "2026-10-24",
+    "frames": {
+      "claro": "59:951",
+      "escuro": "59:2723",
+      "compactoClaro": "135:25494",
+      "compactoEscuro": "135:27570"
+    },
+    "component": "299:1869",
+    "example": "307:2640",
+    "record": "prototipo/tabulacoes-refino-ids.json",
+    "evidence": [
+      "prototipo/tabulacoes-escuro.png",
+      "prototipo/tabulacoes-compacto.png",
+      "prototipo/tabulacoes-exemplos.png"
+    ],
+    "runtime": {
+      "base": "Selecionar72pt/Centro carregou Pontos e a prévia correspondente; ⋯ mostrou origem base.",
+      "removeRestore": "Remover a parada herdada mostrou Nenhuma parada e72pt removida, com ação de restauração individual. Restaurar recuperou a parada.",
+      "own": "Trocar Pontos por Sublinhado e Atualizar mudou o padrão da linha; ⋯ mostrou origem própria.",
+      "confirmation": "Aplicar confirmou Sublinhado; remover/Cancelar/reabrir/selecionar recuperou72pt/Centro/Sublinhado.",
+      "all": "Remover todas deixou a lista sem paradas ativas e retirou o líder da prévia. Restaurar todas voltou a72pt/Centro/Pontos e origem base.",
+      "add": "Adicionar36,5pt/Esquerda/Hífens gerou segunda parada e conservou72pt da base.",
+      "validation": "Tentar mover36,5 para72pt exibiu posição já ocupada e manteve as duas paradas.",
+      "compact": "Após recarregar a geometria, lista168px e edição256px ficaram simultâneas; prévia232px permaneceu à direita. Ponto médio escolhido no claro foi mantido ao trocar para escuro."
+    },
+    "newVariablePairs": 6,
+    "confirmation": {
+      "commits": 8,
+      "discards": 4
+    },
+    "nativePrerequisite": "CStyle.Set_ParaPr425 usa Old.IsEqual(New). CParaPr.Is_Equal17258/IsEqualStyleObjects122 chama CParaTabs.Is_Equal15581/IsEqual15568, que chama CParaTab.IsEqual15464; este compara Value e Pos, sem Leader. Pela leitura do SDK, uma mudança isolada de preenchimento no estilo pode ser descartada. Corrigir a comparação na origem e avaliar chamadores antes de integrar; não escrever propriedades intermediárias nem forçar histórico como compensação. A simulação Figma não valida a gravação documental.",
+    "implementationChanged": false,
+    "wholeGoalComplete": false,
+    "limits": [
+      "Três posições simuladas e escolhas numéricas finitas no Figma; a integração atual permite64paradas,0–1584pt. Isso não é um limite demonstrado do motor.",
+      "A base72pt/Centro/Pontos é uma fixture. Origem real exige comparar definições próprias, base e valor efetivo por posição.",
+      "Prévia representativa do preenchimento; não calcula a geometria documental das tabulações.",
+      "Teclado/foco completo, tooltips acessíveis, contraste e axe-core pertencem à implementação.",
+      "Adicionar/Atualizar confirma a posição/alinhamento/preenchimento na coleção; editar apenas os campos prepara a operação."
+    ]
+  },
+  "implementationPrerequisites": {
+    "tabsLeaderEquality": "CStyle.Set_ParaPr425 usa Old.IsEqual(New). CParaPr.Is_Equal17258/IsEqualStyleObjects122 chama CParaTabs.Is_Equal15581/IsEqual15568, que chama CParaTab.IsEqual15464; este compara Value e Pos, sem Leader. Pela leitura do SDK, uma mudança isolada de preenchimento no estilo pode ser descartada. Corrigir a comparação na origem e avaliar chamadores antes de integrar; não escrever propriedades intermediárias nem forçar histórico como compensação. A simulação Figma não valida a gravação documental.",
+    "fontHintDefaultMerge": "CRFonts.Merge, Styles.js12641, testa if(oRFonts.Hint), e ignora Default=0. Pela leitura do SDK, Automática explícita pode não sobrepor EastAsia=2 herdado. Validar no documento e corrigir a comparação na origem antes da integração. Não mapear Automática para CS=1: o resolvedor não lhe dá efeito distinto de Default. Nenhum patch foi aplicado; a simulação Figma não prova o efeito documental.",
+    "numberingStartOverrideCopy": "CNum.Copy (Num.js:91–92) e CNumbering.CopyAllNums (Numbering.js:86–87) só copiam LvlOverride com NumberingLvl. Um override apenas de início pode ser perdido nesses caminhos. Reproduzir na instância integrada e corrigir a origem se a versão em execução confirmar o defeito; não congelar o nível inteiro como compensação.",
+    "numberingStartOverrideScope": "commands.js:349–354 trata qualquer LvlOverride existente como override completo de nível ao escrever nativeLevels. Distinguir GetLvl() presente de um override apenas de início, para não congelar a definição compartilhada durante uma edição de tipografia/parágrafo. Reproduzir e verificar a correção no fluxo integrado.",
+    "numberingParagraphPrecedence": {
+      "capability": "O modelo ParaPr do nível tem consumo real em dois caminhos. Não limitar o estudo a recuos/tabulações nem afirmar que toda propriedade é ignorada por estilos.",
+      "stylePath": {
+        "source": "Styles.js:8384–8425 (CStyles.Internal_Get_Pr)",
+        "effect": "ParaPr do nível é mesclado antes de ParaPr próprio do estilo que estabelece NumPr; o estilo pode prevalecer. Quando NumPr é herdado de um estilo base, a mesclagem ocorre no ponto correspondente da cadeia."
+      },
+      "directPath": {
+        "source": "Paragraph.js:11231–11244 e11320",
+        "effect": "NumPr direto válido mescla ParaPr do nível depois do estilo compilado. ParaPr direto do parágrafo é aplicado por último."
+      },
+      "getter": "CNumbering.GetParaPr em Numbering.js:238–242 retorna CNumberingLvl.GetParaPr do nível efetivo.",
+      "designImplication": "Reutilizar os grupos de Parágrafo, Tabulações e Bordas para o dono CNumberingLvl.ParaPr, com valores e restauração por nível. A prévia e a origem devem distinguir vínculo via estilo e NumPr direto; uma definição de nível pode estar sobreposta por configuração do estilo.",
+      "preservation": "Alterar somente as folhas editadas na cópia nativa do nível, preservando TextPr, PStyle, Legacy, StartOverride e campos não editados. Não aplicar SetCustomType como atalho para essas mudanças.",
+      "pending": "Composição contextual desse editor ainda pendente. As61referências do anexo precisam manter os mesmos limites de contexto e consumo já demonstrados em cada propriedade."
+    }
+  },
+  "languageRefinement": {
+    "date": "2026-10-24",
+    "figmaOnly": true,
+    "implementationChanged": false,
+    "frames": {
+      "claro": "59:1610",
+      "escuro": "59:3353",
+      "compactoClaro": "135:26044",
+      "compactoEscuro": "135:28120"
+    },
+    "componentsReused": [
+      "5:226",
+      "5:87",
+      "7:209",
+      "7:121"
+    ],
+    "libraryExample": "321:18235",
+    "properties": [
+      "Lang.Val",
+      "Lang.EastAsia",
+      "Lang.Bidi"
+    ],
+    "scope": "Idioma do texto do estilo; não substitui direção de parágrafo, CS ou RTL",
+    "model": "Distinguir valor próprio ausente e valor efetivo; resolver origem e herança por folha do Lang.",
+    "nativeRead": "Ler Lang.Val/EastAsia/Bidi da cópia própria e das propriedades efetivas já resolvidas; traduzir LCID para rótulo.",
+    "nativeWrite": "Val: SetLanguage(BCP47/null). EastAsia/Bidi: editar apenas a folha da cópia nativa de TextPr.Lang e confirmar por SetTextPr; integração interna ainda necessária.",
+    "inheritance": "Remover somente a folha solicitada; jamais substituir Lang inteiro ao editar ou restaurar um idioma.",
+    "catalog": "Na aplicação, catálogo completo a partir dos mapas LCID/BCP47 do motor. As 13 escolhas do protótipo são amostras, não limite de API.",
+    "sourceEvidence": [
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 12944,
+        "symbol": "CLang.Copy/Merge/Set_FromObject: folhas independentes e padrões ar-SA/zh-CN/en-US",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 390,
+        "symbol": "CStyle.Set_TextPr: cópia e histórico nativos",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17223,
+        "symbol": "ApiStyle.SetTextPr",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18119,
+        "symbol": "SetLanguage altera somente Lang.Val; null remove somente Val",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
+        "line": 282,
+        "symbol": "corretor usa Bidi para RTL",
+        "sha256": "752831e9565ed504508ca92df62a2c8a6f9ac321fd33ce3b0ae18ab3d720362e"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
+        "line": 153,
+        "symbol": "seleção por slot usa Val/EastAsia/Bidi",
+        "sha256": "8c1a014ed6a53a6848a477b70a4a4fe2b63bcccc56cdb43cb012dae02a8478f6"
+      }
+    ],
+    "currentProduction": "App.jsx oferece sete idiomas para Lang.Val; commands.js aceita onze BCP47. Não há editor de EastAsia/Bidi.",
+    "design": "Três linhas em seção nativa; seletores com largura304/228, ⋯ de32 e espaço12; valor efetivo visível, origem e reset no ⋯.",
+    "linked": "Mantido somente leitura como limite atual de integração. A política completa de estilos vinculados será reconciliada em06-007; não é ausência de suporte de CLang.",
+    "preview": "Prévia representativa de formatação. Trocar idioma não força direção RTL nem promete trocar o texto da amostra; não simula corretor, hifenização ou shaping.",
+    "prototypeConfirmation": {
+      "commits": 8,
+      "discards": 4,
+      "newSites": 4
+    },
+    "fixtures": {
+      "catalogEntries": 24,
+      "numberingCopies": 4
+    },
+    "runtime": {
+      "independence": "Latino pt-BR permaneceu; EastAsia Japonês e Bidi Hebraico escolhidos independentemente",
+      "apply": "Alterações aplicadas confirmou Japonês/Hebraico",
+      "inherit": "Reset de EastAsia retornou Chinês; Hebraico e pt-BR permaneceram",
+      "cancel": "Cancelar/reabrir restaurou Japonês/Hebraico e estado sem alterações",
+      "theme": "Claro→Escuro preservou Japonês/Hebraico",
+      "linked": "Título vinculado carregou idiomas da fixture e exibiu somente leitura; origem consultável e reset indisponível",
+      "compact": "Três campos e valor longo couberam na janela 760×640 com prévia lateral"
+    },
+    "evidence": [
+      "idiomas-escritas-escuro.png",
+      "idiomas-escritas-compacto.png",
+      "idiomas-escritas-exemplos.png"
+    ],
+    "acceptance": [
+      "Catálogo completo, pesquisa real e rótulos da interface em português",
+      "Leitura própria/efetiva e reset individual de Val/EastAsia/Bidi preservando os outros campos",
+      "Troca de estilo, Aplicar/Cancelar, novo estilo e cópia; resolver política vinculada sem perdas",
+      "Teclado/foco/tooltip acessível, contraste e axe-core na instância única de testes",
+      "Validação documental por script RTL/EA, histórico, salvar/reabrir DOCX; não coberto pelo protótipo"
+    ]
+  },
+  "scopeCorrection20261024": {
+    "instruction": "Somente versão fixa do editor de estilos; o usuário não aprovou versão compacta.",
+    "fixedSize": {
+      "width": 1040,
+      "height": 704
+    },
+    "preview": "lateral",
+    "themes": [
+      "Claro",
+      "Escuro"
+    ],
+    "compact": "Fora do escopo e da entrega. Artefatos anteriores preservados apenas como histórico; não usar como alvo de design, validação ou captura.",
+    "currentWork": "Início específico da lista e origem B/I atualizados na versão fixa; demais pendências em globalReviewRemaining.",
+    "implementationChanged": false
+  },
+  "fontScriptsRefinement": {
+    "date": "2026-10-24",
+    "figmaOnly": true,
+    "implementationChanged": false,
+    "scope": {
+      "width": 1040,
+      "height": 704,
+      "themes": [
+        "Claro",
+        "Escuro"
+      ],
+      "preview": "lateral",
+      "compact": "Histórico fora do escopo; não validado nesta fase"
+    },
+    "frames": {
+      "claro": "47:3",
+      "escuro": "59:1795"
+    },
+    "libraryExample": "340:3312",
+    "destination": "Fonte > Escritas",
+    "properties": [
+      "RFonts.Ascii",
+      "RFonts.HAnsi",
+      "RFonts.EastAsia",
+      "RFonts.CS",
+      "RFonts.AsciiTheme",
+      "RFonts.HAnsiTheme",
+      "RFonts.EastAsiaTheme",
+      "RFonts.CSTheme",
+      "RFonts.Hint",
+      "FontSizeCS",
+      "BoldCS",
+      "ItalicCS",
+      "CS",
+      "RTL"
+    ],
+    "nativeRead": "Ler definição própria e valor efetivo por folha; resolver as quatro referências de tema no esquema real do documento.",
+    "nativeWrite": "Editar somente a folha de uma cópia nativa de TextPr/RFonts e confirmar por SetTextPr. Escolha de tema limpa somente o nome do slot; escolha fixa limpa somente seu tema. Não fazer roundtrip JSON destrutivo.",
+    "inheritance": "Remover o par nome/tema do slot pedido; tamanho/B/I/Hint/CS/RTL têm reset independente. False/zero são definições próprias. Não apagar RFonts inteiro num reset por escrita.",
+    "basicFamily": "A família geral mantém o contrato nativo SetAll: quatro slots, limpa quatro temas, Hint=Default0. Reset da família geral reinicia RFonts; não altera tamanho/B/I complexos. Com fontes distintas, mostrar Fontes por escrita.",
+    "themeFixtures": "Cabeçalhos→Source Serif4 e Corpo→Minion3 são amostras do Figma. Implementação deve resolver major/minor para cada escrita e idioma no tema real, sem converter a referência em nome fixo.",
+    "catalog": "As oito escolhas de família e treze tamanhos são fixtures, não limite. Usar catálogo completo do aplicativo; manter nomes importados ausentes do catálogo. Tamanho.5–1638pt é limite da integração vigente.",
+    "hint": "Automática0 e Leste asiático2 editáveis no conceito; CS1 importado preservado, sem inventar efeito distinto. Pré-condição de merge registrada.",
+    "linked": "Read-only conserva a restrição vigente da integração. Capacidade/política do par vinculado ainda será reconciliada em06-007; não é ausência de suporte nativo de TextPr.",
+    "preview": "Amostra representativa; não certifica shaping, alternância de script, fallback de fontes ou efeito RTL real. Fonte real da amostra carregada para renderização no Figma.",
+    "componentsReused": [
+      "7:77",
+      "5:226",
+      "5:87",
+      "7:209",
+      "7:121",
+      "229:1179",
+      "18:282"
+    ],
+    "componentEvolution": "Aba7:77: rótulo/indicador agora FILL em vez de120px fixos; seleção40px e indicador3px preservados. Benefício: alinhamento em abas96/188px e nas demais instâncias; sem novos conjuntos.",
+    "design": "Somente1040×704, dois temas, prévia lateral. Fontes2×2; seção complexa com linhas32px/gap12. Área de controles640×448; origem legível no⋯, B/I com resets independentes. Sem textos repetindo controles.",
+    "nativePrerequisite": "CRFonts.Merge, Styles.js12641, testa if(oRFonts.Hint), e ignora Default=0. Pela leitura do SDK, Automática explícita pode não sobrepor EastAsia=2 herdado. Validar no documento e corrigir a comparação na origem antes da integração. Não mapear Automática para CS=1: o resolvedor não lhe dá efeito distinto de Default. Nenhum patch foi aplicado; a simulação Figma não prova o efeito documental.",
+    "sourceEvidence": [
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 12592,
+        "symbol": "CRFonts.Merge: temas e nomes por slot; Hint usa truthiness",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 12725,
+        "symbol": "CRFonts.SetAll: quatro famílias, Hint=0, limpa temas",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 13902,
+        "symbol": "CTextPr.ReplaceThemeFonts: resolução no esquema do documento",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 15340,
+        "symbol": "GetFontInfo: tamanho/B/I independentes para CS",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17223,
+        "symbol": "ApiStyle.SetTextPr: confirmação de cópia nativa",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17653,
+        "symbol": "SetFontFamily: escrita global; null reinicia todo RFonts",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
+        "line": 221,
+        "symbol": "GetFontSlot: Hint, idioma, CS e RTL",
+        "sha256": "2b7d23f37874125eda6ce9384116e04bab0afc552b9b623f70b0225c3cbd7856"
+      }
+    ],
+    "runtime": [
+      "CS por tema → Source Serif 4 efetiva, demais três slots Minion 3; tamanho14pt e negrito CS independentes",
+      "Aplicar preserva fonte do tema,14pt,BoldCS=true,CS=true,RTL=true",
+      "BoldCS=false permanece definição própria; origem distingue false de ausência",
+      "Reset só do slot CS volta ao padrão sem alterar tamanho CS",
+      "Cancelar/reabrir restaura fonte do tema,14pt,negrito e CS/RTL aplicados; confirmado na janela fixa escura",
+      "Escolha global Source Serif4 troca os quatro slots e reinicializa Hint, preservando tamanho/negrito CS",
+      "Cancelar essa escolha global e reabrir restaura três slots Minion3 e CS por tema",
+      "Dois temas, abas, indicadores, contorno inferior e prévia lateral conferidos visualmente"
+    ],
+    "notVerified": [
+      "Escrita no documento e DOCX",
+      "Teclado/foco e axe-core",
+      "Reset individual da família geral ao vivo; ação inspecionada estruturalmente",
+      "Política completa de estilos vinculados06-007",
+      "Efeito de shaping e catálogo por escrita no texto da prévia"
+    ],
+    "evidence": [
+      "fonte-escritas-fixo-claro.png",
+      "fonte-escritas-fixo-escuro.png"
+    ],
+    "acceptance": [
+      "Catálogo completo e pesquisa, nomes/temas importados preservados",
+      "Escrita por folha e reset próprio sobre cópia nativa; tema e família efetiva independentes",
+      "Validar Hint0 sobre baseHint2 sem workaround; histórico e DOCX",
+      "Não confundir RTL do trecho com Bidi de parágrafo ou idioma",
+      "Teclado/foco, tooltips por ponteiro/foco, contraste e axe-core na implementação",
+      "Validar shaping, fallback e catálogo real da face por escrita antes de prometer prévia fiel"
+    ]
+  },
+  "fontColorsRefinement": {
+    "date": "2026-10-24",
+    "status": "Paleta, seleção, tooltips por ponteiro e indisponibilidade das novas cores conferidos; herança/cargas e demais contextos continuam em revisão",
+    "figmaOnly": true,
+    "implementationChanged": false,
+    "scope": "Somente1040×704, dois temas e prévia lateral",
+    "frames": {
+      "claro": "47:3",
+      "escuro": "59:1795"
+    },
+    "components": {
+      "swatch": "349:1324",
+      "palette": "349:1629",
+      "examples": "354:3484"
+    },
+    "libraryCounts": {
+      "sets": 38,
+      "variants": 320
+    },
+    "design": "Cor, Realce e Fundo do caractere em três colunas; campos152×32,⋯32px,gap8 e passo de coluna200px. Paleta340×342, amostras36px. Preserva prévia lateral e janela1040×704.",
+    "themeRoles": [
+      "bg1",
+      "tx1",
+      "bg2",
+      "tx2",
+      "accent1",
+      "accent2",
+      "accent3",
+      "accent4",
+      "accent5",
+      "accent6",
+      "hlink",
+      "folHlink",
+      "dk1",
+      "dk2",
+      "lt1",
+      "lt2"
+    ],
+    "tint": "API[-1,1], interface[-100,100]%;0não é ausência. Protótipo tem7valores demonstrativos; implementação aceita intervalo numérico válido.",
+    "values": "Cor: Automática, RGB ou referência de tema+modificadores. Fundo: Nenhum(nil), RGB/tema sólido ou herdado(ausente). Realce continua independente; não converter paraShd.",
+    "nativeWrite": "Cor viaSetColor(Api.ThemeColor(...)/RGB/AutoColor), reset viaSetColor(null). Fundo sólido viaSetShd(clear,ApiColor), Nenhum viaShdNil; reset removeShd próprio na cópia nativa deTextPr confirmada porSetTextPr. Preservar outras folhas e propriedades importadas não editadas.",
+    "nativeRead": "Conservar referência e mods da cor nativa própria/efetiva; GetColor/GetShd públicos retornam a referência mas não reconstituem a luminosidade. Não fazer roundtrip pelos getters simplificados nem converter tema emRGB.",
+    "limits": "Somente cor sólida de texto/fundo; não comprova TextFill/Outline/gradiente. Padrões deShd importados precisam reconciliação de efeito e preservação. HEX completo e validação pertencem à implementação;3cores são fixtures.",
+    "preview": "Cor muda nos textos das prévias fixas existentes; fundo aparece na amostraAa. É representação de design, não prova deShaping, fundo por glifo nem gravação documental.",
+    "sourceEvidence": [
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 5578,
+        "symbol": "Api.ThemeColor e tintAndShade[-1,1]",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17760,
+        "symbol": "SetColor: tema emUnifill; RGB/Auto emColor; null remove ambos",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17809,
+        "symbol": "GetColor: não recompõe modificadores de luminosidade",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18188,
+        "symbol": "SetShd: cor/tema de fundo do caractere",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18234,
+        "symbol": "GetShd: simplifica tipo e não recompõe modificadores",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 25437,
+        "symbol": "ThemeColorMap:16nomes aceitos, incluindo aliasesdk/lt e tx/bg",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/draw/highlight-draw-state.js",
+        "line": 368,
+        "symbol": "Shd do texto usa cor do tema/colormap e desenha faixa; diferente deHighlight",
+        "sha256": "c277b6599087c3d1ea8e5299ea3f0112373c535d3024ea6cf69feabc6a2a5d87"
+      }
+    ],
+    "runtime": [
+      "Janela fixa escura: selecionar Ênfase1 → valor nominal e prévia em azul",
+      "Variação+25% mantém referência e atualiza cor e rótulo",
+      "Fundo2 no caractere → amostra Aa sombreada, realce permaneceNenhum",
+      "Aplicar confirma tema+variação e fundo; mudança posterior paraRGB vermelho → Cancelar/reabrir restaura Ênfase1+25% e Fundo2, Sem alterações"
+    ],
+    "pending": [
+      "Reconciliar os demais controles de Fonte com o bloqueio de validação em vinculados e o contrato do par06-007; as novas cores têm estado visual e consulta de origem.",
+      "Reset/herança com bases não padrão; fixtures atuaisAuto/None não representam resolvedor nativo",
+      "Catálogos/copiar tipo e reset global de caractere precisam conferência adicional das novas cores; carga em12etapas fixas inspecionada, não testada em todos os percursos",
+      "Bordas/Numeração ainda usam paletas antigas e precisam adotar esta biblioteca após contratos específicos",
+      "HEX no protótipo usa3amostras; entrada/validação completa é critério da implementação",
+      "DOCX, histórico, teclado/foco, contraste e axe-core não executados"
+    ],
+    "evidence": [
+      "fonte-cores-fixo-escuro.png",
+      "paleta-cores-exemplos.png",
+      "paleta-selecao-tooltip-runtime.png",
+      "paleta-rgb-variacao-indisponivel.png",
+      "cores-vinculado-entrada.png",
+      "cores-vinculado-origem-consulta.png"
+    ],
+    "stateRefinement": {
+      "states": {
+        "createdNodeIds": [],
+        "mutatedNodeIds": [
+          "357:16327",
+          "357:16333",
+          "357:16339",
+          "357:16345",
+          "357:16351",
+          "357:16357",
+          "357:16363",
+          "357:16369",
+          "7:90",
+          "7:91",
+          "7:92",
+          "7:93",
+          "7:94"
+        ],
+        "variants": [
+          {
+            "id": "7:90",
+            "name": "Valor=Automática, Tema=Claro, Estado=Normal",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "7:91",
+            "name": "Valor=Automática, Tema=Escuro, Estado=Normal",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "7:92",
+            "name": "Valor=Personalizada, Tema=Claro, Estado=Normal",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "7:93",
+            "name": "Valor=Personalizada, Tema=Escuro, Estado=Normal",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16327",
+            "name": "Valor=Automática, Tema=Claro, Estado=Foco",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16333",
+            "name": "Valor=Automática, Tema=Claro, Estado=Indisponível",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16339",
+            "name": "Valor=Automática, Tema=Escuro, Estado=Foco",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16345",
+            "name": "Valor=Automática, Tema=Escuro, Estado=Indisponível",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16351",
+            "name": "Valor=Personalizada, Tema=Claro, Estado=Foco",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16357",
+            "name": "Valor=Personalizada, Tema=Claro, Estado=Indisponível",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16363",
+            "name": "Valor=Personalizada, Tema=Escuro, Estado=Foco",
+            "w": 96,
+            "h": 32
+          },
+          {
+            "id": "357:16369",
+            "name": "Valor=Personalizada, Tema=Escuro, Estado=Indisponível",
+            "w": 96,
+            "h": 32
+          }
+        ],
+        "definition": {
+          "Exibir valor#174:0": {
+            "type": "BOOLEAN",
+            "defaultValue": true
+          },
+          "Exibir seta#174:5": {
+            "type": "BOOLEAN",
+            "defaultValue": true
+          },
+          "Valor": {
+            "type": "VARIANT",
+            "defaultValue": "Automática",
+            "variantOptions": [
+              "Automática",
+              "Personalizada"
+            ]
+          },
+          "Tema": {
+            "type": "VARIANT",
+            "defaultValue": "Claro",
+            "variantOptions": [
+              "Claro",
+              "Escuro"
+            ]
+          },
+          "Estado": {
+            "type": "VARIANT",
+            "defaultValue": "Normal",
+            "variantOptions": [
+              "Normal",
+              "Foco",
+              "Indisponível"
+            ]
+          }
+        }
+      },
+      "palette": {
+        "createdNodeIds": [
+          "VariableID:360:15567",
+          "VariableID:360:15568",
+          "VariableID:360:15569",
+          "VariableID:360:15570",
+          "VariableID:360:15571",
+          "VariableID:360:15572",
+          "VariableID:360:15573",
+          "VariableID:360:15574",
+          "VariableID:360:15575",
+          "VariableID:360:15576",
+          "VariableID:360:15577",
+          "VariableID:360:15578",
+          "VariableID:360:15579",
+          "VariableID:360:15580",
+          "VariableID:360:15581",
+          "VariableID:360:15582",
+          "VariableID:360:15583",
+          "VariableID:360:15584",
+          "VariableID:360:15585",
+          "VariableID:360:15586",
+          "VariableID:360:15587",
+          "VariableID:360:15588",
+          "VariableID:360:15589",
+          "VariableID:360:15590",
+          "VariableID:360:15591",
+          "VariableID:360:15592",
+          "VariableID:360:15593",
+          "VariableID:360:15594",
+          "VariableID:360:15595",
+          "VariableID:360:15596",
+          "VariableID:360:15597",
+          "VariableID:360:15598",
+          "VariableID:360:15599",
+          "VariableID:360:15600",
+          "VariableID:360:15601",
+          "VariableID:360:15602",
+          "VariableID:360:15603",
+          "VariableID:360:15604",
+          "VariableID:360:15605",
+          "VariableID:360:15606",
+          "VariableID:360:15607",
+          "VariableID:360:15608",
+          "VariableID:360:15609",
+          "VariableID:360:15610",
+          "VariableID:360:15611",
+          "VariableID:360:15612",
+          "VariableID:360:15613",
+          "VariableID:360:15614",
+          "VariableID:360:15615",
+          "VariableID:360:15616",
+          "VariableID:360:15617",
+          "VariableID:360:15618",
+          "360:15619",
+          "I360:15619;30:1036",
+          "I360:15619;41:541",
+          "360:15707",
+          "I360:15707;30:1036",
+          "I360:15707;41:541",
+          "360:15795",
+          "I360:15795;30:1038",
+          "I360:15795;41:543",
+          "360:15887",
+          "I360:15887;30:1038",
+          "I360:15887;41:543"
+        ],
+        "mutatedNodeIds": [
+          "I360:15619;30:1036",
+          "I351:15020;349:1326",
+          "I351:15020;349:1331",
+          "I351:15020;349:1333",
+          "I351:15020;349:1335",
+          "I351:15020;349:1337",
+          "I351:15020;349:1339",
+          "I351:15020;349:1341",
+          "I351:15020;349:1343",
+          "I351:15020;349:1345",
+          "I351:15020;349:1348",
+          "I351:15020;349:1350",
+          "I351:15020;349:1352",
+          "I351:15020;349:1354",
+          "I351:15020;349:1356",
+          "I351:15020;349:1358",
+          "I351:15020;349:1360",
+          "I351:15020;349:1362",
+          "I351:15020;349:1366",
+          "I351:15020;349:1380",
+          "I351:15020;349:1382",
+          "I351:15020;349:1384",
+          "I351:15020;349:1386",
+          "I351:15020;349:1388",
+          "I351:15020;349:1390",
+          "I351:15020;349:1392",
+          "I351:15020;349:1394",
+          "I351:15020;349:1399",
+          "I360:15707;30:1036",
+          "I351:15299;349:1402",
+          "I351:15299;349:1407",
+          "I351:15299;349:1409",
+          "I351:15299;349:1411",
+          "I351:15299;349:1413",
+          "I351:15299;349:1415",
+          "I351:15299;349:1417",
+          "I351:15299;349:1419",
+          "I351:15299;349:1421",
+          "I351:15299;349:1424",
+          "I351:15299;349:1426",
+          "I351:15299;349:1428",
+          "I351:15299;349:1430",
+          "I351:15299;349:1432",
+          "I351:15299;349:1434",
+          "I351:15299;349:1436",
+          "I351:15299;349:1438",
+          "I351:15299;349:1442",
+          "I351:15299;349:1456",
+          "I351:15299;349:1458",
+          "I351:15299;349:1460",
+          "I351:15299;349:1462",
+          "I351:15299;349:1464",
+          "I351:15299;349:1466",
+          "I351:15299;349:1468",
+          "I351:15299;349:1470",
+          "I351:15299;349:1475",
+          "I360:15795;30:1038",
+          "I351:15668;349:1478",
+          "I351:15668;349:1483",
+          "I351:15668;349:1485",
+          "I351:15668;349:1487",
+          "I351:15668;349:1489",
+          "I351:15668;349:1491",
+          "I351:15668;349:1493",
+          "I351:15668;349:1495",
+          "I351:15668;349:1497",
+          "I351:15668;349:1500",
+          "I351:15668;349:1502",
+          "I351:15668;349:1504",
+          "I351:15668;349:1506",
+          "I351:15668;349:1508",
+          "I351:15668;349:1510",
+          "I351:15668;349:1512",
+          "I351:15668;349:1514",
+          "I351:15668;349:1518",
+          "I351:15668;349:1532",
+          "I351:15668;349:1534",
+          "I351:15668;349:1536",
+          "I351:15668;349:1538",
+          "I351:15668;349:1540",
+          "I351:15668;349:1542",
+          "I351:15668;349:1544",
+          "I351:15668;349:1546",
+          "I351:15668;349:1551",
+          "I360:15887;30:1038",
+          "I351:16016;349:1554",
+          "I351:16016;349:1559",
+          "I351:16016;349:1561",
+          "I351:16016;349:1563",
+          "I351:16016;349:1565",
+          "I351:16016;349:1567",
+          "I351:16016;349:1569",
+          "I351:16016;349:1571",
+          "I351:16016;349:1573",
+          "I351:16016;349:1576",
+          "I351:16016;349:1578",
+          "I351:16016;349:1580",
+          "I351:16016;349:1582",
+          "I351:16016;349:1584",
+          "I351:16016;349:1586",
+          "I351:16016;349:1588",
+          "I351:16016;349:1590",
+          "I351:16016;349:1594",
+          "I351:16016;349:1608",
+          "I351:16016;349:1610",
+          "I351:16016;349:1612",
+          "I351:16016;349:1614",
+          "I351:16016;349:1616",
+          "I351:16016;349:1618",
+          "I351:16016;349:1620",
+          "I351:16016;349:1622",
+          "I351:16016;349:1627",
+          "122:6143",
+          "122:6222",
+          "351:15010",
+          "123:6221",
+          "123:6299",
+          "351:15658",
+          "351:15276",
+          "351:15624",
+          "353:15392",
+          "327:15228",
+          "327:15333",
+          "327:15439",
+          "327:15544",
+          "327:15703",
+          "327:16494",
+          "327:16547",
+          "327:16600",
+          "351:15993",
+          "351:16341",
+          "353:15418",
+          "327:16736",
+          "327:16841",
+          "327:16947",
+          "327:17052",
+          "327:17211",
+          "327:18002",
+          "327:18053",
+          "327:18104",
+          "351:15125",
+          "351:15131",
+          "351:15137",
+          "351:15159",
+          "351:15181",
+          "351:15203",
+          "351:15225",
+          "351:15288",
+          "351:15441",
+          "351:15463",
+          "351:15485",
+          "351:15507",
+          "351:15529",
+          "351:15551",
+          "351:15573",
+          "351:15636",
+          "351:15810",
+          "351:15832",
+          "351:15854",
+          "351:15876",
+          "351:15898",
+          "351:15920",
+          "351:15942",
+          "351:16005",
+          "351:16158",
+          "351:16180",
+          "351:16202",
+          "351:16224",
+          "351:16246",
+          "351:16268",
+          "351:16290",
+          "351:16353",
+          "353:15404",
+          "353:15430",
+          "138:11711",
+          "138:12111",
+          "138:11730",
+          "138:11751",
+          "138:12130",
+          "138:12151",
+          "138:12307",
+          "138:12334",
+          "138:12361",
+          "138:12388",
+          "138:12415",
+          "138:12454",
+          "138:12493",
+          "138:12520",
+          "138:12547",
+          "138:12574",
+          "138:12601",
+          "138:12640",
+          "59:733",
+          "59:2507"
+        ],
+        "records": [
+          {
+            "overlay": "351:15017",
+            "samples": 24,
+            "tooltip": "360:15619"
+          },
+          {
+            "overlay": "351:15296",
+            "samples": 24,
+            "tooltip": "360:15707"
+          },
+          {
+            "overlay": "351:15665",
+            "samples": 24,
+            "tooltip": "360:15795"
+          },
+          {
+            "overlay": "351:16013",
+            "samples": 24,
+            "tooltip": "360:15887"
+          }
+        ],
+        "stages": 18,
+        "linkedSites": 2,
+        "stateBinding": "Variantes ligadas a variáveis nativas do Figma; sem camadas duplicadas",
+        "scope": "Somente1040×704"
+      },
+      "entry": {
+        "createdNodeIds": [
+          "363:15458",
+          "I363:15458;7:122",
+          "I363:15458;7:122;5:59",
+          "I363:15458;7:122;5:60",
+          "I363:15458;7:125",
+          "363:15467",
+          "I363:15467;7:122",
+          "I363:15467;7:122;5:59",
+          "I363:15467;7:122;5:60",
+          "I363:15467;7:125",
+          "363:15476",
+          "I363:15476;7:126",
+          "I363:15476;7:126;5:61",
+          "I363:15476;7:126;5:62",
+          "I363:15476;7:129",
+          "363:15485",
+          "I363:15485;7:126",
+          "I363:15485;7:126;5:61",
+          "I363:15485;7:126;5:62",
+          "I363:15485;7:129",
+          "363:15494",
+          "I363:15494;7:122",
+          "I363:15494;7:122;5:59",
+          "I363:15494;7:122;5:60",
+          "I363:15494;7:125",
+          "363:15503",
+          "I363:15503;7:126",
+          "I363:15503;7:126;5:61",
+          "I363:15503;7:126;5:62",
+          "I363:15503;7:129"
+        ],
+        "mutatedNodeIds": [
+          "81:1173",
+          "81:1130",
+          "81:1216",
+          "81:1261",
+          "81:1304",
+          "81:1347",
+          "81:1390",
+          "81:2660",
+          "81:2617",
+          "81:2703",
+          "81:2748",
+          "81:2791",
+          "81:2834",
+          "81:2877",
+          "351:15281",
+          "351:15629",
+          "351:15998",
+          "351:16346",
+          "353:15397",
+          "353:15423"
+        ],
+        "fontEntries": 14,
+        "sourceMenus": 6,
+        "scope": "Somente1040×704"
+      },
+      "defaultStates": {
+        "createdNodeIds": [],
+        "mutatedNodeIds": [
+          "349:1366",
+          "349:1442",
+          "349:1518",
+          "349:1594"
+        ],
+        "colorVariants": [
+          {
+            "id": "7:90",
+            "name": "Valor=Automática, Tema=Claro, Estado=Normal",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "7:91",
+            "name": "Valor=Automática, Tema=Escuro, Estado=Normal",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "7:92",
+            "name": "Valor=Personalizada, Tema=Claro, Estado=Normal",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "7:93",
+            "name": "Valor=Personalizada, Tema=Escuro, Estado=Normal",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16327",
+            "name": "Valor=Automática, Tema=Claro, Estado=Foco",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16333",
+            "name": "Valor=Automática, Tema=Claro, Estado=Indisponível",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16339",
+            "name": "Valor=Automática, Tema=Escuro, Estado=Foco",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16345",
+            "name": "Valor=Automática, Tema=Escuro, Estado=Indisponível",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16351",
+            "name": "Valor=Personalizada, Tema=Claro, Estado=Foco",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16357",
+            "name": "Valor=Personalizada, Tema=Claro, Estado=Indisponível",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16363",
+            "name": "Valor=Personalizada, Tema=Escuro, Estado=Foco",
+            "width": 96,
+            "height": 32
+          },
+          {
+            "id": "357:16369",
+            "name": "Valor=Personalizada, Tema=Escuro, Estado=Indisponível",
+            "width": 96,
+            "height": 32
+          }
+        ],
+        "sets": 38,
+        "variants": 320
+      },
+      "menus": {
+        "createdNodeIds": [
+          "364:15398",
+          "364:15399",
+          "364:15400",
+          "364:15401",
+          "364:15402",
+          "364:15403",
+          "364:15428",
+          "364:15429",
+          "364:15430",
+          "364:15431",
+          "364:15432",
+          "364:15433",
+          "364:15458",
+          "364:15459",
+          "364:15460",
+          "364:15461",
+          "364:15462",
+          "364:15463",
+          "364:15488",
+          "364:15489",
+          "364:15490",
+          "364:15491",
+          "364:15492",
+          "364:15493",
+          "364:15518",
+          "364:15519",
+          "364:15520",
+          "364:15521",
+          "364:15522",
+          "364:15523",
+          "364:15548",
+          "364:15549",
+          "364:15550",
+          "364:15551",
+          "364:15552",
+          "364:15553"
+        ],
+        "mutatedNodeIds": [
+          "364:15401",
+          "364:15402",
+          "364:15403",
+          "364:15400",
+          "351:15282",
+          "351:15288",
+          "351:15281",
+          "364:15431",
+          "364:15432",
+          "364:15433",
+          "364:15430",
+          "351:15630",
+          "351:15636",
+          "351:15629",
+          "364:15461",
+          "364:15462",
+          "364:15463",
+          "364:15460",
+          "351:15999",
+          "351:16005",
+          "351:15998",
+          "364:15491",
+          "364:15492",
+          "364:15493",
+          "364:15490",
+          "351:16347",
+          "351:16353",
+          "351:16346",
+          "364:15521",
+          "364:15522",
+          "364:15523",
+          "364:15520",
+          "353:15398",
+          "353:15404",
+          "353:15397",
+          "364:15551",
+          "364:15552",
+          "364:15553",
+          "364:15550",
+          "353:15424",
+          "353:15430",
+          "353:15423",
+          "351:15276",
+          "351:15624",
+          "353:15392",
+          "327:15228",
+          "327:15333",
+          "327:15439",
+          "327:15544",
+          "327:15703",
+          "327:16494",
+          "327:16547",
+          "327:16600",
+          "351:15993",
+          "351:16341",
+          "353:15418",
+          "327:16736",
+          "327:16841",
+          "327:16947",
+          "327:17052",
+          "327:17211",
+          "327:18002",
+          "327:18053",
+          "327:18104"
+        ],
+        "removedNodeIds": [
+          "363:15458",
+          "363:15467",
+          "363:15476",
+          "363:15485",
+          "363:15494",
+          "363:15503"
+        ],
+        "pairs": [
+          {
+            "normal": "351:15278",
+            "linked": "364:15398",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "351:15626",
+            "linked": "364:15428",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "351:15995",
+            "linked": "364:15458",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "351:16343",
+            "linked": "364:15488",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "353:15394",
+            "linked": "364:15518",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "353:15420",
+            "linked": "364:15548",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          }
+        ],
+        "reason": "Duas composições fixas impedem sobreposição quando muda a condição do vínculo; componentes de menu existentes preservados",
+        "scope": "Somente1040×704"
+      },
+      "runtime": [
+        "Após atualizar a sessão, seleção deÊnfase1 recebeu marca e contorno; tooltip por ponteiro mostrouÊnfase1/Cor do tema",
+        "EscolhaRGB vermelho recebeu marca no conjuntoRGB e deixou Variação indisponível",
+        "Título vinculado: campo de cor não abriu edição; origem permaneceu consultável e restauração indisponível",
+        "Reentrada emFonte mostrou os três campos indisponíveis desde a entrada",
+        "Consulta vinculada usa composição própria com três linhas, sem sobrepor informação e restauração; limites da integração comprovados na validação de produção."
+      ],
+      "evidence": [
+        "paleta-selecao-tooltip-runtime.png",
+        "paleta-rgb-variacao-indisponivel.png",
+        "cores-vinculado-entrada.png",
+        "cores-vinculado-origem-consulta.png"
+      ],
+      "policy": "Restrição atual de integração comprovada em commands.js286; não equivale a ausência de setter nativo. Coerência dos outros controles deFonte e o contrato completo do par ainda devem ser reconciliados em06-007.",
+      "finalMenus": {
+        "createdNodeIds": [
+          "364:15398",
+          "364:15399",
+          "364:15400",
+          "364:15401",
+          "364:15402",
+          "364:15403",
+          "364:15428",
+          "364:15429",
+          "364:15430",
+          "364:15431",
+          "364:15432",
+          "364:15433",
+          "364:15458",
+          "364:15459",
+          "364:15460",
+          "364:15461",
+          "364:15462",
+          "364:15463",
+          "364:15488",
+          "364:15489",
+          "364:15490",
+          "364:15491",
+          "364:15492",
+          "364:15493",
+          "364:15518",
+          "364:15519",
+          "364:15520",
+          "364:15521",
+          "364:15522",
+          "364:15523",
+          "364:15548",
+          "364:15549",
+          "364:15550",
+          "364:15551",
+          "364:15552",
+          "364:15553"
+        ],
+        "mutatedNodeIds": [
+          "364:15401",
+          "364:15402",
+          "364:15403",
+          "364:15400",
+          "351:15282",
+          "351:15288",
+          "351:15281",
+          "364:15431",
+          "364:15432",
+          "364:15433",
+          "364:15430",
+          "351:15630",
+          "351:15636",
+          "351:15629",
+          "364:15461",
+          "364:15462",
+          "364:15463",
+          "364:15460",
+          "351:15999",
+          "351:16005",
+          "351:15998",
+          "364:15491",
+          "364:15492",
+          "364:15493",
+          "364:15490",
+          "351:16347",
+          "351:16353",
+          "351:16346",
+          "364:15521",
+          "364:15522",
+          "364:15523",
+          "364:15520",
+          "353:15398",
+          "353:15404",
+          "353:15397",
+          "364:15551",
+          "364:15552",
+          "364:15553",
+          "364:15550",
+          "353:15424",
+          "353:15430",
+          "353:15423",
+          "351:15276",
+          "351:15624",
+          "353:15392",
+          "327:15228",
+          "327:15333",
+          "327:15439",
+          "327:15544",
+          "327:15703",
+          "327:16494",
+          "327:16547",
+          "327:16600",
+          "351:15993",
+          "351:16341",
+          "353:15418",
+          "327:16736",
+          "327:16841",
+          "327:16947",
+          "327:17052",
+          "327:17211",
+          "327:18002",
+          "327:18053",
+          "327:18104"
+        ],
+        "removedNodeIds": [
+          "363:15458",
+          "363:15467",
+          "363:15476",
+          "363:15485",
+          "363:15494",
+          "363:15503"
+        ],
+        "pairs": [
+          {
+            "normal": "351:15278",
+            "linked": "364:15398",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "351:15626",
+            "linked": "364:15428",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "351:15995",
+            "linked": "364:15458",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "351:16343",
+            "linked": "364:15488",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "353:15394",
+            "linked": "364:15518",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          },
+          {
+            "normal": "353:15420",
+            "linked": "364:15548",
+            "linkedHeight": 116,
+            "normalHeight": 80
+          }
+        ],
+        "reason": "Duas composições fixas impedem sobreposição quando muda a condição do vínculo; componentes de menu existentes preservados",
+        "scope": "Somente1040×704"
+      },
+      "scope": "Somente janela fixa1040×704; dois temas, prévia lateral",
+      "counts": {
+        "sets": 38,
+        "variants": 320
+      }
+    },
+    "linkedPolicy": "A restrição é da integração vigente, não prova de impossibilidade do modelo nativo. commands.js:286 rejeita alterações textuais em estilo vinculado para preservar o par. O conceito mantém consulta de origem e bloqueia edição/reset das novas cores. Os outros controles de Fonte ainda precisam ter sua coerência reconciliada em06-007; não habilitar o par sem contrato de gravação/preservação.",
+    "linkedEvidence": {
+      "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/plugin/commands.js",
+      "line": 286,
+      "symbol": "parsedDefinition.link: rejeita mudanças de base/cor/fontFeatures e setters textuais",
+      "sha256": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"
+    }
+  },
+  "workspacePaths": {
+    "testRoot": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app",
+    "previousTestRoot": "/Users/cristianscopel/Developer/ONLYOFFICE-testes/app",
+    "note": "Raiz atual conferida no filesystem e nosAGENTS.md; evidências dos blocosFonte/cores mantêm os mesmos hashes após a mudança de caminho."
+  },
+  "fontResourcesRefinement": {
+    "date": "2026-10-24",
+    "figmaOnly": true,
+    "implementationChanged": false,
+    "scope": "1040×704; claro/escuro, prévia lateral",
+    "resources": {
+      "loadingStates": [
+        "91:4296",
+        "91:5162",
+        "91:9007",
+        "91:9873"
+      ],
+      "groupSet": "374:16713",
+      "masters": {
+        "Claro": "374:16635",
+        "Escuro": "374:16674"
+      },
+      "groupIds": [
+        "374:16796",
+        "374:16841",
+        "374:16886",
+        "374:16931",
+        "374:16976",
+        "374:17104",
+        "374:17149",
+        "374:17194",
+        "374:17239",
+        "374:17284"
+      ],
+      "headerIds": [
+        "374:16714",
+        "374:17022"
+      ],
+      "menus": [
+        "374:16715",
+        "374:16745",
+        "374:17023",
+        "374:17053"
+      ],
+      "removedFeatureRows": [
+        "90:2259",
+        "90:2481",
+        "90:5295",
+        "90:5469",
+        "90:6668",
+        "90:7401",
+        "90:8530",
+        "90:8704",
+        "90:10195",
+        "90:10369",
+        "90:11559",
+        "90:12291"
+      ],
+      "navigationPatched": 4,
+      "transactions": 12,
+      "newFeatureVars": [
+        "rascunho/feature/clig/own",
+        "rascunho/feature/clig/origin",
+        "rascunho/feature/clig/on",
+        "rascunho/feature/clig/off",
+        "aplicado/feature/clig/own",
+        "aplicado/feature/clig/origin",
+        "aplicado/feature/clig/on",
+        "aplicado/feature/clig/off",
+        "rascunho/feature/hlig/own",
+        "rascunho/feature/hlig/origin",
+        "rascunho/feature/hlig/on",
+        "rascunho/feature/hlig/off",
+        "aplicado/feature/hlig/own",
+        "aplicado/feature/hlig/origin",
+        "aplicado/feature/hlig/on",
+        "aplicado/feature/hlig/off"
+      ],
+      "slotVariable": "VariableID:374:16611",
+      "scope": "Somente fixo 1040×704; duas cores",
+      "implementationChanged": false
+    },
+    "states": {
+      "library": [
+        {
+          "id": "100:788",
+          "name": "ONLYOFFICE / Tachado",
+          "variants": 20,
+          "width": 624,
+          "height": 376,
+          "normalDefault": "100:782"
+        },
+        {
+          "id": "100:951",
+          "name": "ONLYOFFICE / Caixa",
+          "variants": 12,
+          "width": 624,
+          "height": 232,
+          "normalDefault": "100:945"
+        },
+        {
+          "id": "28:950",
+          "name": "ONLYOFFICE / Barra de formato",
+          "variants": 24,
+          "width": 656,
+          "height": 2416,
+          "normalDefault": "27:954"
+        },
+        {
+          "id": "374:16713",
+          "name": "ONLYOFFICE / Ligaturas",
+          "variants": 4,
+          "width": 1280,
+          "height": 384,
+          "normalDefault": "374:16635"
+        }
+      ],
+      "boundCount": 624,
+      "originsConsultable": 264,
+      "featureMenus": 268,
+      "menuWritesGuarded": 578,
+      "translated": 208,
+      "states": [
+        "91:4296",
+        "91:5162",
+        "91:9007",
+        "91:9873"
+      ],
+      "implementationChanged": false
+    },
+    "structure": {
+      "screens": [
+        {
+          "id": "59:755",
+          "size": [
+            1040,
+            704
+          ],
+          "after": [],
+          "englishRemaining": 0
+        },
+        {
+          "id": "59:2529",
+          "size": [
+            1040,
+            704
+          ],
+          "after": [],
+          "englishRemaining": 0
+        },
+        {
+          "id": "91:4296",
+          "size": [
+            1040,
+            704
+          ],
+          "after": [
+            {
+              "trigger": {
+                "type": "AFTER_TIMEOUT",
+                "timeout": 1.2000000476837158
+              },
+              "actions": [
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [
+                    {
+                      "destination": "91:5162",
+                      "navigation": "NAVIGATE"
+                    }
+                  ],
+                  [
+                    {
+                      "destination": "59:755",
+                      "navigation": "NAVIGATE"
+                    }
+                  ]
+                ]
+              ]
+            }
+          ],
+          "englishRemaining": 0
+        },
+        {
+          "id": "91:9007",
+          "size": [
+            1040,
+            704
+          ],
+          "after": [
+            {
+              "trigger": {
+                "type": "AFTER_TIMEOUT",
+                "timeout": 1.2000000476837158
+              },
+              "actions": [
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [],
+                  []
+                ],
+                [
+                  [
+                    {
+                      "destination": "91:9873",
+                      "navigation": "NAVIGATE"
+                    }
+                  ],
+                  [
+                    {
+                      "destination": "59:2529",
+                      "navigation": "NAVIGATE"
+                    }
+                  ]
+                ]
+              ]
+            }
+          ],
+          "englishRemaining": 0
+        }
+      ],
+      "componentSets": 39,
+      "variants": 352
+    },
+    "runtime": {
+      "verified": [
+        "Entrada por Fonte>Recursos termina no catálogo após carregamento; tela fixa escura",
+        "Clique em Contextuais altera a marca e sinaliza alteração pendente",
+        "Campos enumerados exibem Desativado em vez de Herdado / padrão"
+      ],
+      "pending": [
+        "Aplicar retornou à aba Parágrafo na apresentação; revisar roteamento do protótipo antes de afirmar preservação de aba",
+        "Cancelar/reabrir das novas ligaturas não validado",
+        "Consulta de cada escrita e vinculados ainda requer percurso representativo"
+      ]
+    },
+    "nativeContract": {
+      "catalogScope": "Consultar fonte altera só a consulta. FontFeatures continua global ao texto. Resolver RFonts por escrita; CS usa BoldCS/ItalicCS, demais slots Bold/Italic. Os cinco catálogos do Figma são amostras, não o catálogo completo da implementação.",
+      "ligatures": "Um grupo para liga/clig/dlig/hlig. Ler a máscara nativa de quatro bits (16 combinações) junto aos overrides FontFeatures compilados. Extensões passam flags primeiro, tags explícitas depois. Editar CTextPr copiado, preservar os outros bits/tags; se a tag efetiva sobrepõe o bit editado, manter seu novo valor coerente. Não criar overrides desnecessários. Reset do grupo remove Ligatures próprio e apenas as quatro tags próprias; zero não é ausência.",
+      "effect": "Espaçamento não nulo/comb suprime a máscara no shaping nativo, e escrita árabe força comuns. Tags da extensão podem sobrepor flags. A preferência não garante glifo diferente em toda fonte.",
+      "linked": "Guardas da integração vigente impedem edição textual de vinculado; não é ausência de capacidade do motor. Política completa de edição do par ainda pendente.",
+      "colorsAndEffects": "Unifill é consumido como RGBA no corpo Word e compartilha o controle Cor. SetTextFill/SetOutLine existem para CDE e contextos TextArt; efeito no corpo do documento continua não demonstrado. Não descartar os itens da auditoria.",
+      "fixture": "Comuns inicialmente marcado é valor demonstrativo do protótipo, não default global certificado do motor."
+    },
+    "libraryCounts": {
+      "sets": 39,
+      "variants": 352
+    }
+  },
+  "paragraphAuditNotesRemoval": {
+    "date": "2026-10-24",
+    "frames": {
+      "claro": "59:242",
+      "escuro": "59:2018"
+    },
+    "size": [
+      1040,
+      704
+    ],
+    "removedNodes": [
+      "292:13643",
+      "292:13658",
+      "292:13642",
+      "292:14130",
+      "292:14145",
+      "292:14129"
+    ],
+    "rows": [
+      "07-018",
+      "07-022",
+      "07-023"
+    ],
+    "reason": "Notas de auditoria não pertencem ao menu do produto; questões permanecem em investigação no estudo.",
+    "verification": "Bloco e contêiner vazio ausentes nos dois temas fixos; corpo com528px. Captura atual do tema escuro conferida.",
+    "implementationChanged": false,
+    "screenshot": "paragrafo-sem-notas-auditoria.png"
+  },
+  "bordersShadingRefinement": {
+    "date": "2026-10-24",
+    "scope": "Somente1040×704, claro/escuro e prévia lateral",
+    "figmaOnly": true,
+    "appChanged": false,
+    "layout": {
+      "componentSet": "390:17157",
+      "masters": {
+        "Claro": "390:16911",
+        "Escuro": "390:17034"
+      },
+      "screens": [
+        {
+          "root": "59:1169",
+          "viewport": "390:17555",
+          "borders": "390:17556",
+          "left": "390:17557",
+          "right": "390:17558",
+          "summary": "390:17559",
+          "background": "390:17570",
+          "editor": "390:17571",
+          "subnav": "390:17749",
+          "origin": "390:17727"
+        },
+        {
+          "root": "59:2930",
+          "viewport": "390:17939",
+          "borders": "390:17940",
+          "left": "390:17941",
+          "right": "390:17942",
+          "summary": "390:17943",
+          "background": "390:17954",
+          "editor": "390:17955",
+          "subnav": "390:18133",
+          "origin": "390:18111"
+        }
+      ],
+      "palettes": [
+        {
+          "root": "59:1169",
+          "base": "105:4709",
+          "foreground": "390:17485"
+        },
+        {
+          "root": "59:2930",
+          "base": "105:6414",
+          "foreground": "390:17869"
+        }
+      ],
+      "densities": [
+        0,
+        5,
+        10,
+        12,
+        15,
+        20,
+        25,
+        30,
+        35,
+        37,
+        40,
+        45,
+        50,
+        55,
+        60,
+        62,
+        65,
+        70,
+        75,
+        80,
+        85,
+        87,
+        90,
+        95,
+        100
+      ],
+      "scope": "1040×704;claro/escuro;prévia lateral",
+      "pending": "Paleta de tema, origem por lado e percursos finais serão conferidos no próximo estágio.",
+      "appChanged": false
+    },
+    "origins": {
+      "sideOrigins": [
+        {
+          "root": "59:1169",
+          "menu": "391:15754",
+          "originButton": "391:15752"
+        },
+        {
+          "root": "59:2930",
+          "menu": "391:15953",
+          "originButton": "391:15951"
+        }
+      ],
+      "hooked": 114,
+      "backgroundSet": "390:17157",
+      "backgroundVariants": 4,
+      "examples": "391:20681",
+      "defaultsPreserved": true,
+      "appChanged": false
+    },
+    "native": {
+      "borders": "API e caminho Word inspecionados aceitam none/single; não confundir a enumeração ampla de BorderType com traços renderizados no parágrafo.",
+      "shading": "37 valores calculados por GetSimpleColor equivalem a25 densidades entre0e100%. Cores de Fill/ThemeFill e Color/Unifill são independentes; tramas são reduzidas à mistura de cores neste caminho.",
+      "inheritance": "Brd é mesclado por lado inteiro; Shd também é substituído como objeto. Reset é do lado ou do preenchimento inteiro, sem simular herança de uma folha isolada.",
+      "nilPrerequisite": "CParaPr.Merge só copia Shd próprio nil quando ainda não existe Shd herdado. Reproduzir o caso nil sobre base colorida na instância integrada antes de liberar Sem fundo como override; investigar a origem, sem compensação transparente."
+    },
+    "pending": [
+      "As escolhas de HEX, luminosidade e fontes do protótipo são fixtures finitas; a aplicação precisa de entradas reais e carregamento das referências nativas.",
+      "Contagens estruturais dos seis caminhos de transação não comprovam Aplicar/Cancelar/reabrir de todos os novos campos; percurso completo ainda pendente.",
+      "Troca de catálogo/criação/cópia deve carregar/preservar referências e modificadores reais; não usar defaults do protótipo como contrato de importação.",
+      "O SDK mistura37valores em25densidades; tramas importadas equivalentes conservam o enum original quando apenas a cor mudar.",
+      "Sem fundo próprio sobre Shd herdado exige reprodução/correção nativa no fluxo de implementação; nenhuma correção de motor feita aqui.",
+      "O teto6pt é da integração vigente, não um limite demonstrado do motor. Reconferir domínio nativo/OOXML antes de ampliar ou restringir a validação."
+    ],
+    "verification": "Estrutura, paletas de tema e estados de fundo conferidos; ver themeAndStableSelectionRefinement para limites e evidências.",
+    "sourceHashes": {
+      "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006",
+      "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph.js": "7de3aeebbc5cd651f85e0fb1ea900a2f6a078a7780e53e3bd9530f7a19d1c44c",
+      "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+    },
+    "sources": {
+      "types": "Styles.js:10304 enum amplo; apiBuilder.js:36778 só mapeia none/single; Paragraph.js:3663..3758 desenho só single",
+      "shading": "Styles.js:9967 GetSimpleColor; Paragraph.js:2616 usa cor resultante",
+      "inheritance": "Styles.js:16490..16510 troca Shd e cada Brd.side por inteiro"
+    },
+    "libraryCounts": {
+      "sets": 40,
+      "variants": 356
+    },
+    "themeAndStableSelectionRefinement": {
+      "date": "2026-10-24",
+      "scope": "1040×704, Claro/Escuro, prévia lateral, somente Figma e documentação",
+      "componentSet": "390:17157",
+      "paletteSet": "349:1629",
+      "palettes": [
+        {
+          "id": "409:15806",
+          "name": "Overlay · Paleta de tema · border · Claro",
+          "panels": [
+            {
+              "id": "409:15809",
+              "w": 340,
+              "h": 342,
+              "choices": 24
+            }
+          ],
+          "escape": true
+        },
+        {
+          "id": "409:16009",
+          "name": "Overlay · Paleta de tema · base · Claro",
+          "panels": [
+            {
+              "id": "409:16012",
+              "w": 340,
+              "h": 342,
+              "choices": 24
+            }
+          ],
+          "escape": true
+        },
+        {
+          "id": "409:16213",
+          "name": "Overlay · Paleta de tema · foreground · Claro",
+          "panels": [
+            {
+              "id": "409:16216",
+              "w": 340,
+              "h": 298,
+              "choices": 24
+            }
+          ],
+          "escape": true
+        },
+        {
+          "id": "409:16577",
+          "name": "Overlay · Paleta de tema · border · Escuro",
+          "panels": [
+            {
+              "id": "409:16580",
+              "w": 340,
+              "h": 342,
+              "choices": 24
+            }
+          ],
+          "escape": true
+        },
+        {
+          "id": "409:16756",
+          "name": "Overlay · Paleta de tema · base · Escuro",
+          "panels": [
+            {
+              "id": "409:16759",
+              "w": 340,
+              "h": 342,
+              "choices": 24
+            }
+          ],
+          "escape": true
+        },
+        {
+          "id": "409:17048",
+          "name": "Overlay · Paleta de tema · foreground · Escuro",
+          "panels": [
+            {
+              "id": "409:17051",
+              "w": 340,
+              "h": 298,
+              "choices": 24
+            }
+          ],
+          "escape": true
+        }
+      ],
+      "transport": [
+        {
+          "id": "138:11711",
+          "themeWrites": 14
+        },
+        {
+          "id": "138:12111",
+          "themeWrites": 14
+        },
+        {
+          "id": "138:11730",
+          "themeWrites": 14
+        },
+        {
+          "id": "138:11751",
+          "themeWrites": 14
+        },
+        {
+          "id": "138:12130",
+          "themeWrites": 14
+        },
+        {
+          "id": "138:12151",
+          "themeWrites": 14
+        }
+      ],
+      "themeFields": 28,
+      "fullCompositionExamples": {
+        "board": "399:4584",
+        "screens": [
+          {
+            "root": "399:4586",
+            "theme": "Claro",
+            "samples": 25,
+            "size": [
+              1040,
+              704
+            ]
+          },
+          {
+            "root": "399:4925",
+            "theme": "Escuro",
+            "samples": 25,
+            "size": [
+              1040,
+              704
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "masterVariants": 4,
+        "masterSamples": 100,
+        "prototypeSamples": 50,
+        "staticExampleSamples": 50,
+        "reactionsPatched": 120,
+        "mechanism": "Cor estável em Amostra Normal; contorno e marca em camada de seleção independente, por variável booleana. Evita troca de fill ao alternar variantes."
+      },
+      "verified": [
+        "Seis paletas com16referências de tema e8cores RGB, nos três contextos e nos dois temas; estrutura lida após timeout de autoria, sem repetir a gravação.",
+        "Borda inferior com Ênfase1+25% altera apenas a cor do lado selecionado no protótipo.",
+        "Base Ênfase2 e primeiro plano Ênfase1 combinam em50%; cor base reativa fundo após Sem fundo e volta a0% nesse caso.",
+        "Alternância0→50→0→50 mantém as amostras neutras e muda contorno/marca; segunda cor fica indisponível a0%.",
+        "Sem fundo remove a amostra na prévia e indisponibiliza densidades/primeiro plano; referência de origem fica no⋯.",
+        "Capturas completas1040×704 inspecionadas nos dois temas; nenhuma tela compacta foi alterada ou capturada."
+      ],
+      "evidence": [
+        "bordas-fixo-refino-final-claro.png",
+        "fundo-fixo-refino-final-claro.png",
+        "fundo-fixo-refino-final-escuro.png",
+        "borda-tema-variacao-runtime.png",
+        "fundo-duas-cores-tema-runtime.png",
+        "fundo-nenhum-fixo-runtime.png",
+        "fundo-selecao-estavel-runtime.png"
+      ],
+      "scripts": [
+        "125-bordas-lado-em-edicao.js",
+        "126-sombreamento-opacidade-figma.js",
+        "127-fundo-exemplos-fixos.js",
+        "128-densidades-cores-vinculadas.js",
+        "129-fundo-disponibilidade-dos-campos.js",
+        "130-bordas-fundo-temas.js",
+        "131-bordas-paleta-selecao-efetiva.js",
+        "132-fundo-selecao-sem-trocar-amostra.js",
+        "133-fundo-selecao-instancias.js",
+        "134-fundo-exemplos-estados-estaveis.js"
+      ],
+      "limitations": [
+        "As escolhas de HEX, luminosidade e fontes do protótipo são fixtures finitas; a aplicação precisa de entradas reais e carregamento das referências nativas.",
+        "Contagens estruturais dos seis caminhos de transação não comprovam Aplicar/Cancelar/reabrir de todos os novos campos; percurso completo ainda pendente.",
+        "Troca de catálogo/criação/cópia deve carregar/preservar referências e modificadores reais; não usar defaults do protótipo como contrato de importação.",
+        "O SDK mistura37valores em25densidades; tramas importadas equivalentes conservam o enum original quando apenas a cor mudar.",
+        "Sem fundo próprio sobre Shd herdado exige reprodução/correção nativa no fluxo de implementação; nenhuma correção de motor feita aqui.",
+        "O teto6pt é da integração vigente, não um limite demonstrado do motor. Reconferir domínio nativo/OOXML antes de ampliar ou restringir a validação."
+      ],
+      "libraryCounts": {
+        "sets": 40,
+        "variants": 356
+      },
+      "appChanged": false
+    }
+  },
+  "paragraphPercentNativeContext": {
+    "before": "Shape.js:4210..4213: TextAscent+TextDescent da primeira linha vezes BeforePct/100000",
+    "after": "Shape.js:4216..4220: métricas da última linha vezes AfterPct/100000",
+    "conditions": "Executado no recálculo de conteúdo de formas quando bSkipPctSpacing é falso; o valor percentual precisa ser não zero e o campo em pontos estar ausente/zero. Há segundo passe.",
+    "wordBody": "Pesquisa em word/Editor encontrou os campos apenas em Styles/para-spacing.js; CalculateBefore/After não os usa.",
+    "nextDesign": "Tratar como unidade de caixas/formas, com dependências explícitas de Auto/pontos/linhas. Não recolocar o bloco de investigação."
+  },
+  "implementationHandoffRequest": {
+    "requestedAt": "2026-10-24",
+    "requestedBy": "Usuário desta conversa",
+    "status": "Conversa criada e em execução na instância de testes",
+    "parentThreadId": "01a16865-1401-78c2-a3c2-1291e8ebb1f7",
+    "createAfter": "Revisão integral concluída, Figma e documentação reconciliados, pendências de integração explicitadas",
+    "target": {
+      "projectId": "9e19660f-a9b5-461a-975f-150157c232fb",
+      "projectLabel": "Aplicativos",
+      "projectPath": "/Users/cristianscopel/Developer/Aplicativos",
+      "environment": "local",
+      "implementationRoot": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app",
+      "newWorktree": false,
+      "newTestInstance": false
+    },
+    "settings": {
+      "mode": "goal",
+      "model": "gpt-6.1-sol",
+      "thinking": "xhigh",
+      "serviceTier": "default",
+      "fast": false,
+      "normalSpeedEvidence": "service_tier=default reconferido em /Users/cristianscopel/.codex/config.toml:16 na criação. create_thread recebeu gpt-6.1-sol/xhigh; serviço não tem parâmetro de velocidade separado.",
+      "goalSetup": "O primeiro prompt deve solicitar explicitamente create_goal com objetivo concreto, sem orçamento de tokens inventado.",
+      "modelRequestedAndCreated": "gpt-6.1-sol",
+      "thinkingRequestedAndCreated": "xhigh"
+    },
+    "title": "Aplicar editor de estilos na instância de testes do ONLYOFFICE",
+    "requiredSkills": [
+      "/Users/cristianscopel/.codex/skills/onlyoffice-nativo-e-leve/SKILL.md",
+      "/Users/cristianscopel/.codex/skills/karpathy-guidelines/SKILL.md",
+      "/Users/cristianscopel/.codex/skills/testes-de-software/SKILL.md"
+    ],
+    "referenceSkill": "/Users/cristianscopel/.codex/skills/onlyoffice-design-menus/SKILL.md — contrato e decisões de design; não usar seu fluxo para implementar",
+    "references": [
+      "docs/design-system/prototipo/revisao-final-e-repasse.md",
+      "docs/plano-estilos.md",
+      "docs/design-system.md",
+      "docs/design-system/figma-assets-v1.json",
+      "docs/design-system/prototipo/estado.json",
+      "docs/design-system/prototipo/matriz-cobertura.json",
+      "docs/integracao-arquivos.md",
+      "https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg"
+    ],
+    "constraints": [
+      "Implementar somente os conceitos finais revisados e aprovados, confrontando produção e trabalho já existente em testes.",
+      "Somente janela fixa 1040×704, temas Claro/Escuro, prévia lateral; compacta fora do escopo.",
+      "Reutilizar componentes, Base UI e axe-core já instalados, conforme pertinência; verificar o estado atual antes de alterações.",
+      "Preservar APIs, motor, histórico, estilos e propriedades não editadas; corrigir falhas concretas na origem.",
+      "Não promover a produção sem aprovação explícita da candidata verificada.",
+      "Não criar outra instância de testes nem worktree de serviços; proteger sessões e alterações concorrentes.",
+      "Variáveis, fitas de reação, estágios, amostras finitas e recortes do Figma são recursos do protótipo; não reproduzi-los como arquitetura do aplicativo. Usar componentes reais, estado do motor e histórico nativo.",
+      "As 88 entradas de tabela/linha/célula/regiões exigem desenho próprio e não são consideradas implementadas pelas sete abas. Preservar o suporte existente, sem ampliar este repasse com telas não aprovadas."
+    ],
+    "monitoring": {
+      "authorized": false,
+      "parentMayMessageImplementationThread": true,
+      "implementationThreadId": "01a177fe-d104-7e90-a148-b88b510fab56",
+      "status": "Monitoramento encerrado a pedido humano; tarefa de herança enviada ao mesmo executor.",
+      "method": "Acompanhar com wait_threads/read_thread; enviar orientações e correções concretas ao chat autorizado. Quando o acompanhamento precisar continuar entre turnos, criar um heartbeat nesta conversa, reutilizando eventual automação existente.",
+      "notificationPolicy": "Silencioso quando não houver mudança acionável; informar conclusão, falha relevante ou decisão que dependa do usuário.",
+      "ownership": "A conversa de implementação edita o aplicativo. Esta conversa acompanha, investiga e orienta; evitar edições simultâneas nos mesmos arquivos.",
+      "automationId": "acompanhar-implementa-o-do-editor-de-estilos",
+      "intervalMinutes": 5,
+      "lastCursor": "fe7f3813-57ba-47e2-89a6-9ad32f692d68:16",
+      "lastCheckedAt": "2026-10-26T12:22:18.601Z",
+      "lastObservedStatus": "Remoção estrangeira concluída e conferida. Pedido focal de correção de três rótulos de zeros à esquerda enviado junto com autorização para iniciar herança aprovada. Sem novos polls.",
+      "interventions": [
+        {
+          "date": "2026-10-25T13:35:49.277Z",
+          "threadId": "01a172e0-3655-7593-ad50-22d9d1499513",
+          "reason": "Persistência DOCX de luminosidade",
+          "evidence": "SerializeCommonWordExcel.js:412; Serialize2.js:1482; Format.js:3197",
+          "guidance": "Verificar conversão nativa de lumMod/lumOff para wordTint/wordShade na cópia da cor editada, com guarda canConvert, preservação de modificadores não editados e teste de quantização/roundtrip."
+        },
+        {
+          "date": "2026-10-25T17:20:51.462Z",
+          "reason": "Precedência do contrato final de Geral",
+          "guidance": "Flags de compatibilidade continuam preservadas/lidas no modelo; o bloco técnico foi removido do Figma fixo e não deve voltar à UI por referência ao contrato histórico.",
+          "outcome": "Orientação confirmada pelo executor em 25/10 às 17:30Z; bloco técnico permanecerá fora da interface."
+        },
+        {
+          "at": "2026-10-25T19:00:52.724Z",
+          "issue": "Possível uso concorrente da janela de testes com alterações pendentes.",
+          "guidance": "Confirmado que o acompanhamento não opera UI; listagem recente só mostrou principal e executor. Preservar rascunho e aba, não recarregar/descartar; prosseguir em verificações independentes e deixar eventual decisão sobre rascunho ao usuário.",
+          "outcome": "Executor identificou árvore de acessibilidade desatualizada; captura e frames atuais sem diálogo nem rascunho. Nada descartado. Conferência do estado de gravação continua."
+        },
+        {
+          "at": "2026-10-26T00:20:26.875Z",
+          "issue": "Novo acesso contextual à herança durante correção visual; fidelidade da interação precisa ser explicitada.",
+          "guidance": "Conferir alcance dos menus aprovados por grupo; identificar clique direito/Shift+F10 adicional como adaptação quando não previsto. Preservar ações previstas encontráveis, sem exigir menu único genérico para todos.",
+          "outcome": "Executor informa menus visíveis conferidos por grupo e teclado contextual corrigido. A adaptação contextual e sua fidelidade ainda serão verificadas na entrega visual."
+        },
+        {
+          "at": "2026-10-26T01:05:27.375Z",
+          "issue": "Revisão visual independente encontrou selects substituindo switches aprovados em Fonte Recursos.",
+          "guidance": "Revisar contrato/catálogo e usar controles binários aprovados quando estado efetivo for conhecido; preservar desconhecido e não declarar adaptação como aprovada. Evidências atuais em ambos temas.",
+          "outcome": "Revisão focal enviada ao executor; acompanhamento permanece ativo."
+        }
+      ],
+      "lastTurnId": "01a17806-ff7d-7f23-b76a-4bd0ecddecfc",
+      "automationStatus": "DELETED",
+      "designAcceptance": {
+        "status": "independent visual review has material finding; awaiting font resources follow-up",
+        "approved": "Origem por controle no tooltip; ações de herança no menu do grupo, incluindo B/I/U juntos.",
+        "observed": "PropertyOptions repetido ao lado de campos e entre B/I/U; resets e outras entradas de herança adicionais.",
+        "technicalEvidenceReviewed": "14 estados atuais Claro/Escuro 1040×704, axe sem violações, log final 486/486, 43 fontes de estilo em produção iguais ao baseline, sessão própria encerrada e documento preservado. Isso não certifica fidelidade visual.",
+        "executorClarificationRequested": true,
+        "implementationChangesAuthorizedInThisReview": false,
+        "executorClarification": "Executor confirmou generalização indevida de StyleProperty/PropertyOptions: priorizou reset independente e reaproveitamento Base UI, estendeu menus individuais de recortes como cores a outros campos e entre B/I/U, mantendo resets nas ilhas. Nenhuma limitação técnica demonstrada; mudanças visuais sem validação. Registro técnico não explicitou nem justificou a divergência; fidelidade superestimada no fechamento.",
+        "requiredDirection": "Preservar operações nativas granulares e refazer apenas composição visual conforme grupos e ações contextuais aprovados, sem inventar novo padrão de herança.",
+        "requiredDelivery": "Comparação visual de capturas atuais da candidata com os frames/componentes aprovados, sete abas nos dois temas e estados internos pertinentes. Registrar diferenças resolvidas e pendências; testes e axe são evidência complementar.",
+        "visualCriteria": [
+          "Somente janela fixa 1040×704, Claro/Escuro, prévia à direita",
+          "Agrupamentos, medidas, alinhamentos, espaços, densidade, ícones e textos conforme conceito",
+          "Origem no tooltip e restauração nos menus previstos por recorte",
+          "B/I/U e sobrescrito/subscrito agrupados sem menus individuais intercalados",
+          "Preservar ações individuais explicitamente aprovadas, como cores",
+          "Capturas da versão corrigida identificadas; não misturar evidências antigas",
+          "Fonte e Numeração com estados internos e herança pertinentes",
+          "Diferenças restantes explícitas; aceite final pertence ao usuário"
+        ],
+        "independentVisualReview": {
+          "candidate": "19d67f4fb545afb8",
+          "folder": "validation/style-fidelity-20261025",
+          "inspectedStates": 20,
+          "coverage": "Sete abas em Claro/Escuro mais Escritas, Recursos e Fundo em ambos temas",
+          "confirmed": [
+            "Barra Fonte com cinco segmentos contínuos sem menus intercalados",
+            "Posicionamento e agrupamentos de Parágrafo, Numeração, Bordas e demais painéis alinhados nas comparações",
+            "Prévia lateral e composições fixas mantidas"
+          ],
+          "materialFinding": {
+            "panel": "Fonte Recursos",
+            "evidence": [
+              "final-compare-font-features-dark.png",
+              "final-compare-font-features-light.png"
+            ],
+            "observed": "Maiúsculas em versaletes/Alternativas contextuais e outras linhas booleanas usam selects na candidata; Figma usa switches.",
+            "status": "Executor solicitado a revisar casos com booleano efetivo conhecido e explicitar restrição real dos padrões desconhecidos, sem false inventado."
+          },
+          "declaredDataDifferences": [
+            "Conteúdo/valores/paginação real da prévia",
+            "Cores de densidade calculadas com as duas cores reais",
+            "Valores distintos da fixture de demonstração"
+          ]
+        },
+        "pendingUserDecision": {
+          "topic": "Fonte Recursos: padrão da fonte sem estado booleano efetivo conhecido",
+          "options": [
+            "Manter seletor Padrão da fonte como exceção explícita ao Figma",
+            "Definir estado indeterminado no Figma antes de concluir fidelidade visual"
+          ],
+          "askedInThread": "01a172e0-3655-7593-ad50-22d9d1499513",
+          "answeredByMonitor": false
+        }
+      },
+      "phase": "inheritance handed off; monitoring stopped",
+      "pollingIntervalMinutes": 5,
+      "humanRevisionAnalysis": {
+        "requestedAt": "2026-10-26",
+        "status": "Interactive decision panel prepared; inheritance implementation not authorized",
+        "report": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/analises/opcoes-brasil-e-heranca-2026-10-26.html",
+        "scope": "Sete abas e contextos do editor; 69 formatos de numeração, 391 pares LCID/BCP47 e recursos OpenType; proposta de herança dentro dos controles.",
+        "pendingHumanDecision": "Ao trocar a base de estilo existente, descartar ou preservar exceções próprias; demais recomendações da proposta ainda em discussão.",
+        "priorFontDefaultQuestion": "Incorporada à revisão ampla; não repetir como pergunta isolada nem responder pelo usuário.",
+        "executorAcknowledged": true,
+        "interactivePanel": "/Users/cristianscopel/.codex/visualizations/2026/10/23/01a16865-1401-78c2-a3c2-1291e8ebb1f7/heranca-steppers.html",
+        "panelDecisions": "Campo herdado, posição da base na sequência, comportamento das setas, troca de base em estilo existente, B/I/U e alternâncias. Sugestões não contam como aceite humano.",
+        "approvedChoices": {
+          "display": "value",
+          "boundary": "minimum",
+          "arrows": "effective",
+          "baseChange": "keep",
+          "boolean": "group"
+        },
+        "inheritanceImplementationAuthorized": true
+      },
+      "previousImplementationThreadId": "01a172e0-3655-7593-ad50-22d9d1499513",
+      "foreignOptionRemoval": {
+        "threadId": "01a177fe-d104-7e90-a148-b88b510fab56",
+        "hostId": "local",
+        "applicationOwner": "new executor only",
+        "humanAuthorized": true,
+        "inheritanceImplementationAuthorized": true,
+        "analysisDirectory": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/analises",
+        "status": "completed and independently verified; three numeric label corrections requested"
+      },
+      "inheritanceHandoff": {
+        "authorizedAfterForeignCompletion": true,
+        "dispatchStatus": "sent",
+        "targetThreadId": "01a177fe-d104-7e90-a148-b88b510fab56",
+        "hostId": "local",
+        "source": "Pedido humano direto: esperar terminar a remoção estrangeira e depois instruir o mesmo executor a trabalhar nas heranças.",
+        "choices": {
+          "display": "value",
+          "boundary": "minimum",
+          "arrows": "effective",
+          "baseChange": "keep",
+          "boolean": "group"
+        },
+        "message": "A remoção das opções estrangeiras foi concluída e conferida pela coordenação. O usuário pediu expressamente: espere terminar essa remoção e, depois, instrua o mesmo chat a trabalhar nas heranças. Esta é a autorização para iniciar a revisão de herança na única candidata existente /Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app. Preserve integralmente a retirada e os dados importados já verificados. Você continua dono exclusivo das edições do aplicativo; a conversa principal coordena. Não crie ambientes, cópias, worktrees ou serviços extras e não promova produção.\n\nAs decisões humanas foram escolhidas no painel e consolidadas:\n1. Campo herdado mostra o valor efetivo e um indicador de vínculo. A origem fica no tooltip por ponteiro e foco, com nome real da origem. Não substituir o valor numérico por texto longo no campo fechado.\n2. Selects de propriedades de formatação recebem a opção de herança primeiro, com nome real da base, como “Normal” (base), e valor efetivo quando útil. Steppers oferecem esse estado dentro do próprio controle, antes do menor valor válido, preservando negativos e mínimos como 0,5 ou 1. Herança é um estado separado, não um número mágico ou sinônimo de zero.\n3. Setas em campo herdado partem do valor efetivo da base e criam uma exceção própria: 12 pt + passo de 0,5 resulta em 12,5 pt. Ao diminuir um valor próprio no menor valor permitido, retorna-se à herança. Deve existir acesso direto à opção da base dentro do controle, sem exigir percorrer toda a sequência. Preserve limites, unidades e passos nativos.\n4. Trocar a base de um estilo existente preserva as exceções próprias. Estilos novos baseados em outro começam herdando a formatação, sem materializar cópias dos valores da base. Alterações futuras da base propagam somente às propriedades herdadas. Escolher explicitamente um valor igual ao da base mantém uma definição própria; apenas escolher herdar remove a exceção. Foco/blur sem edição não pode criar exceção.\n5. B/I/U, sobrescrito/subscrito e demais botões mostram o efeito real. Mantenha a barra agrupada, sem menus individuais intercalados. Restaurar pelo menu do grupo, com ação individual para cada propriedade, preservando as outras exceções. Caixas e switches mostram ligado/desligado efetivo; não introduza um ciclo de três cliques nem use o traço de valor misto como sinônimo de herança. Cores e realce mantêm os menus/paletas próprios previstos, com herdar distinto de Automático/Sem cor.\n\nReferência comportamental: /Users/cristianscopel/.codex/visualizations/2026/10/23/01a16865-1401-78c2-a3c2-1291e8ebb1f7/heranca-steppers.html. Esse painel é uma simulação de decisões, não substitui a composição fixa aprovada do editor. Use o relatório /Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/analises/opcoes-brasil-e-heranca-2026-10-26.html e os contratos existentes para as lacunas já identificadas. Não repita a pergunta de trocar a base: o usuário escolheu preservar exceções.\n\nAplique AGENTS.md, onlyoffice-nativo-e-leve e karpathy-guidelines. Resolva leitura/escrita/remoção com o motor nativo e o delta de edição, sem manter formatação persistente paralela. Ao mudar a base no rascunho, controles e prévia devem refletir imediatamente a herança da nova base, preservando exceções, sem gravar até Aplicar/OK. Cancelar descarta o rascunho. Preserve regras nativas de tipos, estilos vinculados e ciclos. Identidade, tipo, nome, organização/galeria e vínculo de lista não recebem automaticamente uma opção de herança de formatação.\n\nCasos a tratar com semântica verdadeira:\n- Sem base ou em contexto de nível, use a origem real: Padrão do documento, Do parágrafo ou Do estilo vinculado; não invente uma base inexistente.\n- Zero, false, nenhum, automático, próprio, herdado e indisponível são estados diferentes.\n- OpenType sem estado efetivo demonstrado não pode virar false. Padrão da fonte não equivale a desligado; preserve tags ocultas e a retirada estrangeira.\n- Respeite a granularidade nativa dos lados de borda, objeto de preenchimento e coleção de tabulações. Não anuncie herança independente de uma subparte se a ação restaura o objeto inteiro; preserve os agrupamentos existentes e o alcance claro.\n- A regra própria próximo parágrafo sem recuo hoje tem apenas booleano e não percorre a base. Investigue e corrija a lacuna de herança de modo mínimo, nativo e persistente quando ela integrar o recorte. Não reinterpretar false legado como intenção de herdar. Se exigir mudança interna, registre versão, lacuna, alternativa e reversão; preserve aparência dos documentos existentes.\n\nPreserve janela fixa 1040×704, Claro/Escuro, prévia à direita, densidade, alinhamentos e agrupamentos de revisao-final-e-repasse.md e contratos. Acrescente somente o indicador e as interações aprovadas; sem rótulos permanentes de origem repetidos, resets extras ou explicações técnicas nos fluxos. Não altere Figma neste chat.\n\nVerifique os fluxos concretos: novo estilo e estilo existente; troca de base com exceções; cadeia de bases; próprio igual à base; valores negativos, zero, mínimos 0,5/1, aumentar/diminuir e acesso direto à base; ações individuais do menu agrupado; teclado/foco/tooltips; fonte/defaults desconhecidos; níveis de lista; Aplicar/Cancelar/Desfazer/Refazer e exportação/reabertura DOCX nos caminhos atingidos. Preserve as propriedades estrangeiras ocultas verificadas na etapa anterior. Use testes proporcionais e capturas atuais comparáveis em Claro/Escuro, cobrindo sete abas e estados internos alterados, não apenas build/axe/contagens. Atualize docs/integracao-arquivos.md. Entregue candidata identificada, capturas, diferenças, limitações e pendências; o aceite final continua com o usuário.",
+        "sentAt": "2026-10-26T12:34:16.417878+00:00",
+        "manualDispatch": true,
+        "authorizedNowByUser": true
+      },
+      "automaticMonitoringEnabled": false,
+      "stoppedAt": "2026-10-26T12:34:16.417878+00:00",
+      "stopReason": "Pedido humano expresso para parar de monitorar e prosseguir com heranças.",
+      "foreignRemovalIndependentReview": {
+        "candidate": "d3234e0b16ab7493",
+        "version": "10.0.0-169",
+        "sourceHashesMatched": 16,
+        "physicalDocxHashMatched": true,
+        "suiteLogConfirmed": "496 pass / 0 fail",
+        "visualScope": "32 estados nas quatro montagens, 16 capturas atuais em tamanho integral, referências Figma dos sete painéis Claro/Escuro. Composição, agrupamentos, controles removidos e estado preservado conferidos.",
+        "differences": "Retirada autorizada dos campos especializados e catálogo; conteúdo/valores/paginação reais da fixture na prévia. Nenhum novo desvio material de composição identificado.",
+        "minorFinding": "Três exemplos de zeros à esquerda/rótulos um dígito abaixo da saída nativa; correção focal solicitada ao executor.",
+        "limits": [
+          "ss/cv preservados mas ocultos pela ausência de Script/LangSys no catálogo atual",
+          "Revisão externa Claude indisponível por OAuth expirado; não foi declarada concluída"
+        ],
+        "evidenceDirectory": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/style-brasil-20261026",
+        "humanFinalAcceptance": false
+      }
+    },
+    "acceptance": [
+      "Fidelidade ao Figma e aos componentes finais, dois temas, janela fixa e rolagem prevista.",
+      "Interações, estados dependentes, valores próprios/herdados/zero/falso/nenhum e restauração corretos.",
+      "Teclado, foco, nomes acessíveis e verificações com axe-core.",
+      "API real: Aplicar/Cancelar, desfazer/refazer, preservação não editada e salvar/reabrir DOCX fictício nos recursos pertinentes.",
+      "Relatar evidências, limitações e pendências reais; meta só concluída quando a entrega autorizada estiver verificada."
+    ],
+    "reviewEntryPoint": "docs/design-system/prototipo/revisao-final-e-repasse.md",
+    "implementationThreadId": "01a172e0-3655-7593-ad50-22d9d1499513"
+  },
+  "numberingStartOverrideNativeEvidence": {
+    "source": "validation/sources/sdkjs/word/Editor/Numbering/Num.js:350–376",
+    "native": "SetLvlOverride mantém histórico e recalcula parágrafos; nStartOverride=-1 retira o início específico. Preservar GetLvl().Copy() ao retirar só o início, sem eliminar o restante do override.",
+    "integration": "extensions/style-editor/plugin/commands.js:188 rejeita -1;349–354 preserva início anterior por ??; o contrato de reset precisa ser exposto explicitamente. Não usar null como reset nem ClearAllLvlOverride para uma folha.",
+    "design": "Início do modelo (Start) e desta lista (StartOverride) continuam distintos. Controle da instância ainda a desenhar.",
+    "implemented": false
+  },
+  "goalTurnClassification": "Progresso: controle de início e8estados, origem/reset B/I, notas técnicas removidas, precedência e pré-condições nativas identificadas, UI e biblioteca conferidas.",
+  "numberingFixedRefinement": {
+    "contract": "numeracao-refino-fixo-conferencia.json",
+    "instanceStart": {
+      "componentSet": "423:17845",
+      "variants": 8,
+      "property": "CNum.LvlOverride[n].StartOverride",
+      "default": "-1 (ausência)",
+      "zero": "Definição própria válida quando o formato aceita zero",
+      "sharedStart": "CNumberingLvl.Start permanece separado",
+      "frames": {
+        "claro": {
+          "root": "59:1406",
+          "group": "241:12762",
+          "control": "423:18497"
+        },
+        "escuro": {
+          "root": "59:3157",
+          "group": "241:13608",
+          "control": "423:19213"
+        }
+      },
+      "structuralEvidence": "Dois controles 316×32, oito variantes, nove campos de transação nos seis caminhos conferidos após o timeout; não repetir a criação.",
+      "nativeWrite": "CNum.SetLvlOverride(existingOverride?.GetLvl()?.Copy(), level, value) conserva o restante do override existente. Quando só existe StartOverride, manter NumberingLvl ausente.",
+      "nativeReset": "Passar -1 e preservar a eventual definição local de CNumberingLvl. Não usar null, ClearAllLvlOverride nem copiar o nível efetivo para forçar um override completo.",
+      "history": "SetLvlOverride registra CChangesNumLvlOverrideChange e recalcula os parágrafos relacionados.",
+      "consumption": "Document.js:29290–29292 força o contador com GetStartOverride quando diferente de -1.",
+      "integrationPrerequisite": "commands.js:188 rejeita -1. Expor reset explícito, sem representar ausência por zero ou null.",
+      "copyPrerequisite": "CNum.Copy (Num.js:91–92) e CNumbering.CopyAllNums (Numbering.js:86–87) só copiam LvlOverride com NumberingLvl. Um override apenas de início pode ser perdido nesses caminhos. Reproduzir na instância integrada e corrigir a origem se a versão em execução confirmar o defeito; não congelar o nível inteiro como compensação.",
+      "runtime": {
+        "verified": [
+          "Abrir Sequência mantém a prévia lateral e leva a rolagem ao grupo.",
+          "Ativar pelo rótulo ou marca habilita o inteiro sem mudar o início do nível.",
+          "Zero fica marcado como próprio; desligar restaura1 do nível e indisponibiliza a medida.",
+          "Rótulo permanece Início próprio nesta lista após alternância; oito estados da biblioteca inspecionados."
+        ],
+        "scope": "Interações na janela fixa escura, nível1; estados estáticos em ambos os temas.",
+        "pending": [
+          "Percurso completo de Aplicar/Cancelar/reabrir com os nove níveis.",
+          "Formatos não decimais e validação de seus domínios.",
+          "A prévia do protótipo ainda mostra o modelo, sem refletir StartOverride; a prévia real deverá usar o contador nativo.",
+          "Persistência, cópia, desfazer/refazer e salvar/reabrir DOCX na instância integrada."
+        ]
+      },
+      "examples": "431:20850",
+      "layout": "Grupo Sequência conserva84px: numeração jurídica316 + espaço16 + início próprio316. Checkbox20 + rótulo184, campo96, sem unidade.",
+      "figmaSpecific": "Rótulo separado da marca para evitar reset de texto por troca de variante no protótipo. Na implementação, usar Checkbox/Label adequados do Base UI, sem copiar o recorte de20px nem o texto interno oculto da instância Figma."
+    },
+    "boldItalic": {
+      "status": "Gravado nos dois temas fixos; percursos representativos conferidos no escuro.",
+      "screens": [
+        {
+          "root": "59:1406",
+          "BTriggers": [
+            "ON_CLICK",
+            "MOUSE_ENTER",
+            "MOUSE_LEAVE"
+          ],
+          "resetRows": [
+            {
+              "id": "424:17750",
+              "name": "Negrito igual ao texto"
+            },
+            {
+              "id": "424:17759",
+              "name": "Itálico igual ao texto"
+            }
+          ],
+          "tooltips": [
+            {
+              "id": "424:17724",
+              "name": "Tooltip · origem de B/I do marcador"
+            },
+            {
+              "id": "424:17766",
+              "name": "Tooltip · origem do início desta lista"
+            }
+          ],
+          "languageRows": 0
+        },
+        {
+          "root": "59:3157",
+          "BTriggers": [
+            "ON_CLICK",
+            "MOUSE_ENTER",
+            "MOUSE_LEAVE"
+          ],
+          "resetRows": [
+            {
+              "id": "424:17798",
+              "name": "Negrito igual ao texto"
+            },
+            {
+              "id": "424:17807",
+              "name": "Itálico igual ao texto"
+            }
+          ],
+          "tooltips": [
+            {
+              "id": "424:17772",
+              "name": "Tooltip · origem de B/I do marcador"
+            },
+            {
+              "id": "424:17813",
+              "name": "Tooltip · origem do início desta lista"
+            }
+          ],
+          "languageRows": 0
+        }
+      ],
+      "ownFields": 18,
+      "model": "Bold/Italic undefined significa herdar o TextPr do parágrafo; false é desligado próprio. Os bitsOwn são fixtures do Figma, não campos novos do documento.",
+      "display": "Valor efetivo fica nos ícones B/I; origem no tooltip e reset individual no⋯. B/I/U aparecem primeiro no menu.",
+      "entry": {
+        "initialDisplay": [
+          {
+            "key": "bold",
+            "own": false,
+            "effective": true
+          },
+          {
+            "key": "italic",
+            "own": false,
+            "effective": false
+          }
+        ],
+        "entryPoints": 16,
+        "fixtureOnly": "O aplicativo deve resolver o TextPr efetivo do parágrafo; não copiar o estado de outro painel.",
+        "appChanged": false
+      },
+      "verified": [
+        "B desligado próprio volta a ligado ao restaurar, pois a fixture do texto herda negrito=true.",
+        "I ligado próprio volta a desligado ao restaurar, pois a fixture tem itálico=false.",
+        "As duas ações de restauração estão acessíveis no início do menu, junto de Sublinhado."
+      ],
+      "pending": [
+        "Confirmar cargas, cópias e transação completa das definições próprias nos nove níveis.",
+        "O aplicativo precisa resolver o TextPr do parágrafo/contexto real, incluindo o estilo vinculado e as escritas; não usar o estado de outro painel como origem.",
+        "Foco/teclado, nomes acessíveis, contraste e axe-core pertencem à implementação."
+      ]
+    },
+    "paragraphByLevel": {
+      "capability": "O modelo ParaPr do nível tem consumo real em dois caminhos. Não limitar o estudo a recuos/tabulações nem afirmar que toda propriedade é ignorada por estilos.",
+      "stylePath": {
+        "source": "Styles.js:8384–8425 (CStyles.Internal_Get_Pr)",
+        "effect": "ParaPr do nível é mesclado antes de ParaPr próprio do estilo que estabelece NumPr; o estilo pode prevalecer. Quando NumPr é herdado de um estilo base, a mesclagem ocorre no ponto correspondente da cadeia."
+      },
+      "directPath": {
+        "source": "Paragraph.js:11231–11244 e11320",
+        "effect": "NumPr direto válido mescla ParaPr do nível depois do estilo compilado. ParaPr direto do parágrafo é aplicado por último."
+      },
+      "getter": "CNumbering.GetParaPr em Numbering.js:238–242 retorna CNumberingLvl.GetParaPr do nível efetivo.",
+      "designImplication": "Reutilizar os grupos de Parágrafo, Tabulações e Bordas para o dono CNumberingLvl.ParaPr, com valores e restauração por nível. A prévia e a origem devem distinguir vínculo via estilo e NumPr direto; uma definição de nível pode estar sobreposta por configuração do estilo.",
+      "preservation": "Alterar somente as folhas editadas na cópia nativa do nível, preservando TextPr, PStyle, Legacy, StartOverride e campos não editados. Não aplicar SetCustomType como atalho para essas mudanças.",
+      "pending": "Composição contextual desse editor ainda pendente. As61referências do anexo precisam manter os mesmos limites de contexto e consumo já demonstrados em cada propriedade."
+    },
+    "library": {
+      "sets": 41,
+      "variants": 364,
+      "method": "IDs únicos do manifesto conferidos individualmente; não contar somente filhos diretos de uma página.",
+      "assets": [
+        {
+          "name": "Ícone",
+          "id": "5:22",
+          "type": "COMPONENT_SET",
+          "variants": 20
+        },
+        {
+          "name": "Botão",
+          "id": "5:87",
+          "type": "COMPONENT_SET",
+          "variants": 24
+        },
+        {
+          "name": "Campo de texto",
+          "id": "5:120",
+          "type": "COMPONENT_SET",
+          "variants": 8
+        },
+        {
+          "name": "Campo numérico",
+          "id": "5:137",
+          "type": "COMPONENT_SET",
+          "variants": 8
+        },
+        {
+          "name": "Seletor",
+          "id": "5:226",
+          "type": "COMPONENT_SET",
+          "variants": 8
+        },
+        {
+          "name": "Interruptor",
+          "id": "7:64",
+          "type": "COMPONENT_SET",
+          "variants": 8
+        },
+        {
+          "name": "Aba",
+          "id": "7:77",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Cor",
+          "id": "7:94",
+          "type": "COMPONENT_SET",
+          "variants": 12
+        },
+        {
+          "name": "Item de menu",
+          "id": "7:121",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Propriedade",
+          "id": "7:152",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Seção",
+          "id": "7:209",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Botão de ícone",
+          "id": "18:282",
+          "type": "COMPONENT_SET",
+          "variants": 16
+        },
+        {
+          "name": "Ícone de fonte",
+          "id": "18:1228",
+          "type": "COMPONENT_SET",
+          "variants": 14
+        },
+        {
+          "name": "Origem compacta",
+          "id": "18:1261",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Grupo exclusivo",
+          "id": "18:1386",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Segmento de formato",
+          "id": "21:335",
+          "type": "COMPONENT_SET",
+          "variants": 10
+        },
+        {
+          "name": "Barra de formato",
+          "id": "28:950",
+          "type": "COMPONENT_SET",
+          "variants": 24
+        },
+        {
+          "name": "Tooltip contextual",
+          "id": "30:1032",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Menu de herança de formato",
+          "id": "30:998",
+          "type": "COMPONENT_SET",
+          "variants": 2
+        },
+        {
+          "name": "Opções de formato",
+          "id": "41:904",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Ícone semântico de estilo",
+          "id": "100:725",
+          "type": "COMPONENT_SET",
+          "variants": 26
+        },
+        {
+          "name": "Tachado",
+          "id": "100:788",
+          "type": "COMPONENT_SET",
+          "variants": 20
+        },
+        {
+          "name": "Caixa",
+          "id": "100:951",
+          "type": "COMPONENT_SET",
+          "variants": 12
+        },
+        {
+          "name": "Bordas de parágrafo",
+          "id": "100:1104",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Ícone de ação direta",
+          "id": "119:867",
+          "type": "COMPONENT_SET",
+          "variants": 10
+        },
+        {
+          "name": "Traço de parágrafo",
+          "id": "119:894",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Alinhamento de três posições",
+          "id": "119:973",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Modo de espaçamento",
+          "id": "119:1128",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Separador da numeração",
+          "id": "119:1187",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Criar lista",
+          "id": "119:1304",
+          "type": "COMPONENT_SET",
+          "variants": 2
+        },
+        {
+          "name": "Vínculo de estilo por nível",
+          "id": "218:1776",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Cabeçalho recolhível",
+          "id": "218:1803",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Caixa de seleção",
+          "id": "229:1179",
+          "type": "COMPONENT_SET",
+          "variants": 8
+        },
+        {
+          "name": "Alinhamento vertical do marcador",
+          "id": "238:1355",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Direção do parágrafo",
+          "id": "291:1289",
+          "type": "COMPONENT_SET",
+          "variants": 8
+        },
+        {
+          "name": "Preenchimento de tabulação",
+          "id": "299:1869",
+          "type": "COMPONENT_SET",
+          "variants": 20
+        },
+        {
+          "name": "Amostra de cor",
+          "id": "349:1324",
+          "type": "COMPONENT_SET",
+          "variants": 6
+        },
+        {
+          "name": "Paleta de cores",
+          "id": "349:1629",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Ligaturas",
+          "id": "374:16713",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Fundo e sombreamento",
+          "id": "390:17157",
+          "type": "COMPONENT_SET",
+          "variants": 4
+        },
+        {
+          "name": "Início específico da lista",
+          "id": "423:17845",
+          "type": "COMPONENT_SET",
+          "variants": 8
+        }
+      ],
+      "manifestVariantCountMismatches": []
+    },
+    "scope": "1040×704",
+    "status": "Início específico e origem B/I refinados; restante de Numeração continua aberto.",
+    "structure": [
+      {
+        "id": "59:1406",
+        "size": [
+          1040,
+          704
+        ],
+        "mainScrolls": 1,
+        "sequenceHeight": 84,
+        "controlSize": [
+          316,
+          32
+        ],
+        "glyphWidth": 20,
+        "stableLabel": true,
+        "notes": 0
+      },
+      {
+        "id": "59:3157",
+        "size": [
+          1040,
+          704
+        ],
+        "mainScrolls": 1,
+        "sequenceHeight": 84,
+        "controlSize": [
+          316,
+          32
+        ],
+        "glyphWidth": 20,
+        "stableLabel": true,
+        "notes": 0
+      }
+    ]
+  },
+  "contextualRefinement": {
+    "status": "Revisão do conceito fixo encerrada; integração e aceites documentais pertencem à candidata de testes.",
+    "scope": "1040×704, Claro/Escuro, prévia lateral; nenhuma edição da compacta",
+    "shading": {
+      "records": [
+        {
+          "context": "character",
+          "theme": "Claro",
+          "overlay": "451:16436",
+          "panel": "451:16440",
+          "field": "351:15010",
+          "source": "451:16655",
+          "palettes": {
+            "base": "451:16690",
+            "foreground": "451:16795"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        },
+        {
+          "context": "character",
+          "theme": "Escuro",
+          "overlay": "451:16901",
+          "panel": "451:16905",
+          "field": "351:15658",
+          "source": "451:17120",
+          "palettes": {
+            "base": "451:17155",
+            "foreground": "451:17260"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        },
+        {
+          "context": "marker",
+          "theme": "Claro",
+          "overlay": "451:17402",
+          "panel": "451:17406",
+          "field": "241:12686",
+          "source": "451:17582",
+          "palettes": {
+            "base": "451:17617",
+            "foreground": "451:17722"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        },
+        {
+          "context": "marker",
+          "theme": "Escuro",
+          "overlay": "451:17833",
+          "panel": "451:17837",
+          "field": "241:13532",
+          "source": "451:18013",
+          "palettes": {
+            "base": "451:18048",
+            "foreground": "451:18153"
+          },
+          "size": [
+            1040,
+            704
+          ],
+          "panelSize": [
+            592,
+            416
+          ]
+        }
+      ],
+      "sharedComponent": "390:17157",
+      "newComponentSets": 0,
+      "prototypeScope": "Demonstra composição e escolhas representativas. Transação nativa, cores calculadas e estado por nível devem ser implementados e testados no aplicativo, não copiados das variáveis do Figma.",
+      "appChanged": false
+    },
+    "sharedTitle": {
+      "set": "390:17157",
+      "property": "Título#441:0",
+      "default": "Fundo do parágrafo",
+      "otherContexts": [
+        "Fundo do caractere",
+        "Fundo do marcador"
+      ]
+    },
+    "numberingParagraph": {
+      "claro": {
+        "group": "456:17669",
+        "body": "456:17685",
+        "panes": [
+          "456:17731",
+          "456:18010",
+          "456:18387",
+          "456:18593"
+        ]
+      },
+      "escuro": {
+        "group": "456:19492",
+        "body": "456:19508",
+        "panes": [
+          "456:19554",
+          "456:19833",
+          "456:20210",
+          "456:20416"
+        ]
+      },
+      "views": [
+        "Parágrafo",
+        "Tabulações",
+        "Bordas",
+        "Fundo"
+      ],
+      "source": "CNumberingLvl.ParaPr",
+      "prototypeLimit": "Referências visuais sem reações dos controles clonados nem vínculos de dados com o painel global. Só abertura/fechamento/subabas/título por nível são demonstrados. A edição real por nível pertence à implementação."
+    },
+    "unlink": {
+      "light": "456:19486",
+      "dark": "456:21309",
+      "contract": "Remover PStyle do nível e NumPr recíproco do estilo correspondente na mesma transação. LinkWithStyle(undefined) não serve: Num.js:292–300 limpa o estilo anterior e retorna sem limpar o PStyle. Conferir escopo compartilhado do AbstractNum e overrides antes de escrever."
+    },
+    "notesRemoved": [
+      "284:13350",
+      "284:13555",
+      "302:14208",
+      "302:14858"
+    ],
+    "prototypeFailure": {
+      "cause": "Cor do marcador abria 1072 ações, com atualização de cores repetida por nível; RangeError no viewer e cliques subsequentes falhavam.",
+      "repair": {
+        "patched": [
+          {
+            "id": "81:1105",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2592",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1236",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2723",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1193",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2680",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1150",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2637",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1281",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2768",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1324",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2811",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:1367",
+            "before": [
+              612
+            ],
+            "after": [
+              135
+            ]
+          },
+          {
+            "id": "122:6677",
+            "before": [
+              1072
+            ],
+            "after": [
+              64
+            ]
+          },
+          {
+            "id": "81:2854",
+            "before": [
+              612
+            ],
+            "after": [
+              135
+            ]
+          },
+          {
+            "id": "123:6753",
+            "before": [
+              1072
+            ],
+            "after": [
+              64
+            ]
+          },
+          {
+            "id": "81:1410",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          },
+          {
+            "id": "81:2897",
+            "before": [
+              601
+            ],
+            "after": [
+              124
+            ]
+          }
+        ],
+        "change": "Somente o cálculo redundante das cores da interface é agrupado após carregar o nível; os dados por nível e as transações permanecem.",
+        "appChanged": false
+      },
+      "verified": "Abertura da paleta, seleção azul e laranja, variação +25%, nível 2 independente e retorno ao nível 1 com a cor/variação preservadas.",
+      "remaining": "Percurso isolado final passou: B falso próprio aplicado; alteração seguinte cancelada; editor fechado, reaberto e Numeração voltou preservando o falso aplicado. Isso não homologa o transporte de cada campo nem o DOCX."
+    },
+    "screens": [
+      "numeracao-cor-tema-variacao-runtime.png",
+      "numeracao-fundo-duas-cores-conceito.png",
+      "numeracao-aplicar-final-runtime.png",
+      "numeracao-paragrafo-contextual-runtime.png",
+      "numeracao-cancelar-reabrir-final-runtime.png"
+    ],
+    "appChanged": false,
+    "finalExamples": {
+      "board": "472:22398",
+      "instances": [
+        {
+          "id": "472:22401",
+          "ctx": "caractere",
+          "theme": "Claro"
+        },
+        {
+          "id": "472:22574",
+          "ctx": "marcador",
+          "theme": "Claro"
+        },
+        {
+          "id": "472:22747",
+          "ctx": "caractere",
+          "theme": "Escuro"
+        },
+        {
+          "id": "472:22920",
+          "ctx": "marcador",
+          "theme": "Escuro"
+        }
+      ]
+    },
+    "styleOnlyRuleExcludedFromLevel": [
+      {
+        "id": "456:17790",
+        "name": "Grupo · parágrafo seguinte"
+      },
+      {
+        "id": "456:17798",
+        "name": "Próximo parágrafo sem recuo na primeira linha"
+      },
+      {
+        "id": "456:17802",
+        "name": "Parágrafo seguinte"
+      },
+      {
+        "id": "456:17815",
+        "name": "Extensão · próximo parágrafo sem recuo"
+      },
+      {
+        "id": "456:19613",
+        "name": "Grupo · parágrafo seguinte"
+      },
+      {
+        "id": "456:19621",
+        "name": "Próximo parágrafo sem recuo na primeira linha"
+      },
+      {
+        "id": "456:19625",
+        "name": "Parágrafo seguinte"
+      },
+      {
+        "id": "456:19638",
+        "name": "Extensão · próximo parágrafo sem recuo"
+      }
+    ],
+    "characterLinkedGuard": true
+  },
+  "frameAndContextNativeEvidence": {
+    "FramePr": "Paragraph.GetFramePr (13325) lê ParaPr compilado; Merge preserva FramePr. Não classificar como exclusivamente direto.",
+    "dropCap": "Paragraph.Set_FramePr (13355–13450) com FromDropCapMenu também altera espaçamento e métricas/formatação. Criação é operação composta; suporte individual das 16 propriedades ainda não homologado.",
+    "scope": "Classificação por dono, não controles fictícios nas sete abas."
+  },
+  "designReviewClosed": {
+    "date": "2026-10-25",
+    "entrypoint": "docs/design-system/prototipo/revisao-final-e-repasse.md",
+    "scope": "Conceito atual das sete abas, somente 1040×704, Claro/Escuro, prévia lateral.",
+    "verified": [
+      "Matriz 475 IDs e todos os valores comparados JSON/CSV",
+      "Componentes compartilhados e novos exemplos gravados",
+      "Cor de tema/luminosidade por nível, alternância de níveis",
+      "Fundo do marcador, densidade e segunda cor encontráveis na própria tela",
+      "Regra de próximo parágrafo exclusiva do estilo removida de ParaPr do nível",
+      "Aplicar, Cancelar, fechamento e reabertura no percurso isolado final"
+    ],
+    "limits": [
+      "Os controles copiados de ParaPr do nível são referência visual, sem edição documental no Figma.",
+      "Prévia e contadores do protótipo têm amostras finitas; implementação deve usar o motor real.",
+      "88 entradas de tabela/linha/célula/regiões requerem desenho próprio, fora da aplicação deste conceito.",
+      "Capitulares/molduras e recursos sem contrato completo permanecem explicitamente em investigação.",
+      "Aceites documentais, acessibilidade e transporte de todos os campos pertencem à instância de testes."
+    ],
+    "appChangedByReview": false
+  },
+  "pendingValidationsInterpretation": "Lista histórica de validações. O fechamento e os limites atuais estão em designReviewClosed e no repasse; verificações documentais/a11y são obrigações da candidata, não prova fornecida pelo protótipo."
+}

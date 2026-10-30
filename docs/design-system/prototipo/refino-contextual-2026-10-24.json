@@ -1,0 +1,966 @@
+{
+  "finalFigureAndScope": {"removed":[{"id":"456:17790","name":"Grupo · parágrafo seguinte"},{"id":"456:17798","name":"Próximo parágrafo sem recuo na primeira linha"},{"id":"456:17802","name":"Parágrafo seguinte"},{"id":"456:17815","name":"Extensão · próximo parágrafo sem recuo"},{"id":"456:19613","name":"Grupo · parágrafo seguinte"},{"id":"456:19621","name":"Próximo parágrafo sem recuo na primeira linha"},{"id":"456:19625","name":"Parágrafo seguinte"},{"id":"456:19638","name":"Extensão · próximo parágrafo sem recuo"}],"fixed":["451:16440","451:16905","451:17406","451:17837"],"characterLinkedGuard":true,"examples":{"board":"472:22398","instances":[{"id":"472:22401","ctx":"caractere","theme":"Claro"},{"id":"472:22574","ctx":"marcador","theme":"Claro"},{"id":"472:22747","ctx":"caractere","theme":"Escuro"},{"id":"472:22920","ctx":"marcador","theme":"Escuro"}]},"newComponentSets":0,"appChanged":false},
+  "shading": {
+    "records": [
+      {
+        "context": "character",
+        "theme": "Claro",
+        "overlay": "451:16436",
+        "panel": "451:16440",
+        "field": "351:15010",
+        "source": "451:16655",
+        "palettes": {
+          "base": "451:16690",
+          "foreground": "451:16795"
+        },
+        "size": [
+          1040,
+          704
+        ],
+        "panelSize": [
+          592,
+          416
+        ]
+      },
+      {
+        "context": "character",
+        "theme": "Escuro",
+        "overlay": "451:16901",
+        "panel": "451:16905",
+        "field": "351:15658",
+        "source": "451:17120",
+        "palettes": {
+          "base": "451:17155",
+          "foreground": "451:17260"
+        },
+        "size": [
+          1040,
+          704
+        ],
+        "panelSize": [
+          592,
+          416
+        ]
+      },
+      {
+        "context": "marker",
+        "theme": "Claro",
+        "overlay": "451:17402",
+        "panel": "451:17406",
+        "field": "241:12686",
+        "source": "451:17582",
+        "palettes": {
+          "base": "451:17617",
+          "foreground": "451:17722"
+        },
+        "size": [
+          1040,
+          704
+        ],
+        "panelSize": [
+          592,
+          416
+        ]
+      },
+      {
+        "context": "marker",
+        "theme": "Escuro",
+        "overlay": "451:17833",
+        "panel": "451:17837",
+        "field": "241:13532",
+        "source": "451:18013",
+        "palettes": {
+          "base": "451:18048",
+          "foreground": "451:18153"
+        },
+        "size": [
+          1040,
+          704
+        ],
+        "panelSize": [
+          592,
+          416
+        ]
+      }
+    ],
+    "sharedComponent": "390:17157",
+    "newComponentSets": 0,
+    "prototypeScope": "Demonstra composição e escolhas representativas. Transação nativa, cores calculadas e estado por nível devem ser implementados e testados no aplicativo, não copiados das variáveis do Figma.",
+    "appChanged": false
+  },
+  "stateFix": {
+    "removed": [
+      "284:13350",
+      "284:13555",
+      "302:14208",
+      "302:14858"
+    ],
+    "fixed": [
+      {
+        "id": "451:16440",
+        "foregroundStable": true,
+        "automaticActions": 2
+      },
+      {
+        "id": "451:16905",
+        "foregroundStable": true,
+        "automaticActions": 2
+      },
+      {
+        "id": "451:17406",
+        "foregroundStable": true,
+        "automaticActions": 2
+      },
+      {
+        "id": "451:17837",
+        "foregroundStable": true,
+        "automaticActions": 2
+      }
+    ],
+    "read": [
+      {
+        "id": "59:951",
+        "frames": [
+          {
+            "id": "59:952",
+            "name": "Prévia · folha",
+            "w": 272,
+            "h": 380,
+            "children": [
+              {
+                "id": "302:14254",
+                "name": "Sumário",
+                "w": 240,
+                "h": 20
+              },
+              {
+                "id": "302:14255",
+                "name": "Introdução 1 Resultados 7 Conclusão 12",
+                "w": 240,
+                "h": 120
+              }
+            ]
+          },
+          {
+            "id": "81:1255",
+            "name": "Navegação de abas",
+            "w": 664,
+            "h": 40,
+            "children": [
+              {
+                "id": "81:1256",
+                "name": "Aba · Geral",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:1261",
+                "name": "Aba · Fonte",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:1266",
+                "name": "Aba · Parágrafo",
+                "w": 96,
+                "h": 40
+              },
+              {
+                "id": "81:1271",
+                "name": "Aba · Tabulações",
+                "w": 100,
+                "h": 40
+              },
+              {
+                "id": "81:1276",
+                "name": "Aba · Bordas e fundo",
+                "w": 132,
+                "h": 40
+              },
+              {
+                "id": "81:1281",
+                "name": "Aba · Numeração",
+                "w": 108,
+                "h": 40
+              }
+            ]
+          },
+          {
+            "id": "302:13704",
+            "name": "Rolagem · Tabulações",
+            "w": 720,
+            "h": 496,
+            "children": [
+              {
+                "id": "302:13705",
+                "name": "Tabulações · conteúdo revisado",
+                "w": 672,
+                "h": 376
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "59:2723",
+        "frames": [
+          {
+            "id": "59:2724",
+            "name": "Prévia · folha",
+            "w": 272,
+            "h": 380,
+            "children": [
+              {
+                "id": "302:14904",
+                "name": "Sumário",
+                "w": 240,
+                "h": 20
+              },
+              {
+                "id": "302:14905",
+                "name": "Introdução 1 Resultados 7 Conclusão 12",
+                "w": 240,
+                "h": 120
+              }
+            ]
+          },
+          {
+            "id": "81:2742",
+            "name": "Navegação de abas",
+            "w": 664,
+            "h": 40,
+            "children": [
+              {
+                "id": "81:2743",
+                "name": "Aba · Geral",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:2748",
+                "name": "Aba · Fonte",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:2753",
+                "name": "Aba · Parágrafo",
+                "w": 96,
+                "h": 40
+              },
+              {
+                "id": "81:2758",
+                "name": "Aba · Tabulações",
+                "w": 100,
+                "h": 40
+              },
+              {
+                "id": "81:2763",
+                "name": "Aba · Bordas e fundo",
+                "w": 132,
+                "h": 40
+              },
+              {
+                "id": "81:2768",
+                "name": "Aba · Numeração",
+                "w": 108,
+                "h": 40
+              }
+            ]
+          },
+          {
+            "id": "302:14353",
+            "name": "Rolagem · Tabulações",
+            "w": 720,
+            "h": 496,
+            "children": [
+              {
+                "id": "302:14354",
+                "name": "Tabulações · conteúdo revisado",
+                "w": 672,
+                "h": 376
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "59:1169",
+        "frames": [
+          {
+            "id": "59:1170",
+            "name": "Prévia · folha",
+            "w": 352,
+            "h": 380,
+            "children": [
+              {
+                "id": "390:17793",
+                "name": "Fundo · base",
+                "w": 320,
+                "h": 320
+              },
+              {
+                "id": "390:17794",
+                "name": "Fundo · mistura",
+                "w": 320,
+                "h": 320
+              },
+              {
+                "id": "105:4781",
+                "name": "Um parágrafo com bordas",
+                "w": 296,
+                "h": 20
+              },
+              {
+                "id": "105:4782",
+                "name": "A amostra mostra os lados escolhidos e o fundo do parágrafo.",
+                "w": 296,
+                "h": 40
+              },
+              {
+                "id": "105:4783",
+                "name": "O espaço entre parágrafos permanece independente.",
+                "w": 296,
+                "h": 40
+              },
+              {
+                "id": "105:4784",
+                "name": "Prévia · Superior",
+                "w": 320,
+                "h": 1
+              }
+            ]
+          },
+          {
+            "id": "81:1298",
+            "name": "Navegação de abas",
+            "w": 664,
+            "h": 40,
+            "children": [
+              {
+                "id": "81:1299",
+                "name": "Aba · Geral",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:1304",
+                "name": "Aba · Fonte",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:1309",
+                "name": "Aba · Parágrafo",
+                "w": 96,
+                "h": 40
+              },
+              {
+                "id": "81:1314",
+                "name": "Aba · Tabulações",
+                "w": 100,
+                "h": 40
+              },
+              {
+                "id": "81:1319",
+                "name": "Aba · Bordas e fundo",
+                "w": 132,
+                "h": 40
+              },
+              {
+                "id": "81:1324",
+                "name": "Aba · Numeração",
+                "w": 108,
+                "h": 40
+              }
+            ]
+          },
+          {
+            "id": "390:17555",
+            "name": "Rolagem · Bordas e fundo",
+            "w": 640,
+            "h": 448,
+            "children": [
+              {
+                "id": "390:17556",
+                "name": "Painel · Bordas",
+                "w": 640,
+                "h": 416
+              },
+              {
+                "id": "390:17570",
+                "name": "Painel · Fundo",
+                "w": 592,
+                "h": 416
+              }
+            ]
+          },
+          {
+            "id": "390:17749",
+            "name": "Abas · Bordas e fundo",
+            "w": 200,
+            "h": 40,
+            "children": [
+              {
+                "id": "390:17750",
+                "name": "Subaba · Bordas",
+                "w": 96,
+                "h": 40
+              },
+              {
+                "id": "390:17758",
+                "name": "Subaba · Fundo",
+                "w": 96,
+                "h": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "59:2930",
+        "frames": [
+          {
+            "id": "59:2931",
+            "name": "Prévia · folha",
+            "w": 352,
+            "h": 380,
+            "children": [
+              {
+                "id": "390:18177",
+                "name": "Fundo · base",
+                "w": 320,
+                "h": 320
+              },
+              {
+                "id": "390:18178",
+                "name": "Fundo · mistura",
+                "w": 320,
+                "h": 320
+              },
+              {
+                "id": "105:6486",
+                "name": "Um parágrafo com bordas",
+                "w": 296,
+                "h": 20
+              },
+              {
+                "id": "105:6487",
+                "name": "A amostra mostra os lados escolhidos e o fundo do parágrafo.",
+                "w": 296,
+                "h": 40
+              },
+              {
+                "id": "105:6488",
+                "name": "O espaço entre parágrafos permanece independente.",
+                "w": 296,
+                "h": 40
+              },
+              {
+                "id": "105:6489",
+                "name": "Prévia · Superior",
+                "w": 320,
+                "h": 1
+              }
+            ]
+          },
+          {
+            "id": "81:2785",
+            "name": "Navegação de abas",
+            "w": 664,
+            "h": 40,
+            "children": [
+              {
+                "id": "81:2786",
+                "name": "Aba · Geral",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:2791",
+                "name": "Aba · Fonte",
+                "w": 64,
+                "h": 40
+              },
+              {
+                "id": "81:2796",
+                "name": "Aba · Parágrafo",
+                "w": 96,
+                "h": 40
+              },
+              {
+                "id": "81:2801",
+                "name": "Aba · Tabulações",
+                "w": 100,
+                "h": 40
+              },
+              {
+                "id": "81:2806",
+                "name": "Aba · Bordas e fundo",
+                "w": 132,
+                "h": 40
+              },
+              {
+                "id": "81:2811",
+                "name": "Aba · Numeração",
+                "w": 108,
+                "h": 40
+              }
+            ]
+          },
+          {
+            "id": "390:17939",
+            "name": "Rolagem · Bordas e fundo",
+            "w": 640,
+            "h": 448,
+            "children": [
+              {
+                "id": "390:17940",
+                "name": "Painel · Bordas",
+                "w": 640,
+                "h": 416
+              },
+              {
+                "id": "390:17954",
+                "name": "Painel · Fundo",
+                "w": 592,
+                "h": 416
+              }
+            ]
+          },
+          {
+            "id": "390:18133",
+            "name": "Abas · Bordas e fundo",
+            "w": 200,
+            "h": 40,
+            "children": [
+              {
+                "id": "390:18134",
+                "name": "Subaba · Bordas",
+                "w": 96,
+                "h": 40
+              },
+              {
+                "id": "390:18142",
+                "name": "Subaba · Fundo",
+                "w": 96,
+                "h": 40
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "id": "223:12343",
+        "targets": [
+          {
+            "id": "I223:12343;218:1494",
+            "reactions": [
+              {
+                "action": {
+                  "type": "NODE",
+                  "destinationId": "223:12444",
+                  "navigation": "OVERLAY",
+                  "transition": null,
+                  "resetVideoPosition": false,
+                  "resetScrollPosition": false,
+                  "resetInteractiveComponents": false
+                },
+                "actions": [
+                  {
+                    "type": "NODE",
+                    "destinationId": "223:12444",
+                    "navigation": "OVERLAY",
+                    "transition": null,
+                    "resetVideoPosition": false,
+                    "resetScrollPosition": false,
+                    "resetInteractiveComponents": false
+                  }
+                ],
+                "trigger": {
+                  "type": "ON_CLICK"
+                }
+              }
+            ]
+          },
+          {
+            "id": "I223:12343;218:1777",
+            "reactions": [
+              {
+                "action": {
+                  "type": "NODE",
+                  "destinationId": "223:12444",
+                  "navigation": "OVERLAY",
+                  "transition": null,
+                  "resetVideoPosition": false,
+                  "resetScrollPosition": false,
+                  "resetInteractiveComponents": false
+                },
+                "actions": [
+                  {
+                    "type": "NODE",
+                    "destinationId": "223:12444",
+                    "navigation": "OVERLAY",
+                    "transition": null,
+                    "resetVideoPosition": false,
+                    "resetScrollPosition": false,
+                    "resetInteractiveComponents": false
+                  }
+                ],
+                "trigger": {
+                  "type": "ON_CLICK"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "223:11752",
+        "targets": [
+          {
+            "id": "I223:11752;218:1660",
+            "reactions": [
+              {
+                "action": {
+                  "type": "NODE",
+                  "destinationId": "223:11854",
+                  "navigation": "OVERLAY",
+                  "transition": null,
+                  "resetVideoPosition": false,
+                  "resetScrollPosition": false,
+                  "resetInteractiveComponents": false
+                },
+                "actions": [
+                  {
+                    "type": "NODE",
+                    "destinationId": "223:11854",
+                    "navigation": "OVERLAY",
+                    "transition": null,
+                    "resetVideoPosition": false,
+                    "resetScrollPosition": false,
+                    "resetInteractiveComponents": false
+                  }
+                ],
+                "trigger": {
+                  "type": "ON_CLICK"
+                }
+              }
+            ]
+          },
+          {
+            "id": "I223:11752;218:1780",
+            "reactions": [
+              {
+                "action": {
+                  "type": "NODE",
+                  "destinationId": "223:11854",
+                  "navigation": "OVERLAY",
+                  "transition": null,
+                  "resetVideoPosition": false,
+                  "resetScrollPosition": false,
+                  "resetInteractiveComponents": false
+                },
+                "actions": [
+                  {
+                    "type": "NODE",
+                    "destinationId": "223:11854",
+                    "navigation": "OVERLAY",
+                    "transition": null,
+                    "resetVideoPosition": false,
+                    "resetScrollPosition": false,
+                    "resetInteractiveComponents": false
+                  }
+                ],
+                "trigger": {
+                  "type": "ON_CLICK"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "selection": {
+    "out": [
+      {
+        "id": "451:16440",
+        "swatches": [
+          {
+            "id": "I451:16440;390:16918;7:105",
+            "key": "base"
+          },
+          {
+            "id": "I451:16440;390:16925;357:16358",
+            "key": "foreground"
+          }
+        ],
+        "noneSeparateFromZero": true
+      },
+      {
+        "id": "451:16905",
+        "swatches": [
+          {
+            "id": "I451:16905;390:17041;7:110",
+            "key": "base"
+          },
+          {
+            "id": "I451:16905;390:17048;357:16370",
+            "key": "foreground"
+          }
+        ],
+        "noneSeparateFromZero": true
+      },
+      {
+        "id": "451:17406",
+        "swatches": [
+          {
+            "id": "I451:17406;390:16918;7:105",
+            "key": "base"
+          },
+          {
+            "id": "I451:17406;390:16925;357:16358",
+            "key": "foreground"
+          }
+        ],
+        "noneSeparateFromZero": true
+      },
+      {
+        "id": "451:17837",
+        "swatches": [
+          {
+            "id": "I451:17837;390:17041;7:110",
+            "key": "base"
+          },
+          {
+            "id": "I451:17837;390:17048;357:16370",
+            "key": "foreground"
+          }
+        ],
+        "noneSeparateFromZero": true
+      }
+    ],
+    "appChanged": false
+  },
+  "shortActions": {
+    "patched": [
+      {
+        "id": "81:1105",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:2592",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:1236",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:2723",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:1193",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:2680",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:1150",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:2637",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:1281",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:2768",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:1324",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:2811",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:1367",
+        "before": [
+          612
+        ],
+        "after": [
+          135
+        ]
+      },
+      {
+        "id": "122:6677",
+        "before": [
+          1072
+        ],
+        "after": [
+          64
+        ]
+      },
+      {
+        "id": "81:2854",
+        "before": [
+          612
+        ],
+        "after": [
+          135
+        ]
+      },
+      {
+        "id": "123:6753",
+        "before": [
+          1072
+        ],
+        "after": [
+          64
+        ]
+      },
+      {
+        "id": "81:1410",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      },
+      {
+        "id": "81:2897",
+        "before": [
+          601
+        ],
+        "after": [
+          124
+        ]
+      }
+    ],
+    "change": "Somente o cálculo redundante das cores da interface é agrupado após carregar o nível; os dados por nível e as transações permanecem.",
+    "appChanged": false
+  },
+  "themeAudit": {
+    "palettes": [
+      {
+        "id": "442:17013",
+        "name": "Overlay · Cor do marcador · tema · Claro",
+        "panel": [
+          {
+            "id": "442:17016",
+            "choices": 24
+          }
+        ]
+      },
+      {
+        "id": "442:17919",
+        "name": "Overlay · Cor do marcador · tema · Escuro",
+        "panel": [
+          {
+            "id": "442:17922",
+            "choices": 24
+          }
+        ]
+      }
+    ],
+    "transport": [
+      {
+        "id": "138:11711",
+        "writes": 36
+      },
+      {
+        "id": "138:12111",
+        "writes": 36
+      },
+      {
+        "id": "138:11730",
+        "writes": 36
+      },
+      {
+        "id": "138:11751",
+        "writes": 36
+      },
+      {
+        "id": "138:12130",
+        "writes": 36
+      },
+      {
+        "id": "138:12151",
+        "writes": 36
+      }
+    ]
+  }
+}

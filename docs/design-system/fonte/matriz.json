@@ -1,0 +1,102 @@
+{
+  "date": "2026-10-23",
+  "scope": "Recorte de Formato, Espaçamento e Deslocamento; não é a matriz completa de Fonte",
+  "implementationChanged": false,
+  "rows": [
+    {
+      "property": "bold",
+      "label": "Negrito",
+      "owner": "caractere/estilo de caractere",
+      "evidence": [
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+      ],
+      "contract": "booleano independente; remover a chave para herdar",
+      "production": "existente; contrato reaproveitado",
+      "figma": "desenhado nos temas Claro/Escuro",
+      "decision": "barra B",
+      "origin": "valor efetivo e origem independentes; Formato no tooltip",
+      "verification": "Critérios para aplicação; sem testes documentais nesta etapa"
+    },
+    {
+      "property": "italic",
+      "label": "Itálico",
+      "owner": "caractere/estilo de caractere",
+      "evidence": [
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+      ],
+      "contract": "booleano independente; remover a chave para herdar",
+      "production": "existente; contrato reaproveitado",
+      "figma": "desenhado nos temas Claro/Escuro",
+      "decision": "barra I",
+      "origin": "valor efetivo e origem independentes; Formato no tooltip",
+      "verification": "Critérios para aplicação; sem testes documentais nesta etapa"
+    },
+    {
+      "property": "underline",
+      "label": "Sublinhado",
+      "owner": "caractere/estilo de caractere",
+      "evidence": [
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+      ],
+      "contract": "booleano independente; remover a chave para herdar",
+      "production": "existente; contrato reaproveitado",
+      "figma": "desenhado nos temas Claro/Escuro",
+      "decision": "barra U",
+      "origin": "valor efetivo e origem independentes; Formato no tooltip",
+      "verification": "Critérios para aplicação; sem testes documentais nesta etapa"
+    },
+    {
+      "property": "vertAlign",
+      "label": "Posição",
+      "owner": "caractere/estilo de caractere",
+      "evidence": [
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+      ],
+      "contract": "baseline/superscript/subscript exclusivos; remover a chave para herdar",
+      "production": "existente; contrato reaproveitado",
+      "figma": "desenhado nos temas Claro/Escuro",
+      "decision": "barra sobrescrito/subscrito; reset único Herdar posição",
+      "origin": "valor efetivo e origem independentes; Formato no tooltip",
+      "verification": "Critérios para aplicação; sem testes documentais nesta etapa"
+    },
+    {
+      "property": "tracking",
+      "label": "Espaçamento",
+      "owner": "caractere/estilo de caractere",
+      "evidence": [
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+      ],
+      "contract": "pt ×20 para valor armazenado; zero é valor explícito",
+      "production": "existente; contrato reaproveitado",
+      "figma": "desenhado nos temas Claro/Escuro",
+      "decision": "stepper128×32 ao lado de Caixa",
+      "origin": "valor efetivo e origem independentes; Formato no tooltip",
+      "verification": "Critérios para aplicação; sem testes documentais nesta etapa"
+    },
+    {
+      "property": "position",
+      "label": "Deslocamento",
+      "owner": "caractere/estilo de caractere",
+      "evidence": [
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
+        "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+      ],
+      "contract": "pt ×2 para valor armazenado; zero é valor explícito",
+      "production": "existente; contrato reaproveitado",
+      "figma": "desenhado nos temas Claro/Escuro",
+      "decision": "stepper128×32 ao lado de Espaçamento",
+      "origin": "valor efetivo e origem independentes; Formato no tooltip",
+      "verification": "Critérios para aplicação; sem testes documentais nesta etapa"
+    }
+  ],
+  "pending": [
+    "Conexões do protótipo Figma",
+    "Tela Recursos da fonte",
+    "Validação de teclado, contraste, axe-core e persistência no fluxo de aplicação"
+  ]
+}

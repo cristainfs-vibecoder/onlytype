@@ -2,6 +2,12 @@ export const noteDraft = values => ({ punctuation: '', spacing: 'space', tabMm: 
 export const tabDisplay = (mm, unit) => unit === 'pt' ? mm * 72 / 25.4 : mm / 10;
 export const tabMillimeters = (value, unit) => unit === 'pt' ? value * 25.4 / 72 : value * 10;
 export const separatorText = value => value.punctuation + ({ none: '', space: ' ', tab: '\t' }[value.spacing] ?? '');
+export function initialNoteType(requested, counts, current = null) {
+  if (current) return current;
+  if (counts.endnote > 0 && counts.footnote === 0) return 'endnote';
+  if (counts.footnote > 0 && counts.endnote === 0) return 'footnote';
+  return requested;
+}
 export function changeNoteDraft(drafts, type, patch) {
   const value = { ...drafts[type], ...patch };
   // The native dialog couples edits to these fields, while imported states

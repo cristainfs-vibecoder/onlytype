@@ -1,0 +1,20 @@
+{
+  "rows": 475,
+  "categories": 22,
+  "mappedModelFields": 182,
+  "mappedPublicWriteMethods": 100,
+  "htmlRows": 475,
+  "brokenLinks": 0,
+  "invalidEvidenceLines": 0,
+  "sourceChangesAfterFinalSnapshot": [],
+  "concurrentChangeReviewed": "Somente foco após Aplicar em App.jsx; detalhes e hashes no relatório. Ajustes de contraste e tradução registrados pela outra conversa não ampliam o conjunto de propriedades.",
+  "uiEvidenceRecords": 13,
+  "requirements": {
+    "styleModelsMapped": true,
+    "nativeAndCustomUICompared": true,
+    "customFeaturesIncluded": true,
+    "categorizedTableWithProductionAndCandidate": true,
+    "applicationImplementationUntouchedByThisAnalysis": true
+  },
+  "preview": "Protocolo file bloqueado pela política do navegador. Sem contorno. Arquivo local entregue no Codex; estrutura e sintaxe dos filtros conferidas; prévia visual HTML não verificada nesta execução."
+}

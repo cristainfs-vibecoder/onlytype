@@ -1,7 +1,8 @@
 :host { display:block; }
 * { box-sizing:border-box; }
 .notes-dialog { width:760px;height:579px;display:flex;flex-direction:column;overflow:hidden;font:13px/1.4 var(--font-ui-text);color:var(--ui-text);background:var(--ui-panel);border:1px solid var(--ui-border);border-radius:10px; }
-.notes-dialog header {height:48px;min-height:48px;padding:0 16px 0 24px;display:flex;align-items:center;justify-content:space-between;}
+.notes-dialog header {height:48px;min-height:48px;padding:0 16px 0 24px;display:flex;align-items:center;justify-content:space-between;cursor:move;user-select:none;}
+.notes-dialog header button {cursor:pointer;}
 .notes-dialog h2 {font-size:15px;font-weight:600;margin:0;}
 .notes-dialog h3 {font-size:12px;font-weight:600;margin:0 0 8px;}
 .notes-tabs {display:flex;height:37px;min-height:37px;padding-left:24px;border-bottom:1px solid var(--ui-border);gap:2px;}

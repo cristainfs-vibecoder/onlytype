@@ -1,0 +1,128 @@
+{
+  "date": "2026-10-24",
+  "sequence": [
+    {
+      "id": "241:12762",
+      "height": 84
+    },
+    {
+      "id": "241:13608",
+      "height": 84
+    },
+    {
+      "id": "241:14292",
+      "height": 84
+    },
+    {
+      "id": "241:14976",
+      "height": 84
+    }
+  ],
+  "catalogs": [
+    {
+      "id": "108:8454",
+      "total": 69,
+      "active": 66,
+      "preserved": 3
+    },
+    {
+      "id": "108:10787",
+      "total": 69,
+      "active": 66,
+      "preserved": 3
+    },
+    {
+      "id": "135:30908",
+      "total": 69,
+      "active": 66,
+      "preserved": 3
+    },
+    {
+      "id": "135:31206",
+      "total": 69,
+      "active": 66,
+      "preserved": 3
+    }
+  ],
+  "runtime": {
+    "levelRoundTrip": true,
+    "apply": true,
+    "cancelAndReopen": true,
+    "legalCheckbox": true,
+    "restartLevel4Choices": [
+      "Após o nível anterior",
+      "Após o nível 1",
+      "Após o nível 2",
+      "Nunca"
+    ]
+  },
+  "applicationChanged": false,
+  "advancedMarkerFontRevision": {
+    "date": "2026-10-24",
+    "scope": "Fonte avançada do marcador; demais abas continuam no objetivo integral",
+    "frames": {
+      "claro": "59:1406",
+      "escuro": "59:3157",
+      "compactoClaro": "135:25730",
+      "compactoEscuro": "135:27806"
+    },
+    "advancedGroups": [
+      "241:12365",
+      "241:13211",
+      "241:13978",
+      "241:14662"
+    ],
+    "subtabs": [
+      "Formatação",
+      "Escritas",
+      "Recursos"
+    ],
+    "newKeys": [
+      "fontAscii",
+      "fontHAnsi",
+      "fontEastAsia",
+      "fontCS",
+      "sizeCS",
+      "boldCS",
+      "italicCS",
+      "hint",
+      "forceCS",
+      "rtl",
+      "langEastAsia"
+    ],
+    "levelCount": 9,
+    "commitSites": 8,
+    "discardSites": 4,
+    "runtimeChecks": {
+      "open": true,
+      "perLevel": {
+        "level1": "Source Serif 4 · 14 pt · negrito complexo ligado",
+        "level2": "Minion 3 · 11 pt · negrito complexo desligado",
+        "roundTrip": "1→2→1 preservou valores"
+      },
+      "apply": "passou: Alterações aplicadas, Source Serif 4/14 pt/negrito complexo mantidos",
+      "cancel": "passou: alterado de 14 para 16 pt sem Aplicar; Cancelar e reabrir restaurou 14 pt e os demais valores confirmados",
+      "newList": "passou: Numeração simples redefiniu fonte complexa Minion 3, 11 pt, B/I desligados; nível 1 vinculado ao estilo aberto e nível 2 Sem estilo vinculado",
+      "resourceCatalog": "passou: Escrita complexa exibiu Source Serif 4 · Bold · 24 recursos"
+    },
+    "evidence": [
+      "fonte-avancada-marcador-escritas.png",
+      "fonte-avancada-marcador-recursos.png"
+    ],
+    "ledger": "fonte-avancada-marcador-ids.json",
+    "sourceCorrection": "SerTextPr delega a CTextPr.ToJson; FontFeatures está no JSON. A limitação é o desenho sem shaping.",
+    "library": {
+      "sets": 34,
+      "variants": 274,
+      "tabs": "7:77",
+      "height": 40,
+      "selectedText": "Inter Medium",
+      "selectedIndicatorHeight": 3,
+      "examples": {
+        "Escritas": "270:2030",
+        "Recursos": "270:3025"
+      }
+    },
+    "implementationChanged": false
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "date": "2026-10-24",
+  "scope": "Numeração e tipografia do marcador",
+  "figmaFile": "qVq7OzPrIS97ITDx0TVAfg",
+  "frames": [
+    {
+      "root": "59:1406",
+      "theme": "Claro",
+      "compact": false,
+      "advanced": "241:12365",
+      "sequence": "241:12762",
+      "underline": "241:12289",
+      "font": "223:12534",
+      "inherit": "241:12298",
+      "contentHeight": 592
+    },
+    {
+      "root": "59:3157",
+      "theme": "Escuro",
+      "compact": false,
+      "advanced": "241:13211",
+      "sequence": "241:13608",
+      "underline": "241:13135",
+      "font": "223:11944",
+      "inherit": "241:13144",
+      "contentHeight": 592
+    },
+    {
+      "root": "135:25730",
+      "theme": "Claro",
+      "compact": true,
+      "advanced": "241:13978",
+      "sequence": "241:14292",
+      "underline": "241:13904",
+      "font": "223:13031",
+      "inherit": "241:13911",
+      "contentHeight": 884
+    },
+    {
+      "root": "135:27806",
+      "theme": "Escuro",
+      "compact": true,
+      "advanced": "241:14662",
+      "sequence": "241:14976",
+      "underline": "241:14588",
+      "font": "223:13526",
+      "inherit": "241:14595",
+      "contentHeight": 884
+    }
+  ],
+  "library": {
+    "componentSets": 34,
+    "variants": 274,
+    "strike": {
+      "id": "100:788",
+      "newVariants": [
+        {
+          "id": "238:1151",
+          "Contexto": "Marcador",
+          "Tema": "Claro",
+          "Valor": "1"
+        },
+        {
+          "id": "238:1172",
+          "Contexto": "Marcador",
+          "Tema": "Claro",
+          "Valor": "2"
+        },
+        {
+          "id": "238:1193",
+          "Contexto": "Marcador",
+          "Tema": "Escuro",
+          "Valor": "1"
+        },
+        {
+          "id": "238:1214",
+          "Contexto": "Marcador",
+          "Tema": "Escuro",
+          "Valor": "2"
+        }
+      ]
+    },
+    "vertical": {
+      "id": "238:1355",
+      "variants": [
+        {
+          "id": "238:1235",
+          "Tema": "Claro",
+          "Valor": "Normal"
+        },
+        {
+          "id": "238:1255",
+          "Tema": "Claro",
+          "Valor": "Sobrescrito"
+        },
+        {
+          "id": "238:1275",
+          "Tema": "Claro",
+          "Valor": "Subscrito"
+        },
+        {
+          "id": "238:1295",
+          "Tema": "Escuro",
+          "Valor": "Normal"
+        },
+        {
+          "id": "238:1315",
+          "Tema": "Escuro",
+          "Valor": "Sobrescrito"
+        },
+        {
+          "id": "238:1335",
+          "Tema": "Escuro",
+          "Valor": "Subscrito"
+        }
+      ]
+    },
+    "examples": "249:17791"
+  },
+  "confirmation": {
+    "newKeys": [
+      "underline",
+      "strike",
+      "case",
+      "vertical",
+      "highlight",
+      "shade",
+      "language",
+      "legal"
+    ],
+    "levelCount": 9,
+    "commitSites": 8,
+    "discardSites": 4,
+    "matchingDraftApplied": 621,
+    "scopeNote": "621 pares existentes por nome/tipo; não é contagem de propriedades isoladamente testadas"
+  },
+  "catalog": {
+    "enum": 74,
+    "codec": 69,
+    "represented": 69,
+    "active": 66,
+    "preserved": 3
+  },
+  "pending": [
+    "StartOverride: desenho e reset da instância",
+    "desvincular qualquer nível e ampliar a ponte para outros estilos",
+    "origem por tooltip/reset individual de B/I e cores de tema",
+    "ParaPr completo por nível: efeito dependente do caminho NumPr",
+    "FontFeatures/Spacing/Position e outros campos sem efeito demonstrado no marcador",
+    "Implementar slots/scripts desenhados, resolver catálogo/valor efetivo e validar DOCX; Lang.Bidi preservado sem edição ativa"
+  ],
+  "implementationChanged": false,
+  "advancedMarkerFontRevision": {
+    "date": "2026-10-24",
+    "scope": "Fonte avançada do marcador; demais abas continuam no objetivo integral",
+    "frames": {
+      "claro": "59:1406",
+      "escuro": "59:3157",
+      "compactoClaro": "135:25730",
+      "compactoEscuro": "135:27806"
+    },
+    "advancedGroups": [
+      "241:12365",
+      "241:13211",
+      "241:13978",
+      "241:14662"
+    ],
+    "subtabs": [
+      "Formatação",
+      "Escritas",
+      "Recursos"
+    ],
+    "newKeys": [
+      "fontAscii",
+      "fontHAnsi",
+      "fontEastAsia",
+      "fontCS",
+      "sizeCS",
+      "boldCS",
+      "italicCS",
+      "hint",
+      "forceCS",
+      "rtl",
+      "langEastAsia"
+    ],
+    "levelCount": 9,
+    "commitSites": 8,
+    "discardSites": 4,
+    "runtimeChecks": {
+      "open": true,
+      "perLevel": {
+        "level1": "Source Serif 4 · 14 pt · negrito complexo ligado",
+        "level2": "Minion 3 · 11 pt · negrito complexo desligado",
+        "roundTrip": "1→2→1 preservou valores"
+      },
+      "apply": "passou: Alterações aplicadas, Source Serif 4/14 pt/negrito complexo mantidos",
+      "cancel": "passou: alterado de 14 para 16 pt sem Aplicar; Cancelar e reabrir restaurou 14 pt e os demais valores confirmados",
+      "newList": "passou: Numeração simples redefiniu fonte complexa Minion 3, 11 pt, B/I desligados; nível 1 vinculado ao estilo aberto e nível 2 Sem estilo vinculado",
+      "resourceCatalog": "passou: Escrita complexa exibiu Source Serif 4 · Bold · 24 recursos"
+    },
+    "evidence": [
+      "fonte-avancada-marcador-escritas.png",
+      "fonte-avancada-marcador-recursos.png"
+    ],
+    "ledger": "fonte-avancada-marcador-ids.json",
+    "sourceCorrection": "SerTextPr delega a CTextPr.ToJson; FontFeatures está no JSON. A limitação é o desenho sem shaping.",
+    "library": {
+      "sets": 34,
+      "variants": 274,
+      "tabs": "7:77",
+      "height": 40,
+      "selectedText": "Inter Medium",
+      "selectedIndicatorHeight": 3,
+      "examples": {
+        "Escritas": "270:2030",
+        "Recursos": "270:3025"
+      }
+    },
+    "implementationChanged": false
+  }
+}
