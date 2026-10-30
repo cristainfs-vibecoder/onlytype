@@ -1,0 +1,334 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+const context={AscWord:{},AscCommon:{c_oVariantTypes:{vtLpwstr:31},align_Left:0,align_Justify:3},WeakMap,Map,Set,Float64Array,Uint32Array,Uint8Array,Number,Math,JSON,Object,Array,Infinity};context.window=context;
+try {vm.runInNewContext(await readFile(new URL('../extensions/paragraph-composer/engine.js',import.meta.url),'utf8'),context);}catch(e){if(e.code!=='ENOENT')throw e;}
+const api=context.AscWord.ParagraphComposer || {};
+function model(widths,capacity,justify=true){
+ const prefix=[0];for(const w of widths)prefix.push(prefix.at(-1)+w+1);
+ return {points:widths.map((_,i)=>({offset:i,hyphen:false})).concat({offset:widths.length,hyphen:false}),width:capacity,firstWidth:capacity,justify,hyphenLimit:0,
+ measure:(a,b)=>({width:prefix[b]-prefix[a]-1,spaces:b-a-1,spaceWidth:b-a-1})};
+}
+test('paragraph-wide planner chooses balanced legal lines rather than a greedy first line',()=>{
+ assert.equal(typeof api.solve,'function','paragraph composer has not been implemented');
+ const m=model([2,2,2,2,2,3,7],13),r=api.solve(m);
+ assert.deepEqual(Array.from(r.lines,x=>[x.from,x.to]),[[0,3],[3,6],[6,7]]);
+ assert.equal(m.points.length,8);
+});
+test('one word never becomes an empty or duplicated line; exact width remains legal',()=>{
+ assert.equal(typeof api.solve,'function');
+ assert.deepEqual(Array.from(api.solve(model([11],11)).lines,x=>[x.from,x.to]),[[0,1]]);
+ assert.equal(api.solve(model([12],11)),null);
+});
+test('first-line measure and deterministic ties do not consume extra text',()=>{
+ assert.equal(typeof api.solve,'function');
+ const m=model([3,3,3,3,3],11);m.firstWidth=7;
+ const a=api.solve(m),b=api.solve(m);
+ assert.equal(JSON.stringify(a),JSON.stringify(b));assert.equal(a.lines[0].to,2);assert.equal(a.lines.at(-1).to,5);
+ for(let i=1;i<a.lines.length;i++)assert.equal(a.lines[i].from,a.lines[i-1].to);
+});
+test('selected hyphen breaks obey the native consecutive limit',()=>{
+ assert.equal(typeof api.solve,'function');
+ const m={points:[{offset:0},{offset:1,hyphen:true},{offset:2,hyphen:true},{offset:3}],width:4,firstWidth:4,justify:true,hyphenLimit:1,measure:(a,b)=>({width:(b-a)*3,spaces:0,spaceWidth:0})};
+ assert.equal(api.solve(m),null);m.hyphenLimit=0;assert.equal(api.solve(m).lines.length,3);
+});
+test('versioned property decoding preserves invalid and future metadata for callers',()=>{
+ assert.equal(typeof api.decode,'function');
+ assert.deepEqual(JSON.parse(JSON.stringify(api.decode(null))),{enabled:false,unsupported:false});
+ assert.equal(api.decode('{"version":1,"enabled":true}').enabled,true);
+ for(const raw of ['invalid','{"version":2,"enabled":true}','{"version":1,"enabled":"yes"}']){
+  const r=api.decode(raw);assert.equal(r.enabled,false);assert.equal(r.unsupported,true);
+ }
+});
+test('native custom-property apply is one action and unchanged state creates no history',()=>{
+ assert.equal(typeof api.setEnabled,'function');
+ const props=[];let actions=0,recalculations=0;
+ const doc={Recalculate(){recalculations++;},CustomProperties:{getAllProperties:()=>props},AddCustomProperty(name,type,value){actions++;const p={asc_getName:()=>name,asc_getValue:()=>value};const i=props.findIndex(x=>x.asc_getName()===name);if(i<0)props.push(p);else props[i]=p;}};
+ assert.equal(api.setEnabled(doc,true),true);assert.equal(actions,1);assert.equal(recalculations,1,'Apply must immediately request native layout');assert.equal(props[0].asc_getName(),'ParagraphComposer');
+ assert.equal(api.setEnabled(doc,true),false);assert.equal(actions,1);assert.equal(api.settings(doc).enabled,true);
+ api.setEnabled(doc,false);assert.equal(actions,2);assert.equal(api.settings(doc).enabled,false);
+});
+
+test('the native adapter rejects non-body, numbered, bidi and variable-width contexts',()=>{
+ assert.equal(typeof api.eligible,'function');
+ const doc={CustomProperties:{getAllProperties:()=>[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":true}'}]},GetDocumentSettings:()=>({}),DrawingObjects:{drawingObjects:[]}};
+ const section={GetColumnCount:()=>1,GetGutter:()=>0};
+ const p={Parent:doc,GetLogicDocument:()=>doc,GetTopDocumentContent:()=>doc,IsTableCellContent:()=>false,Is_Inline:()=>true,Get_SectionPr:()=>undefined,Get_SectPr:()=>section,Content:[]};
+ const pr={Jc:0,Bidi:false};
+ assert.equal(api.eligible(p,pr),true);
+ for(const bad of [{Jc:2,Bidi:false},{Jc:0,Bidi:true},{Jc:0,NumPr:{NumId:1}}])assert.equal(api.eligible(p,bad),false);
+ p.IsTableCellContent=()=>true;assert.equal(api.eligible(p,pr),false);p.IsTableCellContent=()=>false;
+ section.GetColumnCount=()=>2;assert.equal(api.eligible(p,pr),false);
+});
+test('document setting changes request native repagination once, including undo to absence',()=>{
+ assert.equal(typeof api.sync,'function');let raw=null,requests=0;
+ const doc={CustomProperties:{getAllProperties:()=>raw===null?[]:[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=>raw}]},RecalcInfo:{Set_NeedRecalculateFromStart:()=>requests++}};
+ assert.equal(api.sync(doc),false);raw='{"version":1,"enabled":true}';assert.equal(api.sync(doc),true);assert.equal(api.sync(doc),false);raw=null;assert.equal(api.sync(doc),true);assert.equal(requests,2);
+});
+
+test('whole-paragraph composition bypasses only the incompatible native fast-range path',async()=>{
+ const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js',import.meta.url),'utf8');
+ const start=source.indexOf('Paragraph.prototype.RecalculateFastRunRange = function(');const end=source.indexOf('\nParagraph.prototype.',start+1);
+ const cx={AscWord:{ParagraphComposer:{active:()=>true}}};
+ const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.RecalculateFastRunRange',cx);
+ assert.equal(fn.call({get Pages(){throw Error('A local range is not sufficient for a paragraph-wide plan');}},{}),-1);
+});
+
+
+test('native dictionary completion invalidates paragraph plans before new opportunities are used',async()=>{
+ const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph.js',import.meta.url),'utf8');
+ const start=source.indexOf('Paragraph.prototype.NeedHyphenateText = function()');const end=source.indexOf('\nParagraph.prototype.',start+1);let invalidated=0;
+ const cx={AscWord:{ParagraphComposer:{invalidate:()=>invalidated++}}};
+ const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.NeedHyphenateText',cx);
+ fn.call({RecalcInfo:{NeedHyphenateText(){}}});assert.equal(invalidated,1);
+});
+
+test('native planner agrees with exhaustive partitions on independently scored small paragraphs',()=>{
+ let seed=314159;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed;};
+ for(let trial=0;trial<80;trial++){
+  const words=Array.from({length:7},()=>2+random()%6),capacity=13,m=model(words,capacity);let optimum=Infinity;
+  for(let mask=0;mask<64;mask++){
+   const ends=[];for(let i=0;i<6;i++)if(mask&(1<<i))ends.push(i+1);ends.push(7);
+   let a=0,cost=ends.length,previous=null,valid=true;
+   for(let index=0;index<ends.length;index++){
+    const b=ends[index],natural=words.slice(a,b).reduce((s,w)=>s+w,0)+b-a-1;
+    if(natural>capacity){valid=false;break;}
+    if(index<ends.length-1){const gaps=b-a-1,ratio=gaps?(capacity-natural)/gaps:10*(capacity-natural)/capacity;cost+=ratio*ratio;if(previous!==null)cost+=.25*(ratio-previous)**2;previous=ratio;}
+    a=b;
+   }
+   if(valid)optimum=Math.min(optimum,cost);
+  }
+  const solved=api.solve(m);assert.ok(solved);assert.ok(Math.abs(solved.cost-optimum)<1e-9,JSON.stringify({words,capacity,got:solved.cost,optimum}));
+ }
+});
+
+test('an existing null-valued metadata property is incompatible, not absent',()=>{
+ const property={asc_getName:()=> 'ParagraphComposer',asc_getValue:()=>null};let writes=0;
+ const doc={CustomProperties:{getAllProperties:()=>[property]},AddCustomProperty(){writes++;},Recalculate(){}};
+ assert.equal(api.settings(doc).unsupported,true);assert.throws(()=>api.setEnabled(doc,true));assert.equal(writes,0);
+});
+
+test('a planned final line is rejected if the native run stopped before the paragraph end',()=>{
+ const item={GetWidth:()=>1};const doc={CustomProperties:{getAllProperties:()=>[]}};
+ const state={plan:{}};const wrap={End:false,Line:0,Range:0,XEnd:10,XRange:0,LineBreakPos:{Get:()=>4},ComposerLine:{state,line:{from:0,to:10,last:true,width:10,hyphen:false},model:{units:Array.from({length:10},()=>({item,space:false})),endUnit:{runIndex:0,index:10},hyphens:new Map()}}};
+ assert.equal(api.endRange({GetLogicDocument:()=>doc},wrap),false);assert.equal(state.plan,null);
+});
+
+function nativeFixture(text,hyphenEvery=0){
+ Object.assign(context,{para_Text:1,para_Space:2,para_End:3,AscBidi:{FLAG:{RTL:2}}});
+ class Run{constructor(){this.Content=[];}IsMathRun(){return false;}Get_CompiledPr(){return{RFonts:{Hint:0}};}Recalculate_MeasureContent(){}}
+ context.AscWord.ParaRun=Run;context.AscWord.CParagraphContentPos=class{constructor(){this.Data=[];}Add(i){this.Data.push(i);}};
+ const run=new Run();
+ for(let i=0;i<text.length;i++){const c=text[i];run.Content.push({Type:c===' '?2:1,GetCodePoint:()=>c.codePointAt(0),GetWidth:()=>1,getBidiType:()=>0,ResetTemporaryGrapheme(){},ResetTemporaryHyphenAfter(){},ResetCondensedWidth(){},IsSpaceAfter:()=>false,IsSpaceBefore:()=>false,CanBeAtEndOfLine:()=>c!=='(',CanBeAtBeginOfLine:()=>c!==')',isHyphenAfter:()=>!!hyphenEvery&&(i+1)%hyphenEvery===0,IsLigatureContinue:()=>false});}
+ run.Content.push({Type:3});let shapes=0;
+ const doc={CustomProperties:{getAllProperties:()=>[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":true}'}]},DrawingObjects:{drawingObjects:[]}};
+ const pr={Jc:0,Ind:{Left:0,Right:0,FirstLine:0}};
+ const p={Parent:doc,GetLogicDocument:()=>doc,GetTopDocumentContent:()=>doc,IsTableCellContent:()=>false,Is_Inline:()=>true,Get_SectionPr:()=>undefined,Get_SectPr:()=>({GetColumnCount:()=>1,GetGutter:()=>0}),Content:[run],ShapeTextInRange(){shapes++;},Get_CompiledPr2:()=>({ParaPr:pr})};
+ const wrap={XStart:0,XLimit:40,XEnd:40,X:0,Line:0,Range:0,RangesCount:0,autoHyphenation:!!hyphenEvery,autoHyphenLimit:0,hyphenationZone:0,isAutoHyphenation:()=>!!hyphenEvery,getAutoHyphenWidth:()=>1};
+ return{p,pr,wrap,shapes:()=>shapes};
+}
+test('a native forbidden closing punctuation cannot become the start of a planned line',()=>{
+ const f=nativeFixture('aa )bb ccc');f.wrap.XLimit=f.wrap.XEnd=4;
+ api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine,null);
+});
+test('very long hyphenated words do not eagerly shape every pair of internal opportunities',()=>{
+ const f=nativeFixture('a'.repeat(800),4);api.beginRange(f.p,f.wrap,f.pr);
+ assert.ok(f.wrap.ComposerLine);assert.ok(f.shapes()<3200,'native fragment shaping must be lazy, got '+f.shapes());
+});
+
+test('an invalidated composed paragraph restarts native recalculation at its first page',async()=>{
+ const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph.js',import.meta.url),'utf8');
+ const start=source.indexOf('Paragraph.prototype.Refresh_RecalcData2 = function(CurPage)');const end=source.indexOf('\nParagraph.prototype.',start+1);
+ let page=null;const cx={AscWord:{ParagraphComposer:{invalidate:()=>true,active:()=>true}}};
+ const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.Refresh_RecalcData2',cx);
+ fn.call({Parent:{Refresh_RecalcData2:(i,p)=>page=p},Index:0,GetRelativePage:p=>p},3);assert.equal(page,0);
+});
+
+
+test('hyphenation zone follows the native page geometry after positive and negative indents',()=>{
+ for(const left of [2,-2]){
+  const f=nativeFixture('aaa bbbbbbbbbb');f.pr.Ind.Left=left;
+  for(const i of [5,9])f.p.Content[0].Content[i].isHyphenAfter=()=>true;
+  Object.assign(f.wrap,{XStart:0,XLimit:10,XEnd:10,X:left,autoHyphenation:true,hyphenationZone:5,isAutoHyphenation:()=>true});
+  api.beginRange(f.p,f.wrap,f.pr);
+  assert.ok(f.wrap.ComposerLine);assert.equal(f.wrap.ComposerLine.state.plan.lines.length,2);
+  assert.equal(f.wrap.ComposerLine.line.to,left===2?6:10);
+ }
+});
+
+test('exact predecessor envelopes agree with enumeration for indents, hyphens and streak limits',()=>{
+ let seed=271828;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed>>>8;};
+ for(let trial=0;trial<400;trial++){
+  const m=model(Array.from({length:7},()=>2+rand()%5),12,!!(rand()%2));m.firstWidth=8+rand()%7;m.hyphenLimit=rand()%3;
+  for(let p=1;p<7;p++)m.points[p].hyphen=!!(rand()%2);
+  let expected=Infinity;
+  for(let mask=0;mask<64;mask++){
+   const ends=[];for(let i=0;i<6;i++)if(mask&(1<<i))ends.push(i+1);ends.push(7);
+   let from=0,previous=null,cost=0,streak=0,valid=true;
+   for(let line=0;line<ends.length;line++){
+    const to=ends[line],last=to===7,capacity=from===0?m.firstWidth:m.width,measure=m.measure(from,to);
+    streak=m.points[to].hyphen?streak+1:0;
+    if(measure.width>capacity || m.hyphenLimit&&streak>m.hyphenLimit){valid=false;break;}
+    const slack=capacity-measure.width,ratio=m.justify?(measure.spaceWidth?slack/measure.spaceWidth:10*slack/capacity):2*slack/capacity;
+    cost+=1;if(!last){cost+=ratio*ratio;if(previous!==null)cost+=.25*(ratio-previous)**2;}previous=ratio;from=to;
+   }
+   if(valid)expected=Math.min(expected,cost);
+  }
+  const actual=api.solve(m);if(expected===Infinity)assert.equal(actual,null);else{assert.ok(actual);assert.ok(Math.abs(actual.cost-expected)<1e-9,JSON.stringify({trial,actual:actual.cost,expected}));}
+ }
+});
+
+
+test('speculative widths reuse identical fragments without changing plans, and expire with native recalc',()=>{
+ const f=nativeFixture(('abcdefghij ').repeat(80),4),doc=f.p.GetLogicDocument();let epoch=1;doc.GetRecalcId=()=>epoch;
+ api.beginRange(f.p,f.wrap,f.pr);const first=f.shapes(),expected=JSON.stringify(f.wrap.ComposerLine.state.plan);
+ assert.ok(first<=40,'repeated fragments should be shaped once, got '+first);
+ api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.shapes(),first);assert.equal(JSON.stringify(f.wrap.ComposerLine.state.plan),expected);
+ epoch++;api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.shapes()>first,'a new native recalc must discard speculative measures');
+ const count=f.shapes();f.p.Content[0].Get_CompiledPr=()=>({RFonts:{Hint:0},FontSize:12,FontFeatures:'liga=0'});api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.shapes()>count,'different typography must be measured again');
+});
+
+test('a native pagination slice checks font generation before resuming',async()=>{
+ const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Document.js',import.meta.url),'utf8');
+ const start=source.indexOf('CDocument.prototype.ContinueRecalculationLoop = function(timerId)');const end=source.indexOf('\nCDocument.prototype.',start+1);let clears=0;
+ const cx={performance:{now:()=>0},AscWord:{ParagraphComposer:{checkMeasures(){clears++;}}}};
+ const fn=vm.runInNewContext('function CDocument(){};'+source.slice(start,end)+';CDocument.prototype.ContinueRecalculationLoop',cx);
+ fn.call({FullRecalc:{Id:null,PageIndex:0},Recalculate_Page(){assert.equal(clears,1);}},null);assert.equal(clears,1);
+});
+
+test('speculative formats have a finite retention budget even with thousands of distinct runs',()=>{
+ const f=nativeFixture('a'),Run=f.p.Content[0].constructor,item=f.p.Content[0].Content[0];let copies=0;
+ f.p.Content=Array.from({length:4100},(_,i)=>{const run=new Run();run.Content=[item];const pr={RFonts:{Hint:0},FontSize:i,Copy(){copies++;return this;}};run.Get_CompiledPr=()=>pr;return run;});
+ f.p.Content.at(-1).Content.push({Type:3});api.beginRange(f.p,f.wrap,f.pr);assert.ok(copies<=4096,'format snapshots must be bounded: '+copies);
+});
+
+test('optimized search preserves the previous optimum and deterministic breaks on 1200 varied graphs',async()=>{
+ const reference=await import('./fixtures/paragraph-composer-reference.mjs');
+ let seed=42;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed>>>6;};
+ for(let i=0;i<1200;i++){
+  const m=model(Array.from({length:8+random()%12},()=>1+random()%9),15+random()%12,!!(random()%2));m.firstWidth=8+random()%16;m.hyphenLimit=random()%4;
+  for(let k=1;k<m.points.length-1;k++)m.points[k].hyphen=random()%3===0;
+  const old=reference.solve(m),now=api.solve(m);assert.equal(JSON.stringify(now),JSON.stringify(old),'graph '+i);
+ }
+});
+
+test('pruning preserves finite high-cost paths at native quantized space widths',()=>{
+ const widths=[51,52,51,60],prefix=[0];for(const n of widths)prefix.push(prefix.at(-1)+n);
+ const m={points:prefix.map((_,offset)=>({offset})),width:100,firstWidth:100,justify:true,hyphenLimit:0,
+  measure:(a,b)=>({width:prefix[b]-prefix[a],spaceWidth:(b-a)*328/16384})};
+ const result=api.solve(m);assert.ok(result);assert.equal(result.cost,17731605.05651398);assert.equal(result.lines.length,4);
+});
+
+test('completed paragraph models do not retain speculative shaping closures',()=>{
+ const f=nativeFixture('abcdefghij abcdefghij',4);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);
+ assert.equal(f.wrap.ComposerLine.model.shapedWidth,undefined,'helper closes over per-slice caches and must be released after planning');
+});
+
+
+
+test('font-stream append or replacement expires measures at the same document recalc id',()=>{
+ context.AscFonts={g_fonts_streams:[]};
+ try {
+  const f=nativeFixture(('abcdefghij ').repeat(8),4),doc=f.p.GetLogicDocument();doc.GetRecalcId=()=>1;
+  api.beginRange(f.p,f.wrap,f.pr);let shapes=f.shapes();
+  api.checkMeasures(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.shapes(),shapes,'unchanged streams preserve measures between native timers');
+  context.AscFonts.g_fonts_streams.push({data:'new font'});api.checkMeasures(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.shapes()>shapes,'new font bytes must invalidate even at the same RecalcId');
+  shapes=f.shapes();context.AscFonts.g_fonts_streams=[{data:'replacement font'}];api.checkMeasures(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.shapes()>shapes,'replacing the native stream array also expires measures');
+ } finally {delete context.AscFonts;}
+});
+
+test('high-cost pruning agrees with enumerated partitions at native space quantization',()=>{
+ let seed=2026;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed>>>8;};
+ for(let trial=0;trial<100;trial++){
+  const widths=Array.from({length:7},()=>30+rand()%40),spaces=Array.from({length:7},()=>1+rand()%400),wp=[0],sp=[0];
+  for(let i=0;i<7;i++){wp.push(wp.at(-1)+widths[i]);sp.push(sp.at(-1)+spaces[i]/16384);}
+  const m={points:wp.map((_,offset)=>({offset})),width:100,firstWidth:100,justify:true,hyphenLimit:0,measure:(a,b)=>({width:wp[b]-wp[a],spaceWidth:sp[b]-sp[a]})};let best=Infinity;
+  for(let mask=0;mask<64;mask++){
+   const ends=[];for(let i=0;i<6;i++)if(mask&(1<<i))ends.push(i+1);ends.push(7);let from=0,cost=0,prev=null,valid=true;
+   for(const to of ends){const q=m.measure(from,to),last=to===7;if(q.width>100){valid=false;break;}const ratio=(100-q.width)/q.spaceWidth,own=1+(last?0:ratio*ratio);cost=(cost+own)+(prev!==null&&!last?.25*(ratio-prev)**2:0);prev=ratio;from=to;}
+   if(valid)best=Math.min(best,cost);
+  }
+  const actual=api.solve(m);assert.ok(actual);assert.ok(Math.abs(actual.cost-best)<=16*Number.EPSILON*8*Math.max(1,best),'high-cost trial '+trial);
+ }
+});
+
+test('numeric plan reuse preserves distinct paragraph state and geometry',()=>{
+ const f=nativeFixture('abcdefghij abcdefghij abcdefghij',4),doc=f.p.GetLogicDocument();doc.GetRecalcId=()=>1;
+ api.beginRange(f.p,f.wrap,f.pr);const expected=JSON.stringify(f.wrap.ComposerLine.state.plan),plans=api.stats(doc).plans;
+ const g=nativeFixture('abcdefghij abcdefghij abcdefghij',4);g.p.Parent=doc;g.p.GetLogicDocument=()=>doc;g.p.GetTopDocumentContent=()=>doc;
+ api.beginRange(g.p,g.wrap,g.pr);assert.equal(JSON.stringify(g.wrap.ComposerLine.state.plan),expected);assert.equal(api.stats(doc).plans,plans);assert.equal(api.stats(doc).planHits,1);
+ assert.notEqual(f.wrap.ComposerLine.state.plan,g.wrap.ComposerLine.state.plan);
+ api.clearMeasures(doc);api.invalidate(g.p);api.beginRange(g.p,g.wrap,g.pr);assert.equal(api.stats(doc).plans,plans+1);
+ api.invalidate(g.p);g.wrap.XStart=1;g.wrap.XLimit=41;g.wrap.XEnd=41;g.wrap.X=1;
+ api.beginRange(g.p,g.wrap,g.pr);assert.equal(api.stats(doc).plans,plans+2);
+});
+
+test('a hash collision cannot reuse a different native measurement vector',()=>{
+ const oldMath=context.Math;context.Math=Object.assign(Object.create(Math),{imul:()=>0});
+ try {
+  const f=nativeFixture('aaa bbb ccc ddd'),doc=f.p.GetLogicDocument();doc.GetRecalcId=()=>1;f.wrap.XEnd=f.wrap.XLimit=20;api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine.state.plan.lines.length,1);
+  const g=nativeFixture('aaa bbb ccc ddd');g.p.Parent=doc;g.p.GetLogicDocument=()=>doc;g.p.GetTopDocumentContent=()=>doc;g.wrap.XEnd=g.wrap.XLimit=20;
+  for(const item of g.p.Content[0].Content)if(item.GetWidth)item.GetWidth=()=>2;
+  api.beginRange(g.p,g.wrap,g.pr);assert.equal(g.wrap.ComposerLine.state.plan.lines.length,2);assert.equal(api.stats(doc).planHits,0);
+ } finally {context.Math=oldMath;}
+});
+
+test('a one-paragraph document does not allocate a shared-plan identity that cannot be reused',()=>{
+ const oldType=context.Uint32Array;let allocated=0;context.Uint32Array=class extends Uint32Array{constructor(...args){super(...args);if(typeof args[0]!=='number')allocated++;}};
+ try {
+  const f=nativeFixture('abcdefghij abcdefghij',4),doc=f.p.GetLogicDocument();doc.Content=[f.p];api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);assert.equal(allocated,0);
+ } finally {context.Uint32Array=oldType;}
+});
+
+test('native descriptor lookup preserves the frozen measurement and complete plans',async()=>{
+ const reference=await import('./fixtures/paragraph-composer-reference.mjs');let seed=17;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed>>>7;};
+ for(let i=0;i<60;i++){
+  const text=Array.from({length:20},()=> 'abcdefghijklm'.slice(0,2+random()%12)).join(' '),f=nativeFixture(text,4);const width=15+random()%20;
+  f.wrap.XLimit=f.wrap.XEnd=width;f.pr.Ind.FirstLine=random()%4;f.wrap.X=f.pr.Ind.FirstLine;f.pr.Jc=random()%2?3:0;
+  api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);const current=f.wrap.ComposerLine;
+  const expected=reference.solve(reference.nativeInput(current.model,f.wrap,f.pr));assert.equal(JSON.stringify(current.state.plan),JSON.stringify(expected),'native corpus '+i);
+ }
+});
+
+test('a smaller later native prefix remains feasible after an earlier hyphen overflows',async()=>{
+ const reference=await import('./fixtures/paragraph-composer-reference.mjs'),f=nativeFixture('abcdefgh',2),items=f.p.Content[0].Content;
+ for(const item of items)if(item.GetWidth){item.GetWidth=()=>item.tempWidth??1;item.ResetTemporaryGrapheme=()=>{delete item.tempWidth;};}
+ f.p.ShapeTextInRange=(a,b)=>{const from=a.Data[1],to=b.Data[1];let total=to-from;if(from===0&&to===4)total=6;if(from===0&&to===6)total=3;for(let i=from;i<to;i++)items[i].tempWidth=total/(to-from);};
+ f.wrap.XLimit=f.wrap.XEnd=5;api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);const current=f.wrap.ComposerLine;
+ assert.equal(current.line.to,6);assert.equal(JSON.stringify(current.state.plan),JSON.stringify(reference.solve(reference.nativeInput(current.model,f.wrap,f.pr))));
+});
+
+
+test('native edge measurements reuse one scratch result without retaining aliases in plans',async()=>{
+ const source=await readFile(new URL('../extensions/paragraph-composer/engine.js',import.meta.url),'utf8');
+ const current=context.AscWord.ParagraphComposer;let calls=0,objects=new Set();
+ context.__observeMeasure=input=>{const original=input.measure;input.measure=(...args)=>{const result=original(...args);if(result){calls++;objects.add(result);}return result;};};
+ try {
+  vm.runInNewContext(source.replace('function solve(input) {','function solve(input) { window.__observeMeasure(input);'),context);
+  const f=nativeFixture(('abcdefghij ').repeat(12),4);context.AscWord.ParagraphComposer.beginRange(f.p,f.wrap,f.pr);
+  assert.ok(f.wrap.ComposerLine);assert.ok(calls>100);assert.equal(objects.size,1,'native hot loop must not allocate one result per edge');
+  const plan=f.wrap.ComposerLine.state.plan,reference=await import('./fixtures/paragraph-composer-reference.mjs');
+  assert.equal(JSON.stringify(plan),JSON.stringify(reference.solve(reference.nativeInput(f.wrap.ComposerLine.model,f.wrap,f.pr))));
+  for(const result of objects)result.width=-100;
+  assert.ok(plan.lines.every(line=>line.width>=0),'plans store numeric values, never the scratch result');
+ } finally {context.AscWord.ParagraphComposer=current;delete context.__observeMeasure;}
+});
+
+
+test('native metric buffers use bounded double and index storage without changing plans',async()=>{
+ const f=nativeFixture(('abcdefghij ').repeat(80),4);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);
+ const m=f.wrap.ComposerLine.model;
+ assert.ok(m.prefix instanceof Float64Array);assert.ok(m.spaces instanceof Float64Array);
+ assert.ok(m.wordStart instanceof Uint32Array);assert.ok(m.wordEnd instanceof Uint32Array);
+ assert.equal(m.prefix.length,m.units.length+1);assert.equal(m.spaces.length,m.units.length+1);
+ assert.equal(m.prefix.byteLength+m.spaces.byteLength+m.wordStart.byteLength+m.wordEnd.byteLength,24*m.units.length+16);
+ const reference=await import('./fixtures/paragraph-composer-reference.mjs');assert.equal(JSON.stringify(f.wrap.ComposerLine.state.plan),JSON.stringify(reference.solve(reference.nativeInput(m,f.wrap,f.pr))));
+});
+
+test('a cached native line checks document properties once and observes replacement',()=>{
+ const f=nativeFixture('aaa bbb ccc ddd'),doc=f.p.GetLogicDocument();let properties=doc.CustomProperties.getAllProperties(),reads=0;
+ doc.CustomProperties.getAllProperties=()=>{reads++;return properties.slice();};api.beginRange(f.p,f.wrap,f.pr);reads=0;
+ for(let i=0;i<100;i++)api.beginRange(f.p,f.wrap,f.pr);assert.equal(reads,100,'do not copy the property array twice per cached line');
+ properties=[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":false}'}];api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine,null,'property replacement is still observed');
+});
