@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2208" height="1080" viewBox="0 0 2208 1080"><rect width="2208" height="1080" fill="#e9e9e9"/>
+<text x="32" y="34" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" text-anchor="start" fill="#333">ONLYOFFICE / Parágrafo</text>
+<text x="32" y="59" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#555">Proposta para revisão · produção e estudo conferidos · ainda não gravada no Figma</text>
+<text x="32" y="83" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#555">O desenho inclui a proposta de modo automático. Herança, direção e supressão de números ficam nas pendências documentadas.</text>
+<rect x="32" y="110" width="1040" height="704" rx="12" fill="#fff" stroke="#d1d1d1"/>
+<text x="56" y="142" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#333">Editar estilo</text>
+<text x="1048" y="142" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="end" fill="#666">×</text>
+<text x="56" y="180" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#333">Corpo de texto</text>
+<text x="192" y="180" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Estilo de parágrafo · Base: Normal</text>
+<text x="56" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Geral</text>
+<text x="116" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Fonte</text>
+<text x="178" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#333">Parágrafo</text>
+<text x="274" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Tabulações</text>
+<text x="375" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Bordas e fundo</text>
+<text x="504" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Numeração</text>
+<text x="606" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Idioma</text>
+<rect x="32" y="230" width="1040" height="1" rx="0" fill="#d1d1d1"/>
+<rect x="174" y="228" width="80" height="3" rx="0" fill="#486f9e"/>
+<rect x="56" y="254" width="328" height="220" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<text x="68" y="278" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#333">Alinhamento e recuos</text>
+<text x="68" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Alinhamento</text>
+<rect x="216" y="292" width="32" height="32" rx="4" fill="#f5f5f5" stroke="#d1d1d1"/>
+<rect x="224" y="300" width="16" height="1" rx="0" fill="#333"/>
+<rect x="224" y="305" width="11" height="1" rx="0" fill="#333"/>
+<rect x="224" y="310" width="16" height="1" rx="0" fill="#333"/>
+<rect x="224" y="315" width="13" height="1" rx="0" fill="#333"/>
+<rect x="252" y="292" width="32" height="32" rx="4" fill="#f5f5f5" stroke="#d1d1d1"/>
+<rect x="260.0" y="300" width="16" height="1" rx="0" fill="#333"/>
+<rect x="262.5" y="305" width="11" height="1" rx="0" fill="#333"/>
+<rect x="260.0" y="310" width="16" height="1" rx="0" fill="#333"/>
+<rect x="261.5" y="315" width="13" height="1" rx="0" fill="#333"/>
+<rect x="288" y="292" width="32" height="32" rx="4" fill="#f5f5f5" stroke="#d1d1d1"/>
+<rect x="296" y="300" width="16" height="1" rx="0" fill="#333"/>
+<rect x="301" y="305" width="11" height="1" rx="0" fill="#333"/>
+<rect x="296" y="310" width="16" height="1" rx="0" fill="#333"/>
+<rect x="299" y="315" width="13" height="1" rx="0" fill="#333"/>
+<rect x="324" y="292" width="32" height="32" rx="4" fill="#e4eaf1" stroke="#d1d1d1"/>
+<rect x="332" y="300" width="16" height="1" rx="0" fill="#486f9e"/>
+<rect x="332" y="305" width="16" height="1" rx="0" fill="#486f9e"/>
+<rect x="332" y="310" width="16" height="1" rx="0" fill="#486f9e"/>
+<rect x="332" y="315" width="16" height="1" rx="0" fill="#486f9e"/>
+<text x="68" y="351" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">À esquerda</text>
+<rect x="276" y="330" width="96" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="333" y="351" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#333">0</text>
+<text x="337" y="351" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">pt</text>
+<text x="362" y="343" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌃</text>
+<text x="362" y="357" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<text x="68" y="391" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">À direita</text>
+<rect x="276" y="370" width="96" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="333" y="391" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#333">0</text>
+<text x="337" y="391" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">pt</text>
+<text x="362" y="383" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌃</text>
+<text x="362" y="397" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<text x="68" y="431" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Primeira linha</text>
+<rect x="276" y="410" width="96" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="333" y="431" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#333">18</text>
+<text x="337" y="431" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">pt</text>
+<text x="362" y="423" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌃</text>
+<text x="362" y="437" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<text x="68" y="460" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">Valor negativo cria recuo suspenso.</text>
+<rect x="56" y="490" width="328" height="236" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<text x="68" y="514" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#333">Espaçamento</text>
+<text x="68" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Antes</text>
+<rect x="136" y="528" width="120" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="144" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Manual</text>
+<text x="244" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<rect x="276" y="528" width="96" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="333" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#333">0</text>
+<text x="337" y="549" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">pt</text>
+<text x="362" y="541" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌃</text>
+<text x="362" y="555" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<text x="68" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Depois</text>
+<rect x="136" y="568" width="120" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="144" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Manual</text>
+<text x="244" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<rect x="276" y="568" width="96" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="333" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#333">6</text>
+<text x="337" y="589" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">pt</text>
+<text x="362" y="581" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌃</text>
+<text x="362" y="595" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<rect x="68" y="612" width="188" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="76" y="633" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Múltiplos</text>
+<text x="244" y="633" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<rect x="276" y="612" width="96" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="333" y="633" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#333">1,15</text>
+<text x="337" y="633" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">×</text>
+<text x="362" y="625" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌃</text>
+<text x="362" y="639" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<text x="68" y="674" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Não espaçar parágrafos</text>
+<text x="68" y="690" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">do mesmo estilo</text>
+<rect x="340" y="661" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="348" cy="669" r="6" fill="#fff"/>
+<rect x="400" y="254" width="328" height="210" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<text x="412" y="278" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#333">Quebras e fluxo</text>
+<text x="412" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Manter com o próximo</text>
+<rect x="684" y="299" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="692" cy="307" r="6" fill="#fff"/>
+<text x="412" y="352" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Manter linhas juntas</text>
+<rect x="684" y="339" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="692" cy="347" r="6" fill="#fff"/>
+<text x="412" y="392" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Controlar viúvas e órfãs</text>
+<rect x="684" y="379" width="28" height="16" rx="8" fill="#486f9e"/>
+<circle cx="704" cy="387" r="6" fill="#fff"/>
+<text x="412" y="432" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Quebra de página antes</text>
+<rect x="684" y="419" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="692" cy="427" r="6" fill="#fff"/>
+<rect x="400" y="480" width="328" height="92" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<text x="412" y="504" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#333">Estrutura</text>
+<text x="412" y="545" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Nível estrutural</text>
+<rect x="572" y="524" width="144" height="32" rx="6" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="580" y="545" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Corpo do texto</text>
+<text x="704" y="545" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#666">⌄</text>
+<rect x="400" y="588" width="328" height="138" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<text x="412" y="612" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#333">Parágrafo seguinte</text>
+<text x="412" y="646" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">Próximo parágrafo sem recuo</text>
+<text x="412" y="662" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">na primeira linha</text>
+<rect x="684" y="633" width="28" height="16" rx="8" fill="#486f9e"/>
+<circle cx="704" cy="641" r="6" fill="#fff"/>
+<text x="412" y="686" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">Regra do editor: vale após este estilo.</text>
+<text x="412" y="704" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">Preserva o recuo original do seguinte.</text>
+<rect x="752" y="230" width="1" height="520" rx="0" fill="#d1d1d1"/>
+<text x="776" y="274" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#333">Prévia</text>
+<text x="776" y="296" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">Corpo de texto e parágrafo seguinte</text>
+<rect x="776" y="312" width="272" height="260" rx="6" fill="#fff" stroke="#d1d1d1"/>
+<text x="794" y="342" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#333">Texto de exemplo</text>
+<text x="794" y="369" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">     Um estilo reúne as escolhas de</text>
+<text x="794" y="389" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">formatação do parágrafo e mantém</text>
+<text x="794" y="409" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">a leitura consistente ao longo do</text>
+<text x="794" y="429" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">documento. O recuo da primeira</text>
+<text x="794" y="449" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">linha aparece neste exemplo.</text>
+<text x="794" y="469" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333"></text>
+<text x="794" y="489" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">O parágrafo seguinte começa sem</text>
+<text x="794" y="509" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">recuo quando a regra está ligada.</text>
+<text x="776" y="598" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">Exemplo ilustrativo</text>
+<text x="776" y="617" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#666">A prévia final usa o motor do editor.</text>
+<text x="776" y="658" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#333">Resumo das alterações</text>
+<text x="776" y="682" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Primeira linha: 18 pt</text>
+<text x="776" y="704" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Depois: 6 pt · Entrelinha: 1,15 ×</text>
+<rect x="32" y="750" width="1040" height="1" rx="0" fill="#d1d1d1"/>
+<text x="56" y="788" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#666">Alterações aguardam aplicação</text>
+<rect x="696" y="766" width="112" height="32" rx="8" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="752" y="787" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#333">Cancelar</text>
+<rect x="816" y="766" width="112" height="32" rx="8" fill="#f5f5f5" stroke="#d1d1d1"/>
+<text x="872" y="787" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#333">Aplicar</text>
+<rect x="936" y="766" width="112" height="32" rx="8" fill="#486f9e"/>
+<text x="992" y="787" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#fff">OK</text>
+<text x="32" y="842" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" text-anchor="start" fill="#333">Tema claro</text>
+<rect x="1136" y="110" width="1040" height="704" rx="12" fill="#404040" stroke="#606060"/>
+<text x="1160" y="142" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#ddd">Editar estilo</text>
+<text x="2152" y="142" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="end" fill="#bdbdbd">×</text>
+<text x="1160" y="180" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#ddd">Corpo de texto</text>
+<text x="1296" y="180" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Estilo de parágrafo · Base: Normal</text>
+<text x="1160" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Geral</text>
+<text x="1220" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Fonte</text>
+<text x="1282" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#ddd">Parágrafo</text>
+<text x="1378" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Tabulações</text>
+<text x="1479" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Bordas e fundo</text>
+<text x="1608" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Numeração</text>
+<text x="1710" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Idioma</text>
+<rect x="1136" y="230" width="1040" height="1" rx="0" fill="#606060"/>
+<rect x="1278" y="228" width="80" height="3" rx="0" fill="#486f9e"/>
+<rect x="1160" y="254" width="328" height="220" rx="8" fill="#404040" stroke="#606060"/>
+<text x="1172" y="278" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#ddd">Alinhamento e recuos</text>
+<text x="1172" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Alinhamento</text>
+<rect x="1320" y="292" width="32" height="32" rx="4" fill="#333" stroke="#606060"/>
+<rect x="1328" y="300" width="16" height="1" rx="0" fill="#ddd"/>
+<rect x="1328" y="305" width="11" height="1" rx="0" fill="#ddd"/>
+<rect x="1328" y="310" width="16" height="1" rx="0" fill="#ddd"/>
+<rect x="1328" y="315" width="13" height="1" rx="0" fill="#ddd"/>
+<rect x="1356" y="292" width="32" height="32" rx="4" fill="#333" stroke="#606060"/>
+<rect x="1364.0" y="300" width="16" height="1" rx="0" fill="#ddd"/>
+<rect x="1366.5" y="305" width="11" height="1" rx="0" fill="#ddd"/>
+<rect x="1364.0" y="310" width="16" height="1" rx="0" fill="#ddd"/>
+<rect x="1365.5" y="315" width="13" height="1" rx="0" fill="#ddd"/>
+<rect x="1392" y="292" width="32" height="32" rx="4" fill="#333" stroke="#606060"/>
+<rect x="1400" y="300" width="16" height="1" rx="0" fill="#ddd"/>
+<rect x="1405" y="305" width="11" height="1" rx="0" fill="#ddd"/>
+<rect x="1400" y="310" width="16" height="1" rx="0" fill="#ddd"/>
+<rect x="1403" y="315" width="13" height="1" rx="0" fill="#ddd"/>
+<rect x="1428" y="292" width="32" height="32" rx="4" fill="#33465c" stroke="#606060"/>
+<rect x="1436" y="300" width="16" height="1" rx="0" fill="#486f9e"/>
+<rect x="1436" y="305" width="16" height="1" rx="0" fill="#486f9e"/>
+<rect x="1436" y="310" width="16" height="1" rx="0" fill="#486f9e"/>
+<rect x="1436" y="315" width="16" height="1" rx="0" fill="#486f9e"/>
+<text x="1172" y="351" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">À esquerda</text>
+<rect x="1380" y="330" width="96" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1437" y="351" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#ddd">0</text>
+<text x="1441" y="351" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">pt</text>
+<text x="1466" y="343" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌃</text>
+<text x="1466" y="357" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<text x="1172" y="391" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">À direita</text>
+<rect x="1380" y="370" width="96" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1437" y="391" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#ddd">0</text>
+<text x="1441" y="391" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">pt</text>
+<text x="1466" y="383" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌃</text>
+<text x="1466" y="397" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<text x="1172" y="431" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Primeira linha</text>
+<rect x="1380" y="410" width="96" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1437" y="431" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#ddd">18</text>
+<text x="1441" y="431" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">pt</text>
+<text x="1466" y="423" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌃</text>
+<text x="1466" y="437" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<text x="1172" y="460" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">Valor negativo cria recuo suspenso.</text>
+<rect x="1160" y="490" width="328" height="236" rx="8" fill="#404040" stroke="#606060"/>
+<text x="1172" y="514" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#ddd">Espaçamento</text>
+<text x="1172" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Antes</text>
+<rect x="1240" y="528" width="120" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1248" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Manual</text>
+<text x="1348" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<rect x="1380" y="528" width="96" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1437" y="549" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#ddd">0</text>
+<text x="1441" y="549" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">pt</text>
+<text x="1466" y="541" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌃</text>
+<text x="1466" y="555" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<text x="1172" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Depois</text>
+<rect x="1240" y="568" width="120" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1248" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Manual</text>
+<text x="1348" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<rect x="1380" y="568" width="96" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1437" y="589" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#ddd">6</text>
+<text x="1441" y="589" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">pt</text>
+<text x="1466" y="581" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌃</text>
+<text x="1466" y="595" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<rect x="1172" y="612" width="188" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1180" y="633" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Múltiplos</text>
+<text x="1348" y="633" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<rect x="1380" y="612" width="96" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1437" y="633" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#ddd">1,15</text>
+<text x="1441" y="633" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">×</text>
+<text x="1466" y="625" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌃</text>
+<text x="1466" y="639" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<text x="1172" y="674" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Não espaçar parágrafos</text>
+<text x="1172" y="690" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">do mesmo estilo</text>
+<rect x="1444" y="661" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="1452" cy="669" r="6" fill="#fff"/>
+<rect x="1504" y="254" width="328" height="210" rx="8" fill="#404040" stroke="#606060"/>
+<text x="1516" y="278" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#ddd">Quebras e fluxo</text>
+<text x="1516" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Manter com o próximo</text>
+<rect x="1788" y="299" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="1796" cy="307" r="6" fill="#fff"/>
+<text x="1516" y="352" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Manter linhas juntas</text>
+<rect x="1788" y="339" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="1796" cy="347" r="6" fill="#fff"/>
+<text x="1516" y="392" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Controlar viúvas e órfãs</text>
+<rect x="1788" y="379" width="28" height="16" rx="8" fill="#486f9e"/>
+<circle cx="1808" cy="387" r="6" fill="#fff"/>
+<text x="1516" y="432" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Quebra de página antes</text>
+<rect x="1788" y="419" width="28" height="16" rx="8" fill="#8f8d8a"/>
+<circle cx="1796" cy="427" r="6" fill="#fff"/>
+<rect x="1504" y="480" width="328" height="92" rx="8" fill="#404040" stroke="#606060"/>
+<text x="1516" y="504" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#ddd">Estrutura</text>
+<text x="1516" y="545" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Nível estrutural</text>
+<rect x="1676" y="524" width="144" height="32" rx="6" fill="#333" stroke="#606060"/>
+<text x="1684" y="545" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Corpo do texto</text>
+<text x="1808" y="545" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#bdbdbd">⌄</text>
+<rect x="1504" y="588" width="328" height="138" rx="8" fill="#404040" stroke="#606060"/>
+<text x="1516" y="612" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#ddd">Parágrafo seguinte</text>
+<text x="1516" y="646" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">Próximo parágrafo sem recuo</text>
+<text x="1516" y="662" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#ddd">na primeira linha</text>
+<rect x="1788" y="633" width="28" height="16" rx="8" fill="#486f9e"/>
+<circle cx="1808" cy="641" r="6" fill="#fff"/>
+<text x="1516" y="686" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">Regra do editor: vale após este estilo.</text>
+<text x="1516" y="704" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">Preserva o recuo original do seguinte.</text>
+<rect x="1856" y="230" width="1" height="520" rx="0" fill="#606060"/>
+<text x="1880" y="274" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start" fill="#ddd">Prévia</text>
+<text x="1880" y="296" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">Corpo de texto e parágrafo seguinte</text>
+<rect x="1880" y="312" width="272" height="260" rx="6" fill="#fff" stroke="#606060"/>
+<text x="1898" y="342" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#333">Texto de exemplo</text>
+<text x="1898" y="369" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">     Um estilo reúne as escolhas de</text>
+<text x="1898" y="389" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">formatação do parágrafo e mantém</text>
+<text x="1898" y="409" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">a leitura consistente ao longo do</text>
+<text x="1898" y="429" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">documento. O recuo da primeira</text>
+<text x="1898" y="449" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">linha aparece neste exemplo.</text>
+<text x="1898" y="469" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333"></text>
+<text x="1898" y="489" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">O parágrafo seguinte começa sem</text>
+<text x="1898" y="509" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#333">recuo quando a regra está ligada.</text>
+<text x="1880" y="598" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">Exemplo ilustrativo</text>
+<text x="1880" y="617" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#bdbdbd">A prévia final usa o motor do editor.</text>
+<text x="1880" y="658" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#ddd">Resumo das alterações</text>
+<text x="1880" y="682" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Primeira linha: 18 pt</text>
+<text x="1880" y="704" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Depois: 6 pt · Entrelinha: 1,15 ×</text>
+<rect x="1136" y="750" width="1040" height="1" rx="0" fill="#606060"/>
+<text x="1160" y="788" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#bdbdbd">Alterações aguardam aplicação</text>
+<rect x="1800" y="766" width="112" height="32" rx="8" fill="#333" stroke="#606060"/>
+<text x="1856" y="787" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#ddd">Cancelar</text>
+<rect x="1920" y="766" width="112" height="32" rx="8" fill="#333" stroke="#606060"/>
+<text x="1976" y="787" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#ddd">Aplicar</text>
+<rect x="2040" y="766" width="112" height="32" rx="8" fill="#486f9e"/>
+<text x="2096" y="787" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#fff">OK</text>
+<text x="1136" y="842" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" text-anchor="start" fill="#333">Tema escuro</text>
+<text x="32" y="902" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start" fill="#333">Composição e estados para a etapa de Figma</text>
+<text x="32" y="931" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#555">Stepper: 96 × 32 px · número à direita antes da unidade · intervalos de 4 px · incrementos no canto direito.</text>
+<text x="32" y="958" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#555">Automático substitui a medida por — e não grava zero. Herdar remove a definição própria; falso e zero continuam sendo valores.</text>
+<text x="32" y="985" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#555">Direção RTL, supressão de números de linha e Corpo do texto explícito exigem confirmação de contrato antes de entrar como opções ativas.</text>
+<text x="32" y="1022" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#555">Situação: desenho local de revisão. A biblioteca e os componentes existentes serão usados por instâncias quando a cota do Figma liberar.</text>
+</svg>

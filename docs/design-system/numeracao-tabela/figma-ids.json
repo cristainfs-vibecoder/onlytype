@@ -1,0 +1,943 @@
+{
+  "status": "Conceito interativo conferido; proposta para avaliação do usuário",
+  "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+  "pageId": "602:2",
+  "launcherId": "605:1473",
+  "roots": {
+    "number/Claro": {
+      "id": "605:9",
+      "cancel": "605:15",
+      "apply": "605:17",
+      "ok": "605:19",
+      "back": "605:21",
+      "themeButton": "605:23",
+      "reactionNodes": 54
+    },
+    "table/Claro": {
+      "id": "605:383",
+      "cancel": "605:389",
+      "apply": "605:391",
+      "ok": "605:393",
+      "back": "605:395",
+      "themeButton": "605:397",
+      "reactionNodes": 69
+    },
+    "number/Escuro": {
+      "id": "605:760",
+      "cancel": "605:766",
+      "apply": "605:768",
+      "ok": "605:770",
+      "back": "605:772",
+      "themeButton": "605:774",
+      "reactionNodes": 54
+    },
+    "table/Escuro": {
+      "id": "605:1096",
+      "cancel": "605:1102",
+      "apply": "605:1104",
+      "ok": "605:1106",
+      "back": "605:1108",
+      "themeButton": "605:1110",
+      "reactionNodes": 69
+    }
+  },
+  "menus": [
+    {
+      "root": "605:9",
+      "id": "605:74",
+      "keyId": "VariableID:605:73",
+      "name": "Menu · Controle · Formato do número",
+      "triggerId": "605:66",
+      "rows": [
+        {
+          "id": "605:75",
+          "label": "1, 2, 3, …",
+          "reactions": 0
+        },
+        {
+          "id": "605:82",
+          "label": "a, b, c, …",
+          "reactions": 0
+        },
+        {
+          "id": "605:87",
+          "label": "I, II, III, …",
+          "reactions": 0
+        },
+        {
+          "id": "605:92",
+          "label": "• Marcador",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:9",
+      "id": "605:103",
+      "keyId": "VariableID:605:102",
+      "name": "Menu · Controle · Início do nível",
+      "triggerId": "605:97",
+      "rows": [
+        {
+          "id": "605:104",
+          "label": "1",
+          "reactions": 0
+        },
+        {
+          "id": "605:109",
+          "label": "2",
+          "reactions": 0
+        },
+        {
+          "id": "605:114",
+          "label": "3",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:9",
+      "id": "605:129",
+      "keyId": "VariableID:605:128",
+      "name": "Menu · Controle · Família do marcador",
+      "triggerId": "605:123",
+      "rows": [
+        {
+          "id": "605:130",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:135",
+          "label": "Inter",
+          "reactions": 0
+        },
+        {
+          "id": "605:140",
+          "label": "Source Serif 4",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:9",
+      "id": "605:151",
+      "keyId": "VariableID:605:150",
+      "name": "Menu · Controle · Tamanho do marcador",
+      "triggerId": "605:145",
+      "rows": [
+        {
+          "id": "605:152",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:157",
+          "label": "10 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:162",
+          "label": "12 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:167",
+          "label": "14 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:172",
+          "label": "16 pt",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:9",
+      "id": "605:209",
+      "keyId": "VariableID:605:208",
+      "name": "Menu · Opções de Formato",
+      "triggerId": "I605:177;588:2491",
+      "rows": [
+        {
+          "id": "605:210",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:215",
+          "label": "Ligado",
+          "reactions": 0
+        },
+        {
+          "id": "605:220",
+          "label": "Desligado",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:9",
+      "id": "605:254",
+      "keyId": "VariableID:605:253",
+      "name": "Menu · Controle · Cor do marcador",
+      "triggerId": "605:248",
+      "rows": [
+        {
+          "id": "605:255",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:260",
+          "label": "Escuro",
+          "reactions": 0
+        },
+        {
+          "id": "605:265",
+          "label": "Azul",
+          "reactions": 0
+        },
+        {
+          "id": "605:270",
+          "label": "Vermelho",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:383",
+      "id": "605:408",
+      "keyId": "VariableID:605:407",
+      "name": "Menu · Controle · Área da tabela",
+      "triggerId": "605:402",
+      "rows": [
+        {
+          "id": "605:409",
+          "label": "Tabela inteira",
+          "reactions": 0
+        },
+        {
+          "id": "605:414",
+          "label": "Cabeçalho · primeira linha",
+          "reactions": 0
+        },
+        {
+          "id": "605:419",
+          "label": "Última linha",
+          "reactions": 0
+        },
+        {
+          "id": "605:424",
+          "label": "Primeira coluna",
+          "reactions": 0
+        },
+        {
+          "id": "605:429",
+          "label": "Última coluna",
+          "reactions": 0
+        },
+        {
+          "id": "605:434",
+          "label": "Linhas alternadas · ímpares",
+          "reactions": 0
+        },
+        {
+          "id": "605:439",
+          "label": "Linhas alternadas · pares",
+          "reactions": 0
+        },
+        {
+          "id": "605:444",
+          "label": "Colunas alternadas · ímpares",
+          "reactions": 0
+        },
+        {
+          "id": "605:449",
+          "label": "Colunas alternadas · pares",
+          "reactions": 0
+        },
+        {
+          "id": "605:454",
+          "label": "Canto superior esquerdo",
+          "reactions": 0
+        },
+        {
+          "id": "605:459",
+          "label": "Canto superior direito",
+          "reactions": 0
+        },
+        {
+          "id": "605:464",
+          "label": "Canto inferior esquerdo",
+          "reactions": 0
+        },
+        {
+          "id": "605:469",
+          "label": "Canto inferior direito",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:383",
+      "id": "605:486",
+      "keyId": "VariableID:605:485",
+      "name": "Menu · Controle · Fundo da área",
+      "triggerId": "605:480",
+      "rows": [
+        {
+          "id": "605:487",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:492",
+          "label": "Branco",
+          "reactions": 0
+        },
+        {
+          "id": "605:497",
+          "label": "Azul",
+          "reactions": 0
+        },
+        {
+          "id": "605:502",
+          "label": "Azul claro",
+          "reactions": 0
+        },
+        {
+          "id": "605:507",
+          "label": "Cinza claro",
+          "reactions": 0
+        },
+        {
+          "id": "605:512",
+          "label": "Vermelho",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:383",
+      "id": "605:523",
+      "keyId": "VariableID:605:522",
+      "name": "Menu · Controle · Cor do texto da área",
+      "triggerId": "605:517",
+      "rows": [
+        {
+          "id": "605:524",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:529",
+          "label": "Escuro",
+          "reactions": 0
+        },
+        {
+          "id": "605:534",
+          "label": "Branco",
+          "reactions": 0
+        },
+        {
+          "id": "605:539",
+          "label": "Azul",
+          "reactions": 0
+        },
+        {
+          "id": "605:544",
+          "label": "Vermelho",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:383",
+      "id": "605:555",
+      "keyId": "VariableID:605:554",
+      "name": "Menu · Controle · Família da área",
+      "triggerId": "605:549",
+      "rows": [
+        {
+          "id": "605:556",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:561",
+          "label": "Inter",
+          "reactions": 0
+        },
+        {
+          "id": "605:566",
+          "label": "Source Serif 4",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:383",
+      "id": "605:577",
+      "keyId": "VariableID:605:576",
+      "name": "Menu · Controle · Negrito da área",
+      "triggerId": "605:571",
+      "rows": [
+        {
+          "id": "605:578",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:583",
+          "label": "Normal",
+          "reactions": 0
+        },
+        {
+          "id": "605:588",
+          "label": "Negrito",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:383",
+      "id": "605:603",
+      "keyId": "VariableID:605:602",
+      "name": "Menu · Controle · Margens laterais da célula",
+      "triggerId": "605:597",
+      "rows": [
+        {
+          "id": "605:604",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:609",
+          "label": "4 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:614",
+          "label": "6 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:619",
+          "label": "9 pt",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:383",
+      "id": "605:630",
+      "keyId": "VariableID:605:629",
+      "name": "Menu · Controle · Bordas da área",
+      "triggerId": "605:624",
+      "rows": [
+        {
+          "id": "605:631",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:636",
+          "label": "Grade",
+          "reactions": 0
+        },
+        {
+          "id": "605:641",
+          "label": "Sem bordas",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:760",
+      "id": "605:825",
+      "keyId": "VariableID:605:824",
+      "name": "Menu · Controle · Formato do número",
+      "triggerId": "605:817",
+      "rows": [
+        {
+          "id": "605:826",
+          "label": "1, 2, 3, …",
+          "reactions": 0
+        },
+        {
+          "id": "605:833",
+          "label": "a, b, c, …",
+          "reactions": 0
+        },
+        {
+          "id": "605:838",
+          "label": "I, II, III, …",
+          "reactions": 0
+        },
+        {
+          "id": "605:843",
+          "label": "• Marcador",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:760",
+      "id": "605:854",
+      "keyId": "VariableID:605:853",
+      "name": "Menu · Controle · Início do nível",
+      "triggerId": "605:848",
+      "rows": [
+        {
+          "id": "605:855",
+          "label": "1",
+          "reactions": 0
+        },
+        {
+          "id": "605:860",
+          "label": "2",
+          "reactions": 0
+        },
+        {
+          "id": "605:865",
+          "label": "3",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:760",
+      "id": "605:880",
+      "keyId": "VariableID:605:879",
+      "name": "Menu · Controle · Família do marcador",
+      "triggerId": "605:874",
+      "rows": [
+        {
+          "id": "605:881",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:886",
+          "label": "Inter",
+          "reactions": 0
+        },
+        {
+          "id": "605:891",
+          "label": "Source Serif 4",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:760",
+      "id": "605:902",
+      "keyId": "VariableID:605:901",
+      "name": "Menu · Controle · Tamanho do marcador",
+      "triggerId": "605:896",
+      "rows": [
+        {
+          "id": "605:903",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:908",
+          "label": "10 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:913",
+          "label": "12 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:918",
+          "label": "14 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:923",
+          "label": "16 pt",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:760",
+      "id": "605:936",
+      "keyId": "VariableID:605:935",
+      "name": "Menu · Opções de Formato",
+      "triggerId": "I605:928;588:2505",
+      "rows": [
+        {
+          "id": "605:937",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:942",
+          "label": "Ligado",
+          "reactions": 0
+        },
+        {
+          "id": "605:947",
+          "label": "Desligado",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:760",
+      "id": "605:967",
+      "keyId": "VariableID:605:966",
+      "name": "Menu · Controle · Cor do marcador",
+      "triggerId": "605:961",
+      "rows": [
+        {
+          "id": "605:968",
+          "label": "Do texto",
+          "reactions": 0
+        },
+        {
+          "id": "605:973",
+          "label": "Escuro",
+          "reactions": 0
+        },
+        {
+          "id": "605:978",
+          "label": "Azul",
+          "reactions": 0
+        },
+        {
+          "id": "605:983",
+          "label": "Vermelho",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:1096",
+      "id": "605:1121",
+      "keyId": "VariableID:605:1120",
+      "name": "Menu · Controle · Área da tabela",
+      "triggerId": "605:1115",
+      "rows": [
+        {
+          "id": "605:1122",
+          "label": "Tabela inteira",
+          "reactions": 0
+        },
+        {
+          "id": "605:1127",
+          "label": "Cabeçalho · primeira linha",
+          "reactions": 0
+        },
+        {
+          "id": "605:1132",
+          "label": "Última linha",
+          "reactions": 0
+        },
+        {
+          "id": "605:1137",
+          "label": "Primeira coluna",
+          "reactions": 0
+        },
+        {
+          "id": "605:1142",
+          "label": "Última coluna",
+          "reactions": 0
+        },
+        {
+          "id": "605:1147",
+          "label": "Linhas alternadas · ímpares",
+          "reactions": 0
+        },
+        {
+          "id": "605:1152",
+          "label": "Linhas alternadas · pares",
+          "reactions": 0
+        },
+        {
+          "id": "605:1157",
+          "label": "Colunas alternadas · ímpares",
+          "reactions": 0
+        },
+        {
+          "id": "605:1162",
+          "label": "Colunas alternadas · pares",
+          "reactions": 0
+        },
+        {
+          "id": "605:1167",
+          "label": "Canto superior esquerdo",
+          "reactions": 0
+        },
+        {
+          "id": "605:1172",
+          "label": "Canto superior direito",
+          "reactions": 0
+        },
+        {
+          "id": "605:1177",
+          "label": "Canto inferior esquerdo",
+          "reactions": 0
+        },
+        {
+          "id": "605:1182",
+          "label": "Canto inferior direito",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:1096",
+      "id": "605:1199",
+      "keyId": "VariableID:605:1198",
+      "name": "Menu · Controle · Fundo da área",
+      "triggerId": "605:1193",
+      "rows": [
+        {
+          "id": "605:1200",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:1205",
+          "label": "Branco",
+          "reactions": 0
+        },
+        {
+          "id": "605:1210",
+          "label": "Azul",
+          "reactions": 0
+        },
+        {
+          "id": "605:1215",
+          "label": "Azul claro",
+          "reactions": 0
+        },
+        {
+          "id": "605:1220",
+          "label": "Cinza claro",
+          "reactions": 0
+        },
+        {
+          "id": "605:1225",
+          "label": "Vermelho",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:1096",
+      "id": "605:1236",
+      "keyId": "VariableID:605:1235",
+      "name": "Menu · Controle · Cor do texto da área",
+      "triggerId": "605:1230",
+      "rows": [
+        {
+          "id": "605:1237",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:1242",
+          "label": "Escuro",
+          "reactions": 0
+        },
+        {
+          "id": "605:1247",
+          "label": "Branco",
+          "reactions": 0
+        },
+        {
+          "id": "605:1252",
+          "label": "Azul",
+          "reactions": 0
+        },
+        {
+          "id": "605:1257",
+          "label": "Vermelho",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:1096",
+      "id": "605:1268",
+      "keyId": "VariableID:605:1267",
+      "name": "Menu · Controle · Família da área",
+      "triggerId": "605:1262",
+      "rows": [
+        {
+          "id": "605:1269",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:1274",
+          "label": "Inter",
+          "reactions": 0
+        },
+        {
+          "id": "605:1279",
+          "label": "Source Serif 4",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:1096",
+      "id": "605:1290",
+      "keyId": "VariableID:605:1289",
+      "name": "Menu · Controle · Negrito da área",
+      "triggerId": "605:1284",
+      "rows": [
+        {
+          "id": "605:1291",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:1296",
+          "label": "Normal",
+          "reactions": 0
+        },
+        {
+          "id": "605:1301",
+          "label": "Negrito",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:1096",
+      "id": "605:1316",
+      "keyId": "VariableID:605:1315",
+      "name": "Menu · Controle · Margens laterais da célula",
+      "triggerId": "605:1310",
+      "rows": [
+        {
+          "id": "605:1317",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:1322",
+          "label": "4 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:1327",
+          "label": "6 pt",
+          "reactions": 0
+        },
+        {
+          "id": "605:1332",
+          "label": "9 pt",
+          "reactions": 0
+        }
+      ]
+    },
+    {
+      "root": "605:1096",
+      "id": "605:1343",
+      "keyId": "VariableID:605:1342",
+      "name": "Menu · Controle · Bordas da área",
+      "triggerId": "605:1337",
+      "rows": [
+        {
+          "id": "605:1344",
+          "label": "Padrão da tabela",
+          "reactions": 0
+        },
+        {
+          "id": "605:1349",
+          "label": "Grade",
+          "reactions": 0
+        },
+        {
+          "id": "605:1354",
+          "label": "Sem bordas",
+          "reactions": 0
+        }
+      ]
+    }
+  ],
+  "flowStartingPoints": [
+    {
+      "nodeId": "605:1473",
+      "name": "Numeração e tabela · interativo"
+    }
+  ],
+  "helperFrameIds": [
+    "617:373",
+    "617:374",
+    "617:375",
+    "617:376",
+    "617:377",
+    "617:378",
+    "617:379",
+    "617:380",
+    "617:389",
+    "617:390",
+    "617:391",
+    "617:392",
+    "617:393",
+    "617:394",
+    "617:395",
+    "617:396",
+    "617:405",
+    "617:406",
+    "617:407",
+    "617:408",
+    "617:409",
+    "617:410"
+  ],
+  "reactiveTargets": {
+    "numberLight": 54,
+    "numberDark": 54,
+    "tableLight": 69,
+    "tableDark": 69
+  },
+  "cellSize": [
+    104,
+    42
+  ],
+  "coreVariableCount": 958,
+  "tableRefresh": "Etapas internas de 120 ações; atraso de 0,01 s para evitar limite de pilha do player Figma.",
+  "modelChecks": [
+    "Marcador muda somente a cor",
+    "Tamanho e peso próprios nos dois contextos",
+    "Segundo nível independente",
+    "Primeiro nível preserva escolhas",
+    "Tamanho volta a acompanhar os dois contextos",
+    "Padrão geral mantém cabeçalho azul",
+    "Padrão geral mantém faixa cinza",
+    "Padrão geral alcança áreas sem exceção",
+    "Edição de área não altera o padrão",
+    "Restaurar atributo retoma padrão"
+  ],
+  "visualChecks": [
+    "Numeração: cor própria e tamanho/família acompanhando dois contextos",
+    "Numeração: níveis independentes, tamanho 16 pt e negrito próprio",
+    "Numeração: Aplicar, editar/restaurar, Cancelar e reabrir preservaram o último aplicado",
+    "Numeração: troca para tema escuro preservou escolhas",
+    "Tabela: abrir com atualização em etapas sem erro de pilha",
+    "Tabela: padrão azul claro preservou cabeçalho azul e faixas cinza",
+    "Tabela: seleção direta pelo cabeçalho da prévia após correção da largura das células",
+    "Tabela: Restaurar área removeu exceções do cabeçalho; outras áreas preservadas",
+    "Tabela: Cancelar restaurou último Aplicar ao reabrir no tema escuro",
+    "Tabela: lista de áreas com rolagem e seleção do canto inferior direito",
+    "Visual: telas claras e escuras, menus ancorados e grade 104 × 42 px",
+    "Reiniciar demonstração restaurou os atributos da numeração ao estado Do texto"
+  ],
+  "limits": [
+    "Escolhas finitas e exemplos ilustrativos",
+    "Sem teclado livre, validação de acessibilidade completa ou persistência documental",
+    "Não implementado no aplicativo nesta conversa"
+  ]
+}

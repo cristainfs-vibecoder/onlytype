@@ -1,0 +1,17 @@
+{
+  "createdNodeIds": [
+    "VariableID:90:7894",
+    "90:7895",
+    "90:7896"
+  ],
+  "implicitInstanceProjectionCount": 0,
+  "mutatedNodeIds": [],
+  "controls": [],
+  "catalog": {
+    "id": "90:7895",
+    "key": "ZapfEmpty",
+    "family": "Zapf Dingbats",
+    "face": "ZapfDingbatsITC",
+    "count": 0
+  }
+}

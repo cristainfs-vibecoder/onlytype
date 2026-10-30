@@ -1,0 +1,267 @@
+{
+  "date": "2026-10-24",
+  "scope": "Somente Fonte>Recursos na janela fixa 1040×704, claro/escuro",
+  "figmaOnly": true,
+  "appChanged": false,
+  "verification": [
+    {
+      "root": "59:755",
+      "size": [
+        1040,
+        704
+      ],
+      "translated": [
+        {
+          "id": "90:1927",
+          "label": "Alternativa de caractere 1",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:1964",
+          "label": "Alternativa de caractere 2",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:2001",
+          "label": "Alternativa de caractere 3",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:2038",
+          "label": "Alternativa de caractere 4",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:2075",
+          "label": "Alternativa de caractere 5",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:2112",
+          "label": "Alternativa de caractere 6",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:2149",
+          "label": "Alternativa de caractere 7",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:2186",
+          "label": "Alternativa de caractere 8",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:2223",
+          "label": "Alternativa de caractere 9",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5064",
+          "label": "Alternativa de caractere 1",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5093",
+          "label": "Alternativa de caractere 2",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5122",
+          "label": "Alternativa de caractere 3",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5151",
+          "label": "Alternativa de caractere 4",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5180",
+          "label": "Alternativa de caractere 5",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5209",
+          "label": "Alternativa de caractere 6",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5238",
+          "label": "Alternativa de caractere 7",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:5267",
+          "label": "Alternativa de caractere 8",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        }
+      ],
+      "englishRemaining": 0
+    },
+    {
+      "root": "59:2529",
+      "size": [
+        1040,
+        704
+      ],
+      "translated": [
+        {
+          "id": "90:8270",
+          "label": "Alternativa de caractere 1",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8299",
+          "label": "Alternativa de caractere 2",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8328",
+          "label": "Alternativa de caractere 3",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8357",
+          "label": "Alternativa de caractere 4",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8386",
+          "label": "Alternativa de caractere 5",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8415",
+          "label": "Alternativa de caractere 6",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8444",
+          "label": "Alternativa de caractere 7",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8473",
+          "label": "Alternativa de caractere 8",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:8502",
+          "label": "Alternativa de caractere 9",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:9964",
+          "label": "Alternativa de caractere 1",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:9993",
+          "label": "Alternativa de caractere 2",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:10022",
+          "label": "Alternativa de caractere 3",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:10051",
+          "label": "Alternativa de caractere 4",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:10080",
+          "label": "Alternativa de caractere 5",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:10109",
+          "label": "Alternativa de caractere 6",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:10138",
+          "label": "Alternativa de caractere 7",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        },
+        {
+          "id": "90:10167",
+          "label": "Alternativa de caractere 8",
+          "width": 484,
+          "height": 20,
+          "parentWidth": 592
+        }
+      ],
+      "englishRemaining": 0
+    }
+  ],
+  "remaining": "Fonte, Bordas/fundo, Numeração e auditoria integral permanecem em revisão."
+}

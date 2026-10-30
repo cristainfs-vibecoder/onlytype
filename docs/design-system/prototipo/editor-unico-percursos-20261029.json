@@ -1,0 +1,398 @@
+{
+  "date": "2026-10-29",
+  "status": "Concluído no Figma; aguardando aprovação visual",
+  "method": "Interações pela interface com conferência visual; o log inclui navegações intermediárias e tentativas de inspeção.",
+  "verified": [
+    "Sete abas no arquivo principal",
+    "Fonte e Parágrafo atuais preservados",
+    "42 painéis de Numeração conferidos estruturalmente",
+    "Níveis, recursos avançados e três divisões de Numeração",
+    "Aplicar e troca entre Lista editorial e Lista de títulos",
+    "Cancelar restaura o itálico aplicado do nível 2 após trocar de estilo e reabrir",
+    "OK preserva negrito e itálico após reabrir e mudar o tema",
+    "Tabela preserva padrão, exceções e Aplicar/Cancelar/OK",
+    "Sequência e posição sem segunda navegação lateral; paginação e menu nos dois temas",
+    "Protótipo principal recarregado e navegado após retirar o auxiliar"
+  ],
+  "handoffUrl": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1",
+  "interactions": [
+    {
+      "note": "Fonte pela aba principal",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=47-3&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tema escuro de Fonte",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-1795&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Parágrafo atual escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-2018&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tabulações no mesmo arquivo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-2723&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Bordas e fundo no mesmo arquivo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-2930&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Idioma no mesmo arquivo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-3353&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Numeração integrada no mesmo arquivo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Sequência e posição escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Parágrafo do nível escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Troca para claro mantém Parágrafo do nível",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Lista e fonte claro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Selecionar nível 2",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Itálico do nível 2",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Aviso de rascunho ao trocar de estilo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Aplicar edição do nível 2",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Aplicar após fechar o aviso",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir estilos após aplicar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Trocar para Lista de títulos",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-16771&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Lista de títulos carregada até o quadro final",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir seletor de estilos em Lista de títulos",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Voltar à Lista editorial aplicada",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-16769&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Lista editorial recuperou nível 2 em itálico aplicado",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Geral no contexto da Lista editorial",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Retornar de Geral para Numeração sem perder rascunho",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Alterar itálico sem aplicar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Cancelar a alteração não aplicada",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-425&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Reabrir Numeração após Cancelar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir opções avançadas da fonte do nível",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Recursos avançados do marcador",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir estilos para Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir Tabela editorial no mesmo fluxo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir as áreas de Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Selecionar padrão da Tabela inteira",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Selecionar uma exceção de Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Cabeçalho da Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Editar fundo do cabeçalho",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Aplicar exceção de fundo vermelho ao cabeçalho",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Aplicar Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Alterar fundo sem aplicar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Fundo branco temporário",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Cancelar Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-425&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Reabrir seletor no editor",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-425&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Reabrir Tabela editorial",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Reabrir área após Cancelar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Conferir cabeçalho aplicado",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Conferir o controle de tema de Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Forçar atualização da área de Tabela inteira",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tabela inteira após recarga",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tema escuro de Tabela preservando área",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-1096&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir áreas no tema escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-1096&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tabela inteira escura",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-1096&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "OK no contexto de Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-2201&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Entrada sincronizada de Numeração no tema escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Geral do estilo de lista sem conteúdo sobreposto",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Numeração depois de Geral",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Nível 2 para teste final",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Ativar itálico do nível 2",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Aplicar itálico do nível 2 no tema escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir estilos mantendo tema escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Carregar Lista de títulos no tema escuro",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Conferir navegação de Sequência e posição",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Sequência e posição com opções internas no conteúdo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Segunda página de Sequência",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Posição e tabulação dentro do conteúdo",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tema claro preserva Posição e tabulação",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Abrir menu Após o número no painel reposicionado",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Fechar menu após conferir ancoragem",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Voltar à Sequência sem abas laterais duplicadas",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: selecionar nível 2",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: aplicar itálico ao nível 2",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: Aplicar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: abrir estilos",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: Lista de títulos",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-16771&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: abrir estilos em Lista de títulos",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: recuperar Lista editorial aplicada",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-16769&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: desativar itálico sem aplicar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: Cancelar mudança não aplicada",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-425&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: reabrir Numeração com sincronização",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=min-zoom&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Cancelamento passou: nível 2 recuperou itálico aplicado depois de trocar de estilo e reabrir",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed",
+      "result": "passou"
+    },
+    {
+      "note": "Teste final: negrito antes de OK",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: OK aplica e fecha",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-425&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Teste final: reabrir após OK",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tema escuro após OK mantém valores aplicados",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "OK passou: negrito e itálico aplicados reapareceram no nível 2 após reabrir e trocar o tema",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1",
+      "result": "passou"
+    },
+    {
+      "note": "Conferir seletor após excluir auxiliar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tabela no arquivo principal sem auxiliar",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-1096&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tabela clara final",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Selecionar área final de Tabela",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tabela inteira final",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Voltar ao contexto Corpo de texto",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=605-383&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Entrada Geral no arquivo principal após limpeza",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=59-425&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Numeração pelo fluxo consolidado após limpeza",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-12915&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Tema escuro para aprovação",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    },
+    {
+      "note": "Deixar Sequência e posição corrigida aberta",
+      "url": "https://www.figma.com/proto/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=903-14285&starting-point-node-id=59%3A425&scaling=scale-down-width&content-scaling=fixed&hide-ui=1"
+    }
+  ]
+}

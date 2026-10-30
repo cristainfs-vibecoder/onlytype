@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-29",
+  "status": "Gravado no Figma; aguardando aprovação visual",
+  "pageId": "47:2",
+  "frames": {
+    "Claro": "47:3",
+    "Escuro": "59:1795"
+  },
+  "existingRootIdsPreserved": true,
+  "newConceptBoards": 0,
+  "removed": [
+    "Três subabas de Fonte",
+    "Interface Escritas/complexa/oriental",
+    "Quadros separados de Recursos 59:755 e 59:2529",
+    "Estados exclusivos de carregamento/erro e sobreposições por escrita",
+    "Controles e menus de origem/herança da Fonte"
+  ],
+  "groups": [
+    "Família e formato",
+    "Cores",
+    "Espaçamento e deslocamento",
+    "Recursos da fonte",
+    "Outros recursos da fonte"
+  ],
+  "layout": {
+    "dialog": [
+      1040,
+      704
+    ],
+    "viewport": [
+      24,
+      144,
+      624,
+      496
+    ],
+    "firstThreeIslands": [
+      [
+        0,
+        0,
+        624,
+        164
+      ],
+      [
+        0,
+        176,
+        624,
+        92
+      ],
+      [
+        0,
+        280,
+        624,
+        64
+      ]
+    ],
+    "resourcesStartY": 356,
+    "preview": [
+      696,
+      184,
+      320,
+      420
+    ],
+    "contentPreviewGap": 48,
+    "previewPadding": 32,
+    "singleVerticalScroll": true,
+    "catalogSizing": "Auto-layout vertical nativo; apenas catálogo ativo visível"
+  },
+  "ligaturesComponent": {
+    "setId": "374:16713",
+    "variants": 4,
+    "size": [
+      624,
+      124
+    ]
+  },
+  "backgroundEditor": {
+    "setId": "390:17157",
+    "property": "Exibir origem#898:0",
+    "default": true,
+    "fontInstancesHidden": [
+      "451:16440",
+      "451:16905"
+    ]
+  },
+  "validation": [
+    "Capturas dos temas Claro/Escuro conferidas",
+    "Dez controles B/I/U e sobrescrito/subscrito com ações originais preservadas",
+    "Negrito alternado e restaurado; face efetiva atualizada; Aplicar retornou à Fonte com Alterações aplicadas",
+    "Rolagem até Outros recursos da fonte com prévia e rodapé fixos",
+    "Editor de fundo do caractere aberto sem botão de origem",
+    "Auditoria estrutural: sem subabas, sem controles visíveis de herança e sem quadros obsoletos de Recursos"
+  ],
+  "evidence": [
+    "prototipo/fonte-ilhas-claro-20261029.png",
+    "prototipo/fonte-ilhas-claro-player-20261029.png",
+    "prototipo/fonte-ilhas-escuro-player-20261029.png",
+    "prototipo/fonte-ilhas-outros-recursos-20261029.png",
+    "prototipo/fonte-fundo-sem-heranca-20261029.png"
+  ],
+  "implementationChanged": false,
+  "applicationStatus": "Pendente. A candidata c10e1f46a25220c6 contém o desenho lateral anterior, não esta revisão.",
+  "nativeContract": "Ocultar propriedades de outras escritas na interface não autoriza apagá-las de documentos importados; preservar propriedades nativas não editadas.",
+  "limitations": [
+    "Figma representa interações demonstrativas; não valida gravação DOCX",
+    "Teclado e acessibilidade integral não revalidados"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "mutatedNodeIds": [
+    "223:12524",
+    "223:12534",
+    "223:11934",
+    "223:11944"
+  ],
+  "sizes": [
+    {
+      "root": "59:1406",
+      "format": 220,
+      "font": 220
+    },
+    {
+      "root": "59:3157",
+      "format": 220,
+      "font": 220
+    }
+  ],
+  "panels": [
+    {
+      "root": "59:1406",
+      "contentWidth": 672,
+      "contentHeight": 592,
+      "preview": [
+        744,
+        184,
+        272,
+        408
+      ],
+      "bindingComponent": "218:1776",
+      "numericWidths": [
+        96
+      ],
+      "checkboxInstances": 4
+    },
+    {
+      "root": "59:3157",
+      "contentWidth": 672,
+      "contentHeight": 592,
+      "preview": [
+        744,
+        184,
+        272,
+        408
+      ],
+      "bindingComponent": "218:1776",
+      "numericWidths": [
+        96
+      ],
+      "checkboxInstances": 4
+    },
+    {
+      "root": "135:25730",
+      "contentWidth": 440,
+      "contentHeight": 908,
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "bindingComponent": "218:1776",
+      "numericWidths": [
+        96
+      ],
+      "checkboxInstances": 4
+    },
+    {
+      "root": "135:27806",
+      "contentWidth": 440,
+      "contentHeight": 908,
+      "preview": [
+        512,
+        184,
+        232,
+        368
+      ],
+      "bindingComponent": "218:1776",
+      "numericWidths": [
+        96
+      ],
+      "checkboxInstances": 4
+    }
+  ]
+}

@@ -1,0 +1,862 @@
+{
+  "frames": [
+    {
+      "id": "47:3",
+      "name": "Protótipo · Fonte Básico · Claro",
+      "x": 80,
+      "y": 880,
+      "width": 1040,
+      "height": 704,
+      "children": 41
+    },
+    {
+      "id": "59:242",
+      "name": "Protótipo · Parágrafo · Claro",
+      "x": 80,
+      "y": 2480,
+      "width": 1040,
+      "height": 704,
+      "children": 59
+    },
+    {
+      "id": "59:425",
+      "name": "Protótipo · Geral · Claro",
+      "x": 80,
+      "y": 80,
+      "width": 1040,
+      "height": 704,
+      "children": 23
+    },
+    {
+      "id": "59:755",
+      "name": "Protótipo · Fonte Recursos · Claro",
+      "x": 80,
+      "y": 1680,
+      "width": 1040,
+      "height": 704,
+      "children": 17
+    },
+    {
+      "id": "59:951",
+      "name": "Protótipo · Tabulações · Claro",
+      "x": 80,
+      "y": 3280,
+      "width": 1040,
+      "height": 704,
+      "children": 20
+    },
+    {
+      "id": "59:1169",
+      "name": "Protótipo · Bordas e fundo · Claro",
+      "x": 80,
+      "y": 4080,
+      "width": 1040,
+      "height": 704,
+      "children": 27
+    },
+    {
+      "id": "59:1406",
+      "name": "Protótipo · Numeração · Claro",
+      "x": 80,
+      "y": 4880,
+      "width": 1040,
+      "height": 704,
+      "children": 20
+    },
+    {
+      "id": "59:1610",
+      "name": "Protótipo · Idioma · Claro",
+      "x": 80,
+      "y": 5680,
+      "width": 1040,
+      "height": 704,
+      "children": 16
+    },
+    {
+      "id": "59:1795",
+      "name": "Protótipo · Fonte Básico · Escuro",
+      "x": 1240,
+      "y": 880,
+      "width": 1040,
+      "height": 704,
+      "children": 41
+    },
+    {
+      "id": "59:2018",
+      "name": "Protótipo · Parágrafo · Escuro",
+      "x": 1240,
+      "y": 2480,
+      "width": 1040,
+      "height": 704,
+      "children": 59
+    },
+    {
+      "id": "59:2201",
+      "name": "Protótipo · Geral · Escuro",
+      "x": 1240,
+      "y": 80,
+      "width": 1040,
+      "height": 704,
+      "children": 23
+    },
+    {
+      "id": "59:2529",
+      "name": "Protótipo · Fonte Recursos · Escuro",
+      "x": 1240,
+      "y": 1680,
+      "width": 1040,
+      "height": 704,
+      "children": 17
+    },
+    {
+      "id": "59:2723",
+      "name": "Protótipo · Tabulações · Escuro",
+      "x": 1240,
+      "y": 3280,
+      "width": 1040,
+      "height": 704,
+      "children": 20
+    },
+    {
+      "id": "59:2930",
+      "name": "Protótipo · Bordas e fundo · Escuro",
+      "x": 1240,
+      "y": 4080,
+      "width": 1040,
+      "height": 704,
+      "children": 27
+    },
+    {
+      "id": "59:3157",
+      "name": "Protótipo · Numeração · Escuro",
+      "x": 1240,
+      "y": 4880,
+      "width": 1040,
+      "height": 704,
+      "children": 20
+    },
+    {
+      "id": "59:3353",
+      "name": "Protótipo · Idioma · Escuro",
+      "x": 1240,
+      "y": 5680,
+      "width": 1040,
+      "height": 704,
+      "children": 16
+    }
+  ],
+  "variables": [
+    {
+      "id": "VariableID:46:881",
+      "name": "rascunho/bold",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:47:226",
+      "name": "rascunho/family",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:49:180",
+      "name": "rascunho/dirty",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:49:181",
+      "name": "aplicado/dirty",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:49:182",
+      "name": "interface/status",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:180",
+      "name": "rascunho/type",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:181",
+      "name": "aplicado/type",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:182",
+      "name": "rascunho/name",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:183",
+      "name": "aplicado/name",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:184",
+      "name": "rascunho/base",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:185",
+      "name": "aplicado/base",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:186",
+      "name": "rascunho/linked",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:187",
+      "name": "aplicado/linked",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:188",
+      "name": "aplicado/family",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:189",
+      "name": "aplicado/bold",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:190",
+      "name": "rascunho/italic",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:191",
+      "name": "aplicado/italic",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:192",
+      "name": "rascunho/underline",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:193",
+      "name": "aplicado/underline",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:194",
+      "name": "rascunho/vertAlign",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:195",
+      "name": "aplicado/vertAlign",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:196",
+      "name": "rascunho/size",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:197",
+      "name": "aplicado/size",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:198",
+      "name": "rascunho/tracking",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:199",
+      "name": "aplicado/tracking",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:200",
+      "name": "rascunho/position",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:201",
+      "name": "aplicado/position",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:202",
+      "name": "rascunho/color",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:203",
+      "name": "aplicado/color",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:204",
+      "name": "rascunho/highlight",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:205",
+      "name": "aplicado/highlight",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:206",
+      "name": "rascunho/case",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:207",
+      "name": "aplicado/case",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:208",
+      "name": "rascunho/strike",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:209",
+      "name": "aplicado/strike",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:210",
+      "name": "rascunho/language",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:211",
+      "name": "aplicado/language",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:212",
+      "name": "rascunho/languageOrigin",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:213",
+      "name": "aplicado/languageOrigin",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:214",
+      "name": "rascunho/origin/bold",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:215",
+      "name": "aplicado/origin/bold",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:216",
+      "name": "rascunho/origin/italic",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:217",
+      "name": "aplicado/origin/italic",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:218",
+      "name": "rascunho/origin/underline",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:219",
+      "name": "aplicado/origin/underline",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:220",
+      "name": "rascunho/origin/vertAlign",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:221",
+      "name": "aplicado/origin/vertAlign",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:222",
+      "name": "rascunho/origin/family",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:223",
+      "name": "aplicado/origin/family",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:224",
+      "name": "rascunho/origin/size",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:225",
+      "name": "aplicado/origin/size",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:226",
+      "name": "rascunho/origin/color",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:227",
+      "name": "aplicado/origin/color",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:228",
+      "name": "rascunho/origin/highlight",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:229",
+      "name": "aplicado/origin/highlight",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:230",
+      "name": "rascunho/origin/case",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:231",
+      "name": "aplicado/origin/case",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:232",
+      "name": "rascunho/origin/strike",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:233",
+      "name": "aplicado/origin/strike",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:234",
+      "name": "rascunho/origin/tracking",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:235",
+      "name": "aplicado/origin/tracking",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:236",
+      "name": "rascunho/origin/position",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:237",
+      "name": "aplicado/origin/position",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:238",
+      "name": "interface/nameError",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:239",
+      "name": "interface/numericError",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:240",
+      "name": "rascunho/preview",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:241",
+      "name": "aplicado/preview",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:731",
+      "name": "rascunho/catalog",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:732",
+      "name": "aplicado/catalog",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:946",
+      "name": "rascunho/face",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:947",
+      "name": "aplicado/face",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1126",
+      "name": "interface/noTabSelection",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1129",
+      "name": "rascunho/tab/0/exists",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1130",
+      "name": "aplicado/tab/0/exists",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1133",
+      "name": "rascunho/tab/1/exists",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1134",
+      "name": "aplicado/tab/1/exists",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1137",
+      "name": "rascunho/tab/2/exists",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1138",
+      "name": "aplicado/tab/2/exists",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1151",
+      "name": "rascunho/tabPosition",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1152",
+      "name": "aplicado/tabPosition",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1159",
+      "name": "rascunho/tabAlignment",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1160",
+      "name": "aplicado/tabAlignment",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1358",
+      "name": "rascunho/borderStroke",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1359",
+      "name": "aplicado/borderStroke",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1372",
+      "name": "rascunho/borderWidth",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1373",
+      "name": "aplicado/borderWidth",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1386",
+      "name": "rascunho/borderSpace",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1387",
+      "name": "aplicado/borderSpace",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1394",
+      "name": "rascunho/borderColor",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1395",
+      "name": "aplicado/borderColor",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1402",
+      "name": "rascunho/paragraphFill",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1403",
+      "name": "aplicado/paragraphFill",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1585",
+      "name": "rascunho/listKind",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1586",
+      "name": "aplicado/listKind",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1595",
+      "name": "rascunho/list",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1596",
+      "name": "aplicado/list",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1603",
+      "name": "rascunho/listLevel",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1604",
+      "name": "aplicado/listLevel",
+      "type": "STRING"
+    },
+    {
+      "id": "VariableID:59:1608",
+      "name": "rascunho/listPrepared",
+      "type": "BOOLEAN"
+    },
+    {
+      "id": "VariableID:59:1609",
+      "name": "aplicado/listPrepared",
+      "type": "BOOLEAN"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "I47:22;5:227",
+      "parentId": "47:22",
+      "parentName": "Família",
+      "variable": "VariableID:47:226"
+    },
+    {
+      "id": "I59:726;5:227",
+      "parentId": "59:726",
+      "parentName": "Corpo de texto",
+      "variable": "VariableID:59:731"
+    },
+    {
+      "id": "I59:736;5:121",
+      "parentId": "59:736",
+      "parentName": "Nome do estilo",
+      "variable": "VariableID:59:182"
+    },
+    {
+      "id": "I59:740;5:227",
+      "parentId": "59:740",
+      "parentName": "Parágrafo",
+      "variable": "VariableID:59:180"
+    },
+    {
+      "id": "I59:746;5:227",
+      "parentId": "59:746",
+      "parentName": "Normal",
+      "variable": "VariableID:59:184"
+    },
+    {
+      "id": "I59:936;5:227",
+      "parentId": "59:936",
+      "parentName": "Minion 3",
+      "variable": "VariableID:47:226"
+    },
+    {
+      "id": "I59:941;5:227",
+      "parentId": "59:941",
+      "parentName": "Negrito",
+      "variable": "VariableID:59:946"
+    },
+    {
+      "id": "I59:1140;5:138",
+      "parentId": "59:1140",
+      "parentName": "36",
+      "variable": "VariableID:59:1151"
+    },
+    {
+      "id": "I59:1154;5:227",
+      "parentId": "59:1154",
+      "parentName": "Esquerda",
+      "variable": "VariableID:59:1159"
+    },
+    {
+      "id": "I59:1353;5:227",
+      "parentId": "59:1353",
+      "parentName": "Contínuo",
+      "variable": "VariableID:59:1358"
+    },
+    {
+      "id": "I59:1361;5:138",
+      "parentId": "59:1361",
+      "parentName": "0,5",
+      "variable": "VariableID:59:1372"
+    },
+    {
+      "id": "I59:1375;5:138",
+      "parentId": "59:1375",
+      "parentName": "0",
+      "variable": "VariableID:59:1386"
+    },
+    {
+      "id": "I59:1389;5:227",
+      "parentId": "59:1389",
+      "parentName": "#333333",
+      "variable": "VariableID:59:1394"
+    },
+    {
+      "id": "I59:1397;5:227",
+      "parentId": "59:1397",
+      "parentName": "#FFFFFF",
+      "variable": "VariableID:59:1402"
+    },
+    {
+      "id": "I59:1580;5:227",
+      "parentId": "59:1580",
+      "parentName": "Numeração simples",
+      "variable": "VariableID:59:1585"
+    },
+    {
+      "id": "I59:1590;5:227",
+      "parentId": "59:1590",
+      "parentName": "Sem vínculo próprio",
+      "variable": "VariableID:59:1595"
+    },
+    {
+      "id": "I59:1598;5:227",
+      "parentId": "59:1598",
+      "parentName": "1",
+      "variable": "VariableID:59:1603"
+    },
+    {
+      "id": "I59:1784;5:227",
+      "parentId": "59:1784",
+      "parentName": "Português (Brasil)",
+      "variable": "VariableID:59:210"
+    },
+    {
+      "id": "I59:2502;5:231",
+      "parentId": "59:2502",
+      "parentName": "Corpo de texto",
+      "variable": "VariableID:59:731"
+    },
+    {
+      "id": "I59:2510;5:122",
+      "parentId": "59:2510",
+      "parentName": "Nome do estilo",
+      "variable": "VariableID:59:182"
+    },
+    {
+      "id": "I59:2514;5:231",
+      "parentId": "59:2514",
+      "parentName": "Parágrafo",
+      "variable": "VariableID:59:180"
+    },
+    {
+      "id": "I59:2520;5:231",
+      "parentId": "59:2520",
+      "parentName": "Normal",
+      "variable": "VariableID:59:184"
+    },
+    {
+      "id": "I59:2710;5:231",
+      "parentId": "59:2710",
+      "parentName": "Minion 3",
+      "variable": "VariableID:47:226"
+    },
+    {
+      "id": "I59:2715;5:231",
+      "parentId": "59:2715",
+      "parentName": "Negrito",
+      "variable": "VariableID:59:946"
+    },
+    {
+      "id": "I59:2905;5:148",
+      "parentId": "59:2905",
+      "parentName": "36",
+      "variable": "VariableID:59:1151"
+    },
+    {
+      "id": "I59:2917;5:231",
+      "parentId": "59:2917",
+      "parentName": "Esquerda",
+      "variable": "VariableID:59:1159"
+    },
+    {
+      "id": "I59:3114;5:231",
+      "parentId": "59:3114",
+      "parentName": "Contínuo",
+      "variable": "VariableID:59:1358"
+    },
+    {
+      "id": "I59:3120;5:148",
+      "parentId": "59:3120",
+      "parentName": "0,5",
+      "variable": "VariableID:59:1372"
+    },
+    {
+      "id": "I59:3132;5:148",
+      "parentId": "59:3132",
+      "parentName": "0",
+      "variable": "VariableID:59:1386"
+    },
+    {
+      "id": "I59:3144;5:231",
+      "parentId": "59:3144",
+      "parentName": "#333333",
+      "variable": "VariableID:59:1394"
+    },
+    {
+      "id": "I59:3150;5:231",
+      "parentId": "59:3150",
+      "parentName": "#FFFFFF",
+      "variable": "VariableID:59:1402"
+    },
+    {
+      "id": "I59:3331;5:231",
+      "parentId": "59:3331",
+      "parentName": "Numeração simples",
+      "variable": "VariableID:59:1585"
+    },
+    {
+      "id": "I59:3339;5:231",
+      "parentId": "59:3339",
+      "parentName": "Sem vínculo próprio",
+      "variable": "VariableID:59:1595"
+    },
+    {
+      "id": "I59:3345;5:231",
+      "parentId": "59:3345",
+      "parentName": "1",
+      "variable": "VariableID:59:1603"
+    },
+    {
+      "id": "I59:3527;5:231",
+      "parentId": "59:3527",
+      "parentName": "Português (Brasil)",
+      "variable": "VariableID:59:210"
+    }
+  ]
+}

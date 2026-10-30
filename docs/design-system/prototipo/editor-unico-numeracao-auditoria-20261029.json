@@ -1,0 +1,679 @@
+{
+  "roots": [
+    {
+      "id": "903:12915",
+      "reactions": [
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.009999999776482582
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.03500000014901161
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.05999999865889549
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.08500000089406967
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.10999999940395355
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.13500000536441803
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.1599999964237213
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.1850000023841858
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.20999999344348907
+          },
+          "actions": 55
+        }
+      ]
+    },
+    {
+      "id": "903:14285",
+      "reactions": [
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.009999999776482582
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.03500000014901161
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.05999999865889549
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.08500000089406967
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.10999999940395355
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.13500000536441803
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.1599999964237213
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.1850000023841858
+          },
+          "actions": 120
+        },
+        {
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 0.20999999344348907
+          },
+          "actions": 55
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "81:1105",
+      "actions": 127,
+      "destinations": [
+        "903:12915"
+      ]
+    },
+    {
+      "id": "81:2592",
+      "actions": 127,
+      "destinations": [
+        "903:14285"
+      ]
+    },
+    {
+      "id": "81:1150",
+      "actions": 127,
+      "destinations": [
+        "903:12915"
+      ]
+    },
+    {
+      "id": "81:2637",
+      "actions": 127,
+      "destinations": [
+        "903:14285"
+      ]
+    },
+    {
+      "id": "81:1193",
+      "actions": 127,
+      "destinations": [
+        "903:12915"
+      ]
+    },
+    {
+      "id": "81:2680",
+      "actions": 127,
+      "destinations": [
+        "903:14285"
+      ]
+    },
+    {
+      "id": "81:1281",
+      "actions": 127,
+      "destinations": [
+        "903:12915"
+      ]
+    },
+    {
+      "id": "81:2768",
+      "actions": 127,
+      "destinations": [
+        "903:14285"
+      ]
+    },
+    {
+      "id": "81:1324",
+      "actions": 127,
+      "destinations": [
+        "903:12915"
+      ]
+    },
+    {
+      "id": "81:2811",
+      "actions": 127,
+      "destinations": [
+        "903:14285"
+      ]
+    },
+    {
+      "id": "81:1410",
+      "actions": 127,
+      "destinations": [
+        "903:12915"
+      ]
+    },
+    {
+      "id": "81:2897",
+      "actions": 127,
+      "destinations": [
+        "903:14285"
+      ]
+    }
+  ],
+  "protectedValueWrites": [],
+  "stateNavigation": [],
+  "newFrames": 0,
+  "newVariables": 0,
+  "sectionNavigation": {
+    "controls": [
+      {
+        "id": "903:13296",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14666",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13297",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14667",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13298",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14668",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13299",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14669",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13300",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14670",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13301",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14671",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13099",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14469",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13100",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14470",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13103",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14473",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13107",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14477",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13108",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14478",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13111",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14481",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13115",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14485",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13116",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14486",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13234",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14604",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13235",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14605",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13236",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14606",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13237",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14607",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13242",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14612",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13243",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14613",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13244",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14614",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13245",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14615",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13248",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14618",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13252",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14622",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13253",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14623",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13254",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14624",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13255",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14625",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13258",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14628",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13262",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14632",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13263",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14633",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13264",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14634",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13265",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14635",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13270",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14640",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13271",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14641",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13272",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14642",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13273",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14643",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13281",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14651",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13282",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14652",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13283",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14653",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13284",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14654",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13289",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14659",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13290",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14660",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13291",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14661",
+        "actions": 56,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:13292",
+        "actions": 57,
+        "savePrefixPreserved": true
+      },
+      {
+        "id": "903:14662",
+        "actions": 56,
+        "savePrefixPreserved": true
+      }
+    ],
+    "navigation": [],
+    "themeEquivalenceCheckedBeforeWrite": true,
+    "newFrames": 0,
+    "newVariables": 0,
+    "newComponents": 0
+  }
+}

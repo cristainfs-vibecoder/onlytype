@@ -1,0 +1,4842 @@
+[
+  {
+    "bold": false,
+    "family": "Minion 3",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          },
+          {
+            "name": "Alternate 9",
+            "value": 9
+          },
+          {
+            "name": "Alternate 10",
+            "value": 10
+          },
+          {
+            "name": "Alternate 11",
+            "value": 11
+          },
+          {
+            "name": "Alternate 12",
+            "value": 12
+          },
+          {
+            "name": "Alternate 13",
+            "value": 13
+          },
+          {
+            "name": "Alternate 14",
+            "value": 14
+          },
+          {
+            "name": "Alternate 15",
+            "value": 15
+          },
+          {
+            "name": "Alternate 16",
+            "value": 16
+          },
+          {
+            "name": "Alternate 17",
+            "value": 17
+          },
+          {
+            "name": "Alternate 18",
+            "value": 18
+          },
+          {
+            "name": "Alternate 19",
+            "value": 19
+          },
+          {
+            "name": "Alternate 20",
+            "value": 20
+          },
+          {
+            "name": "Alternate 21",
+            "value": 21
+          },
+          {
+            "name": "Alternate 22",
+            "value": 22
+          },
+          {
+            "name": "Alternate 23",
+            "value": 23
+          },
+          {
+            "name": "Alternate 24",
+            "value": 24
+          },
+          {
+            "name": "Alternate 25",
+            "value": 25
+          },
+          {
+            "name": "Alternate 26",
+            "value": 26
+          },
+          {
+            "name": "Alternate 27",
+            "value": 27
+          },
+          {
+            "name": "Alternate 28",
+            "value": 28
+          },
+          {
+            "name": "Alternate 29",
+            "value": 29
+          },
+          {
+            "name": "Alternate 30",
+            "value": 30
+          },
+          {
+            "name": "Alternate 31",
+            "value": 31
+          },
+          {
+            "name": "Alternate 32",
+            "value": 32
+          },
+          {
+            "name": "Alternate 33",
+            "value": 33
+          },
+          {
+            "name": "Alternate 34",
+            "value": 34
+          },
+          {
+            "name": "Alternate 35",
+            "value": 35
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes"
+      },
+      {
+        "name": "Contextual Alternates",
+        "options": [
+          {
+            "name": "Contextual Alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "calt",
+        "label": "Alternativas contextuais"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Character Variant 1",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv01",
+        "label": "Character Variant 1"
+      },
+      {
+        "name": "Character Variant 2",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv02",
+        "label": "Character Variant 2"
+      },
+      {
+        "name": "Character Variant 3",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv03",
+        "label": "Character Variant 3"
+      },
+      {
+        "name": "Character Variant 4",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv04",
+        "label": "Character Variant 4"
+      },
+      {
+        "name": "Character Variant 5",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv05",
+        "label": "Character Variant 5"
+      },
+      {
+        "name": "Character Variant 6",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv06",
+        "label": "Character Variant 6"
+      },
+      {
+        "name": "Character Variant 7",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv07",
+        "label": "Character Variant 7"
+      },
+      {
+        "name": "Character Variant 8",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv08",
+        "label": "Character Variant 8"
+      },
+      {
+        "name": "Character Variant 9",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv09",
+        "label": "Character Variant 9"
+      },
+      {
+        "name": "Rare Ligatures",
+        "options": [
+          {
+            "name": "Rare Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "fina",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "fina",
+        "label": "Formas finais"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "On",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "hist",
+        "label": "Formas históricas"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Ornaments",
+        "options": [
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          },
+          {
+            "name": "6",
+            "value": 6
+          },
+          {
+            "name": "7",
+            "value": 7
+          },
+          {
+            "name": "8",
+            "value": 8
+          },
+          {
+            "name": "9",
+            "value": 9
+          },
+          {
+            "name": "10",
+            "value": 10
+          },
+          {
+            "name": "11",
+            "value": 11
+          },
+          {
+            "name": "12",
+            "value": 12
+          },
+          {
+            "name": "13",
+            "value": 13
+          },
+          {
+            "name": "14",
+            "value": 14
+          },
+          {
+            "name": "15",
+            "value": 15
+          },
+          {
+            "name": "16",
+            "value": 16
+          },
+          {
+            "name": "17",
+            "value": 17
+          },
+          {
+            "name": "18",
+            "value": 18
+          },
+          {
+            "name": "19",
+            "value": 19
+          },
+          {
+            "name": "20",
+            "value": 20
+          },
+          {
+            "name": "21",
+            "value": 21
+          },
+          {
+            "name": "22",
+            "value": 22
+          },
+          {
+            "name": "23",
+            "value": 23
+          },
+          {
+            "name": "24",
+            "value": 24
+          },
+          {
+            "name": "25",
+            "value": 25
+          },
+          {
+            "name": "26",
+            "value": 26
+          },
+          {
+            "name": "27",
+            "value": 27
+          },
+          {
+            "name": "28",
+            "value": 28
+          },
+          {
+            "name": "29",
+            "value": 29
+          },
+          {
+            "name": "30",
+            "value": 30
+          },
+          {
+            "name": "31",
+            "value": 31
+          },
+          {
+            "name": "32",
+            "value": 32
+          },
+          {
+            "name": "33",
+            "value": 33
+          },
+          {
+            "name": "34",
+            "value": 34
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ornm",
+        "label": "Ornamentos"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "smcp",
+        "label": "Versaletes"
+      },
+      {
+        "name": "Stylistic Set 1",
+        "options": [
+          {
+            "name": "Stylistic Set 1",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Stylistic Set 2",
+        "options": [
+          {
+            "name": "Stylistic Set 2",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Stylistic Set 3",
+        "options": [
+          {
+            "name": "Stylistic Set 3",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3"
+      },
+      {
+        "name": "Stylistic Set 4",
+        "options": [
+          {
+            "name": "Stylistic Set 4",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4"
+      },
+      {
+        "name": "Stylistic Set 5",
+        "options": [
+          {
+            "name": "Stylistic Set 5",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5"
+      },
+      {
+        "name": "Stylistic Set 6",
+        "options": [
+          {
+            "name": "Stylistic Set 6",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6"
+      },
+      {
+        "name": "Stylistic Set 7",
+        "options": [
+          {
+            "name": "Stylistic Set 7",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7"
+      },
+      {
+        "name": "Stylistic Set 8",
+        "options": [
+          {
+            "name": "Stylistic Set 8",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": false,
+    "postscript": "Minion3-Regular",
+    "style": "Regular"
+  },
+  {
+    "bold": true,
+    "family": "Minion 3",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          },
+          {
+            "name": "Alternate 9",
+            "value": 9
+          },
+          {
+            "name": "Alternate 10",
+            "value": 10
+          },
+          {
+            "name": "Alternate 11",
+            "value": 11
+          },
+          {
+            "name": "Alternate 12",
+            "value": 12
+          },
+          {
+            "name": "Alternate 13",
+            "value": 13
+          },
+          {
+            "name": "Alternate 14",
+            "value": 14
+          },
+          {
+            "name": "Alternate 15",
+            "value": 15
+          },
+          {
+            "name": "Alternate 16",
+            "value": 16
+          },
+          {
+            "name": "Alternate 17",
+            "value": 17
+          },
+          {
+            "name": "Alternate 18",
+            "value": 18
+          },
+          {
+            "name": "Alternate 19",
+            "value": 19
+          },
+          {
+            "name": "Alternate 20",
+            "value": 20
+          },
+          {
+            "name": "Alternate 21",
+            "value": 21
+          },
+          {
+            "name": "Alternate 22",
+            "value": 22
+          },
+          {
+            "name": "Alternate 23",
+            "value": 23
+          },
+          {
+            "name": "Alternate 24",
+            "value": 24
+          },
+          {
+            "name": "Alternate 25",
+            "value": 25
+          },
+          {
+            "name": "Alternate 26",
+            "value": 26
+          },
+          {
+            "name": "Alternate 27",
+            "value": 27
+          },
+          {
+            "name": "Alternate 28",
+            "value": 28
+          },
+          {
+            "name": "Alternate 29",
+            "value": 29
+          },
+          {
+            "name": "Alternate 30",
+            "value": 30
+          },
+          {
+            "name": "Alternate 31",
+            "value": 31
+          },
+          {
+            "name": "Alternate 32",
+            "value": 32
+          },
+          {
+            "name": "Alternate 33",
+            "value": 33
+          },
+          {
+            "name": "Alternate 34",
+            "value": 34
+          },
+          {
+            "name": "Alternate 35",
+            "value": 35
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes"
+      },
+      {
+        "name": "Contextual Alternates",
+        "options": [
+          {
+            "name": "Contextual Alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "calt",
+        "label": "Alternativas contextuais"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Character Variant 1",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv01",
+        "label": "Character Variant 1"
+      },
+      {
+        "name": "Character Variant 2",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv02",
+        "label": "Character Variant 2"
+      },
+      {
+        "name": "Character Variant 3",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv03",
+        "label": "Character Variant 3"
+      },
+      {
+        "name": "Character Variant 4",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv04",
+        "label": "Character Variant 4"
+      },
+      {
+        "name": "Character Variant 5",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv05",
+        "label": "Character Variant 5"
+      },
+      {
+        "name": "Character Variant 6",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv06",
+        "label": "Character Variant 6"
+      },
+      {
+        "name": "Character Variant 7",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv07",
+        "label": "Character Variant 7"
+      },
+      {
+        "name": "Character Variant 8",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv08",
+        "label": "Character Variant 8"
+      },
+      {
+        "name": "Character Variant 9",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv09",
+        "label": "Character Variant 9"
+      },
+      {
+        "name": "Rare Ligatures",
+        "options": [
+          {
+            "name": "Rare Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "fina",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "fina",
+        "label": "Formas finais"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "On",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "hist",
+        "label": "Formas históricas"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Ornaments",
+        "options": [
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          },
+          {
+            "name": "6",
+            "value": 6
+          },
+          {
+            "name": "7",
+            "value": 7
+          },
+          {
+            "name": "8",
+            "value": 8
+          },
+          {
+            "name": "9",
+            "value": 9
+          },
+          {
+            "name": "10",
+            "value": 10
+          },
+          {
+            "name": "11",
+            "value": 11
+          },
+          {
+            "name": "12",
+            "value": 12
+          },
+          {
+            "name": "13",
+            "value": 13
+          },
+          {
+            "name": "14",
+            "value": 14
+          },
+          {
+            "name": "15",
+            "value": 15
+          },
+          {
+            "name": "16",
+            "value": 16
+          },
+          {
+            "name": "17",
+            "value": 17
+          },
+          {
+            "name": "18",
+            "value": 18
+          },
+          {
+            "name": "19",
+            "value": 19
+          },
+          {
+            "name": "20",
+            "value": 20
+          },
+          {
+            "name": "21",
+            "value": 21
+          },
+          {
+            "name": "22",
+            "value": 22
+          },
+          {
+            "name": "23",
+            "value": 23
+          },
+          {
+            "name": "24",
+            "value": 24
+          },
+          {
+            "name": "25",
+            "value": 25
+          },
+          {
+            "name": "26",
+            "value": 26
+          },
+          {
+            "name": "27",
+            "value": 27
+          },
+          {
+            "name": "28",
+            "value": 28
+          },
+          {
+            "name": "29",
+            "value": 29
+          },
+          {
+            "name": "30",
+            "value": 30
+          },
+          {
+            "name": "31",
+            "value": 31
+          },
+          {
+            "name": "32",
+            "value": 32
+          },
+          {
+            "name": "33",
+            "value": 33
+          },
+          {
+            "name": "34",
+            "value": 34
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ornm",
+        "label": "Ornamentos"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "smcp",
+        "label": "Versaletes"
+      },
+      {
+        "name": "Stylistic Set 1",
+        "options": [
+          {
+            "name": "Stylistic Set 1",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Stylistic Set 2",
+        "options": [
+          {
+            "name": "Stylistic Set 2",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Stylistic Set 3",
+        "options": [
+          {
+            "name": "Stylistic Set 3",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3"
+      },
+      {
+        "name": "Stylistic Set 4",
+        "options": [
+          {
+            "name": "Stylistic Set 4",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4"
+      },
+      {
+        "name": "Stylistic Set 5",
+        "options": [
+          {
+            "name": "Stylistic Set 5",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5"
+      },
+      {
+        "name": "Stylistic Set 6",
+        "options": [
+          {
+            "name": "Stylistic Set 6",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6"
+      },
+      {
+        "name": "Stylistic Set 7",
+        "options": [
+          {
+            "name": "Stylistic Set 7",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7"
+      },
+      {
+        "name": "Stylistic Set 8",
+        "options": [
+          {
+            "name": "Stylistic Set 8",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": false,
+    "postscript": "Minion3-Bold",
+    "style": "Bold"
+  },
+  {
+    "bold": false,
+    "family": "Minion 3",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          },
+          {
+            "name": "Alternate 9",
+            "value": 9
+          },
+          {
+            "name": "Alternate 10",
+            "value": 10
+          },
+          {
+            "name": "Alternate 11",
+            "value": 11
+          },
+          {
+            "name": "Alternate 12",
+            "value": 12
+          },
+          {
+            "name": "Alternate 13",
+            "value": 13
+          },
+          {
+            "name": "Alternate 14",
+            "value": 14
+          },
+          {
+            "name": "Alternate 15",
+            "value": 15
+          },
+          {
+            "name": "Alternate 16",
+            "value": 16
+          },
+          {
+            "name": "Alternate 17",
+            "value": 17
+          },
+          {
+            "name": "Alternate 18",
+            "value": 18
+          },
+          {
+            "name": "Alternate 19",
+            "value": 19
+          },
+          {
+            "name": "Alternate 20",
+            "value": 20
+          },
+          {
+            "name": "Alternate 21",
+            "value": 21
+          },
+          {
+            "name": "Alternate 22",
+            "value": 22
+          },
+          {
+            "name": "Alternate 23",
+            "value": 23
+          },
+          {
+            "name": "Alternate 24",
+            "value": 24
+          },
+          {
+            "name": "Alternate 25",
+            "value": 25
+          },
+          {
+            "name": "Alternate 26",
+            "value": 26
+          },
+          {
+            "name": "Alternate 27",
+            "value": 27
+          },
+          {
+            "name": "Alternate 28",
+            "value": 28
+          },
+          {
+            "name": "Alternate 29",
+            "value": 29
+          },
+          {
+            "name": "Alternate 30",
+            "value": 30
+          },
+          {
+            "name": "Alternate 31",
+            "value": 31
+          },
+          {
+            "name": "Alternate 32",
+            "value": 32
+          },
+          {
+            "name": "Alternate 33",
+            "value": 33
+          },
+          {
+            "name": "Alternate 34",
+            "value": 34
+          },
+          {
+            "name": "Alternate 35",
+            "value": 35
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Contextual Alternates",
+        "options": [
+          {
+            "name": "Contextual Alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "calt",
+        "label": "Alternativas contextuais"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Character Variant 1",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv01",
+        "label": "Character Variant 1"
+      },
+      {
+        "name": "Character Variant 2",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv02",
+        "label": "Character Variant 2"
+      },
+      {
+        "name": "Character Variant 3",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv03",
+        "label": "Character Variant 3"
+      },
+      {
+        "name": "Character Variant 4",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv04",
+        "label": "Character Variant 4"
+      },
+      {
+        "name": "Character Variant 5",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv05",
+        "label": "Character Variant 5"
+      },
+      {
+        "name": "Character Variant 6",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv06",
+        "label": "Character Variant 6"
+      },
+      {
+        "name": "Character Variant 7",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv07",
+        "label": "Character Variant 7"
+      },
+      {
+        "name": "Character Variant 8",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv08",
+        "label": "Character Variant 8"
+      },
+      {
+        "name": "Rare Ligatures",
+        "options": [
+          {
+            "name": "Rare Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "fina",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "fina",
+        "label": "Formas finais"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "On",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "hist",
+        "label": "Formas históricas"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Ornaments",
+        "options": [
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          },
+          {
+            "name": "6",
+            "value": 6
+          },
+          {
+            "name": "7",
+            "value": 7
+          },
+          {
+            "name": "8",
+            "value": 8
+          },
+          {
+            "name": "9",
+            "value": 9
+          },
+          {
+            "name": "10",
+            "value": 10
+          },
+          {
+            "name": "11",
+            "value": 11
+          },
+          {
+            "name": "12",
+            "value": 12
+          },
+          {
+            "name": "13",
+            "value": 13
+          },
+          {
+            "name": "14",
+            "value": 14
+          },
+          {
+            "name": "15",
+            "value": 15
+          },
+          {
+            "name": "16",
+            "value": 16
+          },
+          {
+            "name": "17",
+            "value": 17
+          },
+          {
+            "name": "18",
+            "value": 18
+          },
+          {
+            "name": "19",
+            "value": 19
+          },
+          {
+            "name": "20",
+            "value": 20
+          },
+          {
+            "name": "21",
+            "value": 21
+          },
+          {
+            "name": "22",
+            "value": 22
+          },
+          {
+            "name": "23",
+            "value": 23
+          },
+          {
+            "name": "24",
+            "value": 24
+          },
+          {
+            "name": "25",
+            "value": 25
+          },
+          {
+            "name": "26",
+            "value": 26
+          },
+          {
+            "name": "27",
+            "value": 27
+          },
+          {
+            "name": "28",
+            "value": 28
+          },
+          {
+            "name": "29",
+            "value": 29
+          },
+          {
+            "name": "30",
+            "value": 30
+          },
+          {
+            "name": "31",
+            "value": 31
+          },
+          {
+            "name": "32",
+            "value": 32
+          },
+          {
+            "name": "33",
+            "value": 33
+          },
+          {
+            "name": "34",
+            "value": 34
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ornm",
+        "label": "Ornamentos"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Stylistic Set 1",
+        "options": [
+          {
+            "name": "Stylistic Set 1",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Stylistic Set 2",
+        "options": [
+          {
+            "name": "Stylistic Set 2",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Stylistic Set 3",
+        "options": [
+          {
+            "name": "Stylistic Set 3",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3"
+      },
+      {
+        "name": "Stylistic Set 4",
+        "options": [
+          {
+            "name": "Stylistic Set 4",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4"
+      },
+      {
+        "name": "Stylistic Set 5",
+        "options": [
+          {
+            "name": "Stylistic Set 5",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5"
+      },
+      {
+        "name": "Stylistic Set 6",
+        "options": [
+          {
+            "name": "Stylistic Set 6",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6"
+      },
+      {
+        "name": "Stylistic Set 7",
+        "options": [
+          {
+            "name": "Stylistic Set 7",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7"
+      },
+      {
+        "name": "Stylistic Set 8",
+        "options": [
+          {
+            "name": "Stylistic Set 8",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Swash Alternates",
+        "options": [
+          {
+            "name": "Swash Alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "swsh",
+        "label": "Letras ornamentais"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": true,
+    "postscript": "Minion3-Italic",
+    "style": "Italic"
+  },
+  {
+    "bold": false,
+    "family": "Source Serif 4",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          },
+          {
+            "name": "Alternate 9",
+            "value": 9
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "smcp",
+        "label": "Versaletes"
+      },
+      {
+        "name": "Cyrillic: Bulgarian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Bulgarian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Cyrillic: Serbian and Macedonian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Serbian and Macedonian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": false,
+    "postscript": "SourceSerif4-Regular",
+    "style": "Regular"
+  },
+  {
+    "bold": true,
+    "family": "Source Serif 4",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          },
+          {
+            "name": "Alternate 9",
+            "value": 9
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "c2sc",
+        "label": "Maiúsculas em versaletes"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Small Capitals",
+        "options": [
+          {
+            "name": "Small Capitals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "smcp",
+        "label": "Versaletes"
+      },
+      {
+        "name": "Cyrillic: Bulgarian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Bulgarian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Cyrillic: Serbian and Macedonian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Serbian and Macedonian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": false,
+    "postscript": "SourceSerif4-Bold",
+    "style": "Bold"
+  },
+  {
+    "bold": false,
+    "family": "Source Serif 4",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Cyrillic: Bulgarian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Bulgarian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Cyrillic: Serbian and Macedonian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Serbian and Macedonian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Stylistic Set 3",
+        "options": [
+          {
+            "name": "Stylistic Set 3",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": true,
+    "postscript": "SourceSerif4-Italic",
+    "style": "Italic"
+  },
+  {
+    "bold": false,
+    "family": "Zapf Dingbats",
+    "features": [],
+    "italic": false,
+    "postscript": "ZapfDingbatsITC",
+    "style": "Regular"
+  },
+  {
+    "bold": false,
+    "family": "Zapf Dingbats",
+    "features": [],
+    "italic": false,
+    "postscript": "ZapfDingbatsITC",
+    "style": "Regular"
+  },
+  {
+    "bold": false,
+    "family": "Zapf Dingbats",
+    "features": [],
+    "italic": false,
+    "postscript": "ZapfDingbatsITC",
+    "style": "Regular"
+  },
+  {
+    "bold": true,
+    "family": "Minion 3",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          },
+          {
+            "name": "Alternate 9",
+            "value": 9
+          },
+          {
+            "name": "Alternate 10",
+            "value": 10
+          },
+          {
+            "name": "Alternate 11",
+            "value": 11
+          },
+          {
+            "name": "Alternate 12",
+            "value": 12
+          },
+          {
+            "name": "Alternate 13",
+            "value": 13
+          },
+          {
+            "name": "Alternate 14",
+            "value": 14
+          },
+          {
+            "name": "Alternate 15",
+            "value": 15
+          },
+          {
+            "name": "Alternate 16",
+            "value": 16
+          },
+          {
+            "name": "Alternate 17",
+            "value": 17
+          },
+          {
+            "name": "Alternate 18",
+            "value": 18
+          },
+          {
+            "name": "Alternate 19",
+            "value": 19
+          },
+          {
+            "name": "Alternate 20",
+            "value": 20
+          },
+          {
+            "name": "Alternate 21",
+            "value": 21
+          },
+          {
+            "name": "Alternate 22",
+            "value": 22
+          },
+          {
+            "name": "Alternate 23",
+            "value": 23
+          },
+          {
+            "name": "Alternate 24",
+            "value": 24
+          },
+          {
+            "name": "Alternate 25",
+            "value": 25
+          },
+          {
+            "name": "Alternate 26",
+            "value": 26
+          },
+          {
+            "name": "Alternate 27",
+            "value": 27
+          },
+          {
+            "name": "Alternate 28",
+            "value": 28
+          },
+          {
+            "name": "Alternate 29",
+            "value": 29
+          },
+          {
+            "name": "Alternate 30",
+            "value": 30
+          },
+          {
+            "name": "Alternate 31",
+            "value": 31
+          },
+          {
+            "name": "Alternate 32",
+            "value": 32
+          },
+          {
+            "name": "Alternate 33",
+            "value": 33
+          },
+          {
+            "name": "Alternate 34",
+            "value": 34
+          },
+          {
+            "name": "Alternate 35",
+            "value": 35
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Contextual Alternates",
+        "options": [
+          {
+            "name": "Contextual Alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "calt",
+        "label": "Alternativas contextuais"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Character Variant 1",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv01",
+        "label": "Character Variant 1"
+      },
+      {
+        "name": "Character Variant 2",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv02",
+        "label": "Character Variant 2"
+      },
+      {
+        "name": "Character Variant 3",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv03",
+        "label": "Character Variant 3"
+      },
+      {
+        "name": "Character Variant 4",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv04",
+        "label": "Character Variant 4"
+      },
+      {
+        "name": "Character Variant 5",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv05",
+        "label": "Character Variant 5"
+      },
+      {
+        "name": "Character Variant 6",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv06",
+        "label": "Character Variant 6"
+      },
+      {
+        "name": "Character Variant 7",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv07",
+        "label": "Character Variant 7"
+      },
+      {
+        "name": "Character Variant 8",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "cv08",
+        "label": "Character Variant 8"
+      },
+      {
+        "name": "Rare Ligatures",
+        "options": [
+          {
+            "name": "Rare Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dlig",
+        "label": "Ligaturas discricionárias"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "fina",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "fina",
+        "label": "Formas finais"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "On",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "hist",
+        "label": "Formas históricas"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Ornaments",
+        "options": [
+          {
+            "name": "1",
+            "value": 1
+          },
+          {
+            "name": "2",
+            "value": 2
+          },
+          {
+            "name": "3",
+            "value": 3
+          },
+          {
+            "name": "4",
+            "value": 4
+          },
+          {
+            "name": "5",
+            "value": 5
+          },
+          {
+            "name": "6",
+            "value": 6
+          },
+          {
+            "name": "7",
+            "value": 7
+          },
+          {
+            "name": "8",
+            "value": 8
+          },
+          {
+            "name": "9",
+            "value": 9
+          },
+          {
+            "name": "10",
+            "value": 10
+          },
+          {
+            "name": "11",
+            "value": 11
+          },
+          {
+            "name": "12",
+            "value": 12
+          },
+          {
+            "name": "13",
+            "value": 13
+          },
+          {
+            "name": "14",
+            "value": 14
+          },
+          {
+            "name": "15",
+            "value": 15
+          },
+          {
+            "name": "16",
+            "value": 16
+          },
+          {
+            "name": "17",
+            "value": 17
+          },
+          {
+            "name": "18",
+            "value": 18
+          },
+          {
+            "name": "19",
+            "value": 19
+          },
+          {
+            "name": "20",
+            "value": 20
+          },
+          {
+            "name": "21",
+            "value": 21
+          },
+          {
+            "name": "22",
+            "value": 22
+          },
+          {
+            "name": "23",
+            "value": 23
+          },
+          {
+            "name": "24",
+            "value": 24
+          },
+          {
+            "name": "25",
+            "value": 25
+          },
+          {
+            "name": "26",
+            "value": 26
+          },
+          {
+            "name": "27",
+            "value": 27
+          },
+          {
+            "name": "28",
+            "value": 28
+          },
+          {
+            "name": "29",
+            "value": 29
+          },
+          {
+            "name": "30",
+            "value": 30
+          },
+          {
+            "name": "31",
+            "value": 31
+          },
+          {
+            "name": "32",
+            "value": 32
+          },
+          {
+            "name": "33",
+            "value": 33
+          },
+          {
+            "name": "34",
+            "value": 34
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ornm",
+        "label": "Ornamentos"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Stylistic Set 1",
+        "options": [
+          {
+            "name": "Stylistic Set 1",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Stylistic Set 2",
+        "options": [
+          {
+            "name": "Stylistic Set 2",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Stylistic Set 3",
+        "options": [
+          {
+            "name": "Stylistic Set 3",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3"
+      },
+      {
+        "name": "Stylistic Set 4",
+        "options": [
+          {
+            "name": "Stylistic Set 4",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss04",
+        "label": "Conjunto estilístico 4"
+      },
+      {
+        "name": "Stylistic Set 5",
+        "options": [
+          {
+            "name": "Stylistic Set 5",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss05",
+        "label": "Conjunto estilístico 5"
+      },
+      {
+        "name": "Stylistic Set 6",
+        "options": [
+          {
+            "name": "Stylistic Set 6",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss06",
+        "label": "Conjunto estilístico 6"
+      },
+      {
+        "name": "Stylistic Set 7",
+        "options": [
+          {
+            "name": "Stylistic Set 7",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss07",
+        "label": "Conjunto estilístico 7"
+      },
+      {
+        "name": "Stylistic Set 8",
+        "options": [
+          {
+            "name": "Stylistic Set 8",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss08",
+        "label": "Conjunto estilístico 8"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Swash Alternates",
+        "options": [
+          {
+            "name": "Swash Alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "swsh",
+        "label": "Letras ornamentais"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": true,
+    "postscript": "Minion3-BoldItalic",
+    "style": "Bold Italic"
+  },
+  {
+    "bold": true,
+    "family": "Source Serif 4",
+    "features": [
+      {
+        "name": "Alternates",
+        "options": [
+          {
+            "name": "Alternate 1",
+            "value": 1
+          },
+          {
+            "name": "Alternate 2",
+            "value": 2
+          },
+          {
+            "name": "Alternate 3",
+            "value": 3
+          },
+          {
+            "name": "Alternate 4",
+            "value": 4
+          },
+          {
+            "name": "Alternate 5",
+            "value": 5
+          },
+          {
+            "name": "Alternate 6",
+            "value": 6
+          },
+          {
+            "name": "Alternate 7",
+            "value": 7
+          },
+          {
+            "name": "Alternate 8",
+            "value": 8
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "aalt",
+        "label": "Glifos alternativos"
+      },
+      {
+        "name": "Capital Forms",
+        "options": [
+          {
+            "name": "Capital Forms",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "case",
+        "label": "Pontuação para maiúsculas"
+      },
+      {
+        "name": "ccmp",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ccmp",
+        "label": "Composição de caracteres"
+      },
+      {
+        "name": "Denominators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "dnom",
+        "label": "Denominadores"
+      },
+      {
+        "name": "Diagonal",
+        "options": [
+          {
+            "name": "Diagonal",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "frac",
+        "label": "Frações"
+      },
+      {
+        "name": "No Kerning",
+        "options": [
+          {
+            "name": "No Kerning",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "kern",
+        "label": "Ajuste entre pares"
+      },
+      {
+        "name": "Common Ligatures",
+        "options": [
+          {
+            "name": "Common Ligatures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "liga",
+        "label": "Ligaturas comuns"
+      },
+      {
+        "name": "Lining Figures",
+        "options": [
+          {
+            "name": "Lining Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "lnum",
+        "label": "Números alinhados"
+      },
+      {
+        "name": "locl",
+        "options": [],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "locl",
+        "label": "Formas localizadas"
+      },
+      {
+        "name": "mark",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mark",
+        "label": "Posicionamento de marcas"
+      },
+      {
+        "name": "mkmk",
+        "options": [],
+        "tables": [
+          "GPOS"
+        ],
+        "tag": "mkmk",
+        "label": "Marcas sobre marcas"
+      },
+      {
+        "name": "Numerators",
+        "options": [
+          {
+            "name": "On",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "numr",
+        "label": "Numeradores"
+      },
+      {
+        "name": "Old-Style Figures",
+        "options": [
+          {
+            "name": "Old-Style Figures",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "onum",
+        "label": "Números antigos"
+      },
+      {
+        "name": "Ordinals",
+        "options": [
+          {
+            "name": "Ordinals",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ordn",
+        "label": "Ordinais"
+      },
+      {
+        "name": "Proportional Numbers",
+        "options": [
+          {
+            "name": "Proportional Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "pnum",
+        "label": "Números proporcionais"
+      },
+      {
+        "name": "Scientific Inferiors",
+        "options": [
+          {
+            "name": "Scientific Inferiors",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sinf",
+        "label": "Inferiores científicos"
+      },
+      {
+        "name": "Cyrillic: Bulgarian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Bulgarian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss01",
+        "label": "Conjunto estilístico 1"
+      },
+      {
+        "name": "Cyrillic: Serbian and Macedonian alternates",
+        "options": [
+          {
+            "name": "Cyrillic: Serbian and Macedonian alternates",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss02",
+        "label": "Conjunto estilístico 2"
+      },
+      {
+        "name": "Stylistic Set 3",
+        "options": [
+          {
+            "name": "Stylistic Set 3",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "ss03",
+        "label": "Conjunto estilístico 3"
+      },
+      {
+        "name": "Inferiors/Subscripts",
+        "options": [
+          {
+            "name": "Inferiors/Subscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "subs",
+        "label": "Subscritos"
+      },
+      {
+        "name": "Superiors/Superscripts",
+        "options": [
+          {
+            "name": "Superiors/Superscripts",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "sups",
+        "label": "Sobrescritos"
+      },
+      {
+        "name": "Monospaced Numbers",
+        "options": [
+          {
+            "name": "Monospaced Numbers",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "tnum",
+        "label": "Números tabulares"
+      },
+      {
+        "name": "Slashed Zero",
+        "options": [
+          {
+            "name": "Slashed Zero",
+            "value": 1
+          }
+        ],
+        "tables": [
+          "GSUB"
+        ],
+        "tag": "zero",
+        "label": "Zero cortado"
+      }
+    ],
+    "italic": true,
+    "postscript": "SourceSerif4-BoldItalic",
+    "style": "Bold Italic"
+  },
+  {
+    "bold": false,
+    "family": "Zapf Dingbats",
+    "features": [],
+    "italic": false,
+    "postscript": "ZapfDingbatsITC",
+    "style": "Regular"
+  }
+]

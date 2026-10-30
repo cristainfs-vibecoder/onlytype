@@ -1,0 +1,1653 @@
+{
+  "date": "2026-10-24",
+  "scope": "Idioma: três propriedades do CTextPr.Lang",
+  "figmaOnly": true,
+  "implementationChanged": false,
+  "frames": {
+    "createdNodeIds": [
+      "VariableID:318:13848",
+      "VariableID:318:13849",
+      "VariableID:318:13850",
+      "VariableID:318:13851",
+      "VariableID:318:13852",
+      "VariableID:318:13853",
+      "VariableID:318:13854",
+      "VariableID:318:13855",
+      "VariableID:318:13856",
+      "VariableID:318:13857",
+      "VariableID:318:13858",
+      "318:13879",
+      "318:13880",
+      "318:13881",
+      "318:13882",
+      "318:13884",
+      "318:13885",
+      "318:13886",
+      "318:13890",
+      "318:13887",
+      "318:13888",
+      "318:13891",
+      "318:13897",
+      "318:13903",
+      "318:13909",
+      "318:13915",
+      "318:13921",
+      "318:13927",
+      "318:13933",
+      "318:13939",
+      "318:13945",
+      "318:13951",
+      "318:13957",
+      "318:13963",
+      "318:13974",
+      "318:13971",
+      "318:13972",
+      "318:13975",
+      "318:13981",
+      "318:13992",
+      "318:14018",
+      "318:14019",
+      "318:14020",
+      "318:14024",
+      "318:14021",
+      "318:14022",
+      "318:14025",
+      "318:14031",
+      "318:14037",
+      "318:14043",
+      "318:14049",
+      "318:14055",
+      "318:14061",
+      "318:14067",
+      "318:14073",
+      "318:14079",
+      "318:14085",
+      "318:14091",
+      "318:14097",
+      "318:14108",
+      "318:14105",
+      "318:14106",
+      "318:14109",
+      "318:14115",
+      "318:14126",
+      "318:14002",
+      "318:14007",
+      "318:14016",
+      "318:14152",
+      "318:14153",
+      "318:14154",
+      "318:14158",
+      "318:14155",
+      "318:14156",
+      "318:14159",
+      "318:14165",
+      "318:14171",
+      "318:14177",
+      "318:14183",
+      "318:14189",
+      "318:14195",
+      "318:14201",
+      "318:14207",
+      "318:14213",
+      "318:14219",
+      "318:14225",
+      "318:14231",
+      "318:14242",
+      "318:14239",
+      "318:14240",
+      "318:14243",
+      "318:14249",
+      "318:14260",
+      "318:14136",
+      "318:14141",
+      "318:14150",
+      "318:14270",
+      "318:14271",
+      "318:14272",
+      "318:14273",
+      "318:14275",
+      "318:14276",
+      "318:14277",
+      "318:14281",
+      "318:14278",
+      "318:14279",
+      "318:14282",
+      "318:14288",
+      "318:14294",
+      "318:14300",
+      "318:14306",
+      "318:14312",
+      "318:14318",
+      "318:14324",
+      "318:14330",
+      "318:14336",
+      "318:14342",
+      "318:14348",
+      "318:14354",
+      "318:14365",
+      "318:14362",
+      "318:14363",
+      "318:14366",
+      "318:14372",
+      "318:14383",
+      "318:14409",
+      "318:14410",
+      "318:14411",
+      "318:14415",
+      "318:14412",
+      "318:14413",
+      "318:14416",
+      "318:14422",
+      "318:14428",
+      "318:14434",
+      "318:14440",
+      "318:14446",
+      "318:14452",
+      "318:14458",
+      "318:14464",
+      "318:14470",
+      "318:14476",
+      "318:14482",
+      "318:14488",
+      "318:14499",
+      "318:14496",
+      "318:14497",
+      "318:14500",
+      "318:14506",
+      "318:14517",
+      "318:14393",
+      "318:14398",
+      "318:14407",
+      "318:14543",
+      "318:14544",
+      "318:14545",
+      "318:14549",
+      "318:14546",
+      "318:14547",
+      "318:14550",
+      "318:14556",
+      "318:14562",
+      "318:14568",
+      "318:14574",
+      "318:14580",
+      "318:14586",
+      "318:14592",
+      "318:14598",
+      "318:14604",
+      "318:14610",
+      "318:14616",
+      "318:14622",
+      "318:14633",
+      "318:14630",
+      "318:14631",
+      "318:14634",
+      "318:14640",
+      "318:14651",
+      "318:14527",
+      "318:14532",
+      "318:14541",
+      "318:14661",
+      "318:14662",
+      "318:14663",
+      "318:14665",
+      "318:14666",
+      "318:14667",
+      "318:14671",
+      "318:14668",
+      "318:14669",
+      "318:14672",
+      "318:14678",
+      "318:14684",
+      "318:14690",
+      "318:14696",
+      "318:14702",
+      "318:14708",
+      "318:14714",
+      "318:14720",
+      "318:14726",
+      "318:14732",
+      "318:14738",
+      "318:14744",
+      "318:14755",
+      "318:14752",
+      "318:14753",
+      "318:14756",
+      "318:14762",
+      "318:14773",
+      "318:14799",
+      "318:14800",
+      "318:14801",
+      "318:14805",
+      "318:14802",
+      "318:14803",
+      "318:14806",
+      "318:14812",
+      "318:14818",
+      "318:14824",
+      "318:14830",
+      "318:14836",
+      "318:14842",
+      "318:14848",
+      "318:14854",
+      "318:14860",
+      "318:14866",
+      "318:14872",
+      "318:14878",
+      "318:14889",
+      "318:14886",
+      "318:14887",
+      "318:14890",
+      "318:14896",
+      "318:14907",
+      "318:14783",
+      "318:14788",
+      "318:14797",
+      "318:14933",
+      "318:14934",
+      "318:14935",
+      "318:14939",
+      "318:14936",
+      "318:14937",
+      "318:14940",
+      "318:14946",
+      "318:14952",
+      "318:14958",
+      "318:14964",
+      "318:14970",
+      "318:14976",
+      "318:14982",
+      "318:14988",
+      "318:14994",
+      "318:15000",
+      "318:15006",
+      "318:15012",
+      "318:15023",
+      "318:15020",
+      "318:15021",
+      "318:15024",
+      "318:15030",
+      "318:15041",
+      "318:14917",
+      "318:14922",
+      "318:14931",
+      "318:15051",
+      "318:15052",
+      "318:15053",
+      "318:15055",
+      "318:15056",
+      "318:15057",
+      "318:15061",
+      "318:15058",
+      "318:15059",
+      "318:15062",
+      "318:15068",
+      "318:15074",
+      "318:15080",
+      "318:15086",
+      "318:15092",
+      "318:15098",
+      "318:15104",
+      "318:15110",
+      "318:15116",
+      "318:15122",
+      "318:15128",
+      "318:15134",
+      "318:15145",
+      "318:15142",
+      "318:15143",
+      "318:15146",
+      "318:15152",
+      "318:15163",
+      "318:15189",
+      "318:15190",
+      "318:15191",
+      "318:15195",
+      "318:15192",
+      "318:15193",
+      "318:15196",
+      "318:15202",
+      "318:15208",
+      "318:15214",
+      "318:15220",
+      "318:15226",
+      "318:15232",
+      "318:15238",
+      "318:15244",
+      "318:15250",
+      "318:15256",
+      "318:15262",
+      "318:15268",
+      "318:15279",
+      "318:15276",
+      "318:15277",
+      "318:15280",
+      "318:15286",
+      "318:15297",
+      "318:15173",
+      "318:15178",
+      "318:15187",
+      "318:15323",
+      "318:15324",
+      "318:15325",
+      "318:15329",
+      "318:15326",
+      "318:15327",
+      "318:15330",
+      "318:15336",
+      "318:15342",
+      "318:15348",
+      "318:15354",
+      "318:15360",
+      "318:15366",
+      "318:15372",
+      "318:15378",
+      "318:15384",
+      "318:15390",
+      "318:15396",
+      "318:15402",
+      "318:15413",
+      "318:15410",
+      "318:15411",
+      "318:15414",
+      "318:15420",
+      "318:15431",
+      "318:15307",
+      "318:15312",
+      "318:15321"
+    ],
+    "mutatedNodeIds": [
+      "59:1784",
+      "128:6411",
+      "59:1789",
+      "318:13888",
+      "318:13891",
+      "318:13897",
+      "318:13903",
+      "318:13909",
+      "318:13915",
+      "318:13921",
+      "318:13927",
+      "318:13933",
+      "318:13939",
+      "318:13945",
+      "318:13951",
+      "318:13957",
+      "318:13963",
+      "318:13972",
+      "318:13975",
+      "318:13981",
+      "318:14002",
+      "318:14007",
+      "318:14016",
+      "318:14022",
+      "318:14025",
+      "318:14031",
+      "318:14037",
+      "318:14043",
+      "318:14049",
+      "318:14055",
+      "318:14061",
+      "318:14067",
+      "318:14073",
+      "318:14079",
+      "318:14085",
+      "318:14091",
+      "318:14097",
+      "318:14106",
+      "318:14109",
+      "318:14115",
+      "318:14136",
+      "318:14141",
+      "318:14150",
+      "318:14156",
+      "318:14159",
+      "318:14165",
+      "318:14171",
+      "318:14177",
+      "318:14183",
+      "318:14189",
+      "318:14195",
+      "318:14201",
+      "318:14207",
+      "318:14213",
+      "318:14219",
+      "318:14225",
+      "318:14231",
+      "318:14240",
+      "318:14243",
+      "318:14249",
+      "59:1610",
+      "318:13879",
+      "59:3527",
+      "129:6458",
+      "59:3532",
+      "318:14279",
+      "318:14282",
+      "318:14288",
+      "318:14294",
+      "318:14300",
+      "318:14306",
+      "318:14312",
+      "318:14318",
+      "318:14324",
+      "318:14330",
+      "318:14336",
+      "318:14342",
+      "318:14348",
+      "318:14354",
+      "318:14363",
+      "318:14366",
+      "318:14372",
+      "318:14393",
+      "318:14398",
+      "318:14407",
+      "318:14413",
+      "318:14416",
+      "318:14422",
+      "318:14428",
+      "318:14434",
+      "318:14440",
+      "318:14446",
+      "318:14452",
+      "318:14458",
+      "318:14464",
+      "318:14470",
+      "318:14476",
+      "318:14482",
+      "318:14488",
+      "318:14497",
+      "318:14500",
+      "318:14506",
+      "318:14527",
+      "318:14532",
+      "318:14541",
+      "318:14547",
+      "318:14550",
+      "318:14556",
+      "318:14562",
+      "318:14568",
+      "318:14574",
+      "318:14580",
+      "318:14586",
+      "318:14592",
+      "318:14598",
+      "318:14604",
+      "318:14610",
+      "318:14616",
+      "318:14622",
+      "318:14631",
+      "318:14634",
+      "318:14640",
+      "59:3353",
+      "318:14270",
+      "135:26060",
+      "135:26073",
+      "135:26061",
+      "318:14669",
+      "318:14672",
+      "318:14678",
+      "318:14684",
+      "318:14690",
+      "318:14696",
+      "318:14702",
+      "318:14708",
+      "318:14714",
+      "318:14720",
+      "318:14726",
+      "318:14732",
+      "318:14738",
+      "318:14744",
+      "318:14753",
+      "318:14756",
+      "318:14762",
+      "318:14783",
+      "318:14788",
+      "318:14797",
+      "318:14803",
+      "318:14806",
+      "318:14812",
+      "318:14818",
+      "318:14824",
+      "318:14830",
+      "318:14836",
+      "318:14842",
+      "318:14848",
+      "318:14854",
+      "318:14860",
+      "318:14866",
+      "318:14872",
+      "318:14878",
+      "318:14887",
+      "318:14890",
+      "318:14896",
+      "318:14917",
+      "318:14922",
+      "318:14931",
+      "318:14937",
+      "318:14940",
+      "318:14946",
+      "318:14952",
+      "318:14958",
+      "318:14964",
+      "318:14970",
+      "318:14976",
+      "318:14982",
+      "318:14988",
+      "318:14994",
+      "318:15000",
+      "318:15006",
+      "318:15012",
+      "318:15021",
+      "318:15024",
+      "318:15030",
+      "135:26044",
+      "135:26090",
+      "135:28136",
+      "135:28149",
+      "135:28137",
+      "318:15059",
+      "318:15062",
+      "318:15068",
+      "318:15074",
+      "318:15080",
+      "318:15086",
+      "318:15092",
+      "318:15098",
+      "318:15104",
+      "318:15110",
+      "318:15116",
+      "318:15122",
+      "318:15128",
+      "318:15134",
+      "318:15143",
+      "318:15146",
+      "318:15152",
+      "318:15173",
+      "318:15178",
+      "318:15187",
+      "318:15193",
+      "318:15196",
+      "318:15202",
+      "318:15208",
+      "318:15214",
+      "318:15220",
+      "318:15226",
+      "318:15232",
+      "318:15238",
+      "318:15244",
+      "318:15250",
+      "318:15256",
+      "318:15262",
+      "318:15268",
+      "318:15277",
+      "318:15280",
+      "318:15286",
+      "318:15307",
+      "318:15312",
+      "318:15321",
+      "318:15327",
+      "318:15330",
+      "318:15336",
+      "318:15342",
+      "318:15348",
+      "318:15354",
+      "318:15360",
+      "318:15366",
+      "318:15372",
+      "318:15378",
+      "318:15384",
+      "318:15390",
+      "318:15396",
+      "318:15402",
+      "318:15411",
+      "318:15414",
+      "318:15420",
+      "135:28120",
+      "135:28166",
+      "138:11711",
+      "138:12111",
+      "138:13665",
+      "138:13959",
+      "138:11730",
+      "138:11751",
+      "138:12130",
+      "138:12151",
+      "138:13684",
+      "138:13705",
+      "138:13978",
+      "138:13999",
+      "59:733",
+      "59:2507",
+      "135:24601",
+      "135:26677"
+    ],
+    "removedNodeIds": [
+      "59:1791",
+      "59:1782",
+      "59:1783",
+      "59:3534",
+      "59:3525",
+      "59:3526",
+      "135:26062",
+      "135:26058",
+      "135:26059",
+      "135:26091",
+      "135:28138",
+      "135:28134",
+      "135:28135",
+      "135:28167"
+    ],
+    "records": [
+      {
+        "root": "59:1610",
+        "title": "Latino",
+        "key": "latin",
+        "native": "Lang.Val",
+        "row": "318:13884",
+        "field": "59:1784",
+        "readOnly": "128:6411",
+        "more": "59:1789",
+        "choiceMenu": "318:13887",
+        "originMenu": "318:13971"
+      },
+      {
+        "root": "59:1610",
+        "title": "Leste asiático",
+        "key": "eastAsia",
+        "native": "Lang.EastAsia",
+        "row": "318:14018",
+        "field": "318:14002",
+        "readOnly": "318:14007",
+        "more": "318:14016",
+        "choiceMenu": "318:14021",
+        "originMenu": "318:14105"
+      },
+      {
+        "root": "59:1610",
+        "title": "Bidirecional",
+        "key": "bidi",
+        "native": "Lang.Bidi",
+        "row": "318:14152",
+        "field": "318:14136",
+        "readOnly": "318:14141",
+        "more": "318:14150",
+        "choiceMenu": "318:14155",
+        "originMenu": "318:14239"
+      },
+      {
+        "root": "59:3353",
+        "title": "Latino",
+        "key": "latin",
+        "native": "Lang.Val",
+        "row": "318:14275",
+        "field": "59:3527",
+        "readOnly": "129:6458",
+        "more": "59:3532",
+        "choiceMenu": "318:14278",
+        "originMenu": "318:14362"
+      },
+      {
+        "root": "59:3353",
+        "title": "Leste asiático",
+        "key": "eastAsia",
+        "native": "Lang.EastAsia",
+        "row": "318:14409",
+        "field": "318:14393",
+        "readOnly": "318:14398",
+        "more": "318:14407",
+        "choiceMenu": "318:14412",
+        "originMenu": "318:14496"
+      },
+      {
+        "root": "59:3353",
+        "title": "Bidirecional",
+        "key": "bidi",
+        "native": "Lang.Bidi",
+        "row": "318:14543",
+        "field": "318:14527",
+        "readOnly": "318:14532",
+        "more": "318:14541",
+        "choiceMenu": "318:14546",
+        "originMenu": "318:14630"
+      },
+      {
+        "root": "135:26044",
+        "title": "Latino",
+        "key": "latin",
+        "native": "Lang.Val",
+        "row": "318:14665",
+        "field": "135:26060",
+        "readOnly": "135:26073",
+        "more": "135:26061",
+        "choiceMenu": "318:14668",
+        "originMenu": "318:14752"
+      },
+      {
+        "root": "135:26044",
+        "title": "Leste asiático",
+        "key": "eastAsia",
+        "native": "Lang.EastAsia",
+        "row": "318:14799",
+        "field": "318:14783",
+        "readOnly": "318:14788",
+        "more": "318:14797",
+        "choiceMenu": "318:14802",
+        "originMenu": "318:14886"
+      },
+      {
+        "root": "135:26044",
+        "title": "Bidirecional",
+        "key": "bidi",
+        "native": "Lang.Bidi",
+        "row": "318:14933",
+        "field": "318:14917",
+        "readOnly": "318:14922",
+        "more": "318:14931",
+        "choiceMenu": "318:14936",
+        "originMenu": "318:15020"
+      },
+      {
+        "root": "135:28120",
+        "title": "Latino",
+        "key": "latin",
+        "native": "Lang.Val",
+        "row": "318:15055",
+        "field": "135:28136",
+        "readOnly": "135:28149",
+        "more": "135:28137",
+        "choiceMenu": "318:15058",
+        "originMenu": "318:15142"
+      },
+      {
+        "root": "135:28120",
+        "title": "Leste asiático",
+        "key": "eastAsia",
+        "native": "Lang.EastAsia",
+        "row": "318:15189",
+        "field": "318:15173",
+        "readOnly": "318:15178",
+        "more": "318:15187",
+        "choiceMenu": "318:15192",
+        "originMenu": "318:15276"
+      },
+      {
+        "root": "135:28120",
+        "title": "Bidirecional",
+        "key": "bidi",
+        "native": "Lang.Bidi",
+        "row": "318:15323",
+        "field": "318:15307",
+        "readOnly": "318:15312",
+        "more": "318:15321",
+        "choiceMenu": "318:15326",
+        "originMenu": "318:15410"
+      }
+    ],
+    "defaults": {
+      "eastAsia": "Chinês (simplificado, China)",
+      "eastAsiaOwn": false,
+      "bidi": "Árabe (Arábia Saudita)",
+      "bidiOwn": false
+    },
+    "confirmation": {
+      "commits": 8,
+      "discards": 4,
+      "newSites": 4
+    },
+    "nativeEvidence": [
+      "CLang.Copy/Merge/Set_FromObject",
+      "CStyle.Set_TextPr",
+      "ApiStyle.SetTextPr",
+      "ParagraphCollector.CheckLang",
+      "TextHyphenator.updateLang"
+    ],
+    "implementationChanged": false
+  },
+  "fixtures": {
+    "createdNodeIds": [],
+    "mutatedNodeIds": [
+      "138:12307",
+      "138:12334",
+      "138:12361",
+      "138:12388",
+      "138:12415",
+      "138:12454",
+      "138:12493",
+      "138:12520",
+      "138:12547",
+      "138:12574",
+      "138:12601",
+      "138:12640",
+      "138:14123",
+      "138:14150",
+      "138:14177",
+      "138:14204",
+      "138:14231",
+      "138:14270",
+      "138:14309",
+      "138:14336",
+      "138:14363",
+      "138:14390",
+      "138:14417",
+      "138:14456",
+      "138:12725",
+      "138:12824",
+      "138:14529",
+      "138:14628",
+      "318:13880",
+      "318:14271"
+    ],
+    "fixtures": 24,
+    "copies": 4,
+    "newKeys": [
+      "eastAsia",
+      "eastAsiaOwn",
+      "bidi",
+      "bidiOwn"
+    ],
+    "copyPolicy": "Caractere/Parágrafo preservam os idiomas; Numeração reinicializa o texto inativo"
+  },
+  "labels": {
+    "createdNodeIds": [],
+    "mutatedNodeIds": [
+      "318:13903",
+      "318:13909",
+      "318:13915",
+      "318:13921",
+      "318:13927",
+      "318:14037",
+      "318:14043",
+      "318:14049",
+      "318:14055",
+      "318:14061",
+      "318:14171",
+      "318:14177",
+      "318:14183",
+      "318:14189",
+      "318:14195",
+      "318:14294",
+      "318:14300",
+      "318:14306",
+      "318:14312",
+      "318:14318",
+      "318:14428",
+      "318:14434",
+      "318:14440",
+      "318:14446",
+      "318:14452",
+      "318:14562",
+      "318:14568",
+      "318:14574",
+      "318:14580",
+      "318:14586",
+      "318:14684",
+      "318:14690",
+      "318:14696",
+      "318:14702",
+      "318:14708",
+      "318:14818",
+      "318:14824",
+      "318:14830",
+      "318:14836",
+      "318:14842",
+      "318:14952",
+      "318:14958",
+      "318:14964",
+      "318:14970",
+      "318:14976",
+      "318:15074",
+      "318:15080",
+      "318:15086",
+      "318:15092",
+      "318:15098",
+      "318:15208",
+      "318:15214",
+      "318:15220",
+      "318:15226",
+      "318:15232",
+      "318:15342",
+      "318:15348",
+      "318:15354",
+      "318:15360",
+      "318:15366",
+      "138:12331",
+      "138:12358",
+      "138:12385",
+      "138:12412",
+      "138:12478",
+      "138:12517",
+      "138:12544",
+      "138:12571",
+      "138:12598",
+      "138:12664",
+      "138:14147",
+      "138:14174",
+      "138:14201",
+      "138:14228",
+      "138:14294",
+      "138:14333",
+      "138:14360",
+      "138:14387",
+      "138:14414",
+      "138:14480",
+      "138:12451",
+      "138:12637",
+      "138:14267",
+      "138:14453"
+    ],
+    "catalogs": 12,
+    "fixtureNodesInspected": 340,
+    "translated": {
+      "English (United States)": "Inglês (Estados Unidos)",
+      "English (United Kingdom)": "Inglês (Reino Unido)",
+      "Español": "Espanhol",
+      "Français": "Francês",
+      "Deutsch": "Alemão"
+    }
+  },
+  "examples": {
+    "createdNodeIds": [
+      "321:18235",
+      "321:18236",
+      "321:18237",
+      "321:18238",
+      "321:18239",
+      "321:18240",
+      "321:18241",
+      "321:18242",
+      "321:18243",
+      "321:18244",
+      "321:18245",
+      "321:18246",
+      "321:18247",
+      "321:18248",
+      "321:18249",
+      "321:18250",
+      "321:18251",
+      "321:18252",
+      "321:18253",
+      "321:18254",
+      "321:18255",
+      "321:18256",
+      "321:18257",
+      "321:18258",
+      "321:18287",
+      "321:18288",
+      "321:18289",
+      "321:18290",
+      "321:18291",
+      "321:18292",
+      "321:18293",
+      "321:18294",
+      "321:18295",
+      "321:18296",
+      "321:18297",
+      "321:18298",
+      "321:18299",
+      "321:18300",
+      "321:18301",
+      "321:18302",
+      "321:18303",
+      "321:18304",
+      "321:18305",
+      "321:18306",
+      "321:18307",
+      "321:18336",
+      "321:18337",
+      "321:18338",
+      "321:18339",
+      "321:18340",
+      "321:18341",
+      "321:18342",
+      "321:18343",
+      "321:18344",
+      "321:18345",
+      "321:18346",
+      "321:18347",
+      "321:18348",
+      "321:18349",
+      "321:18350",
+      "321:18351",
+      "321:18352",
+      "321:18353",
+      "321:18354",
+      "321:18355",
+      "321:18356",
+      "321:18357",
+      "321:18358",
+      "321:18387",
+      "321:18388",
+      "321:18389",
+      "321:18390",
+      "321:18391",
+      "321:18392",
+      "321:18393",
+      "321:18394",
+      "321:18395",
+      "321:18396",
+      "321:18397",
+      "321:18398",
+      "321:18399",
+      "321:18400",
+      "321:18401",
+      "321:18402",
+      "321:18403",
+      "321:18404",
+      "321:18405",
+      "321:18406",
+      "321:18407"
+    ],
+    "mutatedNodeIds": [],
+    "frame": "321:18235",
+    "panels": [
+      {
+        "theme": "Claro",
+        "panel": "321:18236"
+      },
+      {
+        "theme": "Escuro",
+        "panel": "321:18336"
+      }
+    ],
+    "componentsReused": [
+      "5:226",
+      "5:87",
+      "7:209",
+      "7:121"
+    ],
+    "applicationChanged": false
+  },
+  "finalAudit": {
+    "screens": [
+      {
+        "root": "59:1610",
+        "body": "318:13880",
+        "x": 12,
+        "y": 16,
+        "w": 616,
+        "h": 172,
+        "group": "318:13881",
+        "fields": [
+          {
+            "id": "318:13884",
+            "name": "Idioma · Latino",
+            "w": 592,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "59:1784",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 304
+              },
+              {
+                "id": "128:6411",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 304
+              }
+            ]
+          },
+          {
+            "id": "318:14018",
+            "name": "Idioma · Leste asiático",
+            "w": 592,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:14002",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 304
+              },
+              {
+                "id": "318:14007",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 304
+              }
+            ]
+          },
+          {
+            "id": "318:14152",
+            "name": "Idioma · Bidirecional",
+            "w": 592,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:14136",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 304
+              },
+              {
+                "id": "318:14141",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 304
+              }
+            ]
+          }
+        ],
+        "textBindings": [
+          {
+            "name": "Automático",
+            "variable": "rascunho/language"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/eastAsia"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/bidi"
+          }
+        ]
+      },
+      {
+        "root": "59:3353",
+        "body": "318:14271",
+        "x": 12,
+        "y": 16,
+        "w": 616,
+        "h": 172,
+        "group": "318:14272",
+        "fields": [
+          {
+            "id": "318:14275",
+            "name": "Idioma · Latino",
+            "w": 592,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "59:3527",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 304
+              },
+              {
+                "id": "129:6458",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 304
+              }
+            ]
+          },
+          {
+            "id": "318:14409",
+            "name": "Idioma · Leste asiático",
+            "w": 592,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:14393",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 304
+              },
+              {
+                "id": "318:14398",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 304
+              }
+            ]
+          },
+          {
+            "id": "318:14543",
+            "name": "Idioma · Bidirecional",
+            "w": 592,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:14527",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 304
+              },
+              {
+                "id": "318:14532",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 304
+              }
+            ]
+          }
+        ],
+        "textBindings": [
+          {
+            "name": "Automático",
+            "variable": "rascunho/language"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/eastAsia"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/bidi"
+          }
+        ]
+      },
+      {
+        "root": "135:26044",
+        "body": "318:14661",
+        "x": 24,
+        "y": 16,
+        "w": 440,
+        "h": 172,
+        "group": "318:14662",
+        "fields": [
+          {
+            "id": "318:14665",
+            "name": "Idioma · Latino",
+            "w": 416,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "135:26060",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 228
+              },
+              {
+                "id": "135:26073",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 228
+              }
+            ]
+          },
+          {
+            "id": "318:14799",
+            "name": "Idioma · Leste asiático",
+            "w": 416,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:14783",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 228
+              },
+              {
+                "id": "318:14788",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 228
+              }
+            ]
+          },
+          {
+            "id": "318:14933",
+            "name": "Idioma · Bidirecional",
+            "w": 416,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:14917",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 228
+              },
+              {
+                "id": "318:14922",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 228
+              }
+            ]
+          }
+        ],
+        "textBindings": [
+          {
+            "name": "Automático",
+            "variable": "rascunho/language"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/eastAsia"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/bidi"
+          }
+        ]
+      },
+      {
+        "root": "135:28120",
+        "body": "318:15051",
+        "x": 24,
+        "y": 16,
+        "w": 440,
+        "h": 172,
+        "group": "318:15052",
+        "fields": [
+          {
+            "id": "318:15055",
+            "name": "Idioma · Latino",
+            "w": 416,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "135:28136",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 228
+              },
+              {
+                "id": "135:28149",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 228
+              }
+            ]
+          },
+          {
+            "id": "318:15189",
+            "name": "Idioma · Leste asiático",
+            "w": 416,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:15173",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 228
+              },
+              {
+                "id": "318:15178",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 228
+              }
+            ]
+          },
+          {
+            "id": "318:15323",
+            "name": "Idioma · Bidirecional",
+            "w": 416,
+            "h": 32,
+            "gap": 12,
+            "selection": [
+              {
+                "id": "318:15307",
+                "visibleAlias": "VariableID:128:6098",
+                "width": 228
+              },
+              {
+                "id": "318:15312",
+                "visibleAlias": "VariableID:128:6099",
+                "width": 228
+              }
+            ]
+          }
+        ],
+        "textBindings": [
+          {
+            "name": "Automático",
+            "variable": "rascunho/language"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/eastAsia"
+          },
+          {
+            "name": "Automático",
+            "variable": "rascunho/languageReview/bidi"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "name": "rascunho/languageReview/eastAsia",
+        "applied": true
+      },
+      {
+        "name": "rascunho/languageReview/eastAsiaOwn",
+        "applied": true
+      },
+      {
+        "name": "rascunho/languageReview/bidi",
+        "applied": true
+      },
+      {
+        "name": "rascunho/languageReview/bidiOwn",
+        "applied": true
+      }
+    ],
+    "noInlineInheritance": true
+  },
+  "readOnlyBindings": [
+    {
+      "id": "128:6411",
+      "key": "latin",
+      "bindings": [
+        {
+          "value": "Português (Brasil)",
+          "variable": "rascunho/language"
+        }
+      ]
+    },
+    {
+      "id": "318:14007",
+      "key": "eastAsia",
+      "bindings": [
+        {
+          "value": "Chinês (simplificado, China)",
+          "variable": "rascunho/languageReview/eastAsia"
+        }
+      ]
+    },
+    {
+      "id": "318:14141",
+      "key": "bidi",
+      "bindings": [
+        {
+          "value": "Árabe (Arábia Saudita)",
+          "variable": "rascunho/languageReview/bidi"
+        }
+      ]
+    },
+    {
+      "id": "129:6458",
+      "key": "latin",
+      "bindings": [
+        {
+          "value": "Português (Brasil)",
+          "variable": "rascunho/language"
+        }
+      ]
+    },
+    {
+      "id": "318:14398",
+      "key": "eastAsia",
+      "bindings": [
+        {
+          "value": "Chinês (simplificado, China)",
+          "variable": "rascunho/languageReview/eastAsia"
+        }
+      ]
+    },
+    {
+      "id": "318:14532",
+      "key": "bidi",
+      "bindings": [
+        {
+          "value": "Árabe (Arábia Saudita)",
+          "variable": "rascunho/languageReview/bidi"
+        }
+      ]
+    },
+    {
+      "id": "135:26073",
+      "key": "latin",
+      "bindings": [
+        {
+          "value": "Português (Brasil)",
+          "variable": "rascunho/language"
+        }
+      ]
+    },
+    {
+      "id": "318:14788",
+      "key": "eastAsia",
+      "bindings": [
+        {
+          "value": "Chinês (simplificado, China)",
+          "variable": "rascunho/languageReview/eastAsia"
+        }
+      ]
+    },
+    {
+      "id": "318:14922",
+      "key": "bidi",
+      "bindings": [
+        {
+          "value": "Árabe (Arábia Saudita)",
+          "variable": "rascunho/languageReview/bidi"
+        }
+      ]
+    },
+    {
+      "id": "135:28149",
+      "key": "latin",
+      "bindings": [
+        {
+          "value": "Português (Brasil)",
+          "variable": "rascunho/language"
+        }
+      ]
+    },
+    {
+      "id": "318:15178",
+      "key": "eastAsia",
+      "bindings": [
+        {
+          "value": "Chinês (simplificado, China)",
+          "variable": "rascunho/languageReview/eastAsia"
+        }
+      ]
+    },
+    {
+      "id": "318:15312",
+      "key": "bidi",
+      "bindings": [
+        {
+          "value": "Árabe (Arábia Saudita)",
+          "variable": "rascunho/languageReview/bidi"
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "independence": "Latino pt-BR permaneceu; EastAsia Japonês e Bidi Hebraico escolhidos independentemente",
+    "apply": "Alterações aplicadas confirmou Japonês/Hebraico",
+    "inherit": "Reset de EastAsia retornou Chinês; Hebraico e pt-BR permaneceram",
+    "cancel": "Cancelar/reabrir restaurou Japonês/Hebraico e estado sem alterações",
+    "theme": "Claro→Escuro preservou Japonês/Hebraico",
+    "linked": "Título vinculado carregou idiomas da fixture e exibiu somente leitura; origem consultável e reset indisponível",
+    "compact": "Três campos e valor longo couberam na janela 760×640 com prévia lateral"
+  },
+  "evidence": [
+    "idiomas-escritas-escuro.png",
+    "idiomas-escritas-compacto.png",
+    "idiomas-escritas-exemplos.png"
+  ],
+  "remaining": [
+    "Conferir política de herança e edição dos estilos vinculados no contexto geral 06-007; não declarar ausência de suporte do motor",
+    "Fonte por scripts e temas, ligaturas/efeitos e cores continuam no objetivo integral",
+    "Integração, catálogo completo real, teclado/foco/axe e DOCX pertencem à implementação"
+  ],
+  "contract": {
+    "date": "2026-10-24",
+    "figmaOnly": true,
+    "implementationChanged": false,
+    "frames": {
+      "claro": "59:1610",
+      "escuro": "59:3353",
+      "compactoClaro": "135:26044",
+      "compactoEscuro": "135:28120"
+    },
+    "componentsReused": [
+      "5:226",
+      "5:87",
+      "7:209",
+      "7:121"
+    ],
+    "libraryExample": "321:18235",
+    "properties": [
+      "Lang.Val",
+      "Lang.EastAsia",
+      "Lang.Bidi"
+    ],
+    "scope": "Idioma do texto do estilo; não substitui direção de parágrafo, CS ou RTL",
+    "model": "Distinguir valor próprio ausente e valor efetivo; resolver origem e herança por folha do Lang.",
+    "nativeRead": "Ler Lang.Val/EastAsia/Bidi da cópia própria e das propriedades efetivas já resolvidas; traduzir LCID para rótulo.",
+    "nativeWrite": "Val: SetLanguage(BCP47/null). EastAsia/Bidi: editar apenas a folha da cópia nativa de TextPr.Lang e confirmar por SetTextPr; integração interna ainda necessária.",
+    "inheritance": "Remover somente a folha solicitada; jamais substituir Lang inteiro ao editar ou restaurar um idioma.",
+    "catalog": "Na aplicação, catálogo completo a partir dos mapas LCID/BCP47 do motor. As 13 escolhas do protótipo são amostras, não limite de API.",
+    "sourceEvidence": [
+      {
+        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 12944,
+        "symbol": "CLang.Copy/Merge/Set_FromObject: folhas independentes e padrões ar-SA/zh-CN/en-US",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "line": 390,
+        "symbol": "CStyle.Set_TextPr: cópia e histórico nativos",
+        "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
+      },
+      {
+        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 17223,
+        "symbol": "ApiStyle.SetTextPr",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "line": 18119,
+        "symbol": "SetLanguage altera somente Lang.Val; null remove somente Val",
+        "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      },
+      {
+        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
+        "line": 282,
+        "symbol": "corretor usa Bidi para RTL",
+        "sha256": "752831e9565ed504508ca92df62a2c8a6f9ac321fd33ce3b0ae18ab3d720362e"
+      },
+      {
+        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
+        "line": 153,
+        "symbol": "seleção por slot usa Val/EastAsia/Bidi",
+        "sha256": "8c1a014ed6a53a6848a477b70a4a4fe2b63bcccc56cdb43cb012dae02a8478f6"
+      }
+    ],
+    "currentProduction": "App.jsx oferece sete idiomas para Lang.Val; commands.js aceita onze BCP47. Não há editor de EastAsia/Bidi.",
+    "design": "Três linhas em seção nativa; seletores com largura304/228, ⋯ de32 e espaço12; valor efetivo visível, origem e reset no ⋯.",
+    "linked": "Mantido somente leitura como limite atual de integração. A política completa de estilos vinculados será reconciliada em06-007; não é ausência de suporte de CLang.",
+    "preview": "Prévia representativa de formatação. Trocar idioma não força direção RTL nem promete trocar o texto da amostra; não simula corretor, hifenização ou shaping.",
+    "prototypeConfirmation": {
+      "commits": 8,
+      "discards": 4,
+      "newSites": 4
+    },
+    "fixtures": {
+      "catalogEntries": 24,
+      "numberingCopies": 4
+    },
+    "runtime": {
+      "independence": "Latino pt-BR permaneceu; EastAsia Japonês e Bidi Hebraico escolhidos independentemente",
+      "apply": "Alterações aplicadas confirmou Japonês/Hebraico",
+      "inherit": "Reset de EastAsia retornou Chinês; Hebraico e pt-BR permaneceram",
+      "cancel": "Cancelar/reabrir restaurou Japonês/Hebraico e estado sem alterações",
+      "theme": "Claro→Escuro preservou Japonês/Hebraico",
+      "linked": "Título vinculado carregou idiomas da fixture e exibiu somente leitura; origem consultável e reset indisponível",
+      "compact": "Três campos e valor longo couberam na janela 760×640 com prévia lateral"
+    },
+    "evidence": [
+      "idiomas-escritas-escuro.png",
+      "idiomas-escritas-compacto.png",
+      "idiomas-escritas-exemplos.png"
+    ],
+    "acceptance": [
+      "Catálogo completo, pesquisa real e rótulos da interface em português",
+      "Leitura própria/efetiva e reset individual de Val/EastAsia/Bidi preservando os outros campos",
+      "Troca de estilo, Aplicar/Cancelar, novo estilo e cópia; resolver política vinculada sem perdas",
+      "Teclado/foco/tooltip acessível, contraste e axe-core na instância única de testes",
+      "Validação documental por script RTL/EA, histórico, salvar/reabrir DOCX; não coberto pelo protótipo"
+    ]
+  }
+}

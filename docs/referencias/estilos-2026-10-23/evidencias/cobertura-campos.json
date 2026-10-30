@@ -1,0 +1,769 @@
+{
+  "CStyle.Id": [
+    "01-013"
+  ],
+  "CStyle.Parent": [
+    "21-001"
+  ],
+  "CStyle.StyleId": [
+    "01-013"
+  ],
+  "CStyle.Name": [
+    "01-001"
+  ],
+  "CStyle.BasedOn": [
+    "01-003",
+    "01-004"
+  ],
+  "CStyle.Next": [
+    "01-005"
+  ],
+  "CStyle.Type": [
+    "01-002"
+  ],
+  "CStyle.Link": [
+    "01-006"
+  ],
+  "CStyle.Custom": [
+    "01-012"
+  ],
+  "CStyle.NoIndentAfter": [
+    "08-001"
+  ],
+  "CStyle.qFormat": [
+    "01-007"
+  ],
+  "CStyle.uiPriority": [
+    "01-008"
+  ],
+  "CStyle.hidden": [
+    "01-009"
+  ],
+  "CStyle.semiHidden": [
+    "01-010"
+  ],
+  "CStyle.unhideWhenUsed": [
+    "01-011"
+  ],
+  "CStyle.TextPr": [
+    "21-018"
+  ],
+  "CStyle.ParaPr": [
+    "21-019"
+  ],
+  "CStyle.TablePr": [
+    "21-020"
+  ],
+  "CStyle.TableRowPr": [
+    "21-021"
+  ],
+  "CStyle.TableCellPr": [
+    "21-022"
+  ],
+  "CTextPr.Bold": [
+    "02-003"
+  ],
+  "CTextPr.Italic": [
+    "02-004"
+  ],
+  "CTextPr.Strikeout": [
+    "02-006"
+  ],
+  "CTextPr.Underline": [
+    "02-005"
+  ],
+  "CTextPr.FontFamily": [
+    "02-001"
+  ],
+  "CTextPr.FontSize": [
+    "02-002"
+  ],
+  "CTextPr.Color": [
+    "02-014",
+    "02-015"
+  ],
+  "CTextPr.VertAlign": [
+    "02-010",
+    "02-011"
+  ],
+  "CTextPr.HighLight": [
+    "02-017"
+  ],
+  "CTextPr.RStyle": [
+    "21-002"
+  ],
+  "CTextPr.Spacing": [
+    "02-012"
+  ],
+  "CTextPr.DStrikeout": [
+    "02-007"
+  ],
+  "CTextPr.Caps": [
+    "02-008"
+  ],
+  "CTextPr.SmallCaps": [
+    "02-009"
+  ],
+  "CTextPr.Position": [
+    "02-013"
+  ],
+  "CTextPr.RFonts": [
+    "02-001"
+  ],
+  "CTextPr.BoldCS": [
+    "03-011"
+  ],
+  "CTextPr.ItalicCS": [
+    "03-012"
+  ],
+  "CTextPr.FontSizeCS": [
+    "03-010"
+  ],
+  "CTextPr.CS": [
+    "03-013"
+  ],
+  "CTextPr.RTL": [
+    "03-014"
+  ],
+  "CTextPr.Lang": [
+    "04-001"
+  ],
+  "CTextPr.Unifill": [
+    "02-016",
+    "02-020"
+  ],
+  "CTextPr.FontRef": [
+    "03-017"
+  ],
+  "CTextPr.Shd": [
+    "02-018"
+  ],
+  "CTextPr.Vanish": [
+    "03-015"
+  ],
+  "CTextPr.Ligatures": [
+    "03-016"
+  ],
+  "CTextPr.FontFeatures": [
+    "05-001",
+    "05-002",
+    "05-003",
+    "05-004",
+    "05-005",
+    "05-006",
+    "05-007",
+    "05-008",
+    "05-009",
+    "05-010",
+    "05-011",
+    "05-012",
+    "05-013",
+    "05-014",
+    "05-015",
+    "05-016",
+    "05-017",
+    "05-018",
+    "05-019",
+    "05-020",
+    "05-021",
+    "05-022",
+    "05-023",
+    "05-024",
+    "05-025",
+    "05-026",
+    "05-027",
+    "05-028",
+    "05-029",
+    "05-030",
+    "05-031",
+    "05-032",
+    "05-033",
+    "05-034",
+    "05-035",
+    "05-036",
+    "05-037",
+    "05-038",
+    "05-039",
+    "05-040",
+    "05-041",
+    "05-042",
+    "05-043",
+    "05-044",
+    "05-045",
+    "05-046",
+    "05-047",
+    "05-048",
+    "05-049",
+    "05-050",
+    "05-051",
+    "05-052",
+    "05-053",
+    "05-054",
+    "05-055",
+    "05-056",
+    "05-057",
+    "05-058",
+    "05-059"
+  ],
+  "CTextPr.TextOutline": [
+    "02-021",
+    "02-036",
+    "02-037",
+    "02-038",
+    "02-039",
+    "02-040"
+  ],
+  "CTextPr.TextFill": [
+    "02-019",
+    "02-022",
+    "02-023",
+    "02-024",
+    "02-025",
+    "02-026",
+    "02-027",
+    "02-028",
+    "02-029",
+    "02-030",
+    "02-031",
+    "02-032",
+    "02-033",
+    "02-034",
+    "02-035"
+  ],
+  "CTextPr.HighlightColor": [
+    "21-012"
+  ],
+  "CTextPr.FontScale": [
+    "21-009"
+  ],
+  "CTextPr.FontSizeOrig": [
+    "21-010"
+  ],
+  "CTextPr.FontSizeCSOrig": [
+    "21-011"
+  ],
+  "CTextPr.PrChange": [
+    "21-004"
+  ],
+  "CTextPr.ReviewInfo": [
+    "21-004"
+  ],
+  "CParaPr.Bidi": [
+    "07-017"
+  ],
+  "CParaPr.ContextualSpacing": [
+    "07-011"
+  ],
+  "CParaPr.Ind": [
+    "07-002"
+  ],
+  "CParaPr.Jc": [
+    "07-001",
+    "07-018"
+  ],
+  "CParaPr.KeepLines": [
+    "07-012"
+  ],
+  "CParaPr.KeepNext": [
+    "07-013"
+  ],
+  "CParaPr.PageBreakBefore": [
+    "07-015"
+  ],
+  "CParaPr.Spacing": [
+    "07-005"
+  ],
+  "CParaPr.Shd": [
+    "10-022"
+  ],
+  "CParaPr.Brd": [
+    "10-001",
+    "10-002",
+    "10-003",
+    "10-004",
+    "10-005",
+    "10-006",
+    "10-007",
+    "10-008",
+    "10-009",
+    "10-010",
+    "10-011",
+    "10-012",
+    "10-013",
+    "10-014",
+    "10-015",
+    "10-016",
+    "10-017",
+    "10-018",
+    "10-019",
+    "10-020",
+    "21-017"
+  ],
+  "CParaPr.WidowControl": [
+    "07-014"
+  ],
+  "CParaPr.Tabs": [
+    "09-001",
+    "09-009"
+  ],
+  "CParaPr.NumPr": [
+    "11-001",
+    "11-006"
+  ],
+  "CParaPr.PStyle": [
+    "21-003"
+  ],
+  "CParaPr.FramePr": [
+    "17-001"
+  ],
+  "CParaPr.OutlineLvl": [
+    "07-016"
+  ],
+  "CParaPr.DefaultRunPr": [
+    "21-013"
+  ],
+  "CParaPr.Bullet": [
+    "21-014"
+  ],
+  "CParaPr.Lvl": [
+    "21-015"
+  ],
+  "CParaPr.DefaultTab": [
+    "18-001"
+  ],
+  "CParaPr.LnSpcReduction": [
+    "21-016"
+  ],
+  "CParaPr.PrChange": [
+    "21-005"
+  ],
+  "CParaPr.ReviewInfo": [
+    "21-005"
+  ],
+  "CParaPr.SuppressLineNumbers": [
+    "07-019"
+  ],
+  "CRFonts.Ascii": [
+    "03-001"
+  ],
+  "CRFonts.EastAsia": [
+    "03-003"
+  ],
+  "CRFonts.HAnsi": [
+    "03-002"
+  ],
+  "CRFonts.CS": [
+    "03-004"
+  ],
+  "CRFonts.Hint": [
+    "03-009"
+  ],
+  "CRFonts.AsciiTheme": [
+    "03-005"
+  ],
+  "CRFonts.EastAsiaTheme": [
+    "03-007"
+  ],
+  "CRFonts.HAnsiTheme": [
+    "03-006"
+  ],
+  "CRFonts.CSTheme": [
+    "03-008"
+  ],
+  "CLang.Bidi": [
+    "04-003"
+  ],
+  "CLang.EastAsia": [
+    "04-002"
+  ],
+  "CLang.Val": [
+    "04-001"
+  ],
+  "CParaInd.Left": [
+    "07-002"
+  ],
+  "CParaInd.Right": [
+    "07-003"
+  ],
+  "CParaInd.FirstLine": [
+    "07-004"
+  ],
+  "CParaTab.Value": [
+    "09-002",
+    "09-003",
+    "09-010",
+    "09-011",
+    "09-012"
+  ],
+  "CParaTab.Pos": [
+    "09-001"
+  ],
+  "CParaTab.Leader": [
+    "09-004",
+    "09-005",
+    "09-006",
+    "09-007",
+    "09-008"
+  ],
+  "CDocumentBorder.Color": [
+    "10-004",
+    "10-008",
+    "10-012",
+    "10-016",
+    "10-020"
+  ],
+  "CDocumentBorder.Unifill": [
+    "10-021"
+  ],
+  "CDocumentBorder.LineRef": [
+    "10-021"
+  ],
+  "CDocumentBorder.Space": [
+    "10-003",
+    "10-007",
+    "10-011",
+    "10-015",
+    "10-019"
+  ],
+  "CDocumentBorder.Size": [
+    "10-002",
+    "10-006",
+    "10-010",
+    "10-014",
+    "10-018"
+  ],
+  "CDocumentBorder.Value": [
+    "10-001",
+    "10-005",
+    "10-009",
+    "10-013",
+    "10-017"
+  ],
+  "CDocumentShd.Value": [
+    "10-023",
+    "10-024"
+  ],
+  "CDocumentShd.Color": [
+    "10-025"
+  ],
+  "CDocumentShd.Fill": [
+    "10-022"
+  ],
+  "CDocumentShd.Unifill": [
+    "10-026"
+  ],
+  "CDocumentShd.FillRef": [
+    "10-026"
+  ],
+  "CDocumentShd.ThemeFill": [
+    "10-026"
+  ],
+  "CTablePr.TableStyleColBandSize": [
+    "13-002"
+  ],
+  "CTablePr.TableStyleRowBandSize": [
+    "13-001"
+  ],
+  "CTablePr.Jc": [
+    "13-003"
+  ],
+  "CTablePr.Shd": [
+    "13-004"
+  ],
+  "CTablePr.TableBorders": [
+    "13-011",
+    "13-012",
+    "13-013",
+    "13-014",
+    "13-015",
+    "13-016",
+    "13-017",
+    "13-018",
+    "13-019",
+    "13-020",
+    "13-021",
+    "13-022",
+    "13-023",
+    "13-024",
+    "13-025",
+    "13-026",
+    "13-027",
+    "13-028",
+    "13-029",
+    "13-030",
+    "13-031",
+    "13-032",
+    "13-033",
+    "13-034"
+  ],
+  "CTablePr.TableCellMar": [
+    "13-035",
+    "13-036",
+    "13-037",
+    "13-038"
+  ],
+  "CTablePr.TableCellSpacing": [
+    "13-005"
+  ],
+  "CTablePr.TableInd": [
+    "13-006"
+  ],
+  "CTablePr.TableW": [
+    "13-007"
+  ],
+  "CTablePr.TableLayout": [
+    "13-008"
+  ],
+  "CTablePr.TableDescription": [
+    "13-010"
+  ],
+  "CTablePr.TableCaption": [
+    "13-009"
+  ],
+  "CTablePr.PrChange": [
+    "21-006"
+  ],
+  "CTablePr.ReviewInfo": [
+    "21-006"
+  ],
+  "CTableRowPr.CantSplit": [
+    "14-003"
+  ],
+  "CTableRowPr.GridAfter": [
+    "14-007"
+  ],
+  "CTableRowPr.GridBefore": [
+    "14-006"
+  ],
+  "CTableRowPr.Jc": [
+    "14-004"
+  ],
+  "CTableRowPr.TableCellSpacing": [
+    "14-005"
+  ],
+  "CTableRowPr.Height": [
+    "14-001"
+  ],
+  "CTableRowPr.WAfter": [
+    "14-009"
+  ],
+  "CTableRowPr.WBefore": [
+    "14-008"
+  ],
+  "CTableRowPr.TableHeader": [
+    "14-002"
+  ],
+  "CTableRowPr.PrChange": [
+    "21-007"
+  ],
+  "CTableRowPr.ReviewInfo": [
+    "21-007"
+  ],
+  "CTableCellPr.GridSpan": [
+    "15-026"
+  ],
+  "CTableCellPr.Shd": [
+    "15-001"
+  ],
+  "CTableCellPr.TableCellMar": [
+    "15-006",
+    "15-011",
+    "15-016",
+    "15-021"
+  ],
+  "CTableCellPr.TableCellBorders": [
+    "15-007",
+    "15-008",
+    "15-009",
+    "15-010",
+    "15-012",
+    "15-013",
+    "15-014",
+    "15-015",
+    "15-017",
+    "15-018",
+    "15-019",
+    "15-020",
+    "15-022",
+    "15-023",
+    "15-024",
+    "15-025"
+  ],
+  "CTableCellPr.TableCellW": [
+    "15-002"
+  ],
+  "CTableCellPr.VAlign": [
+    "15-003"
+  ],
+  "CTableCellPr.VMerge": [
+    "15-027"
+  ],
+  "CTableCellPr.TextDirection": [
+    "15-004"
+  ],
+  "CTableCellPr.NoWrap": [
+    "15-005"
+  ],
+  "CTableCellPr.HMerge": [
+    "15-028"
+  ],
+  "CTableCellPr.PrChange": [
+    "21-008"
+  ],
+  "CTableCellPr.ReviewInfo": [
+    "21-008"
+  ],
+  "CFramePr.DropCap": [
+    "17-001"
+  ],
+  "CFramePr.H": [
+    "17-004"
+  ],
+  "CFramePr.HAnchor": [
+    "17-006"
+  ],
+  "CFramePr.HRule": [
+    "17-005"
+  ],
+  "CFramePr.HSpace": [
+    "17-008"
+  ],
+  "CFramePr.Lines": [
+    "17-002"
+  ],
+  "CFramePr.VAnchor": [
+    "17-007"
+  ],
+  "CFramePr.VSpace": [
+    "17-009"
+  ],
+  "CFramePr.W": [
+    "17-003"
+  ],
+  "CFramePr.Wrap": [
+    "17-010"
+  ],
+  "CFramePr.X": [
+    "17-011"
+  ],
+  "CFramePr.XAlign": [
+    "17-012"
+  ],
+  "CFramePr.Y": [
+    "17-013"
+  ],
+  "CFramePr.YAlign": [
+    "17-014"
+  ],
+  "CNumberingLvl.Jc": [
+    "11-015"
+  ],
+  "CNumberingLvl.Format": [
+    "11-007"
+  ],
+  "CNumberingLvl.PStyle": [
+    "11-002"
+  ],
+  "CNumberingLvl.Start": [
+    "11-011"
+  ],
+  "CNumberingLvl.Restart": [
+    "11-012",
+    "11-013",
+    "11-028"
+  ],
+  "CNumberingLvl.Suff": [
+    "11-014"
+  ],
+  "CNumberingLvl.TextPr": [
+    "11-019",
+    "11-020",
+    "11-021",
+    "11-022",
+    "11-023",
+    "12-001",
+    "12-002",
+    "12-003",
+    "12-004",
+    "12-005",
+    "12-006",
+    "12-007",
+    "12-008",
+    "12-009",
+    "12-010",
+    "12-011",
+    "12-012",
+    "12-013",
+    "12-014",
+    "12-015",
+    "12-016",
+    "12-017",
+    "12-018",
+    "12-019",
+    "12-020",
+    "12-021",
+    "12-022",
+    "12-023",
+    "12-024",
+    "12-025",
+    "12-026",
+    "12-027",
+    "12-028",
+    "12-029",
+    "12-030",
+    "12-031",
+    "12-032",
+    "12-033",
+    "12-034",
+    "12-035",
+    "12-036",
+    "12-037"
+  ],
+  "CNumberingLvl.ParaPr": [
+    "11-016",
+    "11-017",
+    "11-018",
+    "11-029"
+  ],
+  "CNumberingLvl.LvlText": [
+    "11-008",
+    "11-009",
+    "11-010"
+  ],
+  "CNumberingLvl.Legacy": [
+    "11-025"
+  ],
+  "CNumberingLvl.IsLgl": [
+    "11-024"
+  ],
+  "ParaSpacing.Line": [
+    "07-010"
+  ],
+  "ParaSpacing.LineRule": [
+    "07-009"
+  ],
+  "ParaSpacing.Before": [
+    "07-005"
+  ],
+  "ParaSpacing.BeforePct": [
+    "07-022"
+  ],
+  "ParaSpacing.BeforeAutoSpacing": [
+    "07-007"
+  ],
+  "ParaSpacing.After": [
+    "07-006"
+  ],
+  "ParaSpacing.AfterPct": [
+    "07-023"
+  ],
+  "ParaSpacing.AfterAutoSpacing": [
+    "07-008"
+  ],
+  "ParaSpacing.BeforeLines": [
+    "07-020"
+  ],
+  "ParaSpacing.AfterLines": [
+    "07-021"
+  ]
+}

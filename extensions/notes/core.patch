@@ -1,0 +1,394 @@
+diff --git a/OOXML/DocxFormat/Endnote.cpp b/OOXML/DocxFormat/Endnote.cpp
+index 2bf7d6ef..6782610e 100644
+--- a/OOXML/DocxFormat/Endnote.cpp
++++ b/OOXML/DocxFormat/Endnote.cpp
+@@ -92,14 +92,14 @@ namespace OOX
+ 		if ( !oReader.ReadNextNode() )
+ 			return;
+ 
+-		std::wstring sName = oReader.GetName();
+-		if ( _T("w:endnotes") == sName && !oReader.IsEmptyNode() )
++		std::wstring sName = oReader.GetNameNoNS();
++		if ( _T("endnotes") == sName && !oReader.IsEmptyNode() )
+ 		{
+ 			int nNumberingDepth = oReader.GetDepth();
+ 			while ( oReader.ReadNextSiblingNode( nNumberingDepth ) )
+ 			{
+-				sName = oReader.GetName();
+-				if ( _T("w:endnote") == sName )
++				sName = oReader.GetNameNoNS();
++				if ( _T("endnote") == sName )
+ 				{
+ 					CFtnEdn *pEndnote = new CFtnEdn();
+ 					*pEndnote = oReader;
+diff --git a/OOXML/DocxFormat/Footnote.cpp b/OOXML/DocxFormat/Footnote.cpp
+index 76696266..9d7f5815 100644
+--- a/OOXML/DocxFormat/Footnote.cpp
++++ b/OOXML/DocxFormat/Footnote.cpp
+@@ -92,14 +92,14 @@ namespace OOX
+ 		if ( !oReader.ReadNextNode() )
+ 			return;
+ 
+-		std::wstring sName = oReader.GetName();
+-		if ( _T("w:footnotes") == sName && !oReader.IsEmptyNode() )
++		std::wstring sName = oReader.GetNameNoNS();
++		if ( _T("footnotes") == sName && !oReader.IsEmptyNode() )
+ 		{
+ 			int nNumberingDepth = oReader.GetDepth();
+ 			while ( oReader.ReadNextSiblingNode( nNumberingDepth ) )
+ 			{
+-				sName = oReader.GetName();
+-				if ( _T("w:footnote") == sName )
++				sName = oReader.GetNameNoNS();
++				if ( _T("footnote") == sName )
+ 				{
+ 					CFtnEdn *pFootnote = new CFtnEdn();
+ 					*pFootnote = oReader;
+diff --git a/OOXML/DocxFormat/FtnEdn.cpp b/OOXML/DocxFormat/FtnEdn.cpp
+index c9ba9273..5a14c238 100644
+--- a/OOXML/DocxFormat/FtnEdn.cpp
++++ b/OOXML/DocxFormat/FtnEdn.cpp
+@@ -158,10 +158,10 @@ namespace OOX
+ 	}
+ 	void CFtnEdn::fromXML(XmlUtils::CXmlLiteReader& oReader)
+ 	{
+-		std::wstring sName = oReader.GetName();
+-		if ( L"w:footnote" == sName )
++		std::wstring sName = oReader.GetNameNoNS();
++		if ( L"footnote" == sName )
+ 			m_eType = et_w_footnote;
+-		else if ( L"w:endnote" == sName )
++		else if ( L"endnote" == sName )
+ 			m_eType = et_w_endnote;
+ 		else
+ 			return;
+@@ -174,68 +174,68 @@ namespace OOX
+ 		int nParentDepth = oReader.GetDepth();
+ 		while( oReader.ReadNextSiblingNode( nParentDepth ) )
+ 		{
+-			sName = oReader.GetName();
++			sName = oReader.GetNameNoNS();
+ 			WritingElement *pItem = NULL;
+ 
+-			if ( L"w:altChunk" == sName )
++			if ( L"altChunk" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CAltChunk, oReader)
+-			else if ( L"w:bookmarkEnd" == sName )
++			else if ( L"bookmarkEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CBookmarkEnd, oReader)
+-			else if ( L"w:bookmarkStart" == sName )
++			else if ( L"bookmarkStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CBookmarkStart, oReader)
+-			else if ( L"w:commentRangeEnd" == sName )
++			else if ( L"commentRangeEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCommentRangeEnd, oReader)
+-			else if ( L"w:commentRangeStart" == sName )
++			else if ( L"commentRangeStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCommentRangeStart, oReader)
+-			//else if ( L"w:customXml" == sName )
++			//else if ( L"customXml" == sName )
+ 			//	pItem = new Logic::CCustomXml( oReader );
+-			else if ( L"w:customXmlDelRangeEnd" == sName )
++			else if ( L"customXmlDelRangeEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlDelRangeEnd, oReader)
+-			else if ( L"w:customXmlDelRangeStart" == sName )
++			else if ( L"customXmlDelRangeStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlDelRangeStart, oReader)
+-			else if ( L"w:customXmlInsRangeEnd" == sName )
++			else if ( L"customXmlInsRangeEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlInsRangeEnd, oReader)
+-			else if ( L"w:customXmlInsRangeStart" == sName )
++			else if ( L"customXmlInsRangeStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlInsRangeStart, oReader)
+-			else if ( L"w:customXmlMoveFromRangeEnd" == sName )
++			else if ( L"customXmlMoveFromRangeEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlMoveFromRangeEnd, oReader)
+-			else if ( L"w:customXmlMoveFromRangeStart" == sName )
++			else if ( L"customXmlMoveFromRangeStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlMoveFromRangeStart, oReader)
+-			else if ( L"w:customXmlMoveToRangeEnd" == sName )
++			else if ( L"customXmlMoveToRangeEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlMoveToRangeEnd, oReader)
+-			else if ( L"w:customXmlMoveToRangeStart" == sName )
++			else if ( L"customXmlMoveToRangeStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CCustomXmlMoveToRangeStart, oReader)
+-			else if ( L"w:del" == sName )
++			else if ( L"del" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CDel, oReader)
+-			else if ( L"w:ins" == sName )
++			else if ( L"ins" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CIns, oReader)
+-			else if ( L"w:moveFrom" == sName )
++			else if ( L"moveFrom" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CMoveFrom, oReader)
+-			else if ( L"w:moveFromRangeEnd" == sName )
++			else if ( L"moveFromRangeEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CMoveFromRangeEnd, oReader)
+-			else if ( L"w:moveFromRangeStart" == sName )
++			else if ( L"moveFromRangeStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CMoveFromRangeStart, oReader)
+-			else if ( L"w:moveTo" == sName )
++			else if ( L"moveTo" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CMoveTo, oReader)
+-			else if ( L"w:moveToRangeEnd" == sName )
++			else if ( L"moveToRangeEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CMoveToRangeEnd, oReader)
+-			else if ( L"w:moveToRangeStart" == sName )
++			else if ( L"moveToRangeStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CMoveToRangeStart, oReader)
+-			else if ( L"m:oMath" == sName )
++			else if ( L"oMath" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::COMath, oReader)
+-			else if ( L"m:oMathPara" == sName )
++			else if ( L"oMathPara" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::COMathPara, oReader)
+-			else if ( L"w:p" == sName )
++			else if ( L"p" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CParagraph, oReader)
+-			else if ( L"w:permEnd" == sName )
++			else if ( L"permEnd" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CPermEnd, oReader)
+-			else if ( L"w:permStart" == sName )
++			else if ( L"permStart" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CPermStart, oReader)
+-			else if ( L"w:proofErr" == sName )
++			else if ( L"proofErr" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CProofErr, oReader)
+-			else if ( L"w:sdt" == sName )
++			else if ( L"sdt" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CSdt, oReader)
+-			else if ( L"w:tbl" == sName )
++			else if ( L"tbl" == sName )
+ 				AssignPtrXmlContent(pItem, Logic::CTbl, oReader)
+ 
+ 			if ( pItem )
+@@ -245,10 +245,10 @@ namespace OOX
+ 	void CFtnEdn::ReadAttributes(XmlUtils::CXmlLiteReader& oReader)
+ 	{
+ 		
+-		WritingElement_ReadAttributes_Start( oReader )
+-		WritingElement_ReadAttributes_Read_if( oReader, L"w:id", m_oId )
+-		WritingElement_ReadAttributes_Read_else_if( oReader, L"w:type", m_oType )
+-		WritingElement_ReadAttributes_End( oReader )
++		WritingElement_ReadAttributes_Start_No_NS( oReader )
++		WritingElement_ReadAttributes_Read_if( oReader, L"id", m_oId )
++		WritingElement_ReadAttributes_Read_else_if( oReader, L"type", m_oType )
++		WritingElement_ReadAttributes_End_No_NS( oReader )
+ 	}
+ 	std::wstring CFtnEdn::toXML() const
+ 	{
+diff --git a/OOXML/DocxFormat/Logic/Hyperlink.cpp b/OOXML/DocxFormat/Logic/Hyperlink.cpp
+index 59927af1..88570fdf 100644
+--- a/OOXML/DocxFormat/Logic/Hyperlink.cpp
++++ b/OOXML/DocxFormat/Logic/Hyperlink.cpp
+@@ -194,17 +194,16 @@ namespace OOX
+ 		}
+ 		void CHyperlink::ReadAttributes(XmlUtils::CXmlLiteReader& oReader)
+ 		{
+-			WritingElement_ReadAttributes_Start(oReader)
+-				WritingElement_ReadAttributes_Read_if(oReader, _T("w:anchor"), m_sAnchor)
+-				WritingElement_ReadAttributes_Read_if(oReader, _T("w:bookmark"), m_sAnchor) //for Word 2003 XML
+-				WritingElement_ReadAttributes_Read_else_if(oReader, _T("w:dest"), m_sDestinition) //for Word 2003 XML
+-				WritingElement_ReadAttributes_Read_else_if(oReader, _T("w:docLocation"), m_sDocLocation)
+-				WritingElement_ReadAttributes_Read_else_if(oReader, _T("w:history"), m_oHistory)
+-				WritingElement_ReadAttributes_Read_else_if(oReader, _T("r:id"), m_oId)
+-				WritingElement_ReadAttributes_Read_else_if(oReader, _T("relationships:id"), m_oId)
+-				WritingElement_ReadAttributes_Read_else_if(oReader, _T("w:tgtFrame"), m_sTgtFrame)
+-				WritingElement_ReadAttributes_Read_else_if(oReader, _T("w:tooltip"), m_sTooltip)
+-			WritingElement_ReadAttributes_End(oReader)
++			WritingElement_ReadAttributes_Start_No_NS(oReader)
++				WritingElement_ReadAttributes_Read_if(oReader, _T("anchor"), m_sAnchor)
++				WritingElement_ReadAttributes_Read_if(oReader, _T("bookmark"), m_sAnchor) //for Word 2003 XML
++				WritingElement_ReadAttributes_Read_else_if(oReader, _T("dest"), m_sDestinition) //for Word 2003 XML
++				WritingElement_ReadAttributes_Read_else_if(oReader, _T("docLocation"), m_sDocLocation)
++				WritingElement_ReadAttributes_Read_else_if(oReader, _T("history"), m_oHistory)
++				WritingElement_ReadAttributes_Read_else_if(oReader, _T("id"), m_oId)
++				WritingElement_ReadAttributes_Read_else_if(oReader, _T("tgtFrame"), m_sTgtFrame)
++				WritingElement_ReadAttributes_Read_else_if(oReader, _T("tooltip"), m_sTooltip)
++			WritingElement_ReadAttributes_End_No_NS(oReader)
+ 
+ 			if (m_sDestinition.IsInit())
+ 			{
+@@ -229,76 +228,76 @@ namespace OOX
+ 			int nParentDepth = oReader.GetDepth();
+ 			while( oReader.ReadNextSiblingNode( nParentDepth ) )
+ 			{
+-				std::wstring sName = oReader.GetName();
++				std::wstring sName = oReader.GetNameNoNS();
+ 				WritingElement *pItem = NULL;
+ 
+-				if ( _T("w:bdo") == sName )
++				if ( _T("bdo") == sName )
+ 					pItem = new CBdo( document );
+-				else if ( _T("w:bookmarkEnd") == sName )
++				else if ( _T("bookmarkEnd") == sName )
+ 					pItem = new CBookmarkEnd( document );
+-				else if ( _T("w:bookmarkStart") == sName )
++				else if ( _T("bookmarkStart") == sName )
+ 					pItem = new CBookmarkStart( document );
+-				else if ( _T("w:commentRangeEnd") == sName )
++				else if ( _T("commentRangeEnd") == sName )
+ 					pItem = new CCommentRangeEnd( document );
+-				else if ( _T("w:commentRangeStart") == sName )
++				else if ( _T("commentRangeStart") == sName )
+ 					pItem = new CCommentRangeStart( document );
+-				//else if ( _T("w:customXml") == sName )
++				//else if ( _T("customXml") == sName )
+ 				//	pItem = new CCustomXml( document );
+-				else if ( _T("w:customXmlDelRangeEnd") == sName )
++				else if ( _T("customXmlDelRangeEnd") == sName )
+ 					pItem = new CCustomXmlDelRangeEnd( document );
+-				else if ( _T("w:customXmlDelRangeStart") == sName )
++				else if ( _T("customXmlDelRangeStart") == sName )
+ 					pItem = new CCustomXmlDelRangeStart( document );
+-				else if ( _T("w:customXmlInsRangeEnd") == sName )
++				else if ( _T("customXmlInsRangeEnd") == sName )
+ 					pItem = new CCustomXmlInsRangeEnd( document );
+-				else if ( _T("w:customXmlInsRangeStart") == sName )
++				else if ( _T("customXmlInsRangeStart") == sName )
+ 					pItem = new CCustomXmlInsRangeStart( document );
+-				else if ( _T("w:customXmlMoveFromRangeEnd") == sName ) 
++				else if ( _T("customXmlMoveFromRangeEnd") == sName ) 
+ 					pItem = new CCustomXmlMoveFromRangeEnd( document );
+-				else if ( _T("w:customXmlMoveFromRangeStart") == sName )
++				else if ( _T("customXmlMoveFromRangeStart") == sName )
+ 					pItem = new CCustomXmlMoveFromRangeStart( document );
+-				else if ( _T("w:customXmlMoveToRangeEnd") == sName ) 
++				else if ( _T("customXmlMoveToRangeEnd") == sName ) 
+ 					pItem = new CCustomXmlMoveToRangeEnd( document );
+-				else if ( _T("w:customXmlMoveToRangeStart") == sName )
++				else if ( _T("customXmlMoveToRangeStart") == sName )
+ 					pItem = new CCustomXmlMoveToRangeStart( document );
+-				else if ( _T("w:del") == sName )
++				else if ( _T("del") == sName )
+ 					pItem = new CDel( document );
+-				else if ( _T("w:dir") == sName )
++				else if ( _T("dir") == sName )
+ 					pItem = new CDir( document );
+-				else if ( _T("w:fldSimple") == sName )
++				else if ( _T("fldSimple") == sName )
+ 					pItem = new CFldSimple( document );
+-				else if ( _T("w:hyperlink") == sName )
++				else if ( _T("hyperlink") == sName )
+ 					pItem = new CHyperlink( document );
+-				else if ( _T("w:ins") == sName )
++				else if ( _T("ins") == sName )
+ 					pItem = new CIns( document );
+-				else if ( _T("w:moveFrom") == sName )
++				else if ( _T("moveFrom") == sName )
+ 					pItem = new CMoveFrom( document );
+-				else if ( _T("w:moveFromRangeEnd") == sName )
++				else if ( _T("moveFromRangeEnd") == sName )
+ 					pItem = new CMoveFromRangeEnd( document );
+-				else if ( _T("w:moveFromRangeStart") == sName )
++				else if ( _T("moveFromRangeStart") == sName )
+ 					pItem = new CMoveFromRangeStart( document );
+-				else if ( _T("w:moveTo") == sName )
++				else if ( _T("moveTo") == sName )
+ 					pItem = new CMoveTo( document );
+-				else if ( _T("w:moveToRangeEnd") == sName )
++				else if ( _T("moveToRangeEnd") == sName )
+ 					pItem = new CMoveToRangeEnd( document );
+-				else if ( _T("w:moveToRangeStart") == sName )
++				else if ( _T("moveToRangeStart") == sName )
+ 					pItem = new CMoveToRangeStart( document );
+-				else if ( _T("m:oMath") == sName )
++				else if ( _T("oMath") == sName )
+ 					pItem = new COMath( document );
+-				else if ( _T("m:oMathPara") == sName )
++				else if ( _T("oMathPara") == sName )
+ 					pItem = new COMathPara( document );
+-				else if ( _T("w:permEnd") == sName )
++				else if ( _T("permEnd") == sName )
+ 					pItem = new CPermEnd( document );
+-				else if ( _T("w:permStart") == sName )
++				else if ( _T("permStart") == sName )
+ 					pItem = new CPermStart( document );
+-				else if ( _T("w:proofErr") == sName )
++				else if ( _T("proofErr") == sName )
+ 					pItem = new CProofErr( document );
+-				else if ( _T("w:r") == sName )
++				else if ( _T("r") == sName )
+ 					pItem = new CRun( document, this );
+-				else if ( _T("w:sdt") == sName )
++				else if ( _T("sdt") == sName )
+ 					pItem = new CSdt( document );
+-				else if ( _T("w:smartTag") == sName )
++				else if ( _T("smartTag") == sName )
+ 					pItem = new CSmartTag( document );
+-				//else if ( _T("w:subDoc") == sName )
++				//else if ( _T("subDoc") == sName )
+ 				//	pItem = new CSubDoc( oReader );
+ 
+ 				if ( pItem )
+--- a/OOXML/DocxFormat/Logic/RunProperty.cpp
++++ b/OOXML/DocxFormat/Logic/RunProperty.cpp
+@@ -253,6 +253,7 @@
+ 		}
+ 		void CRunProperty::fromXML(XmlUtils::CXmlLiteReader& oReader, CRun* pRun)
+ 		{
++			const std::wstring wordPrefix = oReader.GetNamespacePrefix();
+ 			if (oReader.MoveToFirstAttribute()) {
+ 				do {
+ 					if (oReader.GetName() == L"oof:features") {
+@@ -273,6 +274,9 @@
+ 			while( oReader.ReadNextSiblingNode( nParentDepth )  )
+ 			{
+ 				std::wstring sName = oReader.GetName();
++				// Keep extension names (e.g. w14:shadow) distinct from Word properties.
++				if (oReader.GetNamespacePrefix() == wordPrefix)
++					sName = L"w:" + oReader.GetNameNoNS();
+ 
+ 				if ( L"w:b" == sName )
+ 					FROM_XML_ELEM(m_oBold, oReader, pRun)
+--- a/OOXML/DocxFormat/Logic/ParagraphProperty.cpp
++++ b/OOXML/DocxFormat/Logic/ParagraphProperty.cpp
+@@ -417,8 +417,8 @@
+ 			int nParentDepth = oReader.GetDepth();
+ 			while( oReader.ReadNextSiblingNode( nParentDepth ) )
+ 			{
+-				std::wstring sName = oReader.GetName();
+-				if ( L"w:tab" == sName )
++				std::wstring sName = oReader.GetNameNoNS();
++				if ( L"tab" == sName )
+ 				{
+ 					ComplexTypes::Word::CTabStop *oTabStop = new ComplexTypes::Word::CTabStop();
+ 					*oTabStop = oReader;
+--- a/OOXML/Common/ComplexTypes.cpp
++++ b/OOXML/Common/ComplexTypes.cpp
+@@ -900,12 +900,12 @@
+ 
+ 	void CColor::ReadAttributes(XmlUtils::CXmlLiteReader& oReader)
+ 	{
+-		WritingElement_ReadAttributes_Start( oReader )
+-		WritingElement_ReadAttributes_Read_if     ( oReader, L"w:themeColor", m_oThemeColor )
+-		WritingElement_ReadAttributes_Read_else_if( oReader, L"w:themeShade", m_oThemeShade )
+-		WritingElement_ReadAttributes_Read_else_if( oReader, L"w:themeTint",  m_oThemeTint )
+-		WritingElement_ReadAttributes_Read_else_if( oReader, L"w:val",        m_oVal )
+-		WritingElement_ReadAttributes_End( oReader )
++		WritingElement_ReadAttributes_Start_No_NS( oReader )
++		WritingElement_ReadAttributes_Read_if     ( oReader, L"themeColor", m_oThemeColor )
++		WritingElement_ReadAttributes_Read_else_if( oReader, L"themeShade", m_oThemeShade )
++		WritingElement_ReadAttributes_Read_else_if( oReader, L"themeTint",  m_oThemeTint )
++		WritingElement_ReadAttributes_Read_else_if( oReader, L"val",        m_oVal )
++		WritingElement_ReadAttributes_End_No_NS( oReader )
+ 	}
+ 
+ //--------------------------------------------------------------------------------
+@@ -2686,11 +2686,11 @@
+ 
+ 	void CTabStop::ReadAttributes(XmlUtils::CXmlLiteReader& oReader)
+ 	{
+-		WritingElement_ReadAttributes_Start(oReader)
+-		WritingElement_ReadAttributes_Read_if(oReader, L"w:leader", m_oLeader)
+-		WritingElement_ReadAttributes_Read_else_if(oReader, L"w:pos", m_oPos)
+-		WritingElement_ReadAttributes_Read_else_if(oReader, L"w:val", m_oVal)
+-		WritingElement_ReadAttributes_End(oReader)
++		WritingElement_ReadAttributes_Start_No_NS(oReader)
++		WritingElement_ReadAttributes_Read_if(oReader, L"leader", m_oLeader)
++		WritingElement_ReadAttributes_Read_else_if(oReader, L"pos", m_oPos)
++		WritingElement_ReadAttributes_Read_else_if(oReader, L"val", m_oVal)
++		WritingElement_ReadAttributes_End_No_NS(oReader)
+ 	}
+ 
+ //--------------------------------------------------------------------------------
