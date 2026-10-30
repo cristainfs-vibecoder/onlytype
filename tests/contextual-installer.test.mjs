@@ -30,3 +30,25 @@ test('a gzip with different SDK contents is still rejected before any write',asy
  const f=await fixture(t);await installEngine({...f.options,mode:'enable'});await writeFile(join(f.live,'sdk-all.js.gz'),gzipSync(Buffer.from('foreign code')));
  const before=await Promise.all(assets.map(n=>f.io.readAsset(n)));await assert.rejects(installEngine({...f.options,mode:'disable'}),/Unknown or mixed native gzip/);for(let i=0;i<assets.length;i++)assert.deepEqual(await f.io.readAsset(assets[i]),before[i]);
 });
+
+test('SDK verification can compare remote identities without transferring live binaries', async t => {
+ const f=await fixture(t);await installEngine({...f.options,mode:'enable'});
+ const {gunzipSync}=await import('node:zlib');
+ const readIdentities=async names=>Object.fromEntries(await Promise.all(names.map(async name=>{
+  const bytes=await f.io.readAsset(name);return[name,bytes===null?null:createHash('sha256').update(name.endsWith('.gz')?gunzipSync(bytes):bytes).digest('hex')];
+ })));
+ const options={...f.options,mode:'verify',readIdentities,readAsset:async()=>{throw Error('Unexpected SDK transfer')}};
+ const result=await installEngine(options);assert.equal(result.verified,true);
+ await writeFile(join(f.live,'sdk-all.js.gz'),gzipSync(Buffer.from('unknown SDK')));
+ await assert.rejects(installEngine(options),/Unknown or mixed native gzip/);
+});
+
+test('identity verification rejects unknown native bytecode even when the SDK matches', async t => {
+ const f=await fixture(t);await installEngine({...f.options,mode:'enable'});
+ const {gunzipSync}=await import('node:zlib');
+ await writeFile(join(f.live,'sdk-all.bin'),'foreign bytecode');
+ const readIdentities=async names=>Object.fromEntries(await Promise.all(names.map(async name=>{
+  const bytes=await f.io.readAsset(name);return[name,bytes===null?null:createHash('sha256').update(name.endsWith('.gz')?gunzipSync(bytes):bytes).digest('hex')];
+ })));
+ await assert.rejects(installEngine({...f.options,mode:'verify',readIdentities,readAsset:async()=>{throw Error('Unexpected SDK transfer')}}),/Unknown native bytecode|Incompatible native bytecode/);
+});
