@@ -193,7 +193,9 @@ function App({ initial }) {
     try {
       const next = await load(name);
       setSnapshot(next); setDraft({}); setNumbering(null); setMessage(''); setTabPosition(null); setTabPending(false); setLevelForm(emptyLevelForm()); setEditingLevel(0);
-      if (active === 'numbering' && ['paragraph', 'numbering'].includes(next.type)) {
+      if (active === 'table') {
+        if (next.type !== 'table') setActive('general');
+      } else if (active === 'numbering' && ['paragraph', 'numbering'].includes(next.type)) {
         const lists = readStyleData(window.parent, window.readNumbering, { styleName: next.name });
         setNumbering(lists); setEditingLevel(lists.current?.level ?? 0);
       } else if (next.type !== 'paragraph' && !(next.type === 'numbering' ? ['general', 'numbering'] : ['general', 'font', 'language']).includes(active)) setActive('general');
