@@ -108,3 +108,28 @@ test('restore refuses an incomplete snapshot before publication', async t => {
   assert.equal(f.writes, writes);
   assert.deepEqual(f.live, nextSource);
 });
+
+test('verification can check identities without transferring live tuple assets', async t => {
+  const f = await fixture(t);
+  await installFontFeatures({ ...f.options, mode: 'enable' });
+  const { gunzipSync } = await import('node:zlib');
+  const { createHash } = await import('node:crypto');
+  const identities = async names => Object.fromEntries(names.map(name => {
+    const value = f.live[name];
+    return [name, value === null ? null : createHash('sha256').update(name.endsWith('.gz') ? gunzipSync(value) : value).digest('hex')];
+  }));
+  const options = { ...f.options, mode: 'verify', readIdentities: identities,
+    readAsset: async () => { throw Error('Unexpected live asset transfer'); } };
+  assert.equal((await installFontFeatures(options)).verified, true);
+  f.live.x2t = Buffer.from('unknown converter');
+  await assert.rejects(installFontFeatures(options), /Unknown font tuple asset/);
+});
+
+test('identity verification still checks rollback blobs before trusting the live tuple', async t => {
+  const f = await fixture(t);
+  await installFontFeatures({ ...f.options, mode: 'enable' });
+  await writeFile(join(f.options.directory, 'blobs', digest(f.source.x2t)), 'corrupt backup');
+  await assert.rejects(installFontFeatures({ ...f.options, mode: 'verify',
+    readAsset: async () => { throw Error('Unexpected live asset transfer'); },
+    readIdentities: async () => { throw Error('Backups must be checked first'); } }), /Corrupt font backup/);
+});

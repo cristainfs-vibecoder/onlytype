@@ -684,3 +684,24 @@ PR `cristainfs-vibecoder/onlyoffice#1` revisado no head `c5b9ccda98d0ac862a60021
 O usuário autorizou o fechamento do editor pessoal: salvamento nativo confirmado, editor desconectado e sessão encerrada sem pendências. As 35 partes internas do DOCX permaneceram byte a byte idênticas ao original salvo; somente o empacotamento ZIP foi refeito pelo salvamento final. Amostra fictícia de tabela confirmou aplicação, persistência DOCX, desfazer/refazer e reabertura com margem de 1 pt e texto preservado. O conversor instalado preservou 3 notas de rodapé e 2 finais nas amostras com namespaces canônicos e alternativos. Abas e sessões fictícias foram encerradas. Não foram executadas campanhas adicionais de carga, longa duração ou interoperabilidade com outros editores nesta promoção.
 
 Retorno preparado para `dde799ec9b3783757053189f3d0f8a219db93e4f`, tag local `backup/producao-pr1-20261030`, motor anterior `a06947a13d971aff528a8e81d22e1d622714594310278ac3c5133ad03542b933`. Backup integral e recibos privados de preservação em `/Users/cristianscopel/Developer/Backups/ONLYOFFICE/pr1-deploy-20261030-071320`; procedimento em `RETORNO.md`. A reversão foi exercitada na instância de testes, não experimentalmente em produção. O estudo tipográfico concorrente permanece fora desta implantação.
+
+
+## Abertura e encerramento: otimização da integração — 30/10/2026
+
+A verificação de inicialização transfere apenas identidades SHA-256 calculadas na VM, em vez dos SDKs e binários completos. O gzip continua validado pelo conteúdo descompactado, com falha propagada pelo pipeline; respostas incompletas ou malformadas são recusadas. O caminho reduzido é exclusivo de `verify`. Blobs locais de recuperação, bytecode, journals e operações transacionais continuam conferidos pelos mecanismos existentes.
+
+O encerramento verifica a remoção do PID do supervisor a cada 100 ms, preservando aproximadamente 30 segundos de espera máxima, o timeout externo de 40 segundos e `docker stop --timeout 60`. Permanecem as proteções de salvamento, uso em segundo plano e VM compartilhada.
+
+Comparação na mesma instância completa: blocos referência/candidata/referência/candidata de 5/5/2/2 ciclos, com VM ativa. O primeiro ciclo de ambas as séries iniciais foi excluído simetricamente por condições iniciais distintas; seis amostras comparáveis por versão.
+
+| Etapa | Mediana anterior | Mediana candidata | Redução |
+|---|---:|---:|---:|
+| Launcher até publicar a ponte | 9,85 s | 7,85 s | 20,4% |
+| Ponte e fontes prontas | 9,85 s | 8,11 s | 17,7% |
+| Encerramento seguro dos serviços | 1,34 s | 0,46 s | 65,9% |
+
+Prontidão: intervalos de 9,31–11,92 s antes e 7,46–8,77 s depois. Encerramento: 0,37–1,44 s antes e 0,34–1,33 s depois. Os tempos são dos serviços sem documento aberto; gravação pendente e carregamento visual são adicionais. A inicialização da VM parada não foi medida nem alterada.
+
+Verificações da candidata: 32 testes centrais, 18 de ciclo de vida e suíte completa de 647 testes aprovados. DOCX fictício editado, salvo ao preparar a saída, fechado, reaberto após reinício e conferido por ZIP/XML independente. Confirmadas recusas reais com editor ativo, salvamento e sincronização de fontes. Revisão independente do diff sem defeito funcional demonstrável. Os ajustes locais do perfil de testes e suas evidências permanecem separados das mudanças portáteis.
+
+A preparação do PR confere novamente a suíte usando os fontes exatos do índice, na mesma pasta de testes e com restauração posterior do perfil local. Não há alteração no SDK, build nativo, dependência ou interface. A produção não foi atualizada; merge e promoção exigem revisão e autorização posteriores.

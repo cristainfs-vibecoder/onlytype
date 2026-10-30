@@ -13,7 +13,7 @@ async function json(path) {
 // One transaction covers the SDK, native converter and its revision metadata.
 // Blobs retain exact rollback bytes; gzip identity uses the uncompressed payload.
 export async function installFontFeatures({ directory, names, derived = [], mode, source, revision, baseline,
-  readAsset, putAsset, flush, ensureIdle, snapshotPath }) {
+  readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath }) {
   if (!['enable', 'disable', 'verify', 'sync', 'restore'].includes(mode)) throw Error('Unknown font installation operation');
   const path = join(directory, 'state.json');
   let state = await json(path);
@@ -67,6 +67,15 @@ export async function installFontFeatures({ directory, names, derived = [], mode
     if (mode === 'verify') return { enabled: false, recoveryRequired: true };
     await recover(state);
     if (mode === 'sync') return { enabled: state.enabled, recovered: true };
+  }
+  if (mode === 'verify' && readIdentities) {
+    const expected = await load(state.current); // Retain validation of every rollback blob.
+    const checked = names.filter(n => !derived.includes(n));
+    const actual = await readIdentities(checked);
+    for (const n of checked) {
+      if (actual[n] !== identity(n, expected[n])) throw Error('Unknown font tuple asset; no overwrite: ' + n);
+    }
+    return { enabled: Boolean(state.enabled), verified: true, revision: state.revision };
   }
   const live = await readSet();
   validate(live, [state ? await load(state.current) : baseline]);

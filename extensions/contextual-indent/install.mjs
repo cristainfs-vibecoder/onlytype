@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {installEngine,assets} from './install-core.mjs';
 import {nativeCacheTag} from './cache-tag.mjs';
+import {readRemoteIdentities} from './asset-identities.mjs';
 const run=promisify(execFile),root=fileURLToPath(new URL('../../',import.meta.url)),directory=join(root,'data/contextual-indent');
 const container='onlyoffice-local',base='/var/www/onlyoffice/documentserver/sdkjs/word/';
 const stockHashes={'sdk-all.js':'1367619eca9d6348997ab46b67ee18d5389028af78832b12b43b656259e3d25c','sdk-all-min.js':'e47811041aa5c3470fc5c0920104ba94e93f47f9658d4547847b2fed0ed3e2a5'};
@@ -52,6 +53,6 @@ try{
     }
   }
   const source=mode==='enable'?Object.fromEntries(await Promise.all(Object.keys(stockHashes).map(async name=>[name,await readFile(join(root,'validation/engine-built',name))]))):undefined;
-  const result=await installEngine({directory,mode,source,initialOriginals,stockHashes,readAsset:name=>readRemote(base+name),putAsset,removeAsset:name=>docker('exec',container,'rm','-f',base+name),flush,ensureIdle});
+  const result=await installEngine({directory,mode,source,initialOriginals,stockHashes,readAsset:name=>readRemote(base+name),readIdentities:names=>readRemoteIdentities({paths:Object.fromEntries(names.map(name=>[name,base+name])),container}),putAsset,removeAsset:name=>docker('exec',container,'rm','-f',base+name),flush,ensureIdle});
   console.log(JSON.stringify(result));
 }finally{await rm(join(directory,'staging'),{force:true});await rm(lock,{force:true});}
