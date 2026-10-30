@@ -112,3 +112,27 @@ test('the native shutdown command waits for an ongoing font sync before stopping
   assert.equal(result.stderr, '');
   assert.equal(f.requests.length, 3, 'A parada só continua após a ponte confirmar que as fontes terminaram');
 });
+
+test('desktop shutdown checks promptly after the supervisor releases its PID', async t => {
+  const f = await fixture(t);
+  const commands = join(f.root, 'commands');await mkdir(commands);
+  const pid = join(f.root, 'supervisor.pid');await writeFile(pid, 'synthetic');
+  const elapsed = join(f.root, 'elapsed');
+  await writeFile(join(commands, 'supervisorctl'), '#!/bin/sh\nexit 0\n', {mode:0o700});
+  await writeFile(join(commands, 'sleep'), `#!/bin/sh
+before=0
+[ ! -f "$VIRTUAL_ELAPSED" ] || before=$(cat "$VIRTUAL_ELAPSED")
+after=$(awk -v before="$before" -v step="$1" 'BEGIN { print before + step * 1000 }')
+printf '%s' "$after" > "$VIRTUAL_ELAPSED"
+if [ "$after" -ge 150 ]; then rm -f "$SUPERVISOR_PID"; fi
+`, {mode:0o700});
+  await desktop.stopDesktop({...f, execute:async(program,args,options)=>{
+    if(args.includes('stop')){
+      assert.equal(await readFile(pid).catch(e=>e.code), 'ENOENT');
+      assert.ok(Number(await readFile(elapsed,'utf8')) <= 300, 'A parada não deve esperar um segundo inteiro depois da saída do supervisor');
+      return {stdout:''};
+    }
+    const script=args.at(-1).replaceAll('/var/run/supervisord.pid',pid);
+    return promisify(execFile)('/bin/sh',['-ec',script],{...options,env:{...process.env,PATH:commands+':'+process.env.PATH,VIRTUAL_ELAPSED:elapsed,SUPERVISOR_PID:pid}});
+  }});
+});
