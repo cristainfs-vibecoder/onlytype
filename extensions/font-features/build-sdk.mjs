@@ -18,11 +18,19 @@ if (!builderSource.includes('ApiRange.prototype.GetFontFeatureContext')) throw n
 // The incremental patch must be present in the source tree, not merely listed in provenance.
 // spacing.patch composes inheritance + spacing on the same style transport.
 // Apply it after sdkjs.patch instead of inheritance.patch; verify exact source.
-await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/contextual-indent/spacing.patch')]);
+// The composer extends the same final config entry as the spacing patch.
+// Verify its exact base config instead of pretending the two hunks are disjoint.
+const composerConfig = await readFile(join(sdk, 'configs/word.json'), 'utf8');
+const baseConfig = composerConfig.replace(',\n\t\t\t"word/Editor/ParagraphComposer.js"', '');
+if (createHash('sha256').update(baseConfig).digest('hex') !== 'ac0f74d76c2916b967328b348b47d6082958c7514b9a2965a6258429121fb5db') throw Error('Unknown SDK config under composer patch');
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', '--exclude=configs/word.json', join(root, 'extensions/contextual-indent/spacing.patch')]);
 if (await readFile(join(root, 'extensions/contextual-indent/spacing.js'), 'utf8') !== await readFile(join(sdk, 'word/Editor/ContextualParagraphSpacing.js'), 'utf8')) throw Error('Contextual spacing source differs from its maintained patch');
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/notes/sdkjs.patch')]);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/hyphenation/sdkjs.patch')]);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/font-features/numbering.patch')]);
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/paragraph-composer/sdkjs.patch')]);
+const composerSource = await readFile(join(root, 'extensions/paragraph-composer/engine.js'));
+await writeFile(join(sdk, 'word/Editor/ParagraphComposer.js'), composerSource);
 await copyFile(join(root, 'extensions/font-features/assets/shaper.js'), join(sdk, 'common/libfont/engine/opentype.js'));
 await run('python3', ['build/build.py', '--product', 'word'], {
   cwd: sdk, env: { ...process.env, PRODUCT_VERSION: '10.0.0', BUILD_NUMBER: '169' }, maxBuffer: 65536,
@@ -50,10 +58,12 @@ if (previousManifest) {
     if (digest(await readFile(join(root, 'extensions/font-features/assets', name))) !== expected) throw Error('Native build changed: ' + name);
   }
   for (const [name, expected] of Object.entries(previousManifest.sourceHashes)) {
-    if (name === '../hyphenation/sdkjs.patch' || name === '../contextual-indent/spacing.patch' || name === '../style-editor/sdkjs.patch' || name === '../contextual-indent/inheritance.patch' || name === '../notes/sdkjs.patch' || name === 'numbering.patch') continue; // SDK-only source being rebuilt.
+    if (name === '../hyphenation/sdkjs.patch' || name === '../contextual-indent/spacing.patch' || name === '../style-editor/sdkjs.patch' || name === '../contextual-indent/inheritance.patch' || name === '../notes/sdkjs.patch' || name === 'numbering.patch' || name.startsWith('../paragraph-composer/')) continue; // SDK-only source being rebuilt.
     if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Native source provenance changed: ' + name);
   }
   const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/sdkjs.patch': digest(await readFile(join(root, 'extensions/hyphenation/sdkjs.patch'))), '../contextual-indent/spacing.patch': digest(await readFile(join(root, 'extensions/contextual-indent/spacing.patch'))), 'numbering.patch': digest(await readFile(join(root, 'extensions/font-features/numbering.patch'))), '../notes/sdkjs.patch': digest(await readFile(join(root, 'extensions/notes/sdkjs.patch'))), '../style-editor/sdkjs.patch': digest(await readFile(join(root, 'extensions/style-editor/sdkjs.patch'))), '../contextual-indent/inheritance.patch': digest(await readFile(join(root, 'extensions/contextual-indent/inheritance.patch'))) };
+  sourceHashes['../paragraph-composer/engine.js'] = digest(composerSource);
+  sourceHashes['../paragraph-composer/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/paragraph-composer/sdkjs.patch')));
   const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));
   await writeFile(manifestPath, JSON.stringify({ ...previousManifest, sourceHashes, sdk: hashes, revision }, null, 2));
 }

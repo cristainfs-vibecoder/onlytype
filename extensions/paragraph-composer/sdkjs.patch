@@ -1,0 +1,149 @@
+--- a/configs/word.json
++++ b/configs/word.json
+@@ -491,7 +491,8 @@
+ 			"vendor/easysax.js",
+ 			"common/openxml.js",
+ 			"word/Editor/ContextualFirstLine.js",
+-			"word/Editor/ContextualParagraphSpacing.js"
++			"word/Editor/ContextualParagraphSpacing.js",
++			"word/Editor/ParagraphComposer.js"
+ 		],
+ 		"desktop": {
+ 			"min": [
+--- a/word/Editor/Document.js
++++ b/word/Editor/Document.js
+@@ -2890,6 +2890,7 @@
+  */
+ CDocument.prototype.private_Recalculate = function(_RecalcData, isForceStrictRecalc, nNoTimerPageIndex)
+ {
++	AscWord.ParagraphComposer.sync(this);
+ 	if (true !== this.Is_OnRecalculate())
+ 		return document_recalcresult_NoRecal;
+ 	
+@@ -3245,6 +3246,7 @@
+ };
+ CDocument.prototype.ContinueRecalculationLoop = function(timerId)
+ {
++	AscWord.ParagraphComposer.checkMeasures(this);
+ 	this.FullRecalc.TimerStartTime = performance.now();
+ 	this.FullRecalc.TimerStartPage = this.FullRecalc.PageIndex;
+ 	
+@@ -3281,6 +3283,7 @@
+ };
+ CDocument.prototype.RecalculateByChanges = function(arrChanges, nStartIndex, nEndIndex, isForceStrictRecalc, nNoTimerPageIndex)
+ {
++	if (AscWord.ParagraphComposer.sync(this)) { this.RecalcInfo.Set_NeedRecalculateFromStart(false); this.RecalculateFromStart(true); return; }
+ 	this.ClearSearchOnChange();
+ 
+ 	// Обновляем позицию курсора
+--- a/word/Editor/Paragraph.js
++++ b/word/Editor/Paragraph.js
+@@ -1344,6 +1344,7 @@
+ };
+ Paragraph.prototype.NeedHyphenateText = function()
+ {
++	AscWord.ParagraphComposer.invalidate(this);
+ 	this.RecalcInfo.NeedHyphenateText();
+ };
+ Paragraph.prototype.Clear_ContentChanges = function()
+@@ -2229,6 +2230,7 @@
+ };
+ Paragraph.prototype.Reset_RecalculateCache = function()
+ {
++	AscWord.ParagraphComposer.invalidate(this);
+ 
+ };
+ Paragraph.prototype.IsNeedRecalculateKeepNext = function()
+@@ -14707,6 +14709,7 @@
+ };
+ Paragraph.prototype.Refresh_RecalcData2 = function(CurPage)
+ {
++	if (AscWord.ParagraphComposer.invalidate(this) || AscWord.ParagraphComposer.active(this)) CurPage = 0;
+ 	if (!this.Parent)
+ 		return;
+ 	
+--- a/word/Editor/Paragraph_Recalculate.js
++++ b/word/Editor/Paragraph_Recalculate.js
+@@ -217,6 +217,7 @@
+  */
+ Paragraph.prototype.RecalculateFastRunRange = function(oParaPos)
+ {
++	if (AscWord.ParagraphComposer.active(this)) return -1;
+ 	if (this.Pages.length <= 0)
+         return -1;
+ 
+@@ -1034,6 +1035,10 @@
+     //-------------------------------------------------------------------------------------------------------------
+     // 5. Заполняем информацию о строке
+     //-------------------------------------------------------------------------------------------------------------
++    if (!AscWord.ParagraphComposer.endRange(this, PRS)) {
++        PRS.RecalcResult = recalcresult_CurPagePara;
++        return;
++    }
+     this.private_RecalculateLineInfo(CurLine, CurPage, PRS, ParaPr);
+ 
+     //-------------------------------------------------------------------------------------------------------------
+@@ -2287,6 +2292,7 @@
+ 	}
+ 	
+ 	PRS.resetRange(Range);
++	AscWord.ParagraphComposer.beginRange(this, PRS, paraPr);
+ 
+     var ContentLen = this.Content.length;
+ 
+@@ -2670,6 +2676,7 @@
+ 	//       произошли изменения (далее влево и вправо найти позиции пробела/таба или другого разделителя слова)
+ 	//       и шейпить текст только в заданном промежутке
+ 
++	AscWord.ParagraphComposer.invalidate(this);
+ 	AscWord.ParagraphTextShaper.Shape(this);
+ 	this.RecalcInfo.ShapeText = false;
+ };
+--- a/word/Editor/Run.js
++++ b/word/Editor/Run.js
+@@ -3781,6 +3781,18 @@
+         {
+             var Item = this.Content[Pos];
+             var ItemType = Item.Type;
++            var composerLine = PRS.ComposerLine;
++            if (composerLine && Item === composerLine.endItem)
++            {
++                PRS.Set_LineBreakPos(Pos, false);
++                EmptyLine = false; TextOnLine = true; FirstItemOnLine = false;
++                if (Word) { X += SpaceLen + WordLen; WordLen = 0; SpaceLen = 0; Word = false; }
++                MoveToLBP = true;
++                NewRange = true;
++                RangeEndPos = Pos;
++                break;
++            }
++
+ 
+             if (PRS.ComplexFields.isHiddenFieldContent() && para_End !== ItemType && para_FieldChar !== ItemType)
+             	continue;
+@@ -4035,7 +4047,7 @@
+ 
+ 								// Если текущий символ с переносом, например, дефис, тогда на нем заканчивается слово
+ 								if (isBreakAfter
+-									|| (PRS.canPlaceAutoHyphenAfter(Item)
++									|| (!composerLine && PRS.canPlaceAutoHyphenAfter(Item)
+ 										&& X + SpaceLen + LetterLen + PRS.getAutoHyphenWidth(Item, this) <= XEnd
+ 										&& (FirstItemOnLine || PRS.checkHyphenationZone(X + SpaceLen))))
+ 								{
+@@ -4063,7 +4075,7 @@
+                     else
+                     {
+ 						
+-						let autoHyphenWidth = PRS.getAutoHyphenWidth(Item, this);
++						let autoHyphenWidth = composerLine ? 0 : PRS.getAutoHyphenWidth(Item, this);
+ 	
+ 						let fitOnLine = PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
+ 						if (!fitOnLine && !FirstItemOnLine)
+@@ -4078,7 +4090,7 @@
+                             WordLen += LetterLen;
+ 
+ 							if (isBreakAfter
+-								|| (PRS.canPlaceAutoHyphenAfter(Item)
++								|| (!composerLine && PRS.canPlaceAutoHyphenAfter(Item)
+ 									&& fitOnLine
+ 									&& (FirstItemOnLine || PRS.checkHyphenationZone(X + SpaceLen))))
+                             {

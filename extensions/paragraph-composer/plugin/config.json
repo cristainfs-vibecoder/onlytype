@@ -1,0 +1,11 @@
+{
+  "name": "Composição",
+  "guid": "asc.{6DB09C06-EC2B-45BB-9341-A65E63259971}",
+  "version": "1.0.0",
+  "variations": [{
+    "description": "Composição", "url": "dialog.html", "icons": ["icon.svg", "icon.svg"],
+    "isViewer": false, "EditorsSupport": ["word"], "isVisual": true, "isModal": true,
+    "isInsideMode": false, "initDataType": "none", "initData": "", "initOnSelectionChanged": false,
+    "buttons": [{"text": "Aplicar", "primary": true}, {"text": "Cancelar"}], "size": [420, 190]
+  }]
+}

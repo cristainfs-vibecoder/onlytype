@@ -1,0 +1,4809 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-30",
+  "scope": "Compositor nativo LTR do corpo, largura constante, esquerda/justificado; alinhamento ótico ainda não implementado",
+  "sdk": {
+    "sdk-all.js": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+    "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
+  },
+  "engineSourceSha256": "ffd0b2a8c30bae24a8dc7a19c623bec3c1bd0db4ec10bc0281b3e503f5780a82",
+  "manifestRevision": "58c46e6ce3ae53c4aeb65f82856506b4e0ce6b76c9f62e170c14d1431f42f759",
+  "reviewRounds": 3,
+  "corePerformance": {
+    "Long": {
+      "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+      "integrity": true,
+      "columns": {
+        "editSyncMs": {
+          "off": {
+            "median": 11.849999994039536,
+            "p95": 13.900000005960464,
+            "max": 14.599999994039536
+          },
+          "on": {
+            "median": 24.649999991059303,
+            "p95": 26.69999998807907,
+            "max": 29.80000001192093
+          },
+          "deltaMedian": 12.799999997019768,
+          "deltaP95": 12.799999982118607
+        },
+        "undoSyncMs": {
+          "off": {
+            "median": 11.650000005960464,
+            "p95": 13.099999994039536,
+            "max": 14.099999994039536
+          },
+          "on": {
+            "median": 23.0,
+            "p95": 25,
+            "max": 26
+          },
+          "deltaMedian": 11.349999994039536,
+          "deltaP95": 11.900000005960464
+        },
+        "navigationSyncMs": {
+          "off": {
+            "median": 1.5999999940395355,
+            "p95": 1.9000000059604645,
+            "max": 2.7999999821186066
+          },
+          "on": {
+            "median": 1.5,
+            "p95": 1.699999988079071,
+            "max": 2.4000000059604645
+          },
+          "deltaMedian": -0.09999999403953552,
+          "deltaP95": -0.20000001788139343
+        },
+        "editPaintOpportunityMs": {
+          "off": {
+            "median": 33.099999994039536,
+            "p95": 34.900000005960464,
+            "max": 35.5
+          },
+          "on": {
+            "median": 32.599999994039536,
+            "p95": 34.29999998211861,
+            "max": 44.29999998211861
+          },
+          "deltaMedian": -0.5,
+          "deltaP95": -0.6000000238418579
+        },
+        "undoPaintOpportunityMs": {
+          "off": {
+            "median": 47.20000000298023,
+            "p95": 49.60000002384186,
+            "max": 49.79999998211861
+          },
+          "on": {
+            "median": 40.04999999701977,
+            "p95": 43.19999998807907,
+            "max": 44.29999998211861
+          },
+          "deltaMedian": -7.1500000059604645,
+          "deltaP95": -6.400000035762787
+        },
+        "navigationPaintOpportunityMs": {
+          "off": {
+            "median": 19.25,
+            "p95": 33.80000001192093,
+            "max": 35.69999998807907
+          },
+          "on": {
+            "median": 27.150000020861626,
+            "p95": 29.599999994039536,
+            "max": 32.80000001192093
+          },
+          "deltaMedian": 7.900000020861626,
+          "deltaP95": -4.200000017881393
+        }
+      },
+      "gates": {
+        "editSyncMs": true,
+        "undoSyncMs": true,
+        "navigationSyncMs": true,
+        "editPaintOpportunityMs": true,
+        "undoPaintOpportunityMs": true,
+        "navigationPaintOpportunityMs": true,
+        "activation": true
+      },
+      "activation": {
+        "off": [
+          50.80000001192093,
+          16.399999976158142,
+          16.299999982118607
+        ],
+        "on": [
+          51.5,
+          19,
+          19.099999994039536
+        ],
+        "offMedian": 16.399999976158142,
+        "onMedian": 19.099999994039536,
+        "limit": 271.3199999690056,
+        "pairedLimits": [
+          316.0400000154972,
+          271.3199999690056,
+          271.18999997675417
+        ]
+      },
+      "allMeasuredGatesPass": true
+    },
+    "Large": {
+      "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+      "integrity": true,
+      "columns": {
+        "editSyncMs": {
+          "off": {
+            "median": 2.9000000059604645,
+            "p95": 3.5999999940395355,
+            "max": 4.0999999940395355
+          },
+          "on": {
+            "median": 5.0,
+            "p95": 6.300000011920929,
+            "max": 27.900000005960464
+          },
+          "deltaMedian": 2.0999999940395355,
+          "deltaP95": 2.7000000178813934
+        },
+        "undoSyncMs": {
+          "off": {
+            "median": 2.699999988079071,
+            "p95": 3.0999999940395355,
+            "max": 3.5999999940395355
+          },
+          "on": {
+            "median": 4.6500000059604645,
+            "p95": 5.299999982118607,
+            "max": 6
+          },
+          "deltaMedian": 1.9500000178813934,
+          "deltaP95": 2.199999988079071
+        },
+        "navigationSyncMs": {
+          "off": {
+            "median": 1.5,
+            "p95": 1.9000000059604645,
+            "max": 2
+          },
+          "on": {
+            "median": 1.5999999940395355,
+            "p95": 2.0999999940395355,
+            "max": 2.7000000178813934
+          },
+          "deltaMedian": 0.09999999403953552,
+          "deltaP95": 0.19999998807907104
+        },
+        "editPaintOpportunityMs": {
+          "off": {
+            "median": 32.94999998807907,
+            "p95": 33.5,
+            "max": 39.400000005960464
+          },
+          "on": {
+            "median": 33.3999999910593,
+            "p95": 43.400000005960464,
+            "max": 90.2000000178814
+          },
+          "deltaMedian": 0.45000000298023224,
+          "deltaP95": 9.900000005960464
+        },
+        "undoPaintOpportunityMs": {
+          "off": {
+            "median": 42.1499999910593,
+            "p95": 45.099999994039536,
+            "max": 70.59999999403954
+          },
+          "on": {
+            "median": 41.20000000298023,
+            "p95": 43.69999998807907,
+            "max": 45.69999998807907
+          },
+          "deltaMedian": -0.949999988079071,
+          "deltaP95": -1.4000000059604645
+        },
+        "navigationPaintOpportunityMs": {
+          "off": {
+            "median": 24.80000001192093,
+            "p95": 26.700000017881393,
+            "max": 27.099999994039536
+          },
+          "on": {
+            "median": 25.850000008940697,
+            "p95": 34.099999994039536,
+            "max": 68.10000002384186
+          },
+          "deltaMedian": 1.0499999970197678,
+          "deltaP95": 7.399999976158142
+        }
+      },
+      "gates": {
+        "editSyncMs": true,
+        "undoSyncMs": true,
+        "navigationSyncMs": true,
+        "editPaintOpportunityMs": true,
+        "undoPaintOpportunityMs": true,
+        "navigationPaintOpportunityMs": true,
+        "activation": true
+      },
+      "activation": {
+        "off": [
+          674.6999999880791,
+          621.1999999880791,
+          579.0999999940395
+        ],
+        "on": [
+          970.8000000119209,
+          954.3000000119209,
+          945.2999999821186
+        ],
+        "offMedian": 621.1999999880791,
+        "onMedian": 954.3000000119209,
+        "limit": 1057.5599999845028,
+        "pairedLimits": [
+          1127.1099999845028,
+          1057.5599999845028,
+          1002.8299999922514
+        ]
+      },
+      "allMeasuredGatesPass": true
+    },
+    "Typical": {
+      "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+      "integrity": true,
+      "columns": {
+        "editSyncMs": {
+          "off": {
+            "median": 2.9000000059604645,
+            "p95": 3.5,
+            "max": 4.199999988079071
+          },
+          "on": {
+            "median": 5.0,
+            "p95": 5.9000000059604645,
+            "max": 6.9000000059604645
+          },
+          "deltaMedian": 2.0999999940395355,
+          "deltaP95": 2.4000000059604645
+        },
+        "undoSyncMs": {
+          "off": {
+            "median": 2.600000023841858,
+            "p95": 3.2000000178813934,
+            "max": 3.5999999940395355
+          },
+          "on": {
+            "median": 4.5999999940395355,
+            "p95": 5.699999988079071,
+            "max": 7.5999999940395355
+          },
+          "deltaMedian": 1.9999999701976776,
+          "deltaP95": 2.4999999701976776
+        },
+        "navigationSyncMs": {
+          "off": {
+            "median": 1.699999988079071,
+            "p95": 2.0999999940395355,
+            "max": 2.600000023841858
+          },
+          "on": {
+            "median": 1.5999999940395355,
+            "p95": 2.800000011920929,
+            "max": 4.5999999940395355
+          },
+          "deltaMedian": -0.09999999403953552,
+          "deltaP95": 0.7000000178813934
+        },
+        "editPaintOpportunityMs": {
+          "off": {
+            "median": 33.0,
+            "p95": 34.400000005960464,
+            "max": 34.80000001192093
+          },
+          "on": {
+            "median": 35.25000001490116,
+            "p95": 43.89999997615814,
+            "max": 68.80000001192093
+          },
+          "deltaMedian": 2.250000014901161,
+          "deltaP95": 9.499999970197678
+        },
+        "undoPaintOpportunityMs": {
+          "off": {
+            "median": 33.30000001192093,
+            "p95": 42.69999998807907,
+            "max": 46.5
+          },
+          "on": {
+            "median": 32.04999999701977,
+            "p95": 43.89999997615814,
+            "max": 46.20000001788139
+          },
+          "deltaMedian": -1.2500000149011612,
+          "deltaP95": 1.199999988079071
+        },
+        "navigationPaintOpportunityMs": {
+          "off": {
+            "median": 33.599999994039536,
+            "p95": 35.69999998807907,
+            "max": 37.69999998807907
+          },
+          "on": {
+            "median": 31.5,
+            "p95": 35,
+            "max": 46.80000001192093
+          },
+          "deltaMedian": -2.0999999940395355,
+          "deltaP95": -0.699999988079071
+        }
+      },
+      "gates": {
+        "editSyncMs": true,
+        "undoSyncMs": true,
+        "navigationSyncMs": true,
+        "editPaintOpportunityMs": true,
+        "undoPaintOpportunityMs": true,
+        "navigationPaintOpportunityMs": true,
+        "activation": true
+      },
+      "activation": {
+        "off": [
+          182.40000000596046,
+          114,
+          145.90000000596046
+        ],
+        "on": [
+          230.30000001192093,
+          214.2000000178814,
+          213.90000000596046
+        ],
+        "offMedian": 145.90000000596046,
+        "onMedian": 214.2000000178814,
+        "limit": 439.6700000077486,
+        "pairedLimits": [
+          487.1200000077486,
+          398.20000000000005,
+          439.6700000077486
+        ]
+      },
+      "allMeasuredGatesPass": true
+    },
+    "calibration": {
+      "deliberateSlowActionRejected": true,
+      "thresholdsUnchanged": true,
+      "noOutlierRemoval": true,
+      "labels": [
+        "editSyncMs",
+        "undoSyncMs",
+        "navigationSyncMs",
+        "editPaintOpportunityMs",
+        "undoPaintOpportunityMs",
+        "navigationPaintOpportunityMs"
+      ],
+      "paintMethod": "two RAF callbacks, opportunity only",
+      "sampling": "60 individual measurements per arm per corpus; warmups stored separately"
+    }
+  },
+  "operationPerformance": {
+    "opening": {
+      "Long": {
+        "baseline": [
+          2125.12675096875,
+          2599.88672265625,
+          1757.719021484375
+        ],
+        "off": [
+          2544.783785171875,
+          2975.870125,
+          1652.83240234375
+        ],
+        "on": [
+          1531.3395009687501,
+          1408.394839828125,
+          1205.07311034375
+        ],
+        "medianBaseline": 2125.12675096875,
+        "medianOff": 2544.783785171875,
+        "medianOn": 1408.394839828125,
+        "limitBaseline": 3012.6647762593752,
+        "limitOff": 3558.218920723438,
+        "pass": true
+      },
+      "Typical": {
+        "baseline": [
+          2021.013,
+          2195.466062484375,
+          1925.988451171875
+        ],
+        "off": [
+          1987.504048828125,
+          1918.33955565625,
+          1738.818785171875
+        ],
+        "on": [
+          2160.936959,
+          2151.293076171875,
+          2021.1654033125
+        ],
+        "medianBaseline": 2021.013,
+        "medianOff": 1918.33955565625,
+        "medianOn": 2151.293076171875,
+        "limitBaseline": 2877.3169,
+        "limitOff": 2743.841422353125,
+        "pass": true
+      },
+      "Large": {
+        "baseline": [
+          3298.29744434375,
+          3022.5258056562498,
+          3235.5029706875
+        ],
+        "off": [
+          3441.648410171875,
+          3039.631743171875,
+          2885.386583
+        ],
+        "on": [
+          4133.08326465625,
+          3616.140632828125,
+          3982.15884765625
+        ],
+        "medianBaseline": 3235.5029706875,
+        "medianOff": 3039.631743171875,
+        "medianOn": 3982.15884765625,
+        "limitBaseline": 4456.15386189375,
+        "limitOff": 4201.521266123437,
+        "pass": true
+      }
+    },
+    "pdf": {
+      "Long": {
+        "baseline": [
+          1825.7605359976878,
+          875.2735300076893,
+          2215.885840996634
+        ],
+        "off": [
+          1705.0075309962267,
+          894.9201080104103,
+          938.3652310061734
+        ],
+        "on": [
+          1013.5776129900478,
+          1160.4210560035426,
+          1223.0549469968537
+        ],
+        "medianBaseline": 1825.7605359976878,
+        "medianOff": 938.3652310061734,
+        "medianOn": 1160.4210560035426,
+        "limitBaseline": 2623.488696796994,
+        "limitOff": 1469.8748003080254,
+        "pass": true
+      },
+      "Typical": {
+        "baseline": [
+          1857.990663003875,
+          1918.5738929954823,
+          1620.2853139984654
+        ],
+        "off": [
+          1390.7593240001006,
+          1222.0071890042163,
+          2816.4803859981475
+        ],
+        "on": [
+          1364.5268620020943,
+          1818.9885689935181,
+          1536.4304300019285
+        ],
+        "medianBaseline": 1857.990663003875,
+        "medianOff": 1390.7593240001006,
+        "medianOn": 1536.4304300019285,
+        "limitBaseline": 2665.3878619050374,
+        "limitOff": 2057.987121200131,
+        "pass": true
+      },
+      "Large": {
+        "baseline": [
+          5286.800972011406,
+          6318.164398006047,
+          4447.88627998787
+        ],
+        "off": [
+          4340.340025999467,
+          4378.300294993096,
+          3889.24827700248
+        ],
+        "on": [
+          4137.7037150086835,
+          5518.608058002428,
+          4146.0840689978795
+        ],
+        "medianBaseline": 5286.800972011406,
+        "medianOff": 4340.340025999467,
+        "medianOn": 4146.0840689978795,
+        "limitBaseline": 7122.841263614828,
+        "limitOff": 5892.442033799307,
+        "pass": true
+      }
+    },
+    "cacheConditions": "repeated warm static resources and OS/font caches; fresh document keys; installation warmups retained separately; no claim of cold machine caches",
+    "method": "opening = HTTP preparation processing + host navigation to in-editor load complete, FullRecalc null and one RAF. Automation delays excluded. PDF = perf_counter inside x2t subprocess; fresh process. First PDF sample retained, native code/OS/font cache not flushed.",
+    "calibration": {
+      "lateAttachmentDetectedAndRejected": true
+    },
+    "openingRows": [
+      {
+        "label": "Long-off-b0",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 37.60000002384186,
+        "heap": 118509423,
+        "pages": 3,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 1750.30029296875,
+        "name": "Long",
+        "on": false,
+        "block": 0,
+        "apiOpenMs": 374.826458,
+        "totalProcessingMs": 2125.12675096875
+      },
+      {
+        "label": "Typical-off-b0",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 40,
+        "heap": 191072139,
+        "pages": 30,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 1885,
+        "name": "Typical",
+        "on": false,
+        "block": 0,
+        "apiOpenMs": 136.01299999999998,
+        "totalProcessingMs": 2021.013
+      },
+      {
+        "label": "Large-off-b0",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 25.099999994039536,
+        "heap": 249761781,
+        "pages": 158,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 3143.39990234375,
+        "name": "Large",
+        "on": false,
+        "block": 0,
+        "apiOpenMs": 154.89754200000002,
+        "totalProcessingMs": 3298.29744434375
+      },
+      {
+        "label": "Long-off-b1",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 98,
+        "heap": 282507122,
+        "pages": 3,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 2400.60009765625,
+        "name": "Long",
+        "on": false,
+        "block": 1,
+        "apiOpenMs": 199.286625,
+        "totalProcessingMs": 2599.88672265625
+      },
+      {
+        "label": "Typical-off-b1",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 28.099999994039536,
+        "heap": 352208402,
+        "pages": 30,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 2035.900146484375,
+        "name": "Typical",
+        "on": false,
+        "block": 1,
+        "apiOpenMs": 159.56591600000002,
+        "totalProcessingMs": 2195.466062484375
+      },
+      {
+        "label": "Large-off-b1",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 21,
+        "heap": 444387933,
+        "pages": 158,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 2853.60009765625,
+        "name": "Large",
+        "on": false,
+        "block": 1,
+        "apiOpenMs": 168.925708,
+        "totalProcessingMs": 3022.5258056562498
+      },
+      {
+        "label": "Long-off-b2",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 49,
+        "heap": 127830178,
+        "pages": 3,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 1521.900146484375,
+        "name": "Long",
+        "on": false,
+        "block": 2,
+        "apiOpenMs": 235.818875,
+        "totalProcessingMs": 1757.719021484375
+      },
+      {
+        "label": "Typical-off-b2",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 19.5,
+        "heap": 199307402,
+        "pages": 30,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 1753.699951171875,
+        "name": "Typical",
+        "on": false,
+        "block": 2,
+        "apiOpenMs": 172.2885,
+        "totalProcessingMs": 1925.988451171875
+      },
+      {
+        "label": "Large-off-b2",
+        "cohort": "baseline",
+        "attachedLate": false,
+        "attachedMs": 125.2999999821186,
+        "heap": 266128999,
+        "pages": 158,
+        "profile": null,
+        "stats": null,
+        "navigationMs": 3050.2998046875,
+        "name": "Large",
+        "on": false,
+        "block": 2,
+        "apiOpenMs": 185.20316599999998,
+        "totalProcessingMs": 3235.5029706875
+      },
+      {
+        "label": "Long-off-b0",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 36.400000005960464,
+        "heap": 211246852,
+        "pages": 3,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 1979.199951171875,
+        "name": "Long",
+        "on": false,
+        "block": 0,
+        "apiOpenMs": 565.583834,
+        "totalProcessingMs": 2544.783785171875
+      },
+      {
+        "label": "Long-on-b0",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 26.5,
+        "heap": 261589754,
+        "pages": 3,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 254,
+          "hits": 252,
+          "measurements": 124693,
+          "planHits": 0,
+          "plans": 2,
+          "points": 4916,
+          "reasons": {},
+          "shapeChars": 2098,
+          "shapeHits": 4103,
+          "shapes": 317
+        },
+        "navigationMs": 1239.30029296875,
+        "name": "Long",
+        "on": true,
+        "block": 0,
+        "apiOpenMs": 292.03920800000003,
+        "totalProcessingMs": 1531.3395009687501
+      },
+      {
+        "label": "Typical-off-b0",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 32.20000001788139,
+        "heap": 339124359,
+        "pages": 30,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 1777.300048828125,
+        "name": "Typical",
+        "on": false,
+        "block": 0,
+        "apiOpenMs": 210.204,
+        "totalProcessingMs": 1987.504048828125
+      },
+      {
+        "label": "Typical-on-b0",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 28.799999982118607,
+        "heap": 405449514,
+        "pages": 30,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 1543,
+          "hits": 1435,
+          "measurements": 54164,
+          "planHits": 100,
+          "plans": 8,
+          "points": 40084,
+          "reasons": {},
+          "shapeChars": 7434,
+          "shapeHits": 46117,
+          "shapes": 1003
+        },
+        "navigationMs": 2010.5,
+        "name": "Typical",
+        "on": true,
+        "block": 0,
+        "apiOpenMs": 150.436959,
+        "totalProcessingMs": 2160.936959
+      },
+      {
+        "label": "Large-off-b0",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 83.19999998807907,
+        "heap": 427512556,
+        "pages": 158,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 3246.199951171875,
+        "name": "Large",
+        "on": false,
+        "block": 0,
+        "apiOpenMs": 195.448459,
+        "totalProcessingMs": 3441.648410171875
+      },
+      {
+        "label": "Large-on-b0",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 33.79999998211861,
+        "heap": 560150092,
+        "pages": 158,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 7411,
+          "hits": 6893,
+          "measurements": 54164,
+          "planHits": 510,
+          "plans": 8,
+          "points": 204494,
+          "reasons": {},
+          "shapeChars": 33795,
+          "shapeHits": 246102,
+          "shapes": 4378
+        },
+        "navigationMs": 3995.60009765625,
+        "name": "Large",
+        "on": true,
+        "block": 0,
+        "apiOpenMs": 137.483167,
+        "totalProcessingMs": 4133.08326465625
+      },
+      {
+        "label": "Long-off-b1",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 94.69999998807909,
+        "heap": 110044003,
+        "pages": 3,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 2675,
+        "name": "Long",
+        "on": false,
+        "block": 1,
+        "apiOpenMs": 300.870125,
+        "totalProcessingMs": 2975.870125
+      },
+      {
+        "label": "Long-on-b1",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 33,
+        "heap": 203581167,
+        "pages": 3,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 254,
+          "hits": 252,
+          "measurements": 124693,
+          "planHits": 0,
+          "plans": 2,
+          "points": 4916,
+          "reasons": {},
+          "shapeChars": 2098,
+          "shapeHits": 4103,
+          "shapes": 317
+        },
+        "navigationMs": 1122.800048828125,
+        "name": "Long",
+        "on": true,
+        "block": 1,
+        "apiOpenMs": 285.594791,
+        "totalProcessingMs": 1408.394839828125
+      },
+      {
+        "label": "Typical-off-b1",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 32.89999997615814,
+        "heap": 279188717,
+        "pages": 30,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 1729.60009765625,
+        "name": "Typical",
+        "on": false,
+        "block": 1,
+        "apiOpenMs": 188.739458,
+        "totalProcessingMs": 1918.33955565625
+      },
+      {
+        "label": "Typical-on-b1",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 24.69999998807907,
+        "heap": 294932226,
+        "pages": 30,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 1543,
+          "hits": 1435,
+          "measurements": 54164,
+          "planHits": 100,
+          "plans": 8,
+          "points": 40084,
+          "reasons": {},
+          "shapeChars": 7434,
+          "shapeHits": 46117,
+          "shapes": 1003
+        },
+        "navigationMs": 1954.199951171875,
+        "name": "Typical",
+        "on": true,
+        "block": 1,
+        "apiOpenMs": 197.093125,
+        "totalProcessingMs": 2151.293076171875
+      },
+      {
+        "label": "Large-off-b1",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 39.69999998807907,
+        "heap": 405054738,
+        "pages": 158,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 2857.199951171875,
+        "name": "Large",
+        "on": false,
+        "block": 1,
+        "apiOpenMs": 182.431792,
+        "totalProcessingMs": 3039.631743171875
+      },
+      {
+        "label": "Large-on-b1",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 21.5,
+        "heap": 559435532,
+        "pages": 158,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 7411,
+          "hits": 6893,
+          "measurements": 54164,
+          "planHits": 510,
+          "plans": 8,
+          "points": 204494,
+          "reasons": {},
+          "shapeChars": 33795,
+          "shapeHits": 246102,
+          "shapes": 4378
+        },
+        "navigationMs": 3434.300048828125,
+        "name": "Large",
+        "on": true,
+        "block": 1,
+        "apiOpenMs": 181.84058399999998,
+        "totalProcessingMs": 3616.140632828125
+      },
+      {
+        "label": "Long-off-b2",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 25.599999994039536,
+        "heap": 125672241,
+        "pages": 3,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 1349.39990234375,
+        "name": "Long",
+        "on": false,
+        "block": 2,
+        "apiOpenMs": 303.4325,
+        "totalProcessingMs": 1652.83240234375
+      },
+      {
+        "label": "Long-on-b2",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 20.100000023841854,
+        "heap": 203389474,
+        "pages": 3,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 254,
+          "hits": 252,
+          "measurements": 124693,
+          "planHits": 0,
+          "plans": 2,
+          "points": 4916,
+          "reasons": {},
+          "shapeChars": 2098,
+          "shapeHits": 4103,
+          "shapes": 317
+        },
+        "navigationMs": 1034.89990234375,
+        "name": "Long",
+        "on": true,
+        "block": 2,
+        "apiOpenMs": 170.17320800000002,
+        "totalProcessingMs": 1205.07311034375
+      },
+      {
+        "label": "Typical-off-b2",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 20.299999982118607,
+        "heap": 278843754,
+        "pages": 30,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 1589.699951171875,
+        "name": "Typical",
+        "on": false,
+        "block": 2,
+        "apiOpenMs": 149.11883400000002,
+        "totalProcessingMs": 1738.818785171875
+      },
+      {
+        "label": "Typical-on-b2",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 37.80000001192093,
+        "heap": 281110738,
+        "pages": 30,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 1543,
+          "hits": 1435,
+          "measurements": 54164,
+          "planHits": 100,
+          "plans": 8,
+          "points": 40084,
+          "reasons": {},
+          "shapeChars": 7434,
+          "shapeHits": 46117,
+          "shapes": 1003
+        },
+        "navigationMs": 1876.7001953125,
+        "name": "Typical",
+        "on": true,
+        "block": 2,
+        "apiOpenMs": 144.465208,
+        "totalProcessingMs": 2021.1654033125
+      },
+      {
+        "label": "Large-off-b2",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 26.799999982118607,
+        "heap": 420482003,
+        "pages": 158,
+        "profile": {
+          "enabled": false,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 0,
+          "hits": 0,
+          "measurements": 0,
+          "planHits": 0,
+          "plans": 0,
+          "points": 0,
+          "reasons": {},
+          "shapeChars": 0,
+          "shapeHits": 0,
+          "shapes": 0
+        },
+        "navigationMs": 2729.5,
+        "name": "Large",
+        "on": false,
+        "block": 2,
+        "apiOpenMs": 155.886583,
+        "totalProcessingMs": 2885.386583
+      },
+      {
+        "label": "Large-on-b2",
+        "cohort": "candidate",
+        "attachedLate": false,
+        "attachedMs": 52.20000001788139,
+        "heap": 557502388,
+        "pages": 158,
+        "profile": {
+          "enabled": true,
+          "unsupported": false
+        },
+        "stats": {
+          "composed": 7411,
+          "hits": 6893,
+          "measurements": 54164,
+          "planHits": 510,
+          "plans": 8,
+          "points": 204494,
+          "reasons": {},
+          "shapeChars": 33795,
+          "shapeHits": 246102,
+          "shapes": 4378
+        },
+        "navigationMs": 3810.10009765625,
+        "name": "Large",
+        "on": true,
+        "block": 2,
+        "apiOpenMs": 172.05875,
+        "totalProcessingMs": 3982.15884765625
+      }
+    ]
+  },
+  "pdf": {
+    "Long": {
+      "pages": 3,
+      "lines": 124,
+      "textBreaksPagesPositionsEqual": true,
+      "maxXErrorPt": 2.0000000006348273e-05,
+      "maxBaselineErrorPt": 7.515624986353941e-05,
+      "tolerancePt": 0.03,
+      "deliberatePositionErrorRejected": true,
+      "validationSeconds": 0.12851316601154394
+    },
+    "Typical": {
+      "pages": 30,
+      "lines": 1330,
+      "textBreaksPagesPositionsEqual": true,
+      "maxXErrorPt": 2.0000000006348273e-05,
+      "maxBaselineErrorPt": 6.749999977273546e-05,
+      "tolerancePt": 0.03,
+      "deliberatePositionErrorRejected": true,
+      "validationSeconds": 1.6995648750162218
+    },
+    "Large": {
+      "pages": 158,
+      "lines": 7070,
+      "textBreaksPagesPositionsEqual": true,
+      "maxXErrorPt": 2.0000000006348273e-05,
+      "maxBaselineErrorPt": 6.749999977273546e-05,
+      "tolerancePt": 0.03,
+      "deliberatePositionErrorRejected": true,
+      "validationSeconds": 7.111476791993482
+    }
+  },
+  "soak": {
+    "durationMs": 1310455,
+    "atLeast20Minutes": true,
+    "checkpoints": 63,
+    "insertUndoRedoUndoGroups": 756,
+    "historyCommands": 3024,
+    "allIntegrity": true,
+    "error": null,
+    "heapMinMiB": 110.28536891937256,
+    "heapMaxMiB": 168.1419916152954,
+    "heapFirstMiB": 116.5822229385376,
+    "heapLastMiB": 168.1419916152954,
+    "lastTenMiB": [
+      136.95,
+      152.2,
+      128.01,
+      155.42,
+      137.27,
+      150.57,
+      128.66,
+      142.1,
+      155.06,
+      168.14
+    ],
+    "initialAndFinalLayoutEqual": true
+  },
+  "package": {
+    "samePartSet": true,
+    "byteIdenticalParts": [
+      "[Content_Types].xml",
+      "word/footnotes.xml",
+      "word/fontTable.xml",
+      "word/styles.xml",
+      "word/document.xml",
+      "word/endnotes.xml",
+      "word/webSettings.xml",
+      "word/settings.xml",
+      "word/_rels/document.xml.rels",
+      "word/_rels/endnotes.xml.rels",
+      "word/_rels/footnotes.xml.rels",
+      "word/_rels/comments.xml.rels",
+      "_rels/.rels",
+      "docProps/app.xml",
+      "word/theme/theme1.xml"
+    ],
+    "authorDocumentXmlByteIdentical": true,
+    "relationshipsAllByteIdentical": true,
+    "styleGraphAndPropertiesEqual": true,
+    "normalizations": [],
+    "allowedMetadataParts": [
+      "docProps/core.xml",
+      "docProps/custom.xml"
+    ],
+    "enabledProfile": {
+      "version": 1,
+      "enabled": true
+    },
+    "mediaParts": []
+  },
+  "media": {
+    "sameParts": true,
+    "mediaBytesEqual": true,
+    "mediaSha256": {
+      "word/media/image1.png": "916f9020aae3d0ba71df9813f29bd85c13c331f2a5fe9ec9c7a978b7a9cfe552"
+    },
+    "relationshipsEqual": true,
+    "authorXmlEqual": true,
+    "drawings": 1,
+    "profile": {
+      "enabled": true,
+      "unsupported": false
+    },
+    "reasons": {
+      "unsupported-content": 1
+    }
+  },
+  "visualActions": [
+    {
+      "name": "selection",
+      "details": {
+        "characters": 35
+      },
+      "before": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "after": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "noPlannerExecution": true
+    },
+    {
+      "name": "scroll",
+      "details": {
+        "initial": 0,
+        "scrolled": 200,
+        "changed": true
+      },
+      "before": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "after": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "noPlannerExecution": true
+    },
+    {
+      "name": "visualZoom",
+      "details": {
+        "initial": 100,
+        "changed": 110,
+        "restored": 100
+      },
+      "before": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "after": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "noPlannerExecution": true
+    },
+    {
+      "name": "focus",
+      "details": {
+        "active": "area_id"
+      },
+      "before": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "after": {
+        "plans": 8,
+        "hits": 111,
+        "composed": 119,
+        "shapes": 496,
+        "shapeChars": 3121,
+        "shapeHits": 1518,
+        "planHits": 0,
+        "measurements": 55273,
+        "points": 2243,
+        "reasons": {}
+      },
+      "noPlannerExecution": true
+    }
+  ],
+  "limits": [
+    "Local fictional corpus, LTR fixed-width body scope only.",
+    "No Word/LibreOffice or unverified coediting equivalence claim.",
+    "Two RAF callbacks measure paint opportunity, not pixels presented.",
+    "Warm resource/process conditions recorded; not a certification of cold machine caches.",
+    "Browser pointer automation unavailable; native mouse coordinate mapping tested; keyboard/paste exercised through browser.",
+    "21m50s session and cache-lifetime probe do not prove universal absence of leaks; browser forced GC unavailable.",
+    "Typography retained the prior composer results; mixed-font sample reduced maximum/p95/dispersion of extra spacing but increased mean/RMS. No uniform natural-spacing improvement claim."
+  ],
+  "samples": {
+    "Long": [
+      {
+        "on": false,
+        "activationSyncMs": 27.700000017881393,
+        "activationCompleteMs": 50.80000001192093,
+        "rows": [
+          [
+            14.599999994039536,
+            14.099999994039536,
+            2,
+            31.400000005960464,
+            33.5,
+            33.80000001192093
+          ],
+          [
+            13.700000017881393,
+            12.300000011920929,
+            2.7999999821186066,
+            32.900000005960464,
+            36.60000002384186,
+            29.599999994039536
+          ],
+          [
+            13.900000005960464,
+            13,
+            1.800000011920929,
+            32.400000005960464,
+            33.20000001788139,
+            33.400000005960464
+          ],
+          [
+            14.400000005960464,
+            13.5,
+            1.9000000059604645,
+            33.20000001788139,
+            33,
+            32.80000001192093
+          ],
+          [
+            13.800000011920929,
+            12.100000023841858,
+            1.800000011920929,
+            33.30000001192093,
+            38.20000001788139,
+            28.700000017881393
+          ],
+          [
+            12.5,
+            12.599999994039536,
+            1.7000000178813934,
+            32.599999994039536,
+            33.400000005960464,
+            33.60000002384186
+          ],
+          [
+            13.599999994039536,
+            12.300000011920929,
+            1.699999988079071,
+            32.69999998807907,
+            33.80000001192093,
+            33.30000001192093
+          ],
+          [
+            12.699999988079071,
+            12.599999994039536,
+            1.699999988079071,
+            34.400000005960464,
+            31.30000001192093,
+            33.900000005960464
+          ],
+          [
+            13.099999994039536,
+            12.599999994039536,
+            1.699999988079071,
+            34.599999994039536,
+            31.200000017881393,
+            34
+          ],
+          [
+            12.599999994039536,
+            12.300000011920929,
+            1.4000000059604645,
+            32.5,
+            37.400000005960464,
+            29.299999982118607
+          ],
+          [
+            13,
+            11.800000011920929,
+            1.5999999940395355,
+            32.599999994039536,
+            33.20000001788139,
+            33.80000001192093
+          ],
+          [
+            12.5,
+            12.699999988079071,
+            1.9000000059604645,
+            33.400000005960464,
+            34.5,
+            31.700000017881393
+          ],
+          [
+            12.700000017881393,
+            11.900000005960464,
+            1.699999988079071,
+            32.5,
+            33.5,
+            33.400000005960464
+          ],
+          [
+            13.099999994039536,
+            12.200000017881393,
+            1.7000000178813934,
+            31,
+            35.5,
+            33
+          ],
+          [
+            13,
+            11.600000023841858,
+            1.7000000178813934,
+            31.19999998807907,
+            35.70000001788139,
+            32.60000002384186
+          ],
+          [
+            12.5,
+            12.300000011920929,
+            1.699999988079071,
+            31.5,
+            34.400000005960464,
+            33.5
+          ],
+          [
+            12.900000005960464,
+            12.199999988079071,
+            1.800000011920929,
+            33,
+            33,
+            35.69999998807907
+          ],
+          [
+            11.899999976158142,
+            13.099999994039536,
+            1.7999999821186066,
+            30.899999976158142,
+            35.5,
+            31.400000005960464
+          ],
+          [
+            13,
+            11.599999994039536,
+            1.699999988079071,
+            32.69999998807907,
+            33.099999994039536,
+            33.599999994039536
+          ],
+          [
+            14,
+            12.099999994039536,
+            1.7999999821186066,
+            32.89999997615814,
+            33.79999998211861,
+            33
+          ]
+        ],
+        "warmupRows": [
+          [
+            31.100000023841858,
+            21.30000001192093,
+            3,
+            63.70000001788139,
+            46.400000005960464,
+            25.69999998807907
+          ],
+          [
+            23,
+            14.599999994039536,
+            2.0999999940395355,
+            32.70000001788139,
+            34.099999994039536,
+            33.19999998807907
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 36.70000001788139,
+        "activationCompleteMs": 51.5,
+        "rows": [
+          [
+            29.80000001192093,
+            25.900000005960464,
+            1.5999999940395355,
+            32.30000001192093,
+            41.70000001788139,
+            24.19999998807907
+          ],
+          [
+            28.099999994039536,
+            24.299999982118607,
+            1.5,
+            44.29999998211861,
+            40.099999994039536,
+            32.80000001192093
+          ],
+          [
+            25.400000005960464,
+            23,
+            1.699999988079071,
+            31.19999998807907,
+            39.5,
+            28
+          ],
+          [
+            24.399999976158142,
+            23.400000005960464,
+            1.699999988079071,
+            31.69999998807907,
+            39.900000005960464,
+            28.19999998807907
+          ],
+          [
+            25.400000005960464,
+            23.099999994039536,
+            1.7000000178813934,
+            32.599999994039536,
+            39.69999998807907,
+            27.30000001192093
+          ],
+          [
+            24.69999998807907,
+            23.900000005960464,
+            1.5,
+            32.599999994039536,
+            40.80000001192093,
+            24.400000005960464
+          ],
+          [
+            24.599999994039536,
+            23.19999998807907,
+            1.7000000178813934,
+            34.599999994039536,
+            44,
+            22.80000001192093
+          ],
+          [
+            26.69999998807907,
+            26,
+            1.5,
+            31.5,
+            41.80000001192093,
+            26.30000001192093
+          ],
+          [
+            24.900000005960464,
+            22.900000005960464,
+            1.5,
+            32.5,
+            40.20000001788139,
+            25.599999994039536
+          ],
+          [
+            25.799999982118607,
+            23.5,
+            1.5,
+            33.79999998211861,
+            40.10000002384186,
+            25.099999994039536
+          ],
+          [
+            25.900000005960464,
+            23,
+            1.5,
+            33.900000005960464,
+            42,
+            25.399999976158142
+          ],
+          [
+            24.5,
+            23.299999982118607,
+            1.4000000059604645,
+            31.399999976158142,
+            40,
+            28.400000005960464
+          ],
+          [
+            25.200000017881393,
+            23,
+            1.399999976158142,
+            32,
+            39.900000005960464,
+            27.5
+          ],
+          [
+            24.599999994039536,
+            23.700000017881393,
+            1.4000000059604645,
+            32.69999998807907,
+            40.400000005960464,
+            26.700000017881393
+          ],
+          [
+            25.099999994039536,
+            23.19999998807907,
+            1.5,
+            32.69999998807907,
+            40.5,
+            26.30000001192093
+          ],
+          [
+            23.799999982118607,
+            23.799999982118607,
+            1.5,
+            32.400000005960464,
+            40.099999994039536,
+            27.400000005960464
+          ],
+          [
+            25.19999998807907,
+            22.599999994039536,
+            1.5999999940395355,
+            31.30000001192093,
+            40.5,
+            27.80000001192093
+          ],
+          [
+            24.700000017881393,
+            23.900000005960464,
+            1.600000023841858,
+            31.900000005960464,
+            40.5,
+            27.200000017881393
+          ],
+          [
+            24.900000005960464,
+            23,
+            1.2999999821186066,
+            32.599999994039536,
+            40.79999998211861,
+            25.299999982118607
+          ],
+          [
+            24.599999994039536,
+            24.299999982118607,
+            1.5999999940395355,
+            33.39999997615814,
+            43.19999998807907,
+            23.900000005960464
+          ]
+        ],
+        "warmupRows": [
+          [
+            29.400000005960464,
+            31.30000001192093,
+            1.800000011920929,
+            50,
+            49.30000001192093,
+            33.10000002384186
+          ],
+          [
+            35.900000005960464,
+            25.399999976158142,
+            1.5999999940395355,
+            64.09999999403954,
+            41.29999998211861,
+            27.69999998807907
+          ]
+        ]
+      },
+      {
+        "on": false,
+        "activationSyncMs": 5.899999976158142,
+        "activationCompleteMs": 16.399999976158142,
+        "rows": [
+          [
+            12.100000023841858,
+            13.099999994039536,
+            1.699999988079071,
+            32.70000001788139,
+            48.30000001192093,
+            18.099999994039536
+          ],
+          [
+            11.400000005960464,
+            11.300000011920929,
+            1.4000000059604645,
+            32.599999994039536,
+            47.60000002384186,
+            19.299999982118607
+          ],
+          [
+            11.400000005960464,
+            10.700000017881393,
+            1.4000000059604645,
+            33.099999994039536,
+            47.80000001192093,
+            16.80000001192093
+          ],
+          [
+            11.400000005960464,
+            11.699999988079071,
+            1.800000011920929,
+            34.900000005960464,
+            47.599999994039536,
+            19
+          ],
+          [
+            11.799999982118607,
+            11.099999994039536,
+            1.699999988079071,
+            33.099999994039536,
+            47.30000001192093,
+            19.30000001192093
+          ],
+          [
+            11.800000011920929,
+            11.800000011920929,
+            1.600000023841858,
+            33.099999994039536,
+            47.900000005960464,
+            18.600000023841858
+          ],
+          [
+            11.5,
+            10.900000005960464,
+            1.600000023841858,
+            33,
+            48.30000001192093,
+            18
+          ],
+          [
+            11.5,
+            11.400000005960464,
+            1.5999999940395355,
+            33.099999994039536,
+            47.5,
+            19.19999998807907
+          ],
+          [
+            11.400000005960464,
+            11.5,
+            1.5999999940395355,
+            32.900000005960464,
+            47.400000005960464,
+            17.5
+          ],
+          [
+            11.5,
+            11.399999976158142,
+            1.5,
+            34.599999994039536,
+            47.89999997615814,
+            17.099999994039536
+          ],
+          [
+            11.599999994039536,
+            11.5,
+            1.5999999940395355,
+            34.599999994039536,
+            46.60000002384186,
+            19.799999982118607
+          ],
+          [
+            12,
+            11.699999988079071,
+            1.399999976158142,
+            33.400000005960464,
+            49.79999998211861,
+            15
+          ],
+          [
+            11.900000005960464,
+            11.800000011920929,
+            1.5,
+            35,
+            47.30000001192093,
+            19
+          ],
+          [
+            12.300000011920929,
+            12.099999994039536,
+            1.5999999940395355,
+            33.099999994039536,
+            47.5,
+            19.099999994039536
+          ],
+          [
+            12,
+            11.5,
+            1.5,
+            33.19999998807907,
+            47.60000002384186,
+            19
+          ],
+          [
+            11.800000011920929,
+            11.099999994039536,
+            1.4000000059604645,
+            33,
+            47.89999997615814,
+            18.299999982118607
+          ],
+          [
+            11.599999994039536,
+            11.700000017881393,
+            1.5999999940395355,
+            33.5,
+            47.599999994039536,
+            18.5
+          ],
+          [
+            12,
+            11.699999988079071,
+            1.5999999940395355,
+            33.099999994039536,
+            47.599999994039536,
+            17.5
+          ],
+          [
+            11.5,
+            12.599999994039536,
+            1.5,
+            34.60000002384186,
+            46.89999997615814,
+            19.5
+          ],
+          [
+            11.900000005960464,
+            12.300000011920929,
+            1.5999999940395355,
+            33.099999994039536,
+            47.60000002384186,
+            18.900000005960464
+          ]
+        ],
+        "warmupRows": [
+          [
+            12.800000011920929,
+            12.099999994039536,
+            1.7999999821186066,
+            33.80000001192093,
+            47.099999994039536,
+            18.399999976158142
+          ],
+          [
+            11.900000005960464,
+            11.5,
+            1.5999999940395355,
+            35.400000005960464,
+            45.29999998211861,
+            18.799999982118607
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 18.099999994039536,
+        "activationCompleteMs": 19,
+        "rows": [
+          [
+            25.19999998807907,
+            23,
+            1.5,
+            31,
+            39.900000005960464,
+            28.30000001192093
+          ],
+          [
+            23.099999994039536,
+            23.099999994039536,
+            1.5999999940395355,
+            32.79999998211861,
+            38.89999997615814,
+            28.099999994039536
+          ],
+          [
+            24.400000005960464,
+            22.400000005960464,
+            1.4000000059604645,
+            31.80000001192093,
+            38.900000005960464,
+            28.700000017881393
+          ],
+          [
+            23.400000005960464,
+            23.100000023841858,
+            1.600000023841858,
+            32.599999994039536,
+            39.30000001192093,
+            27.700000017881393
+          ],
+          [
+            24.700000017881393,
+            22.5,
+            1.300000011920929,
+            32.5,
+            38.80000001192093,
+            28.200000017881393
+          ],
+          [
+            24.400000005960464,
+            22.900000005960464,
+            1.4000000059604645,
+            31.5,
+            39.10000002384186,
+            28.80000001192093
+          ],
+          [
+            25.599999994039536,
+            22.5,
+            1.399999976158142,
+            31.19999998807907,
+            38.69999998807907,
+            29.599999994039536
+          ],
+          [
+            24,
+            22.799999982118607,
+            1.699999988079071,
+            32.599999994039536,
+            38.900000005960464,
+            26.299999982118607
+          ],
+          [
+            25.19999998807907,
+            22.600000023841858,
+            1.5999999940395355,
+            34.19999998807907,
+            39.60000002384186,
+            27.30000001192093
+          ],
+          [
+            24.30000001192093,
+            23,
+            1.600000023841858,
+            32.599999994039536,
+            39.79999998211861,
+            27.100000023841858
+          ],
+          [
+            25.099999994039536,
+            22.5,
+            1.5,
+            32.599999994039536,
+            39.599999994039536,
+            27.400000005960464
+          ],
+          [
+            23.700000017881393,
+            22.799999982118607,
+            1.4000000059604645,
+            31.099999994039536,
+            39.599999994039536,
+            27.200000017881393
+          ],
+          [
+            24.5,
+            22.799999982118607,
+            1.5,
+            34.29999998211861,
+            40.29999998211861,
+            26.69999998807907
+          ],
+          [
+            23.80000001192093,
+            23.5,
+            1.5,
+            31.80000001192093,
+            39.900000005960464,
+            27.700000017881393
+          ],
+          [
+            25.200000017881393,
+            22.799999982118607,
+            1.5,
+            32.599999994039536,
+            39.39999997615814,
+            26
+          ],
+          [
+            24.19999998807907,
+            23.099999994039536,
+            1.5,
+            32.69999998807907,
+            39.599999994039536,
+            28.900000005960464
+          ],
+          [
+            26.5,
+            23.299999982118607,
+            1.4000000059604645,
+            32.70000001788139,
+            40.19999998807907,
+            26.80000001192093
+          ],
+          [
+            24.5,
+            23.400000005960464,
+            1.5,
+            31.599999994039536,
+            40,
+            27.900000005960464
+          ],
+          [
+            25.099999994039536,
+            23.299999982118607,
+            1.4000000059604645,
+            32.599999994039536,
+            41.19999998807907,
+            25.80000001192093
+          ],
+          [
+            24.700000017881393,
+            23.5,
+            1.5,
+            32.599999994039536,
+            40.29999998211861,
+            26.5
+          ]
+        ],
+        "warmupRows": [
+          [
+            25.700000017881393,
+            23.19999998807907,
+            1.5,
+            43.30000001192093,
+            40.5,
+            29.5
+          ],
+          [
+            23.400000005960464,
+            23.5,
+            1.5,
+            31.700000017881393,
+            40.400000005960464,
+            27.900000005960464
+          ]
+        ]
+      },
+      {
+        "on": false,
+        "activationSyncMs": 6,
+        "activationCompleteMs": 16.299999982118607,
+        "rows": [
+          [
+            11.5,
+            11.600000023841858,
+            1.4000000059604645,
+            32.79999998211861,
+            47.80000001192093,
+            18.5
+          ],
+          [
+            11.5,
+            12.300000011920929,
+            1.699999988079071,
+            35.099999994039536,
+            46.60000002384186,
+            17.80000001192093
+          ],
+          [
+            12.099999994039536,
+            11,
+            1.5999999940395355,
+            33,
+            47.20000001788139,
+            19.30000001192093
+          ],
+          [
+            11.699999988079071,
+            11.200000017881393,
+            1.4000000059604645,
+            33.099999994039536,
+            47.60000002384186,
+            18.799999982118607
+          ],
+          [
+            11.5,
+            11.5,
+            1.2999999821186066,
+            33,
+            47,
+            19.69999998807907
+          ],
+          [
+            11.400000005960464,
+            11.300000011920929,
+            1.600000023841858,
+            32.70000001788139,
+            48.900000005960464,
+            17.600000023841858
+          ],
+          [
+            11.199999988079071,
+            11,
+            1.4000000059604645,
+            33.099999994039536,
+            46.30000001192093,
+            22.30000001192093
+          ],
+          [
+            11,
+            11.400000005960464,
+            1.2999999821186066,
+            30.900000005960464,
+            47,
+            20.5
+          ],
+          [
+            11.400000005960464,
+            11.099999994039536,
+            1.699999988079071,
+            32.30000001192093,
+            48.29999998211861,
+            18
+          ],
+          [
+            11.900000005960464,
+            12,
+            1.7000000178813934,
+            32.5,
+            49.400000005960464,
+            17.80000001192093
+          ],
+          [
+            11.5,
+            11.299999982118607,
+            1.399999976158142,
+            33.20000001788139,
+            47.19999998807907,
+            19
+          ],
+          [
+            11.400000005960464,
+            11.400000005960464,
+            1.4000000059604645,
+            33.599999994039536,
+            46.19999998807907,
+            19.600000023841858
+          ],
+          [
+            11.5,
+            11.5,
+            1.5,
+            33.19999998807907,
+            48.5,
+            18
+          ],
+          [
+            11.599999994039536,
+            11.300000011920929,
+            1.4000000059604645,
+            35.5,
+            43.900000005960464,
+            20.200000017881393
+          ],
+          [
+            11.100000023841858,
+            11.5,
+            1.4000000059604645,
+            32.10000002384186,
+            49.79999998211861,
+            16.799999982118607
+          ],
+          [
+            11.5,
+            11.599999994039536,
+            1.4000000059604645,
+            33.79999998211861,
+            47.29999998211861,
+            19.200000017881393
+          ],
+          [
+            11.900000005960464,
+            11.400000005960464,
+            1.5,
+            33.099999994039536,
+            47.19999998807907,
+            18.5
+          ],
+          [
+            11.800000011920929,
+            10.699999988079071,
+            1.7000000178813934,
+            33.400000005960464,
+            48.599999994039536,
+            18.200000017881393
+          ],
+          [
+            11.800000011920929,
+            11.400000005960464,
+            1.300000011920929,
+            33,
+            49.60000002384186,
+            16.900000005960464
+          ],
+          [
+            11.800000011920929,
+            11.599999994039536,
+            1.600000023841858,
+            33.20000001788139,
+            49.69999998807907,
+            16.700000017881393
+          ]
+        ],
+        "warmupRows": [
+          [
+            12.599999994039536,
+            11.5,
+            1.5,
+            33.30000001192093,
+            49.19999998807907,
+            17.100000023841858
+          ],
+          [
+            11.300000011920929,
+            10.700000017881393,
+            1.5,
+            33.099999994039536,
+            47.80000001192093,
+            18.700000017881393
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 18.099999994039536,
+        "activationCompleteMs": 19.099999994039536,
+        "rows": [
+          [
+            25.599999994039536,
+            22.399999976158142,
+            2.4000000059604645,
+            34.19999998807907,
+            41,
+            25.099999994039536
+          ],
+          [
+            23.80000001192093,
+            25,
+            1.4000000059604645,
+            33.5,
+            41.099999994039536,
+            25.900000005960464
+          ],
+          [
+            26.19999998807907,
+            22.5,
+            1.4000000059604645,
+            32.69999998807907,
+            40.099999994039536,
+            26.80000001192093
+          ],
+          [
+            23.69999998807907,
+            22.5,
+            1.4000000059604645,
+            31,
+            39.5,
+            29
+          ],
+          [
+            24.900000005960464,
+            22.399999976158142,
+            1.4000000059604645,
+            32.69999998807907,
+            39.099999994039536,
+            27.900000005960464
+          ],
+          [
+            24.400000005960464,
+            22.599999994039536,
+            1.4000000059604645,
+            32.599999994039536,
+            39.19999998807907,
+            27.599999994039536
+          ],
+          [
+            24.69999998807907,
+            22.5,
+            1.300000011920929,
+            32.79999998211861,
+            39.19999998807907,
+            27.700000017881393
+          ],
+          [
+            23.700000017881393,
+            22.599999994039536,
+            1.5,
+            30.700000017881393,
+            39.29999998211861,
+            29.80000001192093
+          ],
+          [
+            24.80000001192093,
+            22.30000001192093,
+            1.4000000059604645,
+            31.700000017881393,
+            39.69999998807907,
+            26.400000005960464
+          ],
+          [
+            23.900000005960464,
+            24,
+            1.4000000059604645,
+            34.19999998807907,
+            41.79999998211861,
+            25
+          ],
+          [
+            27.599999994039536,
+            24.799999982118607,
+            1.699999988079071,
+            33.599999994039536,
+            44.29999998211861,
+            21.099999994039536
+          ],
+          [
+            25.30000001192093,
+            25.600000023841858,
+            1.5,
+            42.400000005960464,
+            43.5,
+            30.799999982118607
+          ],
+          [
+            24.100000023841858,
+            22.700000017881393,
+            1.5,
+            32.400000005960464,
+            40.5,
+            26.899999976158142
+          ],
+          [
+            24.5,
+            23.900000005960464,
+            1.399999976158142,
+            31,
+            40.69999998807907,
+            27.899999976158142
+          ],
+          [
+            24.5,
+            22.799999982118607,
+            1.2999999821186066,
+            31.299999982118607,
+            40.29999998211861,
+            27.899999976158142
+          ],
+          [
+            24.399999976158142,
+            22.900000005960464,
+            1.5,
+            32.599999994039536,
+            39.599999994039536,
+            26.799999982118607
+          ],
+          [
+            24.399999976158142,
+            22,
+            1.4000000059604645,
+            32.099999994039536,
+            41.19999998807907,
+            27
+          ],
+          [
+            24.5,
+            23,
+            1.5,
+            32.599999994039536,
+            39.80000001192093,
+            26.30000001192093
+          ],
+          [
+            24.299999982118607,
+            22.5,
+            1.300000011920929,
+            33.599999994039536,
+            40.80000001192093,
+            26.099999994039536
+          ],
+          [
+            24.099999994039536,
+            22.900000005960464,
+            1.5,
+            32.69999998807907,
+            39.900000005960464,
+            27.099999994039536
+          ]
+        ],
+        "warmupRows": [
+          [
+            26.69999998807907,
+            23.30000001192093,
+            1.4000000059604645,
+            44.599999994039536,
+            42.30000001192093,
+            25.099999994039536
+          ],
+          [
+            24.200000017881393,
+            23.399999976158142,
+            1.4000000059604645,
+            32.900000005960464,
+            39.69999998807907,
+            26.30000001192093
+          ]
+        ]
+      }
+    ],
+    "Typical": [
+      {
+        "on": false,
+        "activationSyncMs": 18,
+        "activationCompleteMs": 182.40000000596046,
+        "rows": [
+          [
+            4,
+            3,
+            2.0999999940395355,
+            27.400000005960464,
+            32.5,
+            33.79999998211861
+          ],
+          [
+            4.199999988079071,
+            3.5999999940395355,
+            2.199999988079071,
+            31.599999994039536,
+            34.5,
+            33.69999998807907
+          ],
+          [
+            3.5,
+            3.199999988079071,
+            2.199999988079071,
+            34.80000001192093,
+            31.400000005960464,
+            33.5
+          ],
+          [
+            3.5,
+            3.300000011920929,
+            2.600000023841858,
+            32.900000005960464,
+            32,
+            34.900000005960464
+          ],
+          [
+            3,
+            3.2000000178813934,
+            1.9000000059604645,
+            32.80000001192093,
+            33.20000001788139,
+            34.19999998807907
+          ],
+          [
+            3.100000023841858,
+            2.800000011920929,
+            1.699999988079071,
+            32.400000005960464,
+            33.30000001192093,
+            35.69999998807907
+          ],
+          [
+            2.9000000059604645,
+            3.5,
+            2,
+            29.5,
+            34.69999998807907,
+            33.19999998807907
+          ],
+          [
+            3.2000000178813934,
+            2.5999999940395355,
+            1.7999999821186066,
+            33.30000001192093,
+            32.20000001788139,
+            34.79999998211861
+          ],
+          [
+            3.0999999940395355,
+            2.5999999940395355,
+            1.699999988079071,
+            33,
+            33.30000001192093,
+            33.69999998807907
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.699999988079071,
+            31.700000017881393,
+            34.400000005960464,
+            33.69999998807907
+          ],
+          [
+            3,
+            2.5,
+            1.9000000059604645,
+            32.900000005960464,
+            32,
+            34.900000005960464
+          ],
+          [
+            2.699999988079071,
+            2.7000000178813934,
+            2.0999999940395355,
+            32.89999997615814,
+            33.20000001788139,
+            33.69999998807907
+          ],
+          [
+            2.7999999821186066,
+            2.5,
+            1.9000000059604645,
+            32.89999997615814,
+            32.10000002384186,
+            34.69999998807907
+          ],
+          [
+            2.7000000178813934,
+            2.800000011920929,
+            1.800000011920929,
+            32.900000005960464,
+            33.20000001788139,
+            33.599999994039536
+          ],
+          [
+            2.7000000178813934,
+            2.5999999940395355,
+            1.699999988079071,
+            32.900000005960464,
+            31.30000001192093,
+            37.69999998807907
+          ],
+          [
+            2.7000000178813934,
+            2.9000000059604645,
+            1.699999988079071,
+            28.900000005960464,
+            35.20000001788139,
+            34.19999998807907
+          ],
+          [
+            3.2999999821186066,
+            3,
+            1.699999988079071,
+            32.19999998807907,
+            33.30000001192093,
+            33.79999998211861
+          ],
+          [
+            3.100000023841858,
+            3.2000000178813934,
+            2,
+            33,
+            33.20000001788139,
+            33.599999994039536
+          ],
+          [
+            3.199999988079071,
+            3.0999999940395355,
+            2,
+            32.79999998211861,
+            31.400000005960464,
+            37.5
+          ],
+          [
+            3.4000000059604645,
+            2.9000000059604645,
+            2.0999999940395355,
+            31,
+            33.30000001192093,
+            33.599999994039536
+          ]
+        ],
+        "warmupRows": [
+          [
+            9.700000017881393,
+            5.800000011920929,
+            3.0999999940395355,
+            69.80000001192093,
+            29,
+            31.099999994039536
+          ],
+          [
+            5.5999999940395355,
+            11.599999994039536,
+            3.300000011920929,
+            32,
+            37.5,
+            31.099999994039536
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 25.19999998807907,
+        "activationCompleteMs": 230.30000001192093,
+        "rows": [
+          [
+            5.5,
+            4.5,
+            1.7999999821186066,
+            39.400000005960464,
+            22.400000005960464,
+            33.29999998211861
+          ],
+          [
+            4.799999982118607,
+            4.800000011920929,
+            1.5,
+            42,
+            26.80000001192093,
+            31
+          ],
+          [
+            4.699999988079071,
+            4.300000011920929,
+            1.7000000178813934,
+            41.69999998807907,
+            24.700000017881393,
+            33.20000001788139
+          ],
+          [
+            4.5999999940395355,
+            4.5999999940395355,
+            1.5,
+            41.599999994039536,
+            25.099999994039536,
+            32.80000001192093
+          ],
+          [
+            4.800000011920929,
+            4.5,
+            1.7000000178813934,
+            41.900000005960464,
+            25,
+            32.5
+          ],
+          [
+            4.899999976158142,
+            4.4000000059604645,
+            1.7999999821186066,
+            43.89999997615814,
+            23.200000017881393,
+            32.5
+          ],
+          [
+            4.800000011920929,
+            4.5,
+            1.7000000178813934,
+            42,
+            25.400000005960464,
+            33.20000001788139
+          ],
+          [
+            5,
+            4.399999976158142,
+            1.5999999940395355,
+            41.900000005960464,
+            24.799999982118607,
+            32.5
+          ],
+          [
+            4.699999988079071,
+            4.699999988079071,
+            1.5999999940395355,
+            42,
+            26.599999994039536,
+            31.299999982118607
+          ],
+          [
+            5,
+            4.799999982118607,
+            1.699999988079071,
+            41.80000001192093,
+            27.19999998807907,
+            31.400000005960464
+          ],
+          [
+            4.699999988079071,
+            4.5999999940395355,
+            1.5999999940395355,
+            40.80000001192093,
+            25.69999998807907,
+            33.30000001192093
+          ],
+          [
+            5.5999999940395355,
+            4.299999982118607,
+            1.600000023841858,
+            41.30000001192093,
+            25.299999982118607,
+            33.20000001788139
+          ],
+          [
+            4.4000000059604645,
+            4.5999999940395355,
+            1.5999999940395355,
+            40.900000005960464,
+            25.5,
+            33.5
+          ],
+          [
+            4.700000017881393,
+            4.299999982118607,
+            1.5999999940395355,
+            40.70000001788139,
+            25.599999994039536,
+            32.599999994039536
+          ],
+          [
+            4.799999982118607,
+            4.299999982118607,
+            1.5999999940395355,
+            41.5,
+            25.5,
+            33.599999994039536
+          ],
+          [
+            4.800000011920929,
+            4.300000011920929,
+            1.5,
+            41,
+            25.5,
+            31.599999994039536
+          ],
+          [
+            5,
+            4.700000017881393,
+            1.7000000178813934,
+            42.79999998211861,
+            25.5,
+            32.70000001788139
+          ],
+          [
+            4.699999988079071,
+            4.5999999940395355,
+            1.5999999940395355,
+            41.30000001192093,
+            25.69999998807907,
+            33.30000001192093
+          ],
+          [
+            4.699999988079071,
+            4.5,
+            1.7000000178813934,
+            39.69999998807907,
+            27,
+            33.10000002384186
+          ],
+          [
+            5,
+            4.799999982118607,
+            1.800000011920929,
+            41.900000005960464,
+            24.599999994039536,
+            31.400000005960464
+          ]
+        ],
+        "warmupRows": [
+          [
+            5.699999988079071,
+            4.699999988079071,
+            1.7000000178813934,
+            42,
+            22.299999982118607,
+            33.099999994039536
+          ],
+          [
+            4.9000000059604645,
+            4.200000017881393,
+            1.699999988079071,
+            41.69999998807907,
+            24.80000001192093,
+            33.30000001192093
+          ]
+        ]
+      },
+      {
+        "on": false,
+        "activationSyncMs": 11.800000011920929,
+        "activationCompleteMs": 114,
+        "rows": [
+          [
+            3.2000000178813934,
+            2.9000000059604645,
+            1.699999988079071,
+            25.5,
+            33.30000001192093,
+            33.5
+          ],
+          [
+            2.9000000059604645,
+            3,
+            1.800000011920929,
+            33.19999998807907,
+            33.30000001192093,
+            33.69999998807907
+          ],
+          [
+            3.300000011920929,
+            3.2000000178813934,
+            1.9000000059604645,
+            32.900000005960464,
+            33.20000001788139,
+            33.29999998211861
+          ],
+          [
+            3.199999988079071,
+            2.300000011920929,
+            1.9000000059604645,
+            33.39999997615814,
+            33.30000001192093,
+            33.69999998807907
+          ],
+          [
+            3.100000023841858,
+            3.100000023841858,
+            1.800000011920929,
+            34.400000005960464,
+            31.700000017881393,
+            33.5
+          ],
+          [
+            2.800000011920929,
+            2.800000011920929,
+            2,
+            34.80000001192093,
+            29.900000005960464,
+            35.29999998211861
+          ],
+          [
+            3.100000023841858,
+            3,
+            2,
+            34,
+            32.30000001192093,
+            33.69999998807907
+          ],
+          [
+            2.7999999821186066,
+            3.0999999940395355,
+            1.800000011920929,
+            32.79999998211861,
+            33.30000001192093,
+            33.69999998807907
+          ],
+          [
+            3.2999999821186066,
+            3,
+            1.800000011920929,
+            33,
+            33,
+            33.599999994039536
+          ],
+          [
+            3.2000000178813934,
+            2.5,
+            1.699999988079071,
+            33.10000002384186,
+            33.19999998807907,
+            33.69999998807907
+          ],
+          [
+            2.800000011920929,
+            2.5,
+            1.5999999940395355,
+            33,
+            33.20000001788139,
+            33.599999994039536
+          ],
+          [
+            2.5,
+            2.5,
+            1.5999999940395355,
+            33,
+            33.400000005960464,
+            33.5
+          ],
+          [
+            2.7000000178813934,
+            2.600000023841858,
+            1.5999999940395355,
+            33,
+            33.20000001788139,
+            33.69999998807907
+          ],
+          [
+            2.7000000178813934,
+            2.5,
+            1.699999988079071,
+            34.400000005960464,
+            31.80000001192093,
+            35.599999994039536
+          ],
+          [
+            2.7000000178813934,
+            2.5,
+            1.5,
+            31.100000023841858,
+            33.19999998807907,
+            35.599999994039536
+          ],
+          [
+            2.600000023841858,
+            2.5,
+            1.5,
+            31,
+            33.30000001192093,
+            33.599999994039536
+          ],
+          [
+            2.5999999940395355,
+            2.5,
+            1.800000011920929,
+            32.89999997615814,
+            33.30000001192093,
+            33.900000005960464
+          ],
+          [
+            2.7999999821186066,
+            2.399999976158142,
+            1.7000000178813934,
+            32.79999998211861,
+            33.29999998211861,
+            32.400000005960464
+          ],
+          [
+            2.800000011920929,
+            2.4000000059604645,
+            1.600000023841858,
+            34.30000001192093,
+            31.19999998807907,
+            35.5
+          ],
+          [
+            3,
+            3,
+            1.800000011920929,
+            32.19999998807907,
+            34,
+            35.69999998807907
+          ]
+        ],
+        "warmupRows": [
+          [
+            2.9000000059604645,
+            2.399999976158142,
+            1.699999988079071,
+            31.200000017881393,
+            33.099999994039536,
+            33.599999994039536
+          ],
+          [
+            2.9000000059604645,
+            2.7000000178813934,
+            1.7999999821186066,
+            34.099999994039536,
+            32.10000002384186,
+            35.599999994039536
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 18.80000001192093,
+        "activationCompleteMs": 214.2000000178814,
+        "rows": [
+          [
+            5.299999982118607,
+            4.899999976158142,
+            1.7999999821186066,
+            29,
+            32.099999994039536,
+            33.79999998211861
+          ],
+          [
+            5.0999999940395355,
+            4.700000017881393,
+            1.7999999821186066,
+            32.79999998211861,
+            33.20000001788139,
+            33.69999998807907
+          ],
+          [
+            5.100000023841858,
+            5.0999999940395355,
+            1.7999999821186066,
+            32.80000001192093,
+            31.80000001192093,
+            35.099999994039536
+          ],
+          [
+            5.200000017881393,
+            5.4000000059604645,
+            1.7999999821186066,
+            32.900000005960464,
+            33.400000005960464,
+            33.69999998807907
+          ],
+          [
+            5.4000000059604645,
+            4.399999976158142,
+            2.399999976158142,
+            33,
+            32.39999997615814,
+            34.39999997615814
+          ],
+          [
+            4.5999999940395355,
+            4.799999982118607,
+            3.2999999821186066,
+            33.400000005960464,
+            32.79999998211861,
+            31.599999994039536
+          ],
+          [
+            4.800000011920929,
+            5.0999999940395355,
+            2.0999999940395355,
+            68.80000001192093,
+            42.19999998807907,
+            23.599999994039536
+          ],
+          [
+            4.9000000059604645,
+            4.5,
+            1.699999988079071,
+            33.400000005960464,
+            41.10000002384186,
+            26.799999982118607
+          ],
+          [
+            4.899999976158142,
+            5,
+            1.5999999940395355,
+            30.5,
+            44.099999994039536,
+            23.599999994039536
+          ],
+          [
+            4.799999982118607,
+            4.4000000059604645,
+            1.899999976158142,
+            31.599999994039536,
+            43.80000001192093,
+            25.099999994039536
+          ],
+          [
+            5,
+            7.5999999940395355,
+            2.600000023841858,
+            45.599999994039536,
+            32,
+            34.60000002384186
+          ],
+          [
+            5.5,
+            6.199999988079071,
+            2.800000011920929,
+            43.69999998807907,
+            19.19999998807907,
+            46.80000001192093
+          ],
+          [
+            5.9000000059604645,
+            5,
+            1.699999988079071,
+            34.400000005960464,
+            27,
+            31.19999998807907
+          ],
+          [
+            5.0999999940395355,
+            4.5999999940395355,
+            3.5,
+            42.69999998807907,
+            44.20000001788139,
+            13.099999994039536
+          ],
+          [
+            6.800000011920929,
+            5.9000000059604645,
+            1.7999999821186066,
+            43.900000005960464,
+            21.80000001192093,
+            34
+          ],
+          [
+            5,
+            5.699999988079071,
+            1.7000000178813934,
+            41.5,
+            24.5,
+            32
+          ],
+          [
+            5.4000000059604645,
+            4.699999988079071,
+            4.5999999940395355,
+            43.70000001788139,
+            24.400000005960464,
+            44.69999998807907
+          ],
+          [
+            5.9000000059604645,
+            5.699999988079071,
+            1.9000000059604645,
+            36.10000002384186,
+            19.19999998807907,
+            34.5
+          ],
+          [
+            6.9000000059604645,
+            5.5,
+            1.699999988079071,
+            41.5,
+            21.80000001192093,
+            35
+          ],
+          [
+            5.4000000059604645,
+            4.5999999940395355,
+            1.9000000059604645,
+            41.5,
+            25,
+            33.30000001192093
+          ]
+        ],
+        "warmupRows": [
+          [
+            5,
+            4.700000017881393,
+            1.800000011920929,
+            31,
+            31.80000001192093,
+            35.099999994039536
+          ],
+          [
+            5.200000017881393,
+            4.9000000059604645,
+            1.5999999940395355,
+            32.900000005960464,
+            31.80000001192093,
+            35
+          ]
+        ]
+      },
+      {
+        "on": false,
+        "activationSyncMs": 10.900000005960464,
+        "activationCompleteMs": 145.90000000596046,
+        "rows": [
+          [
+            2.5999999940395355,
+            2.699999988079071,
+            1.7000000178813934,
+            28.400000005960464,
+            41.89999997615814,
+            24.80000001192093
+          ],
+          [
+            2.600000023841858,
+            2.5,
+            1.5999999940395355,
+            33.20000001788139,
+            41.900000005960464,
+            26.69999998807907
+          ],
+          [
+            3.5999999940395355,
+            2.5,
+            1.600000023841858,
+            31.200000017881393,
+            41.89999997615814,
+            24.80000001192093
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.600000023841858,
+            33.20000001788139,
+            41.69999998807907,
+            24.900000005960464
+          ],
+          [
+            3,
+            2.5999999940395355,
+            1.4000000059604645,
+            33.10000002384186,
+            41.89999997615814,
+            24.80000001192093
+          ],
+          [
+            3,
+            2.5,
+            1.199999988079071,
+            33.20000001788139,
+            41,
+            25.5
+          ],
+          [
+            2.600000023841858,
+            2.5,
+            1.699999988079071,
+            33.10000002384186,
+            41.900000005960464,
+            24.799999982118607
+          ],
+          [
+            2.7000000178813934,
+            2.9000000059604645,
+            1.699999988079071,
+            33.10000002384186,
+            46.5,
+            20.30000001192093
+          ],
+          [
+            2.699999988079071,
+            2.7000000178813934,
+            1.699999988079071,
+            33,
+            40.900000005960464,
+            25.599999994039536
+          ],
+          [
+            3,
+            2.800000011920929,
+            1.5,
+            33.30000001192093,
+            42.69999998807907,
+            23.799999982118607
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.699999988079071,
+            31.400000005960464,
+            42.80000001192093,
+            25.599999994039536
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.600000023841858,
+            33.400000005960464,
+            41.599999994039536,
+            25
+          ],
+          [
+            2.5999999940395355,
+            2.5,
+            1.5,
+            33,
+            40.79999998211861,
+            25.900000005960464
+          ],
+          [
+            2.5999999940395355,
+            2.600000023841858,
+            1.4000000059604645,
+            32.89999997615814,
+            40.900000005960464,
+            25.80000001192093
+          ],
+          [
+            2.7000000178813934,
+            2.5,
+            1.4000000059604645,
+            33.400000005960464,
+            40.599999994039536,
+            25.900000005960464
+          ],
+          [
+            3.100000023841858,
+            2.5999999940395355,
+            1.600000023841858,
+            33.30000001192093,
+            43.69999998807907,
+            22.900000005960464
+          ],
+          [
+            2.800000011920929,
+            2.5999999940395355,
+            1.5999999940395355,
+            33.20000001788139,
+            42.599999994039536,
+            24
+          ],
+          [
+            2.699999988079071,
+            2.5,
+            1.2999999821186066,
+            33.29999998211861,
+            40.599999994039536,
+            25.899999976158142
+          ],
+          [
+            2.7999999821186066,
+            2.699999988079071,
+            1.4000000059604645,
+            33.19999998807907,
+            40.400000005960464,
+            28.099999994039536
+          ],
+          [
+            2.7000000178813934,
+            2.800000011920929,
+            1.7000000178813934,
+            31.400000005960464,
+            41.5,
+            23.599999994039536
+          ]
+        ],
+        "warmupRows": [
+          [
+            3.5999999940395355,
+            2.5,
+            1.600000023841858,
+            31.5,
+            41.29999998211861,
+            25.30000001192093
+          ],
+          [
+            2.800000011920929,
+            2.5,
+            1.7999999821186066,
+            33.10000002384186,
+            41.400000005960464,
+            25.19999998807907
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 16.80000001192093,
+        "activationCompleteMs": 213.90000000596046,
+        "rows": [
+          [
+            4.9000000059604645,
+            4.300000011920929,
+            1.4000000059604645,
+            28.099999994039536,
+            41.70000001788139,
+            25.099999994039536
+          ],
+          [
+            4.700000017881393,
+            4.299999982118607,
+            1.4000000059604645,
+            33.099999994039536,
+            41.599999994039536,
+            25
+          ],
+          [
+            5.5,
+            5,
+            1.4000000059604645,
+            31.69999998807907,
+            43.89999997615814,
+            24.30000001192093
+          ],
+          [
+            6.4000000059604645,
+            5.0999999940395355,
+            1.4000000059604645,
+            33.20000001788139,
+            41.79999998211861,
+            24.900000005960464
+          ],
+          [
+            4.800000011920929,
+            4.9000000059604645,
+            1.399999976158142,
+            31.80000001192093,
+            41.900000005960464,
+            26.099999994039536
+          ],
+          [
+            5.5,
+            4.199999988079071,
+            1.5,
+            33.20000001788139,
+            41.69999998807907,
+            24.900000005960464
+          ],
+          [
+            5,
+            4.4000000059604645,
+            1.5999999940395355,
+            33.20000001788139,
+            39.29999998211861,
+            27.19999998807907
+          ],
+          [
+            4.800000011920929,
+            5.100000023841858,
+            1.4000000059604645,
+            33.599999994039536,
+            46.20000001788139,
+            19.900000005960464
+          ],
+          [
+            5,
+            4.300000011920929,
+            1.5999999940395355,
+            33.5,
+            41.5,
+            25
+          ],
+          [
+            5.4000000059604645,
+            4.5,
+            1.5999999940395355,
+            33.400000005960464,
+            41.80000001192093,
+            24.599999994039536
+          ],
+          [
+            5.300000011920929,
+            4.4000000059604645,
+            1.399999976158142,
+            33.30000001192093,
+            40.80000001192093,
+            25.69999998807907
+          ],
+          [
+            5.5,
+            4.300000011920929,
+            1.399999976158142,
+            33.20000001788139,
+            42.69999998807907,
+            23.69999998807907
+          ],
+          [
+            4.5,
+            4.200000017881393,
+            1.5,
+            33.5,
+            40.5,
+            25.69999998807907
+          ],
+          [
+            4.700000017881393,
+            4.9000000059604645,
+            1.2000000178813934,
+            33.20000001788139,
+            40.69999998807907,
+            25.900000005960464
+          ],
+          [
+            4.5,
+            4.699999988079071,
+            1.5,
+            33.30000001192093,
+            41,
+            25.599999994039536
+          ],
+          [
+            4.9000000059604645,
+            4.300000011920929,
+            1.5,
+            33.400000005960464,
+            40.599999994039536,
+            25.799999982118607
+          ],
+          [
+            5.600000023841858,
+            4.9000000059604645,
+            1.4000000059604645,
+            33.400000005960464,
+            40.80000001192093,
+            25.5
+          ],
+          [
+            5.300000011920929,
+            4.5999999940395355,
+            1.4000000059604645,
+            33.60000002384186,
+            40.599999994039536,
+            25.599999994039536
+          ],
+          [
+            4.700000017881393,
+            4.300000011920929,
+            1.4000000059604645,
+            33.099999994039536,
+            41.30000001192093,
+            25.5
+          ],
+          [
+            4.9000000059604645,
+            4.5,
+            1.5,
+            33.400000005960464,
+            42.599999994039536,
+            23.900000005960464
+          ]
+        ],
+        "warmupRows": [
+          [
+            4.9000000059604645,
+            4.299999982118607,
+            1.5,
+            31.200000017881393,
+            41.29999998211861,
+            25.200000017881393
+          ],
+          [
+            5.200000017881393,
+            4.5999999940395355,
+            1.4000000059604645,
+            33.099999994039536,
+            41.69999998807907,
+            25
+          ]
+        ]
+      }
+    ],
+    "Large": [
+      {
+        "on": false,
+        "activationSyncMs": 16.599999994039536,
+        "activationCompleteMs": 674.6999999880791,
+        "rows": [
+          [
+            3.7000000178813934,
+            2.800000011920929,
+            1.9000000059604645,
+            14.800000011920929,
+            45.099999994039536,
+            21
+          ],
+          [
+            3.5999999940395355,
+            2.9000000059604645,
+            1.800000011920929,
+            33.19999998807907,
+            41.599999994039536,
+            25
+          ],
+          [
+            3.199999988079071,
+            3,
+            1.9000000059604645,
+            31.799999982118607,
+            44.89999997615814,
+            23.100000023841858
+          ],
+          [
+            3.5,
+            3.0999999940395355,
+            1.7999999821186066,
+            33.099999994039536,
+            42.20000001788139,
+            24.5
+          ],
+          [
+            3.5999999940395355,
+            3,
+            1.7000000178813934,
+            32.30000001192093,
+            43.19999998807907,
+            24.5
+          ],
+          [
+            3.5999999940395355,
+            3.2999999821186066,
+            1.399999976158142,
+            32.89999997615814,
+            41.5,
+            25
+          ],
+          [
+            3.199999988079071,
+            3,
+            1.699999988079071,
+            32,
+            43.099999994039536,
+            24.69999998807907
+          ],
+          [
+            3.5,
+            3.0999999940395355,
+            1.4000000059604645,
+            33.400000005960464,
+            41.79999998211861,
+            24.600000023841858
+          ],
+          [
+            3.4000000059604645,
+            2.9000000059604645,
+            1.5,
+            31.69999998807907,
+            43,
+            25.100000023841858
+          ],
+          [
+            2.9000000059604645,
+            2.7000000178813934,
+            1.5,
+            33.29999998211861,
+            44.20000001788139,
+            22.5
+          ],
+          [
+            3.5,
+            2.7000000178813934,
+            1.699999988079071,
+            32,
+            43.30000001192093,
+            24.299999982118607
+          ],
+          [
+            3.2999999821186066,
+            2.699999988079071,
+            1.5,
+            33.39999997615814,
+            41.79999998211861,
+            24.700000017881393
+          ],
+          [
+            3.199999988079071,
+            2.9000000059604645,
+            1.5999999940395355,
+            32.19999998807907,
+            42.400000005960464,
+            25.200000017881393
+          ],
+          [
+            3.199999988079071,
+            2.7000000178813934,
+            1.7000000178813934,
+            32.19999998807907,
+            42.900000005960464,
+            24.80000001192093
+          ],
+          [
+            3.0999999940395355,
+            2.800000011920929,
+            1.5,
+            32.099999994039536,
+            43.099999994039536,
+            24.5
+          ],
+          [
+            3.199999988079071,
+            2.800000011920929,
+            1.5999999940395355,
+            32,
+            43.80000001192093,
+            24
+          ],
+          [
+            3.0999999940395355,
+            2.5999999940395355,
+            1.4000000059604645,
+            31.900000005960464,
+            44,
+            24.599999994039536
+          ],
+          [
+            2.5999999940395355,
+            2.5999999940395355,
+            1.4000000059604645,
+            31.30000001192093,
+            42.19999998807907,
+            25.600000023841858
+          ],
+          [
+            2.7999999821186066,
+            2.699999988079071,
+            1.5,
+            31.799999982118607,
+            42.19999998807907,
+            25.700000017881393
+          ],
+          [
+            2.699999988079071,
+            2.5999999940395355,
+            1.300000011920929,
+            33.5,
+            40.599999994039536,
+            25.80000001192093
+          ]
+        ],
+        "warmupRows": [
+          [
+            9.199999988079071,
+            5.299999982118607,
+            3.0999999940395355,
+            22.599999994039536,
+            39.099999994039536,
+            27.599999994039536
+          ],
+          [
+            4.5,
+            2.9000000059604645,
+            2.2999999821186066,
+            32.70000001788139,
+            33.29999998211861,
+            33.69999998807907
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 21,
+        "activationCompleteMs": 970.8000000119209,
+        "rows": [
+          [
+            5.199999988079071,
+            4.0999999940395355,
+            1.5,
+            30.30000001192093,
+            25.399999976158142,
+            33.29999998211861
+          ],
+          [
+            5,
+            4.300000011920929,
+            1.5,
+            41.400000005960464,
+            25.099999994039536,
+            31.69999998807907
+          ],
+          [
+            5,
+            4.800000011920929,
+            1.699999988079071,
+            43.30000001192093,
+            24.80000001192093,
+            33.29999998211861
+          ],
+          [
+            5.100000023841858,
+            4.800000011920929,
+            1.699999988079071,
+            42,
+            23.700000017881393,
+            34.19999998807907
+          ],
+          [
+            4.700000017881393,
+            4.199999988079071,
+            1.5,
+            40.80000001192093,
+            25.69999998807907,
+            33.29999998211861
+          ],
+          [
+            4.800000011920929,
+            4.4000000059604645,
+            1.5,
+            40.70000001788139,
+            25.900000005960464,
+            33.19999998807907
+          ],
+          [
+            4.600000023841858,
+            4.200000017881393,
+            1.5,
+            42.5,
+            24.100000023841858,
+            33.29999998211861
+          ],
+          [
+            4.5,
+            4.200000017881393,
+            1.5,
+            40.900000005960464,
+            24.5,
+            33.10000002384186
+          ],
+          [
+            4.800000011920929,
+            4.5,
+            1.5999999940395355,
+            44.69999998807907,
+            22.899999976158142,
+            33.29999998211861
+          ],
+          [
+            5,
+            4.4000000059604645,
+            1.5999999940395355,
+            42,
+            24.600000023841858,
+            33.29999998211861
+          ],
+          [
+            5.100000023841858,
+            4.4000000059604645,
+            1.699999988079071,
+            42.70000001788139,
+            23.80000001192093,
+            33.29999998211861
+          ],
+          [
+            5,
+            4.800000011920929,
+            1.699999988079071,
+            41.79999998211861,
+            24.80000001192093,
+            33.19999998807907
+          ],
+          [
+            5,
+            4.799999982118607,
+            1.5,
+            42.70000001788139,
+            23.900000005960464,
+            33
+          ],
+          [
+            4.9000000059604645,
+            4.699999988079071,
+            1.5999999940395355,
+            42.79999998211861,
+            24,
+            33.39999997615814
+          ],
+          [
+            4.799999982118607,
+            4.299999982118607,
+            1.5999999940395355,
+            41,
+            25.400000005960464,
+            31.399999976158142
+          ],
+          [
+            4.5,
+            5,
+            1.5999999940395355,
+            44.69999998807907,
+            23.700000017881393,
+            33
+          ],
+          [
+            4.5999999940395355,
+            4.199999988079071,
+            1.5999999940395355,
+            40.900000005960464,
+            26.599999994039536,
+            30.5
+          ],
+          [
+            4.800000011920929,
+            4.5999999940395355,
+            1.5,
+            43.30000001192093,
+            25.30000001192093,
+            33.29999998211861
+          ],
+          [
+            4.5,
+            4.699999988079071,
+            1.5999999940395355,
+            40.5,
+            26.099999994039536,
+            31.5
+          ],
+          [
+            4.9000000059604645,
+            4.200000017881393,
+            1.7999999821186066,
+            43.400000005960464,
+            24.80000001192093,
+            33.19999998807907
+          ]
+        ],
+        "warmupRows": [
+          [
+            5.9000000059604645,
+            4.899999976158142,
+            1.600000023841858,
+            21.30000001192093,
+            33.29999998211861,
+            33.5
+          ],
+          [
+            4.9000000059604645,
+            5,
+            1.7000000178813934,
+            33,
+            31.19999998807907,
+            35.80000001192093
+          ]
+        ]
+      },
+      {
+        "on": false,
+        "activationSyncMs": 10.599999994039536,
+        "activationCompleteMs": 621.1999999880791,
+        "rows": [
+          [
+            3,
+            2.7999999821186066,
+            1.9000000059604645,
+            14.699999988079071,
+            47.69999998807907,
+            14.699999988079071
+          ],
+          [
+            4.0999999940395355,
+            3.5999999940395355,
+            2,
+            39.400000005960464,
+            70.59999999403954,
+            24.799999982118607
+          ],
+          [
+            2.9000000059604645,
+            2.9000000059604645,
+            1.699999988079071,
+            33.099999994039536,
+            42.30000001192093,
+            23.799999982118607
+          ],
+          [
+            2.899999976158142,
+            2.7000000178813934,
+            1.7999999821186066,
+            33.29999998211861,
+            42.30000001192093,
+            24.799999982118607
+          ],
+          [
+            3,
+            2.800000011920929,
+            1.7999999821186066,
+            31.299999982118607,
+            44,
+            26.399999976158142
+          ],
+          [
+            2.5999999940395355,
+            2.5999999940395355,
+            1.5999999940395355,
+            29.5,
+            43.29999998211861,
+            27.099999994039536
+          ],
+          [
+            2.699999988079071,
+            2.5,
+            1.5999999940395355,
+            31.299999982118607,
+            41.30000001192093,
+            25.30000001192093
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.7999999821186066,
+            33.19999998807907,
+            69.7000000178814,
+            12
+          ],
+          [
+            2.800000011920929,
+            2.9000000059604645,
+            1.600000023841858,
+            35.400000005960464,
+            40.79999998211861,
+            25.200000017881393
+          ],
+          [
+            2.5999999940395355,
+            2.399999976158142,
+            1.9000000059604645,
+            33.30000001192093,
+            41.89999997615814,
+            25.100000023841858
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.5,
+            33.19999998807907,
+            41.30000001192093,
+            26.80000001192093
+          ],
+          [
+            3,
+            2.5,
+            1.5999999940395355,
+            31.400000005960464,
+            43.400000005960464,
+            21.899999976158142
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.399999976158142,
+            34.400000005960464,
+            39.39999997615814,
+            27.099999994039536
+          ],
+          [
+            2.800000011920929,
+            2.5999999940395355,
+            1.4000000059604645,
+            33.20000001788139,
+            41.599999994039536,
+            24.900000005960464
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.4000000059604645,
+            33.20000001788139,
+            41.89999997615814,
+            26.700000017881393
+          ],
+          [
+            3.0999999940395355,
+            2.699999988079071,
+            1.5,
+            31.400000005960464,
+            42,
+            24.30000001192093
+          ],
+          [
+            3.0999999940395355,
+            2.5,
+            1.399999976158142,
+            33.30000001192093,
+            41.79999998211861,
+            24.599999994039536
+          ],
+          [
+            3.0999999940395355,
+            2.5999999940395355,
+            1.5,
+            33.30000001192093,
+            42,
+            26.400000005960464
+          ],
+          [
+            3,
+            2.5999999940395355,
+            1.4000000059604645,
+            31.30000001192093,
+            42.099999994039536,
+            24.5
+          ],
+          [
+            3.0999999940395355,
+            2.7999999821186066,
+            1.5,
+            33.20000001788139,
+            42.19999998807907,
+            24.5
+          ]
+        ],
+        "warmupRows": [
+          [
+            3.600000023841858,
+            2.5999999940395355,
+            1.399999976158142,
+            21.600000023841858,
+            41.39999997615814,
+            25
+          ],
+          [
+            2.899999976158142,
+            2.5999999940395355,
+            1.4000000059604645,
+            33.19999998807907,
+            42.599999994039536,
+            24.099999994039536
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 16.200000017881393,
+        "activationCompleteMs": 954.3000000119209,
+        "rows": [
+          [
+            4.5,
+            4.899999976158142,
+            1.4000000059604645,
+            14.700000017881393,
+            43.099999994039536,
+            25.299999982118607
+          ],
+          [
+            4.699999988079071,
+            4.700000017881393,
+            1.5999999940395355,
+            33.29999998211861,
+            41.70000001788139,
+            24.799999982118607
+          ],
+          [
+            5,
+            4.5,
+            1.4000000059604645,
+            33.39999997615814,
+            43.599999994039536,
+            22.799999982118607
+          ],
+          [
+            5.299999982118607,
+            4.800000011920929,
+            1.4000000059604645,
+            31.799999982118607,
+            42.70000001788139,
+            25.400000005960464
+          ],
+          [
+            5.199999988079071,
+            4.5999999940395355,
+            1.4000000059604645,
+            33.19999998807907,
+            43.599999994039536,
+            22.80000001192093
+          ],
+          [
+            5,
+            4.299999982118607,
+            1.2999999821186066,
+            33.29999998211861,
+            41.5,
+            25
+          ],
+          [
+            5.0999999940395355,
+            4.600000023841858,
+            1.300000011920929,
+            33.29999998211861,
+            41.80000001192093,
+            24.80000001192093
+          ],
+          [
+            5.299999982118607,
+            4.5,
+            1.4000000059604645,
+            33.39999997615814,
+            42.30000001192093,
+            24.200000017881393
+          ],
+          [
+            4.9000000059604645,
+            6,
+            1.7000000178813934,
+            33.30000001192093,
+            41.89999997615814,
+            24.600000023841858
+          ],
+          [
+            5.299999982118607,
+            4.4000000059604645,
+            1.4000000059604645,
+            33.29999998211861,
+            41.80000001192093,
+            24.599999994039536
+          ],
+          [
+            5,
+            4.600000023841858,
+            1.5999999940395355,
+            33.29999998211861,
+            43.80000001192093,
+            22.80000001192093
+          ],
+          [
+            5,
+            4.600000023841858,
+            1.5,
+            33.29999998211861,
+            42,
+            24.600000023841858
+          ],
+          [
+            5.0999999940395355,
+            4.5,
+            1.300000011920929,
+            33.19999998807907,
+            41.70000001788139,
+            24.69999998807907
+          ],
+          [
+            5.0999999940395355,
+            4.799999982118607,
+            1.5,
+            32.900000005960464,
+            42.19999998807907,
+            24.80000001192093
+          ],
+          [
+            5.0999999940395355,
+            4.5,
+            1.300000011920929,
+            33.19999998807907,
+            41.39999997615814,
+            25.100000023841858
+          ],
+          [
+            5.299999982118607,
+            4.5999999940395355,
+            1.4000000059604645,
+            33.400000005960464,
+            43.79999998211861,
+            24.700000017881393
+          ],
+          [
+            5.199999988079071,
+            4.5999999940395355,
+            1.300000011920929,
+            31.299999982118607,
+            41.69999998807907,
+            24.80000001192093
+          ],
+          [
+            5,
+            4.5999999940395355,
+            1.4000000059604645,
+            33.400000005960464,
+            43.69999998807907,
+            22.700000017881393
+          ],
+          [
+            5.299999982118607,
+            4.5999999940395355,
+            1.4000000059604645,
+            33.400000005960464,
+            41.599999994039536,
+            25
+          ],
+          [
+            5.200000017881393,
+            4.5999999940395355,
+            1.5999999940395355,
+            33.20000001788139,
+            41.69999998807907,
+            24.80000001192093
+          ]
+        ],
+        "warmupRows": [
+          [
+            5.600000023841858,
+            4.5,
+            1.5999999940395355,
+            20.900000005960464,
+            40.30000001192093,
+            26.19999998807907
+          ],
+          [
+            4.700000017881393,
+            4.5999999940395355,
+            1.4000000059604645,
+            33.20000001788139,
+            41.69999998807907,
+            24.900000005960464
+          ]
+        ]
+      },
+      {
+        "on": false,
+        "activationSyncMs": 11.300000011920929,
+        "activationCompleteMs": 579.0999999940395,
+        "rows": [
+          [
+            2.800000011920929,
+            2.300000011920929,
+            1.2999999821186066,
+            12,
+            41.900000005960464,
+            25.299999982118607
+          ],
+          [
+            2.7999999821186066,
+            2.5,
+            1.5,
+            33.19999998807907,
+            41.900000005960464,
+            24.799999982118607
+          ],
+          [
+            2.9000000059604645,
+            2.4000000059604645,
+            1.5,
+            31.5,
+            43.400000005960464,
+            24.69999998807907
+          ],
+          [
+            2.7999999821186066,
+            2.4000000059604645,
+            1.5999999940395355,
+            32.5,
+            42.69999998807907,
+            26.599999994039536
+          ],
+          [
+            2.899999976158142,
+            2.300000011920929,
+            1.5,
+            31.099999994039536,
+            42.099999994039536,
+            24.5
+          ],
+          [
+            2.899999976158142,
+            2.5,
+            1.5,
+            33.29999998211861,
+            41.80000001192093,
+            24.80000001192093
+          ],
+          [
+            3,
+            2.4000000059604645,
+            1.4000000059604645,
+            33.099999994039536,
+            41.80000001192093,
+            24.900000005960464
+          ],
+          [
+            2.7999999821186066,
+            2.5,
+            1.5999999940395355,
+            33.099999994039536,
+            41.80000001192093,
+            24.69999998807907
+          ],
+          [
+            2.9000000059604645,
+            2.5,
+            1.5999999940395355,
+            32,
+            43,
+            26.400000005960464
+          ],
+          [
+            2.800000011920929,
+            2.5999999940395355,
+            1.5,
+            31.5,
+            41.70000001788139,
+            25
+          ],
+          [
+            2.9000000059604645,
+            2.300000011920929,
+            1.5,
+            33,
+            41.30000001192093,
+            25.399999976158142
+          ],
+          [
+            3,
+            2.7000000178813934,
+            1.5999999940395355,
+            33.29999998211861,
+            41.60000002384186,
+            24.899999976158142
+          ],
+          [
+            3,
+            2.7000000178813934,
+            1.399999976158142,
+            33.19999998807907,
+            41.70000001788139,
+            25
+          ],
+          [
+            2.699999988079071,
+            2.7000000178813934,
+            1.300000011920929,
+            33.19999998807907,
+            42.099999994039536,
+            24.80000001192093
+          ],
+          [
+            2.9000000059604645,
+            2.699999988079071,
+            1.5,
+            31.30000001192093,
+            43.5,
+            24.799999982118607
+          ],
+          [
+            2.9000000059604645,
+            2.5999999940395355,
+            1.5999999940395355,
+            31.900000005960464,
+            43.099999994039536,
+            24.799999982118607
+          ],
+          [
+            2.7999999821186066,
+            2.699999988079071,
+            1.5999999940395355,
+            33.400000005960464,
+            41.599999994039536,
+            24.80000001192093
+          ],
+          [
+            2.9000000059604645,
+            2.5,
+            1.5,
+            33.400000005960464,
+            41.79999998211861,
+            25.80000001192093
+          ],
+          [
+            3,
+            2.5,
+            1.5,
+            30.900000005960464,
+            42.900000005960464,
+            24.69999998807907
+          ],
+          [
+            2.9000000059604645,
+            2.7000000178813934,
+            1.399999976158142,
+            33.29999998211861,
+            41.60000002384186,
+            25.099999994039536
+          ]
+        ],
+        "warmupRows": [
+          [
+            2.699999988079071,
+            2.2999999821186066,
+            1.4000000059604645,
+            22.400000005960464,
+            33.19999998807907,
+            35.5
+          ],
+          [
+            2.2999999821186066,
+            2.2999999821186066,
+            1.4000000059604645,
+            31,
+            31.799999982118607,
+            35.20000001788139
+          ]
+        ]
+      },
+      {
+        "on": true,
+        "activationSyncMs": 15.199999988079071,
+        "activationCompleteMs": 945.2999999821186,
+        "rows": [
+          [
+            4.5999999940395355,
+            5.0999999940395355,
+            1.300000011920929,
+            18.19999998807907,
+            41,
+            25.80000001192093
+          ],
+          [
+            4.4000000059604645,
+            4.5,
+            1.5999999940395355,
+            33.400000005960464,
+            42.19999998807907,
+            24.30000001192093
+          ],
+          [
+            4.4000000059604645,
+            4.699999988079071,
+            2.0999999940395355,
+            33.5,
+            41.30000001192093,
+            24.69999998807907
+          ],
+          [
+            5,
+            4.9000000059604645,
+            2.7000000178813934,
+            33.900000005960464,
+            45.69999998807907,
+            18.80000001192093
+          ],
+          [
+            6,
+            4.4000000059604645,
+            1.7000000178813934,
+            35.30000001192093,
+            43.099999994039536,
+            52.70000001788139
+          ],
+          [
+            7,
+            5,
+            1.899999976158142,
+            20.30000001192093,
+            33.30000001192093,
+            33.79999998211861
+          ],
+          [
+            5.800000011920929,
+            4.9000000059604645,
+            1.7999999821186066,
+            32.900000005960464,
+            33,
+            33.29999998211861
+          ],
+          [
+            5.800000011920929,
+            5,
+            2.5999999940395355,
+            35.400000005960464,
+            31.30000001192093,
+            34
+          ],
+          [
+            5.5999999940395355,
+            5,
+            2.300000011920929,
+            33,
+            31.599999994039536,
+            33.400000005960464
+          ],
+          [
+            5.5,
+            5.5,
+            1.9000000059604645,
+            34.599999994039536,
+            31.700000017881393,
+            34.099999994039536
+          ],
+          [
+            6.5,
+            5,
+            1.7999999821186066,
+            33.900000005960464,
+            33.19999998807907,
+            33.69999998807907
+          ],
+          [
+            4.699999988079071,
+            4.700000017881393,
+            1.9000000059604645,
+            33.19999998807907,
+            31.30000001192093,
+            68.10000002384186
+          ],
+          [
+            27.900000005960464,
+            5.5,
+            1.699999988079071,
+            90.2000000178814,
+            34.099999994039536,
+            25.900000005960464
+          ],
+          [
+            6.300000011920929,
+            5.199999988079071,
+            2,
+            32.70000001788139,
+            43,
+            23.5
+          ],
+          [
+            5.4000000059604645,
+            4.699999988079071,
+            1.9000000059604645,
+            33.30000001192093,
+            41.69999998807907,
+            26.700000017881393
+          ],
+          [
+            5.4000000059604645,
+            5.299999982118607,
+            2.0999999940395355,
+            29.80000001192093,
+            42.900000005960464,
+            25.099999994039536
+          ],
+          [
+            5.200000017881393,
+            4.800000011920929,
+            1.800000011920929,
+            33.30000001192093,
+            41.599999994039536,
+            24.900000005960464
+          ],
+          [
+            5.300000011920929,
+            4.800000011920929,
+            1.4000000059604645,
+            33.30000001192093,
+            41.099999994039536,
+            25.200000017881393
+          ],
+          [
+            4.800000011920929,
+            4.699999988079071,
+            1.399999976158142,
+            33.30000001192093,
+            41.400000005960464,
+            25.19999998807907
+          ],
+          [
+            5.300000011920929,
+            4.700000017881393,
+            1.5,
+            31.599999994039536,
+            43.400000005960464,
+            24.80000001192093
+          ]
+        ],
+        "warmupRows": [
+          [
+            5.5999999940395355,
+            4.5,
+            1.5,
+            29.900000005960464,
+            25.400000005960464,
+            31.400000005960464
+          ],
+          [
+            4.5999999940395355,
+            4.300000011920929,
+            1.699999988079071,
+            42.099999994039536,
+            25.700000017881393,
+            33.39999997615814
+          ]
+        ]
+      }
+    ]
+  }
+}
