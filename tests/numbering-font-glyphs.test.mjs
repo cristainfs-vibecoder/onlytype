@@ -190,3 +190,37 @@ test('warm glyph aliases do not replace the original NBSP bidi type', async t =>
   }
   assert.deepEqual(sequences[1], sequences[0]);
 });
+
+test('native marker tracking changes both measured and painted advances, including negative spacing and scaled glyphs', async()=>{
+ const r=await renderer();
+ for(const features of [undefined,'ss02=1'])for(const vertical of [0,1]){
+  const pr=r.pr(features);pr.VertAlign=vertical;pr.Spacing=0;
+  const original=r.number.Measure(r.context,0,[1234],pr,null).Width;
+  for(const spacing of [-.4,0,.7]){
+   pr.Spacing=spacing;r.paints.length=0;
+   const measured=r.number.Measure(r.context,0,[1234],pr,null).Width;
+   r.number.Draw(17,10,r.context,0,[1234],pr,null,false);
+   const last=r.paints.at(-1),advance=last.dx ?? r.context.MeasureCode(last.legacy).Width;
+   assert.ok(Math.abs(measured-original-5*spacing)<1e-8,'one authored spacing per numeric glyph, not scaled with superscript');
+   assert.ok(Math.abs(measured-(last.x+advance+spacing-17))<1e-8,'Draw and Measure must consume the same tracking');
+  }
+ }
+});
+
+test('tracking on a marker preserves explicit ligatures and applies spacing once per native formed cluster',async()=>{
+ const r=await renderer(),pr=r.pr('liga=1');
+ r.number.GetLvl=()=>({GetLvlText:()=>Array.from('ffi',Value=>({Type:1,Value})),IsLegalStyle:()=>false});
+ pr.Spacing=0;const natural=r.number.Measure(r.context,0,[],pr,null).Width;
+ r.paints.length=0;r.number.Draw(0,0,r.context,0,[],pr,null,false);const count=r.paints.length;assert.ok(count<3,'font fixture must actually form a ligature');
+ pr.Spacing=.5;const measured=r.number.Measure(r.context,0,[],pr,null).Width;
+ r.paints.length=0;r.number.Draw(0,0,r.context,0,[],pr,null,false);
+ assert.equal(pr.FontFeatures,'liga=1');assert.equal(r.paints.length,count);assert.ok(Math.abs(measured-natural-count*.5)<1e-8);
+});
+
+test('the native RTL marker path retains bidi while applying the same tracking to draw and measure',async()=>{
+ const r=await renderer(),pr=r.pr('ss02=1');r.number.GetLvl=()=>({GetLvlText:()=>Array.from('(אב)',Value=>({Type:1,Value})),IsLegalStyle:()=>false});
+ pr.Spacing=0;const natural=r.number.Measure(r.context,0,[],pr,null).Width;
+ pr.Spacing=.6;const measured=r.number.Measure(r.context,0,[],pr,null).Width;r.paints.length=0;r.number.Draw(0,0,r.context,0,[],pr,null,true);
+ assert.ok(Math.abs(measured-natural-4*.6)<1e-8);assert.equal(r.paints.length,4);assert.ok(r.paints.every(p=>p.legacy!==undefined),'RTL must keep native bidi rendering');
+ const last=r.paints.at(-1);assert.ok(Math.abs(measured-(last.x+r.context.MeasureCode(last.legacy).Width+.6))<1e-8);
+});

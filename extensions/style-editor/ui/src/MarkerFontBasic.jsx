@@ -36,5 +36,5 @@ export function MarkerFontBasic({ state, fonts, themeColors, onChange, advanced,
       <PropertyRow label="Cor" stacked className="sd-marker-color"><NativeColorPicker inheritance={{ label: 'Cor do marcador', source: state.sources.Color, inheritedSource: state.inheritedSources.Color, onInherit: () => onChange({ textPaint: null }) }} allowAutomatic label="Cor do marcador" value={state.values.Color} themeColors={themeColors} onChange={textPaint => onChange({ textPaint })} /></PropertyRow>
     </div>
     <div className="sd-marker-actions"><Button className="sd-marker-follow-text" onClick={() => onChange(inheritMarkerFormatting(state.own.FontFeatures))}>Acompanhar o texto em tudo</Button>
-  <Button className="sd-marker-advanced-trigger" aria-expanded={advanced} aria-controls={advanced ? 'marker-font-advanced' : undefined} onClick={() => onAdvancedChange(!advanced)}>Opções avançadas da fonte</Button></div></Island></InheritanceScope>;
+  <Button className="sd-marker-advanced-trigger" aria-expanded={advanced} aria-controls={advanced ? 'marker-font-advanced' : undefined} onClick={() => onAdvancedChange(!advanced)}>Fonte</Button></div></Island></InheritanceScope>;
 }

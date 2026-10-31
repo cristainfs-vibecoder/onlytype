@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { inheritMarkerFormatting, markerPatch } from '../extensions/style-editor/ui/src/numbering-draft-state.js';
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js', import.meta.url), 'utf8');
 const spacing = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles/para-spacing.js', import.meta.url), 'utf8');
@@ -33,6 +34,40 @@ function fixture(full = false) {
   const api = { GetDocument: () => document, CreateTextPr: () => wrapText(new c.CTextPr()), CreateParaPr: () => wrapPara(new c.CParaPr()) };
   return { scope, levels, original, writes, style, api, c, Num, Level, get start() { return start; }, get rootWrites() { return rootWrites; }, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: api, Asc: { scope }, AscWord: { CNumberingLvl: Level }, AscCommonWord: { CParaTab: c.CParaTab, CParaTabs: c.CParaTabs } }) };
 }
+test('following text removes nonzero marker spacing and position through native writes without touching other levels or imported leaves', () => {
+  const f = fixture();
+  f.levels[2].TextPr.Spacing = 2 * 25.4 / 72;
+  f.levels[2].TextPr.Position = -3 * 25.4 / 72;
+  f.levels[2].TextPr.DStrikeout = true;
+  f.levels[2].TextPr.FontFeatures = 'ss02=1;cv01=3';
+  const { textNative, fontFeatures } = inheritMarkerFormatting('ss02=1;cv01=3');
+  f.scope.styleChanges.numbering.levelChanges = [{ index: 2, properties: { textNative, fontFeatures } }];
+  const result = f.run();
+  assert.equal(result.saved, true, result.error);
+  assert.equal(f.levels[2].TextPr.Spacing, undefined);
+  assert.equal(f.levels[2].TextPr.Position, undefined);
+  assert.equal(f.levels[2].TextPr.DStrikeout, true);
+  assert.equal(f.levels[2].TextPr.FontFeatures, 'cv01=3');
+  assert.equal(f.levels[2].TextPr.FontSizeCS, 17);
+  assert.equal(f.levels[3], f.original[3]);
+  assert.equal(f.rootWrites, 0);
+});
+
+test('marker measures round-trip typed native leaves within their limits and reject values beyond them before writing', () => {
+  for (const [tracking, position] of [[-400,-200],[2000,200],[0,0]]) {
+    const f = fixture();
+    f.scope.styleChanges.numbering.levelChanges = [{index:2,properties:markerPatch({tracking,position})}];
+    assert.equal(f.run().saved,true);
+    assert.ok(Math.abs(f.levels[2].TextPr.Spacing-tracking/20*25.4/72)<1e-9);
+    assert.ok(Math.abs(f.levels[2].TextPr.Position-position/2*25.4/72)<1e-9);
+    assert.equal(f.rootWrites,0);
+  }
+  for (const values of [{tracking:-401},{tracking:2001},{position:-201},{position:201}]) {
+    const f=fixture(); f.scope.styleChanges.numbering.levelChanges=[{index:2,properties:markerPatch(values)}];
+    assert.match(f.run().error,/inválid/); assert.deepEqual(f.writes,[]);
+  }
+});
+
 test('typed level edits preserve properties omitted by JSON, other levels and a start-only override', () => {
   const f = fixture(); assert.equal(f.run(true).validated, true); assert.deepEqual(f.writes, []);
   const result = f.run(); assert.equal(result.saved, true, result.error);

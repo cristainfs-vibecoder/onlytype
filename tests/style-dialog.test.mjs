@@ -143,3 +143,13 @@ test('native JSON restart zero is read back as never without rewriting it', asyn
   assert.deepEqual(mutations, []);
   assert.equal(read.lists[0].levels[1].restart, 'never');
 });
+
+test('marker font heading follows the draft binding while explicit unlink still wins', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/ui/src/App.jsx', import.meta.url), 'utf8');
+  const expression = source.match(/sd-marker-font-context">Nível \{editingLevel \+ 1\} · \{(.+?)\}<\/span>/)?.[1];
+  assert.ok(expression, 'marker context heading must exist');
+  const context = { snapshot: { id: 'normal', name: 'Normal' }, levelRead: { snapshot: { styles: [{ id: 'normal', name: 'Normal' }, { id: 'other', name: 'Outro' }] } }, draft: { numbering: { create: 'numbered', level: 0 } }, selectedLevel: 0, editingLevel: 0 };
+  for (const [change, expected] of [[{}, 'Normal'], [{ levelDelta: { styleId: null } }, 'Sem estilo vinculado'], [{ levelDelta: { styleId: 'other' } }, 'Outro'], [{ editingLevel: 2 }, 'Sem estilo vinculado'], [{ draft: { numbering: {} }, levelRead: { snapshot: { ...context.levelRead.snapshot, boundStyleId: 'normal' } } }, 'Normal']]) {
+    assert.equal(runInNewContext(expression, { ...context, levelDelta: undefined, ...change }), expected);
+  }
+});

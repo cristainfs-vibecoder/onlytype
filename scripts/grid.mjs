@@ -99,6 +99,7 @@ async function run() {
     }
     const stock = actualSdk['sdk-all.js'] === hashes.sdk && actualSdk['sdk-all-min.js'] === hashes.sdkMin;
     const acceptedPair = ([hashes.sdkMaintained, hashes.sdkMaintainedPrevious].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinMaintained)
+      || (actualSdk['sdk-all.js'] === hashes.sdkParagraphComposer && actualSdk['sdk-all-min.js'] === hashes.sdkMinParagraphComposer && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
       || ([hashes.sdkFontFeatures, hashes.sdkFontFeaturesPrevious].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinFontFeatures && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
       || (actualSdk['sdk-all.js'] === hashes.sdkStyleHyphenation && actualSdk['sdk-all-min.js'] === hashes.sdkMinStyleHyphenation && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
       || (actualSdk['sdk-all.js'] === hashes.sdkContextualSpacing && actualSdk['sdk-all-min.js'] === hashes.sdkMinContextualSpacing && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''));

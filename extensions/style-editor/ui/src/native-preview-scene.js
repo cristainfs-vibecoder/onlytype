@@ -69,7 +69,7 @@ export function createNativePreviewScene(host, prepared, options = {}) {
   };
   let number;
   const edit = prepared.numbering;
-  if (edit?.remove) { root.ParaPr.NumPr = undefined; clearOldBinding(); }
+  if (edit?.remove) { root.ParaPr.NumPr = new word.NumPr(0, 0); clearOldBinding(); }
   else if (edit) {
     const value = edit.value; number = value.create ? createNumber(value) : numbering.GetNum(value.id);
     for (const level of edit.preparedLevels || []) {
@@ -114,40 +114,36 @@ export function createNativePreviewScene(host, prepared, options = {}) {
   const contextId = options.contextStyleId || liveStyles.Get_Default_Paragraph();
   if (options.active === 'numbering') {
     scene.independentRows = true;
+    scene.fitToViewport = !options.markerFont && options.numberingKind === 'hierarchy';
     number ||= options.numberingId === '__new__' ? null : numbering.GetNum(options.numberingId || root.ParaPr.NumPr?.NumId);
     if (number) {
       const index = Math.max(0, Math.min(8, options.selectedLevel ?? 0));
       const level = number.GetLvl(index), linked = styles.Style[level.GetPStyle()];
       const baseId = linked?.Type === word.styletype_Paragraph ? level.GetPStyle() : prepared.type === 'paragraph' ? prepared.id : contextId;
-      const temporary = (id, basedOn, family, size) => {
-        const style = Object.assign(Object.create(template), { Id: id, Type: word.styletype_Paragraph, BasedOn: basedOn, TextPr: new word.CTextPr(), ParaPr: new word.CParaPr() });
-        style.TextPr.FontSize = size; style.TextPr.RFonts.SetAll(family, -1); styles.Style[id] = style;
-        return id;
-      };
-      const heading = temporary('__preview_number_heading__', liveStyles.Get_Default_Paragraph(), 'Inter', 9);
-      const glyphStyleId = '__preview_marker_glyphs__';
-      styles.Style[glyphStyleId] = Object.assign(Object.create(template), { Id:glyphStyleId, Type:word.styletype_Character, BasedOn:undefined, TextPr:level.TextPr.Copy(), ParaPr:new word.CParaPr() });
-      scene.rowGroups = [['Source Serif 4', 10], ['Inter', 14]].map(([family, size], context) => {
-        const styleId = temporary('__preview_number_context_' + context, baseId, family, size);
-        return [{ styleId: heading, text: family + ' · ' + size + ' pt' }, ...['Primeiro item', 'Segundo item', 'Terceiro item'].map(text => ({
-          text, styleId, level: index, numPr: { id: number.GetId(), level: index },
-        })), { styleId, characterStyleId:glyphStyleId, text:'office · ação · ABC · 0123456789 · 1/2' }];
+      const indices = !options.markerFont && options.numberingKind === 'hierarchy' ? Array.from({length:9},(_,i)=>i) : [index,index,index];
+      scene.rows = indices.map(levelIndex => {
+        const linkedId = number.GetLvl(levelIndex).GetPStyle();
+        const styleId = styles.Style[linkedId]?.Type === word.styletype_Paragraph ? linkedId : baseId;
+        return { text: styles.Style[linkedId]?.Name || (linkedId === prepared.id ? prepared.name : null) || 'Sem estilo vinculado', styleId, level:levelIndex, numPr:{id:number.GetId(),level:levelIndex} };
       });
-      scene.rows = scene.rowGroups.flat();
-    }
-  } else if (prepared.type === 'character') {
-    scene.rows = [10, 12].map(size => {
-      const id = '__preview_context_' + size;
-      const paragraph = Object.assign(Object.create(liveStyles.Style[liveStyles.Get_Default_Paragraph()]), { Id: id, Type: word.styletype_Paragraph, BasedOn: contextId, TextPr: new word.CTextPr(), ParaPr: new word.CParaPr() });
-      paragraph.TextPr.FontSize = size; styles.Style[id] = paragraph;
-      return { styleId: id, text: 'Parágrafo de ' + size + ' pt: mesmo destaque', runs: [{ text: 'Parágrafo de ' + size + ' pt: ' }, { text: 'mesmo destaque', characterStyleId: prepared.id }] };
-    });
-  } else if (options.active === 'tabs') {
-    scene.rows = [
-      { styleId: styles.Get_Default_Paragraph(), text: 'O texto também organiza o pensamento.' },
-      { styleId: prepared.id, text: 'A\tB' },
-      { styleId: styles.Get_Default_Paragraph(), text: 'O próximo parágrafo continua a leitura.' },
+      scene.rowGroups = [scene.rows];
+    } else scene.rows = [];
+  } else if (['font','paragraph','borders','language'].includes(options.active)) {
+    const samples = [
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
     ];
+    scene.rows = samples.map(text => ({text,styleId:prepared.type === 'character' ? contextId : prepared.id,...(prepared.type === 'character' ? {characterStyleId:prepared.id} : {})}));
+  } else if (options.active === 'tabs') {
+    scene.rows = ['Sumário','Introdução\t1','Resultados\t7','Conclusão\t12'].map(text=>({styleId:prepared.id,text}));
+  } else if (options.active === 'general') {
+    // Specimen sizes belong only to this sample; native runs retain the
+    // selected style's family, features and paint without changing its owner.
+    scene.rows = [
+      {text:'Aa',fontSize:54,spaceAfter:30},
+      {text:'Uma boa tipografia organiza a leitura e torna o texto mais fluido.',fontSize:16.5,spaceAfter:48},
+      {text:'0123456789',fontSize:18,spaceAfter:0},
+    ].map(row=>({styleId:prepared.type === 'character' ? contextId : prepared.id,...row,...(prepared.type === 'character' ? {characterStyleId:prepared.id} : {})}));
   }
   return scene;
 }

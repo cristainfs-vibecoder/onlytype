@@ -26,12 +26,12 @@ function fixture({ targetOwner, staleOwner = false, fullOverride = false } = {})
   const original = Object.fromEntries(Object.entries(lists).map(([id, list]) => [id, list.levels.slice()]));
   const document = { GetStyle: name => styles.find(style => style.GetName() === name), GetAllStyles: () => styles, GetAllParagraphs: () => [{ GetNumbering: () => ({ GetNumbering: () => lists.b, GetLevelIndex: () => 3 }) }], Document: { GetNumbering: () => ({ GetNum: id => lists[id]?.Num }) } };
   const scope = { styleName: 'test', styleChanges: { numbering: { id: 'b', level: 3, levels: [], baseline: lists.b.ToJSON() } } };
-  return { scope, lists, own, writes, styleWrites, kept, original, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => document, CreateParaPr: () => wrapper() }, Asc: { scope } }) };
+  return { scope, lists, own, writes, styleWrites, kept, original, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => document, CreateParaPr: () => wrapper() }, AscWord:{NumPr:class {constructor(id,lvl){this.NumId=id;this.Lvl=lvl;}}}, Asc: { scope } }) };
 }
-test('unlink removes only the reciprocal level owner and own NumPr, retaining the rest of the paragraph', () => {
+test('Nenhuma removes only the reciprocal level owner and suppresses inherited numbering, retaining other formatting', () => {
   const f = fixture(); f.scope.styleChanges.numbering = { remove: true };
   const result = f.run(); assert.equal(result.saved, true, result.error);
-  assert.equal(f.own.test, undefined); assert.equal(f.lists.a.levels[0].PStyle, undefined);
+  assert.deepEqual({ ...f.own.test }, {NumId:0,Lvl:0}); assert.equal(f.lists.a.levels[0].PStyle, undefined);
   assert.deepEqual(f.writes, [['a', 0, 'shared']]);
 });
 test('moving a binding clears its old reciprocal owner and preserves start-only overrides and other levels', () => {

@@ -49,18 +49,21 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
           <NumericStepper label="Medida entre linhas" value={rule === 1 ? state.values['Spacing.Line'] : mmToPoints(state.values['Spacing.Line'] ?? 0)} unit={rule === 1 ? '×' : 'pt'} min={.05} max={rule === 1 ? 132 : 1584} step={rule === 1 ? .05 : .5} onValueChange={next => update({ 'Spacing.Line': rule === 1 ? next : next * pointToMM })} />
         </div></PropertyContext>}
       </Island>
+      <Island title="Estrutura" className="sd-paragraph-outline"><PropertyOptions functionalMenu actions={[]} menuChildren={<Menu.Item className="style-item-context-action" disabled={state.sources.OutlineLvl?.kind !== 'self'} onClick={() => update({ OutlineLvl: null })}>Restaurar nível do estilo base</Menu.Item>} label="Nível estrutural" source={state.sources.OutlineLvl} inheritedSource={state.inheritedSources.OutlineLvl} onInherit={() => update({ OutlineLvl: null })} resetLabel="Restaurar nível do estilo base"> <PropertyRow label="Nível estrutural"><AppSelect label="Nível estrutural" value={state.values.OutlineLvl ?? 9} options={[{ value: 9, label: 'Corpo do texto' }, ...Array.from({ length: 9 }, (_, index) => ({ value: index, label: 'Nível ' + (index + 1) }))]} onValueChange={next => update({ OutlineLvl: next })} /></PropertyRow></PropertyOptions></Island>
     </div>
     <div className="sd-paragraph-column">
-      <Island title="Quebras e fluxo" className="sd-paragraph-flow">
+      <Island title="Quebras e fluxos" className="sd-paragraph-flow">
         {toggle('KeepNext', 'Manter com o próximo')}{toggle('KeepLines', 'Manter linhas juntas')}{toggle('WidowControl', 'Controlar viúvas e órfãs')}{toggle('PageBreakBefore', 'Quebra de página antes')}{toggle('SuppressAutoHyphens', 'Não hifenizar', 'Suprime a hifenização automática neste estilo. Desligado só permite hifenizar se a opção geral estiver ativa.')}{toggle('SuppressLineNumbers', 'Suprimir números de linha')}
-        <div className="sd-paragraph-flow-separator" role="separator" />
+      </Island>
+      <Island title="Avançado" className="sd-paragraph-advanced">
         {styleRule !== undefined && <PropertyContext allowParagraph label="Próximo parágrafo sem recuo na primeira linha" source={styleRuleState?.source} inheritedSource={styleRuleState?.inheritedSource} onInherit={() => onStyleRuleChange(null)}><div title="O próximo parágrafo mantém seu estilo e não recebe recuo na primeira linha."><Toggle label="Próximo sem recuo inicial" value={styleRule} onValueChange={onStyleRuleChange} /></div></PropertyContext>}
         {toggle('ContextualSpacing', 'Não espaçar mesmo estilo', 'Não espaçar parágrafos do mesmo estilo')}
         {spacingRule !== undefined && <PropertyContext allowParagraph label="Ignorar espaçamento seguinte" source={spacingRuleState?.source} inheritedSource={spacingRuleState?.inheritedSource} onInherit={() => onSpacingRuleChange(null)}><div title="Ignora o espaço depois deste parágrafo e antes do próximo, preservando as medidas configuradas."><Toggle label="Ignorar espaçamento seguinte" value={spacingRule} onValueChange={onSpacingRuleChange} /></div></PropertyContext>}
+        {['OpticalMarginAlignment','ParagraphComposer'].map((path,index)=><div key={path} title={path in state.values ? undefined : 'Recurso indisponível ou configuração do documento incompatível com esta versão.'}>{field(path,index ? 'Composição do parágrafo' : 'Alinhamento ótico',<Toggle label={index ? 'Composição do parágrafo' : 'Alinhamento ótico'} value={Boolean(state.values[path])} disabled={!(path in state.values)} onValueChange={next=>update({[path]:next})} />)}</div>)}
 
       </Island>
 
     </div>
-      <Island title="Estrutura" className="sd-paragraph-outline"><PropertyOptions functionalMenu actions={[]} menuChildren={<Menu.Item className="style-item-context-action" disabled={state.sources.OutlineLvl?.kind !== 'self'} onClick={() => update({ OutlineLvl: null })}>Restaurar nível do estilo base</Menu.Item>} label="Nível estrutural" source={state.sources.OutlineLvl} inheritedSource={state.inheritedSources.OutlineLvl} onInherit={() => update({ OutlineLvl: null })} resetLabel="Restaurar nível do estilo base"> <PropertyRow label="Nível estrutural"><AppSelect label="Nível estrutural" value={state.values.OutlineLvl ?? 9} options={[{ value: 9, label: 'Corpo do texto' }, ...Array.from({ length: 9 }, (_, index) => ({ value: index, label: 'Nível ' + (index + 1) }))]} onValueChange={next => update({ OutlineLvl: next })} /></PropertyRow></PropertyOptions></Island>
+
   </div>;
 }

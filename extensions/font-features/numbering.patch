@@ -1,4 +1,3 @@
-diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
 --- a/word/Editor/Numbering/Num.js
 +++ b/word/Editor/Numbering/Num.js
 @@ -611,6 +611,12 @@
@@ -25,12 +24,12 @@ diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
 +				else
 +				{
 +					oContext.SetFontSlot(FontSlot, curCoef);
-+					nX += oContext.MeasureCode(codePoint).Width;
++					nX += oContext.MeasureCode(codePoint).Width + (oNumTextPr.Spacing || 0);
 +				}
  
  				break;
  			}
-@@ -647,7 +658,9 @@
+@@ -647,10 +658,12 @@
  				if (nCurLvl < oNumInfo.length)
  					T = this.private_GetNumberedLvlText(nCurLvl, oNumInfo[nCurLvl], oLvl.IsLegalStyle() && nCurLvl < nLvl, sLangForTextNumbering);
  
@@ -40,7 +39,11 @@ diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
 +				else for (var iter = T.getUnicodeIterator(); iter.check(); iter.next())
  				{
  					var CharCode = iter.value();
- 					nX += oContext.MeasureCode(CharCode).Width;
+-					nX += oContext.MeasureCode(CharCode).Width;
++					nX += oContext.MeasureCode(CharCode).Width + (oNumTextPr.Spacing || 0);
+ 				}
+ 
+ 				break;
 @@ -658,6 +671,11 @@
  		}
  	}
@@ -78,7 +81,7 @@ diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
  		
  		this.bidiFlow.begin(isRtl);
  	};
-@@ -1145,24 +1174,85 @@
+@@ -1145,27 +1174,88 @@
  	};
  	NumBidiDraw.prototype.addCodePoint = function(codePoint, fontCoeff)
  	{
@@ -153,7 +156,7 @@ diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
 +			let fontSize = this.textPr.GetFontInfo(fontSlot).Size * fontCoeff;
 +			if (this.graphics)
 +				AscFonts.DrawGrapheme(grapheme, this.graphics, this.x, this.y, fontSize);
-+			this.x += width * fontSize;
++			this.x += width * fontSize + (this.textPr.Spacing || 0);
 +			return;
 +		}
  		
@@ -166,4 +169,19 @@ diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
 +		}
  		
  		this.measurer.SetFontSlot(fontSlot, fontCoeff);
- 		this.x += this.measurer.MeasureCode(codePoint).Width;
+-		this.x += this.measurer.MeasureCode(codePoint).Width;
++		this.x += this.measurer.MeasureCode(codePoint).Width + (this.textPr.Spacing || 0);
+ 	};
+ 	
+ 	//--------------------------------------------------------export----------------------------------------------------
+--- a/word/Editor/Paragraph/draw/content-draw-state.js
++++ b/word/Editor/Paragraph/draw/content-draw-state.js
+@@ -632,7 +632,7 @@
+ 					graphics.b_color1(oPrReviewColor.r, oPrReviewColor.g, oPrReviewColor.b, 255);
+ 				}
+ 				
+-				let baseY = Y;
++				let baseY = Y - (oNumTextPr.Position || 0);
+ 				switch (oNumTextPr.VertAlign)
+ 				{
+ 					case AscCommon.vertalign_SubScript:

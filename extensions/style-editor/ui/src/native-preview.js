@@ -6,8 +6,9 @@ import { createNativePreviewTable, tablePreviewRows } from './native-table-previ
 export function renderNativePreview(host, canvas, scene) {
   const api = host.Asc.editor, document = api.getLogicDocument();
   const common = host.AscCommon, word = host.AscWord;
-  const width = scene.width || 352, ratio = common.AscBrowser.retinaPixelRatio || 1;
-  const mmPerPixel = common.g_dKoef_pix_to_mm, margin = 5;
+  const viewportWidth = scene.width || 352, ratio = common.AscBrowser.retinaPixelRatio || 1;
+  let width = viewportWidth;
+  const mmPerPixel = common.g_dKoef_pix_to_mm, margin = (scene.marginPixels || 0) * common.g_dKoef_pix_to_mm || 5;
   const body = !scene.independentRows, pagePixels = scene.pagePixels || 380, gap = 12, maximumHeight = 8192;
   const pageHeight = pagePixels * mmPerPixel;
   const history = document.StartNoHistoryMode(), marks = api.ShowParaMarks;
@@ -54,9 +55,11 @@ export function renderNativePreview(host, canvas, scene) {
         content.Internal_Content_Add(index, paragraph, false);
         paragraph.Style_Add(row.styleId, false);
         if (row.numPr) { paragraph.Pr.NumPr = new word.NumPr(row.numPr.id, row.numPr.level); paragraph.Recalc_CompileParaPr(); }
+        if (row.spaceAfter !== undefined) { paragraph.Pr.Spacing.After = row.spaceAfter * 25.4 / 72; paragraph.Recalc_CompileParaPr(); }
         for (const [runIndex, segment] of (row.runs || [{ text: row.text, characterStyleId: row.characterStyleId }]).entries()) {
           const run = new word.ParaRun(paragraph, false);
           if (segment.characterStyleId) run.Pr.RStyle = segment.characterStyleId;
+          if (row.fontSize !== undefined) run.Pr.FontSize = run.Pr.FontSizeCS = row.fontSize;
           paragraph.Add_ToContent(runIndex, run); run.AddText(segment.text);
         }
         paragraphs.push(paragraph);
@@ -74,24 +77,42 @@ export function renderNativePreview(host, canvas, scene) {
     const fonts = Object.keys(fontNames).map(name => new host.AscFonts.CFont(host.AscFonts.g_fontApplication.GetFontInfoName(name)));
     host.AscFonts.FontPickerByCharacter.extendFonts(fonts);
     if (common.g_font_loader.CheckFontsNeedLoading(fonts)) return { fontsNeeded: fonts };
+    // Fit the native hierarchy as a whole. Its own indents and typography
+    // determine the logical width; graphics zoom changes only the viewport.
+    if (scene.fitToViewport && !body) width = Math.max(width, ...paragraphs.map(paragraph =>
+      (paragraph.RecalculateMinMaxContentWidth().Max + 2 * margin) / mmPerPixel));
     let bottom = margin, pages = 1, truncated = false;
     if (body) {
       ({ pages, truncated } = recalculateNativePreviewDocument(host, owner, Math.min(20, Math.floor((maximumHeight + gap) / (pagePixels + gap)))));
     } else {
-      for (const content of contents) {
-        content.Reset(margin, bottom, width * mmPerPixel - margin, 10000);
-        content.Recalculate_Page(0, true);
-        bottom += content.GetSummaryHeight();
+      const layout = () => {
+        bottom = margin;
+        for (const content of contents) {
+          content.Reset(margin, bottom, width * mmPerPixel - margin, 10000);
+          content.Recalculate_Page(0, true);
+          bottom += content.GetSummaryHeight();
+        }
+      };
+      layout();
+      if (scene.fitToViewport) {
+        // Min/max text width omits the numbering element. Its native layout
+        // supplies the marker plus separator/tab advance after this pass.
+        const required = Math.max(width, ...paragraphs.map(paragraph =>
+          (paragraph.RecalculateMinMaxContentWidth().Max + Math.max(0, paragraph.Numbering?.WidthVisible || 0) + 2 * margin) / mmPerPixel));
+        if (required > width + .01) { width = required; layout(); }
       }
       truncated = (bottom + margin) / mmPerPixel > maximumHeight;
     }
-    const height = body ? pages * pagePixels + (pages - 1) * gap : Math.max(pagePixels, Math.min(maximumHeight, Math.ceil((bottom + margin) / mmPerPixel)));
-    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-    canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    const naturalHeight = body ? pages * pagePixels + (pages - 1) * gap : Math.max(pagePixels, Math.min(maximumHeight, Math.ceil((bottom + margin) / mmPerPixel)));
+    const zoom = scene.fitToViewport && !body ? Math.min(1, viewportWidth / width, pagePixels / naturalHeight) : 1;
+    const outputWidth = scene.fitToViewport ? viewportWidth : width;
+    const height = scene.fitToViewport ? pagePixels : naturalHeight;
+    canvas.width = Math.round(outputWidth * ratio); canvas.height = Math.round(height * ratio);
+    canvas.style.width = outputWidth + 'px'; canvas.style.height = height + 'px';
     const context = canvas.getContext('2d'); context.fillStyle = body ? '#d9d9d9' : '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
     const graphicsFor = (context, pixels, millimeters) => {
       const graphics = new common.CGraphics();
-      graphics.init(context, Math.round(width * ratio), Math.round(pixels * ratio), width * mmPerPixel, millimeters);
+      graphics.init(context, Math.round(outputWidth * ratio), Math.round(pixels * ratio), outputWidth * mmPerPixel / zoom, millimeters / zoom);
       graphics.m_oFontManager = common.g_fontManager; graphics.transform(1, 0, 0, 1, 0, 0);
       return graphics;
     };
@@ -114,14 +135,14 @@ export function renderNativePreview(host, canvas, scene) {
       const graphics = graphicsFor(context, height, height * mmPerPixel);
       for (const content of contents) content.Draw(0, graphics);
     }
-    return { width, height, mmPerPixel, pageCount: body ? pages : undefined, truncated, paragraphs: paragraphs.map((paragraph, index) => {
+    return { width:outputWidth, height, mmPerPixel:mmPerPixel / zoom, zoom, pageCount: body ? pages : undefined, truncated, paragraphs: paragraphs.map((paragraph, index) => {
       const compiled = paragraph.Get_CompiledPr();
       const first = paragraph.Pages.findIndex(page => page.EndLine >= page.StartLine);
       const page = first >= 0 ? paragraph.GetAbsolutePage(first) : undefined;
       const rawBounds = paragraph.Pages[first]?.Bounds;
       const offset = body && page !== undefined ? page * (pagePixels + gap) * mmPerPixel : 0;
       const bounds = rawBounds && { ...rawBounds, Top: rawBounds.Top + offset, Bottom: rawBounds.Bottom + offset };
-      return { text: rows[index].text, number: paragraph.GetNumberingText(), fontSize: compiled.TextPr.FontSize,
+      return { text: rows[index].text, level:rows[index].level, number: paragraph.GetNumberingText(), fontSize: compiled.TextPr.FontSize,
         fontSizeCS: compiled.TextPr.FontSizeCS, left: compiled.ParaPr.Ind.Left, right: compiled.ParaPr.Ind.Right, firstLine: compiled.ParaPr.Ind.FirstLine,
         pageBreakBefore: compiled.ParaPr.PageBreakBefore, keepNext: compiled.ParaPr.KeepNext, keepLines: compiled.ParaPr.KeepLines, widows: compiled.ParaPr.WidowControl, pages: paragraph.Pages.length,
         beforeLines: compiled.ParaPr.Spacing.BeforeLines, bidi: compiled.ParaPr.Bidi, page, bounds,

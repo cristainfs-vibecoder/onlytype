@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import * as numberingText from '../extensions/style-editor/ui/src/numbering-model.js';
 import { defaultListLevels } from '../extensions/style-editor/ui/src/numbering-model.js';
 import { previewCounter } from '../extensions/style-editor/ui/src/preview-counter.js';
+test('numbering presentation identifies native hierarchy patterns without changing levels or imported marker fonts',()=>{
+ assert.equal(typeof numberingText.numberingKind,'function');
+ assert.equal(numberingText.numberingKind(null),'none');
+ const levels=[{listText:'%1.',markerFont:'Imported'},{listText:'%2.'}];
+ assert.equal(numberingText.numberingKind({levels}),'simple');
+ assert.equal(numberingText.numberingKind({levels:[levels[0],{listText:'%1.%2.'}]}),'hierarchy');
+ assert.equal(levels[0].markerFont,'Imported');
+ assert.equal(numberingText.numberingKind({levels},[{index:1,text:'%1.%2.'}]),'hierarchy');
+ assert.equal(levels[1].listText,'%2.');
+});
 test('new lists prepare nine native levels without creating document state',()=>{
  const levels=defaultListLevels('hierarchy');assert.equal(levels.length,9);assert.equal(levels[2].listText,'%1.%2.%3.');
  assert.equal(defaultListLevels('numbered')[2].listText,'%3.');assert.equal(defaultListLevels('bullet')[0].listText,'•');

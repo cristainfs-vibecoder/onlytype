@@ -1,0 +1,479 @@
+--- a/configs/word.json
++++ b/configs/word.json
+@@ -491,7 +491,8 @@
+ 			"vendor/easysax.js",
+ 			"common/openxml.js",
+ 			"word/Editor/ContextualFirstLine.js",
+-			"word/Editor/ContextualParagraphSpacing.js"
++			"word/Editor/ContextualParagraphSpacing.js",
++			"word/Editor/ParagraphComposer.js"
+ 		],
+ 		"desktop": {
+ 			"min": [
+--- a/word/Editor/Document.js
++++ b/word/Editor/Document.js
+@@ -2890,6 +2890,7 @@
+  */
+ CDocument.prototype.private_Recalculate = function(_RecalcData, isForceStrictRecalc, nNoTimerPageIndex)
+ {
++	AscWord.ParagraphComposer.sync(this);
+ 	if (true !== this.Is_OnRecalculate())
+ 		return document_recalcresult_NoRecal;
+ 	
+@@ -3245,6 +3246,7 @@
+ };
+ CDocument.prototype.ContinueRecalculationLoop = function(timerId)
+ {
++	AscWord.ParagraphComposer.checkMeasures(this);
+ 	this.FullRecalc.TimerStartTime = performance.now();
+ 	this.FullRecalc.TimerStartPage = this.FullRecalc.PageIndex;
+ 	
+@@ -3281,6 +3283,7 @@
+ };
+ CDocument.prototype.RecalculateByChanges = function(arrChanges, nStartIndex, nEndIndex, isForceStrictRecalc, nNoTimerPageIndex)
+ {
++	if (AscWord.ParagraphComposer.sync(this)) { this.RecalcInfo.Set_NeedRecalculateFromStart(false); this.RecalculateFromStart(true); return; }
+ 	this.ClearSearchOnChange();
+ 
+ 	// Обновляем позицию курсора
+--- a/word/Editor/Paragraph.js
++++ b/word/Editor/Paragraph.js
+@@ -1344,6 +1344,7 @@
+ };
+ Paragraph.prototype.NeedHyphenateText = function()
+ {
++	AscWord.ParagraphComposer.invalidate(this);
+ 	this.RecalcInfo.NeedHyphenateText();
+ };
+ Paragraph.prototype.Clear_ContentChanges = function()
+@@ -2229,6 +2230,7 @@
+ };
+ Paragraph.prototype.Reset_RecalculateCache = function()
+ {
++	AscWord.ParagraphComposer.invalidate(this);
+ 
+ };
+ Paragraph.prototype.IsNeedRecalculateKeepNext = function()
+@@ -14707,6 +14709,7 @@
+ };
+ Paragraph.prototype.Refresh_RecalcData2 = function(CurPage)
+ {
++	if (AscWord.ParagraphComposer.invalidate(this) || AscWord.ParagraphComposer.active(this)) CurPage = 0;
+ 	if (!this.Parent)
+ 		return;
+ 	
+--- a/word/Editor/Paragraph_Recalculate.js
++++ b/word/Editor/Paragraph_Recalculate.js
+@@ -217,6 +217,7 @@
+  */
+ Paragraph.prototype.RecalculateFastRunRange = function(oParaPos)
+ {
++	if (AscWord.ParagraphComposer.active(this)) return -1;
+ 	if (this.Pages.length <= 0)
+         return -1;
+ 
+@@ -1034,6 +1035,10 @@
+     //-------------------------------------------------------------------------------------------------------------
+     // 5. Заполняем информацию о строке
+     //-------------------------------------------------------------------------------------------------------------
++    if (!AscWord.ParagraphComposer.endRange(this, PRS)) {
++        PRS.RecalcResult = recalcresult_CurPagePara;
++        return;
++    }
+     this.private_RecalculateLineInfo(CurLine, CurPage, PRS, ParaPr);
+ 
+     //-------------------------------------------------------------------------------------------------------------
+@@ -2001,6 +2006,8 @@
+         var JustifyWord  = 0;
+         var JustifySpace = 0;
+         var RangeWidth   = Range.XEnd - Range.X;
++        var opticalEdges = AscWord.ParagraphComposer.opticalEdges(this, CurLine, CurRange);
++        RangeWidth += opticalEdges.left + opticalEdges.right;
+ 
+         var X = 0;
+ 		
+@@ -2176,6 +2183,7 @@
+ 			}
+ 		}
+ 		
++		X -= opticalEdges.left;
+ 		if (0 === CurRange)
+ 			this.Lines[CurLine].X = X - PRSW.XStart;
+ 		
+@@ -2287,6 +2295,7 @@
+ 	}
+ 	
+ 	PRS.resetRange(Range);
++	AscWord.ParagraphComposer.beginRange(this, PRS, paraPr);
+ 
+     var ContentLen = this.Content.length;
+ 
+@@ -2670,6 +2679,7 @@
+ 	//       произошли изменения (далее влево и вправо найти позиции пробела/таба или другого разделителя слова)
+ 	//       и шейпить текст только в заданном промежутке
+ 
++	AscWord.ParagraphComposer.invalidate(this);
+ 	AscWord.ParagraphTextShaper.Shape(this);
+ 	this.RecalcInfo.ShapeText = false;
+ };
+--- a/word/Editor/Run.js
++++ b/word/Editor/Run.js
+@@ -3742,6 +3742,7 @@
+ 
+     var X                   = PRS.X;
+     var XEnd                = this.Paragraph.IsUseXLimit() ? PRS.XEnd : MEASUREMENT_MAX_MM_VALUE * 10;
++    if (PRS.ComposerLine) XEnd += (PRS.ComposerLine.line.left || 0) + (PRS.ComposerLine.line.right || 0);
+ 
+     var ParaLine            = PRS.Line;
+     var ParaRange           = PRS.Range;
+@@ -3781,6 +3782,18 @@
+         {
+             var Item = this.Content[Pos];
+             var ItemType = Item.Type;
++            var composerLine = PRS.ComposerLine;
++            if (composerLine && Item === composerLine.endItem)
++            {
++                PRS.Set_LineBreakPos(Pos, false);
++                EmptyLine = false; TextOnLine = true; FirstItemOnLine = false;
++                if (Word) { X += SpaceLen + WordLen; WordLen = 0; SpaceLen = 0; Word = false; }
++                MoveToLBP = true;
++                NewRange = true;
++                RangeEndPos = Pos;
++                break;
++            }
++
+ 
+             if (PRS.ComplexFields.isHiddenFieldContent() && para_End !== ItemType && para_FieldChar !== ItemType)
+             	continue;
+@@ -4035,7 +4048,7 @@
+ 
+ 								// Если текущий символ с переносом, например, дефис, тогда на нем заканчивается слово
+ 								if (isBreakAfter
+-									|| (PRS.canPlaceAutoHyphenAfter(Item)
++									|| (!composerLine && PRS.canPlaceAutoHyphenAfter(Item)
+ 										&& X + SpaceLen + LetterLen + PRS.getAutoHyphenWidth(Item, this) <= XEnd
+ 										&& (FirstItemOnLine || PRS.checkHyphenationZone(X + SpaceLen))))
+ 								{
+@@ -4063,9 +4076,10 @@
+                     else
+                     {
+ 						
+-						let autoHyphenWidth = PRS.getAutoHyphenWidth(Item, this);
++						let autoHyphenWidth = composerLine ? 0 : PRS.getAutoHyphenWidth(Item, this);
+ 	
+-						let fitOnLine = PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
++						let fitOnLine = composerLine ? X + SpaceLen + WordLen + GraphemeLen + autoHyphenWidth <= XEnd + 0.001
++                            : PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
+ 						if (!fitOnLine && !FirstItemOnLine)
+ 						{
+ 							MoveToLBP = true;
+@@ -4078,7 +4092,7 @@
+                             WordLen += LetterLen;
+ 
+ 							if (isBreakAfter
+-								|| (PRS.canPlaceAutoHyphenAfter(Item)
++								|| (!composerLine && PRS.canPlaceAutoHyphenAfter(Item)
+ 									&& fitOnLine
+ 									&& (FirstItemOnLine || PRS.checkHyphenationZone(X + SpaceLen))))
+                             {
+--- a/common/libfont/grapheme.js
++++ b/common/libfont/grapheme.js
+@@ -201,13 +201,13 @@
+ 
+ 		return oGrapheme[1] * COEF;
+ 	}
+-	function GetGraphemeBBox(graphemeId, fontSize, dpi)
++	function GetGraphemeBBox(graphemeId, fontSize, dpi, measurer)
+ 	{
+ 		let grapheme = GRAPHEMES[graphemeId];
+ 		if (!grapheme || grapheme[2] <= 0)
+ 			return {minX : 0, maxX : 0, minY : 0, maxY : 0};
+ 		
+-		let measurer = AscCommon.g_oTextMeasurer;
++		measurer = measurer || AscCommon.g_oTextMeasurer;
+ 		
+ 		if (undefined === dpi)
+ 			dpi = 72;
+@@ -218,35 +218,27 @@
+ 		let fontName = AscCommon.FontNameMap.GetName(fontId);
+ 		measurer.SetFontInternal(fontName, fontSize, fontStyle, dpi);
+ 		
+-		let bbox = measurer.GetBBox(grapheme[3]);
+-		
+-		let minX = bbox.fMinX;
+-		let maxX = bbox.fMaxX;
+-		let minY = bbox.fMinY;
+-		let maxY = bbox.fMaxY;
+-		
+-		if (grapheme[2] > 1)
++		// Match DrawGrapheme's glyph origins, including GPOS/mark offsets.
++		// Font bboxes use Y-up; native drawing advances its baseline in Y-down.
++		let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
++		let x = 0, y = 0;
++		let grCoeff = COEF * fontSize * dpi / 25.4;
++		for (let pos = 3, index = 0, count = grapheme[2]; index < count; ++index)
+ 		{
+-			let x = 0;
+-			let y = 0;
+-			
+-			let grCoeff = COEF * fontSize * dpi / 25.4;
+-			for (let pos = 3, index = 0, count = grapheme[2]; index < count; ++index)
+-			{
+-				let bbox = measurer.GetBBox(grapheme[pos++]);
+-				
+-				minX = Math.min(minX, x + bbox.fMinX);
+-				maxX = Math.max(maxX, x + bbox.fMaxX);
+-				minY = Math.min(minY, y + bbox.fMinY);
+-				maxY = Math.max(maxY, y + bbox.fMaxY);
+-				
+-				x += grapheme[pos++] * grCoeff; // advanceX
+-				y += grapheme[pos++] * grCoeff; // advanceY
+-				
+-				pos += 3;
+-			}
++			let bbox = measurer.GetBBox(grapheme[pos++]);
++			let advanceX = grapheme[pos++] * grCoeff;
++			let advanceY = grapheme[pos++] * grCoeff;
++			let glyphX = x + grapheme[pos++] * grCoeff;
++			let glyphY = -y + grapheme[pos++] * grCoeff;
++			pos++; // CodePoints
++			minX = Math.min(minX, glyphX + bbox.fMinX);
++			maxX = Math.max(maxX, glyphX + bbox.fMaxX);
++			minY = Math.min(minY, glyphY + bbox.fMinY);
++			maxY = Math.max(maxY, glyphY + bbox.fMaxY);
++			x += advanceX;
++			y += advanceY;
+ 		}
+-		
++
+ 		return {
+ 			minX : minX,
+ 			maxX : maxX,
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16317,6 +16317,8 @@
+ function CParaPr()
+ {
+ 	this.Bidi              = undefined;
++	this.ParagraphComposer = undefined;
++	this.OpticalMarginAlignment = undefined;
+ 	this.ContextualSpacing = undefined;          // Удалять ли интервал между параграфами одинакового стиля
+ 	this.Ind               = new CParaInd();     // Отступы
+ 	this.Jc                = undefined;          // Прилегание параграфа
+@@ -16364,6 +16366,8 @@
+ 
+ 	ParaPr.Bidi = this.Bidi;
+ 	ParaPr.ContextualSpacing = this.ContextualSpacing;
++	ParaPr.ParagraphComposer = this.ParagraphComposer;
++	ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
+ 
+ 	if (undefined != this.Ind)
+ 		ParaPr.Ind = this.Ind.Copy();
+@@ -16486,6 +16490,12 @@
+ 	
+ 	if (undefined != ParaPr.ContextualSpacing)
+ 		this.ContextualSpacing = ParaPr.ContextualSpacing;
++
++	if (undefined !== ParaPr.ParagraphComposer)
++		this.ParagraphComposer = ParaPr.ParagraphComposer;
++
++	if (undefined !== ParaPr.OpticalMarginAlignment)
++		this.OpticalMarginAlignment = ParaPr.OpticalMarginAlignment;
+ 
+ 	if (undefined != ParaPr.Ind)
+ 		this.Ind.Merge(ParaPr.Ind);
+@@ -16641,6 +16651,8 @@
+ {
+ 	this.Bidi                      = false;
+ 	this.ContextualSpacing         = false;
++	this.ParagraphComposer = false;
++	this.OpticalMarginAlignment = false;
+ 	this.Ind                       = new CParaInd();
+ 	this.Ind.Left                  = 0;
+ 	this.Ind.Right                 = 0;
+@@ -16684,6 +16696,8 @@
+ {
+ 	this.Bidi              = ParaPr.Bidi;
+ 	this.ContextualSpacing = ParaPr.ContextualSpacing;
++	this.ParagraphComposer = ParaPr.ParagraphComposer;
++	this.OpticalMarginAlignment = ParaPr.OpticalMarginAlignment;
+ 
+ 	this.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind)
+@@ -16824,6 +16838,12 @@
+ 	if (ParaPr.ContextualSpacing === this.ContextualSpacing)
+ 		Result_ParaPr.ContextualSpacing = ParaPr.ContextualSpacing;
+ 
++	if (this.ParagraphComposer === ParaPr.ParagraphComposer)
++		Result_ParaPr.ParagraphComposer = this.ParagraphComposer;
++
++	if (this.OpticalMarginAlignment === ParaPr.OpticalMarginAlignment)
++		Result_ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++
+ 	Result_ParaPr.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind && undefined != this.Ind)
+ 	{
+@@ -16952,6 +16972,19 @@
+ 	Writer.Skip(4);
+ 	var Flags = 0;
+ 
++	if (undefined !== this.ParagraphComposer)
++	{
++		Writer.WriteBool(this.ParagraphComposer);
++		Flags |= (1 << 27);
++	}
++
++	if (undefined !== this.OpticalMarginAlignment)
++	{
++		Writer.WriteBool(this.OpticalMarginAlignment);
++		Flags |= (1 << 28);
++	}
++
++
+ 	if (undefined != this.ContextualSpacing)
+ 	{
+ 		Writer.WriteBool(this.ContextualSpacing);
+@@ -17123,6 +17156,11 @@
+ CParaPr.prototype.Read_FromBinary = function(Reader)
+ {
+ 	var Flags = Reader.GetLong();
++
++	if (Flags & (1 << 27))
++		this.ParagraphComposer = Reader.GetBool();
++	if (Flags & (1 << 28))
++		this.OpticalMarginAlignment = Reader.GetBool();
+ 
+ 	if (Flags & 1)
+ 		this.ContextualSpacing = Reader.GetBool();
+@@ -17279,6 +17317,8 @@
+ CParaPr.prototype.Is_Equal = function(ParaPr)
+ {
+ 	return !(this.ContextualSpacing !== ParaPr.ContextualSpacing
++		|| this.ParagraphComposer !== ParaPr.ParagraphComposer
++		|| this.OpticalMarginAlignment !== ParaPr.OpticalMarginAlignment
+ 		|| true !== IsEqualStyleObjects(this.Ind, ParaPr.Ind)
+ 		|| this.Jc !== ParaPr.Jc
+ 		|| this.KeepLines !== ParaPr.KeepLines
+@@ -17318,6 +17358,12 @@
+ 	if (this.ContextualSpacing !== oParaPr.ContextualSpacing)
+ 		oResultParaPr.ContextualSpacing = this.ContextualSpacing;
+ 
++	if (this.ParagraphComposer !== oParaPr.ParagraphComposer)
++		oResultParaPr.ParagraphComposer = this.ParagraphComposer;
++
++	if (this.OpticalMarginAlignment !== oParaPr.OpticalMarginAlignment)
++		oResultParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++
+ 	if (!this.Ind.IsEqual(oParaPr.Ind))
+ 		oResultParaPr.Ind = this.Ind.Copy();
+ 
+@@ -17494,6 +17540,8 @@
+ {
+ 	const bIsSingleLvlPresetJSON = !!(oPr && oPr.isSingleLvlPresetJSON);
+ 	return !(undefined !== this.ContextualSpacing
++		|| undefined !== this.ParagraphComposer
++		|| undefined !== this.OpticalMarginAlignment
+ 		|| true !== (bIsSingleLvlPresetJSON || this.Ind.Is_Empty())
+ 		|| undefined !== this.Jc
+ 		|| undefined !== this.KeepLines
+@@ -17544,6 +17592,12 @@
+ 
+ 	if (this.ContextualSpacing !== PrChange.ContextualSpacing)
+ 		ParaPr.ContextualSpacing = this.ContextualSpacing;
++
++	if (this.ParagraphComposer !== PrChange.ParagraphComposer)
++		ParaPr.ParagraphComposer = this.ParagraphComposer;
++
++	if (this.OpticalMarginAlignment !== PrChange.OpticalMarginAlignment)
++		ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
+ 
+ 	ParaPr.Ind = this.Ind.Get_Diff(PrChange.Ind);
+ 
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -243,6 +243,8 @@
+ 	TblpYTwips: 8
+ };
+ var c_oSerProp_pPrType = {
++	ParagraphComposer: 51,
++	OpticalMarginAlignment: 52,
+     contextualSpacing:0,
+     Ind:1,
+     Ind_Left:2,
+@@ -1931,6 +1933,7 @@
+     }
+     this.WriteMainTable = function()
+     {
++		AscWord.ParagraphComposer.prepare(this.Document);
+         this.WriteMainTableStart();
+ 		this.WriteMainTableContent();
+ 		this.WriteMainTableEnd();
+@@ -2448,7 +2451,19 @@
+ 			}
+         }
+         //contextualSpacing
+-        if(null != pPr.ContextualSpacing)
++        if(undefined !== pPr.ParagraphComposer)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.ParagraphComposer);
++			this.memory.WriteByte(c_oSerPropLenType.Byte);
++			this.memory.WriteBool(pPr.ParagraphComposer);
++		}
++		if(undefined !== pPr.OpticalMarginAlignment)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.OpticalMarginAlignment);
++			this.memory.WriteByte(c_oSerPropLenType.Byte);
++			this.memory.WriteBool(pPr.OpticalMarginAlignment);
++		}
++		if(null != pPr.ContextualSpacing)
+         {
+             this.memory.WriteByte(c_oSerProp_pPrType.contextualSpacing);
+             this.memory.WriteByte(c_oSerPropLenType.Byte);
+@@ -8548,6 +8563,8 @@
+ 			context.GenerateSmartArts();
+ 		}
+ 
++		if (!this.openParams.bCopyPaste) AscWord.ParagraphComposer.restore(this.Document, this.oReadResult.styles);
++
+         this.Document.On_EndLoad();
+ 
+ 		var docProtection = this.Document.Settings && this.Document.Settings.DocumentProtection;
+@@ -9333,7 +9350,13 @@
+ 			case c_oSerProp_pPrType.Bidi:
+ 				pPr.Bidi = this.stream.GetBool();
+ 				break;
+-            case c_oSerProp_pPrType.contextualSpacing:
++            case c_oSerProp_pPrType.ParagraphComposer:
++				pPr.ParagraphComposer = this.stream.GetBool();
++				break;
++			case c_oSerProp_pPrType.OpticalMarginAlignment:
++				pPr.OpticalMarginAlignment = this.stream.GetBool();
++				break;
++			case c_oSerProp_pPrType.contextualSpacing:
+ 				pPr.ContextualSpacing = this.stream.GetBool();
+                 break;
+             case c_oSerProp_pPrType.Ind:
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -16565,6 +16565,10 @@
+ 
+ 			if (this.ContextualSpacing != null)
+ 				oResult["contextualSpacing"] = this.ContextualSpacing;
++			if (this.ParagraphComposer != null)
++				oResult["paragraphComposer"] = this.ParagraphComposer;
++			if (this.OpticalMarginAlignment != null)
++				oResult["opticalMarginAlignment"] = this.OpticalMarginAlignment;
+ 			if (this.FramePr != null)
+ 				oResult["framePr"] = WriterToJSON.prototype.SerFramePr(this.FramePr);
+ 
+@@ -16744,6 +16748,10 @@
+ 
+ 			if (oParsedJson["contextualSpacing"] != null)
+ 				this.ContextualSpacing = oParsedJson["contextualSpacing"];
++			if (oParsedJson["paragraphComposer"] != null)
++				this.ParagraphComposer = oParsedJson["paragraphComposer"];
++			if (oParsedJson["opticalMarginAlignment"] != null)
++				this.OpticalMarginAlignment = oParsedJson["opticalMarginAlignment"];
+ 			if (oParsedJson["framePr"] != null)
+ 				this.FramePr = ReaderFromJSON.prototype.FramePrFromJSON(oParsedJson["framePr"]);
+ 

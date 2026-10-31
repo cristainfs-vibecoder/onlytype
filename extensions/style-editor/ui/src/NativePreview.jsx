@@ -3,7 +3,7 @@ import { readStyleData } from './read-style-data.js';
 import { createNativePreviewScene } from './native-preview-scene.js';
 import { updateNativePreview } from './native-preview.js';
 
-export function NativePreview({ request, active, fontSection, snapshot, type, numberingId, selectedLevel }) {
+export function NativePreview({ numberingKind, markerFont = false, request, active, fontSection, snapshot, type, numberingId, selectedLevel }) {
   const canvas = useRef(null);
   const viewport = useRef(null);
   const [state, setState] = useState({});
@@ -15,8 +15,8 @@ export function NativePreview({ request, active, fontSection, snapshot, type, nu
         if (request.error) throw Error(request.error);
         const host = window.parent;
         const prepared = request.prepared || readStyleData(host, window.writeStyle, request.scope);
-        const scene = createNativePreviewScene(host, prepared, { active, numberingId, selectedLevel, contextStyleId: snapshot.paragraphContext?.id });
-        if (viewport.current) { scene.width = viewport.current.clientWidth; scene.pagePixels = viewport.current.clientHeight; }
+        const scene = createNativePreviewScene(host, prepared, { active, numberingKind, markerFont, numberingId, selectedLevel, contextStyleId: snapshot.paragraphContext?.id });
+        if (viewport.current) { scene.marginPixels = 24; scene.width = viewport.current.clientWidth; scene.pagePixels = viewport.current.clientHeight; }
         const result = await updateNativePreview(host, canvas.current, scene, () => current);
         if (current) setState({ result });
       } catch (error) {
@@ -25,8 +25,8 @@ export function NativePreview({ request, active, fontSection, snapshot, type, nu
     };
     render();
     return () => { current = false; };
-  }, [request, active, fontSection, snapshot, numberingId, selectedLevel]);
-  const row = active === 'numbering' && state.result?.paragraphs.find(row => row.number);
+  }, [request, active, numberingKind, markerFont, fontSection, snapshot, numberingId, selectedLevel]);
+  const row = active === 'numbering' && state.result?.paragraphs.find(row => row.number && row.level === selectedLevel);
   const bounds = row?.bounds, pixelsPerMM = 1 / state.result?.mmPerPixel;
   useLayoutEffect(() => {
     if (!bounds || !viewport.current) return;
@@ -40,12 +40,12 @@ export function NativePreview({ request, active, fontSection, snapshot, type, nu
     <div className="sd-preview-head"><h3>Prévia</h3></div>
     <div ref={viewport} className="sd-native-preview-scroll" role="region" tabIndex={0} aria-label="Página de prévia" aria-busy={Boolean(state.loading)}>
       <div className="sd-native-paper"><canvas ref={canvas} role="img" aria-label={(description || 'Amostra do estilo renderizada pelo ONLYOFFICE') + (multiplePages ? '; ' + state.result.pageCount + ' páginas' : '')} />
-        {bounds && <div aria-hidden="true" className="sd-native-selected-level" style={{ top: bounds.Top * pixelsPerMM, height: Math.max(4, (bounds.Bottom - bounds.Top) * pixelsPerMM) }} />}
+        {!markerFont && bounds && <div aria-hidden="true" className="sd-native-selected-level" style={{ top: bounds.Top * pixelsPerMM, height: Math.max(4, (bounds.Bottom - bounds.Top) * pixelsPerMM) }} />}
       </div>
     </div>
-    {(type === 'character' || active === 'tabs' || row || multiplePages) && <div className="sd-summary">
+    {!markerFont && (type === 'character' || active === 'tabs' || row || multiplePages) && <div className="sd-summary">
       {type === 'character' && <p>Contexto: {snapshot.paragraphContext?.name || 'parágrafo atual'}</p>}
-      {active === 'tabs' && <p>Uma tabulação separa A e B.</p>}
+
       {active === 'numbering' && row && <p>Nível {selectedLevel + 1} em edição</p>}
       {multiplePages && <p>{state.result.pageCount} páginas na amostra</p>}
     </div>}
