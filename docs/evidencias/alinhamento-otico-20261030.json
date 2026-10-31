@@ -1,0 +1,2059 @@
+{
+  "status": "candidata verificada para revisão; produção não promovida",
+  "branch": "feat/alinhamento-otico",
+  "base": "ab4d5624bd2a6df42b20fa49d6dcb9e9b0244078",
+  "dependsOnPR": 3,
+  "version": "10.0.0-169",
+  "upstreamSDK": "3679e0375a758d7dc59d31337a45461be3525ed8",
+  "sdk": {
+    "sdk-all.js": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+    "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
+  },
+  "revision": "b166885d2149f44a0df0edbba18af4308b54ca13d65b07aa06aa9b5a383f413f",
+  "reviewedCodeSHA256": {
+    "extensions/paragraph-composer/engine.js": "0de00b432fab9e6dc8b82f372b33aeef96152131a43bd21a13a45dc119dbdc61",
+    "extensions/paragraph-composer/sdkjs.patch": "173f1dde4ca6df35c08727fec3949654a6fd5da005857060aa32f656d8dcca66",
+    "extensions/paragraph-composer/plugin/config.json": "5af21a1fb7b266ba961941f468ab9c6e30a39cb6cae37421ac11bf631f9b4a37",
+    "extensions/paragraph-composer/plugin/dialog.html": "237c1d207615f77fc7d34f141dd4467d95abc6d3f8270a4124cc32616f95b229",
+    "extensions/paragraph-composer/plugin/dialog.js": "a5f6ac4420dc075b6a45882dccbbc7583503d67330fd970f898567e3179f4ff6",
+    "extensions/font-features/assets/manifest.json": "ab4b37057a85b26ff8308ee74042dd142ab80f4c7aa7d9fd1becbe8c5ac6df2f",
+    "extensions/grid/patch.mjs": "03a6fc711feb736cbb593f9ffb08896d1b637c63e9e95146cba0d6100b1d2e9f",
+    "tests/paragraph-composer-native-run.test.mjs": "e72fe9d80a6392eb559ace26bcdee9af4d13523797f78c8615fa079753c579fe",
+    "tests/optical-margin.test.mjs": "a31c1107144214dc96fd31581092b2a735ac4cbcc5dd68df2581b861e050cd2c",
+    "tests/optical-margin-native.test.mjs": "72547931e30517ad99bf59d9d1c7f0b04f708625e9e8afbb66eb1fa3427c7d14",
+    "tests/optical-margin-dialog.test.mjs": "17a91e38c4638b7c790e3666c33d10f1791b335070a639fc0083c85f02866e39",
+    "tests/optical-grapheme-bounds.test.mjs": "7d60c5dfd27ea49318a256e0191f72c4d0b79efb9e0eca3d1516f0c76881d126",
+    "validation/engine-built/sdk-all.js": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+    "validation/engine-built/sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
+  },
+  "testEvidence": {
+    "specific": {
+      "passed": 67,
+      "failed": 0,
+      "command": "node --test tests/optical-grapheme-bounds.test.mjs tests/optical-margin-dialog.test.mjs tests/optical-margin-native.test.mjs tests/optical-margin.test.mjs tests/paragraph-composer-native-run.test.mjs tests/paragraph-composer.test.mjs tests/paragraph-composer-profile.test.mjs tests/paragraph-composer-install.test.mjs",
+      "scope": "Fontes e dependências do motor/controle iguais aos arquivos preparados para o PR; fontes nativas da revisão upstream com patches mantidos."
+    },
+    "integratedSuite": {
+      "passed": 723,
+      "failed": 0,
+      "scope": "Checkout integrado de testes, incluindo alterações concorrentes de numeração excluídas deste PR; evidência complementar, não execução isolada de toda a árvore deste commit."
+    },
+    "strictSDKBuild": true,
+    "transactedRollbackAndReinstallation": true
+  },
+  "protocol": {
+    "corpus": "Fictício: 10 mil caracteres; 30 e 158 páginas; 18 parágrafos/2 páginas com fontes mistas, acentos, OpenType e recuos.",
+    "profiles": "00/01/10/11: compositor/ótico",
+    "blocks": 6,
+    "editsAndUndosPerBlock": 20,
+    "samplesPerArm": 60,
+    "paint": "Processamento nativo e oportunidade após duas RAF separados da automação; sem prova de apresentação física do pixel.",
+    "thresholds": {
+      "additionalMedianMs": 16.7,
+      "additionalP95Ms": 33.4,
+      "hotP95Ms": 100,
+      "maxActionMs": 1000,
+      "openingActivationPDF": "mediana <= referência × 1,30 + 250 ms; máximo < 60 s"
+    },
+    "cache": "Aquecimentos identificados e excluídos; abertura/PDF com três coletas formais e caches quentes de SO/fontes comparáveis."
+  },
+  "performance": {
+    "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+    "method": {
+      "editing": "60 samples per arm; native processing and two-RAF paint opportunity separately",
+      "activation": "six alternating blocks; exclude b0 no-op or composer transition; off b2/b4 vs on b1/b3/b5",
+      "opening": "three formal blocks after identified warmup; API preparation plus navigation through settled native layout+RAF; shared warm OS/font caches"
+    },
+    "calibration": {
+      "equalAccepted": true,
+      "deliberateSlowdownRejected": true,
+      "longOutlierRejected": true
+    },
+    "editing": [
+      {
+        "document": "Long",
+        "composer": false,
+        "metric": "editSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.900000005960464,
+        "p95Ms": 17.700000017881393,
+        "maxMs": 18.30000001192093,
+        "additionalMedianMs": 5.300000011920929,
+        "additionalP95Ms": 4.700000017881393,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": false,
+        "metric": "undoSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.399999991059303,
+        "p95Ms": 17.19999998807907,
+        "maxMs": 17.900000005960464,
+        "additionalMedianMs": 5.100000008940695,
+        "additionalP95Ms": 4.899999976158144,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": false,
+        "metric": "navigationSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.7000000178813934,
+        "maxMs": 1.800000011920929,
+        "additionalMedianMs": -0.09999999403953552,
+        "additionalP95Ms": -0.29999998211860657,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": false,
+        "metric": "editPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 25.600000008940697,
+        "p95Ms": 27.5,
+        "maxMs": 27.700000017881393,
+        "additionalMedianMs": 9.200000002980232,
+        "additionalP95Ms": 9.700000017881393,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": false,
+        "metric": "undoPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 25,
+        "p95Ms": 27,
+        "maxMs": 27.900000005960464,
+        "additionalMedianMs": 4.700000002980232,
+        "additionalP95Ms": 4.299999982118607,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": false,
+        "metric": "navigationPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.24999998509884,
+        "p95Ms": 24.099999994039536,
+        "maxMs": 30.400000005960464,
+        "additionalMedianMs": 3.3500000089406967,
+        "additionalP95Ms": 9.599999994039536,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": true,
+        "metric": "editSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 24.80000001192093,
+        "p95Ms": 25.5,
+        "maxMs": 36.5,
+        "additionalMedianMs": 1.4000000208616257,
+        "additionalP95Ms": 1.300000011920929,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": true,
+        "metric": "undoSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 24.599999994039536,
+        "p95Ms": 25.30000001192093,
+        "maxMs": 27.799999982118607,
+        "additionalMedianMs": 2,
+        "additionalP95Ms": 2.0999999940395355,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": true,
+        "metric": "navigationSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.600000023841858,
+        "maxMs": 1.9000000059604645,
+        "additionalMedianMs": 0,
+        "additionalP95Ms": -0.3999999761581421,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": true,
+        "metric": "editPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 34.79999999701977,
+        "p95Ms": 40.80000001192093,
+        "maxMs": 62.29999998211861,
+        "additionalMedianMs": 2.0999999940395355,
+        "additionalP95Ms": 0.9000000059604645,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": true,
+        "metric": "undoPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 38.8500000089407,
+        "p95Ms": 41.099999994039536,
+        "maxMs": 41.69999998807907,
+        "additionalMedianMs": 10.150000005960464,
+        "additionalP95Ms": 7.899999976158142,
+        "pass": true
+      },
+      {
+        "document": "Long",
+        "composer": true,
+        "metric": "navigationPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 9.600000008940697,
+        "p95Ms": 19.100000023841854,
+        "maxMs": 21.599999994039536,
+        "additionalMedianMs": -6.700000002980232,
+        "additionalP95Ms": 1.4999999999999964,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": false,
+        "metric": "editSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4.200000002980232,
+        "p95Ms": 4.5,
+        "maxMs": 4.9000000059604645,
+        "additionalMedianMs": 1.4000000208616257,
+        "additionalP95Ms": 0.699999988079071,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": false,
+        "metric": "undoSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4,
+        "p95Ms": 4.299999982118607,
+        "maxMs": 4.4000000059604645,
+        "additionalMedianMs": 1.4000000059604645,
+        "additionalP95Ms": 0.8999999761581421,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": false,
+        "metric": "navigationSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 1.5499999970197678,
+        "p95Ms": 1.7999999821186066,
+        "maxMs": 2.199999988079071,
+        "additionalMedianMs": -0.14999999105930328,
+        "additionalP95Ms": -0.30000001192092896,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": false,
+        "metric": "editPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.599999994039536,
+        "p95Ms": 24.900000005960464,
+        "maxMs": 27.19999998807907,
+        "additionalMedianMs": 0,
+        "additionalP95Ms": -0.9999999701976812,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": false,
+        "metric": "undoPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.700000017881393,
+        "p95Ms": 25,
+        "maxMs": 26.100000023841854,
+        "additionalMedianMs": -0.19999998807907104,
+        "additionalP95Ms": -1.199999988079071,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": false,
+        "metric": "navigationPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.600000023841858,
+        "p95Ms": 24.5,
+        "maxMs": 26.200000017881393,
+        "additionalMedianMs": 2.9802322387695312e-08,
+        "additionalP95Ms": -0.800000011920929,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": true,
+        "metric": "editSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4.800000011920929,
+        "p95Ms": 5.199999988079071,
+        "maxMs": 5.200000017881393,
+        "additionalMedianMs": 0.10000002384185791,
+        "additionalP95Ms": 0.19999998807907104,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": true,
+        "metric": "undoSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4.600000008940697,
+        "p95Ms": 4.9000000059604645,
+        "maxMs": 5.199999988079071,
+        "additionalMedianMs": 0.20000000298023224,
+        "additionalP95Ms": -0.09999999403953552,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": true,
+        "metric": "navigationSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.600000023841858,
+        "maxMs": 1.7000000178813934,
+        "additionalMedianMs": 0,
+        "additionalP95Ms": -0.09999999403953552,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": true,
+        "metric": "editPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.80000001192093,
+        "p95Ms": 24.30000001192093,
+        "maxMs": 29.5,
+        "additionalMedianMs": -0.5499999970197678,
+        "additionalP95Ms": -1.699999988079071,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": true,
+        "metric": "undoPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.700000002980232,
+        "p95Ms": 24.19999998807907,
+        "maxMs": 30.400000005960464,
+        "additionalMedianMs": -0.19999998807907104,
+        "additionalP95Ms": -2.9000000059604645,
+        "pass": true
+      },
+      {
+        "document": "Typical",
+        "composer": true,
+        "metric": "navigationPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 17,
+        "p95Ms": 24.5,
+        "maxMs": 27.099999994039536,
+        "additionalMedianMs": -0.25,
+        "additionalP95Ms": -3.0999999940395355,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": false,
+        "metric": "editSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4.299999982118607,
+        "p95Ms": 5.199999988079071,
+        "maxMs": 6,
+        "additionalMedianMs": 1.5499999821186066,
+        "additionalP95Ms": 1.2999999821186061,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": false,
+        "metric": "undoSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4.0999999940395355,
+        "p95Ms": 4.699999988079071,
+        "maxMs": 5.200000017881393,
+        "additionalMedianMs": 1.5,
+        "additionalP95Ms": 1.4999999701976776,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": false,
+        "metric": "navigationSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 1.5999999940395355,
+        "p95Ms": 2,
+        "maxMs": 2.2000000178813934,
+        "additionalMedianMs": -2.9802322387695312e-08,
+        "additionalP95Ms": 0,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": false,
+        "metric": "editPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.549999997019768,
+        "p95Ms": 25.30000001192093,
+        "maxMs": 28,
+        "additionalMedianMs": 0.04999999701976776,
+        "additionalP95Ms": 0.9000000059604645,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": false,
+        "metric": "undoPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.69999998807907,
+        "p95Ms": 24.599999994039536,
+        "maxMs": 27.400000005960464,
+        "additionalMedianMs": -0.09999999403953552,
+        "additionalP95Ms": -0.4000000059604645,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": false,
+        "metric": "navigationPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.80000001192093,
+        "p95Ms": 26,
+        "maxMs": 27.100000023841854,
+        "additionalMedianMs": 0.20000000298023224,
+        "additionalP95Ms": 0.30000001192092896,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": true,
+        "metric": "editSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4.9000000059604645,
+        "p95Ms": 5.299999982118607,
+        "maxMs": 6.0999999940395355,
+        "additionalMedianMs": 0.29999998211860657,
+        "additionalP95Ms": 0.19999998807907104,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": true,
+        "metric": "undoSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 4.699999988079071,
+        "p95Ms": 4.9000000059604645,
+        "maxMs": 4.9000000059604645,
+        "additionalMedianMs": 0.19999998807907104,
+        "additionalP95Ms": 0.09999999403953552,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": true,
+        "metric": "navigationSyncMs",
+        "samplesPerArm": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.699999988079071,
+        "maxMs": 1.7000000178813934,
+        "additionalMedianMs": 0.09999999403953552,
+        "additionalP95Ms": 0.09999996423721313,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": true,
+        "metric": "editPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.600000008940697,
+        "p95Ms": 23.900000005960464,
+        "maxMs": 25.69999998807907,
+        "additionalMedianMs": 1.4901161193847656e-08,
+        "additionalP95Ms": -0.4000000059604645,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": true,
+        "metric": "undoPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.850000008940697,
+        "p95Ms": 25.900000005960464,
+        "maxMs": 27.900000005960464,
+        "additionalMedianMs": 0.05000002682209015,
+        "additionalP95Ms": 0.9000000059604645,
+        "pass": true
+      },
+      {
+        "document": "Large",
+        "composer": true,
+        "metric": "navigationPaintOpportunityMs",
+        "samplesPerArm": 60,
+        "medianMs": 16.849999994039536,
+        "p95Ms": 26,
+        "maxMs": 27.5,
+        "additionalMedianMs": 0.15000000596046448,
+        "additionalP95Ms": 1.0999999940395355,
+        "pass": true
+      }
+    ],
+    "activation": [
+      {
+        "document": "Long",
+        "composer": false,
+        "offSamples": [
+          14.699999988079073,
+          7.200000017881393
+        ],
+        "onSamples": [
+          28.899999976158146,
+          17.899999976158142,
+          18.100000023841854
+        ],
+        "medianMs": 18.100000023841854,
+        "referenceMedianMs": 10.950000002980232,
+        "limitMs": 264.2350000038743,
+        "maxMs": 28.899999976158146,
+        "pass": true,
+        "stableWindow": {
+          "medianMs": 18,
+          "referenceMedianMs": 10.950000002980232,
+          "limitMs": 264.2350000038743,
+          "maxMs": 18.100000023841854,
+          "pass": true
+        }
+      },
+      {
+        "document": "Long",
+        "composer": true,
+        "offSamples": [
+          24.099999994039536,
+          17.099999994039536
+        ],
+        "onSamples": [
+          27.30000001192093,
+          26.200000017881393,
+          27
+        ],
+        "medianMs": 27,
+        "referenceMedianMs": 20.599999994039536,
+        "limitMs": 276.7799999922514,
+        "maxMs": 27.30000001192093,
+        "pass": true,
+        "stableWindow": {
+          "medianMs": 26.600000008940697,
+          "referenceMedianMs": 20.599999994039536,
+          "limitMs": 276.7799999922514,
+          "maxMs": 27,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "composer": false,
+        "offSamples": [
+          124.5,
+          122.5
+        ],
+        "onSamples": [
+          233.4000000059605,
+          201.30000001192093,
+          178.7999999821186
+        ],
+        "medianMs": 201.30000001192093,
+        "referenceMedianMs": 123.5,
+        "limitMs": 410.55,
+        "maxMs": 233.4000000059605,
+        "pass": true,
+        "stableWindow": {
+          "medianMs": 190.04999999701977,
+          "referenceMedianMs": 123.5,
+          "limitMs": 410.55,
+          "maxMs": 201.30000001192093,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "composer": true,
+        "offSamples": [
+          180,
+          176.40000000596046
+        ],
+        "onSamples": [
+          185.69999998807907,
+          203.0999999940395,
+          180.5
+        ],
+        "medianMs": 185.69999998807907,
+        "referenceMedianMs": 178.20000000298023,
+        "limitMs": 481.6600000038743,
+        "maxMs": 203.0999999940395,
+        "pass": true,
+        "stableWindow": {
+          "medianMs": 191.79999999701977,
+          "referenceMedianMs": 178.20000000298023,
+          "limitMs": 481.6600000038743,
+          "maxMs": 203.0999999940395,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "composer": false,
+        "offSamples": [
+          599.2000000178814,
+          549.5
+        ],
+        "onSamples": [
+          1134.699999988079,
+          942.5999999940396,
+          969.9000000059604
+        ],
+        "medianMs": 969.9000000059604,
+        "referenceMedianMs": 574.3500000089407,
+        "limitMs": 996.655000011623,
+        "maxMs": 1134.699999988079,
+        "pass": true,
+        "stableWindow": {
+          "medianMs": 956.25,
+          "referenceMedianMs": 574.3500000089407,
+          "limitMs": 996.655000011623,
+          "maxMs": 969.9000000059604,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "composer": true,
+        "offSamples": [
+          890.3999999761581,
+          899.4000000059605
+        ],
+        "onSamples": [
+          1044,
+          951.100000023842,
+          979.4000000059604
+        ],
+        "medianMs": 979.4000000059604,
+        "referenceMedianMs": 894.8999999910593,
+        "limitMs": 1413.3699999883772,
+        "maxMs": 1044,
+        "pass": true,
+        "stableWindow": {
+          "medianMs": 965.2500000149012,
+          "referenceMedianMs": 894.8999999910593,
+          "limitMs": 1413.3699999883772,
+          "maxMs": 979.4000000059604,
+          "pass": true
+        }
+      }
+    ],
+    "opening": [
+      {
+        "document": "Long",
+        "profile": "00",
+        "samples": [
+          1105.107271484375,
+          1163.64198534375,
+          1007.99734765625
+        ],
+        "versusReference": {
+          "medianMs": 1105.107271484375,
+          "referenceMedianMs": 1004.22184765625,
+          "limitMs": 1555.488401953125,
+          "maxMs": 1163.64198534375,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1105.107271484375,
+          "referenceMedianMs": 1105.107271484375,
+          "limitMs": 1686.6394529296874,
+          "maxMs": 1163.64198534375,
+          "pass": true
+        }
+      },
+      {
+        "document": "Long",
+        "profile": "01",
+        "samples": [
+          1077.599048828125,
+          1158.060605484375,
+          996.762334
+        ],
+        "versusReference": {
+          "medianMs": 1077.599048828125,
+          "referenceMedianMs": 1004.22184765625,
+          "limitMs": 1555.488401953125,
+          "maxMs": 1158.060605484375,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1077.599048828125,
+          "referenceMedianMs": 1105.107271484375,
+          "limitMs": 1686.6394529296874,
+          "maxMs": 1158.060605484375,
+          "pass": true
+        }
+      },
+      {
+        "document": "Long",
+        "profile": "10",
+        "samples": [
+          1447.5789033125,
+          1002.694187484375,
+          985.752813484375
+        ],
+        "versusReference": {
+          "medianMs": 1002.694187484375,
+          "referenceMedianMs": 1000.89951465625,
+          "limitMs": 1551.169369053125,
+          "maxMs": 1447.5789033125,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1002.694187484375,
+          "referenceMedianMs": 1002.694187484375,
+          "limitMs": 1553.5024437296875,
+          "maxMs": 1447.5789033125,
+          "pass": true
+        }
+      },
+      {
+        "document": "Long",
+        "profile": "11",
+        "samples": [
+          983.337076171875,
+          960.2637226562499,
+          957.9474453125
+        ],
+        "versusReference": {
+          "medianMs": 960.2637226562499,
+          "referenceMedianMs": 1000.89951465625,
+          "limitMs": 1551.169369053125,
+          "maxMs": 983.337076171875,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 960.2637226562499,
+          "referenceMedianMs": 1002.694187484375,
+          "limitMs": 1553.5024437296875,
+          "maxMs": 983.337076171875,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "00",
+        "samples": [
+          1375.799410171875,
+          1354.164534171875,
+          1315.509686515625
+        ],
+        "versusReference": {
+          "medianMs": 1354.164534171875,
+          "referenceMedianMs": 1387.562,
+          "limitMs": 2053.8306000000002,
+          "maxMs": 1375.799410171875,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1354.164534171875,
+          "referenceMedianMs": 1354.164534171875,
+          "limitMs": 2010.4138944234376,
+          "maxMs": 1375.799410171875,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "01",
+        "samples": [
+          1499.382875,
+          1424.674715828125,
+          1412.40184765625
+        ],
+        "versusReference": {
+          "medianMs": 1424.674715828125,
+          "referenceMedianMs": 1387.562,
+          "limitMs": 2053.8306000000002,
+          "maxMs": 1499.382875,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1424.674715828125,
+          "referenceMedianMs": 1354.164534171875,
+          "limitMs": 2010.4138944234376,
+          "maxMs": 1499.382875,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "10",
+        "samples": [
+          1498.80952734375,
+          1410.399896484375,
+          1390.522160171875
+        ],
+        "versusReference": {
+          "medianMs": 1410.399896484375,
+          "referenceMedianMs": 1430.824951171875,
+          "limitMs": 2110.0724365234373,
+          "maxMs": 1498.80952734375,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1410.399896484375,
+          "referenceMedianMs": 1410.399896484375,
+          "limitMs": 2083.5198654296873,
+          "maxMs": 1498.80952734375,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "11",
+        "samples": [
+          1506.20469434375,
+          1539.81175,
+          1447.8685
+        ],
+        "versusReference": {
+          "medianMs": 1506.20469434375,
+          "referenceMedianMs": 1430.824951171875,
+          "limitMs": 2110.0724365234373,
+          "maxMs": 1539.81175,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1506.20469434375,
+          "referenceMedianMs": 1410.399896484375,
+          "limitMs": 2083.5198654296873,
+          "maxMs": 1539.81175,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "00",
+        "samples": [
+          2864.685125,
+          2443.9681386562497,
+          2473.16138965625
+        ],
+        "versusReference": {
+          "medianMs": 2473.16138965625,
+          "referenceMedianMs": 2469.64473534375,
+          "limitMs": 3460.5381559468756,
+          "maxMs": 2864.685125,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 2473.16138965625,
+          "referenceMedianMs": 2473.16138965625,
+          "limitMs": 3465.109806553125,
+          "maxMs": 2864.685125,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "01",
+        "samples": [
+          2972.052631828125,
+          2981.7627363125002,
+          2906.383882828125
+        ],
+        "versusReference": {
+          "medianMs": 2972.052631828125,
+          "referenceMedianMs": 2469.64473534375,
+          "limitMs": 3460.5381559468756,
+          "maxMs": 2981.7627363125002,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 2972.052631828125,
+          "referenceMedianMs": 2473.16138965625,
+          "limitMs": 3465.109806553125,
+          "maxMs": 2981.7627363125002,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "10",
+        "samples": [
+          2729.8918750000003,
+          2763.674167,
+          2756.3450283125003
+        ],
+        "versusReference": {
+          "medianMs": 2756.3450283125003,
+          "referenceMedianMs": 2893.64648634375,
+          "limitMs": 4011.740432246875,
+          "maxMs": 2763.674167,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 2756.3450283125003,
+          "referenceMedianMs": 2756.3450283125003,
+          "limitMs": 3833.2485368062503,
+          "maxMs": 2763.674167,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "11",
+        "samples": [
+          3002.600563484375,
+          2929.9852499999997,
+          3041.3296816562497
+        ],
+        "versusReference": {
+          "medianMs": 3002.600563484375,
+          "referenceMedianMs": 2893.64648634375,
+          "limitMs": 4011.740432246875,
+          "maxMs": 3041.3296816562497,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 3002.600563484375,
+          "referenceMedianMs": 2756.3450283125003,
+          "limitMs": 3833.2485368062503,
+          "maxMs": 3041.3296816562497,
+          "pass": true
+        }
+      }
+    ],
+    "pass": true
+  },
+  "pdfPerformance": {
+    "scope": "Headless PDF conversion only; does not certify editor performance",
+    "method": "New x2t process per sample; perf_counter inside container; shared warm OS/font caches; controlled sequential cohorts; median of three and no operation >=60 seconds",
+    "candidatePhases": [
+      "b2b-0",
+      "b2b-1",
+      "b2b-2"
+    ],
+    "baselinePhases": [
+      "baseline-final-0",
+      "baseline-final-1",
+      "baseline-final-2"
+    ],
+    "excluded": [
+      {
+        "phase": "candidate-1",
+        "reason": "Diagnostic cohort overlapped with host PDF analysis; retained but excluded from controlled timing comparison"
+      }
+    ],
+    "calibration": {
+      "equalAccepted": true,
+      "deliberateSlowdownRejected": true,
+      "longOutlierRejected": true
+    },
+    "comparisons": [
+      {
+        "document": "Long",
+        "profile": "00",
+        "samples": [
+          {
+            "name": "Long-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 620.5037670006277,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Long-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 611.9048749997091,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Long-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 626.9473580005069,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Long-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 711.9889559999137,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Long-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 647.7913050000552,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Long-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 610.671259000128,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 620.5037670006277,
+          "referenceMedianMs": 647.7913050000552,
+          "limitMs": 1092.1286965000718,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 620.5037670006277,
+          "referenceMedianMs": 620.5037670006277,
+          "limitMs": 1056.654897100816,
+          "pass": true
+        }
+      },
+      {
+        "document": "Long",
+        "profile": "01",
+        "samples": [
+          {
+            "name": "Long-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 642.76262400017,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Long-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 643.4385729999121,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Long-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 636.9773360002,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Long-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 711.9889559999137,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Long-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 647.7913050000552,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Long-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 610.671259000128,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 642.76262400017,
+          "referenceMedianMs": 647.7913050000552,
+          "limitMs": 1092.1286965000718,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 642.76262400017,
+          "referenceMedianMs": 620.5037670006277,
+          "limitMs": 1056.654897100816,
+          "pass": true
+        }
+      },
+      {
+        "document": "Long",
+        "profile": "10",
+        "samples": [
+          {
+            "name": "Long-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 654.2554159996143,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Long-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 670.1896719996512,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Long-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 659.1630960001567,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Long-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 790.7337209999241,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Long-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 799.9718429998666,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Long-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 695.6564770000568,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 659.1630960001567,
+          "referenceMedianMs": 790.7337209999241,
+          "limitMs": 1277.9538372999014,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 659.1630960001567,
+          "referenceMedianMs": 659.1630960001567,
+          "limitMs": 1106.9120248002037,
+          "pass": true
+        }
+      },
+      {
+        "document": "Long",
+        "profile": "11",
+        "samples": [
+          {
+            "name": "Long-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 670.2078759999495,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Long-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 678.7578570001642,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Long-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 671.4959930004625,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Long-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 790.7337209999241,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Long-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 799.9718429998666,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Long-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 695.6564770000568,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 671.4959930004625,
+          "referenceMedianMs": 790.7337209999241,
+          "limitMs": 1277.9538372999014,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 671.4959930004625,
+          "referenceMedianMs": 659.1630960001567,
+          "limitMs": 1106.9120248002037,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "00",
+        "samples": [
+          {
+            "name": "Typical-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1151.5450610004336,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Typical-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1148.4087429998908,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Typical-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1145.4722710004717,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Typical-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1239.4787709999946,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Typical-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1149.575360000199,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Typical-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1118.7975280001865,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 1148.4087429998908,
+          "referenceMedianMs": 1149.575360000199,
+          "limitMs": 1744.4479680002587,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1148.4087429998908,
+          "referenceMedianMs": 1148.4087429998908,
+          "limitMs": 1742.931365899858,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "01",
+        "samples": [
+          {
+            "name": "Typical-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1245.6802639999296,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Typical-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1246.1318949999622,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Typical-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1230.610286999763,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Typical-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1239.4787709999946,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Typical-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1149.575360000199,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Typical-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1118.7975280001865,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 1245.6802639999296,
+          "referenceMedianMs": 1149.575360000199,
+          "limitMs": 1744.4479680002587,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1245.6802639999296,
+          "referenceMedianMs": 1148.4087429998908,
+          "limitMs": 1742.931365899858,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "10",
+        "samples": [
+          {
+            "name": "Typical-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1205.722278000394,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Typical-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1253.402559999813,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Typical-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1200.7158589995015,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Typical-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1339.445934999958,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Typical-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1200.647230999948,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Typical-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1191.2117100000614,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 1205.722278000394,
+          "referenceMedianMs": 1200.647230999948,
+          "limitMs": 1810.8414002999325,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1205.722278000394,
+          "referenceMedianMs": 1205.722278000394,
+          "limitMs": 1817.4389614005122,
+          "pass": true
+        }
+      },
+      {
+        "document": "Typical",
+        "profile": "11",
+        "samples": [
+          {
+            "name": "Typical-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1255.2211130005162,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Typical-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1244.9403559994607,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Typical-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 1243.916123999952,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Typical-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1339.445934999958,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Typical-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1200.647230999948,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Typical-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 1191.2117100000614,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 1244.9403559994607,
+          "referenceMedianMs": 1200.647230999948,
+          "limitMs": 1810.8414002999325,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 1244.9403559994607,
+          "referenceMedianMs": 1205.722278000394,
+          "limitMs": 1817.4389614005122,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "00",
+        "samples": [
+          {
+            "name": "Large-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3151.895269999841,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Large-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3209.5562469994547,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Large-00",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3204.6571860000768,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Large-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3522.9021500001636,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Large-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3152.57425599998,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Large-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3188.917283999899,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 3204.6571860000768,
+          "referenceMedianMs": 3188.917283999899,
+          "limitMs": 4395.592469199869,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 3204.6571860000768,
+          "referenceMedianMs": 3204.6571860000768,
+          "limitMs": 4416.0543418001,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "01",
+        "samples": [
+          {
+            "name": "Large-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3407.0571269994616,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Large-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3379.055475000314,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Large-01",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3405.3205370000796,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Large-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3522.9021500001636,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Large-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3152.57425599998,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Large-00",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3188.917283999899,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 3405.3205370000796,
+          "referenceMedianMs": 3188.917283999899,
+          "limitMs": 4395.592469199869,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 3405.3205370000796,
+          "referenceMedianMs": 3204.6571860000768,
+          "limitMs": 4416.0543418001,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "10",
+        "samples": [
+          {
+            "name": "Large-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3211.3165939999817,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Large-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3257.8333779993045,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Large-10",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3256.632004000494,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Large-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 4112.760539999954,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Large-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3389.5351539999865,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Large-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3221.884143999887,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 3256.632004000494,
+          "referenceMedianMs": 3389.5351539999865,
+          "limitMs": 4656.3957001999825,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 3256.632004000494,
+          "referenceMedianMs": 3256.632004000494,
+          "limitMs": 4483.621605200642,
+          "pass": true
+        }
+      },
+      {
+        "document": "Large",
+        "profile": "11",
+        "samples": [
+          {
+            "name": "Large-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3406.35713499978,
+            "returncode": 0,
+            "phase": "b2b-0"
+          },
+          {
+            "name": "Large-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3410.6291530006274,
+            "returncode": 0,
+            "phase": "b2b-1"
+          },
+          {
+            "name": "Large-11",
+            "sdk": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+            "ms": 3416.764026000237,
+            "returncode": 0,
+            "phase": "b2b-2"
+          }
+        ],
+        "baselineSamples": [
+          {
+            "name": "Large-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 4112.760539999954,
+            "returncode": 0,
+            "phase": "baseline-final-0"
+          },
+          {
+            "name": "Large-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3389.5351539999865,
+            "returncode": 0,
+            "phase": "baseline-final-1"
+          },
+          {
+            "name": "Large-10",
+            "sdk": "9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8",
+            "ms": 3221.884143999887,
+            "returncode": 0,
+            "phase": "baseline-final-2"
+          }
+        ],
+        "versusBaseline": {
+          "medianMs": 3410.6291530006274,
+          "referenceMedianMs": 3389.5351539999865,
+          "limitMs": 4656.3957001999825,
+          "pass": true
+        },
+        "versusOpticalOff": {
+          "medianMs": 3410.6291530006274,
+          "referenceMedianMs": 3256.632004000494,
+          "limitMs": 4483.621605200642,
+          "pass": true
+        }
+      }
+    ],
+    "pass": true
+  },
+  "editorPDF": {
+    "Quality-00": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.000000000952241e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Quality-01": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 4.00000000269074e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Quality-10": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.000000000952241e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Quality-11": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.7986111124155286e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Long-00": [
+      {
+        "pages": 3,
+        "lines": 123,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 2.0000000006348273e-05,
+        "maxBaselineErrorPt": 7.515624986353941e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Long-01": [
+      {
+        "pages": 3,
+        "lines": 124,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.333333332022903e-05,
+        "maxBaselineErrorPt": 7.515624986353941e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Long-10": [
+      {
+        "pages": 3,
+        "lines": 124,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 2.0000000006348273e-05,
+        "maxBaselineErrorPt": 7.515624986353941e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Long-11": [
+      {
+        "pages": 3,
+        "lines": 124,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.333333332022903e-05,
+        "maxBaselineErrorPt": 7.515624986353941e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Typical-00": [
+      {
+        "pages": 30,
+        "lines": 1330,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 2.0000000006348273e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Typical-01": [
+      {
+        "pages": 30,
+        "lines": 1330,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.333333332022903e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Typical-10": [
+      {
+        "pages": 30,
+        "lines": 1330,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 2.0000000006348273e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Typical-11": [
+      {
+        "pages": 30,
+        "lines": 1330,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.333333332022903e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Large-00": [
+      {
+        "pages": 158,
+        "lines": 7070,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 2.0000000006348273e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Large-01": [
+      {
+        "pages": 158,
+        "lines": 7070,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.333333332022903e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Large-10": [
+      {
+        "pages": 158,
+        "lines": 7070,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 2.0000000006348273e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Large-11": [
+      {
+        "pages": 158,
+        "lines": 7070,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.333333332022903e-05,
+        "maxBaselineErrorPt": 6.749999977273546e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ]
+  },
+  "persistedEditorPDF": {
+    "Quality-00": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.000000000952241e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      },
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.000000000952241e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Quality-01": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 4.00000000269074e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      },
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 4.00000000269074e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Quality-10": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.000000000952241e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      },
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.000000000952241e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ],
+    "Quality-11": [
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.7986111124155286e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      },
+      {
+        "pages": 2,
+        "lines": 67,
+        "textBreaksPagesAndLineOriginsEqual": true,
+        "maxXErrorPt": 3.7986111124155286e-05,
+        "maxBaselineErrorPt": 5.984374985246177e-05,
+        "tolerancePt": 0.03,
+        "deliberateTextPagePositionErrorsRejected": true
+      }
+    ]
+  },
+  "nativeOffPDF": {
+    "Long-00": {
+      "equalTextLinesPagesPositions": true,
+      "pages": 3,
+      "lines": 123,
+      "maxErrorPt": 0.0,
+      "deliberateOnePtDisplacementRejected": true
+    },
+    "Long-10": {
+      "equalTextLinesPagesPositions": true,
+      "pages": 3,
+      "lines": 124,
+      "maxErrorPt": 0.0,
+      "deliberateOnePtDisplacementRejected": true
+    },
+    "Typical-00": {
+      "equalTextLinesPagesPositions": true,
+      "pages": 30,
+      "lines": 1330,
+      "maxErrorPt": 0.0,
+      "deliberateOnePtDisplacementRejected": true
+    },
+    "Typical-10": {
+      "equalTextLinesPagesPositions": true,
+      "pages": 30,
+      "lines": 1330,
+      "maxErrorPt": 0.0,
+      "deliberateOnePtDisplacementRejected": true
+    },
+    "Large-00": {
+      "equalTextLinesPagesPositions": true,
+      "pages": 158,
+      "lines": 7070,
+      "maxErrorPt": 0.0,
+      "deliberateOnePtDisplacementRejected": true
+    },
+    "Large-10": {
+      "equalTextLinesPagesPositions": true,
+      "pages": 158,
+      "lines": 7070,
+      "maxErrorPt": 0.0,
+      "deliberateOnePtDisplacementRejected": true
+    }
+  },
+  "persistence": {
+    "fourStatesPhysicalSaveCloseFreshSession": true,
+    "unknownAndInvalidProfilesPreserved": true,
+    "absentProfileRemainsAbsent": true,
+    "oneHistoryAction": true,
+    "undoRedoCancel": true,
+    "textFormattingAndPackageCheckedIndependently": true,
+    "deliberateDivergencesRejected": true
+  },
+  "soak": {
+    "pass": true,
+    "durationMs": 1208874.599999994,
+    "cycles": 81,
+    "operations": 827,
+    "reopenErrorPt": 0,
+    "memory": {
+      "method": "Runtime.getHeapUsage on the same browser target; natural GC; explicit GC unavailable; no whole-app leak guarantee",
+      "startUsedMiB": 68.85691833496094,
+      "postWarmMinUsedMiB": 59.89971160888672,
+      "postWarmMaxUsedMiB": 65.73315811157227,
+      "firstPostWarmUsedMiB": 65.73315811157227,
+      "lastPostWarmUsedMiB": 62.17683410644531,
+      "assessment": "No persistent growth observed: the final pre-marker checkpoint is below the first warm checkpoint; oscillation and natural collection are visible. This is limited to this workload and observation window."
+    }
+  },
+  "reviews": {
+    "tool": "Codex CLI",
+    "rounds": 3,
+    "freshContextReadOnly": true,
+    "findingsReproducedAndFixed": [
+      "protrusão física da tinta",
+      "acento decomposto",
+      "avanço nativo com tracking"
+    ],
+    "finalConcreteCodeBlockers": 0,
+    "finalReviewTests": 29,
+    "postReviewDelta": "Somente evidências/documentação no escopo do ótico; código, fonte/patch, controle e SDK permaneceram byte a byte."
+  },
+  "limits": [
+    "Corpo horizontal LTR de largura constante, à esquerda/justificado; demais contextos mantêm fluxo nativo.",
+    "Sem comprovação de coedição ou equivalência tipográfica Word/LibreOffice.",
+    "Observações locais limitadas ao corpus, fontes e máquina da campanha.",
+    "Testes de referência preliminares rejeitados não compõem o aceite; critérios fixos preservados.",
+    "Documentos, sessões e dados privados não publicados."
+  ]
+}
