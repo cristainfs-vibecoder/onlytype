@@ -83,7 +83,24 @@
      this.private_RecalculateLineInfo(CurLine, CurPage, PRS, ParaPr);
  
      //-------------------------------------------------------------------------------------------------------------
-@@ -2287,6 +2292,7 @@
+@@ -2001,6 +2006,8 @@
+         var JustifyWord  = 0;
+         var JustifySpace = 0;
+         var RangeWidth   = Range.XEnd - Range.X;
++        var opticalEdges = AscWord.ParagraphComposer.opticalEdges(this, CurLine, CurRange);
++        RangeWidth += opticalEdges.left + opticalEdges.right;
+ 
+         var X = 0;
+ 		
+@@ -2176,6 +2183,7 @@
+ 			}
+ 		}
+ 		
++		X -= opticalEdges.left;
+ 		if (0 === CurRange)
+ 			this.Lines[CurLine].X = X - PRSW.XStart;
+ 		
+@@ -2287,6 +2295,7 @@
  	}
  	
  	PRS.resetRange(Range);
@@ -91,7 +108,7 @@
  
      var ContentLen = this.Content.length;
  
-@@ -2670,6 +2676,7 @@
+@@ -2670,6 +2679,7 @@
  	//       произошли изменения (далее влево и вправо найти позиции пробела/таба или другого разделителя слова)
  	//       и шейпить текст только в заданном промежутке
  
@@ -101,7 +118,15 @@
  };
 --- a/word/Editor/Run.js
 +++ b/word/Editor/Run.js
-@@ -3781,6 +3781,18 @@
+@@ -3742,6 +3742,7 @@
+ 
+     var X                   = PRS.X;
+     var XEnd                = this.Paragraph.IsUseXLimit() ? PRS.XEnd : MEASUREMENT_MAX_MM_VALUE * 10;
++    if (PRS.ComposerLine) XEnd += (PRS.ComposerLine.line.left || 0) + (PRS.ComposerLine.line.right || 0);
+ 
+     var ParaLine            = PRS.Line;
+     var ParaRange           = PRS.Range;
+@@ -3781,6 +3782,18 @@
          {
              var Item = this.Content[Pos];
              var ItemType = Item.Type;
@@ -120,7 +145,7 @@
  
              if (PRS.ComplexFields.isHiddenFieldContent() && para_End !== ItemType && para_FieldChar !== ItemType)
              	continue;
-@@ -4035,7 +4047,7 @@
+@@ -4035,7 +4048,7 @@
  
  								// Если текущий символ с переносом, например, дефис, тогда на нем заканчивается слово
  								if (isBreakAfter
@@ -129,16 +154,20 @@
  										&& X + SpaceLen + LetterLen + PRS.getAutoHyphenWidth(Item, this) <= XEnd
  										&& (FirstItemOnLine || PRS.checkHyphenationZone(X + SpaceLen))))
  								{
-@@ -4063,7 +4075,7 @@
+@@ -4063,9 +4076,10 @@
                      else
                      {
  						
 -						let autoHyphenWidth = PRS.getAutoHyphenWidth(Item, this);
 +						let autoHyphenWidth = composerLine ? 0 : PRS.getAutoHyphenWidth(Item, this);
  	
- 						let fitOnLine = PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
+-						let fitOnLine = PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
++						let fitOnLine = composerLine ? X + SpaceLen + WordLen + GraphemeLen + autoHyphenWidth <= XEnd + 0.001
++                            : PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
  						if (!fitOnLine && !FirstItemOnLine)
-@@ -4078,7 +4090,7 @@
+ 						{
+ 							MoveToLBP = true;
+@@ -4078,7 +4092,7 @@
                              WordLen += LetterLen;
  
  							if (isBreakAfter
@@ -147,3 +176,76 @@
  									&& fitOnLine
  									&& (FirstItemOnLine || PRS.checkHyphenationZone(X + SpaceLen))))
                              {
+--- a/common/libfont/grapheme.js
++++ b/common/libfont/grapheme.js
+@@ -201,13 +201,13 @@
+ 
+ 		return oGrapheme[1] * COEF;
+ 	}
+-	function GetGraphemeBBox(graphemeId, fontSize, dpi)
++	function GetGraphemeBBox(graphemeId, fontSize, dpi, measurer)
+ 	{
+ 		let grapheme = GRAPHEMES[graphemeId];
+ 		if (!grapheme || grapheme[2] <= 0)
+ 			return {minX : 0, maxX : 0, minY : 0, maxY : 0};
+ 		
+-		let measurer = AscCommon.g_oTextMeasurer;
++		measurer = measurer || AscCommon.g_oTextMeasurer;
+ 		
+ 		if (undefined === dpi)
+ 			dpi = 72;
+@@ -218,35 +218,27 @@
+ 		let fontName = AscCommon.FontNameMap.GetName(fontId);
+ 		measurer.SetFontInternal(fontName, fontSize, fontStyle, dpi);
+ 		
+-		let bbox = measurer.GetBBox(grapheme[3]);
+-		
+-		let minX = bbox.fMinX;
+-		let maxX = bbox.fMaxX;
+-		let minY = bbox.fMinY;
+-		let maxY = bbox.fMaxY;
+-		
+-		if (grapheme[2] > 1)
++		// Match DrawGrapheme's glyph origins, including GPOS/mark offsets.
++		// Font bboxes use Y-up; native drawing advances its baseline in Y-down.
++		let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
++		let x = 0, y = 0;
++		let grCoeff = COEF * fontSize * dpi / 25.4;
++		for (let pos = 3, index = 0, count = grapheme[2]; index < count; ++index)
+ 		{
+-			let x = 0;
+-			let y = 0;
+-			
+-			let grCoeff = COEF * fontSize * dpi / 25.4;
+-			for (let pos = 3, index = 0, count = grapheme[2]; index < count; ++index)
+-			{
+-				let bbox = measurer.GetBBox(grapheme[pos++]);
+-				
+-				minX = Math.min(minX, x + bbox.fMinX);
+-				maxX = Math.max(maxX, x + bbox.fMaxX);
+-				minY = Math.min(minY, y + bbox.fMinY);
+-				maxY = Math.max(maxY, y + bbox.fMaxY);
+-				
+-				x += grapheme[pos++] * grCoeff; // advanceX
+-				y += grapheme[pos++] * grCoeff; // advanceY
+-				
+-				pos += 3;
+-			}
++			let bbox = measurer.GetBBox(grapheme[pos++]);
++			let advanceX = grapheme[pos++] * grCoeff;
++			let advanceY = grapheme[pos++] * grCoeff;
++			let glyphX = x + grapheme[pos++] * grCoeff;
++			let glyphY = -y + grapheme[pos++] * grCoeff;
++			pos++; // CodePoints
++			minX = Math.min(minX, glyphX + bbox.fMinX);
++			maxX = Math.max(maxX, glyphX + bbox.fMaxX);
++			minY = Math.min(minY, glyphY + bbox.fMinY);
++			maxY = Math.max(maxY, glyphY + bbox.fMaxY);
++			x += advanceX;
++			y += advanceY;
+ 		}
+-		
++
+ 		return {
+ 			minX : minX,
+ 			maxX : maxX,

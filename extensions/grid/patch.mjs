@@ -5,7 +5,7 @@ export const hashes = {
   sdkMin: 'e47811041aa5c3470fc5c0920104ba94e93f47f9658d4547847b2fed0ed3e2a5',
   sdkMaintainedPrevious: 'e3e7f5fe7242bd70aab5d6a7a9987d2d83c30ea6360b12a3f0d13fc8e903bde2',
   sdkMaintained: '507d344cbfccf14671884d0f16c20330e36528a10309b11c5c3a8a32efeeba93',
-  sdkParagraphComposer: '9711ed58bbca9bf366a7a54710576436b5ab82cf860f8056190f1fc5f1eedba8',
+  sdkParagraphComposer: 'b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9',
   sdkMinParagraphComposer: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
   sdkStyleHyphenation: '846bdc127d66b511e728c9e39c0cfd9eb067736e3d5b53acfe8712acdfc1844f',
   sdkMinStyleHyphenation: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
