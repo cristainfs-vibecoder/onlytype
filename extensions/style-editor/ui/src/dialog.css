@@ -994,6 +994,45 @@
 .sd-table-spacing { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:end; }
 .sd-table-spacing .compact-field { flex-direction:column; align-items:stretch; gap:8px; }
 .sd-table-spacing .numeric-stepper { --inspector-stepper-width:100%; width:100%; }
+
+/* Fonte do marcador ocupa a janela compartilhada, sem redimensionar o host. */
+.sd-dialog.sd-numbering-font { grid-template-rows:56px minmax(0,1fr) 64px; --sd-preview:352px; }
+.sd-numbering-font .sd-marker-font-context { margin-left:auto; padding-top:8px; color:var(--ui-text-muted); font-size:11px; }
+.sd-dialog.sd-numbering-font>.sd-body { grid-template-columns:minmax(0,1fr) 352px; gap:16px; padding:24px 24px 16px; }
+.sd-dialog.sd-numbering-font .sd-numbering-concept { padding:0; }
+.sd-numbering-font .sd-concept-font { padding:0; }
+.sd-numbering-font .sd-preview { height:492px; padding:11px; gap:12px; overflow:visible; border:1px solid var(--ui-border); border-radius:8px; box-shadow:none; }
+.sd-numbering-font .sd-native-preview-scroll { height:440px; flex:0 0 440px; border-radius:0; background:#fff; }
+.sd-numbering-font .sd-native-paper { background:#fff; border-radius:0; }
+.sd-marker-font-editor { display:flex; flex-direction:column; gap:12px; --inspector-field-width:96px; --inspector-stepper-width:96px; }
+.sd-marker-font-controls { display:flex; flex-direction:column; gap:12px; }
+.sd-marker-font-controls .sd-island>.accordion-content { padding:11px; }
+.sd-marker-font-controls .sd-marker-font-family>.accordion-content { padding-bottom:15px; }
+.sd-marker-font-controls .property-row { margin:0; min-height:0; gap:8px; }
+.sd-marker-font-controls .property-row-label { font-size:12px; line-height:16px; }
+.sd-marker-font-controls .property-row--stacked>.property-row-label { height:16px; }
+.sd-marker-font-family-fields { display:grid; grid-template-columns:minmax(0,1fr) 96px; gap:24px; }
+.sd-marker-font-family-fields .sd-catalog-control { width:100%; }
+.sd-marker-font-effects { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px; margin-top:24px; }
+.sd-marker-font-buttons { display:flex; gap:4px; }
+.sd-marker-font-buttons>.icon-button { width:32px; height:32px; flex:0 0 32px; border:1px solid var(--ui-border); border-radius:6px; background:var(--ui-control); }
+.sd-marker-font-buttons>.icon-button svg,.sd-marker-font-buttons .sd-font-glyph { width:20px; height:20px; }
+.sd-marker-font-color-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; padding-bottom:12px; }
+.sd-marker-font-color-fields .sd-native-color-trigger,.sd-marker-font-color-fields .app-select-trigger { width:100%; }
+.sd-marker-font-measures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; padding-block:4px; }
+.sd-marker-font-measures .property-row { grid-template-columns:minmax(0,1fr) 96px; }
+.sd-marker-font-measures .numeric-stepper { width:96px; }
+.sd-marker-resources-flat>.sd-island-head { height:40px; min-height:40px; padding:12px; }
+.sd-marker-resources-flat>.accordion-content { padding:0 12px 12px; }
+.sd-marker-resources-flat .property-row { display:grid; grid-template-columns:minmax(0,1fr) 164px; min-height:40px; margin:0; border:0; }
+.sd-marker-resources-flat .property-row-label { font-size:12px; }
+.sd-marker-resources-flat .app-select-trigger { width:164px; }
+.sd-numbering-font .sd-actions .sd-marker-follow-text { width:220px; }
+@media(max-width:960px) {
+ .sd-dialog.sd-numbering-font>.sd-body { grid-template-columns:minmax(0,1fr) 300px; }
+ .sd-numbering-font .sd-marker-font-effects { gap:8px; }
+ .sd-numbering-font .sd-marker-font-color-fields { gap:12px; }
+}
 .sd-dialog[data-panel=table] { --sd-preview:376px; }
 @media(max-width:900px) {
  .sd-table-appearance, .sd-table-spacing { grid-template-columns:minmax(0,1fr); }

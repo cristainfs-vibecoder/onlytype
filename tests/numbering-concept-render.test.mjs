@@ -18,51 +18,26 @@ function fixture(loaded=true) {
  return {list:loaded?{id:'list',bindings:[]}:null,bindingLevel:0,index:0,read:{snapshot:loaded?{format:'decimal',start:0,text:'%1.',restart:0,separator:'tab',alignment:'left',startOverride:-1,styles:[],formats:[{value:'decimal',name:'Decimal'}],nativeText:native(text),nativeParagraph:native(paragraph),nativeTabs:{values:[],inherited:[],types:{Left:0,Center:1,Right:2,Clear:3,Num:6},leaders:{None:0}}}:null},tabForm:{pending:false,position:null,editor:{position:36,alignment:'Left',leader:'None'}},fonts:['Source Serif 4'],highlights:[],onIndexChange(){},onTabFormChange(){},onCommitTabs(){},onLevelChange(){},onError(){}};
 }
 const render=props=>renderToStaticMarkup(React.createElement(ListEditor,props));
-test('numbering exposes the three task groups even before choosing a list',()=>{
+test('no list keeps the single Lista selector and hides level configuration and position',()=>{
  const html=render(fixture(false));
- assert.match(html,/aria-label="Configuração do nível"/);
- for(const label of ['Lista e fonte','Sequência e posição','Parágrafo do nível'])assert.ok(html.includes(label),label);
+ assert.match(html,/Configurações do Nível/);
+ assert.match(html,/aria-label="Lista"/);
+ assert.doesNotMatch(html,/Texto da numeração|Posição do número|Lista e fonte|Sequência e posição|Mais opções/);
 });
-test('the basic numbering view keeps sequence and paragraph controls out of the initial screen',()=>{
+test('configured numbering keeps pattern and Fonte together and exposes the real native position fields',()=>{
  const html=render(fixture());
- assert.match(html,/Família do marcador/);
- assert.match(html,/Início do nível/);
- assert.doesNotMatch(html,/aria-label="Texto da numeração"/);
- assert.doesNotMatch(html,/aria-label="Reiniciar numeração"/);
- assert.doesNotMatch(html,/aria-label="Tabulação em"/);
+ for(const label of ['Texto da numeração','Formato do número','Início do nível','Alinhamento do número','Número em','Início do texto','Após o número'])assert.ok(html.includes('aria-label="'+label+'"'),label);
+ assert.match(html,/>Fonte<\/span>/);
+ assert.doesNotMatch(html,/Fonte…|Família do marcador|Opções avançadas|Mais opções/);
 });
-test('the sequence view retains editable numbering text without repeating marker font controls',()=>{
- const html=render({...fixture(),view:'sequence'});
- assert.match(html,/aria-label="Texto da numeração"/);
- assert.match(html,/aria-label="Reiniciar numeração"/);
- assert.doesNotMatch(html,/aria-label="Família do marcador"/);
+test('hierarchical lists expose one selected level in a vertical rail without other task groups',()=>{
+ const html=render({...fixture(),list:{id:'list',bindings:[],levels:[{listText:'%1.'},{listText:'%1.%2.'}]},index:1});
+ assert.equal((html.match(/aria-label="Editar nível /g)||[]).length,9);
+ assert.match(html,/aria-label="Nível em edição"/);
+ assert.doesNotMatch(html,/Configuração do nível|Lista e fonte|Parágrafo do nível/);
 });
-test('marker formatting exposes the text origin and one persistent format menu',()=>{
- const html=render(fixture());
- assert.match(html,/Acompanhar o texto em tudo/);
- assert.match(html,/aria-label="Opções de formato"/);
- assert.doesNotMatch(html,/sd-inheritance-mark|sd-inheritance-badge/);
- assert.match(html,/value="Do texto"/);
-});
-test('advanced marker formatting offers the native fields in compact rows and two pages',()=>{
+test('marker font dialog gathers controls without language, level navigation or inner tabs',()=>{
  const html=render({...fixture(),view:'font'});
- for(const label of ['Tachado do marcador','Caixa do marcador','Posição do marcador','Realce','Fundo do marcador','Cor da trama']) assert.ok(html.includes('aria-label="'+label+'"'),label);
- assert.match(html,/1 de 2/);
- assert.doesNotMatch(html,/sd-inheritance-badge/);
-});
-
-
-test('every numbering group keeps the nine levels reachable with one selection',()=>{
- for (const view of ['basic','font','sequence','paragraph']) {
-  const html=render({...fixture(),view,index:1});
-  assert.equal((html.match(/aria-label="Editar nível /g)||[]).length,9,view);
-  const levels=html.match(/aria-label="Nível em edição"[\s\S]*?<\/div>/)[0];
-  assert.equal((levels.match(/aria-pressed="true"/g)||[]).length,1,view);
- }
-});
-test('advanced font action belongs to the marker card alongside the reset action',()=>{
- const html=render(fixture());
- const card=html.match(/class="[^"]*sd-marker-basic[\s\S]*?<\/section>/)?.[0] || html.match(/class="[^"]*sd-marker-basic[\s\S]*?<\/article>/)?.[0] || '';
- assert.ok(card.includes('Opções avançadas da fonte'));
- assert.ok(card.includes('Acompanhar o texto em tudo'));
+ for(const label of ['Família do marcador','Tamanho do marcador','Sobrescrito','Subscrito','Sem tachado','Tachado simples','Caixa normal','Maiúsculas','Versaletes','Realce','Fundo do marcador','Espaçamento','Deslocamento'])assert.ok(html.includes('aria-label="'+label+'"'),label);
+ assert.doesNotMatch(html,/Opções da fonte|Idioma|1 de 2|Nível em edição/);
 });

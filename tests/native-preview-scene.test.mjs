@@ -29,18 +29,28 @@ function fixture(full = false) {
   return { host, prepared, num, root, styles, abstract };
 }
 
-test('a numbering scene shows the selected native level in two text contexts and preserves all nine levels', () => {
+test('marker font preview uses the linked style itself and the edited level without changing its text formatting', () => {
+  const f = fixture();
+  f.abstract.Lvl[2].SetPStyle('normal');
+  f.styles.Style.normal.Name = 'Título real';
+  f.styles.Style.normal.TextPr.FontSize = 23;
+  const scene = createNativePreviewScene(f.host, f.prepared, { active: 'numbering', markerFont: true, numberingId: 'list', selectedLevel: 2 });
+  assert.equal(scene.rows.length, 3);
+  assert.ok(scene.rows.every(row => row.text === 'Título real' && row.styleId === 'normal' && row.numPr.level === 2));
+  assert.equal(scene.styles.Style.normal.TextPr.FontSize, 23);
+  assert.equal(scene.styles.Style.normal.TextPr, f.styles.Style.normal.TextPr);
+  assert.equal(scene.numbering.GetNum('list').GetLvl(2).TextPr.FontSizeCS, 14);
+  assert.equal(f.num.GetLvl(2).TextPr.FontSizeCS, 17);
+});
+
+test('a numbering scene uses three native samples of the edited level and preserves all nine levels', () => {
   const f = fixture(); const scene = createNativePreviewScene(f.host, f.prepared, { active: 'numbering', numberingId: 'list', contextStyleId: 'root', selectedLevel: 2 });
   const copy = scene.numbering.GetNum('list');
-  assert.equal(scene.rowGroups.length, 2);
+  assert.equal(scene.rowGroups.length, 1);
   const samples = scene.rows.filter(row => row.numPr);
-  assert.equal(samples.length, 6);
+  assert.equal(samples.length, 3);
   assert.ok(samples.every(row => row.numPr.level === 2));
-  assert.deepEqual([...new Set(samples.map(row => scene.styles.Style[row.styleId].TextPr.FontSize))], [10, 14]);
-  const glyphSamples = scene.rows.filter(row => row.characterStyleId);
-  assert.equal(glyphSamples.length, 2);
-  assert.match(glyphSamples[0].text, /office.*0123456789.*1\/2/);
-  assert.equal(scene.styles.Style[glyphSamples[0].characterStyleId].TextPr.FontSizeCS, 14);
+  assert.ok(samples.every(row => row.styleId === 'root'));
   assert.equal(copy.GetAbstractNum().Lvl.length, 9); assert.equal(copy.GetLvl(2).TextPr.FontSizeCS, 14); assert.equal(copy.GetStartOverride(2), 7); assert.equal(copy.LvlOverride[2].GetLvl(), undefined);
   assert.equal(f.num.GetLvl(2).TextPr.FontSizeCS, 17); assert.equal(f.num.GetStartOverride(2), 7); assert.equal(f.styles.Style.root, f.root); assert.equal(scene.owner.GetStyles(), scene.styles);
 });
@@ -60,10 +70,28 @@ test('a binding scene combines the root paragraph draft with the two reciprocal 
   assert.equal(f.num.GetLvl(0).GetPStyle(), 'root'); assert.equal(f.num.GetLvl(2).GetPStyle(), undefined); assert.equal(f.root.ParaPr.KeepNext, true); assert.equal(f.root.ParaPr.NumPr.Lvl, 0);
 });
 
-test('character previews inherit two paragraph sizes through native temporary styles and RStyle', () => {
+test('font paragraph borders and language share two native paragraphs and the same cumulative style', () => {
+  for (const active of ['font','paragraph','borders','language']) {
+    const f=fixture(); f.prepared.numbering=undefined;
+    const scene=createNativePreviewScene(f.host,f.prepared,{active,contextStyleId:'normal'});
+    assert.equal(scene.rows.length,2);
+    assert.match(scene.rows[0].text,/^Lorem ipsum dolor sit amet/);
+    assert.ok(scene.rows.every(row=>row.styleId==='root'));
+    assert.equal(scene.styles.Style.root.TextPr.FontSize,12);
+  }
+});
+
+test('character previews apply the character style to the shared paragraphs without resizing the context style', () => {
   const f = fixture(); f.prepared.id = 'emphasis'; f.prepared.type = 'character'; f.prepared.nativeStyle = undefined; f.prepared.creation = true; f.prepared.numbering = undefined;
   const scene = createNativePreviewScene(f.host, f.prepared, { active: 'font', contextStyleId: 'root' });
-  assert.deepEqual(scene.rows.map(row => scene.styles.Style[row.styleId].TextPr.FontSize), [10, 12]);
-  assert.ok(scene.rows.every(row => row.runs.at(-1).characterStyleId === 'emphasis'));
+  assert.equal(scene.rows.length,2);
+  assert.ok(scene.rows.every(row => row.styleId==='root' && row.characterStyleId==='emphasis'));
   assert.equal(f.styles.Style.emphasis, undefined); assert.equal(f.styles.Style.root.TextPr.FontSize, 12);
+});
+
+test('Nenhuma preview stores native NumId zero so a base style cannot reintroduce numbering',()=>{
+ const f=fixture();f.prepared.numbering={remove:true};
+ const scene=createNativePreviewScene(f.host,f.prepared);
+ assert.equal(scene.styles.Style.root.ParaPr.NumPr?.NumId,0);
+ assert.equal(f.root.ParaPr.NumPr.NumId,'list','preview must not mutate the live style');
 });

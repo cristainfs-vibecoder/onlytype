@@ -249,3 +249,231 @@
  		return {
  			minX : minX,
  			maxX : maxX,
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16317,6 +16317,8 @@
+ function CParaPr()
+ {
+ 	this.Bidi              = undefined;
++	this.ParagraphComposer = undefined;
++	this.OpticalMarginAlignment = undefined;
+ 	this.ContextualSpacing = undefined;          // Удалять ли интервал между параграфами одинакового стиля
+ 	this.Ind               = new CParaInd();     // Отступы
+ 	this.Jc                = undefined;          // Прилегание параграфа
+@@ -16364,6 +16366,8 @@
+ 
+ 	ParaPr.Bidi = this.Bidi;
+ 	ParaPr.ContextualSpacing = this.ContextualSpacing;
++	ParaPr.ParagraphComposer = this.ParagraphComposer;
++	ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
+ 
+ 	if (undefined != this.Ind)
+ 		ParaPr.Ind = this.Ind.Copy();
+@@ -16486,6 +16490,12 @@
+ 	
+ 	if (undefined != ParaPr.ContextualSpacing)
+ 		this.ContextualSpacing = ParaPr.ContextualSpacing;
++
++	if (undefined !== ParaPr.ParagraphComposer)
++		this.ParagraphComposer = ParaPr.ParagraphComposer;
++
++	if (undefined !== ParaPr.OpticalMarginAlignment)
++		this.OpticalMarginAlignment = ParaPr.OpticalMarginAlignment;
+ 
+ 	if (undefined != ParaPr.Ind)
+ 		this.Ind.Merge(ParaPr.Ind);
+@@ -16641,6 +16651,8 @@
+ {
+ 	this.Bidi                      = false;
+ 	this.ContextualSpacing         = false;
++	this.ParagraphComposer = false;
++	this.OpticalMarginAlignment = false;
+ 	this.Ind                       = new CParaInd();
+ 	this.Ind.Left                  = 0;
+ 	this.Ind.Right                 = 0;
+@@ -16684,6 +16696,8 @@
+ {
+ 	this.Bidi              = ParaPr.Bidi;
+ 	this.ContextualSpacing = ParaPr.ContextualSpacing;
++	this.ParagraphComposer = ParaPr.ParagraphComposer;
++	this.OpticalMarginAlignment = ParaPr.OpticalMarginAlignment;
+ 
+ 	this.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind)
+@@ -16824,6 +16838,12 @@
+ 	if (ParaPr.ContextualSpacing === this.ContextualSpacing)
+ 		Result_ParaPr.ContextualSpacing = ParaPr.ContextualSpacing;
+ 
++	if (this.ParagraphComposer === ParaPr.ParagraphComposer)
++		Result_ParaPr.ParagraphComposer = this.ParagraphComposer;
++
++	if (this.OpticalMarginAlignment === ParaPr.OpticalMarginAlignment)
++		Result_ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++
+ 	Result_ParaPr.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind && undefined != this.Ind)
+ 	{
+@@ -16952,6 +16972,19 @@
+ 	Writer.Skip(4);
+ 	var Flags = 0;
+ 
++	if (undefined !== this.ParagraphComposer)
++	{
++		Writer.WriteBool(this.ParagraphComposer);
++		Flags |= (1 << 27);
++	}
++
++	if (undefined !== this.OpticalMarginAlignment)
++	{
++		Writer.WriteBool(this.OpticalMarginAlignment);
++		Flags |= (1 << 28);
++	}
++
++
+ 	if (undefined != this.ContextualSpacing)
+ 	{
+ 		Writer.WriteBool(this.ContextualSpacing);
+@@ -17123,6 +17156,11 @@
+ CParaPr.prototype.Read_FromBinary = function(Reader)
+ {
+ 	var Flags = Reader.GetLong();
++
++	if (Flags & (1 << 27))
++		this.ParagraphComposer = Reader.GetBool();
++	if (Flags & (1 << 28))
++		this.OpticalMarginAlignment = Reader.GetBool();
+ 
+ 	if (Flags & 1)
+ 		this.ContextualSpacing = Reader.GetBool();
+@@ -17279,6 +17317,8 @@
+ CParaPr.prototype.Is_Equal = function(ParaPr)
+ {
+ 	return !(this.ContextualSpacing !== ParaPr.ContextualSpacing
++		|| this.ParagraphComposer !== ParaPr.ParagraphComposer
++		|| this.OpticalMarginAlignment !== ParaPr.OpticalMarginAlignment
+ 		|| true !== IsEqualStyleObjects(this.Ind, ParaPr.Ind)
+ 		|| this.Jc !== ParaPr.Jc
+ 		|| this.KeepLines !== ParaPr.KeepLines
+@@ -17318,6 +17358,12 @@
+ 	if (this.ContextualSpacing !== oParaPr.ContextualSpacing)
+ 		oResultParaPr.ContextualSpacing = this.ContextualSpacing;
+ 
++	if (this.ParagraphComposer !== oParaPr.ParagraphComposer)
++		oResultParaPr.ParagraphComposer = this.ParagraphComposer;
++
++	if (this.OpticalMarginAlignment !== oParaPr.OpticalMarginAlignment)
++		oResultParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++
+ 	if (!this.Ind.IsEqual(oParaPr.Ind))
+ 		oResultParaPr.Ind = this.Ind.Copy();
+ 
+@@ -17494,6 +17540,8 @@
+ {
+ 	const bIsSingleLvlPresetJSON = !!(oPr && oPr.isSingleLvlPresetJSON);
+ 	return !(undefined !== this.ContextualSpacing
++		|| undefined !== this.ParagraphComposer
++		|| undefined !== this.OpticalMarginAlignment
+ 		|| true !== (bIsSingleLvlPresetJSON || this.Ind.Is_Empty())
+ 		|| undefined !== this.Jc
+ 		|| undefined !== this.KeepLines
+@@ -17544,6 +17592,12 @@
+ 
+ 	if (this.ContextualSpacing !== PrChange.ContextualSpacing)
+ 		ParaPr.ContextualSpacing = this.ContextualSpacing;
++
++	if (this.ParagraphComposer !== PrChange.ParagraphComposer)
++		ParaPr.ParagraphComposer = this.ParagraphComposer;
++
++	if (this.OpticalMarginAlignment !== PrChange.OpticalMarginAlignment)
++		ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
+ 
+ 	ParaPr.Ind = this.Ind.Get_Diff(PrChange.Ind);
+ 
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -243,6 +243,8 @@
+ 	TblpYTwips: 8
+ };
+ var c_oSerProp_pPrType = {
++	ParagraphComposer: 51,
++	OpticalMarginAlignment: 52,
+     contextualSpacing:0,
+     Ind:1,
+     Ind_Left:2,
+@@ -1931,6 +1933,7 @@
+     }
+     this.WriteMainTable = function()
+     {
++		AscWord.ParagraphComposer.prepare(this.Document);
+         this.WriteMainTableStart();
+ 		this.WriteMainTableContent();
+ 		this.WriteMainTableEnd();
+@@ -2448,7 +2451,19 @@
+ 			}
+         }
+         //contextualSpacing
+-        if(null != pPr.ContextualSpacing)
++        if(undefined !== pPr.ParagraphComposer)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.ParagraphComposer);
++			this.memory.WriteByte(c_oSerPropLenType.Byte);
++			this.memory.WriteBool(pPr.ParagraphComposer);
++		}
++		if(undefined !== pPr.OpticalMarginAlignment)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.OpticalMarginAlignment);
++			this.memory.WriteByte(c_oSerPropLenType.Byte);
++			this.memory.WriteBool(pPr.OpticalMarginAlignment);
++		}
++		if(null != pPr.ContextualSpacing)
+         {
+             this.memory.WriteByte(c_oSerProp_pPrType.contextualSpacing);
+             this.memory.WriteByte(c_oSerPropLenType.Byte);
+@@ -8548,6 +8563,8 @@
+ 			context.GenerateSmartArts();
+ 		}
+ 
++		if (!this.openParams.bCopyPaste) AscWord.ParagraphComposer.restore(this.Document, this.oReadResult.styles);
++
+         this.Document.On_EndLoad();
+ 
+ 		var docProtection = this.Document.Settings && this.Document.Settings.DocumentProtection;
+@@ -9333,7 +9350,13 @@
+ 			case c_oSerProp_pPrType.Bidi:
+ 				pPr.Bidi = this.stream.GetBool();
+ 				break;
+-            case c_oSerProp_pPrType.contextualSpacing:
++            case c_oSerProp_pPrType.ParagraphComposer:
++				pPr.ParagraphComposer = this.stream.GetBool();
++				break;
++			case c_oSerProp_pPrType.OpticalMarginAlignment:
++				pPr.OpticalMarginAlignment = this.stream.GetBool();
++				break;
++			case c_oSerProp_pPrType.contextualSpacing:
+ 				pPr.ContextualSpacing = this.stream.GetBool();
+                 break;
+             case c_oSerProp_pPrType.Ind:
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -16565,6 +16565,10 @@
+ 
+ 			if (this.ContextualSpacing != null)
+ 				oResult["contextualSpacing"] = this.ContextualSpacing;
++			if (this.ParagraphComposer != null)
++				oResult["paragraphComposer"] = this.ParagraphComposer;
++			if (this.OpticalMarginAlignment != null)
++				oResult["opticalMarginAlignment"] = this.OpticalMarginAlignment;
+ 			if (this.FramePr != null)
+ 				oResult["framePr"] = WriterToJSON.prototype.SerFramePr(this.FramePr);
+ 
+@@ -16744,6 +16748,10 @@
+ 
+ 			if (oParsedJson["contextualSpacing"] != null)
+ 				this.ContextualSpacing = oParsedJson["contextualSpacing"];
++			if (oParsedJson["paragraphComposer"] != null)
++				this.ParagraphComposer = oParsedJson["paragraphComposer"];
++			if (oParsedJson["opticalMarginAlignment"] != null)
++				this.OpticalMarginAlignment = oParsedJson["opticalMarginAlignment"];
+ 			if (oParsedJson["framePr"] != null)
+ 				this.FramePr = ReaderFromJSON.prototype.FramePrFromJSON(oParsedJson["framePr"]);
+ 

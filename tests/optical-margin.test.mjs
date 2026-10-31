@@ -13,13 +13,13 @@ function context(){
  return {cx,api:cx.AscWord.OpticalMarginAlignment,composer:cx.AscWord.ParagraphComposer,last,bboxCalls:()=>bboxCalls};
 }
 const item=cp=>({GetCodePoint:()=>cp,GetGrapheme:()=>cp,GetWidth:()=>1,Flags:(12*64)<<16});
-test('optical margins have neutral versioned metadata independent from paragraph composition',()=>{
- const {api,composer}=context();assert.ok(api,'optical margin API is absent');
- const props=[{asc_getName:()=> 'OpticalMarginAlignment',asc_getValue:()=>'{"version":1,"enabled":true}'}];
- const doc={CustomProperties:{getAllProperties:()=>props}};
- assert.equal(api.settings(doc).enabled,true);assert.equal(composer.settings(doc).enabled,false);
- props[0]={asc_getName:()=> 'OpticalMarginAlignment',asc_getValue:()=>'{"version":2,"enabled":true}'};
- assert.equal(api.settings(doc).unsupported,true);assert.equal(composer.settings(doc).unsupported,false);
+test('optical margins and paragraph composition resolve independently from compiled style properties',()=>{
+ const {composer}=context();
+ for(const optical of [false,true])for(const compose of [false,true]){
+  const value=composer.configuration({ParagraphComposer:compose,OpticalMarginAlignment:optical});
+  assert.equal(value.composer.enabled,compose);assert.equal(value.optical.enabled,optical);
+ }
+ assert.equal(composer.configuration({CustomProperties:{getAllProperties:()=>{throw Error('global read');}}}).optical.enabled,false);
 });
 test('real glyph extents yield bounded margins for punctuation and letters without changing text or advance',()=>{
  const {api,last,bboxCalls}=context();assert.ok(api,'optical margin API is absent');
@@ -93,17 +93,6 @@ test('authored sizes share one canonical native context while an unrelated activ
  assert.equal(contexts.size,1);assert.deepEqual([...sizes],[576]);
  assert.deepEqual(last,before);assert.equal(global.LastFontFile,file);assert.equal(global.m_oManager.m_pFont,activeFont);assert.equal(activeFont.dpi,72);
 });
-test('both options apply atomically through the document history and unsupported metadata is preserved',()=>{
- const {composer,api}=context();assert.equal(typeof composer.applySettings,'function');
- const props=[];let starts=0,ends=0,recalcs=0,writes=0,locked=false;
- const doc={CustomProperties:{getAllProperties:()=>props,AddProperty(name,type,value){writes++;const p={asc_getName:()=>name,asc_getValue:()=>value};const i=props.findIndex(x=>x.asc_getName()===name);if(i<0)props.push(p);else props[i]=p;}},
- IsSelectionLocked:()=>locked,StartAction(){starts++;},FinalizeAction(){ends++;},Recalculate(){recalcs++;}};
- assert.equal(composer.applySettings(doc,true,true),true);assert.equal(starts,1);assert.equal(ends,1);assert.equal(writes,2);assert.equal(recalcs,1);
- assert.equal(api.settings(doc).enabled,true);assert.equal(composer.settings(doc).enabled,true);
- assert.equal(composer.applySettings(doc,true,true),false);assert.equal(starts,1);
- locked=true;assert.equal(composer.applySettings(doc,false,false),false);assert.equal(writes,2);locked=false;
- props[0]={asc_getName:()=> 'ParagraphComposer',asc_getValue:()=>'{"version":9,"enabled":true}'};
- assert.equal(composer.applySettings(doc,undefined,false),true);assert.equal(api.settings(doc).enabled,false);
- assert.equal(props[0].asc_getValue(),'{"version":9,"enabled":true}');
- assert.throws(()=>composer.applySettings(doc,false,false),/incompatível/);assert.equal(writes,3);
+test('optical and composer APIs do not expose global document activation',()=>{
+ const {composer,api}=context();assert.equal(composer.applySettings,undefined);assert.equal(composer.setEnabled,undefined);assert.equal(api.settings,undefined);
 });

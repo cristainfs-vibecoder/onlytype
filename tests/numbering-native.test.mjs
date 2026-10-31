@@ -5,15 +5,15 @@ import { runInNewContext } from 'node:vm';
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const levels = () => Array.from({length:9},(_,i)=>({listFormat:'decimal',listText:Array.from({length:i+1},(_,n)=>'%'+(n+1)).join('.')+'.',listStart:1,listLeft:18*(i+1),listHanging:18,restart:i?'parent':'never',separator:'tab',alignment:'left',markerFont:'inherit',markerSize:null,markerBold:null,markerItalic:null,markerColor:null}));
 function fixture(changes) {
- const calls=[];
- const style={GetName:()=> 'Amostra',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"test"}',GetTextPr:()=>({}),GetParaPr:()=>({ParaPr:{},SetNumPr(v){calls.push([v?'bind':'remove',v?true:null]);this.ParaPr.NumPr=v?{NumId:'created'}:undefined;return true;}}),SetParaPr:p=>{assert.equal(typeof p.SetNumPr,'function');calls.push(['commit']);return true;}};
+ const calls=[],stored={};
+ const style={GetName:()=> 'Amostra',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"test"}',GetTextPr:()=>({}),GetParaPr:()=>({ParaPr:{},SetNumPr(v){calls.push([v?'bind':'remove',v?true:null]);this.ParaPr.NumPr=v?{NumId:'created'}:undefined;return true;}}),SetParaPr:p=>{assert.equal(typeof p.SetNumPr,'function');Object.assign(stored,p.ParaPr);calls.push(['commit']);return true;}};
  const num={GetLevel:i=>({SetCustomType:(...a)=>{calls.push(['format',i,...a]);return true},SetStart:()=>true,SetSuff:()=>true,SetRestart:()=>true,GetParaPr:()=>({SetIndLeft:()=>true,SetIndFirstLine:()=>true}),GetTextPr:()=>({SetFontFamily:()=>true}),LinkWithStyle:s=>{calls.push(['link',i]);assert.equal(s,style);return true;}})};
  const nativeLevels=Array.from({length:9},()=>({PStyle:undefined,Copy(){return {...this}},GetPStyle(){return this.PStyle},SetPStyle(id){this.PStyle=id}}));
  num.Num={GetId:()=> 'created',GetLvl:i=>nativeLevels[i],SetLvl:(copy,i)=>{nativeLevels[i]=copy;calls.push(['link',i]);}};
  const doc={GetStyle:()=>style,GetAllStyles:()=>[],GetAllParagraphs:()=>[],CreateNumbering:t=>{calls.push(['create',t]);return num;}};
  const scope={styleName:'Amostra',styleChanges:{numbering:changes}};
- const context={Api:{GetDocument:()=>doc},Asc:{scope}};
- return {calls,context,doc,run:(preflight=false)=>runInNewContext(source+'\nwriteStyle('+(preflight?'Api,Asc.scope':'')+')',context)};
+ const context={Api:{GetDocument:()=>doc},AscWord:{NumPr:class{constructor(id,lvl){this.NumId=id;this.Lvl=lvl;}}},Asc:{scope}};
+ return {calls,stored,context,doc,run:(preflight=false)=>runInNewContext(source+'\nwriteStyle('+(preflight?'Api,Asc.scope':'')+')',context)};
 }
 test('create is validated without allocating numbering; commit uses native creation and binding',()=>{
  const f=fixture({create:'numbered',id:'__new__',level:0,levels:levels()});
@@ -21,7 +21,7 @@ test('create is validated without allocating numbering; commit uses native creat
  assert.equal(f.run().saved,true);assert.deepEqual(f.calls[0],['create','numbered']);assert.ok(f.calls.some(call=>call[0]==='link'&&call[1]===0));assert.deepEqual(f.calls.at(-1),['commit']);
 });
 test('removing a style binding commits detached ParaPr without deleting the shared list',()=>{
- const f=fixture({remove:true});assert.equal(f.run().saved,true);assert.deepEqual(f.calls,[['remove',null],['commit']]);
+ const f=fixture({remove:true});assert.equal(f.run().saved,true);assert.deepEqual(f.calls,[['commit']]);assert.equal(f.stored.NumPr.NumId,0);
 });
 test('invalid references and marker formatting fail before native creation',()=>{
  for(const patch of [{listText:'%9.'},{markerSize:-2},{markerColor:'red'},{listFormat:'bogus'}]){

@@ -3,58 +3,85 @@
  */
 (function(window) {
     'use strict';
-    var profiles = new WeakMap();
-    var opticalProfiles = new WeakMap();
     var documents = new WeakMap();
     var paragraphs = new WeakMap();
     var opticalMeasurer = null;
     var zeroOptical={left:0,right:0,inkLeft:0,inkRight:0};
-    var name = 'ParagraphComposer';
+    var styleFields = ['ParagraphComposer','OpticalMarginAlignment'];
+    var enabledProfile = {enabled:true}, disabledProfile = {enabled:false};
 
+    // Document metadata transports style rules only. Layout reads compiled
+    // CParaPr, so it follows the engine's existing inheritance and history.
     function decode(raw, present) {
-        if (!present && (raw === null || raw === undefined)) return {enabled:false, unsupported:false};
+        if (!present && (raw === null || raw === undefined)) return {version:0,styles:[],unsupported:false};
         try {
-            var value = JSON.parse(raw);
-            if (value && value.version === 1 && typeof value.enabled === 'boolean')
-                return {enabled:value.enabled, unsupported:false};
-        } catch (error) { /* Preserve foreign/invalid metadata; use native layout. */ }
-        return {enabled:false, unsupported:true};
+            if (typeof raw !== 'string' || raw.length>2097152) throw Error('Invalid profile');
+            var value=JSON.parse(raw);
+            if (value && value.version===1 && typeof value.enabled==='boolean')
+                return {version:1,enabled:value.enabled,unsupported:false};
+            if (!value || value.version!==2 || !Array.isArray(value.styles) || value.styles.length>10000) throw Error('Invalid style profile');
+            var seen=new Set();
+            if (value.styles.some(function(entry) {
+                if (!entry || typeof entry.id!=='string' || !entry.id || entry.id.length>256
+                    || typeof entry.enabled!=='boolean' || seen.has(entry.id)) return true;
+                seen.add(entry.id);return false;
+            })) throw Error('Invalid style identities');
+            return {version:2,styles:value.styles,unsupported:false};
+        } catch (error) { return {unsupported:true}; }
     }
-    function readProfile(doc, propertyName, store, properties) {
-        properties = properties || (doc.CustomProperties ? doc.CustomProperties.getAllProperties() : []);
-        var property = null;
-        for (var i = 0; i < properties.length; ++i) {
-            if (properties[i].asc_getName() === propertyName) { property = properties[i]; break; }
-        }
-        var previous = store.get(doc);
-        if (previous && previous.property === property) return previous.value;
-        var value = decode(property ? property.asc_getValue() : null, !!property);
-        store.set(doc, {property:property, value:value});
-        return value;
+    function readProfile(doc, name) {
+        var properties=doc.CustomProperties ? doc.CustomProperties.getAllProperties() : [];
+        for (var i=0;i<properties.length;++i)
+            if (properties[i].asc_getName()===name) return decode(properties[i].asc_getValue(),true);
+        return decode(null);
     }
-    function settings(doc) { return readProfile(doc,name,profiles); }
-    function opticalSettings(doc) { return readProfile(doc,'OpticalMarginAlignment',opticalProfiles); }
-    function bothSettings(doc) {
-        var props=doc.CustomProperties ? doc.CustomProperties.getAllProperties() : [];
-        return {composer:readProfile(doc,name,profiles,props),optical:readProfile(doc,'OpticalMarginAlignment',opticalProfiles,props)};
-    }
-    function applySettings(doc, composer, optical) {
-        var changes=[];
-        [[name,composer,settings(doc)],['OpticalMarginAlignment',optical,opticalSettings(doc)]].forEach(function(entry) {
-            if (entry[1] === undefined) return;
-            if (typeof entry[1] !== 'boolean') throw Error('Configuração de composição inválida.');
-            if (entry[2].unsupported) throw Error('Configuração de composição incompatível.');
-            if (entry[1] !== entry[2].enabled) changes.push(entry);
+    function prepare(doc) {
+        if (!doc.CustomProperties) return;
+        var styles=doc.GetStyles().Style;
+        styleFields.forEach(function(field) {
+            var profile=readProfile(doc,field);
+            if (profile.unsupported) return; // Keep foreign/invalid metadata literal.
+            var entries=Object.keys(styles).sort().filter(function(id) {
+                return styles[id].Get_Type()===1 && typeof styles[id].ParaPr[field]==='boolean';
+            }).map(function(id) { return {id:id,enabled:styles[id].ParaPr[field]}; });
+            if (!entries.length && profile.version===0) return;
+            AscCommon.History.TurnOff();
+            try { doc.CustomProperties.AddProperty(field,AscCommon.c_oVariantTypes.vtLpwstr,JSON.stringify({version:2,styles:entries})); }
+            finally { AscCommon.History.TurnOn(); }
         });
-        if (!changes.length || doc.IsSelectionLocked(AscCommon.changestype_CustomPr,null)) return false;
-        doc.StartAction(AscDFH.historydescription_CustomProperties_Add);
-        try {
-            changes.forEach(function(entry) {
-                doc.CustomProperties.AddProperty(entry[0],AscCommon.c_oVariantTypes.vtLpwstr,JSON.stringify({version:1,enabled:entry[1]}));
+    }
+    function restore(doc, sourceStyles) {
+        if (!doc.CustomProperties) return;
+        var styles=doc.GetStyles();
+        styleFields.forEach(function(field) {
+            var profile=readProfile(doc,field);
+            if (profile.version===0) return;
+            if (profile.version===1) {
+                // Legacy document activation also covered native default styles
+                // that the file omitted; migrate every registered paragraph style.
+                Object.keys(styles.Style).forEach(function(id) {
+                    var style=styles.Style[id];
+                    if (style.Get_Type()===1) style.ParaPr[field]=profile.enabled;
+                });
+                return;
+            }
+            // Deserialization precedes initial layout; no author action is made.
+            Object.keys(sourceStyles).forEach(function(id) {
+                var style=sourceStyles[id] && sourceStyles[id].style;
+                if (style && styles.Get(style.Get_Id())===style && style.Get_Type()===1)
+                    style.ParaPr[field]=undefined;
             });
-            doc.Recalculate();
-        } finally { doc.FinalizeAction(true); }
-        return true;
+            if (profile.version!==2) return;
+            profile.styles.forEach(function(entry) {
+                var style=sourceStyles[entry.id] && sourceStyles[entry.id].style;
+                if (style && styles.Get(style.Get_Id())===style && style.Get_Type()===1)
+                    style.ParaPr[field]=entry.enabled;
+            });
+        });
+    }
+    function configuration(pr) {
+        return {composer:pr.ParagraphComposer===true ? enabledProfile : disabledProfile,
+            optical:pr.OpticalMarginAlignment===true ? enabledProfile : disabledProfile};
     }
     // Profile 1: conservative optical fractions of the shaped ink, bounded by
     // its advance and half an em. These are our profile, not imported tables.
@@ -136,20 +163,9 @@
         }
         return opticalMeasure(units[from].item,cache,advance);
     }
-    function setEnabled(doc, enabled) {
-        if (typeof enabled !== 'boolean') throw Error('Invalid paragraph composer setting');
-        var current = settings(doc);
-        if (current.unsupported) throw Error('Configuração de composição incompatível.');
-        if (current.enabled === enabled) return false;
-        doc.AddCustomProperty(name, AscCommon.c_oVariantTypes.vtLpwstr,
-            JSON.stringify({version:1, enabled:enabled}));
-        var applied = settings(doc).enabled === enabled;
-        if (applied) doc.Recalculate();
-        return applied;
-    }
     function documentState(doc) {
         var state = documents.get(doc);
-        if (!state) { var config=bothSettings(doc);state = {profile:config.composer, optical:config.optical, plans:0, hits:0, composed:0, shapes:0, shapeChars:0, measurements:0, opticalMeasurements:0, points:0, shapeHits:0, planHits:0, reasons:{}}; documents.set(doc,state); }
+        if (!state) { state = { plans:0, hits:0, composed:0, shapes:0, shapeChars:0, measurements:0, opticalMeasurements:0, points:0, shapeHits:0, planHits:0, reasons:{}}; documents.set(doc,state); }
         return state;
     }
     // Speculative widths are scoped to a native recalculation and font streams.
@@ -168,22 +184,14 @@
         return state.measureCache;
     }
     function checkMeasures(doc) { measureCache(doc); }
-    function sync(doc) {
-        clearMeasures(doc);
-        var state = documentState(doc), config=bothSettings(doc),profile=config.composer;
-        var optical=config.optical;
-        var changed = state.profile.enabled !== profile.enabled || state.optical.enabled !== optical.enabled;
-        state.profile = profile;state.optical=optical;
-        if (changed) doc.RecalcInfo.Set_NeedRecalculateFromStart(true);
-        return changed;
-    }
+    function sync(doc) { clearMeasures(doc); return false; }
     function reason(doc, key) {
         var state = documentState(doc);
         state.reasons[key] = (state.reasons[key] || 0) + 1;
     }
     function eligible(paragraph, pr, profile, optical) {
         var doc = paragraph.GetLogicDocument();
-        if (!doc || (!(profile || settings(doc)).enabled && !(optical || opticalSettings(doc)).enabled) || paragraph.Parent !== doc
+        if (!doc || (!(profile ? profile.enabled : pr.ParagraphComposer===true) && !(optical ? optical.enabled : pr.OpticalMarginAlignment===true)) || paragraph.Parent !== doc
             || paragraph.GetTopDocumentContent() !== doc || paragraph.IsTableCellContent()
             || !paragraph.Is_Inline() || paragraph.Get_SectionPr()
             || pr.Bidi || (pr.Jc !== AscCommon.align_Left && pr.Jc !== AscCommon.align_Justify)
@@ -404,8 +412,8 @@
         wrap.ComposerLine = null;
         var doc=paragraph.GetLogicDocument();
         if (!doc) return;
-        var config=bothSettings(doc),profile=config.composer,optical=config.optical;
-        if (!eligible(paragraph,pr,profile,optical)) return;
+        var config=configuration(pr),profile=config.composer,optical=config.optical;
+        if (!eligible(paragraph,pr,profile,optical)) { paragraphs.delete(paragraph); return; }
         var state=paragraphs.get(paragraph);
         var width = wrap.XLimit - wrap.XStart - pr.Ind.Left - pr.Ind.Right;
         var firstWidth = width - pr.Ind.FirstLine;
@@ -702,8 +710,8 @@
         lines.reverse();
         return {lines:lines,cost:cost};
     }
-    window.AscWord.OpticalMarginAlignment = {settings:opticalSettings,measure:opticalMeasure};
-    window.AscWord.ParagraphComposer = {decode:decode, settings:settings, configuration:bothSettings,setEnabled:setEnabled, applySettings:applySettings, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
+    window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
+    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return styleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
         sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, invalidate:invalidate, beginRange:beginRange, endRange:endRange,
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,reasons:Object.assign({},s.reasons)}; }};

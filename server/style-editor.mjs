@@ -17,12 +17,5 @@ export async function styleEditorPlugin(root, session, origin) {
       config.autostart = ['asc.{3D37F290-C754-4F5A-AB7C-12E533CDBA63}'];
     }
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  try {
-    const state = await readJSON(join(root, 'paragraph-composer', 'state.json'));
-    if (state.ready && state.version === '10.0.0-169' && /^[a-f0-9]{16}$/.test(state.revision)
-      && (state.enabled || state.documents?.includes(session.id))) {
-      config.pluginsData.push(`${origin}/sdkjs-plugins/paragraph-composer/${state.revision}/config.json`);
-    }
-  } catch (error) { if (error.code !== 'ENOENT') throw error; }
   return config.pluginsData.length ? config : undefined;
 }

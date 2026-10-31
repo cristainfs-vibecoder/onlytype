@@ -29,3 +29,10 @@ export function insertNumberingToken(display, start, end, level) {
   const next = display.slice(0, start) + token + display.slice(end);
   return { display: next, native: parseNumberingText(next), cursor: start + token.length };
 }
+
+export function numberingKind(list, changes = []) {
+  if (!list) return 'none';
+  const patterns = list.nativeLevels?.map(level => level.lvlText) || list.levels?.map(level => level.listText) || [];
+  for (const change of changes) if (typeof change.text === 'string') patterns[change.index] = change.text;
+  return patterns.some(text => (text?.match(/%[1-9]/g) || []).length > 1) ? 'hierarchy' : 'simple';
+}

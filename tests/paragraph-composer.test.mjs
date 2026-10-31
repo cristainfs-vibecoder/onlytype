@@ -35,19 +35,16 @@ test('selected hyphen breaks obey the native consecutive limit',()=>{
 });
 test('versioned property decoding preserves invalid and future metadata for callers',()=>{
  assert.equal(typeof api.decode,'function');
- assert.deepEqual(JSON.parse(JSON.stringify(api.decode(null))),{enabled:false,unsupported:false});
+ assert.deepEqual(JSON.parse(JSON.stringify(api.decode(null))),{version:0,styles:[],unsupported:false});
  assert.equal(api.decode('{"version":1,"enabled":true}').enabled,true);
  for(const raw of ['invalid','{"version":2,"enabled":true}','{"version":1,"enabled":"yes"}']){
-  const r=api.decode(raw);assert.equal(r.enabled,false);assert.equal(r.unsupported,true);
+  const r=api.decode(raw);assert.equal(r.unsupported,true);
  }
 });
-test('native custom-property apply is one action and unchanged state creates no history',()=>{
- assert.equal(typeof api.setEnabled,'function');
- const props=[];let actions=0,recalculations=0;
- const doc={Recalculate(){recalculations++;},CustomProperties:{getAllProperties:()=>props},AddCustomProperty(name,type,value){actions++;const p={asc_getName:()=>name,asc_getValue:()=>value};const i=props.findIndex(x=>x.asc_getName()===name);if(i<0)props.push(p);else props[i]=p;}};
- assert.equal(api.setEnabled(doc,true),true);assert.equal(actions,1);assert.equal(recalculations,1,'Apply must immediately request native layout');assert.equal(props[0].asc_getName(),'ParagraphComposer');
- assert.equal(api.setEnabled(doc,true),false);assert.equal(actions,1);assert.equal(api.settings(doc).enabled,true);
- api.setEnabled(doc,false);assert.equal(actions,2);assert.equal(api.settings(doc).enabled,false);
+test('document-level activation APIs are absent after moving configuration into styles',()=>{
+ assert.equal(api.setEnabled,undefined);assert.equal(api.applySettings,undefined);assert.equal(api.settings,undefined);
+ const config=api.configuration({ParagraphComposer:true,OpticalMarginAlignment:false});
+ assert.equal(config.composer.enabled,true);assert.equal(config.optical.enabled,false);
 });
 
 test('the native adapter rejects non-body, numbered, bidi and variable-width contexts',()=>{
@@ -55,16 +52,16 @@ test('the native adapter rejects non-body, numbered, bidi and variable-width con
  const doc={CustomProperties:{getAllProperties:()=>[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":true}'}]},GetDocumentSettings:()=>({}),DrawingObjects:{drawingObjects:[]}};
  const section={GetColumnCount:()=>1,GetGutter:()=>0};
  const p={Parent:doc,GetLogicDocument:()=>doc,GetTopDocumentContent:()=>doc,IsTableCellContent:()=>false,Is_Inline:()=>true,Get_SectionPr:()=>undefined,Get_SectPr:()=>section,Content:[]};
- const pr={Jc:0,Bidi:false};
+ const pr={Jc:0,Bidi:false,ParagraphComposer:true};
  assert.equal(api.eligible(p,pr),true);
- for(const bad of [{Jc:2,Bidi:false},{Jc:0,Bidi:true},{Jc:0,NumPr:{NumId:1}}])assert.equal(api.eligible(p,bad),false);
+ for(const bad of [{Jc:2,Bidi:false},{Jc:0,Bidi:true},{Jc:0,NumPr:{NumId:1}}])assert.equal(api.eligible(p,{ParagraphComposer:true,...bad}),false);
  p.IsTableCellContent=()=>true;assert.equal(api.eligible(p,pr),false);p.IsTableCellContent=()=>false;
  section.GetColumnCount=()=>2;assert.equal(api.eligible(p,pr),false);
 });
-test('document setting changes request native repagination once, including undo to absence',()=>{
+test('legacy metadata does not become a live global layout switch',()=>{
  assert.equal(typeof api.sync,'function');let raw=null,requests=0;
  const doc={CustomProperties:{getAllProperties:()=>raw===null?[]:[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=>raw}]},RecalcInfo:{Set_NeedRecalculateFromStart:()=>requests++}};
- assert.equal(api.sync(doc),false);raw='{"version":1,"enabled":true}';assert.equal(api.sync(doc),true);assert.equal(api.sync(doc),false);raw=null;assert.equal(api.sync(doc),true);assert.equal(requests,2);
+ assert.equal(api.sync(doc),false);raw='{"version":1,"enabled":true}';assert.equal(api.sync(doc),false);assert.equal(api.sync(doc),false);raw=null;assert.equal(api.sync(doc),false);assert.equal(requests,0);
 });
 
 test('whole-paragraph composition bypasses only the incompatible native fast-range path',async()=>{
@@ -106,7 +103,7 @@ test('native planner agrees with exhaustive partitions on independently scored s
 test('an existing null-valued metadata property is incompatible, not absent',()=>{
  const property={asc_getName:()=> 'ParagraphComposer',asc_getValue:()=>null};let writes=0;
  const doc={CustomProperties:{getAllProperties:()=>[property]},AddCustomProperty(){writes++;},Recalculate(){}};
- assert.equal(api.settings(doc).unsupported,true);assert.throws(()=>api.setEnabled(doc,true));assert.equal(writes,0);
+ assert.equal(api.compatible(doc,'ParagraphComposer'),false);assert.equal(writes,0);
 });
 
 test('a planned final line is rejected if the native run stopped before the paragraph end',()=>{
@@ -123,7 +120,7 @@ function nativeFixture(text,hyphenEvery=0){
  for(let i=0;i<text.length;i++){const c=text[i];run.Content.push({Type:c===' '?2:1,GetCodePoint:()=>c.codePointAt(0),GetWidth:()=>1,getBidiType:()=>0,ResetTemporaryGrapheme(){},ResetTemporaryHyphenAfter(){},ResetCondensedWidth(){},IsSpaceAfter:()=>false,IsSpaceBefore:()=>false,CanBeAtEndOfLine:()=>c!=='(',CanBeAtBeginOfLine:()=>c!==')',isHyphenAfter:()=>!!hyphenEvery&&(i+1)%hyphenEvery===0,IsLigatureContinue:()=>false});}
  run.Content.push({Type:3});let shapes=0;
  const doc={CustomProperties:{getAllProperties:()=>[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":true}'}]},DrawingObjects:{drawingObjects:[]}};
- const pr={Jc:0,Ind:{Left:0,Right:0,FirstLine:0}};
+ const pr={Jc:0,ParagraphComposer:true,Ind:{Left:0,Right:0,FirstLine:0}};
  const p={Parent:doc,GetLogicDocument:()=>doc,GetTopDocumentContent:()=>doc,IsTableCellContent:()=>false,Is_Inline:()=>true,Get_SectionPr:()=>undefined,Get_SectPr:()=>({GetColumnCount:()=>1,GetGutter:()=>0}),Content:[run],ShapeTextInRange(){shapes++;},Get_CompiledPr2:()=>({ParaPr:pr})};
  const wrap={XStart:0,XLimit:40,XEnd:40,X:0,Line:0,Range:0,RangesCount:0,autoHyphenation:!!hyphenEvery,autoHyphenLimit:0,hyphenationZone:0,isAutoHyphenation:()=>!!hyphenEvery,getAutoHyphenWidth:()=>1};
  return{p,pr,wrap,shapes:()=>shapes};
@@ -326,9 +323,10 @@ test('native metric buffers use bounded double and index storage without changin
  const reference=await import('./fixtures/paragraph-composer-reference.mjs');assert.equal(JSON.stringify(f.wrap.ComposerLine.state.plan),JSON.stringify(reference.solve(reference.nativeInput(m,f.wrap,f.pr))));
 });
 
-test('a cached native line checks document properties once and observes replacement',()=>{
- const f=nativeFixture('aaa bbb ccc ddd'),doc=f.p.GetLogicDocument();let properties=doc.CustomProperties.getAllProperties(),reads=0;
- doc.CustomProperties.getAllProperties=()=>{reads++;return properties.slice();};api.beginRange(f.p,f.wrap,f.pr);reads=0;
- for(let i=0;i<100;i++)api.beginRange(f.p,f.wrap,f.pr);assert.equal(reads,100,'do not copy the property array twice per cached line');
- properties=[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":false}'}];api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine,null,'property replacement is still observed');
+test('cached lines read compiled style flags without reading document metadata and observe style replacement',()=>{
+ const f=nativeFixture('aaa bbb ccc ddd'),doc=f.p.GetLogicDocument();let reads=0;
+ doc.CustomProperties.getAllProperties=()=>{reads++;throw Error('metadata read in layout');};api.beginRange(f.p,f.wrap,f.pr);
+ for(let i=0;i<100;i++)api.beginRange(f.p,f.wrap,f.pr);assert.equal(reads,0);
+ f.pr.ParagraphComposer=false;api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine,null);
+ f.pr.ParagraphComposer=true;api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);
 });

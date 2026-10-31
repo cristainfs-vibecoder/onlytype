@@ -17,8 +17,6 @@ await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/s
   .catch(error => console.error(`Extensão de estilos indisponível: ${error.message}`));
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/style-panel.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Painel de estilos indisponível: ${error.message}`));
-await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extensions/paragraph-composer/install.mjs', import.meta.url)), 'sync'], { timeout: 30000 })
-  .catch(error => console.error(`Composição indisponível: ${error.message}`));
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/grid.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Grade de referência indisponível: ${error.message}`));
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extensions/notes/install.mjs', import.meta.url)), 'sync'], { timeout: 30000 });
