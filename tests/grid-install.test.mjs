@@ -27,7 +27,7 @@ async function fixture(context) {
   let patch = await readFile(join(root, 'extensions/grid/patch.mjs'), 'utf8');
   for (const key of Object.keys(sources)) patch = patch.replace(hashes[key], digest(sources[key]));
   const maintainedSources = { sdkMaintained: 'sdk-maintained-main', sdkMinMaintained: 'sdk-maintained-min', sdkMaintainedPrevious: 'sdk-maintained-previous-main',
-    sdkContextualSpacing: 'sdk-spacing-current', sdkMinContextualSpacing: 'sdk-spacing-common', sdkFontFeatures: 'sdk-font-current', sdkFontFeaturesPrevious: 'sdk-font-previous', sdkMinFontFeatures: 'sdk-font-common' };
+    sdkParagraphComposer: 'sdk-composer-current', sdkMinParagraphComposer: 'sdk-composer-common', sdkContextualSpacing: 'sdk-spacing-current', sdkMinContextualSpacing: 'sdk-spacing-common', sdkFontFeatures: 'sdk-font-current', sdkFontFeaturesPrevious: 'sdk-font-previous', sdkMinFontFeatures: 'sdk-font-common' };
   for (const [key, source] of Object.entries(maintainedSources)) if (hashes[key]) patch = patch.replace(hashes[key], digest(source));
   await writeFile(join(root, 'extensions/grid/patch.mjs'), patch);
   const asset = key => join(root, 'engine', paths[key]);
@@ -304,4 +304,18 @@ test('contextual spacing SDK uses its exact pair and rejects a mixed previous co
   state.built['sdk-all-min.js'] = digest(setup.maintainedSources.sdkMinFontFeatures);
   await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify(state));
   await assert.rejects(setup.run('sync'), /SDK incompatível/);
+});
+
+
+test('paragraph composer SDK preserves the grid only for its verified exact pair', async context => {
+  const setup = await fixture(context);
+  const main=setup.maintainedSources.sdkParagraphComposer,min=setup.maintainedSources.sdkMinParagraphComposer;
+  await writeFile(setup.asset('sdk'),main);await writeFile(setup.asset('sdkMin'),min);
+  await mkdir(join(setup.root,'data/contextual-indent'),{recursive:true});
+  const state={enabled:true,installing:false,version:'10.0.0-169',fontFeaturesRevision:'a'.repeat(64),built:{'sdk-all.js':digest(main),'sdk-all-min.js':digest(min)}};
+  await writeFile(join(setup.root,'data/contextual-indent/state.json'),JSON.stringify(state));
+  await setup.run('enable');assert.equal((await setup.state()).ready,true);
+  await writeFile(setup.asset('sdkMin'),'unknown');state.built['sdk-all-min.js']=digest('unknown');
+  await writeFile(join(setup.root,'data/contextual-indent/state.json'),JSON.stringify(state));
+  await assert.rejects(setup.run('sync'),/SDK incompatível/);
 });

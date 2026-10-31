@@ -1,0 +1,1790 @@
+{
+  "date": "2026-10-31",
+  "scope": "PR único: compositor e alinhamento ótico independentes por estilo; frontend integral aprovado; tracking/posição do marcador e Nenhuma herdado",
+  "productionUpdated": false,
+  "sdk": {
+    "version": "10.0.0-169",
+    "upstream": "3679e0375a758d7dc59d31337a45461be3525ed8",
+    "sdkAllSHA256": "d56ffb2c1d7f4df212ad8a8009357a4b93a0f0ac8e92f4fba93034685d1cdc35",
+    "sdkMinSHA256": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b",
+    "nativeRevision": "6f28c91052527a82e635b2baa595d232a5359d950194f430947f71b7a9fd9355",
+    "dialog": "79ddc1ddc11ea621",
+    "panel": "5ae65e411e06148e"
+  },
+  "verification": {
+    "portableTests": 741,
+    "configuredTests": 741,
+    "failures": 0,
+    "skipped": 0,
+    "localProfileFilesRestored": 27,
+    "reviewedNonDocPathsMatchIndex": 80,
+    "strictBuildPassed": true,
+    "codexCLIReadOnlyRounds": 3,
+    "finalReviewFocusedTests": 72,
+    "finalReviewConcreteBlockers": 0,
+    "rollbackAndReinstallVerified": true,
+    "globalActivationSetterAbsent": true
+  },
+  "quality": {
+    "pass": true,
+    "paragraphs": [
+      {
+        "paragraph": 0,
+        "profile": "11",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 1,
+        "profile": "11",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 2,
+        "profile": "00",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 3,
+        "profile": "01",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 4,
+        "profile": "10",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 5,
+        "profile": "00",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 6,
+        "profile": "11",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 7,
+        "profile": "11",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 8,
+        "profile": "00",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 9,
+        "profile": "01",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 10,
+        "profile": "10",
+        "lines": 5,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 11,
+        "profile": "00",
+        "lines": 6,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 12,
+        "profile": "11",
+        "lines": 1,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 13,
+        "profile": "11",
+        "lines": 1,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 14,
+        "profile": "00",
+        "lines": 1,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 15,
+        "profile": "01",
+        "lines": 1,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 16,
+        "profile": "10",
+        "lines": 1,
+        "maxOriginErrorMM": 0.0
+      },
+      {
+        "paragraph": 17,
+        "profile": "00",
+        "lines": 1,
+        "maxOriginErrorMM": 0.0
+      }
+    ],
+    "referenceSDK": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+    "textBreaksPagesOriginsEqual": true
+  },
+  "performanceProtocol": {
+    "frozenBeforeFormalCollection": true,
+    "candidateSDK": "d56ffb2c1d7f4df212ad8a8009357a4b93a0f0ac8e92f4fba93034685d1cdc35",
+    "referenceSDK": "b2bb8ffc54458fa7365dd85852192c05aa99c426ed31d5d2f1a25f2496ae8fc9",
+    "corpus": [
+      "Long",
+      "Typical",
+      "Large"
+    ],
+    "editing": {
+      "blocks": 6,
+      "alternation": "both off / both on",
+      "editsAndUndosPerBlock": 20,
+      "warmupsPerBlock": 2,
+      "samplesPerArm": 60,
+      "median": "mean of middle two for even n",
+      "p95": "empirical order statistic ceil(0.95*n)",
+      "additionalMedianLimitMs": 16.7,
+      "additionalP95LimitMs": 33.4,
+      "hotP95LimitMs": 100,
+      "maxActionMs": 1000
+    },
+    "openingPDFActivation": {
+      "medianLimit": "comparable reference * 1.3 + 250 ms",
+      "maxOperationMs": 60000
+    },
+    "opening": {
+      "warmupsPerArm": 1,
+      "formalSamplesPerArm": 3,
+      "earlyNativeCallbackRequired": true,
+      "clock": "API preparation + editor timeOrigin/layout completion/two-RAF epoch minus host timeOrigin; automation excluded"
+    },
+    "paint": "opportunity after two RAF; no claim of physical pixel presentation",
+    "conditions": "Mesmo computador, instância única de testes, fontes instaladas e cache aquecido; um editor/operador, sem benchmark/build/conversor concorrente; amostras inválidas preservadas separadamente.",
+    "version": 2,
+    "activationClarification": {
+      "basis": "Independent methodological review blinded to collected values",
+      "reference": "same d56 SetParaPr action with both fields explicitly false",
+      "initialState": "both owned fields undefined and effective false before every arm; reset outside timed action",
+      "mutationProof": "history index increments exactly one and recalc id advances; explicit false is distinct from undefined",
+      "sampling": "six alternating false/true targets per document; previous activation values retained as diagnostic, not gate evidence",
+      "thresholdsUnchanged": true,
+      "frozenBeforeReplacementActivationCohort": true
+    },
+    "openingPDFReference": "d56-off same operation; b2b same-state temporal guardrail collected separately"
+  },
+  "editing": [
+    {
+      "document": "Long",
+      "metric": "editSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 26.849999994039536,
+      "p95Ms": 27.600000023841858,
+      "maxMs": 28.099999994039536,
+      "additionalMedianMs": 14.749999985098839,
+      "additionalP95Ms": 14.300000041723251,
+      "pass": true
+    },
+    {
+      "document": "Long",
+      "metric": "undoSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 34.95000000298023,
+      "p95Ms": 35.79999998211861,
+      "maxMs": 61.599999994039536,
+      "additionalMedianMs": 13.600000008940697,
+      "additionalP95Ms": 13.099999964237213,
+      "pass": true
+    },
+    {
+      "document": "Long",
+      "metric": "navigationSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 1.4000000059604645,
+      "p95Ms": 1.699999988079071,
+      "maxMs": 1.7000000178813934,
+      "additionalMedianMs": 0,
+      "additionalP95Ms": -0.6000000238418579,
+      "pass": true
+    },
+    {
+      "document": "Long",
+      "metric": "editPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 32.60000002384186,
+      "p95Ms": 38.30000001192093,
+      "maxMs": 58.5,
+      "additionalMedianMs": -0.5999999642372131,
+      "additionalP95Ms": 4.000000029802322,
+      "pass": true
+    },
+    {
+      "document": "Long",
+      "metric": "undoPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 51,
+      "p95Ms": 54,
+      "maxMs": 84.40000000596046,
+      "additionalMedianMs": 13.950000002980232,
+      "additionalP95Ms": 14.300000011920929,
+      "pass": true
+    },
+    {
+      "document": "Long",
+      "metric": "navigationPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 32.24999998509884,
+      "p95Ms": 33.80000001192093,
+      "maxMs": 33.900000005960464,
+      "additionalMedianMs": 3.149999961256981,
+      "additionalP95Ms": 1.5,
+      "pass": true
+    },
+    {
+      "document": "Typical",
+      "metric": "editSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 5,
+      "p95Ms": 5.4000000059604645,
+      "maxMs": 5.5,
+      "additionalMedianMs": 2.199999988079071,
+      "additionalP95Ms": 2.0000000298023224,
+      "pass": true
+    },
+    {
+      "document": "Typical",
+      "metric": "undoSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 14.5,
+      "p95Ms": 15.5,
+      "maxMs": 15.799999982118607,
+      "additionalMedianMs": 1.800000011920929,
+      "additionalP95Ms": 1.699999988079071,
+      "pass": true
+    },
+    {
+      "document": "Typical",
+      "metric": "navigationSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 1.5,
+      "p95Ms": 1.699999988079071,
+      "maxMs": 1.800000011920929,
+      "additionalMedianMs": 0,
+      "additionalP95Ms": -0.20000001788139343,
+      "pass": true
+    },
+    {
+      "document": "Typical",
+      "metric": "editPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 33.099999994039536,
+      "p95Ms": 34.29999998211861,
+      "maxMs": 35.099999994039536,
+      "additionalMedianMs": 0.04999999701976776,
+      "additionalP95Ms": 0.7999999821186066,
+      "pass": true
+    },
+    {
+      "document": "Typical",
+      "metric": "undoPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 33.29999999701977,
+      "p95Ms": 40.900000005960464,
+      "maxMs": 42.19999998807907,
+      "additionalMedianMs": -0.4000000059604645,
+      "additionalP95Ms": -0.5,
+      "pass": true
+    },
+    {
+      "document": "Typical",
+      "metric": "navigationPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 33.599999994039536,
+      "p95Ms": 33.79999998211861,
+      "maxMs": 34.400000005960464,
+      "additionalMedianMs": 1.2000000029802322,
+      "additionalP95Ms": -2.9802322387695312e-08,
+      "pass": true
+    },
+    {
+      "document": "Large",
+      "metric": "editSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 4.9000000059604645,
+      "p95Ms": 5.0999999940395355,
+      "maxMs": 5.300000011920929,
+      "additionalMedianMs": 2.199999988079071,
+      "additionalP95Ms": 1.5999999940395355,
+      "pass": true
+    },
+    {
+      "document": "Large",
+      "metric": "undoSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 14.299999982118607,
+      "p95Ms": 15.200000017881393,
+      "maxMs": 15.599999994039536,
+      "additionalMedianMs": 2.2999999821186066,
+      "additionalP95Ms": 2.2000000178813934,
+      "pass": true
+    },
+    {
+      "document": "Large",
+      "metric": "navigationSyncMs",
+      "samplesPerArm": 60,
+      "medianMs": 1.5,
+      "p95Ms": 1.600000023841858,
+      "maxMs": 1.699999988079071,
+      "additionalMedianMs": 0,
+      "additionalP95Ms": 0,
+      "pass": true
+    },
+    {
+      "document": "Large",
+      "metric": "editPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 33.400000005960464,
+      "p95Ms": 41.5,
+      "maxMs": 43.10000002384186,
+      "additionalMedianMs": -7.749999985098839,
+      "additionalP95Ms": -1.2000000178813934,
+      "pass": true
+    },
+    {
+      "document": "Large",
+      "metric": "undoPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 33.20000001788139,
+      "p95Ms": 40.900000005960464,
+      "maxMs": 41.19999998807907,
+      "additionalMedianMs": 7.700000017881393,
+      "additionalP95Ms": -0.20000001788139343,
+      "pass": true
+    },
+    {
+      "document": "Large",
+      "metric": "navigationPaintOpportunityMs",
+      "samplesPerArm": 60,
+      "medianMs": 32.79999999701977,
+      "p95Ms": 34.80000001192093,
+      "maxMs": 35.099999994039536,
+      "additionalMedianMs": -0.04999999701976776,
+      "additionalP95Ms": 1.4000000059604645,
+      "pass": true
+    }
+  ],
+  "operations": [
+    {
+      "operation": "activation",
+      "doc": "Long",
+      "off": {
+        "samples": 3,
+        "medianMs": 33.29999998211861,
+        "p95Ms": 37.80000001192093,
+        "maxMs": 37.80000001192093
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 50.5,
+        "p95Ms": 50.599999994039536,
+        "maxMs": 50.599999994039536
+      },
+      "limitMs": 293.2899999767542,
+      "pass": true
+    },
+    {
+      "operation": "opening",
+      "doc": "Long",
+      "off": {
+        "samples": 3,
+        "medianMs": 1171.923828125,
+        "p95Ms": 1183.46240234375,
+        "maxMs": 1183.46240234375
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 1210.15380859375,
+        "p95Ms": 1218.12158203125,
+        "maxMs": 1218.12158203125
+      },
+      "limitMs": 1773.5009765625,
+      "pass": true
+    },
+    {
+      "operation": "opening-historical-guardrail",
+      "doc": "Long",
+      "on": false,
+      "reference": {
+        "samples": 3,
+        "medianMs": 1168.813720703125,
+        "p95Ms": 1228.471923828125,
+        "maxMs": 1228.471923828125
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 1171.923828125,
+        "p95Ms": 1183.46240234375,
+        "maxMs": 1183.46240234375
+      },
+      "limitMs": 1769.4578369140625,
+      "pass": true
+    },
+    {
+      "operation": "opening-historical-guardrail",
+      "doc": "Long",
+      "on": true,
+      "reference": {
+        "samples": 3,
+        "medianMs": 1215.77197265625,
+        "p95Ms": 1261.412353515625,
+        "maxMs": 1261.412353515625
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 1210.15380859375,
+        "p95Ms": 1218.12158203125,
+        "maxMs": 1218.12158203125
+      },
+      "limitMs": 1830.5035644531251,
+      "pass": true
+    },
+    {
+      "operation": "pdf",
+      "doc": "Long",
+      "off": {
+        "samples": 3,
+        "medianMs": 603.4661520025111,
+        "p95Ms": 615.7598629943095,
+        "maxMs": 615.7598629943095
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 658.4455900010653,
+        "p95Ms": 661.7929319982068,
+        "maxMs": 661.7929319982068
+      },
+      "limitMs": 1034.5059976032644,
+      "pass": true
+    },
+    {
+      "operation": "pdf-historical-guardrail",
+      "doc": "Long",
+      "on": false,
+      "reference": {
+        "samples": 3,
+        "medianMs": 594.8986779985717,
+        "p95Ms": 595.0932599953376,
+        "maxMs": 595.0932599953376
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 603.4661520025111,
+        "p95Ms": 615.7598629943095,
+        "maxMs": 615.7598629943095
+      },
+      "limitMs": 1023.3682813981432,
+      "pass": true
+    },
+    {
+      "operation": "pdf-historical-guardrail",
+      "doc": "Long",
+      "on": true,
+      "reference": {
+        "samples": 3,
+        "medianMs": 651.7180649971124,
+        "p95Ms": 655.9754530026112,
+        "maxMs": 655.9754530026112
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 658.4455900010653,
+        "p95Ms": 661.7929319982068,
+        "maxMs": 661.7929319982068
+      },
+      "limitMs": 1097.233484496246,
+      "pass": true
+    },
+    {
+      "operation": "activation",
+      "doc": "Typical",
+      "off": {
+        "samples": 3,
+        "medianMs": 265.89999997615814,
+        "p95Ms": 266.19999998807907,
+        "maxMs": 266.19999998807907
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 366,
+        "p95Ms": 366.2999999821186,
+        "maxMs": 366.2999999821186
+      },
+      "limitMs": 595.6699999690056,
+      "pass": true
+    },
+    {
+      "operation": "opening",
+      "doc": "Typical",
+      "off": {
+        "samples": 3,
+        "medianMs": 1584.013671875,
+        "p95Ms": 1646.406005859375,
+        "maxMs": 1646.406005859375
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 1719.667236328125,
+        "p95Ms": 1734.37060546875,
+        "maxMs": 1734.37060546875
+      },
+      "limitMs": 2309.2177734375,
+      "pass": true
+    },
+    {
+      "operation": "opening-historical-guardrail",
+      "doc": "Typical",
+      "on": false,
+      "reference": {
+        "samples": 3,
+        "medianMs": 1667.9033203125,
+        "p95Ms": 1753.009521484375,
+        "maxMs": 1753.009521484375
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 1584.013671875,
+        "p95Ms": 1646.406005859375,
+        "maxMs": 1646.406005859375
+      },
+      "limitMs": 2418.27431640625,
+      "pass": true
+    },
+    {
+      "operation": "opening-historical-guardrail",
+      "doc": "Typical",
+      "on": true,
+      "reference": {
+        "samples": 3,
+        "medianMs": 1716.581298828125,
+        "p95Ms": 1763.15087890625,
+        "maxMs": 1763.15087890625
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 1719.667236328125,
+        "p95Ms": 1734.37060546875,
+        "maxMs": 1734.37060546875
+      },
+      "limitMs": 2481.5556884765624,
+      "pass": true
+    },
+    {
+      "operation": "pdf",
+      "doc": "Typical",
+      "off": {
+        "samples": 3,
+        "medianMs": 1104.9834829973406,
+        "p95Ms": 1197.578335995786,
+        "maxMs": 1197.578335995786
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 1216.637934994651,
+        "p95Ms": 1220.8973710003193,
+        "maxMs": 1220.8973710003193
+      },
+      "limitMs": 1686.4785278965428,
+      "pass": true
+    },
+    {
+      "operation": "pdf-historical-guardrail",
+      "doc": "Typical",
+      "on": false,
+      "reference": {
+        "samples": 3,
+        "medianMs": 1111.4543049989152,
+        "p95Ms": 1126.1217610008316,
+        "maxMs": 1126.1217610008316
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 1104.9834829973406,
+        "p95Ms": 1197.578335995786,
+        "maxMs": 1197.578335995786
+      },
+      "limitMs": 1694.8905964985897,
+      "pass": true
+    },
+    {
+      "operation": "pdf-historical-guardrail",
+      "doc": "Typical",
+      "on": true,
+      "reference": {
+        "samples": 3,
+        "medianMs": 1209.5497800037265,
+        "p95Ms": 1210.0597729950096,
+        "maxMs": 1210.0597729950096
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 1216.637934994651,
+        "p95Ms": 1220.8973710003193,
+        "maxMs": 1220.8973710003193
+      },
+      "limitMs": 1822.4147140048444,
+      "pass": true
+    },
+    {
+      "operation": "activation",
+      "doc": "Large",
+      "off": {
+        "samples": 3,
+        "medianMs": 1280.2000000178814,
+        "p95Ms": 1296.7999999821186,
+        "maxMs": 1296.7999999821186
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 1777,
+        "p95Ms": 1826.0999999940395,
+        "maxMs": 1826.0999999940395
+      },
+      "limitMs": 1914.2600000232458,
+      "pass": true
+    },
+    {
+      "operation": "opening",
+      "doc": "Large",
+      "off": {
+        "samples": 3,
+        "medianMs": 2738.34033203125,
+        "p95Ms": 2765.6748046875,
+        "maxMs": 2765.6748046875
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 3197.950927734375,
+        "p95Ms": 3240.683349609375,
+        "maxMs": 3240.683349609375
+      },
+      "limitMs": 3809.842431640625,
+      "pass": true
+    },
+    {
+      "operation": "opening-historical-guardrail",
+      "doc": "Large",
+      "on": false,
+      "reference": {
+        "samples": 3,
+        "medianMs": 2774.410400390625,
+        "p95Ms": 2792.376220703125,
+        "maxMs": 2792.376220703125
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 2738.34033203125,
+        "p95Ms": 2765.6748046875,
+        "maxMs": 2765.6748046875
+      },
+      "limitMs": 3856.7335205078125,
+      "pass": true
+    },
+    {
+      "operation": "opening-historical-guardrail",
+      "doc": "Large",
+      "on": true,
+      "reference": {
+        "samples": 3,
+        "medianMs": 3242.890380859375,
+        "p95Ms": 3261.236572265625,
+        "maxMs": 3261.236572265625
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 3197.950927734375,
+        "p95Ms": 3240.683349609375,
+        "maxMs": 3240.683349609375
+      },
+      "limitMs": 4465.757495117187,
+      "pass": true
+    },
+    {
+      "operation": "pdf",
+      "doc": "Large",
+      "off": {
+        "samples": 3,
+        "medianMs": 3089.870069998142,
+        "p95Ms": 3090.7427740021376,
+        "maxMs": 3090.7427740021376
+      },
+      "on": {
+        "samples": 3,
+        "medianMs": 3296.377113001654,
+        "p95Ms": 3333.2268279991695,
+        "maxMs": 3333.2268279991695
+      },
+      "limitMs": 4266.831090997584,
+      "pass": true
+    },
+    {
+      "operation": "pdf-historical-guardrail",
+      "doc": "Large",
+      "on": false,
+      "reference": {
+        "samples": 3,
+        "medianMs": 3102.167858996836,
+        "p95Ms": 3162.1696400034125,
+        "maxMs": 3162.1696400034125
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 3089.870069998142,
+        "p95Ms": 3090.7427740021376,
+        "maxMs": 3090.7427740021376
+      },
+      "limitMs": 4282.818216695887,
+      "pass": true
+    },
+    {
+      "operation": "pdf-historical-guardrail",
+      "doc": "Large",
+      "on": true,
+      "reference": {
+        "samples": 3,
+        "medianMs": 3273.5846010036767,
+        "p95Ms": 3275.5104140014737,
+        "maxMs": 3275.5104140014737
+      },
+      "candidate": {
+        "samples": 3,
+        "medianMs": 3296.377113001654,
+        "p95Ms": 3333.2268279991695,
+        "maxMs": 3333.2268279991695
+      },
+      "limitMs": 4505.65998130478,
+      "pass": true
+    }
+  ],
+  "historicalEditing": [
+    {
+      "doc": "Long",
+      "on": false,
+      "metric": "editSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 12.100000023841858,
+        "p95Ms": 13.400000005960464,
+        "maxMs": 14.700000017881392
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 12.100000008940697,
+        "p95Ms": 13.299999982118607,
+        "maxMs": 16.099999994039536
+      },
+      "additionalMedianMs": -1.4901161193847656e-08,
+      "additionalP95Ms": -0.10000002384185791,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": false,
+      "metric": "undoSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 11.599999994039536,
+        "p95Ms": 12.599999994039536,
+        "maxMs": 13
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 21.349999994039536,
+        "p95Ms": 22.700000017881393,
+        "maxMs": 25.599999994039536
+      },
+      "additionalMedianMs": 9.75,
+      "additionalP95Ms": 10.100000023841858,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": false,
+      "metric": "navigationSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 1.5,
+        "p95Ms": 2,
+        "maxMs": 2.300000011920929
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 1.4000000059604645,
+        "p95Ms": 2.300000011920929,
+        "maxMs": 2.699999988079071
+      },
+      "additionalMedianMs": -0.09999999403953552,
+      "additionalP95Ms": 0.30000001192092896,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": false,
+      "metric": "editPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 32.8999999910593,
+        "p95Ms": 35.19999998807907,
+        "maxMs": 36.29999998211861
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.19999998807907,
+        "p95Ms": 34.29999998211861,
+        "maxMs": 74.09999999403954
+      },
+      "additionalMedianMs": 0.29999999701976776,
+      "additionalP95Ms": -0.9000000059604645,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": false,
+      "metric": "undoPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 40.69999998807907,
+        "p95Ms": 42.900000005960464,
+        "maxMs": 43.900000005960464
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 37.04999999701977,
+        "p95Ms": 39.69999998807907,
+        "maxMs": 50.20000001788139
+      },
+      "additionalMedianMs": -3.6499999910593033,
+      "additionalP95Ms": -3.2000000178813934,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": false,
+      "metric": "navigationPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 27.100000008940697,
+        "p95Ms": 35.5,
+        "maxMs": 35.80000001192093
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 29.100000023841858,
+        "p95Ms": 32.30000001192093,
+        "maxMs": 33.099999994039536
+      },
+      "additionalMedianMs": 2.000000014901161,
+      "additionalP95Ms": -3.199999988079071,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": true,
+      "metric": "editSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 26.5,
+        "p95Ms": 27.399999976158146,
+        "maxMs": 27.899999976158146
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 26.849999994039536,
+        "p95Ms": 27.600000023841858,
+        "maxMs": 28.099999994039536
+      },
+      "additionalMedianMs": 0.3499999940395355,
+      "additionalP95Ms": 0.20000004768371227,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": true,
+      "metric": "undoSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 25.299999982118607,
+        "p95Ms": 25.80000001192093,
+        "maxMs": 27.19999998807907
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 34.95000000298023,
+        "p95Ms": 35.79999998211861,
+        "maxMs": 61.599999994039536
+      },
+      "additionalMedianMs": 9.650000020861626,
+      "additionalP95Ms": 9.999999970197678,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": true,
+      "metric": "navigationSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 1.5999999940395355,
+        "p95Ms": 1.800000011920929,
+        "maxMs": 2
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 1.4000000059604645,
+        "p95Ms": 1.699999988079071,
+        "maxMs": 1.7000000178813934
+      },
+      "additionalMedianMs": -0.19999998807907104,
+      "additionalP95Ms": -0.10000002384185791,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": true,
+      "metric": "editPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 36.04999999701977,
+        "p95Ms": 37.19999998807907,
+        "maxMs": 37.79999998211861
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 32.60000002384186,
+        "p95Ms": 38.30000001192093,
+        "maxMs": 58.5
+      },
+      "additionalMedianMs": -3.44999997317791,
+      "additionalP95Ms": 1.100000023841858,
+      "pass": true
+    },
+    {
+      "doc": "Long",
+      "on": true,
+      "metric": "undoPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 30.25000001490116,
+        "p95Ms": 38.900000005960464,
+        "maxMs": 40.099999994039536
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 51,
+        "p95Ms": 54,
+        "maxMs": 84.40000000596046
+      },
+      "additionalMedianMs": 20.74999998509884,
+      "additionalP95Ms": 15.099999994039536,
+      "pass": false
+    },
+    {
+      "doc": "Long",
+      "on": true,
+      "metric": "navigationPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33.099999994039536,
+        "p95Ms": 34.599999994039536,
+        "maxMs": 35.099999994039536
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 32.24999998509884,
+        "p95Ms": 33.80000001192093,
+        "maxMs": 33.900000005960464
+      },
+      "additionalMedianMs": -0.8500000089406967,
+      "additionalP95Ms": -0.7999999821186066,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": false,
+      "metric": "editSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 3.0999999940395355,
+        "p95Ms": 3.5,
+        "maxMs": 4
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 2.800000011920929,
+        "p95Ms": 3.399999976158142,
+        "maxMs": 3.7999999821186066
+      },
+      "additionalMedianMs": -0.29999998211860657,
+      "additionalP95Ms": -0.10000002384185791,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": false,
+      "metric": "undoSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 2.699999988079071,
+        "p95Ms": 3.0999999940395355,
+        "maxMs": 3.2000000178813934
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 12.699999988079071,
+        "p95Ms": 13.800000011920929,
+        "maxMs": 14.800000011920929
+      },
+      "additionalMedianMs": 10,
+      "additionalP95Ms": 10.700000017881393,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": false,
+      "metric": "navigationSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.9000000059604645,
+        "maxMs": 2
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.9000000059604645,
+        "maxMs": 2.5
+      },
+      "additionalMedianMs": 0,
+      "additionalP95Ms": 0,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": false,
+      "metric": "editPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 32.95000000298023,
+        "p95Ms": 33.30000001192093,
+        "maxMs": 34
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.04999999701977,
+        "p95Ms": 33.5,
+        "maxMs": 34.900000005960464
+      },
+      "additionalMedianMs": 0.09999999403953552,
+      "additionalP95Ms": 0.19999998807907104,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": false,
+      "metric": "undoPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 41.75,
+        "p95Ms": 43.79999998211861,
+        "maxMs": 45.900000005960464
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.70000000298023,
+        "p95Ms": 41.400000005960464,
+        "maxMs": 42.79999998211861
+      },
+      "additionalMedianMs": -8.049999997019768,
+      "additionalP95Ms": -2.399999976158142,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": false,
+      "metric": "navigationPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 25.100000008940697,
+        "p95Ms": 27.099999994039536,
+        "maxMs": 29
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 32.3999999910593,
+        "p95Ms": 33.80000001192093,
+        "maxMs": 35.599999994039536
+      },
+      "additionalMedianMs": 7.299999982118607,
+      "additionalP95Ms": 6.700000017881393,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": true,
+      "metric": "editSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 5.399999991059303,
+        "p95Ms": 5.800000011920929,
+        "maxMs": 6.0999999940395355
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 5,
+        "p95Ms": 5.4000000059604645,
+        "maxMs": 5.5
+      },
+      "additionalMedianMs": -0.3999999910593033,
+      "additionalP95Ms": -0.4000000059604645,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": true,
+      "metric": "undoSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 5,
+        "p95Ms": 5.5999999940395355,
+        "maxMs": 5.700000017881393
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 14.5,
+        "p95Ms": 15.5,
+        "maxMs": 15.799999982118607
+      },
+      "additionalMedianMs": 9.5,
+      "additionalP95Ms": 9.900000005960464,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": true,
+      "metric": "navigationSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 1.5999999940395355,
+        "p95Ms": 1.800000011920929,
+        "maxMs": 1.9000000059604645
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.699999988079071,
+        "maxMs": 1.800000011920929
+      },
+      "additionalMedianMs": -0.09999999403953552,
+      "additionalP95Ms": -0.10000002384185791,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": true,
+      "metric": "editPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33.19999998807907,
+        "p95Ms": 33.400000005960464,
+        "maxMs": 35.19999998807907
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.099999994039536,
+        "p95Ms": 34.29999998211861,
+        "maxMs": 35.099999994039536
+      },
+      "additionalMedianMs": -0.09999999403953552,
+      "additionalP95Ms": 0.8999999761581421,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": true,
+      "metric": "undoPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 41.099999994039536,
+        "p95Ms": 43.5,
+        "maxMs": 43.70000001788139
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.29999999701977,
+        "p95Ms": 40.900000005960464,
+        "maxMs": 42.19999998807907
+      },
+      "additionalMedianMs": -7.799999997019768,
+      "additionalP95Ms": -2.5999999940395355,
+      "pass": true
+    },
+    {
+      "doc": "Typical",
+      "on": true,
+      "metric": "navigationPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 25.69999998807907,
+        "p95Ms": 34.5,
+        "maxMs": 37.599999994039536
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.599999994039536,
+        "p95Ms": 33.79999998211861,
+        "maxMs": 34.400000005960464
+      },
+      "additionalMedianMs": 7.9000000059604645,
+      "additionalP95Ms": -0.7000000178813934,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": false,
+      "metric": "editSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 3.199999988079071,
+        "p95Ms": 3.5,
+        "maxMs": 3.800000011920929
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 2.7000000178813934,
+        "p95Ms": 3.5,
+        "maxMs": 3.5999999940395355
+      },
+      "additionalMedianMs": -0.4999999701976776,
+      "additionalP95Ms": 0,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": false,
+      "metric": "undoSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 3.0999999940395355,
+        "p95Ms": 3.4000000059604645,
+        "maxMs": 3.5
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 12,
+        "p95Ms": 13,
+        "maxMs": 13.599999994039536
+      },
+      "additionalMedianMs": 8.900000005960464,
+      "additionalP95Ms": 9.599999994039536,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": false,
+      "metric": "navigationSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 1.7999999821186066,
+        "p95Ms": 2,
+        "maxMs": 2.0999999940395355
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.600000023841858,
+        "maxMs": 1.9000000059604645
+      },
+      "additionalMedianMs": -0.29999998211860657,
+      "additionalP95Ms": -0.3999999761581421,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": false,
+      "metric": "editPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33,
+        "p95Ms": 34.69999998807907,
+        "maxMs": 35.099999994039536
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 41.1499999910593,
+        "p95Ms": 42.70000001788139,
+        "maxMs": 44.900000005960464
+      },
+      "additionalMedianMs": 8.149999991059303,
+      "additionalP95Ms": 8.000000029802322,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": false,
+      "metric": "undoPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33.400000005960464,
+        "p95Ms": 43.099999994039536,
+        "maxMs": 43.400000005960464
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 25.5,
+        "p95Ms": 41.10000002384186,
+        "maxMs": 44.400000005960464
+      },
+      "additionalMedianMs": -7.9000000059604645,
+      "additionalP95Ms": -1.9999999701976776,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": false,
+      "metric": "navigationPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33.5,
+        "p95Ms": 35.400000005960464,
+        "maxMs": 35.70000001788139
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 32.849999994039536,
+        "p95Ms": 33.400000005960464,
+        "maxMs": 35.30000001192093
+      },
+      "additionalMedianMs": -0.6500000059604645,
+      "additionalP95Ms": -2,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": true,
+      "metric": "editSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 5.5,
+        "p95Ms": 5.9000000059604645,
+        "maxMs": 6
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 4.9000000059604645,
+        "p95Ms": 5.0999999940395355,
+        "maxMs": 5.300000011920929
+      },
+      "additionalMedianMs": -0.5999999940395355,
+      "additionalP95Ms": -0.800000011920929,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": true,
+      "metric": "undoSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 5.200000017881393,
+        "p95Ms": 5.700000017881393,
+        "maxMs": 5.800000011920929
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 14.299999982118607,
+        "p95Ms": 15.200000017881393,
+        "maxMs": 15.599999994039536
+      },
+      "additionalMedianMs": 9.099999964237213,
+      "additionalP95Ms": 9.5,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": true,
+      "metric": "navigationSyncMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 1.75,
+        "p95Ms": 2,
+        "maxMs": 2.199999988079071
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 1.5,
+        "p95Ms": 1.600000023841858,
+        "maxMs": 1.699999988079071
+      },
+      "additionalMedianMs": -0.25,
+      "additionalP95Ms": -0.3999999761581421,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": true,
+      "metric": "editPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33.150000005960464,
+        "p95Ms": 33.400000005960464,
+        "maxMs": 36.70000001788139
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.400000005960464,
+        "p95Ms": 41.5,
+        "maxMs": 43.10000002384186
+      },
+      "additionalMedianMs": 0.25,
+      "additionalP95Ms": 8.099999994039536,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": true,
+      "metric": "undoPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33.20000001788139,
+        "p95Ms": 42.099999994039536,
+        "maxMs": 42.5
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 33.20000001788139,
+        "p95Ms": 40.900000005960464,
+        "maxMs": 41.19999998807907
+      },
+      "additionalMedianMs": 0,
+      "additionalP95Ms": -1.199999988079071,
+      "pass": true
+    },
+    {
+      "doc": "Large",
+      "on": true,
+      "metric": "navigationPaintOpportunityMs",
+      "reference": {
+        "samples": 60,
+        "medianMs": 33.599999994039536,
+        "p95Ms": 35.5,
+        "maxMs": 37.599999994039536
+      },
+      "candidate": {
+        "samples": 60,
+        "medianMs": 32.79999999701977,
+        "p95Ms": 34.80000001192093,
+        "maxMs": 35.099999994039536
+      },
+      "additionalMedianMs": -0.7999999970197678,
+      "additionalP95Ms": -0.699999988079071,
+      "pass": true
+    }
+  ],
+  "protocolGatesPassed": true,
+  "historicalObservation": "Contra a versão anterior ligada, desfazer no parágrafo longo aumentou 20,75 ms na mediana da oportunidade de pintura e 9,65 ms no processamento; esse diagnóstico é distinto do teto definido contra a candidata desligada, que passou. Ligar um estilo também usa uma ação nativa diferente da antiga ativação global. Nenhum teto foi reduzido.",
+  "persistence": {
+    "styleCombinationsAndInheritance": true,
+    "physicalDOCXSaveCloseFreshSession": true,
+    "independentZIPXMLReader": true,
+    "authorTextRunParagraphFormattingPreserved": true,
+    "otherPackageMembersPreserved": true,
+    "legacyV1MigratedIncludingDefaultStyles": true,
+    "unknownInvalidPreservedAndIncompatibleControlBlocked": true,
+    "absentMetadataRemainsNative": true,
+    "strictOnSHA256": "dc1fc0126dbf59e42d870199dd54013689e51cd4ab51a3f49109925e97f813a9",
+    "strictOffSHA256": "69fc2a035309233614b3e856510e587ccb3c28733d80f844ad21f8dbe320fe17"
+  },
+  "pdf": {
+    "headlessFreshProcess": true,
+    "strictBeforeAfterReopen": {
+      "native-complete-on": [
+        {
+          "pages": 2,
+          "lines": 67,
+          "textBreaksPagesAndLineOriginsEqual": true,
+          "maxXErrorPt": 3.000000006636583e-05,
+          "maxBaselineErrorPt": 5.984374985246177e-05,
+          "tolerancePt": 0.03
+        },
+        {
+          "pages": 2,
+          "lines": 67,
+          "textBreaksPagesAndLineOriginsEqual": true,
+          "maxXErrorPt": 3.000000006636583e-05,
+          "maxBaselineErrorPt": 5.984374985246177e-05,
+          "tolerancePt": 0.03
+        }
+      ],
+      "native-complete-off": [
+        {
+          "pages": 2,
+          "lines": 67,
+          "textBreaksPagesAndLineOriginsEqual": true,
+          "maxXErrorPt": 3.000000000952241e-05,
+          "maxBaselineErrorPt": 5.984374985246177e-05,
+          "tolerancePt": 0.03
+        },
+        {
+          "pages": 2,
+          "lines": 67,
+          "textBreaksPagesAndLineOriginsEqual": true,
+          "maxXErrorPt": 3.000000000952241e-05,
+          "maxBaselineErrorPt": 5.984374985246177e-05,
+          "tolerancePt": 0.03
+        }
+      ]
+    },
+    "corpus": {
+      "Long-Off": {
+        "nativeReferenceLayout": {
+          "pages": 3,
+          "lines": 123,
+          "maxXErrorPt": 0.0,
+          "maxBaselineErrorPt": 0.0
+        },
+        "deliberateTextDivergenceRejected": true,
+        "deliberatePositionDivergenceRejected": true
+      },
+      "Long-On": {
+        "nativeReferenceLayout": {
+          "pages": 3,
+          "lines": 124,
+          "maxXErrorPt": 0.0,
+          "maxBaselineErrorPt": 0.0
+        },
+        "editorLayout": {
+          "pages": 3,
+          "lines": 124,
+          "maxXErrorPt": 3.333333332022903e-05,
+          "maxBaselineErrorPt": 7.515624986353941e-05
+        },
+        "deliberateTextDivergenceRejected": true,
+        "deliberatePositionDivergenceRejected": true
+      },
+      "Typical-Off": {
+        "nativeReferenceLayout": {
+          "pages": 30,
+          "lines": 1330,
+          "maxXErrorPt": 0.0,
+          "maxBaselineErrorPt": 0.0
+        },
+        "deliberateTextDivergenceRejected": true,
+        "deliberatePositionDivergenceRejected": true
+      },
+      "Typical-On": {
+        "nativeReferenceLayout": {
+          "pages": 30,
+          "lines": 1330,
+          "maxXErrorPt": 0.0,
+          "maxBaselineErrorPt": 0.0
+        },
+        "editorLayout": {
+          "pages": 30,
+          "lines": 1330,
+          "maxXErrorPt": 3.333333332022903e-05,
+          "maxBaselineErrorPt": 6.749999977273546e-05
+        },
+        "deliberateTextDivergenceRejected": true,
+        "deliberatePositionDivergenceRejected": true
+      },
+      "Large-Off": {
+        "nativeReferenceLayout": {
+          "pages": 158,
+          "lines": 7070,
+          "maxXErrorPt": 0.0,
+          "maxBaselineErrorPt": 0.0
+        },
+        "deliberateTextDivergenceRejected": true,
+        "deliberatePositionDivergenceRejected": true
+      },
+      "Large-On": {
+        "nativeReferenceLayout": {
+          "pages": 158,
+          "lines": 7070,
+          "maxXErrorPt": 0.0,
+          "maxBaselineErrorPt": 0.0
+        },
+        "editorLayout": {
+          "pages": 158,
+          "lines": 7070,
+          "maxXErrorPt": 3.333333332022903e-05,
+          "maxBaselineErrorPt": 6.749999977273546e-05
+        },
+        "deliberateTextDivergenceRejected": true,
+        "deliberatePositionDivergenceRejected": true
+      }
+    },
+    "numbering": {
+      "pass": true,
+      "nativeNoneSentinelPersisted": true,
+      "baseListPreserved": true,
+      "authorTextUnchanged": true,
+      "nativeTrackingWidthIncreasePt": 4,
+      "PDFInterGlyphTrackingIncreasePt": 2.0018173200000007,
+      "PDFMarkerRaisedPt": 1.9999799999999368,
+      "PDFTextBaselinesAndUnnumberedOriginMatchEditor": true,
+      "nativePropertiesPersisted": {
+        "position": 0.7055555555555555,
+        "spacing": 0.7055555555555555,
+        "width": 4.941644965277778
+      },
+      "tolerancePt": 0.03
+    }
+  },
+  "soak": {
+    "started": "2026-10-31T11:55:43.645Z",
+    "finished": "2026-10-31T12:15:43.884Z",
+    "cycles": 81,
+    "editorActionCalls": 567,
+    "fullRecalculations": 8,
+    "authoredEqual": true,
+    "complete": true
+  },
+  "memory": "Retenção de IDs após churn pela API: +11 objetos/ciclo tanto com recursos desligados como ligados; 1017 → 1908 em 81 ciclos, retomando 1017 ao reabrir. Heap teve coleta natural observada; sem promessa geral de ausência de vazamentos.",
+  "rejectedEvidence": [
+    "Ensaio Mixed com comandos externos ao roteiro: causa não atribuída; usuário e operadores negaram edição. Repetido em Strict isolado.",
+    "Primeiro helper de alternância omitia Recalculate nativo: prova de alternância rejeitada; helper corrigido e 20 minutos repetidos.",
+    "Primeiras aberturas aceitaram paginação parcial: rejeitadas e repetidas aguardando todas as páginas.",
+    "Primeira suíte portátil impedida pelo sandbox: repetida com acesso local e 741/741."
+  ],
+  "limits": [
+    "Corpo horizontal LTR de largura constante, esquerda/justificado; contextos excluídos conservam cálculo nativo.",
+    "Word/LibreOffice e coedição não certificados.",
+    "Duas RAF medem oportunidade de pintura, não apresentação física do pixel.",
+    "Medições locais com fontes/cache compartilhados, sem processamento concorrente, warmups separados.",
+    "Sem CI do GitHub configurado; resultados são locais."
+  ],
+  "evidenceSHA256": {
+    "review-3-source.diff": "8049a5c3101e4af8ef2d09f424e93528e29be4c1d412975fc4a4aa611e437ebf",
+    "review-3.md": "5212a654a18f4d7700bf6a6c2fabedf0e4000ff53d6b661880cd48b9ff24f463",
+    "full-suite-portable.log": "ea0abb64e91dc0b34c50342a494d544aac7f65e14e5758a5451f7ebff4fc0e8c",
+    "full-suite-configured-final.log": "841cf88b7f0143bf4a8fd5f80535e145788d8f58e45b28fe73a6f650c36ca027",
+    "performance-protocol-v1.json": "690653950cc5123d62a3fb69382fe7b6bfdc91de6767ca0272468d50f6e36adc",
+    "performance-protocol.json": "6f7d06ed61fb1bc614e054a512b94f1889effd569225c351014e74358b005cb5",
+    "editing-verdict.json": "318c9626aa5e3e9800736d4dafade8ed4bf8ee989d81618b328f34e816b971d6",
+    "performance-final-verdict.json": "9227630c4444d73c22bfe67a831215213fb82226d6aa499d7def4be411395786",
+    "quality-reference-verdict.json": "3eb635e367b44e132cc7c5024b080e179ee99ef8e25a3dce9f4d125571df8180",
+    "package-verdict.json": "a10c0f978a291dcda23e49d7e108394d7f819788a2a6254668680bd918b79a67",
+    "numbering-verdict.json": "d8f66f2465fdaf7adcb3758eb89122661c3e046b38c336a16e571603b12c9764",
+    "soak-native-complete-result.json": "41ebe84c600e431859eaa0cd80b2af76c8858e7b151cb1966f53251a49537ca9",
+    "pdf/native-complete-verdict.json": "09e256ed95795bdf201ba512e324c03e2e4fbc50077fc4867c2710c03ef474dd",
+    "pdf/editor-pdf-verdict.json": "ee4b2a7ff6d9216914e09f48c83c97a9f49c36cd1945fcbfdaeff92cd01b78e6",
+    "pdf/perf-layout-verdict.json": "48668430bf27b49d34e8f589113feb3dd2249c7d559ccaee0a45e1fc66213f64",
+    "profile-restored.json": "68e62c2cab655d7d42a5a1770ea88039e9a22c72c525e266f8c9cbe10cd99060",
+    "baseline-projection.json": "be2e6785ee9c519cf58acf0d3aaa3f6288cedeec54f181fa15fbcfa55cf48ed6",
+    "runtime-reinstalled-final.json": "e5e6d1a866b692de31ec034adb0e5178b5e45c0fde9eacc28e093230bfea4c88",
+    "rollback-final.log": "ac9c67b7063f9a9ea74c85bea4070a86778650dc0ca21240d6b659f3a5b17017",
+    "reinstall-final.log": "0ff0f7c6ad605d5b9a2d01454896183eb165ddb78b569574769c518416dcd126"
+  },
+  "sourceSHA256": {
+    "extensions/font-features/assets/manifest.json": "24186ea80b40ae401a205694bd63e99c2bcc0faf634b02ae734ed278598f1d28",
+    "extensions/font-features/numbering.patch": "75aed7b25602a41c13db5b4aa7505aa07fa4ce43d0453e6a8843fe9c0dc9e8f0",
+    "extensions/grid/patch.mjs": "e8f81262f94a68c47b4787a9e7d384410910c7695951168160b3466e9494267e",
+    "extensions/paragraph-composer/engine.js": "7d662470180fac887222c24992bab89cba21c1ce25f04bbeb9cf6001b3ba0234",
+    "extensions/paragraph-composer/install.mjs": null,
+    "extensions/paragraph-composer/plugin/config.json": null,
+    "extensions/paragraph-composer/plugin/dialog.html": null,
+    "extensions/paragraph-composer/plugin/dialog.js": null,
+    "extensions/paragraph-composer/plugin/icon.svg": null,
+    "extensions/paragraph-composer/profile.mjs": null,
+    "extensions/paragraph-composer/sdkjs.patch": "a7e2df3705ce4bcd84a8a0da4cfcae4c5278ab3d9946fa7d581f140a548d54b8",
+    "extensions/style-editor/plugin/commands-79ddc1ddc11ea621.js": "c15266163b9dc126917f213d59aa4983ba80b0a5c05882b4a80a4ada37c239cd",
+    "extensions/style-editor/plugin/commands-bf83da3447d55f70.js": null,
+    "extensions/style-editor/plugin/commands.js": "c15266163b9dc126917f213d59aa4983ba80b0a5c05882b4a80a4ada37c239cd",
+    "extensions/style-editor/plugin/config.json": "a5b94bff67f81d2100554a02f5647e77c06adae2f515f49816c9e77ccf4886f8",
+    "extensions/style-editor/plugin/dialog-79ddc1ddc11ea621.html": "26041ab7ca16c25ebb998a94180b5e8dd663427423e315576f3d2b931b971db0",
+    "extensions/style-editor/plugin/dialog-bf83da3447d55f70.html": null,
+    "extensions/style-editor/plugin/panel-commands-5ae65e411e06148e.js": "f053c9999b8d81830e36b0062fa494a79fb988d1991b33535029ee9df71b177f",
+    "extensions/style-editor/plugin/panel-commands-6ac4ca378f2faa32.js": null,
+    "extensions/style-editor/plugin/panel-ui-5ae65e411e06148e.css": "193b3d1e9b2701fb8507006ea06d532dff383c94ea4073f07849dd896c62ff33",
+    "extensions/style-editor/plugin/panel-ui-5ae65e411e06148e.js": "33ee5e4fe913314b728716400d85471cd45de50e3bf503f8edf209dd19f008a5",
+    "extensions/style-editor/plugin/panel-ui-6ac4ca378f2faa32.css": null,
+    "extensions/style-editor/plugin/panel-ui-6ac4ca378f2faa32.js": null,
+    "extensions/style-editor/plugin/panel/current.json": "2cd9aa26b955d1524954a153985be707a3f319d966632907ed1ce7437870c602",
+    "extensions/style-editor/plugin/panel/dialog-79ddc1ddc11ea621.html": "e3ea1b4ce0a214c5d20bf3f8707ee781a84c406ebdfe05e31d927db725e99190",
+    "extensions/style-editor/plugin/panel/panel-5ae65e411e06148e.html": "3f29744ef5ddefcb887664993cb9eefa175e8cc56c972fe8c5591e35a7b93e93",
+    "extensions/style-editor/plugin/panel/panel-6ac4ca378f2faa32.html": null,
+    "extensions/style-editor/plugin/ui-79ddc1ddc11ea621.css": "6c5324182fcfaf5a660e01650bc0fc47647324803b02a9ee004fd820752240d5",
+    "extensions/style-editor/plugin/ui-79ddc1ddc11ea621.js": "6122425a4548e6f37d98d2df9e99a03ca2bc2aad8ea7244ddb36d891b5239785",
+    "extensions/style-editor/plugin/ui-bf83da3447d55f70.css": null,
+    "extensions/style-editor/plugin/ui-bf83da3447d55f70.js": null,
+    "extensions/style-editor/ui/src/App.jsx": "048c5401a0a2ffdf05846c12e87e07dce229320307190edb8e1e700ed254db91",
+    "extensions/style-editor/ui/src/FontPanel.jsx": "d98ba020b5085490f35131cd3c66262e1a2e3c189e510aa2ff9e6df319e1ea9d",
+    "extensions/style-editor/ui/src/GeneralPanel.jsx": "2e085a70d3bc040fe37e2021ad1c853a126aed9cadca8fe526e0fc963b33283e",
+    "extensions/style-editor/ui/src/LanguagePanel.jsx": "ae1770d31212bac1cb1295311e4122f153faa40570bd99fbb62633a7131bd57c",
+    "extensions/style-editor/ui/src/ListEditor.jsx": "74950752662c992fafa1ad5af00493235c09786c90817f0c8935fbb0c3aae0a1",
+    "extensions/style-editor/ui/src/MarkerFontBasic.jsx": "f52d164d11c54cbb0dcd7b0e348382b67bb7efe515e9ecf98637bdaa102b0997",
+    "extensions/style-editor/ui/src/MarkerFontControls.jsx": "660a81e4d372c53dbd0cf14e5778b5f7bf35fb4f2d8691816a7319905484bac4",
+    "extensions/style-editor/ui/src/MarkerResources.jsx": "07de591d642312c79893b490e324504ed21c585152a24703837118b2ae7dc368",
+    "extensions/style-editor/ui/src/NativePreview.jsx": "83e3cf605c7952073c6ccfc073583daa09ac41464adfd47b1e6d8a245adc754f",
+    "extensions/style-editor/ui/src/NumberingPatternFields.jsx": "c1ada2e30196ae48845271e945256f73152f0fc6dbed4409006ab15c95387e17",
+    "extensions/style-editor/ui/src/ParagraphPanel.jsx": "9c84e7699c94f2f02e92fe4dfdbf2ed027d8c038ee292f85350d29d969c40920",
+    "extensions/style-editor/ui/src/dialog.css": "93b8a359b800c634ccf4a749020ecdfb2a7e9eedf6e1ba403b12aa795ac271db",
+    "extensions/style-editor/ui/src/editor-layout.css": "c059812c8a9ec7deade832779d0edb061d4f8f818265a5c50f4bc63012a37ad3",
+    "extensions/style-editor/ui/src/marker-resources.js": "e32106df9279a00183917b608b7f71d1369726e55245e1a1598472bd6a8f8651",
+    "extensions/style-editor/ui/src/native-preview-scene.js": "c4ab6fd09dabc95939ac615211f5d70389026f70310f957d684dfbff2ffa8167",
+    "extensions/style-editor/ui/src/native-preview.js": "361149c487943ec32756b580d50f4b8220f3afbdcbea8b434be12dafaedb6e62",
+    "extensions/style-editor/ui/src/numbering-draft-state.js": "7e1b8708093217309a0cb105dd77d2fb50f84c019d1be7329cc4a0934660d231",
+    "extensions/style-editor/ui/src/numbering-model.js": "e019feb527407bb7d73fff489fe9b2889e4341189654238466e19e9430763a92",
+    "server/main.mjs": "746289ac8b4f1349816005990f86b7992389bf7e4bf042113edfcb208ccafb2b",
+    "server/style-editor.mjs": "ad23ccabccdeb121417933cd7b2a11b09f58c81bb3b6dbfce049bff66d399b2c",
+    "tests/fixtures/style-composition-native.mjs": "0f66d22e50aa7c718ab53ce7967ae65fa837536e6a3b927e8fd5cc33afca2a82",
+    "tests/marker-concept.test.mjs": "bc3b992ccc55de3e4e78b12692d129f41720fae263710d272a1436a6081d060a",
+    "tests/marker-resources-render.test.mjs": "8a02f74b15b750bf9b319feb50aa9071ba9a76c4b3a4fbcaaa65c191699a4e7a",
+    "tests/marker-resources.test.mjs": "3b2fc546e49353272e8e3489dc6a931f9541cb39706fee8099c16553be71907b",
+    "tests/native-preview-fit.test.mjs": "a2b3970af0cd7da67f1f20990420e87ccd86b7a2d330a1b44fc5541d44cd81ac",
+    "tests/native-preview-scene.test.mjs": "e1780afe0739daeb0cceafb16ac82bd47451d43f29b5c7ad202ec311c9378158",
+    "tests/numbering-concept-render.test.mjs": "45b361be0322576ae1ee6ac7cc866a4b73408bbe71ca7307df8dfd7560d4d1a8",
+    "tests/numbering-draft-binding.test.mjs": "283963d16693d6ba5dbd5071bf7af32f36c33d17b871d721a17f17555a30c866",
+    "tests/numbering-font-glyphs.test.mjs": "4d478fcca05ce821a115d160d02177e886447762c7b7ed7492a47391706d3a1c",
+    "tests/numbering-level-delta.test.mjs": "0003fac8a097e655233b1b9779350c9f8f8e036e768d78ab3243e8647fb0eed8",
+    "tests/numbering-level-navigation.test.mjs": "24e8f4ce89df745887edbdf96d9315cd998d586955d945f86a007f66fe965984",
+    "tests/numbering-model.test.mjs": "0077261304188c1dce2affb960580d362d5df40ef2cb0bfa89da2482cbc9f1f3",
+    "tests/numbering-native.test.mjs": "5efe51d44cd15034b0e170bcbf8742084e1edd830ec343b1f80f75e69c7af72a",
+    "tests/numbering-none-inheritance.test.mjs": "5edb396085c090ad84af4345800007d1942702b8328d1f262f086c4f9c0bf3dc",
+    "tests/numbering-position.test.mjs": "1bfe1d0f0a6197fc98a2a273bca95500effd98c01512a2816e2631ae81d7b7aa",
+    "tests/numbering-style-binding.test.mjs": "ebc9aecf4c9be487e33153b349148c2cc961ce236a1bfb0d6cb1ba2c808a96a3",
+    "tests/optical-margin-dialog.test.mjs": null,
+    "tests/optical-margin.test.mjs": "36be0c668fd9878813a8bc08b8675e2ea6a8b0a874808b5579b61bfa81ef6956",
+    "tests/paragraph-composer-install.test.mjs": null,
+    "tests/paragraph-composer-native-run.test.mjs": "765170d42484dd4210512a5b10c76bf1dacf9a43277f5689e5f9fc4690834f61",
+    "tests/paragraph-composer-plugin.test.mjs": "d8571b9f2cf22320249ada3d78c0093c04697855a36a0e75bd3e782ae34cd260",
+    "tests/paragraph-composer-profile.test.mjs": null,
+    "tests/paragraph-composer.test.mjs": "e38f2a533a32afc8693c5b9d3a3db9855290848986cdb2c6aea44d955039fb8e",
+    "tests/style-composition-command.test.mjs": "90da0e3884dcfdf112f405dd68579f7960247a6ea75dba8b5012d33f215f8703",
+    "tests/style-composition-json.test.mjs": "a24d09956f4014dcf1a23425c5f5377af83a1209099921e69389033d679555ed",
+    "tests/style-composition-migration.test.mjs": "3eae343b68b25ff36968f21158a1916596a6f89c0c912c4b2d026e2e75940409",
+    "tests/style-composition.test.mjs": "595840ee965e3324f2bf015992625ace1a26986d43a87d0216fa924930aac355",
+    "tests/style-dialog.test.mjs": "d3209af4d3f3f818f47cb50cc3c5f0f334c94e184883debfb09ca0134d477376",
+    "validation/engine-built/sdk-all.js": "d56ffb2c1d7f4df212ad8a8009357a4b93a0f0ac8e92f4fba93034685d1cdc35"
+  },
+  "corpusSHA256": {
+    "Candidate-Long-Off.docx": "e3d45b1f784f11cc77d2b5c21ae5c8067e289a91838f1243ffb52529fd08fa72",
+    "Candidate-Long-On.docx": "31101fa4d8f949e85f81765eb97e7459e221179082b301e1602f903c415087cb",
+    "Candidate-Typical-Off.docx": "8fb44637b1a548fc5956147ec9adc3d70ec71be5404f526284485c5a2ebe8bb6",
+    "Candidate-Typical-On.docx": "30ba4ac144e57cfb3bcd2a62722f22358bd0350d53e873a7fdaaecb717e019c7",
+    "Candidate-Large-Off.docx": "47199f429ead5d3079a24bcd6d8ada11283419650a01f75da4db395363bc6c87",
+    "Candidate-Large-On.docx": "f974fa69f3c28a9679d4fd999f6e808da8f0b5e7e99ea90bec877b574adf5945"
+  },
+  "historicalEditingComparisonGate": "Off-state regression guardrail; historical on-state comparison retained descriptively. Contractual editing gate compares candidate on/off."
+}

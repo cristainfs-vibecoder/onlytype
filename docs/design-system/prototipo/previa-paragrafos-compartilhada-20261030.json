@@ -1,0 +1,850 @@
+{
+  "date": "2026-10-30",
+  "status": "Figma component and interactive prototype; no application changes",
+  "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+  "component": {
+    "name": "ONLYOFFICE / Amostra de parágrafos",
+    "setId": "1145:9740",
+    "defaultId": "1145:9653",
+    "variants": [
+      {
+        "id": "1145:9392",
+        "name": "Alinhamento=Esquerda, Caixa=Normal",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9421",
+        "name": "Alinhamento=Esquerda, Caixa=Maiúsculas",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9450",
+        "name": "Alinhamento=Esquerda, Caixa=Versalete",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9479",
+        "name": "Alinhamento=Centro, Caixa=Normal",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9508",
+        "name": "Alinhamento=Centro, Caixa=Maiúsculas",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9537",
+        "name": "Alinhamento=Centro, Caixa=Versalete",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9566",
+        "name": "Alinhamento=Direita, Caixa=Normal",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9595",
+        "name": "Alinhamento=Direita, Caixa=Maiúsculas",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9624",
+        "name": "Alinhamento=Direita, Caixa=Versalete",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9653",
+        "name": "Alinhamento=Justificado, Caixa=Normal",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9682",
+        "name": "Alinhamento=Justificado, Caixa=Maiúsculas",
+        "width": 328,
+        "height": 440
+      },
+      {
+        "id": "1145:9711",
+        "name": "Alinhamento=Justificado, Caixa=Versalete",
+        "width": 328,
+        "height": 440
+      }
+    ],
+    "paragraphs": [
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+    ],
+    "size": [
+      328,
+      440
+    ],
+    "variantBindings": {
+      "Alinhamento": "VariableID:93:3925",
+      "Caixa": "VariableID:59:206"
+    }
+  },
+  "sharedPreview": {
+    "setId": "1092:8267",
+    "variants": [
+      "1083:6111",
+      "1092:8268"
+    ],
+    "enableProperty": "Exibir parágrafos#1145:0",
+    "nestedInstances": [
+      "1145:9741",
+      "1145:9770"
+    ]
+  },
+  "variables": {
+    "collectionId": "VariableCollectionId:1145:8450",
+    "ids": {
+      "p1": "VariableID:1145:8451",
+      "p2": "VariableID:1145:8452",
+      "size": "VariableID:1145:8453",
+      "tracking": "VariableID:1145:8454",
+      "left": "VariableID:1145:8455",
+      "right": "VariableID:1145:8456",
+      "first": "VariableID:1145:8457",
+      "next": "VariableID:1145:8458",
+      "before": "VariableID:1145:8459",
+      "after": "VariableID:1145:8460",
+      "gap": "VariableID:1145:8461",
+      "leading": "VariableID:1145:8462",
+      "insetTop": "VariableID:1145:8463",
+      "insetBottom": "VariableID:1145:8464",
+      "insetLeft": "VariableID:1145:8465",
+      "insetRight": "VariableID:1145:8466",
+      "insetBetween": "VariableID:1145:8467",
+      "strike": "VariableID:1145:8468",
+      "doubleStrike": "VariableID:1145:8469",
+      "proof": "VariableID:1145:8470",
+      "proofDolor": "VariableID:1145:8471",
+      "proofSit": "VariableID:1145:8472",
+      "highlight": "VariableID:1145:8473",
+      "sizePt": "VariableID:1145:8474",
+      "trackingPt": "VariableID:1145:8475",
+      "indentLeft": "VariableID:1145:8476",
+      "indentRight": "VariableID:1145:8477",
+      "firstLine": "VariableID:1145:8478",
+      "spaceBefore": "VariableID:1145:8479",
+      "spaceAfter": "VariableID:1145:8480",
+      "lineMultiple": "VariableID:1145:8481",
+      "lineExact": "VariableID:1145:8482",
+      "lineAtLeast": "VariableID:1145:8483",
+      "borderTop": "VariableID:1145:8484",
+      "borderBottom": "VariableID:1145:8485",
+      "borderLeft": "VariableID:1145:8486",
+      "borderRight": "VariableID:1145:8487",
+      "borderBetween": "VariableID:1145:8488",
+      "beforeLines": "VariableID:1145:8489",
+      "afterLines": "VariableID:1145:8490"
+    },
+    "createdVariableIds": [
+      "VariableID:1145:8451",
+      "VariableID:1145:8452",
+      "VariableID:1145:8453",
+      "VariableID:1145:8454",
+      "VariableID:1145:8455",
+      "VariableID:1145:8456",
+      "VariableID:1145:8457",
+      "VariableID:1145:8458",
+      "VariableID:1145:8459",
+      "VariableID:1145:8460",
+      "VariableID:1145:8461",
+      "VariableID:1145:8462",
+      "VariableID:1145:8463",
+      "VariableID:1145:8464",
+      "VariableID:1145:8465",
+      "VariableID:1145:8466",
+      "VariableID:1145:8467",
+      "VariableID:1145:8468",
+      "VariableID:1145:8469",
+      "VariableID:1145:8470",
+      "VariableID:1145:8471",
+      "VariableID:1145:8472",
+      "VariableID:1145:8473",
+      "VariableID:1145:8474",
+      "VariableID:1145:8475",
+      "VariableID:1145:8476",
+      "VariableID:1145:8477",
+      "VariableID:1145:8478",
+      "VariableID:1145:8479",
+      "VariableID:1145:8480",
+      "VariableID:1145:8481",
+      "VariableID:1145:8482",
+      "VariableID:1145:8483",
+      "VariableID:1145:8484",
+      "VariableID:1145:8485",
+      "VariableID:1145:8486",
+      "VariableID:1145:8487",
+      "VariableID:1145:8488",
+      "VariableID:1145:8489",
+      "VariableID:1145:8490"
+    ]
+  },
+  "frames": [
+    {
+      "id": "47:3",
+      "previewId": "I1093:8426;1083:8253",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    },
+    {
+      "id": "59:242",
+      "previewId": "I1093:8586;1083:8253",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    },
+    {
+      "id": "59:1169",
+      "previewId": "I1093:9010;1083:8253",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    },
+    {
+      "id": "59:1610",
+      "previewId": "I1093:9180;1083:8253",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    },
+    {
+      "id": "59:1795",
+      "previewId": "I1093:8530;1092:8207",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    },
+    {
+      "id": "59:2018",
+      "previewId": "I1093:8779;1092:8207",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    },
+    {
+      "id": "59:2930",
+      "previewId": "I1093:9119;1092:8207",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    },
+    {
+      "id": "59:3353",
+      "previewId": "I1093:9289;1092:8207",
+      "sampleCount": 1,
+      "rootWidth": 1040,
+      "rootHeight": 704,
+      "previewWidth": 352,
+      "previewHeight": 492
+    }
+  ],
+  "removedOverlays": [
+    "47:4",
+    "59:243",
+    "59:1170",
+    "59:1611",
+    "59:1796",
+    "59:2019",
+    "59:2931",
+    "59:3354"
+  ],
+  "interaction": {
+    "updatedHandlerCount": 274,
+    "rootInitializationActions": 539,
+    "rootChunks": [
+      119,
+      119,
+      119,
+      119,
+      63
+    ],
+    "tabInstanceOverrides": [
+      "I1093:8426;1083:8164",
+      "I1093:8426;1083:8165",
+      "I1093:8426;1083:8167",
+      "I1093:8426;1083:8169",
+      "I1093:8586;1083:8164",
+      "I1093:8586;1083:8165",
+      "I1093:8586;1083:8167",
+      "I1093:8586;1083:8169",
+      "I1093:9010;1083:8164",
+      "I1093:9010;1083:8165",
+      "I1093:9010;1083:8167",
+      "I1093:9010;1083:8169",
+      "I1093:9180;1083:8164",
+      "I1093:9180;1083:8165",
+      "I1093:9180;1083:8167",
+      "I1093:9180;1083:8169",
+      "I1093:8530;1092:8196",
+      "I1093:8530;1092:8197",
+      "I1093:8530;1092:8199",
+      "I1093:8530;1092:8201",
+      "I1093:8779;1092:8196",
+      "I1093:8779;1092:8197",
+      "I1093:8779;1092:8199",
+      "I1093:8779;1092:8201",
+      "I1093:9119;1092:8196",
+      "I1093:9119;1092:8197",
+      "I1093:9119;1092:8199",
+      "I1093:9119;1092:8201",
+      "I1093:9289;1092:8196",
+      "I1093:9289;1092:8197",
+      "I1093:9289;1092:8199",
+      "I1093:9289;1092:8201"
+    ],
+    "reason": "NAVIGATE destinations must be on the same page. Shared window geometry and tab components remain linked; destination actions are set on screen instances."
+  },
+  "bindings": {
+    "textInk": "VariableID:351:14995",
+    "characterFill": "VariableID:351:14999",
+    "paragraphFill": "VariableID:105:4621",
+    "mixedFill": "VariableID:390:15495",
+    "mixedOpacity": "VariableID:390:15493",
+    "mixedVisibility": "VariableID:390:15496",
+    "borders": [
+      "top105:4244/4246/4248",
+      "bottom105:4262/4264/4266",
+      "left105:4280/4282/4284",
+      "right105:4298/4300/4302",
+      "between105:4316/4318/4320"
+    ]
+  },
+  "validation": {
+    "structural": [
+      {
+        "id": "47:3",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "59:242",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "59:1169",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "59:1610",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "59:1795",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "59:2018",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "59:2930",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "59:3353",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": true,
+        "paragraphCount": 2
+      },
+      {
+        "id": "903:12915",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": false,
+        "paragraphCount": 2
+      },
+      {
+        "id": "903:14285",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "paper": [
+          328,
+          440,
+          0,
+          [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1
+              },
+              "boundVariables": {}
+            }
+          ]
+        ],
+        "sampleVisible": false,
+        "paragraphCount": 2
+      }
+    ],
+    "simulated": [
+      {
+        "name": "padrão",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "itálico sem negrito",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Italic"
+        }
+      },
+      {
+        "name": "tamanho 18pt",
+        "passed": true,
+        "sample": {
+          "size": 24,
+          "leading": 33.12,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "recuos nos valores disponíveis do protótipo (1,5pt / 1pt)",
+        "passed": true,
+        "sample": {
+          "left": 26,
+          "right": 25.333333333333332,
+          "first": 24,
+          "next": 24
+        }
+      },
+      {
+        "name": "entrelinha exata",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 32,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "espaço em linhas",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 11.04,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "espaçamento contextual",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 0,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "realce amarelo",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "idioma espanhol",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "idioma inglês",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "revisão desativada",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      },
+      {
+        "name": "espaço nas bordas",
+        "passed": true,
+        "sample": {
+          "size": 16,
+          "leading": 22.08,
+          "left": 24,
+          "right": 24,
+          "first": 24,
+          "next": 0,
+          "gap": 8,
+          "face": "Bold"
+        }
+      }
+    ],
+    "liveBrowser": [
+      "Escuro: Fonte normal/negrito/itálico updates immediately",
+      "Escuro: center alignment persists Parágrafo → Bordas e fundo → Idioma → Fonte",
+      "Escuro: external borders displayed and persist across tabs",
+      "Escuro: English language hides the illustrative underline on sit",
+      "Escuro: regular font persists Fonte → Parágrafo",
+      "Claro: sample, paper and complete window visually checked"
+    ],
+    "evidence": [
+      "previa-paragrafos-compartilhada-claro-20261030.png",
+      "previa-paragrafos-compartilhada-escuro-20261030.png"
+    ]
+  },
+  "limits": [
+    "Figma prototype, not the ONLYOFFICE layout engine. Flow, widow/orphan pagination, optical alignment, OpenType shaping, hanging punctuation and custom baseline displacement are not simulated as a document engine.",
+    "Native prototype numeric choices are converted by finite mappings; arbitrary typed input is not a native Figma capability. Extra-large sizes use internal scrolling; preview side paddings are clamped to 0..120px for a readable viewport.",
+    "Minion 3 uses Source Serif 4, Arial uses Inter; font names in existing controls remain unchanged.",
+    "Language proofing is illustrative on Lorem ipsum/dolor/sit, with English/Spanish examples. It does not call a spelling service or translate the sample.",
+    "Border visibility, width, color, distance and shading are variable-bound. Border rectangles show a solid line; complex dash and double-border rendering remains an implementation detail.",
+    "Double strikethrough is illustrated using a strike and a second offset decoration; detailed glyph metrics remain approximate."
+  ]
+}

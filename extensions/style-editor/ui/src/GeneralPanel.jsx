@@ -4,7 +4,7 @@ import { PropertyOptions } from './shared/components/PropertyOptions.jsx';
 import { Island } from './Island.jsx';
 import { baseChoices, styleTypes } from './general.js';
 
-export function GeneralPanel({ snapshot, draft, error, onChange, creating = false, copying = false, disabled = false, onTypeChange, onNewStyle }) {
+export function GeneralPanel({ snapshot, draft, error, onChange, creating = false, copying = false, disabled = false, onTypeChange, onNewStyle, onStyleChange }) {
   const base = snapshot.catalog.find(item => item.id === snapshot.base);
   const meta = { ...snapshot.general, ...draft.styleMeta };
   const next = meta.next && typeof meta.next === 'object' ? meta.next.self ? snapshot.id : meta.next.id : meta.next;
@@ -16,7 +16,7 @@ export function GeneralPanel({ snapshot, draft, error, onChange, creating = fals
   const gallery = meta.forcedGallery || meta.qFormat === true;
   return <div className="sd-general-groups">
     <Island title="Identificação" className="sd-general-panel">
-      <div className="sd-general-new-style"><Button disabled={disabled} onClick={onNewStyle}>Novo estilo</Button></div>
+      <PropertyRow label="Estilo" stacked className="sd-general-style-select"><div><AppSelect label="Estilo em edição" value={snapshot.name} disabled={disabled || creating} options={snapshot.catalog.map(item=>({value:item.name,label:item.name}))} onValueChange={onStyleChange} /><Button disabled={disabled} onClick={onNewStyle}>Novo estilo</Button></div></PropertyRow>
       <PropertyRow label="Nome" stacked className="sd-style-field">
         <input className="sd-text-input" aria-label="Nome do estilo" aria-invalid={error ? true : undefined} aria-describedby={error ? 'style-name-error' : undefined} value={draft.name ?? snapshot.name} maxLength={128} disabled={disabled || !creating && !snapshot.canRename} onChange={event => onChange({ name: event.target.value })} />
       </PropertyRow>
