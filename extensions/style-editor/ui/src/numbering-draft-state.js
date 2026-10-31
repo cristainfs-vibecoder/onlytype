@@ -2,6 +2,7 @@ import { pointToMM, mmToPoints } from './paragraph-properties.js';
 import { mergePaintDelta, mergeShadingDelta } from './paint-state.js';
 import { mergeBorderChanges } from './border-state.js';
 import { inheritEditableFeatures } from './brazil-authoring.js';
+import { decodeFeatures } from './font-features.js';
 
 function mergeTableChanges(previous = {}, patch) {
   const next = { ...previous };
@@ -50,9 +51,9 @@ export function mergeLevelChanges(changes = [], patch) {
 const fields = { fontSize: 'FontSize', bold: 'Bold', italic: 'Italic', underline: 'Underline', strike: 'Strikeout', doubleStrike: 'DStrikeout', caps: 'Caps', smallCaps: 'SmallCaps', tracking: 'Spacing', position: 'Position', vertAlign: 'VertAlign' };
 const scripts = ['baseline', 'subscript', 'superscript'];
 export function inheritMarkerFormatting(settings) {
-  const features = inheritEditableFeatures(settings);
+  const features = inheritEditableFeatures(settings, Object.keys(decodeFeatures(settings)));
   if (settings === '') features.fontFeatures = null;
-  const textNative = Object.fromEntries(['RFonts.Ascii', 'RFonts.HAnsi', 'FontSize', 'Bold', 'Italic', 'Underline', 'Strikeout', 'Caps', 'SmallCaps', 'VertAlign', 'Lang.Val'].map(key => [key, null]));
+  const textNative = Object.fromEntries(['RFonts.Ascii', 'RFonts.HAnsi', 'FontSize', 'Bold', 'Italic', 'Underline', 'Strikeout', 'Caps', 'SmallCaps', 'VertAlign', 'Spacing', 'Position'].map(key => [key, null]));
   return { ...features, textNative: { ...textNative, ...features.textNative }, highlight: null, textPaint: null, textShading: null };
 }
 export function markerValues(values) {

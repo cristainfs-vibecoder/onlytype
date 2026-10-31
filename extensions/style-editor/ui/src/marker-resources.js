@@ -1,5 +1,12 @@
 import { editableFeature } from './brazil-authoring.js';
-import { decodeFeatures, ligatureFlags, ligaturePreferences } from './font-features.js';
+import { changeFeature, decodeFeatures, ligatureFlags, ligaturePreferences, effectiveFeatures } from './font-features.js';
+
+export function markerResourceChange(state, tag, value) {
+  const own = state?.own?.FontFeatures;
+  return value === 'inherit' && tag in ligatureFlags
+    ? inheritMarkerLigature(state?.own?.Ligatures, own, effectiveFeatures(state?.inherited?.FontFeatures, own), tag)
+    : { fontFeatures: changeFeature(own, tag, value) };
+}
 
 export const resourceCategories = [
   { value: 'ligatures', label: 'Ligaturas', tags: 'liga clig dlig hlig' },

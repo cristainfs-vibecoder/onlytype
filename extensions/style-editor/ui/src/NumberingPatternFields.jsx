@@ -3,7 +3,7 @@ import { AppSelect } from './shared/components/ui.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { formatNumberingText, parseNumberingText, insertNumberingToken } from './numbering-model.js';
 
-export function NumberingPatternFields({ text, index, format, onChange }) {
+export function NumberingPatternFields({ text, index, format, onChange, showInsert = true }) {
   const [display, setDisplay] = useState(() => formatNumberingText(text));
   const input = useRef(null), selection = useRef(null);
   useEffect(() => {
@@ -28,6 +28,6 @@ export function NumberingPatternFields({ text, index, format, onChange }) {
       const next = event.target.value, native = parseNumberingText(next);
       if (native.length <= 512) { setDisplay(next); onChange(native); }
     }} /></PropertyRow>
-    <PropertyRow label="Inserir nível" stacked><AppSelect label="Inserir número de nível" disabled={index === 0 || ['bullet', 'none'].includes(format)} value="" options={[{ value: '', label: index ? 'Escolher nível' : '—', disabled: true }, ...Array.from({ length: index }, (_, value) => ({ value: value + 1, label: 'Nível ' + (value + 1) }))]} onValueChange={insert} /></PropertyRow>
+    {showInsert && <PropertyRow label="Inserir nível" stacked><AppSelect label="Inserir número de nível" disabled={index === 0 || ['bullet', 'none'].includes(format)} value="" options={[{ value: '', label: index ? 'Escolher nível' : '—', disabled: true }, ...Array.from({ length: index }, (_, value) => ({ value: value + 1, label: 'Nível ' + (value + 1) }))]} onValueChange={insert} /></PropertyRow>}
   </>;
 }

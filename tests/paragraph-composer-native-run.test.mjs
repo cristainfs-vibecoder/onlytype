@@ -17,7 +17,7 @@ const run=new Run();
 for(let i=0;i<10;i++)run.Content.push({Type:cx.para_Text,GetWidth:()=>ink==='tracking'?.8:1,GetCodePoint:()=>ink?0x201c:65,GetGrapheme:()=>ink?0x201c:65,Flags:(12*64)<<16,getBidiType:()=>0,ResetTemporaryGrapheme(){},ResetTemporaryHyphenAfter(){},IsSpaceAfter:()=>false,IsSpaceBefore:()=>false,CanBeAtEndOfLine:()=>true,CanBeAtBeginOfLine:()=>true,isHyphenAfter:()=>[3,7].includes(i),IsLigatureContinue:()=>false,IsLigature:()=>false,IsText:()=>true,CanAddNumbering:()=>false,SetTemporaryHyphenAfter(value){this.temporaryHyphen=value;}});
 run.Content.push({Type:cx.para_End,CanAddNumbering:()=>false});
 const doc={CustomProperties:{getAllProperties:()=>[{asc_getName:()=>"ParagraphComposer",asc_getValue:()=>JSON.stringify({version:1,enabled:compose})},{asc_getName:()=>"OpticalMarginAlignment",asc_getValue:()=>JSON.stringify({version:1,enabled:optical})}]},DrawingObjects:{drawingObjects:[]}};
-const pr={Jc:0,Ind:{Left:0,Right:0,FirstLine:0}};
+const pr={ParagraphComposer:compose,OpticalMarginAlignment:optical,Jc:0,Ind:{Left:0,Right:0,FirstLine:0}};
 const p={Parent:doc,Content:[run],GetLogicDocument:()=>doc,GetTopDocumentContent:()=>doc,IsTableCellContent:()=>false,Is_Inline:()=>true,Get_SectionPr:()=>undefined,Get_SectPr:()=>({GetColumnCount:()=>1,GetGutter:()=>0,GetPageWidth:()=>ink?10+capacity+.5:margin===false?capacity:100}),ShapeTextInRange(){},Get_CompiledPr2:()=>({ParaPr:pr}),GetContentWidthInRange(){assert.fail('Native overrun before the selected planned hyphen');},IsUseXLimit:()=>true,IsSingleRangeOnLine:()=>true};run.Paragraph=p;
 const wrap={Paragraph:p,XStart:0,XLimit:capacity,XEnd:capacity,X:0,XRange:0,Line:0,Range:0,RangesCount:0,autoHyphenation:true,autoHyphenLimit:0,hyphenationZone:0,isAutoHyphenation:()=>true,getAutoHyphenWidth:item=>item?.isHyphenAfter()?3:0,
 MoveToLBP:false,NewRange:false,End:false,Word:false,StartWord:false,FirstItemOnLine:true,EmptyLine:true,TextOnLine:false,SpaceLen:0,WordLen:0,RunRecalcInfoLast:null,LineBreakPos:new Pos(),CurPos:new Pos([0]),ComplexFields:{isHiddenComplexFieldPart:()=>false,isHiddenFieldContent:()=>false},
@@ -30,5 +30,7 @@ if(ink===true)assert.ok(wrap.ComposerLine.line.right<=.3+1e-9,'ink overshoot mus
 run.Recalculate_Range(wrap,pr,1);
 assert.equal(wrap.End,canEnd,'native greedy hyphen must not preempt the planned endpoint');
 assert.equal(api.endRange(p,wrap),true);if(!canEnd)assert.equal(run.Content[3].temporaryHyphen,true);
+pr.ParagraphComposer=false;pr.OpticalMarginAlignment=false;api.beginRange(p,wrap,pr);
+assert.equal(wrap.ComposerLine,null);const offEdges=api.opticalEdges(p,0,0);assert.equal(offEdges.left,0,'a disabled style must release prior left optical geometry');assert.equal(offEdges.right,0,'a disabled style must release prior right optical geometry');
 
 });

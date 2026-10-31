@@ -14,6 +14,7 @@ import { Island } from './Island.jsx';
 import { FontScriptsPanel } from './FontScriptsPanel.jsx';
 import { MarkerResources } from './MarkerResources.jsx';
 import { MarkerFormatting } from './MarkerFormatting.jsx';
+import { MarkerFontControls } from './MarkerFontControls.jsx';
 import { LanguageField } from './LanguagePanel.jsx';
 import { CatalogPicker } from './shared/components/CatalogPicker.jsx';
 import { changeFeature, decodeFeatures, effectiveFeatures, featureLabel, featureOptions, featureToggleValue, ligatureFlags, ligaturePreferences, changeLigature, inheritLigatures, fontQueryFace, mixedFontFamilies } from './font-features.js';
@@ -34,7 +35,7 @@ export function FontPanel({ values, fonts, highlights, onChange, fontFeaturesSup
   const [querySlot, setQuerySlot] = useState('Ascii');
   const queryFace = fontQueryFace(nativeState?.values || {}, querySlot);
   useEffect(() => {
-    if (!fontFeaturesSupported || !unified && section !== 'features') return;
+    if (!fontFeaturesSupported || context !== 'marker' && !unified && section !== 'features') return;
     const controller = new AbortController();
     setCatalog(null);
     setFeatureMessage('Identificando os recursos da fonte…');
@@ -54,7 +55,7 @@ export function FontPanel({ values, fonts, highlights, onChange, fontFeaturesSup
       } catch (error) { if (!controller.signal.aborted) setFeatureMessage(error.message); }
     })();
     return () => controller.abort();
-  }, [fontFeaturesSupported, section, unified, queryFace.family, queryFace.bold, queryFace.italic]);
+  }, [fontFeaturesSupported, section, unified, context, queryFace.family, queryFace.bold, queryFace.italic]);
   useEffect(() => {
     onFeatureTagsChange?.(catalog ? catalog.features.filter(editableFeature).map(feature => feature.tag) : null);
     return () => onFeatureTagsChange?.(null);
@@ -65,7 +66,7 @@ export function FontPanel({ values, fonts, highlights, onChange, fontFeaturesSup
     onStateChange: next => next === 'inherit' ? onInherit?.(key) : onChange({ [key]: key === 'vertAlign' ? next : next === 'true' }),
     source: keys.map(name => sources[name]).find(source => source?.kind === 'self') || sources[key],
     disabled: !inheritanceEnabled, onInherit: () => onInherit?.(key) });
-  const heading = (label, actions) => <div className="sd-font-field-heading"><PropertyOptions group={actions.length > 1 || label === 'Posição'} label={label} actions={actions} originLabel="Opções de herança"><span>{label}</span></PropertyOptions></div>;
+  const heading = (label, actions) => <div className="sd-font-field-heading"><PropertyOptions hideMenu={unified} group={actions.length > 1 || label === 'Posição'} label={label} actions={actions} originLabel="Opções de herança"><span>{label}</span></PropertyOptions></div>;
   const ownOrigin = key => sources[key];
   const inheritedOrigins = markerSources(nativeState?.inheritedSources || {});
   const inheritanceFor = (key, label) => inheritanceEnabled ? { label, source: sources[key], inheritedSource: inheritedOrigins[key], onInherit: () => onInherit?.(key) } : null;
@@ -96,7 +97,7 @@ export function FontPanel({ values, fonts, highlights, onChange, fontFeaturesSup
       </div>}
       <div className="sd-font-resource-catalog">
       <ResourceIsland title={unified ? "Recursos da fonte" : undefined} className="sd-ligatures" aria-label="Ligaturas">
-        <PropertyOptions label="Ligaturas" originLabel={ownsLigatures ? undefined : 'Preferências herdadas'} source={ownsLigatures ? { kind: 'self', owner: nativeState?.sources.Ligatures?.owner || nativeState?.sources.FontFeatures?.owner } : { kind: 'document' }} onInherit={() => onChange(inheritLigatures(ownFontFeatures))} resetLabel="Usar ligaturas herdadas" menuChildren={Object.keys(ligatureFlags).map(tag => <div className="sd-property-menu-origin" key={tag}>{featureLabel({ tag, name: tag })}: {sourceLabel(ligatureSource(tag))}</div>)}>
+        <PropertyOptions hideMenu={unified} label="Ligaturas" originLabel={ownsLigatures ? undefined : 'Preferências herdadas'} source={ownsLigatures ? { kind: 'self', owner: nativeState?.sources.Ligatures?.owner || nativeState?.sources.FontFeatures?.owner } : { kind: 'document' }} onInherit={() => onChange(inheritLigatures(ownFontFeatures))} resetLabel="Usar ligaturas herdadas" menuChildren={Object.keys(ligatureFlags).map(tag => <div className="sd-property-menu-origin" key={tag}>{featureLabel({ tag, name: tag })}: {sourceLabel(ligatureSource(tag))}</div>)}>
           <h3>Ligaturas</h3>
         </PropertyOptions>
         <div className="sd-ligature-grid">{Object.entries(ligatureLabels).map(([tag, label]) => <label key={tag}><input type="checkbox" checked={ligatures[tag]} onChange={event => onChange(changeLigature(nativeState?.values.Ligatures, compiledFeatures, ownFontFeatures, tag, event.target.checked))} />{label}</label>)}</div>
@@ -108,7 +109,7 @@ export function FontPanel({ values, fonts, highlights, onChange, fontFeaturesSup
           {catalog.features.filter(feature => editableFeature(feature) && !(feature.tag in ligatureFlags)).map(feature => {
             const booleanValue = featureToggleValue(feature, selectedFeatures[feature.tag]);
             return <PropertyRow key={feature.tag} label={featureLabel(feature)}>
-            <PropertyOptions label={featureLabel(feature)} source={featureSource(feature.tag)} inheritDisabled={ownFeatures[feature.tag] == null} onInherit={() => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, 'inherit') })}>
+            <PropertyOptions hideMenu={unified} label={featureLabel(feature)} source={featureSource(feature.tag)} inheritDisabled={ownFeatures[feature.tag] == null} onInherit={() => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, 'inherit') })}>
               {booleanValue !== undefined ? <Toggle label="" labelText={featureLabel(feature)} value={booleanValue} onValueChange={next => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, next ? '1' : '0') })} /> : <AppSelect label={featureLabel(feature)} value={selectedFeatures[feature.tag] == null ? 'fontDefault' : String(selectedFeatures[feature.tag])} options={featureOptions(feature, ownFontFeatures, inheritedFontFeatures)} onValueChange={next => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, next) })} />}
             </PropertyOptions>
           </PropertyRow>; })}
@@ -174,6 +175,7 @@ export function FontPanel({ values, fonts, highlights, onChange, fontFeaturesSup
       </div>}
       </Island>
     </section></>;
+  if (context === 'marker') return <div className="sd-marker-font-editor"><MarkerFontControls state={nativeState} values={values} fonts={fonts} highlights={highlights} themeColors={themeColors} onChange={onChange} />{resources}</div>;
   return <div className={'sd-font-editor' + (context === 'marker' ? ' sd-font-marker' : ' sd-font-text') + (unified ? ' sd-font-unified' : '')}>
     {!unified && <div className="sd-font-tabs" role="tablist" aria-label="Opções da fonte" aria-orientation={context === 'marker' ? 'horizontal' : 'vertical'} onKeyDown={event => {
       const previous = context === 'marker' ? 'ArrowLeft' : 'ArrowUp', nextKey = context === 'marker' ? 'ArrowRight' : 'ArrowDown';

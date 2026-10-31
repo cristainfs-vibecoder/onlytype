@@ -1,0 +1,288 @@
+{
+  "date": "2026-10-30",
+  "status": "design-prototype; final three-option select verified",
+  "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+  "frames": {
+    "Claro": "903:12915",
+    "Escuro": "903:14285"
+  },
+  "component": {
+    "name": "ONLYOFFICE / Seletor de tipo de lista",
+    "setId": "1166:2743",
+    "variants": [
+      {
+        "id": "1166:2705",
+        "name": "Tema=Claro"
+      },
+      {
+        "id": "1166:2726",
+        "name": "Tema=Escuro"
+      }
+    ],
+    "instances": {
+      "Claro": "1167:6864",
+      "Escuro": "1167:7196"
+    },
+    "rows": {
+      "Claro": "1172:6682",
+      "Escuro": "1172:6683"
+    },
+    "label": "Lista",
+    "options": [
+      "Nenhuma",
+      "Simples",
+      "Hierárquica"
+    ]
+  },
+  "shared": {
+    "windowSet": "ONLYOFFICE / Janela de estilos",
+    "previewSet": "1092:8267",
+    "simplePreviewProperty": "Exibir lista simples#1158:0",
+    "hierarchicalPreviewProperty": "Exibir numeração#1121:0",
+    "buttons": "5:87"
+  },
+  "geometry": {
+    "window": [
+      1040,
+      704
+    ],
+    "preview": [
+      352,
+      492
+    ],
+    "paper": {
+      "size": [
+        328,
+        440
+      ],
+      "color": "#FFFFFF",
+      "radius": 0
+    },
+    "listRow": {
+      "x": 116,
+      "y": 172,
+      "width": 500,
+      "height": 40,
+      "gap": 12
+    },
+    "listSelect": {
+      "x": 368,
+      "y": 176,
+      "width": 248,
+      "height": 32
+    },
+    "configurationPanel": {
+      "x": 104,
+      "y": 128,
+      "width": 524,
+      "heightNone": 88,
+      "heightConfigured": 240
+    },
+    "positionPanel": {
+      "x": 104,
+      "y": 380,
+      "width": 524,
+      "height": 240,
+      "rowPitch": 38,
+      "rowHeight": 38,
+      "bottom": 620
+    },
+    "fontButton": {
+      "x": 504,
+      "y": 264,
+      "width": 112,
+      "height": 32
+    }
+  },
+  "states": {
+    "Nenhuma": "Header and Lista row remain; level controls, position and number samples hidden. White paper preserved.",
+    "Simples": "One editable level; first three items of the same style, 1., 2., 3. Font and style profile use level 1.",
+    "Hierárquica": "Nine selectable levels. Initial composition includes all previous levels, from 1. through nine components. Current style linked to level 1; other links retained."
+  },
+  "variables": {
+    "collection": "VariableCollectionId:1158:2551",
+    "count": 17,
+    "ids": {
+      "rascunho/numbering/type": "VariableID:1158:2552",
+      "aplicado/numbering/type": "VariableID:1158:2553",
+      "ui/editor": "VariableID:1158:2555",
+      "ui/multipleLevels": "VariableID:1158:2556",
+      "ui/simplePreview": "VariableID:1158:2557",
+      "ui/multiPreview": "VariableID:1158:2558",
+      "ui/railHeight": "VariableID:1158:2559",
+      "simple/number/0": "VariableID:1158:2560",
+      "simple/number/1": "VariableID:1158:2561",
+      "simple/number/2": "VariableID:1158:2562",
+      "simple/base/0": "VariableID:1159:2597",
+      "simple/base/1": "VariableID:1159:2598",
+      "simple/base/2": "VariableID:1159:2599",
+      "ui/typeMenu": "VariableID:1166:2597",
+      "ui/typeLabel": "VariableID:1166:2598",
+      "ui/configPanelHeight": "VariableID:1166:2599",
+      "ui/none": "VariableID:1158:2554"
+    },
+    "existingActive": "VariableID:108:7723",
+    "existingAppliedActive": "VariableID:108:7724"
+  },
+  "flow": {
+    "numberingEntryLinks": 12,
+    "numberingExitLinks": 12,
+    "tabOverrides": [
+      "I1093:8328;1083:8168",
+      "I1093:8426;1083:8168",
+      "I1093:8586;1083:8168",
+      "I1093:8840;1083:8168",
+      "I1093:9010;1083:8168",
+      "I1086:8142;1083:8163",
+      "I1086:8142;1083:8164",
+      "I1086:8142;1083:8165",
+      "I1086:8142;1083:8166",
+      "I1086:8142;1083:8167",
+      "I1086:8142;1083:8169",
+      "I1093:9180;1083:8168",
+      "I1093:8278;1092:8200",
+      "I1093:8530;1092:8200",
+      "I1093:8779;1092:8200",
+      "I1093:8949;1092:8200",
+      "I1093:9119;1092:8200",
+      "I1093:10007;1092:8195",
+      "I1093:10007;1092:8196",
+      "I1093:10007;1092:8197",
+      "I1093:10007;1092:8198",
+      "I1093:10007;1092:8199",
+      "I1093:10007;1092:8201",
+      "I1093:9289;1092:8200"
+    ],
+    "pairedFlowFields": 38,
+    "existingSynchronizationPreserved": true,
+    "fontDialogChanged": false
+  },
+  "removedAssets": {
+    "componentSets": [
+      "1158:2666",
+      "1158:2611"
+    ],
+    "removedLibraryNodes": 104,
+    "removedScreenNodes": [
+      "1160:7004",
+      "1160:7054",
+      "1161:6760",
+      "1160:7312",
+      "1160:7362",
+      "1161:6761"
+    ]
+  },
+  "validation": {
+    "geometry": [
+      {
+        "root": "903:12915",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "listRow": {
+          "id": "1172:6682",
+          "x": 116,
+          "y": 172,
+          "width": 500,
+          "height": 40,
+          "label": [
+            0,
+            13
+          ],
+          "select": [
+            252,
+            4,
+            248,
+            32
+          ]
+        }
+      },
+      {
+        "root": "903:14285",
+        "window": [
+          1040,
+          704
+        ],
+        "preview": [
+          352,
+          492
+        ],
+        "listRow": {
+          "id": "1172:6683",
+          "x": 116,
+          "y": 172,
+          "width": 500,
+          "height": 40,
+          "label": [
+            0,
+            13
+          ],
+          "select": [
+            252,
+            4,
+            248,
+            32
+          ]
+        }
+      }
+    ],
+    "liveDark": [
+      "None: compact section and empty white sheet",
+      "Menu: exact three labels, readable dark theme",
+      "None → Simple: level 1 and three items, Font aligned beside numbering text",
+      "Simple → Hierarchical: nine levels, composed prefixes through nine levels",
+      "Select level 2: correct level style and composed pattern, dark theme retained",
+      "Hierarchical → None: controls collapse and numbering preview clears",
+      "Cancel: restores applied no-list state and clears pending status"
+    ],
+    "liveLight": [
+      "Configured layout and three-option menu visually checked",
+      "Select None: compact section and empty white paper",
+      "Apply None: pending state cleared"
+    ],
+    "evidence": [
+      "numeracao-lista-nenhuma-escuro-20261030.png",
+      "numeracao-lista-simples-escuro-20261030.png",
+      "numeracao-lista-hierarquica-escuro-20261030.png",
+      "numeracao-lista-nenhuma-claro-20261030.png"
+    ],
+    "evidencePredatesMoreOptionsRemoval": true
+  },
+  "limitations": [
+    "Prototype and finite sample values; no application code, SDK or DOCX persistence changed.",
+    "Simple sample demonstrates decimal, lowercase letters, uppercase Roman and bullet formats supported by the current visible format control. Numeral lookups use current prototype start choices; no free text input engine is added.",
+    "Existing style-profile font substitutions remain: Minion 3→Source Serif 4, Arial→Inter. Full document shaping, pagination and OpenType rendering are outside Figma.",
+    "The current draft/applied type and 38 flow fields are paired for these two Numbering frames. This is not a comprehensive audit of every advanced field or all style-cache combinations.",
+    "Accessibility, keyboard behavior and native document persistence must be verified in application implementation."
+  ],
+  "unusedMoreOptionsRemoved": {
+    "date": "2026-10-30",
+    "removedNodeIds": [
+      "1046:11139",
+      "1093:10067"
+    ],
+    "verified": [
+      {
+        "id": "903:12915",
+        "remainingButtons": 0,
+        "window": [
+          1040,
+          704
+        ]
+      },
+      {
+        "id": "903:14285",
+        "remainingButtons": 0,
+        "window": [
+          1040,
+          704
+        ]
+      }
+    ]
+  }
+}

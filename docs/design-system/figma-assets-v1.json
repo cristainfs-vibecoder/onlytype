@@ -7102,6 +7102,237 @@
       "note": "Atalho entre demonstrações; não transfere o estado do documento entre arquivos."
     }
   },
+  "paragraphSections20261030": {
+    "status": "design-only; verified structurally and visually in both themes",
+    "frames": {
+      "Claro": "59:242",
+      "Escuro": "59:2018"
+    },
+    "windowSize": [
+      1040,
+      704
+    ],
+    "previewSize": [
+      352,
+      492
+    ],
+    "paperSize": [
+      328,
+      440
+    ],
+    "columns": {
+      "left": [
+        "Alinhamento e recuos",
+        "Espaçamento",
+        "Estrutura"
+      ],
+      "right": [
+        "Quebras e fluxos",
+        "Avançado"
+      ]
+    },
+    "advancedOptions": [
+      "Próximo sem recuo inicial",
+      "Não espaçar mesmo estilo",
+      "Ignorar espaçamento seguinte",
+      "Alinhamento ótico",
+      "Composição do parágrafo"
+    ],
+    "sections": {
+      "Claro": {
+        "advanced": "1111:6274",
+        "structure": "1111:6290"
+      },
+      "Escuro": {
+        "advanced": "1111:6292",
+        "structure": "1111:6308"
+      }
+    },
+    "reused": "Existing native toggle instances, theme tokens and Inter; shared window and preview untouched.",
+    "newFeatures": "Optical alignment and paragraph composition are static design proposals; no prototype actions or engine integration.",
+    "specification": "docs/design-system/paragrafo/README.md#quebras-e-fluxos-avançado-e-estrutura--30102026"
+  },
+  "numberingListSelector20261030": {
+    "unusedMoreOptionsRemoved": {
+      "date": "2026-10-30",
+      "removedNodeIds": [
+        "1046:11139",
+        "1093:10067"
+      ],
+      "verified": [
+        {
+          "id": "903:12915",
+          "remainingButtons": 0,
+          "window": [
+            1040,
+            704
+          ]
+        },
+        {
+          "id": "903:14285",
+          "remainingButtons": 0,
+          "window": [
+            1040,
+            704
+          ]
+        }
+      ]
+    },
+    "status": "design-prototype; final three-option select verified",
+    "frames": {
+      "Claro": "903:12915",
+      "Escuro": "903:14285"
+    },
+    "componentSet": "1166:2743",
+    "variants": [
+      {
+        "id": "1166:2705",
+        "name": "Tema=Claro"
+      },
+      {
+        "id": "1166:2726",
+        "name": "Tema=Escuro"
+      }
+    ],
+    "instances": {
+      "Claro": "1167:6864",
+      "Escuro": "1167:7196"
+    },
+    "rows": {
+      "Claro": "1172:6682",
+      "Escuro": "1172:6683"
+    },
+    "label": "Lista",
+    "options": [
+      "Nenhuma",
+      "Simples",
+      "Hierárquica"
+    ],
+    "variableCollection": "VariableCollectionId:1158:2551",
+    "variableCount": 17,
+    "windowSize": [
+      1040,
+      704
+    ],
+    "previewSize": [
+      352,
+      492
+    ],
+    "paperSize": [
+      328,
+      440
+    ],
+    "paperColor": "#FFFFFF",
+    "specification": "prototipo/numeracao-lista-select-20261030.md",
+    "record": "prototipo/numeracao-lista-select-20261030.json",
+    "evidence": [
+      "prototipo/numeracao-lista-nenhuma-escuro-20261030.png",
+      "prototipo/numeracao-lista-simples-escuro-20261030.png",
+      "prototipo/numeracao-lista-hierarquica-escuro-20261030.png",
+      "prototipo/numeracao-lista-nenhuma-claro-20261030.png"
+    ]
+  },
+  "sharedParagraphPreview20261030": {
+    "status": "design-prototype; shared two-paragraph preview applied and verified",
+    "componentSet": "1145:9740",
+    "defaultComponent": "1145:9653",
+    "previewComponentSet": "1092:8267",
+    "enableProperty": "Exibir parágrafos#1145:0",
+    "variableCollection": "VariableCollectionId:1145:8450",
+    "variableCount": 40,
+    "frames": [
+      "47:3",
+      "59:242",
+      "59:1169",
+      "59:1610",
+      "59:1795",
+      "59:2018",
+      "59:2930",
+      "59:3353"
+    ],
+    "windowSize": [
+      1040,
+      704
+    ],
+    "previewSize": [
+      352,
+      492
+    ],
+    "paperSize": [
+      328,
+      440
+    ],
+    "paperColor": "#FFFFFF",
+    "record": "prototipo/previa-paragrafos-compartilhada-20261030.json",
+    "specification": "prototipo/previa-paragrafos-compartilhada-20261030.md",
+    "evidence": [
+      "prototipo/previa-paragrafos-compartilhada-claro-20261030.png",
+      "prototipo/previa-paragrafos-compartilhada-escuro-20261030.png"
+    ],
+    "limits": "Illustrative linguistic proofing; native Figma finite-input and document-engine limitations described in specification."
+  },
+  "numberingDynamicPreview20261030": {
+    "status": "design-prototype; dynamic preview verified",
+    "frames": {
+      "Claro": "903:12915",
+      "Escuro": "903:14285"
+    },
+    "previewComponentSet": "1092:8267",
+    "previewVariants": {
+      "Claro": "1083:6111",
+      "Escuro": "1092:8268"
+    },
+    "enableProperty": "Exibir numeração#1121:0",
+    "variableCollection": "VariableCollectionId:1120:6278",
+    "variableCount": 124,
+    "windowSize": [
+      1040,
+      704
+    ],
+    "previewSize": [
+      352,
+      492
+    ],
+    "paperSize": [
+      328,
+      440
+    ],
+    "scope": "Per-level formatted number and linked style name; independent family, size, bold/italic and color; shared preview component preserved.",
+    "formatCodes": {
+      "decimal": 0,
+      "lowercaseLetters": 2,
+      "uppercaseRoman": 5,
+      "bullet": 6
+    },
+    "prototypeStartValues": [
+      1,
+      2,
+      3
+    ],
+    "compositions": [
+      "⟨1⟩.",
+      "⟨1⟩)",
+      "§ ⟨1⟩",
+      "⟨1⟩.⟨2⟩",
+      "⟨1⟩.⟨2⟩.⟨3⟩",
+      "•",
+      "→"
+    ],
+    "fontSubstitutions": {
+      "Arial": "Inter",
+      "Minion 3": "Source Serif 4"
+    },
+    "headingProfileSeed": "Native ONLYOFFICE Heading 1 and Heading 2 defaults, 20 pt and 16 pt, color #0F4761; current-style formatting refreshes the matching profile.",
+    "verification": {
+      "simulatedCasesPassed": 14,
+      "total": 14,
+      "formatsAcrossNineLevels": true,
+      "otherTabsPreserved": 12,
+      "windowAndPreviewAudited": 14
+    },
+    "evidence": "docs/design-system/prototipo/numeracao-previa-dinamica-escuro-20261030.png",
+    "specification": "docs/design-system/numeracao-tabela/README.md#prévia-dinâmica-por-nível--30102026"
+  },
   "editorConsolidation20261029": {
     "status": "Concluído no Figma; aguardando aprovação visual do usuário",
     "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
@@ -7458,5 +7689,103 @@
       "newButtonInstances": 2,
       "verification": "Expansão/recolhimento nos dois temas sem navegação de documento, rolagem até as bordas com Fundo ainda expandido, mudança de tema preservando rolagem e rascunho de densidade 25%."
     }
+  },
+  "numberingFontDialog20261030": {
+    "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
+    "pageId": "47:2",
+    "status": "Figma — desenho conferido, sem implementação no aplicativo",
+    "frames": {
+      "Claro": "1046:11272",
+      "Escuro": "1184:6977"
+    },
+    "window": {
+      "componentSet": "1092:8189",
+      "instances": [
+        "1184:6813",
+        "1184:6978"
+      ],
+      "width": 1040,
+      "height": 704,
+      "tabsHiddenLocally": true,
+      "sourceComponentUnchanged": true
+    },
+    "preview": {
+      "componentSet": "1092:8267",
+      "instances": [
+        "1184:8535",
+        "1184:8542"
+      ],
+      "width": 352,
+      "height": 492,
+      "paperColor": "#FFFFFF",
+      "paperCornerRadius": 0,
+      "markerSample": "1.1. / 1.2. / 1.3.",
+      "linkedStyleSample": "Título 2",
+      "sampleIsIllustrative": true,
+      "dynamicMarkerComponent": "1187:9478",
+      "dynamicMarkerInstances": [
+        "1188:7409",
+        "1188:7636"
+      ],
+      "linkedStyleSampleIsFixed": true,
+      "markerFormattingIsDynamic": true
+    },
+    "controls": {
+      "selectComponents": [
+        "5:218",
+        "5:219"
+      ],
+      "buttonComponents": [
+        "5:71",
+        "5:72"
+      ],
+      "fontConfigurationClones": [
+        "1184:7264",
+        "1184:7896"
+      ],
+      "languageField": false,
+      "resourceRowSeparators": false,
+      "resourceList": "única, sem subdivisões",
+      "resourceOptions": [
+        "Automático",
+        "Ativado",
+        "Desativado"
+      ],
+      "catalogRows": 57,
+      "scrollViewports": [
+        "1184:7263",
+        "1184:7895"
+      ],
+      "fontResourceCollection": "VariableCollectionId:1184:7203",
+      "fontResourcesIndependentFromParagraph": true
+    },
+    "navigation": {
+      "Claro": {
+        "button": "903:13302",
+        "destination": "1046:11272"
+      },
+      "Escuro": {
+        "button": "1093:10066",
+        "destination": "1184:6977"
+      }
+    },
+    "verification": {
+      "editableLayers": true,
+      "imageFilledNodes": 0,
+      "bothThemesVisuallyReviewed": true,
+      "sourceWindowHeightPreserved": true,
+      "paperWhiteBothThemes": true,
+      "resourceDropdownActionsInspected": true,
+      "browserInteractionTest": true,
+      "controlsConnectedToDynamicPreview": true
+    },
+    "limits": [
+      "O Figma não compõe todos os recursos OpenType; os seletores preservam seu estado para implementação no motor.",
+      "Fontes de demonstração: Minion 3 representada por Source Serif 4; Arial por Inter.",
+      "Valores numéricos finitos no protótipo; entrada arbitrária e validações completas pertencem à implementação.",
+      "A amostra conserva o nome Título 2 e a formatação Inter Regular 12, independentes dos números; o aplicativo deve resolver o estilo efetivamente vinculado ao nível."
+    ],
+    "specification": "prototipo/fonte-numeracao-20261030.md",
+    "dynamicPreviewRecord": "prototipo/fonte-numeracao-dinamica-20261030.json"
   }
 }
