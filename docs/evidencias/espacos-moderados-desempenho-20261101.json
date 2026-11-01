@@ -1,0 +1,678 @@
+{
+  "scope": "PR experimental separado, SOMENTE otimização de desempenho do protótipo focado em rios; não demonstra melhoria geral da mancha e não integra recurso ao produto.",
+  "base": {
+    "PR": 6,
+    "commit": "1ddfba75125e56515253d5c47e5105413b84e5cf",
+    "sdk": "2ce4beb9d82b15b1c0a03e9ea43f9f24ebdcbac27744721bb2d07e42934810b9",
+    "baseBranch": "fix/composicao-links-notas"
+  },
+  "sourceHashes": {
+    "extensions/paragraph-composer/experimental/river-spaces.js": "1b09d34da0117df0d512837a70f71336f7aefd9705952f15dc3572d67caa30d6",
+    "tests/river-experiment.test.mjs": "f20104c4444212048d699dbea54d924dc97b20afefa6d67bd6d8e0f68ba1cc5a",
+    "tests/fixtures/river/moderate-reference.json": "0f0219ca100373927f43481e5eb516cf16d507212c3a131d041699bf33935c89"
+  },
+  "legacyPrototypeSHA256": "c743cdb78d200ce783a5e319924ea701cfeea2525b4301c9606596613b5635e5",
+  "default": "off; módulo de pesquisa fora do SDK mantido, carregamento explícito por documento",
+  "moderateLimits": {
+    "spaceAdjustmentFractionOfNativeNaturalWidth": 0.1,
+    "maxCumulativeWordShiftEm": 0.05,
+    "integerLineSumDelta": 0,
+    "lastLineUnchanged": true,
+    "minimumObjectiveGain": 0.01
+  },
+  "unchangedObjective": "Rios em janelas de três linhas + penalidades de alteração dos espaços e deslocamentos; somente candidatos adjacentes a corredores iniciais. Sem novos critérios de qualidade geral.",
+  "optimizations": [
+    "Geometria temporária de espaços reutilizada dentro de uma única otimização; cada transferência zero-sum atualiza somente dois intervalos.",
+    "Top3 de pontuações sem criar/ordenar objetos de diagnóstico em cada trial.",
+    "Custo atual reutilizado entre coordenadas consecutivas da mesma linha.",
+    "Elegibilidade verificada uma vez no pass nativo; recalcId/wrap invalidam o registro, propriedades podem ser copiadas na transição de página."
+  ],
+  "nativeFallbackFix": "Multi-range ou linha fora de sequência descarta captura inteira e delega ao alinhamento original, impedindo replay esparso.",
+  "quality": {
+    "Scopel": {
+      "before": 30.127442897871113,
+      "after": 15.511930107444549,
+      "reductionPercent": 48.51229106954622,
+      "recordedParagraphs": 48,
+      "acceptedParagraphs": 20,
+      "checks": {
+        "authoringEqual": true,
+        "capturedNaturalBreaksEqual": true,
+        "failuresEmpty": true,
+        "historyEqual": true,
+        "integerSumsEqual": true,
+        "layoutEqual": true,
+        "pagesEqual": true
+      }
+    },
+    "Ficticio": {
+      "before": 54.38319518266246,
+      "after": 27.95453795716024,
+      "reductionPercent": 48.597102720304605,
+      "recordedParagraphs": 16,
+      "acceptedParagraphs": 16,
+      "checks": {
+        "authoringEqual": true,
+        "capturedNaturalBreaksEqual": true,
+        "failuresEmpty": true,
+        "historyEqual": true,
+        "integerSumsEqual": true,
+        "layoutEqual": true,
+        "pagesEqual": true
+      }
+    },
+    "Longo": {
+      "before": 47.13218907853133,
+      "after": 24.883760128184683,
+      "reductionPercent": 47.204319140102896,
+      "recordedParagraphs": 1,
+      "acceptedParagraphs": 1,
+      "checks": {
+        "authoringEqual": true,
+        "capturedNaturalBreaksEqual": true,
+        "failuresEmpty": true,
+        "historyEqual": true,
+        "integerSumsEqual": true,
+        "layoutEqual": true,
+        "pagesEqual": true
+      }
+    }
+  },
+  "sameModerateQuality": {
+    "Scopel": {
+      "sameAppliedIntegerAdjustments": true,
+      "sameAcceptance": true,
+      "nativeFallbackPreviouslyUnadjustedParagraphs": [
+        24
+      ],
+      "samePixels": true
+    },
+    "Ficticio": {
+      "sameAppliedIntegerAdjustments": true,
+      "sameAcceptance": true,
+      "nativeFallbackPreviouslyUnadjustedParagraphs": [],
+      "samePixels": true
+    },
+    "Longo": {
+      "sameAppliedIntegerAdjustments": true,
+      "sameAcceptance": true,
+      "nativeFallbackPreviouslyUnadjustedParagraphs": []
+    }
+  },
+  "allNativePages": {
+    "Scopel": {
+      "A": {
+        "pages": 13,
+        "equalPixels": 13,
+        "allEqual": true
+      },
+      "C": {
+        "pages": 13,
+        "equalPixels": 13,
+        "allEqual": true
+      }
+    },
+    "Ficticio": {
+      "A": {
+        "pages": 5,
+        "equalPixels": 5,
+        "allEqual": true
+      },
+      "C": {
+        "pages": 5,
+        "equalPixels": 5,
+        "allEqual": true
+      }
+    }
+  },
+  "verification": {
+    "focusedTests": 73,
+    "fullTests": 774,
+    "fullPassed": 774,
+    "fullFailed": 0,
+    "fullSkipped": 0,
+    "fullSuiteLogSHA256": "a32af20085971f8428da08e7db915a36c6682476343c0da74732ef66b3624783",
+    "configuration": "Suíte executada no perfil local completo de testes; portas/identidades de teste e documentos excluídos do commit.",
+    "frozenSyntheticGeometries": 64,
+    "independentReadOnlyReviews": 2,
+    "reviewFinding": "Rodada1 encontrou replay esparso com multi-range; regressões falharam antes e passaram após correção. Rodada2 sem novo achado reproduzível. Codex CLI autorizado, sem documentos pessoais.",
+    "interaction": {
+      "adjustmentRestored": true,
+      "authoringRestored": true,
+      "changed": true,
+      "failures": [],
+      "firstUndo": true,
+      "historyRestored": true,
+      "incrementalEqualsFull": true,
+      "layoutRestored": true,
+      "pages": 5,
+      "redo": true,
+      "bitmapRestored": true
+    },
+    "pointer": {
+      "clickCorrect": true,
+      "reverseDragSelectionCorrect": true
+    },
+    "saveReopen": {
+      "markerPhysicallySaved": true,
+      "undoRedo": {
+        "authoringRestored": true,
+        "final": true,
+        "history": -1,
+        "pages": 5,
+        "redo": true,
+        "undo": true
+      },
+      "semantic": {
+        "paragraphStyleBindings": true,
+        "originalStyleDefinitions": true,
+        "compositionProfiles": true,
+        "originalSettings": true,
+        "experimentalMetadataAbsent": true,
+        "note": "Comparação semântica: writer nativo normaliza IDs, explicita booleanos e inclui estilos/defaults de catálogo; reprovação de comparação binária anterior preservada."
+      },
+      "reopened": {
+        "activeParagraphs": 16,
+        "experimentAbsent": true,
+        "markerAbsent": true,
+        "pages": 5,
+        "controlPixelsEqual": true,
+        "moderatePixelsEqual": true
+      },
+      "note": "Writer nativo normaliza IDs e catálogo; comparação binária inicial foi reprovada e preservada; comparação semântica e pintura de reabertura passaram."
+    }
+  },
+  "performance": {
+    "protocol": "6 blocos alternados off/moderada, 2 aquecimentos e20medições/bloco,60amostras por braço/corpus, sem build/conversor/revisão concorrente. Painel de estilos ativo.",
+    "limits": {
+      "additionalMedianMs": 16.7,
+      "additionalP95Ms": 33.4,
+      "hotP95Ms": 100
+    },
+    "results": {
+      "Ficticio": {
+        "editSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 12.5,
+          "onMedianMs": 21.30000001192093,
+          "additionalMedianMs": 8.800000011920929,
+          "offP95Ms": 13.699999988079073,
+          "onP95Ms": 23.399999976158146,
+          "additionalP95Ms": 9.699999988079073,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 11.800000011920927,
+          "onMedianMs": 20.599999964237213,
+          "additionalMedianMs": 8.799999952316286,
+          "offP95Ms": 12.699999988079073,
+          "onP95Ms": 22,
+          "additionalP95Ms": 9.300000011920927,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 33.39999997615814,
+          "onMedianMs": 33.900000005960464,
+          "additionalMedianMs": 0.5000000298023224,
+          "offP95Ms": 41.90000003576279,
+          "onP95Ms": 42.19999998807907,
+          "additionalP95Ms": 0.2999999523162842,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 33.30000001192093,
+          "onMedianMs": 33.900000005960464,
+          "additionalMedianMs": 0.5999999940395355,
+          "offP95Ms": 42.90000003576279,
+          "onP95Ms": 41.79999995231629,
+          "additionalP95Ms": -1.1000000834464956,
+          "passed": true
+        }
+      },
+      "Large": {
+        "editSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 13.0,
+          "onMedianMs": 18.349999994039536,
+          "additionalMedianMs": 5.3499999940395355,
+          "offP95Ms": 14.099999964237211,
+          "onP95Ms": 19.099999964237213,
+          "additionalP95Ms": 5.000000000000002,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 12.450000017881393,
+          "onMedianMs": 18.0,
+          "additionalMedianMs": 5.549999982118607,
+          "offP95Ms": 13.399999976158142,
+          "onP95Ms": 18.599999964237213,
+          "additionalP95Ms": 5.199999988079071,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 35.45000001788139,
+          "onMedianMs": 41.54999998211861,
+          "additionalMedianMs": 6.099999964237213,
+          "offP95Ms": 43.60000002384186,
+          "onP95Ms": 50.39999997615814,
+          "additionalP95Ms": 6.799999952316284,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 36.64999997615814,
+          "onMedianMs": 40.400000005960464,
+          "additionalMedianMs": 3.7500000298023224,
+          "offP95Ms": 43.59999996423721,
+          "onP95Ms": 49.5,
+          "additionalP95Ms": 5.900000035762787,
+          "passed": true
+        }
+      },
+      "Longo-confirmatory": {
+        "editSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 24.600000023841854,
+          "onMedianMs": 33.39999997615814,
+          "additionalMedianMs": 8.799999952316288,
+          "offP95Ms": 25.900000035762787,
+          "onP95Ms": 34.5,
+          "additionalP95Ms": 8.599999964237213,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 23.600000023841854,
+          "onMedianMs": 32.10000002384186,
+          "additionalMedianMs": 8.500000000000004,
+          "offP95Ms": 24.899999976158146,
+          "onP95Ms": 33.30000001192093,
+          "additionalP95Ms": 8.400000035762783,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 34.69999998807907,
+          "onMedianMs": 49.70000001788139,
+          "additionalMedianMs": 15.000000029802322,
+          "offP95Ms": 50,
+          "onP95Ms": 50,
+          "additionalP95Ms": 0,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 33.14999997615814,
+          "onMedianMs": 49.80000001192093,
+          "additionalMedianMs": 16.650000035762787,
+          "offP95Ms": 40.40000003576279,
+          "onP95Ms": 50.30000001192093,
+          "additionalP95Ms": 9.899999976158142,
+          "passed": true
+        }
+      },
+      "Longo": {
+        "editSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 24.19999998807907,
+          "onMedianMs": 33.5,
+          "additionalMedianMs": 9.300000011920929,
+          "offP95Ms": 26.19999998807907,
+          "onP95Ms": 35,
+          "additionalP95Ms": 8.800000011920929,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 23.30000001192093,
+          "onMedianMs": 32.400000005960464,
+          "additionalMedianMs": 9.099999994039536,
+          "offP95Ms": 24.900000035762787,
+          "onP95Ms": 34.30000001192093,
+          "additionalP95Ms": 9.399999976158142,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 34.30000001192093,
+          "onMedianMs": 49.69999998807907,
+          "additionalMedianMs": 15.399999976158142,
+          "offP95Ms": 40.19999998807907,
+          "onP95Ms": 50.30000001192093,
+          "additionalP95Ms": 10.100000023841858,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 33.10000002384186,
+          "onMedianMs": 49.75,
+          "additionalMedianMs": 16.649999976158142,
+          "offP95Ms": 40.30000001192093,
+          "onP95Ms": 50.39999997615814,
+          "additionalP95Ms": 10.099999964237213,
+          "passed": true
+        }
+      },
+      "Scopel": {
+        "editSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 14.5,
+          "onMedianMs": 18.19999998807907,
+          "additionalMedianMs": 3.699999988079071,
+          "offP95Ms": 16.69999998807907,
+          "onP95Ms": 19.100000023841854,
+          "additionalP95Ms": 2.4000000357627833,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 15.799999982118607,
+          "onMedianMs": 19.80000001192093,
+          "additionalMedianMs": 4.000000029802322,
+          "offP95Ms": 18.200000047683716,
+          "onP95Ms": 21.100000023841854,
+          "additionalP95Ms": 2.8999999761581385,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 35.44999998807907,
+          "onMedianMs": 38.00000002980232,
+          "additionalMedianMs": 2.5500000417232513,
+          "offP95Ms": 41.19999998807907,
+          "onP95Ms": 44,
+          "additionalP95Ms": 2.800000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 36.599999994039536,
+          "onMedianMs": 33.150000005960464,
+          "additionalMedianMs": -3.449999988079071,
+          "offP95Ms": 42.39999997615814,
+          "onP95Ms": 45.29999995231629,
+          "additionalP95Ms": 2.899999976158149,
+          "passed": true
+        }
+      },
+      "Typical": {
+        "editSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 13.299999982118607,
+          "onMedianMs": 18.100000023841854,
+          "additionalMedianMs": 4.800000041723248,
+          "offP95Ms": 14.199999988079073,
+          "onP95Ms": 19.30000001192093,
+          "additionalP95Ms": 5.100000023841856,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": 60,
+          "offMedianMs": 12.899999976158142,
+          "onMedianMs": 17.69999998807907,
+          "additionalMedianMs": 4.800000011920929,
+          "offP95Ms": 13.5,
+          "onP95Ms": 18.69999998807907,
+          "additionalP95Ms": 5.199999988079071,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 35.650000005960464,
+          "onMedianMs": 40.599999994039536,
+          "additionalMedianMs": 4.949999988079071,
+          "offP95Ms": 43.80000001192093,
+          "onP95Ms": 49.59999996423721,
+          "additionalP95Ms": 5.799999952316284,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": 60,
+          "offMedianMs": 35.90000003576279,
+          "onMedianMs": 43.29999998211861,
+          "additionalMedianMs": 7.39999994635582,
+          "offP95Ms": 43.69999998807907,
+          "onP95Ms": 49.30000001192093,
+          "additionalP95Ms": 5.600000023841858,
+          "passed": true
+        }
+      }
+    },
+    "passed": true,
+    "longConfirmation": "Adicional mediano de oportunidade do Undo16,65ms em ambas as rodadas, limite16,7ms. Confirmação fixada antes da coleta; ambas preservadas e aprovadas individualmente. Margem pequena, sem alegação universal de latência.",
+    "interpretation": "Duas RAF medem oportunidade de pintura, não apresentação física. Resultados são desta máquina, fixtures e perfil.",
+    "historicalLegacyAdditionalUndoMs": {
+      "Scopel": 6.0,
+      "Ficticio": 19.25000002980232,
+      "Longo": 24.44999998807907
+    },
+    "historicalComparisonNote": "Histórico anterior:30amostras por braço, antes de ativar painel nas três fixtures; não é ensaio pareado simultâneo. Perfil de CPU e medições atuais contra controle sustentam o ganho."
+  },
+  "PDF": {
+    "method": "x2t nativo do mesmo contêiner de testes, módulo congelado carregado no perfil C; SDK/cache restaurados no finally e conferidos por instalador. Não é integração permanente de exportação na UI.",
+    "absolute": {
+      "Scopel": {
+        "A": {
+          "pages": 13,
+          "capturedGlyphCalls": 20107,
+          "matchedGlyphCalls": 20107,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1110
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1109
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1108
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1107
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        },
+        "C": {
+          "pages": 13,
+          "capturedGlyphCalls": 20107,
+          "matchedGlyphCalls": 20107,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1110
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1109
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1108
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1107
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        }
+      },
+      "Ficticio": {
+        "A": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.24117112204726254,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.24117112204726254,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.2311998154527828,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22312121678169206,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2227529404527786,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22124850885836622,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        },
+        "C": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.24117112204726254,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.24117112204726254,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.2311998154527828,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22305121678164141,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2227529404527786,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22123850885839147,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        }
+      }
+    },
+    "differential": {
+      "Scopel": {
+        "C": {
+          "glyphs": 20107,
+          "maxDeltaXErrorPt": 0.00012235482284950194,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        }
+      },
+      "Ficticio": {
+        "C": {
+          "glyphs": 12508,
+          "maxDeltaXErrorPt": 0.0001700000000255386,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        }
+      }
+    },
+    "sameAsPreviousModerate": {
+      "Scopel": {
+        "samePagesAndPDFCharacterSequence": true,
+        "maxCoordinateDifferenceFromPreviousModeratePt": 0.0,
+        "passed": true
+      },
+      "Ficticio": {
+        "samePagesAndPDFCharacterSequence": true,
+        "maxCoordinateDifferenceFromPreviousModeratePt": 0.0,
+        "passed": true
+      }
+    },
+    "limitation": "Fictício já apresenta erro absoluto de0,24118pt no controle, inalterado na candidata. Não é convertido em aprovação absoluta; nativos/PDF preservam exatamente o resultado moderado anterior."
+  },
+  "knownLimits": [
+    "Objetivo continua dominado por rios; não comprova melhor mancha geral, legibilidade ou preferência perceptual.",
+    "Redistribuição exclui links/notas, tabelas, RTL, última linha e parágrafos >128linhas; a composição global do PR6 continua atuando nos contextos suportados.",
+    "Ocorrência anterior de autosave ao fechar imediatamente após Undo permanece não isolada. Fluxo com salvar explícito/Undo/Redo/salvar/reabrir passou; não se declara correção daquele caso.",
+    "Sem novo smoke WKWebView/Word/LibreOffice ou soak prolongado.",
+    "Módulo opcional de pesquisa; não há nova UI nem persistência de configuração experimental no DOCX."
+  ],
+  "publication": "Usuário autorizou PR separado só da otimização, com finalidade limitada explícita. Base empilhada no PR6 aberto, sem alterá-lo, sem merge, promoção ou ativação padrão."
+}
