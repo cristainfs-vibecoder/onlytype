@@ -207,19 +207,33 @@
     function invalidate(paragraph) { var had = paragraphs.has(paragraph); paragraphs.delete(paragraph); return had; }
     function position(unit) {
         var pos = new AscWord.CParagraphContentPos();
-        pos.Add(unit.runIndex); pos.Add(unit.index);
+        if (unit.runPath) unit.runPath.forEach(function(index){pos.Add(index);});
+        else pos.Add(unit.runIndex);
+        pos.Add(unit.index);
         return pos;
+    }
+    function visitRuns(content, callback, path) {
+        for (var i=0;i<content.length;++i) {
+            var item=content[i];
+            if (item instanceof AscWord.ParaRun) {
+                if (item.IsMathRun() || callback(item,i,path ? path.concat(i) : null)===false) return false;
+            } else if (AscWord.ParaHyperlink && item instanceof AscWord.ParaHyperlink) {
+                if (!visitRuns(item.Content,callback,path ? path.concat(i) : [i])) return false;
+            } else return false;
+        }
+        return true;
+    }
+    function endnoteReference(item) {
+        return AscWord.CRunEndnoteReference && item instanceof AscWord.CRunEndnoteReference;
     }
     function collect(paragraph, wrap, optical) {
         // One native paragraph end leaves exactly units.length + 1 metrics.
         // Fixed numeric storage avoids growing and copying four JS arrays.
-        var capacity=0;
-        for (var c=0;c<paragraph.Content.length;++c) {
-            var content=paragraph.Content[c];
-            if (!(content instanceof AscWord.ParaRun) || content.IsMathRun()) return null;
-            capacity+=content.Content.length;
-        }
-        var units=[],prefix=new Float64Array(capacity),spaces=new Float64Array(capacity),endUnit=null;
+        var capacity=0,runs=[];
+        if (!visitRuns(paragraph.Content,function(run,index,path){
+            capacity+=run.Content.length;runs.push({run:run,index:index,path:path});
+        })) return null;
+        var units=[],references=[],referenceRuns=new Set(),prefix=new Float64Array(capacity),spaces=new Float64Array(capacity),endUnit=null;
         // The author text is immutable during this planning pass. Index UTF-16
         // slices once instead of rebuilding every speculative hyphen fragment.
         var authorText='',textOffsets=new Uint32Array(capacity);
@@ -237,22 +251,23 @@
             }
             return entry.id;
         }
-        for (var r = 0; r < paragraph.Content.length; ++r) {
-            var run = paragraph.Content[r];
-            if (!(run instanceof AscWord.ParaRun) || run.IsMathRun()) return null;
+        for (var r = 0; r < runs.length; ++r) {
+            var entry=runs[r],run=entry.run;
             var textPr = run.Get_CompiledPr(false);
             if (textPr.CS || textPr.RTL) return null;
             run.Recalculate_MeasureContent();
             var format=formatKey(run,textPr);
             for (var i = 0; i < run.Content.length; ++i) {
                 var item = run.Content[i];
-                if (item.Type === para_End) { endUnit = {item:item, run:run, runIndex:r, index:i}; continue; }
-                if (endUnit || item.Type !== para_Text && item.Type !== para_Space) return null;
+                if (item.Type === para_End) { endUnit = {item:item, run:run, runIndex:entry.index, runPath:entry.path, index:i}; continue; }
+                var reference=endnoteReference(item);
+                if (endUnit || item.Type !== para_Text && item.Type !== para_Space && !reference) return null;
                 if (item.Type === para_Text) {
                     if (item.getBidiType() & AscBidi.FLAG.RTL) return null;
                     item.ResetTemporaryGrapheme(); item.ResetTemporaryHyphenAfter();
-                } else item.ResetCondensedWidth();
-                var unit = {item:item, run:run, runIndex:r, index:i, space:item.Type === para_Space, hint:textPr.RFonts.Hint, format:format};
+                } else if (item.Type === para_Space) item.ResetCondensedWidth();
+                var unit = {item:item, run:run, runIndex:entry.index, runPath:entry.path, index:i, space:item.Type === para_Space, hint:textPr.RFonts.Hint, format:format};
+                if (reference) {unit.referenceWidth=item.GetWidth();unit.offset=units.length;references.push(unit);referenceRuns.add(run);}
                 units.push(unit);
                 if (authorText!==null) authorText=item.GetCodePoint ? authorText+String.fromCodePoint(item.GetCodePoint()) : null;
                 textOffsets[units.length]=authorText===null ? 0 : authorText.length;
@@ -275,6 +290,7 @@
         for (var at = 1; at < units.length; ++at) {
             var left = units[at-1], right = units[at];
             if (right.space) continue;
+            if (endnoteReference(right.item)) continue;
             if (right.item.IsCombiningMark && right.item.IsCombiningMark()) continue;
             var previous = at-1;
             while (previous >= 0 && units[previous].space) --previous;
@@ -303,7 +319,9 @@
         function shapedWidth(from,to,borders) {
             if (from === to) return 0;
             var first=units[from],last=to===units.length ? endUnit : units[to],key=null;
-            if (authorText!==null && first.format!==null && first.run===units[to-1].run)
+            // A reference inherits GetCodePoint()=0, but its advance changes
+            // with native numbering. Such runs cannot use text-only keys.
+            if (authorText!==null && first.format!==null && first.run===units[to-1].run && !referenceRuns.has(first.run))
                 key=first.format+':'+authorText.slice(textOffsets[from],textOffsets[to]);
             var needEdges=optical && !!borders;
             var cachedWidth=key===null ? undefined : cache.widths.get(key);
@@ -321,7 +339,7 @@
             var lastEdge=needEdges ? rightEdge(units,from,to,cache.optical) : null;
             var edges=needEdges ? {left:firstEdge.left,right:lastEdge.right,inkLeft:firstEdge.inkLeft,inkRight:lastEdge.inkRight} : null;
             if (borders && edges) Object.assign(borders,edges);
-            for (var q = from; q < to; ++q) if (!units[q].space) units[q].item.ResetTemporaryGrapheme();
+            for (var q = from; q < to; ++q) if (units[q].item.Type===para_Text) units[q].item.ResetTemporaryGrapheme();
             if (key!==null && cache.widths.size<4096 && cache.characters+key.length<=1048576) {
                 cache.widths.set(key,width);cache.characters+=key.length;
                 if (edges) cache.shapedEdges.set(key,edges);
@@ -362,7 +380,7 @@
         });
         if (optical) suffixOptical.forEach(function(edge,offset){opticalLeft[offset]=edge.left;opticalLeftInk[offset]=edge.inkLeft;});
         counters.opticalMeasurements+=(cache.optical.measurements||0)-opticalBefore;
-        return {units:units, endUnit:endUnit, points:points, prefix:prefix, spaces:spaces, opticalLeft:opticalLeft,opticalRight:opticalRight,opticalLeftInk:opticalLeftInk,opticalRightInk:opticalRightInk,
+        return {units:units, references:references, endUnit:endUnit, points:points, prefix:prefix, spaces:spaces, opticalLeft:opticalLeft,opticalRight:opticalRight,opticalLeftInk:opticalLeftInk,opticalRightInk:opticalRightInk,
             hyphens:hyphens, wordStart:wordStart, wordEnd:wordEnd, maxWord:maxWord,
             prefixAdjust:prefixAdjust, suffixAdjust:suffixAdjust, shapedWidth:shapedWidth};
     }
@@ -398,15 +416,12 @@
     function active(paragraph) {
         var pr = paragraph.Get_CompiledPr2(false).ParaPr;
         if (!eligible(paragraph,pr)) return false;
-        for (var r = 0; r < paragraph.Content.length; ++r) {
-            var run = paragraph.Content[r];
-            if (!(run instanceof AscWord.ParaRun)) return false;
+        return visitRuns(paragraph.Content,function(run) {
             for (var k = 0; k < run.Content.length; ++k) {
                 var type = run.Content[k].Type;
-                if (type !== para_Text && type !== para_Space && type !== para_End) return false;
+                if (type !== para_Text && type !== para_Space && type !== para_End && !endnoteReference(run.Content[k])) return false;
             }
-        }
-        return true;
+        });
     }
     function beginRange(paragraph, wrap, pr) {
         wrap.ComposerLine = null;
@@ -415,6 +430,7 @@
         var config=configuration(pr),profile=config.composer,optical=config.optical;
         if (!eligible(paragraph,pr,profile,optical)) { paragraphs.delete(paragraph); return; }
         var state=paragraphs.get(paragraph);
+        if (state && state.measuringReferences) return;
         var width = wrap.XLimit - wrap.XStart - pr.Ind.Left - pr.Ind.Right;
         var firstWidth = width - pr.Ind.FirstLine;
         var pageWidth=optical.enabled ? paragraph.Get_SectPr().GetPageWidth() : 0;
@@ -528,14 +544,37 @@
         wrap.ComposerLine = {line:line, model:state.model, state:state,
             endItem:line.last ? null : state.model.units[line.to].item};
     }
+    function restartPage(paragraph,page) {
+        var state=paragraphs.get(paragraph);
+        if (!state || !state.rewindReferences) return false;
+        if (page>0) return true;
+        state.measuringReferences=false;state.rewindReferences=false;state.key=null;
+        return false;
+    }
     function endRange(paragraph,wrap) {
         var current = wrap.ComposerLine;
-        if (!current) return true;
+        if (!current) {
+            var pending=paragraphs.get(paragraph);
+            if (pending && pending.measuringReferences && wrap.End) {pending.rewindReferences=true;return false;}
+            return true;
+        }
         var line = current.line, model = current.model;
         // Match the native end-exclusive run position, including marked runs.
         var expected = line.last ? model.endUnit : model.units[line.to];
-        var matched = line.last ? wrap.End === true
-            : wrap.LineBreakPos.Get(0) === expected.runIndex && wrap.LineBreakPos.Get(1) === expected.index;
+        // Inspect only references reached by this line, rather than all notes
+        // on every line. Native numbering remains responsible for their widths.
+        var lo=0,hi=model.references.length;
+        while (lo<hi) {var mid=(lo+hi)>>>1;if (model.references[mid].offset<line.from) lo=mid+1;else hi=mid;}
+        for (var ref=lo;ref<model.references.length && model.references[ref].offset<line.to;++ref) {
+            var unit=model.references[ref];
+            if (unit.item.GetWidth()===unit.referenceWidth) continue;
+            // Finish the native paragraph before replacing the plan. Restarting
+            // for each newly numbered reference repeats all preceding lines.
+            current.state.measuringReferences=true;current.state.plan=null;wrap.ComposerLine=null;
+            if (wrap.End) {current.state.rewindReferences=true;return false;}
+            return true;
+        }
+        var matched = line.last ? wrap.End === true : wrap.LineBreakPos.IsEqual(position(expected));
         if (matched && line.last) {
             var run=expected.run,localLine=wrap.Line-run.StartLine;
             var localRange=localLine===0 ? wrap.Range-run.StartRange : wrap.Range;
@@ -712,7 +751,7 @@
     }
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
     window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return styleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
-        sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, invalidate:invalidate, beginRange:beginRange, endRange:endRange,
+        sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,reasons:Object.assign({},s.reasons)}; }};
 })(window);

@@ -108,7 +108,7 @@ test('an existing null-valued metadata property is incompatible, not absent',()=
 
 test('a planned final line is rejected if the native run stopped before the paragraph end',()=>{
  const item={GetWidth:()=>1};const doc={CustomProperties:{getAllProperties:()=>[]}};
- const state={plan:{}};const wrap={End:false,Line:0,Range:0,XEnd:10,XRange:0,LineBreakPos:{Get:()=>4},ComposerLine:{state,line:{from:0,to:10,last:true,width:10,hyphen:false},model:{units:Array.from({length:10},()=>({item,space:false})),endUnit:{runIndex:0,index:10},hyphens:new Map()}}};
+ const state={plan:{}};const wrap={End:false,Line:0,Range:0,XEnd:10,XRange:0,LineBreakPos:{Get:()=>4},ComposerLine:{state,line:{from:0,to:10,last:true,width:10,hyphen:false},model:{units:Array.from({length:10},()=>({item,space:false})),references:[],endUnit:{runIndex:0,index:10},hyphens:new Map()}}};
  assert.equal(api.endRange({GetLogicDocument:()=>doc},wrap),false);assert.equal(state.plan,null);
 });
 
