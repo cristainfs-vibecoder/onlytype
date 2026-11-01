@@ -1923,7 +1923,7 @@
     }
   },
   "knownLimitations": [
-    "Combined mode exceeds Undo median additional limit in fictitious corpus:17.3ms vs16.7ms. No post-hoc rerun to erase this result.",
+    "Combined mode exceeds added median limits in fictitious corpus: edit17.1ms and Undo17.3ms vs16.7ms. No post-hoc rerun to erase these results.",
     "C passes measured performance gates; n30 exploratory p95, not a universal latency guarantee.",
     "Long3pass pilot too slow; retained separately. Final bounded1pass frozen before formal measurements.",
     "158page capture exceeded1GiB transient JS heap safety limit; stopped. Fresh-context interactivity without full diagnostic serialization passed. Prior occurrence retained; no claim of absence of peak memory risk.",
