@@ -7,7 +7,8 @@ import { runInNewContext } from 'node:vm';
 import { atomicWrite } from '../server/files.mjs';
 import { styleEditorPlugin } from '../server/style-editor.mjs';
 import { panelStyles } from '../extensions/style-editor/ui/src/panel-model.js';
-import { defaultOrganization, reconcileOrganization } from '../extensions/style-editor/ui/src/panel-organization.js';
+import { defaultOrganization, reconcileOrganization, createGroup } from '../extensions/style-editor/ui/src/panel-organization.js';
+import { createOrganizationStore } from '../extensions/style-editor/ui/src/panel-organization-storage.js';
 
 test('the panel can be restricted to a fictitious DOCX independently of the style menu', async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-panel-'));
@@ -126,8 +127,12 @@ async function panelRuntime() {
   let calls = 0;
   let current = '';
   let paragraphStyle = 'Normal';
+  let defaults = {text:{},paragraph:{}};
   let visibility;
   let organization = defaultOrganization();
+  let organizationRaw = null;
+  let organizationReads = 0;
+  const organizationStore = createOrganizationStore({read:()=>{organizationReads++;return organizationRaw;},write:raw=>{organizationRaw=raw;},onChange:next=>{organization=next;}});
   const messages = [];
   const nativeStyle = name => { paragraphStyle = name; for (const callback of callbacks.get('asc_onParaStyleName') || []) callback(name); };
   const style = name => ({ GetName: () => name, GetType: () => 'paragraph', GetTextPr: () => ({ GetFontFamily: () => 'Arial' }),
@@ -139,15 +144,15 @@ async function panelRuntime() {
     detachEditorEvent: (event, callback) => { if (pluginEvents.get(event) === callback) pluginEvents.delete(event); },
     callCommand: () => { throw Error('Catalog reads must not create native builder actions'); } };
   const context = { Asc: { scope: {}, plugin }, Api: { GetDocument: () => ({ GetAllStyles: () => styles,
-    GetDefaultTextPr: () => ({ ToJSON: () => '{}' }), GetDefaultParaPr: () => ({ ToJSON: () => '{}' }),
+    GetDefaultTextPr: () => ({ ToJSON: () => JSON.stringify(defaults.text) }), GetDefaultParaPr: () => ({ ToJSON: () => JSON.stringify(defaults.paragraph) }),
     GetCurrentParagraph: () => ({ GetStyle: () => style(paragraphStyle) }) }) },
     parent: { Asc: { editor } }, document: { documentElement: { dataset: {} } },
-    readStyleData: (host, command) => { calls += 1; return new Promise(resolve => pending.push({ command: () => command(context.Api), callback: value => resolve(typeof value === 'string' ? JSON.parse(value) : value) })); },
+    readStyleData: (host, command) => { if(command===context.readPanelDefaults)return command(context.Api);calls += 1; return new Promise(resolve => pending.push({ command: () => command(context.Api), callback: value => resolve(typeof value === 'string' ? JSON.parse(value) : value) })); },
     editing: { current: null }, panel: { current: {} }, closeModal: { current: null }, refresh: { current: null },
     setCurrent: value => { current = typeof value === 'function' ? value(current) : value; },
     lastCatalog: { current: [] },
     updateOrganization: transform => { organization = transform(organization); }, reconcileOrganization,
-    organizationStore: { current: { load: () => organization, present: next => { organization = next; } } },
+    organizationStore: { current: organizationStore },
     setStyles() {}, setMessage: value => { if (value) messages.push(value); }, panelStyles, setTimeout, clearTimeout,
     addEventListener: (event, callback) => lifecycle.set(event, callback),
     removeEventListener: (event, callback) => { if (lifecycle.get(event) === callback) lifecycle.delete(event); },
@@ -169,6 +174,10 @@ async function panelRuntime() {
   }
   await tick();
   return { nativeStyle, respond, get calls() { return calls; }, get current() { return current; },
+    get organization() { return organization; }, get organizationReads() { return organizationReads; },
+    get catalog() { return context.lastCatalog.current; },setDefaults: value=>{defaults=value;},
+    setOrganizationRaw: raw => { organizationRaw = raw; },
+    nativeCatalog: () => { for (const callback of callbacks.get('asc_onInitEditorStyles') || []) callback(); },
     get listeners() { return [...callbacks.values()].reduce((total, set) => total + set.size, 0); },
     undo: () => { for (const callback of callbacks.get('asc_onUndoRedo') || []) callback(); },
     pagehide: () => lifecycle.get('pagehide')?.({ persisted: true }),
@@ -222,8 +231,37 @@ test('native style notifications update the panel without a cursor-query feedbac
     assert.equal(panel.current, 'Heading 2');
     panel.undo();
     await panel.respond();
-    assert.equal(panel.calls, 3, 'Undo must refresh restored styles without a builder command');
+    assert.equal(panel.calls, 2, 'a text Undo must not serialize the unchanged style catalog');
+    panel.nativeCatalog();
+    await panel.respond();
+    assert.equal(panel.calls, 3, 'native catalog notifications still refresh restored styles');
   } finally { await panel.close(); }
+});
+
+test('Undo restores native style organization without reloading every style preview',async()=>{
+ const panel=await panelRuntime();
+ try {
+  await panel.respond();const calls=panel.calls,reads=panel.organizationReads;
+  const changed=createGroup(defaultOrganization(),'Grupo de teste');
+  panel.setOrganizationRaw(JSON.stringify(changed));panel.undo();await panel.respond();
+  assert.ok(panel.organization.groups.some(g=>g.name==='Grupo de teste'));
+  assert.ok(panel.organizationReads>reads);
+  assert.equal(panel.calls,calls,'metadata history must use its own small native property read');
+  panel.setOrganizationRaw(null);panel.undo();await panel.respond();
+  assert.deepEqual(panel.organization,defaultOrganization());assert.equal(panel.calls,calls);
+ } finally {await panel.close();}
+});
+
+test('Undo of document defaults refreshes inherited previews even without a native catalog notification',async()=>{
+ const panel=await panelRuntime();
+ try {
+  await panel.respond();const calls=panel.calls;
+  panel.setDefaults({text:{sz:28},paragraph:{}});panel.undo();await panel.respond();
+  assert.equal(panel.calls,calls+1);assert.equal(panel.catalog.find(s=>s.name==='Normal').font.fontSize,14);
+  panel.setDefaults({text:{sz:28},paragraph:{ind:{left:720}}});panel.undo();await panel.respond();
+  assert.equal(panel.calls,calls+2);assert.equal(panel.catalog.find(s=>s.name==='Normal').paragraph.left,36);
+  panel.undo();await panel.respond();assert.equal(panel.calls,calls+2,'unchanged defaults still avoid a full catalog read');
+ } finally {await panel.close();}
 });
 
 

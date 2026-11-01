@@ -271,11 +271,108 @@ test('a hash collision cannot reuse a different native measurement vector',()=>{
  } finally {context.Math=oldMath;}
 });
 
-test('a one-paragraph document does not allocate a shared-plan identity that cannot be reused',()=>{
- const oldType=context.Uint32Array;let allocated=0;context.Uint32Array=class extends Uint32Array{constructor(...args){super(...args);if(typeof args[0]!=='number')allocated++;}};
+test('Undo can reuse an exact numeric plan in a one-paragraph document after native remeasurement',()=>{
+ const f=nativeFixture('abcdefghij abcdefghij',4),doc=f.p.GetLogicDocument();doc.Content=[f.p];let epoch=1;doc.GetRecalcId=()=>epoch;
+ api.beginRange(f.p,f.wrap,f.pr);const expected=JSON.stringify(f.wrap.ComposerLine.state.plan),plans=api.stats(doc).plans,shapes=f.shapes();
+ epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);
+ assert.ok(f.shapes()>shapes,'native speculative measurements must still expire on each recalculation');
+ assert.equal(JSON.stringify(f.wrap.ComposerLine.state.plan),expected);
+ assert.equal(api.stats(doc).plans,plans,'identical verified input must not run the solver again');
+ const item=f.p.Content[0].Content[0];item.GetWidth=()=>2;
+ epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.stats(doc).plans,plans+1,'an edited native advance must invalidate the plan');
+ item.GetWidth=()=>1;
+ epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.stats(doc).plans,plans+1,'Undo must recover the previous exact plan');
+ assert.equal(JSON.stringify(f.wrap.ComposerLine.state.plan),expected);
+});
+
+test('plan reuse across native recalculations rejects new fonts and changed font streams',()=>{
+ context.AscFonts={g_fonts_streams:[]};
  try {
-  const f=nativeFixture('abcdefghij abcdefghij',4),doc=f.p.GetLogicDocument();doc.Content=[f.p];api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);assert.equal(allocated,0);
- } finally {context.Uint32Array=oldType;}
+  const f=nativeFixture('abcdefghij abcdefghij',4),doc=f.p.GetLogicDocument();let epoch=1;doc.GetRecalcId=()=>epoch;
+  api.beginRange(f.p,f.wrap,f.pr);let plans=api.stats(doc).plans;
+  f.p.Content[0].Get_CompiledPr=()=>({RFonts:{Hint:0},FontSize:14,FontFeatures:'liga=0'});
+  epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.stats(doc).plans,++plans,'equal prefix widths do not prove equal same-word shaping under a different format');
+  epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.stats(doc).plans,plans,'unchanged native typography can reuse the plan');
+  context.AscFonts.g_fonts_streams.push({data:'new font'});
+  epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.stats(doc).plans,++plans);
+  context.AscFonts.g_fonts_streams=[];
+  epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.stats(doc).plans,++plans);
+ } finally {delete context.AscFonts;}
+});
+
+test('numeric plan retention stays bounded and continues accepting recent edits after rotation',()=>{
+ const f=nativeFixture('aa bb cc dd ee ff gg hh'),doc=f.p.GetLogicDocument();let epoch=1,width=1;doc.GetRecalcId=()=>epoch;
+ f.p.Content[0].Content[0].GetWidth=()=>width;
+ for(let i=0;i<600;i++){
+  width=1+i/4096;epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);
+  assert.ok(f.wrap.ComposerLine);assert.ok(api.stats(doc).planCacheBytes<=1048576);assert.ok(api.stats(doc).planCacheCount<=256);
+ }
+ const plans=api.stats(doc).plans,expected=JSON.stringify(f.wrap.ComposerLine.state.plan);
+ epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);
+ assert.equal(api.stats(doc).plans,plans,'the retained recent edit remains reusable after two rotations');
+ assert.equal(JSON.stringify(f.wrap.ComposerLine.state.plan),expected);
+ api.clearMeasures(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.stats(doc).plans,plans+1,'explicit cache reset expires numeric plans too');
+});
+
+test('a ten-thousand-character paragraph retains both edit and Undo plans within the one-MiB budget',()=>{
+ const f=nativeFixture(('abcdefghij ').repeat(909),4),doc=f.p.GetLogicDocument();doc.Content=[f.p];let epoch=1,width=1;doc.GetRecalcId=()=>epoch;
+ f.p.Content[0].Content[0].GetWidth=()=>width;
+ api.beginRange(f.p,f.wrap,f.pr);const expected=JSON.stringify(f.wrap.ComposerLine.state.plan);
+ width=2;epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);const plans=api.stats(doc).plans;
+ width=1;epoch++;api.sync(doc);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);
+ assert.equal(api.stats(doc).plans,plans,'the edited plan must not evict the Undo plan at this representative length');
+ assert.ok(api.stats(doc).planCacheBytes<=1048576);assert.equal(JSON.stringify(f.wrap.ComposerLine.state.plan),expected);
+});
+
+test('the native Word15 space-condensation policy can keep two words on a justified line',()=>{
+ const f=nativeFixture('aaaa bbbb cccc');f.pr.Jc=3;f.wrap.XLimit=f.wrap.XEnd=8.95;f.wrap.IsCondensedSpaces=()=>true;
+ context.AscWord.TEXTWIDTH_DIVIDER=16384;for(const item of f.p.Content[0].Content)if(item.Type===2)item.WidthOrigin=16384;
+ api.beginRange(f.p,f.wrap,f.pr);let plan=f.wrap.ComposerLine.state.plan;
+ assert.equal(plan.lines.length,2,'native space contraction must be considered before breaking the paragraph into three lines');
+ assert.equal(plan.lines[0].to,10);assert.equal(plan.lines[0].width,9);assert.equal(plan.lines[0].condense,true);
+ assert.ok(Math.abs(plan.cost-2.0025)<1e-9,'cost uses signed deviation from the original space, not an artificial zero badness');
+ const space=f.wrap.ComposerLine.model.units[4].item;space.GetWidth=()=>.92;
+ f.wrap.LineBreakPos={IsEqual:p=>JSON.stringify(p.Data)==='[0,10]'};f.wrap.XRange=0;
+ assert.equal(api.endRange(f.p,f.wrap),true,'the native condensed width fits while original advances still match the planned natural width');
+ space.GetWidth=()=>1;api.invalidate(f.p);f.wrap.IsCondensedSpaces=()=>false;api.beginRange(f.p,f.wrap,f.pr);plan=f.wrap.ComposerLine.state.plan;
+ assert.equal(plan.lines.length,3,'legacy/non-condensed compatibility retains its existing breaks');
+});
+
+test('native condensation uses the final word-dependent bound rather than permitting twenty-five percent everywhere',()=>{
+ const f=nativeFixture('aaaa bbbb cccc');f.pr.Jc=3;f.wrap.XLimit=f.wrap.XEnd=8.9;f.wrap.IsCondensedSpaces=()=>true;
+ context.AscWord.TEXTWIDTH_DIVIDER=16384;for(const item of f.p.Content[0].Content)if(item.Type===2)item.WidthOrigin=16384;
+ api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine.state.plan.lines.length,3,'the native strict inequality rejects the exact contraction floor, including the preceding space');
+});
+
+test('space gaps cannot reuse a plan that relied on scaling the entire original advance',()=>{
+ const f=nativeFixture('aaaa bbbb cccc');f.pr.Jc=3;f.wrap.XLimit=f.wrap.XEnd=8.95;f.wrap.IsCondensedSpaces=()=>true;
+ context.AscWord.TEXTWIDTH_DIVIDER=16384;for(const item of f.p.Content[0].Content)if(item.Type===2)item.WidthOrigin=16384;
+ api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine.state.plan.lines.length,2);
+ f.p.Content[0].Content[4].WidthOrigin=8192;api.sync(f.p.GetLogicDocument());api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);
+ assert.equal(f.wrap.ComposerLine.state.plan.lines.length,3,'same total advances with script gaps must use the unchanged native constraints');
+});
+
+test('native contraction can fit a selected hyphen while retaining its native advance',()=>{
+ const f=nativeFixture('aaaa bbbbbbbb cccc',100);f.pr.Jc=3;f.wrap.XLimit=f.wrap.XEnd=10.95;f.wrap.IsCondensedSpaces=()=>true;
+ context.AscWord.TEXTWIDTH_DIVIDER=16384;for(const item of f.p.Content[0].Content)if(item.Type===2)item.WidthOrigin=16384;
+ f.p.Content[0].Content[8].isHyphenAfter=()=>true;f.wrap.getAutoHyphenWidth=()=>2;
+ api.beginRange(f.p,f.wrap,f.pr);const plan=f.wrap.ComposerLine.state.plan;
+ assert.equal(plan.lines[0].to,9);assert.equal(plan.lines[0].hyphen,true);assert.equal(plan.lines[0].condense,true);assert.equal(plan.lines[0].width,11);
+});
+
+test('signed native spacing costs agree with exhaustive legal partitions',()=>{
+ let seed=20261101;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed>>>8;};
+ for(let trial=0;trial<200;trial++){
+  const widths=Array.from({length:7},()=>3+rand()%9),m=model(widths,8+rand()%16),native=m.measure;m.firstWidth=8+rand()%16;
+  m.measure=(a,b)=>{const v=native(a,b),cap=a===0?m.firstWidth:m.width,reduction=.25*Math.min(12.5,widths[b-1])/12.5*v.spaceWidth;return {width:v.width>cap+.001&&v.width-reduction<cap-.001?cap:v.width,naturalWidth:v.width,spaceWidth:v.spaceWidth,minimumWidth:0};};
+  let best=Infinity;
+  for(let mask=0;mask<64;mask++){
+   const ends=[];for(let i=0;i<6;i++)if(mask&(1<<i))ends.push(i+1);ends.push(7);let a=0,cost=0,previous=null,valid=true;
+   for(const b of ends){const cap=a===0?m.firstWidth:m.width,v=m.measure(a,b),last=b===7;if(v.width>cap+.001){valid=false;break;}const slack=cap-v.naturalWidth,ratio=v.spaceWidth>0?slack/v.spaceWidth:10*slack/cap;cost+=1+(last?0:ratio*ratio)+(previous!==null&&!last?.25*(ratio-previous)**2:0);previous=ratio;a=b;}
+   if(valid)best=Math.min(best,cost);
+  }
+  const actual=api.solve(m);if(best===Infinity)assert.equal(actual,null);else{assert.ok(actual);assert.ok(Math.abs(actual.cost-best)<1e-9,'signed-cost graph '+trial);}
+ }
 });
 
 test('native descriptor lookup preserves the frozen measurement and complete plans',async()=>{
