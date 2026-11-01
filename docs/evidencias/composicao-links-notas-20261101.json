@@ -1,0 +1,329 @@
+{
+  "scope": "PR #6: hyperlinks e notas de fim, segurança do Undo, reutilização exata de planos numéricos e encaixe pela contração uniforme nativa; sem experimento de rios.",
+  "sdk": "2ce4beb9d82b15b1c0a03e9ea43f9f24ebdcbac27744721bb2d07e42934810b9",
+  "nativeRevision": "8e3996e5d4b85c6d098b79e6a6efdcb806d5517b961f417ca8187b82d2b3f3f8",
+  "panelRevision": "922f28a5de28b1e1",
+  "sourceHashes": {
+    "extensions/paragraph-composer/engine.js": "9b2550f0e1fa8429bca4b99c1616628f57fcb169b35ea1df818b7cc1ca1e0ff3",
+    "extensions/paragraph-composer/sdkjs.patch": "2262969608adefc6889608be50581f01aca8ade3dd7eb13795896644236de095",
+    "extensions/grid/patch.mjs": "1b0c02356c905d3d1dde4dc0e56f143b023f614b4e70b6a683937146fd72aaa2",
+    "extensions/font-features/assets/manifest.json": "16d5b4ccdb8d9e1b832a203209ef62e7a09a146b62eb3e0a02fd720bca109cb0",
+    "extensions/style-editor/ui/src/StylePanel.jsx": "12c5c2f70663b2eb5c566b9884661223710cf9ae62847c991356dee5bbf5a5b7",
+    "extensions/style-editor/plugin/panel-commands.js": "ffb2ec7847afeee275f17476930c5b30dd002ee82f2ecc379028caca2731b6d5",
+    "extensions/style-editor/plugin/panel/current.json": "ac17eeac4c19c680cffba4e7f95fbd5029984954335cec03cd409fdd5be5230c",
+    "tests/paragraph-composer.test.mjs": "fc215660e3bb16ae17c48216f0e096c01183b7b0dad6819774efaf06d9202954",
+    "tests/paragraph-composer-native-run.test.mjs": "63e5d0e4a57fbbe4d5e0914bda8b781f6d283225358709ead2e5f0c0ea8b36d2",
+    "tests/style-panel.test.mjs": "332c68dc9292ef42fdbdb7a3f61f2bba9c262068e002c1e5610e1e9d07ce037d",
+    "validation/engine-built/sdk-all.js": "2ce4beb9d82b15b1c0a03e9ea43f9f24ebdcbac27744721bb2d07e42934810b9"
+  },
+  "changes": [
+    "Planos numéricos imutáveis limitados a 1 MiB/256 entradas; medição nativa refeita e comparação integral das entradas antes do reúso; fonte carregada/alterada invalida cache.",
+    "Guarda contra snapshot rápido incompleto mantida; sem reaproveitar objetos de glifos nem modelos nativos entre recálculos.",
+    "Candidatos respeitam limites nativos Word15 de contração uniforme de espaços, segmentos de palavra, primeiro grafema e avanço do hífen selecionado.",
+    "Undo de texto não serializa todo o catálogo de estilos. Eventos nativos continuam atualizando estilos; defaults e organização continuam acompanhando Undo/Redo."
+  ],
+  "verification": {
+    "portableTrackedTests": 764,
+    "passed": 764,
+    "failed": 0,
+    "skipped": 0,
+    "fullSuiteLogSHA256": "488804af1c9f711f6029ea15998269f415ffbc712af2a18853521778d7a87e21",
+    "localProfileFilesRestoredByteForByte": 27,
+    "independentReadOnlyReviews": 3,
+    "review": "Codex CLI autorizado em substituição ao Claude. Achados reproduzidos e corrigidos; último ajuste de defaults verificado por regressão e integração nativa, sem quarta rodada.",
+    "nativeFixture": {
+      "bodyParagraphs": 14,
+      "hyperlinks": 3,
+      "endnotes": 12,
+      "rejectedParagraphReasons": {},
+      "saveReopenTextLinksAndNotesPreserved": true,
+      "twentyDistinctEditsSixtyUndoRedoActions": true,
+      "incrementalEqualsFullRecalc": true
+    },
+    "template": {
+      "pagesOff": 13,
+      "pagesOn": 13,
+      "originalFileUnchanged": true,
+      "authoringPreservedExceptTwoFlags": true,
+      "controlFlags": [
+        false,
+        false
+      ],
+      "candidateFlags": [
+        true,
+        true
+      ],
+      "twentyDistinctEditsSixtyUndoRedoActions": true,
+      "incrementalEqualsFullRecalc": true
+    },
+    "pdf": {
+      "Off": {
+        "pages": 13,
+        "capturedGlyphCalls": 20107,
+        "matchedGlyphCalls": 20107,
+        "missingCount": 0,
+        "maxXErrorPt": 0.012692015255879596,
+        "maxYErrorPt": 9.000000005698894e-05,
+        "passed": true,
+        "deliberateDisplacementRejected": true
+      },
+      "On": {
+        "pages": 13,
+        "capturedGlyphCalls": 20107,
+        "matchedGlyphCalls": 20107,
+        "missingCount": 0,
+        "maxXErrorPt": 0.01265875574142683,
+        "maxYErrorPt": 9.000000005698894e-05,
+        "passed": true,
+        "deliberateDisplacementRejected": true
+      }
+    },
+    "pdfTolerancePt": 0.03,
+    "nativePDFExports": {
+      "template": 13,
+      "long": 3,
+      "typical": 30,
+      "large": 158
+    },
+    "delivery": {
+      "files": 2,
+      "format": "PNG",
+      "dimensions": [
+        10000,
+        14112
+      ],
+      "pagesPerFile": 13,
+      "nativePageDimensions": [
+        2480,
+        3508
+      ],
+      "pageDpi": 300,
+      "note": "Folhas nativas sem marcações em grade 4x4, escala idêntica. Documento pessoal e imagens excluídos do Git."
+    }
+  },
+  "performance": {
+    "protocol": "6 blocos alternados, 2 aquecimentos +20 medições por bloco; 60 amostras por braço, composição e ótico alternados juntos; sem build/conversor/revisão concorrentes.",
+    "limits": {
+      "addedMedianMs": 16.7,
+      "addedP95Ms": 33.4,
+      "hotP95Ms": 100
+    },
+    "results": {
+      "Long": {
+        "editSyncMs": {
+          "n": 60,
+          "off": 12.549999982118607,
+          "on": 18.249999970197678,
+          "addedMedian": 5.699999988079071,
+          "addedP95": 5.899999976158146,
+          "hotP95": 18.899999976158146,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": 60,
+          "off": 12.049999982118607,
+          "on": 16.399999976158142,
+          "addedMedian": 4.3499999940395355,
+          "addedP95": 4.300000011920929,
+          "hotP95": 16.80000001192093,
+          "passed": true
+        },
+        "navigationSyncMs": {
+          "n": 60,
+          "off": 1.5499999821186066,
+          "on": 1.399999976158142,
+          "addedMedian": -0.15000000596046448,
+          "addedP95": -0.10000002384185791,
+          "hotP95": 1.699999988079071,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": 60,
+          "off": 32.80000001192093,
+          "on": 31.900000005960464,
+          "addedMedian": -0.9000000059604645,
+          "addedP95": -8.5,
+          "hotP95": 34.10000002384186,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": 60,
+          "off": 31.69999998807907,
+          "on": 39.80000001192093,
+          "addedMedian": 8.100000023841858,
+          "addedP95": 7.400000035762787,
+          "hotP95": 42.10000002384186,
+          "passed": true
+        },
+        "navigationPaintOpportunityMs": {
+          "n": 60,
+          "off": 33.650000005960464,
+          "on": 27.650000005960464,
+          "addedMedian": -6.0,
+          "addedP95": -0.40000003576278687,
+          "hotP95": 35.19999998807907,
+          "passed": true
+        }
+      },
+      "Typical": {
+        "editSyncMs": {
+          "n": 60,
+          "off": 3.0,
+          "on": 12.600000023841858,
+          "addedMedian": 9.600000023841858,
+          "addedP95": 9.600000023841858,
+          "hotP95": 13.200000047683716,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": 60,
+          "off": 2.899999976158142,
+          "on": 12.0,
+          "addedMedian": 9.100000023841858,
+          "addedP95": 9.000000059604647,
+          "hotP95": 12.400000035762789,
+          "passed": true
+        },
+        "navigationSyncMs": {
+          "n": 60,
+          "off": 1.5999999642372131,
+          "on": 1.2000000476837158,
+          "addedMedian": -0.3999999165534973,
+          "addedP95": -0.30000007152557373,
+          "hotP95": 1.5999999642372131,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": 60,
+          "off": 32.95000001788139,
+          "on": 35.349999994039536,
+          "addedMedian": 2.399999976158142,
+          "addedP95": 7.399999976158142,
+          "hotP95": 42.19999998807907,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": 60,
+          "off": 41.60000002384186,
+          "on": 40.80000001192093,
+          "addedMedian": -0.800000011920929,
+          "addedP95": -0.9000000357627869,
+          "hotP95": 42.39999997615814,
+          "passed": true
+        },
+        "navigationPaintOpportunityMs": {
+          "n": 60,
+          "off": 25.75,
+          "on": 23.80000001192093,
+          "addedMedian": -1.949999988079071,
+          "addedP95": 1.199999988079071,
+          "hotP95": 36.09999996423721,
+          "passed": true
+        }
+      },
+      "Large": {
+        "editSyncMs": {
+          "n": 60,
+          "off": 3.100000023841858,
+          "on": 12.5,
+          "addedMedian": 9.399999976158142,
+          "addedP95": 9.300000011920929,
+          "hotP95": 13,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": 60,
+          "off": 3.099999964237213,
+          "on": 11.800000011920927,
+          "addedMedian": 8.700000047683714,
+          "addedP95": 9.499999999999998,
+          "hotP95": 12.800000011920927,
+          "passed": true
+        },
+        "navigationSyncMs": {
+          "n": 60,
+          "off": 1.7999999523162842,
+          "on": 1.2999999821186066,
+          "addedMedian": -0.4999999701976776,
+          "addedP95": -0.5999999642372131,
+          "hotP95": 1.4000000357627869,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": 60,
+          "off": 33.10000002384186,
+          "on": 35.30000001192093,
+          "addedMedian": 2.199999988079071,
+          "addedP95": -1.7999999523162913,
+          "hotP95": 41,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": 60,
+          "off": 33.04999998211861,
+          "on": 40.599999994039536,
+          "addedMedian": 7.550000011920929,
+          "addedP95": 8.300000011920929,
+          "hotP95": 42.10000002384186,
+          "passed": true
+        },
+        "navigationPaintOpportunityMs": {
+          "n": 60,
+          "off": 33.54999998211861,
+          "on": 24.099999994039536,
+          "addedMedian": -9.449999988079071,
+          "addedP95": 2.0,
+          "hotP95": 36.5,
+          "passed": true
+        }
+      }
+    },
+    "passed": true,
+    "fullActivationCompleteMedianMs": {
+      "Long": {
+        "False": 21.899999976158146,
+        "True": 26.899999976158146
+      },
+      "Typical": {
+        "False": 262.89999997615814,
+        "True": 362.300000011921
+      },
+      "Large": {
+        "False": 1268.100000023842,
+        "True": 1774.100000023842
+      }
+    },
+    "interpretation": "Duas RAF medem oportunidade de pintura, não apresentação física. Resultados de uma máquina/sessão, sem garantia universal de latência.",
+    "historicalFailure": {
+      "sdk": "c002226782c6fc91e99f0df55c3eb8dc7f8393753bbbf38aa3095fd7bd534b8d",
+      "undoPaintOpportunityAddedMedianMs": 25.100000023841858,
+      "passed": false
+    },
+    "intermediateFailurePreserved": "Antes da atualização do painel, corpus de 158 páginas teve adicional mediano de 22,75 ms no Undo; falha preservada nos artefatos locais."
+  },
+  "visual": {
+    "control": {
+      "nativeSpacingCost": 221.95720220064027,
+      "nonfinalJustifiedLines": 196,
+      "maxExpansionRatio": 1.6841277439649867,
+      "rmsExpansionRatio": 0.33628408440480495,
+      "nativeBodyLines": 267
+    },
+    "both": {
+      "nativeSpacingCost": 213.54081632596024,
+      "nonfinalJustifiedLines": 193,
+      "maxExpansionRatio": 1.7462217055323805,
+      "rmsExpansionRatio": 0.30530036058328536,
+      "nativeBodyLines": 264
+    }
+  },
+  "visualAssessment": "Ganho moderado: RMS do acréscimo relativo de espaços cai aproximadamente 9,2%; linha final muito curta eliminada na página 9. O pior acréscimo individual aumenta: não há melhora universal nem avaliação perceptual cega.",
+  "limitations": [
+    "Mantém exclusões de rodapé, tabelas, campos, RTL e larguras variáveis.",
+    "Não certifica equivalência de layout com Word/LibreOffice nem repetiu o smoke WKWebView nesta rodada; integração visual atual executada no navegador interno.",
+    "Sem novo soak prolongado. Ativação global de 158 páginas continua custando aproximadamente 1,8 s; edição incremental está medida separadamente.",
+    "Tentativa inicial de oráculo PDF por origem de palavra rejeitada por ignorar GPOS/caixa e fragmentação de linhas; substituída por chamadas reais de glifos e controle negativo de 0,5 pt.",
+    "Harness público de defaults expôs mutação upstream do valor anterior: verificação válida usa o codec nativo com cópias; essa API pública não foi modificada neste PR."
+  ],
+  "publication": "Atualização do PR existente, sem merge, sem promoção e sem alteração da configuração padrão de produção."
+}

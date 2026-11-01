@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "6f28c91052527a82e635b2baa595d232a5359d950194f430947f71b7a9fd9355",
+  "revision": "8e3996e5d4b85c6d098b79e6a6efdcb806d5517b961f417ca8187b82d2b3f3f8",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -22,11 +22,11 @@
     "../hyphenation/sdkjs.patch": "51fa80c156dbadf79825eafda51f3b956e224a31ae4ffb00d22779d39ae589cb",
     "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121",
     "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3",
-    "../paragraph-composer/engine.js": "7d662470180fac887222c24992bab89cba21c1ce25f04bbeb9cf6001b3ba0234",
-    "../paragraph-composer/sdkjs.patch": "a7e2df3705ce4bcd84a8a0da4cfcae4c5278ab3d9946fa7d581f140a548d54b8"
+    "../paragraph-composer/engine.js": "9b2550f0e1fa8429bca4b99c1616628f57fcb169b35ea1df818b7cc1ca1e0ff3",
+    "../paragraph-composer/sdkjs.patch": "2262969608adefc6889608be50581f01aca8ade3dd7eb13795896644236de095"
   },
   "sdk": {
-    "sdk-all.js": "d56ffb2c1d7f4df212ad8a8009357a4b93a0f0ac8e92f4fba93034685d1cdc35",
+    "sdk-all.js": "2ce4beb9d82b15b1c0a03e9ea43f9f24ebdcbac27744721bb2d07e42934810b9",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }
