@@ -1,3 +1,10 @@
+function readPanelDefaults(api) {
+  try {
+    const document = (api || Api).GetDocument();
+    return { defaults: { text: JSON.parse(document.GetDefaultTextPr().ToJSON()), paragraph: JSON.parse(document.GetDefaultParaPr().ToJSON()) } };
+  } catch (error) { return { error: 'Não foi possível ler os padrões do documento: ' + error.message }; }
+}
+
 function readPanelStyles(api) {
   try {
     const document = (api || Api).GetDocument();

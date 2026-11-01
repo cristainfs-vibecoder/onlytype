@@ -148,6 +148,7 @@ function StylePanel() {
     let mounted = true;
     let visible = true;
     let styleRevision = 0;
+    let defaultsSignature;
     const editor = window.parent.Asc?.editor || window.parent.editor;
     if (!editor?.asc_registerCallback || !editor?.asc_unregisterCallback) {
       setMessage('O editor não disponibilizou a atualização de estilos. Reabra o documento.');
@@ -164,6 +165,7 @@ function StylePanel() {
         const data = await readStyleData(window.parent, window.readPanelStyles);
         if (mounted) {
           const nextStyles = panelStyles(data);
+          defaultsSignature = JSON.stringify(data.defaults);
           const currentOrganization = organizationStore.current.load();
           organizationStore.current.present(reconcileOrganization(currentOrganization, lastCatalog.current, nextStyles));
           lastCatalog.current = nextStyles;
@@ -174,6 +176,17 @@ function StylePanel() {
       } catch (error) { if (mounted) setMessage(error.message); }
     };
     const theme = next => { document.documentElement.dataset.theme = next?.type === 'light' ? 'light' : 'dark'; };
+    // Style history emits asc_onInitEditorStyles; isolated document-default
+    // history does not. Compare only those two small records before deciding
+    // whether the unchanged catalog needs to be serialized again.
+    const undoRedo = () => {
+      if (!mounted) return;
+      try {
+        const data = readStyleData(window.parent, window.readPanelDefaults);
+        if (JSON.stringify(data.defaults) !== defaultsSignature) { load(); return; }
+        organizationStore.current.load();
+      } catch (error) { setMessage(error.message); }
+    };
     refresh.current = load;
     theme(Asc.plugin.theme);
     Asc.plugin.onThemeChanged = theme;
@@ -189,14 +202,14 @@ function StylePanel() {
       if (listening) return;
       editor.asc_registerCallback('asc_onParaStyleName', selection);
       editor.asc_registerCallback('asc_onInitEditorStyles', load);
-      editor.asc_registerCallback('asc_onUndoRedo', load);
+      editor.asc_registerCallback('asc_onUndoRedo', undoRedo);
       listening = true;
     };
     const unsubscribe = () => {
       if (!listening) return;
       editor.asc_unregisterCallback('asc_onParaStyleName', selection);
       editor.asc_unregisterCallback('asc_onInitEditorStyles', load);
-      editor.asc_unregisterCallback('asc_onUndoRedo', load);
+      editor.asc_unregisterCallback('asc_onUndoRedo', undoRedo);
       listening = false;
     };
     const resume = event => { if (event.persisted) { subscribe(); load(); } };

@@ -171,20 +171,23 @@
  										&& X + SpaceLen + LetterLen + PRS.getAutoHyphenWidth(Item, this) <= XEnd
  										&& (FirstItemOnLine || PRS.checkHyphenationZone(X + SpaceLen))))
  								{
-@@ -4063,9 +4076,10 @@
+@@ -4063,9 +4076,13 @@
                      else
                      {
  						
 -						let autoHyphenWidth = PRS.getAutoHyphenWidth(Item, this);
-+						let autoHyphenWidth = composerLine ? 0 : PRS.getAutoHyphenWidth(Item, this);
++						let selectedCondensedHyphen = composerLine && composerLine.line.condense && composerLine.line.hyphen
++                            && Item === composerLine.model.units[composerLine.line.to - 1].item;
++						let autoHyphenWidth = !composerLine || selectedCondensedHyphen ? PRS.getAutoHyphenWidth(Item, this) : 0;
  	
 -						let fitOnLine = PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
-+						let fitOnLine = composerLine ? X + SpaceLen + WordLen + GraphemeLen + autoHyphenWidth <= XEnd + 0.001
++						let fitOnLine = composerLine ? (X + SpaceLen + WordLen + GraphemeLen + autoHyphenWidth <= XEnd + 0.001
++                            || (composerLine.line.condense && PRS.tryCondenseSpaces(X, XEnd, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth)))
 +                            : PRS.isFitOnLine(X, SpaceLen + WordLen + GraphemeLen + autoHyphenWidth);
  						if (!fitOnLine && !FirstItemOnLine)
  						{
  							MoveToLBP = true;
-@@ -4078,7 +4092,7 @@
+@@ -4078,7 +4095,7 @@
                              WordLen += LetterLen;
  
  							if (isBreakAfter
