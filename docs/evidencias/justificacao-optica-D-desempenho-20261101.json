@@ -1,0 +1,1055 @@
+{
+  "scope": "Performance-only D optimization on frozen experimental011c862, off by default; no feature adoption or production change",
+  "baseCommit": "011c86222ec6a59ca95329980d38768fd456d2b4",
+  "baseBranch": "experiment/justificacao-optica-adaptativa",
+  "headBranch": "perf/justificacao-optica-combinada",
+  "sourceHashes": {
+    "extensions/paragraph-composer/experimental/river-spaces.js": "1231a6a950a6db9858fd5b8b91ae5107c539ef38b835641a114b28edc26b2d53",
+    "extensions/paragraph-composer/experimental/optical-spaces.js": "6483deea34c18ee9f273e36ec9c85f345721fb70e28e4b02041b356d727efc5e"
+  },
+  "optimizations": [
+    "Prune inadmissible middle-line pairs by ordered inclusive slope band; binary search ordered third-line overlap. Same original predicates/arithmetic/candidate and summation order. No cache retained across layout.",
+    "Reuse already computed before/after full corridor analyses in optical diagnostics:4 calls become2 for acceptedD.",
+    "Diagnostic capture only: stream compact geometry in4paragraph batches instead of a full128million-character public snapshot/JSON export. No production capture API or SDK change."
+  ],
+  "unchanged": [
+    "DP solver, mathematical pruning and line plans",
+    "D cost coefficients, candidate list/order, single sweep, thresholds, ±10% natural cap,0.05em displacement cap",
+    "Natural advances, glyph shaping, text/styles/DOCX authoring, quantized line sums and last line",
+    "Experimental default off and original experimental/PR7 branches"
+  ],
+  "profile": {
+    "before": {
+      "sampledTripleSelfMs": 148.77000000000044,
+      "sampledFillSelfMs": 52.641999999999975,
+      "samplingIntervalUs": 200,
+      "note": "Diagnostic profiles of one10sample block incl2warmups/fullrecalc, not formal latency samples."
+    },
+    "after": {
+      "sampledTripleSelfMs": 35.05799999999998,
+      "sampledFillSelfMs": 56.22099999999997,
+      "samplingIntervalUs": 200,
+      "note": "Diagnostic profiles of one10sample block incl2warmups/fullrecalc, not formal latency samples."
+    }
+  },
+  "rejectedPilots": {
+    "fullScoreMatrix": "Preserved exact outputs but regressed latency by allocating/scanning combinations old kernel rejected early; discarded.",
+    "sparseScoreMatrix": "Still slower; discarded. Failed samples and sources retained locally, not merged."
+  },
+  "protocol": {
+    "base": "011c86222ec6a59ca95329980d38768fd456d2b4",
+    "sources": {
+      "extensions/paragraph-composer/experimental/river-spaces.js": "1231a6a950a6db9858fd5b8b91ae5107c539ef38b835641a114b28edc26b2d53",
+      "extensions/paragraph-composer/experimental/optical-spaces.js": "6483deea34c18ee9f273e36ec9c85f345721fb70e28e4b02041b356d727efc5e"
+    },
+    "sequence": [
+      "off",
+      "before",
+      "after",
+      "after",
+      "off",
+      "before",
+      "before",
+      "after",
+      "off"
+    ],
+    "warmupsPerBlock": 2,
+    "samplesPerBlock": 20,
+    "samplesPerArm": 60,
+    "reference": "Frozen original optical D and original pure river evaluator; same unchanged native capture/replay hook and same document. Candidate uses ordered scalar evaluator.",
+    "corpora": [
+      "Ficticio5p",
+      "Modelo-autorizado13p",
+      "Longo111lines3p",
+      "Typical30p",
+      "Large158p"
+    ],
+    "limits": {
+      "addedMedianMs": 16.7,
+      "addedP95Ms": 33.4,
+      "enabledP95Ms": 100
+    },
+    "safety": {
+      "actionTimeoutMs": 60000,
+      "interactiveStopMs": 1000,
+      "heapStopMiB": 1024,
+      "artifactsMiB": 400
+    },
+    "conditions": "One operator, complete app4351/8102, native style panel enabled, no profiler, forced GC, converter, build, reviewer or test-suite concurrent. Largest eligible paragraph. 2RAF is opportunity, not physical pixels.",
+    "confirmationRule": "If a candidate added median or p95 margin is under1ms, one additional identical run for that corpus. Keep both and require both individually; no favourable sample removal."
+  },
+  "performance": {
+    "Typical": {
+      "before": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 13.0,
+          "median": 27.599999964237213,
+          "addedMedian": 14.599999964237213,
+          "controlP95": 13.900000035762789,
+          "p95": 28.900000035762787,
+          "addedP95": 14.999999999999998,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 12.400000005960464,
+          "median": 27.650000005960464,
+          "addedMedian": 15.25,
+          "controlP95": 13.400000035762789,
+          "p95": 28.600000023841854,
+          "addedP95": 15.199999988079066,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.80000001192093,
+          "median": 44.05000001192093,
+          "addedMedian": -4.75,
+          "controlP95": 50,
+          "p95": 59.09999996423721,
+          "addedP95": 9.099999964237213,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.39999997615814,
+          "median": 44.099999994039536,
+          "addedMedian": -4.299999982118607,
+          "controlP95": 50.20000004768371,
+          "p95": 58.40000003576279,
+          "addedP95": 8.199999988079078,
+          "passed": true
+        }
+      },
+      "after": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 13.0,
+          "median": 24.19999998807907,
+          "addedMedian": 11.199999988079071,
+          "controlP95": 13.900000035762789,
+          "p95": 26,
+          "addedP95": 12.099999964237211,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 12.400000005960464,
+          "median": 24.049999982118607,
+          "addedMedian": 11.649999976158142,
+          "controlP95": 13.400000035762789,
+          "p95": 25.299999952316284,
+          "addedP95": 11.899999916553496,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.80000001192093,
+          "median": 41.10000002384186,
+          "addedMedian": -7.699999988079071,
+          "controlP95": 50,
+          "p95": 59,
+          "addedP95": 9,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.39999997615814,
+          "median": 40.94999998807907,
+          "addedMedian": -7.449999988079071,
+          "controlP95": 50.20000004768371,
+          "p95": 59.89999997615814,
+          "addedP95": 9.699999928474433,
+          "passed": true
+        }
+      }
+    },
+    "Large": {
+      "before": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 13.099999964237211,
+          "median": 27.94999998807907,
+          "addedMedian": 14.85000002384186,
+          "controlP95": 14.199999988079073,
+          "p95": 29.5,
+          "addedP95": 15.300000011920927,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 12.399999976158142,
+          "median": 26.950000017881393,
+          "addedMedian": 14.550000041723251,
+          "controlP95": 13.699999988079073,
+          "p95": 28.5,
+          "addedP95": 14.800000011920927,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.75,
+          "median": 44.599999994039536,
+          "addedMedian": -4.1500000059604645,
+          "controlP95": 50.39999997615814,
+          "p95": 58.69999998807907,
+          "addedP95": 8.300000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.349999994039536,
+          "median": 43.55000001192093,
+          "addedMedian": -4.799999982118607,
+          "controlP95": 50.39999997615814,
+          "p95": 57.60000002384186,
+          "addedP95": 7.200000047683716,
+          "passed": true
+        }
+      },
+      "after": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 13.099999964237211,
+          "median": 24.19999998807907,
+          "addedMedian": 11.10000002384186,
+          "controlP95": 14.199999988079073,
+          "p95": 25.69999998807907,
+          "addedP95": 11.499999999999998,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 12.399999976158142,
+          "median": 23.400000005960464,
+          "addedMedian": 11.000000029802322,
+          "controlP95": 13.699999988079073,
+          "p95": 25.30000001192093,
+          "addedP95": 11.600000023841856,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.75,
+          "median": 41.75,
+          "addedMedian": -7.0,
+          "controlP95": 50.39999997615814,
+          "p95": 60.60000002384186,
+          "addedP95": 10.200000047683716,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 48.349999994039536,
+          "median": 40.94999998807907,
+          "addedMedian": -7.4000000059604645,
+          "controlP95": 50.39999997615814,
+          "p95": 60.09999996423721,
+          "addedP95": 9.699999988079071,
+          "passed": true
+        }
+      }
+    },
+    "Modelo-autorizado": {
+      "before": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 15.199999988079073,
+          "median": 21.900000035762787,
+          "addedMedian": 6.700000047683714,
+          "controlP95": 17.80000001192093,
+          "p95": 23.5,
+          "addedP95": 5.699999988079071,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 13.899999976158142,
+          "median": 21.0,
+          "addedMedian": 7.100000023841858,
+          "controlP95": 15.699999988079073,
+          "p95": 22.5,
+          "addedP95": 6.800000011920927,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 37.20000001788139,
+          "median": 31.799999982118607,
+          "addedMedian": -5.400000035762787,
+          "controlP95": 49.90000003576279,
+          "p95": 48.80000001192093,
+          "addedP95": -1.100000023841858,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 35.45000001788139,
+          "median": 41.55000001192093,
+          "addedMedian": 6.0999999940395355,
+          "controlP95": 47.09999996423721,
+          "p95": 48.09999996423721,
+          "addedP95": 1.0,
+          "passed": true
+        }
+      },
+      "after": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 15.199999988079073,
+          "median": 20.950000017881393,
+          "addedMedian": 5.750000029802321,
+          "controlP95": 17.80000001192093,
+          "p95": 22.80000001192093,
+          "addedP95": 5.0,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 13.899999976158142,
+          "median": 19.5,
+          "addedMedian": 5.600000023841858,
+          "controlP95": 15.699999988079073,
+          "p95": 21.5,
+          "addedP95": 5.800000011920927,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 37.20000001788139,
+          "median": 40.50000002980232,
+          "addedMedian": 3.300000011920929,
+          "controlP95": 49.90000003576279,
+          "p95": 54.69999998807907,
+          "addedP95": 4.799999952316284,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 35.45000001788139,
+          "median": 31.55000001192093,
+          "addedMedian": -3.9000000059604645,
+          "controlP95": 47.09999996423721,
+          "p95": 46.5,
+          "addedP95": -0.5999999642372131,
+          "passed": true
+        }
+      }
+    },
+    "Ficticio": {
+      "before": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 12.5,
+          "median": 29.849999994039536,
+          "addedMedian": 17.349999994039536,
+          "controlP95": 15.5,
+          "p95": 31.400000035762787,
+          "addedP95": 15.900000035762787,
+          "passed": false
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 11.900000035762789,
+          "median": 29.0,
+          "addedMedian": 17.099999964237213,
+          "controlP95": 12.600000023841858,
+          "p95": 30.100000023841854,
+          "addedP95": 17.499999999999996,
+          "passed": false
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 33.39999997615814,
+          "median": 45.75,
+          "addedMedian": 12.350000023841858,
+          "controlP95": 48,
+          "p95": 51,
+          "addedP95": 3,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 33.19999998807907,
+          "median": 44.849999994039536,
+          "addedMedian": 11.650000005960464,
+          "controlP95": 48.10000002384186,
+          "p95": 49.30000001192093,
+          "addedP95": 1.199999988079071,
+          "passed": true
+        }
+      },
+      "after": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 12.5,
+          "median": 25.200000047683716,
+          "addedMedian": 12.700000047683716,
+          "controlP95": 15.5,
+          "p95": 26.80000001192093,
+          "addedP95": 11.300000011920929,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 11.900000035762789,
+          "median": 24.799999982118607,
+          "addedMedian": 12.899999946355818,
+          "controlP95": 12.600000023841858,
+          "p95": 25.69999998807907,
+          "addedP95": 13.099999964237213,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 33.39999997615814,
+          "median": 41.849999994039536,
+          "addedMedian": 8.450000017881393,
+          "controlP95": 48,
+          "p95": 51.5,
+          "addedP95": 3.5,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 33.19999998807907,
+          "median": 41.650000005960464,
+          "addedMedian": 8.450000017881393,
+          "controlP95": 48.10000002384186,
+          "p95": 51.19999998807907,
+          "addedP95": 3.099999964237213,
+          "passed": true
+        }
+      }
+    },
+    "Longo": {
+      "before": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 24.700000017881393,
+          "median": 40.45000001788139,
+          "addedMedian": 15.75,
+          "controlP95": 26.700000047683716,
+          "p95": 42.40000003576279,
+          "addedP95": 15.699999988079071,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 23.94999998807907,
+          "median": 39.650000005960464,
+          "addedMedian": 15.700000017881393,
+          "controlP95": 25.600000023841854,
+          "p95": 41.60000002384186,
+          "addedP95": 16.000000000000004,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 41.5,
+          "median": 56.900000005960464,
+          "addedMedian": 15.400000005960464,
+          "controlP95": 44,
+          "p95": 58.69999998807907,
+          "addedP95": 14.699999988079071,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 40.599999994039536,
+          "median": 55.69999998807907,
+          "addedMedian": 15.099999994039536,
+          "controlP95": 45.39999997615814,
+          "p95": 58.69999998807907,
+          "addedP95": 13.300000011920929,
+          "passed": true
+        }
+      },
+      "after": {
+        "editSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 24.700000017881393,
+          "median": 36.099999994039536,
+          "addedMedian": 11.399999976158142,
+          "controlP95": 26.700000047683716,
+          "p95": 37.5,
+          "addedP95": 10.799999952316284,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 23.94999998807907,
+          "median": 35.400000005960464,
+          "addedMedian": 11.450000017881393,
+          "controlP95": 25.600000023841854,
+          "p95": 36.70000004768371,
+          "addedP95": 11.100000023841854,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 41.5,
+          "median": 52.69999998807907,
+          "addedMedian": 11.199999988079071,
+          "controlP95": 44,
+          "p95": 54.30000001192093,
+          "addedP95": 10.300000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "n": [
+            60,
+            60
+          ],
+          "controlMedian": 40.599999994039536,
+          "median": 51.85000002384186,
+          "addedMedian": 11.250000029802322,
+          "controlP95": 45.39999997615814,
+          "p95": 53.39999997615814,
+          "addedP95": 8.0,
+          "passed": true
+        }
+      }
+    }
+  },
+  "geometry": {
+    "Modelo-autorizado": {
+      "exact": true,
+      "paragraphs": 48,
+      "pages": 13,
+      "riverReductionPercent": 24.709729563615348,
+      "inkVarianceReductionPercent": 26.390399807816213
+    },
+    "Ficticio": {
+      "exact": true,
+      "paragraphs": 16,
+      "pages": 5,
+      "riverReductionPercent": 25.083259434068506,
+      "inkVarianceReductionPercent": 45.45123846003026
+    },
+    "Longo": {
+      "exact": true,
+      "paragraphs": 1,
+      "pages": 3,
+      "riverReductionPercent": 23.900044486316606,
+      "inkVarianceReductionPercent": 45.863292687283966
+    },
+    "Typical": {
+      "exact": true,
+      "paragraphs": 95,
+      "pages": 30,
+      "riverReductionPercent": 19.17636426271454,
+      "inkVarianceReductionPercent": 45.038487664371516
+    },
+    "Sans": {
+      "exact": true,
+      "paragraphs": 15,
+      "pages": 5,
+      "riverReductionPercent": 22.17744241740558,
+      "inkVarianceReductionPercent": 46.969524584824676
+    },
+    "Estreito": {
+      "exact": true,
+      "paragraphs": 16,
+      "pages": 6,
+      "riverReductionPercent": 24.222682462796385,
+      "inkVarianceReductionPercent": 48.18745528183746
+    },
+    "Large": {
+      "exact": true,
+      "paragraphs": 505,
+      "pages": 158
+    },
+    "reopenPixels": {
+      "exact": true
+    }
+  },
+  "pixels": {
+    "Modelo-autorizado": {
+      "dimensions": [
+        2480,
+        3508
+      ],
+      "pixelIdentical": true
+    },
+    "Ficticio": {
+      "dimensions": [
+        2480,
+        3508
+      ],
+      "pixelIdentical": true
+    }
+  },
+  "verification": {
+    "fullSuite": {
+      "passed": 784,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 28094.325791
+    },
+    "focused": {
+      "passed": 20,
+      "failed": 0
+    },
+    "frozenCases": {
+      "combinedD": 64,
+      "existingRiverB": 64,
+      "strictEquality": true
+    },
+    "independentReview": {
+      "functionalFindings": 0,
+      "testCoverageGap": "Inclusive negative slope boundary lacked explicit regression case; mirrored test added and focused/full suite rerun.",
+      "readOnly": true
+    },
+    "interaction": {
+      "checks": {
+        "failuresEmpty": true,
+        "geometryRestored": true,
+        "historyRestored": true,
+        "incrementalEqualsFull": true,
+        "textAndPropertiesRestored": true
+      },
+      "edits": 10,
+      "pages": 5,
+      "undoRedoActions": 30
+    },
+    "cursorAndSelection": {
+      "passed": true,
+      "nativeClickParagraphVerified": true,
+      "harnessRetries": "Earlier malformed/coarsely targeted mouse attempts retained; final explicit mouse button state/move/release and native selection observation passed with history unchanged."
+    },
+    "persistence": {
+      "markerActuallySaved": true,
+      "markerRemoved": true,
+      "experimentalPropertyAbsent": true,
+      "resolvedFormattingEqual": true,
+      "defaultOff": true,
+      "pages": 5,
+      "newEngineKey": true,
+      "sameBitmap": true
+    },
+    "PDFExact": {
+      "Modelo-autorizado": {
+        "PDFCharsPagesAndPositionsIdentical": true,
+        "pages": 13
+      },
+      "Ficticio": {
+        "PDFCharsPagesAndPositionsIdentical": true,
+        "pages": 5
+      }
+    },
+    "PDFIncremental": {
+      "Modelo-autorizado": {
+        "after": {
+          "glyphs": 20091,
+          "maxDeltaXErrorPt": 0.0,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        }
+      },
+      "Ficticio": {
+        "after": {
+          "glyphs": 12508,
+          "maxDeltaXErrorPt": 0.0,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        }
+      }
+    },
+    "PDFAbsolute": {
+      "Modelo-autorizado": {
+        "before": {
+          "pages": 13,
+          "capturedGlyphCalls": 20091,
+          "matchedGlyphCalls": 20091,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1106
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1105
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1104
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1103
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        },
+        "after": {
+          "pages": 13,
+          "capturedGlyphCalls": 20091,
+          "matchedGlyphCalls": 20091,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1106
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1105
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1104
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1103
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        }
+      },
+      "Ficticio": {
+        "before": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.2412611220472627,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.2412611220472627,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.23129981545287137,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22305121678164141,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2228529404528672,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22127850885834732,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        },
+        "after": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.2412611220472627,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.2412611220472627,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.23129981545287137,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22305121678164141,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2228529404528672,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22127850885834732,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        }
+      }
+    },
+    "sdkRestored": {
+      "sdk": "2ce4beb9d82b15b1c0a03e9ea43f9f24ebdcbac27744721bb2d07e42934810b9",
+      "sdkAndCachesRestored": true,
+      "sourcesUnchanged": {
+        "Modelo-autorizado": true,
+        "Ficticio": true
+      },
+      "lastSourceSHA256": "714941e451141396c0ad3706ea5719ceb23cb991d9266d696d376981cfed7215"
+    },
+    "preservation": {
+      "checks": {
+        "frozenSourcesMatch": true,
+        "productionHeadUnchanged": true,
+        "productionEngineUnchanged": true,
+        "originalTemplateUnchanged": true,
+        "nativeSDKVerified": true,
+        "originalExperimentalBranchUnchanged": true,
+        "PR7BranchUnchanged": true,
+        "style-panelStateRestored": true,
+        "style-editorStateRestored": true,
+        "ownEditorsAndSavesClosed": true,
+        "foreignSessionsPreserved": true
+      },
+      "foreignActiveSessionsObserved": 1
+    }
+  },
+  "memory": {
+    "gcControlled": false,
+    "scope": "Observed V8 used heap, not retained size, RSS, host or renderer-wide peak. No forcedGC; sampling between commands.",
+    "nativeStagesMiB": [
+      {
+        "mode": "off",
+        "pre": 137.88644790649414,
+        "post": 148.35566329956055
+      },
+      {
+        "mode": "control",
+        "pre": 148.35573959350586,
+        "post": 182.78156280517578
+      },
+      {
+        "mode": "before",
+        "pre": 182.78158569335938,
+        "post": 298.39994049072266
+      },
+      {
+        "mode": "after",
+        "pre": 298.39996337890625,
+        "post": 384.09934997558594
+      },
+      {
+        "mode": "after",
+        "pre": 384.099910736084,
+        "post": 486.2528648376465
+      },
+      {
+        "mode": "after",
+        "pre": 486.2529411315918,
+        "post": 246.53512954711914
+      }
+    ],
+    "bulkJSONCharacters": 128240119,
+    "legacySerialization": [
+      {
+        "phase": "fixed",
+        "characters": 23186301,
+        "heap": {
+          "backingStorageSize": 73787783,
+          "embedderHeapUsedSize": 17229176,
+          "totalSize": 415432704,
+          "usedSize": 316822900
+        }
+      },
+      {
+        "phase": "full",
+        "characters": 128240119,
+        "heap": {
+          "backingStorageSize": 73787798,
+          "embedderHeapUsedSize": 17229176,
+          "totalSize": 543686656,
+          "usedSize": 445064188
+        }
+      }
+    ],
+    "streamedPeakObservedMiB": 245.16983795166016,
+    "streamedFinalMiB": 243.05029296875,
+    "complete505ParagraphsEqual": true,
+    "previous1GiBEventReproduced": false,
+    "conclusion": "Large whole-document snapshot/JSON export creates substantial extra copies and exceeds transport frame capacity. Chunked compact capture preserves every compared geometry and avoids those whole-document live copies. Native D also allocates capture/refinement state and transient recalculation objects. No proof of exclusive cause for prior1GiB transient; no claim of leak-free or retained-heap measurement."
+  },
+  "limitations": [
+    "V8 heap observations exclude host/renderer native memory and are not controlled retained-heap measurements. ForcedGC/heap profiler unsupported by internal-browser CDP. Previous1GiB transient not reproduced or fully attributed; no leak-free claim.",
+    "Same existing fictitious absolute editor/PDF discrepancy~0.24126pt in both versions; experimental displacement and PDF positions are exactly preserved.",
+    "No new proof of perceptual superiority; geometric gains from D remain unchanged.",
+    "Same experimental eligibility restrictions and ink-BBox contour proxy as011c862. No new Word/LibreOffice/WKWebView smoke or prolonged soak.",
+    "Native complete test profile4351/8102 kept its preexisting port/identity files outside commit. Compared core source hashes are exact."
+  ],
+  "verdict": "All measured performance gates and regression/equality checks pass for the optimization. Ready for performance review on experimental base; not a production/adoption approval."
+}

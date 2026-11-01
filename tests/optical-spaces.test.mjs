@@ -43,3 +43,18 @@ test('native compressed spaces and a page boundary remain safe',()=>{
  const page=input();page.push({...input()[0],line:1,page:1,y:5,items:structuredClone(input()[0].items)});
  const v=api.optimize(page,'combinada',river);assert.equal(v.before.score,0);assert.ok(v.accepted);assert.ok(v.opticalAfter.score<v.opticalBefore.score);
 });
+
+import {opticalReferenceRows} from './fixtures/optical/reference-input.mjs';
+test('combined optimization retains every frozen 011c862 integer decision and cost',()=>{
+ for(const reference of JSON.parse(fs.readFileSync('tests/fixtures/optical/combined-reference.json','utf8'))){
+  const rows=opticalReferenceRows(reference.seed),r=api.optimize(rows,'combinada',river),deltas=[];
+  rows.forEach((row,ri)=>row.items.forEach((t,ti)=>{if(t.delta)deltas.push([ri,ti,t.delta]);}));
+  assert.equal(r.accepted,reference.accepted,'acceptance '+reference.seed);assert.deepEqual(deltas,reference.deltas,'deltas '+reference.seed);
+  assert.equal(r.after.score,reference.score,'river cost '+reference.seed);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.opticalAfter||null)),reference.optical,'optical cost '+reference.seed);
+ }
+});
+test('accepted combined refinement analyzes the full corridor geometry only before and after',()=>{
+ let calls=0;const measured={...river,analyze(rows){calls++;return river.analyze(rows);}},rows=opticalReferenceRows(1);
+ const r=api.optimize(rows,'combinada',measured);assert.ok(r.accepted);assert.equal(calls,2,'unchanged diagnostics must reuse the already computed full analysis');
+});

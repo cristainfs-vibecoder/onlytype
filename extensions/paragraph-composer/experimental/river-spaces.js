@@ -23,13 +23,25 @@
         var dy=b.y-a.y,dz=c.y-b.y;
         if(!(dy>0&&dz>0)) return 0;
         var aa=geometry?geometry[start]:bounds(a),bb=geometry?geometry[start+1]:bounds(b),cc=geometry?geometry[start+2]:bounds(c),score=0;
-        for(var i=0;i<aa.length;i++) for(var j=0;j<bb.length;j++) {
+        // Visible intervals are ordered left to right by native alignment.
+        // Keep the original slope test and summation order, but never scan
+        // pairs already known to lie outside its admissible diagonal band.
+        var firstB=0;
+        for(var i=0;i<aa.length;i++) {
+            while(firstB<bb.length&&(bb[firstB].center-aa[i].center)/dy<-.35)firstB++;
+            for(var j=firstB;j<bb.length;j++) {
             var u=aa[i],v=bb[j],slope=(v.center-u.center)/dy;
+            if(slope>.35) break;
             if(Math.abs(slope)>.35) continue;
             var lo=Math.max(u.left+slope*dy,v.left),hi=Math.min(u.right+slope*dy,v.right);
             if(hi<=lo) continue;
             var near=details?[]:null,first=0,second=0,third=0;
-            for(var k=0;k<cc.length;k++) {
+            // Binary search uses the same shifted-right comparison as the
+            // overlap test. The original arithmetic still decides inclusion.
+            var low=0,high=cc.length;
+            while(low<high){var mid=(low+high)>>>1;if(cc[mid].right-slope*dz<=lo)low=mid+1;else high=mid;}
+            for(var k=low;k<cc.length;k++) {
+                if(cc[k].left-slope*dz>=hi)break;
                 var w=cc[k],left=Math.max(lo,w.left-slope*dz),right=Math.min(hi,w.right-slope*dz);
                 if(right<=left) continue;
                 var width=right-left,natural=Math.max(.001,Math.min(u.natural,v.natural,w.natural)),strength=width/natural;
@@ -50,6 +62,7 @@
                     details.push(Object.assign({start:start,page:a.page},near[n]));
                 }
             }
+        }
         }
         return score;
     }

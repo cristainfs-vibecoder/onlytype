@@ -72,3 +72,13 @@ test('native multi-range fallback discards the entire experimental paragraph rec
 test('non-sequential native lines cannot create a sparse experimental replay',()=>{
  const h=nativeProbeHarness();h.line(0);h.line(2);h.line(3);assert.equal(h.probe.snapshot(h.p),null);
 });
+test('ordered corridor scoring preserves an inclusive diagonal boundary and rejects touching intervals',()=>{
+ for(const direction of [-1,1]){const diagonal=rows().slice(0,3);diagonal.forEach((r,i)=>{r.x+=direction*i*1.75;});assert.equal(api.analyze(diagonal).score,4.5);
+  diagonal[1].x+=direction/16384;assert.equal(api.analyze(diagonal).score,0);}
+ const touching=rows().slice(0,3);touching[2].x+=1.5;assert.equal(api.analyze(touching).score,0);
+});
+test('ordered corridor scoring avoids quadratic scans of clearly distant middle-line spaces',()=>{
+ const r=Array.from({length:3},(_,i)=>({page:0,x:25,y:30+i*5,items:Array.from({length:60},()=>[{text:'a',q:Q,natural:1},{text:' ',q:Q,natural:1,space:true}]).flat()}));const g=r.map(api.bounds);let reads=0;
+ for(const s of g[1]){const value=s.center;Object.defineProperty(s,'center',{get(){reads++;return value;}});}
+ assert.equal(api.riverNeighborhood(r,0,g),60);assert.ok(reads<480,'the admissible diagonal band should not visit all 3600 pairs; reads='+reads);
+});
