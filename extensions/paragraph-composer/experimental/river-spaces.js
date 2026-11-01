@@ -146,19 +146,20 @@
         if(!accept){rows.forEach(function(row){row.items.forEach(function(t){t.delta=0;});});after=before;changed=0;}
         return {before:before,after:after,changed:changed,accepted:accept,penalty:penalty,coordinates:coordinates.length};
     }
+    function opticalMode(mode){return mode==='optica'||mode==='combinada';}
     function modeFor(doc){return settings.get(doc)||sessionDefault;}
     function eligible(p,pr){return p.Parent===p.GetLogicDocument()&&pr.Jc===3&&!pr.Bidi&&root.AscWord.ParagraphComposer.active(p)
         &&p.Content.every(function(run){return run instanceof root.AscWord.ParaRun&&run.Content.every(function(t){return t.IsText()||t.IsSpace()&&t.GetCodePoint()===32||t.IsParaEnd();});});}
     function snapshot(p) {
         var state=records.get(p);if(!state)return null;
-        return {mode:state.mode,result:state.result&&{before:state.result.before,after:state.result.after,changed:state.result.changed,accepted:state.result.accepted,penalty:state.result.penalty},
-            rows:state.rows.map(function(row){var x=row.x,items=row.items.map(function(t){var q=t.q+(t.delta||0),v={text:t.text,space:t.space,mutable:t.mutable,natural:t.natural,x:x,width:q/Q,q:q,baselineQ:t.q,deltaQ:t.delta||0,hyphen:t.hyphen};x+=q/Q;return v;});
+        return {mode:state.mode,result:state.result&&{before:state.result.before,after:state.result.after,changed:state.result.changed,accepted:state.result.accepted,penalty:state.result.penalty,opticalBefore:state.result.opticalBefore,opticalAfter:state.result.opticalAfter},
+            rows:state.rows.map(function(row){var x=row.x,items=row.items.map(function(t){var q=t.q+(t.delta||0),v={text:t.text,space:t.space,mutable:t.mutable,natural:t.natural,x:x,width:q/Q,q:q,baselineQ:t.q,deltaQ:t.delta||0,hyphen:t.hyphen,inkLeft:t.inkLeft,inkRight:t.inkRight};x+=q/Q;return v;});
                 return {line:row.line,page:row.page,relativePage:row.relativePage,x:row.x,y:row.y,em:row.em,last:row.last,items:items,
                     sumQ:items.reduce(function(v,t){return v+t.q;},0),baselineSumQ:items.reduce(function(v,t){return v+t.baselineQ;},0)};})};
     }
-    var api={version:'research-1',profiles:modes,analyze:analyze,optimize:optimize,snapshot:snapshot,
-        configure:function(doc,mode){if(mode!=='off'&&mode!=='control'&&!modes[mode])throw Error('Unknown experiment intensity');settings.set(doc,mode);},
-        setSessionDefault:function(mode){if(mode!=='off'&&mode!=='control'&&!modes[mode])throw Error('Unknown experiment intensity');sessionDefault=mode;},
+    var api={version:'research-1',profiles:modes,analyze:analyze,optimize:optimize,snapshot:snapshot,bounds:bounds,riverNeighborhood:function(rows,index,geometry){var score=0;for(var i=Math.max(0,index-2);i<=index&&i+2<rows.length;i++)score+=triple(rows,i,null,geometry);return score;},
+        configure:function(doc,mode){if(mode!=='off'&&mode!=='control'&&!modes[mode]&&!opticalMode(mode))throw Error('Unknown experiment intensity');settings.set(doc,mode);},
+        setSessionDefault:function(mode){if(mode!=='off'&&mode!=='control'&&!modes[mode]&&!opticalMode(mode))throw Error('Unknown experiment intensity');sessionDefault=mode;},
         stats:function(){return JSON.parse(JSON.stringify(totals));}};
     if(typeof module!=='undefined'&&module.exports)module.exports=api;
     if(!root.AscWord||!root.AscWord.Paragraph||!root.AscWord.Paragraph.AlignRecalcState)return;
@@ -175,6 +176,7 @@
             var text=element.IsParaEnd()?'\r':cp===undefined?'':String.fromCodePoint(cp);
             capture.row.items.push({element:element,text:text,space:!!space,mutable:!!mutable,natural:element.GetWidth(),q:Math.round(element.GetWidthVisible()*Q),
                 hyphen:!!(element.IsTemporaryHyphenAfter&&element.IsTemporaryHyphenAfter()),delta:0});
+            if(opticalMode(capture.mode)){var ink=root.AscWord.OpticalSpaceExperiment.measure(element,capture.inkCache);if(ink)Object.assign(capture.row.items[capture.row.items.length-1],ink);}
             if(pr.FontSize>0)capture.row.em=pr.FontSize*25.4/72;
         }
         return out;
@@ -188,19 +190,19 @@
         // alignment pass. Recheck at its first line, never across a new pass.
         if(line===0){
             if(!eligible(this,pr)){records.delete(this);return originalAlign.apply(this,arguments);}
-            state={mode:mode,rows:[],result:null,epoch:epoch,wrap:wrap};records.set(this,state);
+            state={mode:mode,rows:[],result:null,epoch:epoch,wrap:wrap,inkCache:new Map()};records.set(this,state);
         }
         if(!state||state.mode!==mode||state.epoch!==epoch||state.wrap!==wrap||pr.Jc!==3||pr.Bidi){
             records.delete(this);return originalAlign.apply(this,arguments);
         }
         if(line!==state.rows.length){records.delete(this);return originalAlign.apply(this,arguments);}
         var row={line:line,relativePage:page,page:this.GetAbsolutePage(page),x:0,y:this.Pages[page].Y+this.Lines[line].Y,em:12*25.4/72,last:wrap.End===true,items:[]};
-        capture={paragraph:this,row:row};var result;
+        capture={paragraph:this,row:row,mode:mode,inkCache:state.inkCache};var result;
         try{result=originalAlign.apply(this,arguments);}finally{capture=null;}
         row.x=this.Lines[line].Ranges[0].XVisible;state.rows[line]=row;
         if(!row.last||state.rows.some(function(r){return !r;}))return result;
         if(mode==='control'){state.result={before:analyze(state.rows),after:analyze(state.rows),changed:0,accepted:false};return result;}
-        var start=clock();state.result=optimize(state.rows,mode);totals.optimizationMs+=clock()-start;totals.optimizations++;totals.paragraphs++;
+        var start=clock();state.result=opticalMode(mode)?root.AscWord.OpticalSpaceExperiment.optimize(state.rows,mode,api):optimize(state.rows,mode);totals.optimizationMs+=clock()-start;totals.optimizations++;totals.paragraphs++;
         if(!state.result.accepted)return result;
         var deltas=new WeakMap();state.rows.forEach(function(r){r.items.forEach(function(t){if(t.delta)deltas.set(t.element,t.delta);});});
         var beforeNatural=state.rows.map(function(r){return r.items.map(function(t){return t.element.GetWidth();});});

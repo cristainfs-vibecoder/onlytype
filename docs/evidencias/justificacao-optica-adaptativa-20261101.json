@@ -1,0 +1,1939 @@
+{
+  "status": "Experimental; não aprovado para incorporação",
+  "basePR": 7,
+  "baseCommit": "a648ce69863299697083645b07103f9836480e85",
+  "branch": "experiment/justificacao-optica-adaptativa",
+  "sourceHashes": {
+    "extensions/paragraph-composer/experimental/river-spaces.js": "29391c48c4ca7bacef963d801b0633789eeb9d03a9e22e0c2a6a6e967b3fbd9d",
+    "extensions/paragraph-composer/experimental/optical-spaces.js": "9ed445110a3c462ad35ae527f16aab853edd23028389faef127cd7b686d5c1d0"
+  },
+  "architecture": {
+    "breakSolverUnchanged": true,
+    "postBreakNativeAlignmentReplay": true,
+    "inkProxy": "Native grapheme BBox, not full contour profiles or raster analysis",
+    "sweeps": 1,
+    "maxDeltaNaturalFraction": 0.1,
+    "maxAccumulatedEm": 0.05,
+    "acceptanceRelativeImprovement": 0.01,
+    "objective": "inkVariance + .1*neighbourRoughness + .25*spaceDeltaPenalty + .1*wordShiftPenalty + .04*broadWhiteConcentration + (combined ? .35*riverScore : 0)",
+    "shapeMeasurements": "No reshaping; native ink bounds cache scoped to one paragraph alignment pass"
+  },
+  "protocol": {
+    "base": "a648ce6",
+    "sourceHashes": {
+      "extensions/paragraph-composer/experimental/river-spaces.js": "29391c48c4ca7bacef963d801b0633789eeb9d03a9e22e0c2a6a6e967b3fbd9d",
+      "extensions/paragraph-composer/experimental/optical-spaces.js": "9ed445110a3c462ad35ae527f16aab853edd23028389faef127cd7b686d5c1d0"
+    },
+    "sequence": [
+      "off",
+      "moderada",
+      "optica",
+      "combinada",
+      "combinada",
+      "optica",
+      "moderada",
+      "off",
+      "optica",
+      "off",
+      "combinada",
+      "moderada"
+    ],
+    "warmupsPerBlock": 2,
+    "samplesPerBlock": 10,
+    "samplesPerArm": 30,
+    "target": "longest eligible paragraph in each corpus",
+    "limits": {
+      "additionalMedianMs": 16.7,
+      "additionalP95Ms": 33.4,
+      "enabledP95Ms": 100
+    },
+    "safety": {
+      "actionMs": 1000,
+      "heapMiB": 1024,
+      "actionTimeoutMs": 60000,
+      "artifactBudgetMiB": 350
+    },
+    "conditions": "complete test instance4351/8102, same document and native style panel enabled; no build/converter/test suite concurrent with measurements",
+    "pilot": "3pass and1pass pilot times retained, not formal samples; final1pass conservative refiner fixed before formal run",
+    "visual": "Modelo-autorizado page9 prior fixed, ficticio page1 unselected, Arial and narrow Times page1",
+    "metrics": "native CPU and2RAF opportunity separate; p95 nearest rank n30 exploratory"
+  },
+  "quality": {
+    "Modelo-autorizado": {
+      "A": {
+        "pages": 13,
+        "paragraphs": 48,
+        "accepted": 0,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 30.127442897871113,
+        "corridorChains": 56,
+        "longestRiverLines": 4,
+        "inkVariance": 17.94033610959705,
+        "inkNeighbourRoughness": 31.338925864030664,
+        "broadWhiteConcentration": 0.5287085097949245,
+        "inkMeasuredParagraphs": 48,
+        "changedSpaces": 0,
+        "spaceAdjustmentRmsPercent": 0,
+        "maxSpaceAdjustmentPercent": 0,
+        "maxWordShiftPt": 0,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 0,
+        "inkVarianceReductionPercent": 0
+      },
+      "B": {
+        "pages": 13,
+        "paragraphs": 48,
+        "accepted": 20,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 15.511930107444547,
+        "corridorChains": 37,
+        "longestRiverLines": 4,
+        "inkVariance": 19.10074248189981,
+        "inkNeighbourRoughness": 33.075824212231474,
+        "broadWhiteConcentration": 0.5251473069581964,
+        "inkMeasuredParagraphs": 48,
+        "changedSpaces": 268,
+        "spaceAdjustmentRmsPercent": 2.330899408351852,
+        "maxSpaceAdjustmentPercent": 9.999580554506942,
+        "maxWordShiftPt": 0.2858175442913386,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 48.51229106954622,
+        "inkVarianceReductionPercent": -6.468141762862567
+      },
+      "C": {
+        "pages": 13,
+        "paragraphs": 48,
+        "accepted": 43,
+        "acceptedWithoutRivers": 23,
+        "riverScore": 30.615278235136383,
+        "corridorChains": 55,
+        "longestRiverLines": 4,
+        "inkVariance": 12.595153665117879,
+        "inkNeighbourRoughness": 17.504381245421772,
+        "broadWhiteConcentration": 0.5098877466433483,
+        "inkMeasuredParagraphs": 48,
+        "changedSpaces": 713,
+        "spaceAdjustmentRmsPercent": 4.024770043550875,
+        "maxSpaceAdjustmentPercent": 9.999580554506942,
+        "maxWordShiftPt": 0.1429087721456693,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": -1.619239106747239,
+        "inkVarianceReductionPercent": 29.794215737239206
+      },
+      "D": {
+        "pages": 13,
+        "paragraphs": 48,
+        "accepted": 43,
+        "acceptedWithoutRivers": 23,
+        "riverScore": 22.68303323337452,
+        "corridorChains": 47,
+        "longestRiverLines": 4,
+        "inkVariance": 13.205809683408367,
+        "inkNeighbourRoughness": 18.49948009033396,
+        "broadWhiteConcentration": 0.5058174508611987,
+        "inkMeasuredParagraphs": 48,
+        "changedSpaces": 710,
+        "spaceAdjustmentRmsPercent": 4.035688572881995,
+        "maxSpaceAdjustmentPercent": 9.999580554506942,
+        "maxWordShiftPt": 0.1429087721456693,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 24.709729563615358,
+        "inkVarianceReductionPercent": 26.390399807816223
+      }
+    },
+    "Ficticio": {
+      "A": {
+        "pages": 5,
+        "paragraphs": 16,
+        "accepted": 0,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 54.38319518266246,
+        "corridorChains": 88,
+        "longestRiverLines": 5,
+        "inkVariance": 15.316566540303322,
+        "inkNeighbourRoughness": 30.115051524208994,
+        "broadWhiteConcentration": 2.4972711038548394,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 0,
+        "spaceAdjustmentRmsPercent": 0,
+        "maxSpaceAdjustmentPercent": 0,
+        "maxWordShiftPt": 0,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 0,
+        "inkVarianceReductionPercent": 0
+      },
+      "B": {
+        "pages": 5,
+        "paragraphs": 16,
+        "accepted": 16,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 27.95453795716024,
+        "corridorChains": 65,
+        "longestRiverLines": 4,
+        "inkVariance": 17.149312480064758,
+        "inkNeighbourRoughness": 33.2902146854918,
+        "broadWhiteConcentration": 2.407705780450355,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 515,
+        "spaceAdjustmentRmsPercent": 3.208316934422639,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.29965858759842523,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 48.597102720304605,
+        "inkVarianceReductionPercent": -11.965775325291283
+      },
+      "C": {
+        "pages": 5,
+        "paragraphs": 16,
+        "accepted": 16,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 53.99297624928174,
+        "corridorChains": 88,
+        "longestRiverLines": 5,
+        "inkVariance": 7.353538544400415,
+        "inkNeighbourRoughness": 8.739504267311839,
+        "broadWhiteConcentration": 2.488091223160826,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 1173,
+        "spaceAdjustmentRmsPercent": 5.2563654399957445,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.14982929379921262,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 0.7175358712742996,
+        "inkVarianceReductionPercent": 51.98964124857457
+      },
+      "D": {
+        "pages": 5,
+        "paragraphs": 16,
+        "accepted": 16,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 40.7421172464594,
+        "corridorChains": 83,
+        "longestRiverLines": 5,
+        "inkVariance": 8.354997358180853,
+        "inkNeighbourRoughness": 10.940133588777975,
+        "broadWhiteConcentration": 2.4401047534148037,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 1146,
+        "spaceAdjustmentRmsPercent": 5.1856170535414625,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.14982929379921262,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 25.083259434068484,
+        "inkVarianceReductionPercent": 45.451238460030254
+      }
+    },
+    "Sans": {
+      "A": {
+        "pages": 5,
+        "paragraphs": 15,
+        "accepted": 0,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 49.68761707900411,
+        "corridorChains": 69,
+        "longestRiverLines": 6,
+        "inkVariance": 16.639321537909993,
+        "inkNeighbourRoughness": 32.88876100954066,
+        "broadWhiteConcentration": 5.692881884660522,
+        "inkMeasuredParagraphs": 15,
+        "changedSpaces": 0,
+        "spaceAdjustmentRmsPercent": 0,
+        "maxSpaceAdjustmentPercent": 0,
+        "maxWordShiftPt": 0,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 0,
+        "inkVarianceReductionPercent": 0
+      },
+      "B": {
+        "pages": 5,
+        "paragraphs": 15,
+        "accepted": 15,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 27.94475786797311,
+        "corridorChains": 52,
+        "longestRiverLines": 6,
+        "inkVariance": 18.182851030239444,
+        "inkNeighbourRoughness": 36.01968071971028,
+        "broadWhiteConcentration": 5.606411245145787,
+        "inkMeasuredParagraphs": 15,
+        "changedSpaces": 415,
+        "spaceAdjustmentRmsPercent": 2.9965926306850053,
+        "maxSpaceAdjustmentPercent": 9.994810586403737,
+        "maxWordShiftPt": 0.3330501045767717,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 43.7591103965793,
+        "inkVarianceReductionPercent": -9.276396809886567
+      },
+      "C": {
+        "pages": 5,
+        "paragraphs": 15,
+        "accepted": 15,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 49.78501543101042,
+        "corridorChains": 71,
+        "longestRiverLines": 6,
+        "inkVariance": 8.006058955826198,
+        "inkNeighbourRoughness": 10.312191747476003,
+        "broadWhiteConcentration": 5.623890845467829,
+        "inkMeasuredParagraphs": 15,
+        "changedSpaces": 1070,
+        "spaceAdjustmentRmsPercent": 5.093693235423759,
+        "maxSpaceAdjustmentPercent": 9.994810586403737,
+        "maxWordShiftPt": 0.16661155880905512,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": -0.19602137862928526,
+        "inkVarianceReductionPercent": 51.884703125751294
+      },
+      "D": {
+        "pages": 5,
+        "paragraphs": 15,
+        "accepted": 15,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 38.66817441272699,
+        "corridorChains": 68,
+        "longestRiverLines": 6,
+        "inkVariance": 8.823911317413334,
+        "inkNeighbourRoughness": 12.03601572231547,
+        "broadWhiteConcentration": 5.569719857097103,
+        "inkMeasuredParagraphs": 15,
+        "changedSpaces": 1065,
+        "spaceAdjustmentRmsPercent": 5.060071130461577,
+        "maxSpaceAdjustmentPercent": 9.994810586403737,
+        "maxWordShiftPt": 0.16661155880905512,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 22.17744241740559,
+        "inkVarianceReductionPercent": 46.96952458482466
+      }
+    },
+    "Estreito": {
+      "A": {
+        "pages": 6,
+        "paragraphs": 16,
+        "accepted": 0,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 78.20132066143817,
+        "corridorChains": 106,
+        "longestRiverLines": 4,
+        "inkVariance": 14.97753582547296,
+        "inkNeighbourRoughness": 29.88373875551616,
+        "broadWhiteConcentration": 3.750474095199082,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 0,
+        "spaceAdjustmentRmsPercent": 0,
+        "maxSpaceAdjustmentPercent": 0,
+        "maxWordShiftPt": 0,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 0,
+        "inkVarianceReductionPercent": 0
+      },
+      "B": {
+        "pages": 6,
+        "paragraphs": 16,
+        "accepted": 16,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 44.87862674863323,
+        "corridorChains": 82,
+        "longestRiverLines": 4,
+        "inkVariance": 16.762297992149385,
+        "inkNeighbourRoughness": 33.655910327965245,
+        "broadWhiteConcentration": 3.674169598847049,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 558,
+        "spaceAdjustmentRmsPercent": 3.2963360639692616,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.29965858759842523,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 42.611420920972606,
+        "inkVarianceReductionPercent": -11.916260374693955
+      },
+      "C": {
+        "pages": 6,
+        "paragraphs": 16,
+        "accepted": 16,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 76.31386928933883,
+        "corridorChains": 105,
+        "longestRiverLines": 4,
+        "inkVariance": 6.659005147623043,
+        "inkNeighbourRoughness": 7.631472157728931,
+        "broadWhiteConcentration": 3.6970662185728584,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 1224,
+        "spaceAdjustmentRmsPercent": 5.333104761099613,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.14982929379921262,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 2.4135799192839813,
+        "inkVarianceReductionPercent": 55.5400486086785
+      },
+      "D": {
+        "pages": 6,
+        "paragraphs": 16,
+        "accepted": 16,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 59.25886307590482,
+        "corridorChains": 92,
+        "longestRiverLines": 4,
+        "inkVariance": 7.760242447251993,
+        "inkNeighbourRoughness": 10.336080467175586,
+        "broadWhiteConcentration": 3.6635546877704774,
+        "inkMeasuredParagraphs": 16,
+        "changedSpaces": 1188,
+        "spaceAdjustmentRmsPercent": 5.199843738857952,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.14982929379921262,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 24.222682462796385,
+        "inkVarianceReductionPercent": 48.187455281837465
+      }
+    },
+    "Longo": {
+      "A": {
+        "pages": 3,
+        "paragraphs": 1,
+        "accepted": 0,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 47.13218907853133,
+        "corridorChains": 74,
+        "longestRiverLines": 5,
+        "inkVariance": 10.769386587733953,
+        "inkNeighbourRoughness": 21.311328759942295,
+        "broadWhiteConcentration": 1.8228379319778047,
+        "inkMeasuredParagraphs": 1,
+        "changedSpaces": 0,
+        "spaceAdjustmentRmsPercent": 0,
+        "maxSpaceAdjustmentPercent": 0,
+        "maxWordShiftPt": 0,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 0,
+        "inkVarianceReductionPercent": 0
+      },
+      "B": {
+        "pages": 3,
+        "paragraphs": 1,
+        "accepted": 1,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 24.883760128184683,
+        "corridorChains": 53,
+        "longestRiverLines": 6,
+        "inkVariance": 12.55123006955276,
+        "inkNeighbourRoughness": 24.73473750613496,
+        "broadWhiteConcentration": 1.7769474557899976,
+        "inkMeasuredParagraphs": 1,
+        "changedSpaces": 438,
+        "spaceAdjustmentRmsPercent": 3.4730282749040366,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.29965858759842523,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 47.20431914010289,
+        "inkVarianceReductionPercent": -16.54545008021422
+      },
+      "C": {
+        "pages": 3,
+        "paragraphs": 1,
+        "accepted": 1,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 47.46828715160707,
+        "corridorChains": 75,
+        "longestRiverLines": 5,
+        "inkVariance": 4.947130346683506,
+        "inkNeighbourRoughness": 6.102990750872946,
+        "broadWhiteConcentration": 1.7973980336687407,
+        "inkMeasuredParagraphs": 1,
+        "changedSpaces": 843,
+        "spaceAdjustmentRmsPercent": 5.318304888316659,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.14982929379921262,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": -0.713096674792113,
+        "inkVarianceReductionPercent": 54.06302572220633
+      },
+      "D": {
+        "pages": 3,
+        "paragraphs": 1,
+        "accepted": 1,
+        "acceptedWithoutRivers": 0,
+        "riverScore": 35.86757492138749,
+        "corridorChains": 68,
+        "longestRiverLines": 5,
+        "inkVariance": 5.830191296376427,
+        "inkNeighbourRoughness": 7.84809531985229,
+        "broadWhiteConcentration": 1.785734920981135,
+        "inkMeasuredParagraphs": 1,
+        "changedSpaces": 804,
+        "spaceAdjustmentRmsPercent": 5.206328034057593,
+        "maxSpaceAdjustmentPercent": 9.989042043947173,
+        "maxWordShiftPt": 0.14982929379921262,
+        "checks": {
+          "authoringEqual": true,
+          "capturedNaturalBreaksEqual": true,
+          "failuresEmpty": true,
+          "historyEqual": true,
+          "integerSumsEqual": true,
+          "layoutEqual": true,
+          "pagesEqual": true
+        },
+        "riverReductionPercent": 23.900044486316606,
+        "inkVarianceReductionPercent": 45.863292687283966
+      }
+    }
+  },
+  "performance": {
+    "Typical": {
+      "moderada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.800000011920927,
+          "median": 19.749999970197678,
+          "addedMedian": 6.94999995827675,
+          "controlP95": 14.300000011920927,
+          "p95": 20.899999976158146,
+          "addedP95": 6.5999999642372185,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.5,
+          "median": 18.850000023841858,
+          "addedMedian": 6.350000023841858,
+          "controlP95": 13.600000023841858,
+          "p95": 20.69999998807907,
+          "addedP95": 7.099999964237213,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 48.25000002980232,
+          "median": 43.64999997615814,
+          "addedMedian": -4.60000005364418,
+          "controlP95": 49.89999997615814,
+          "p95": 58.19999998807907,
+          "addedP95": 8.300000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 47.60000002384186,
+          "median": 42.70000001788139,
+          "addedMedian": -4.9000000059604645,
+          "controlP95": 49.89999997615814,
+          "p95": 56.29999995231629,
+          "addedP95": 6.399999976158149,
+          "passed": true
+        }
+      },
+      "optica": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.800000011920927,
+          "median": 23.44999998807907,
+          "addedMedian": 10.649999976158144,
+          "controlP95": 14.300000011920927,
+          "p95": 24.80000001192093,
+          "addedP95": 10.500000000000002,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.5,
+          "median": 23.249999970197678,
+          "addedMedian": 10.749999970197678,
+          "controlP95": 13.600000023841858,
+          "p95": 24.80000001192093,
+          "addedP95": 11.199999988079071,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 48.25000002980232,
+          "median": 43.349999994039536,
+          "addedMedian": -4.900000035762787,
+          "controlP95": 49.89999997615814,
+          "p95": 59.60000002384186,
+          "addedP95": 9.700000047683716,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 47.60000002384186,
+          "median": 42.400000005960464,
+          "addedMedian": -5.200000017881393,
+          "controlP95": 49.89999997615814,
+          "p95": 59.5,
+          "addedP95": 9.600000023841858,
+          "passed": true
+        }
+      },
+      "combinada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.800000011920927,
+          "median": 27.5,
+          "addedMedian": 14.699999988079073,
+          "controlP95": 14.300000011920927,
+          "p95": 28.80000001192093,
+          "addedP95": 14.500000000000002,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.5,
+          "median": 26.850000023841858,
+          "addedMedian": 14.350000023841858,
+          "controlP95": 13.600000023841858,
+          "p95": 28.80000001192093,
+          "addedP95": 15.199999988079071,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 48.25000002980232,
+          "median": 43.75,
+          "addedMedian": -4.500000029802322,
+          "controlP95": 49.89999997615814,
+          "p95": 56.80000001192093,
+          "addedP95": 6.900000035762787,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 47.60000002384186,
+          "median": 43.29999998211861,
+          "addedMedian": -4.300000041723251,
+          "controlP95": 49.89999997615814,
+          "p95": 57.10000002384186,
+          "addedP95": 7.200000047683716,
+          "passed": true
+        }
+      }
+    },
+    "Large": {
+      "moderada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.799999982118607,
+          "median": 19.399999976158146,
+          "addedMedian": 6.599999994039539,
+          "controlP95": 13.800000011920927,
+          "p95": 24.100000023841854,
+          "addedP95": 10.300000011920927,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.400000005960464,
+          "median": 18.900000005960464,
+          "addedMedian": 6.5,
+          "controlP95": 13.5,
+          "p95": 20.599999964237213,
+          "addedP95": 7.099999964237213,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 45.30000001192093,
+          "median": 36.55000001192093,
+          "addedMedian": -8.75,
+          "controlP95": 50.39999997615814,
+          "p95": 62.19999998807907,
+          "addedP95": 11.800000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 47.75,
+          "median": 37.84999996423721,
+          "addedMedian": -9.900000035762787,
+          "controlP95": 49.39999997615814,
+          "p95": 56.89999997615814,
+          "addedP95": 7.5,
+          "passed": true
+        }
+      },
+      "optica": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.799999982118607,
+          "median": 23.749999970197678,
+          "addedMedian": 10.949999988079071,
+          "controlP95": 13.800000011920927,
+          "p95": 25,
+          "addedP95": 11.199999988079073,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.400000005960464,
+          "median": 22.75,
+          "addedMedian": 10.349999994039536,
+          "controlP95": 13.5,
+          "p95": 25.100000023841854,
+          "addedP95": 11.600000023841854,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 45.30000001192093,
+          "median": 49.44999998807907,
+          "addedMedian": 4.149999976158142,
+          "controlP95": 50.39999997615814,
+          "p95": 59.59999996423721,
+          "addedP95": 9.199999988079071,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 47.75,
+          "median": 41.20000001788139,
+          "addedMedian": -6.549999982118607,
+          "controlP95": 49.39999997615814,
+          "p95": 44.40000003576279,
+          "addedP95": -4.999999940395355,
+          "passed": true
+        }
+      },
+      "combinada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.799999982118607,
+          "median": 28.05000001192093,
+          "addedMedian": 15.250000029802322,
+          "controlP95": 13.800000011920927,
+          "p95": 29.700000047683716,
+          "addedP95": 15.900000035762789,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.400000005960464,
+          "median": 27.299999952316284,
+          "addedMedian": 14.89999994635582,
+          "controlP95": 13.5,
+          "p95": 29.399999976158146,
+          "addedP95": 15.899999976158146,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 45.30000001192093,
+          "median": 45.150000005960464,
+          "addedMedian": -0.15000000596046448,
+          "controlP95": 50.39999997615814,
+          "p95": 58.59999996423721,
+          "addedP95": 8.199999988079071,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 47.75,
+          "median": 42.849999994039536,
+          "addedMedian": -4.9000000059604645,
+          "controlP95": 49.39999997615814,
+          "p95": 57.5,
+          "addedP95": 8.100000023841858,
+          "passed": true
+        }
+      }
+    },
+    "Modelo-autorizado": {
+      "moderada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 15.0,
+          "median": 19.650000005960464,
+          "addedMedian": 4.6500000059604645,
+          "controlP95": 17.69999998807907,
+          "p95": 22.30000001192093,
+          "addedP95": 4.600000023841858,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 13.450000017881393,
+          "median": 18.5,
+          "addedMedian": 5.049999982118607,
+          "controlP95": 15.899999976158142,
+          "p95": 20.599999964237213,
+          "addedP95": 4.699999988079071,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 40.099999994039536,
+          "median": 33.00000002980232,
+          "addedMedian": -7.099999964237213,
+          "controlP95": 49.90000003576279,
+          "p95": 43.60000002384186,
+          "addedP95": -6.300000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 34.05000004172325,
+          "median": 30.849999964237213,
+          "addedMedian": -3.200000077486038,
+          "controlP95": 48.09999996423721,
+          "p95": 41.80000001192093,
+          "addedP95": -6.299999952316284,
+          "passed": true
+        }
+      },
+      "optica": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 15.0,
+          "median": 20.649999976158142,
+          "addedMedian": 5.649999976158142,
+          "controlP95": 17.69999998807907,
+          "p95": 22.80000001192093,
+          "addedP95": 5.100000023841858,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 13.450000017881393,
+          "median": 19.349999994039536,
+          "addedMedian": 5.899999976158142,
+          "controlP95": 15.899999976158142,
+          "p95": 21.100000023841854,
+          "addedP95": 5.200000047683712,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 40.099999994039536,
+          "median": 32.94999998807907,
+          "addedMedian": -7.1500000059604645,
+          "controlP95": 49.90000003576279,
+          "p95": 49.5,
+          "addedP95": -0.40000003576278687,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 34.05000004172325,
+          "median": 32.54999998211861,
+          "addedMedian": -1.5000000596046448,
+          "controlP95": 48.09999996423721,
+          "p95": 54.5,
+          "addedP95": 6.400000035762787,
+          "passed": true
+        }
+      },
+      "combinada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 15.0,
+          "median": 21.69999998807907,
+          "addedMedian": 6.699999988079071,
+          "controlP95": 17.69999998807907,
+          "p95": 23.099999964237213,
+          "addedP95": 5.399999976158142,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 13.450000017881393,
+          "median": 20.400000035762787,
+          "addedMedian": 6.950000017881393,
+          "controlP95": 15.899999976158142,
+          "p95": 22.100000023841854,
+          "addedP95": 6.200000047683712,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 40.099999994039536,
+          "median": 41.849999994039536,
+          "addedMedian": 1.75,
+          "controlP95": 49.90000003576279,
+          "p95": 53.80000001192093,
+          "addedP95": 3.899999976158142,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 34.05000004172325,
+          "median": 30.55000001192093,
+          "addedMedian": -3.5000000298023224,
+          "controlP95": 48.09999996423721,
+          "p95": 47.40000003576279,
+          "addedP95": -0.6999999284744263,
+          "passed": true
+        }
+      }
+    },
+    "Ficticio": {
+      "moderada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.550000011920929,
+          "median": 24.650000005960464,
+          "addedMedian": 12.099999994039536,
+          "controlP95": 14.099999964237211,
+          "p95": 27.400000035762787,
+          "addedP95": 13.300000071525576,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 11.800000011920927,
+          "median": 23.600000023841854,
+          "addedMedian": 11.800000011920927,
+          "controlP95": 12.800000011920927,
+          "p95": 25.19999998807907,
+          "addedP95": 12.399999976158144,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 33.30000001192093,
+          "median": 49.64999997615814,
+          "addedMedian": 16.349999964237213,
+          "controlP95": 48.59999996423721,
+          "p95": 52.5,
+          "addedP95": 3.900000035762787,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 33.19999998807907,
+          "median": 48.89999997615814,
+          "addedMedian": 15.699999988079071,
+          "controlP95": 48,
+          "p95": 50.39999997615814,
+          "addedP95": 2.399999976158142,
+          "passed": true
+        }
+      },
+      "optica": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.550000011920929,
+          "median": 24.44999998807907,
+          "addedMedian": 11.899999976158142,
+          "controlP95": 14.099999964237211,
+          "p95": 27,
+          "addedP95": 12.900000035762789,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 11.800000011920927,
+          "median": 23.5,
+          "addedMedian": 11.699999988079073,
+          "controlP95": 12.800000011920927,
+          "p95": 24.80000001192093,
+          "addedP95": 12.000000000000002,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 33.30000001192093,
+          "median": 49.650000005960464,
+          "addedMedian": 16.349999994039536,
+          "controlP95": 48.59999996423721,
+          "p95": 51.89999997615814,
+          "addedP95": 3.300000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 33.19999998807907,
+          "median": 49.54999998211861,
+          "addedMedian": 16.349999994039536,
+          "controlP95": 48,
+          "p95": 52,
+          "addedP95": 4,
+          "passed": true
+        }
+      },
+      "combinada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 12.550000011920929,
+          "median": 29.649999976158142,
+          "addedMedian": 17.099999964237213,
+          "controlP95": 14.099999964237211,
+          "p95": 30.69999998807907,
+          "addedP95": 16.600000023841858,
+          "passed": false
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 11.800000011920927,
+          "median": 29.099999994039536,
+          "addedMedian": 17.299999982118607,
+          "controlP95": 12.800000011920927,
+          "p95": 29.899999976158146,
+          "addedP95": 17.09999996423722,
+          "passed": false
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 33.30000001192093,
+          "median": 45.95000001788139,
+          "addedMedian": 12.650000005960464,
+          "controlP95": 48.59999996423721,
+          "p95": 49.89999997615814,
+          "addedP95": 1.300000011920929,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 33.19999998807907,
+          "median": 44.5,
+          "addedMedian": 11.300000011920929,
+          "controlP95": 48,
+          "p95": 48.69999998807907,
+          "addedP95": 0.699999988079071,
+          "passed": true
+        }
+      }
+    },
+    "Longo": {
+      "moderada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 24.69999998807907,
+          "median": 36.54999998211861,
+          "addedMedian": 11.849999994039536,
+          "controlP95": 26.399999976158146,
+          "p95": 37.69999998807907,
+          "addedP95": 11.300000011920925,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 24.05000001192093,
+          "median": 35.69999998807907,
+          "addedMedian": 11.649999976158142,
+          "controlP95": 25.5,
+          "p95": 37.19999998807907,
+          "addedP95": 11.699999988079071,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 41.60000002384186,
+          "median": 53.0,
+          "addedMedian": 11.399999976158142,
+          "controlP95": 49,
+          "p95": 54.60000002384186,
+          "addedP95": 5.600000023841858,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 40.75,
+          "median": 52.05000001192093,
+          "addedMedian": 11.300000011920929,
+          "controlP95": 50.30000001192093,
+          "p95": 54.69999998807907,
+          "addedP95": 4.399999976158142,
+          "passed": true
+        }
+      },
+      "optica": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 24.69999998807907,
+          "median": 35.150000005960464,
+          "addedMedian": 10.450000017881393,
+          "controlP95": 26.399999976158146,
+          "p95": 36.40000003576279,
+          "addedP95": 10.000000059604641,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 24.05000001192093,
+          "median": 34.400000005960464,
+          "addedMedian": 10.349999994039536,
+          "controlP95": 25.5,
+          "p95": 36,
+          "addedP95": 10.5,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 41.60000002384186,
+          "median": 51.5,
+          "addedMedian": 9.899999976158142,
+          "controlP95": 49,
+          "p95": 54.5,
+          "addedP95": 5.5,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 40.75,
+          "median": 50.349999994039536,
+          "addedMedian": 9.599999994039536,
+          "controlP95": 50.30000001192093,
+          "p95": 54.90000003576279,
+          "addedP95": 4.600000023841858,
+          "passed": true
+        }
+      },
+      "combinada": {
+        "editSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 24.69999998807907,
+          "median": 40.5,
+          "addedMedian": 15.800000011920929,
+          "controlP95": 26.399999976158146,
+          "p95": 41.40000003576279,
+          "addedP95": 15.000000059604641,
+          "passed": true
+        },
+        "undoSyncMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 24.05000001192093,
+          "median": 39.69999998807907,
+          "addedMedian": 15.649999976158142,
+          "controlP95": 25.5,
+          "p95": 40.5,
+          "addedP95": 15.0,
+          "passed": true
+        },
+        "editPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 41.60000002384186,
+          "median": 56.75,
+          "addedMedian": 15.149999976158142,
+          "controlP95": 49,
+          "p95": 57.79999995231629,
+          "addedP95": 8.799999952316291,
+          "passed": true
+        },
+        "undoPaintOpportunityMs": {
+          "nPerArm": [
+            30,
+            30
+          ],
+          "controlMedian": 40.75,
+          "median": 55.599999994039536,
+          "addedMedian": 14.849999994039536,
+          "controlP95": 50.30000001192093,
+          "p95": 57.60000002384186,
+          "addedP95": 7.300000011920929,
+          "passed": true
+        }
+      }
+    }
+  },
+  "verification": {
+    "completeSuite": {
+      "passed": 780,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 28723.314834
+    },
+    "focused": {
+      "passed": 16,
+      "failed": 0
+    },
+    "frozenPreviousRiverCases": 64,
+    "nativeReplay": {
+      "optica": {
+        "checks": {
+          "failuresEmpty": true,
+          "geometryRestored": true,
+          "historyRestored": true,
+          "incrementalEqualsFull": true,
+          "textAndPropertiesRestored": true
+        },
+        "edits": 10,
+        "pages": 5,
+        "undoRedoActions": 30
+      },
+      "combinada": {
+        "checks": {
+          "failuresEmpty": true,
+          "geometryRestored": true,
+          "historyRestored": true,
+          "incrementalEqualsFull": true,
+          "textAndPropertiesRestored": true
+        },
+        "edits": 10,
+        "pages": 5,
+        "undoRedoActions": 30
+      }
+    },
+    "pointerC": true,
+    "pointerD": true,
+    "saveUndoRedoReopen": {
+      "markerActuallySaved": true,
+      "markerRemovedFromDisk": true,
+      "resolvedFormattingEqual": true,
+      "reopenedBitmapEqual": true,
+      "experimentalDefaultOff": true,
+      "experimentalDOCXPropertyAbsent": true
+    },
+    "nativePDFAbsolute": {
+      "Modelo-autorizado": {
+        "A": {
+          "pages": 13,
+          "capturedGlyphCalls": 20091,
+          "matchedGlyphCalls": 20091,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1106
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1105
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1104
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1103
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        },
+        "B": {
+          "pages": 13,
+          "capturedGlyphCalls": 20091,
+          "matchedGlyphCalls": 20091,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1106
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1105
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1104
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1103
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        },
+        "C": {
+          "pages": 13,
+          "capturedGlyphCalls": 20091,
+          "matchedGlyphCalls": 20091,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1106
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1105
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1104
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1103
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        },
+        "D": {
+          "pages": 13,
+          "capturedGlyphCalls": 20091,
+          "matchedGlyphCalls": 20091,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.01265875574142683,
+          "maxYErrorPt": 9.000000005698894e-05,
+          "worst": [
+            [
+              0.01265875574142683,
+              1.1368683772161603e-13,
+              2,
+              1106
+            ],
+            [
+              0.012542644766995181,
+              1.1368683772161603e-13,
+              2,
+              1105
+            ],
+            [
+              0.012302725967799688,
+              1.1368683772161603e-13,
+              2,
+              1104
+            ],
+            [
+              0.012169698162665554,
+              1.1368683772161603e-13,
+              2,
+              1103
+            ],
+            [
+              0.012158953001915052,
+              9.000000000014552e-05,
+              7,
+              1144
+            ]
+          ],
+          "passed": true,
+          "deliberateDisplacementRejected": true
+        }
+      },
+      "Ficticio": {
+        "A": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.24117112204726254,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.24117112204726254,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.2311998154527828,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22312121678169206,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2227529404527786,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22124850885836622,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        },
+        "B": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.24117112204726254,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.24117112204726254,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.2311998154527828,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22305121678164141,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2227529404527786,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22123850885839147,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        },
+        "C": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.24117112204726254,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.24117112204726254,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.2311998154527828,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22312121678169206,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2228529404528672,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22124850885836622,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        },
+        "D": {
+          "pages": 5,
+          "capturedGlyphCalls": 12508,
+          "matchedGlyphCalls": 12508,
+          "missingCount": 0,
+          "missing": [],
+          "maxXErrorPt": 0.2412611220472627,
+          "maxYErrorPt": 3.000000003794412e-05,
+          "worst": [
+            [
+              0.2412611220472627,
+              4.3750000031650416e-06,
+              4,
+              377
+            ],
+            [
+              0.23129981545287137,
+              4.3750000031650416e-06,
+              4,
+              376
+            ],
+            [
+              0.22305121678164141,
+              2.0937499925821612e-05,
+              2,
+              2016
+            ],
+            [
+              0.2228529404528672,
+              1.56249996052793e-06,
+              3,
+              1744
+            ],
+            [
+              0.22127850885834732,
+              4.3750000031650416e-06,
+              4,
+              375
+            ]
+          ],
+          "passed": false,
+          "deliberateDisplacementRejected": true
+        }
+      }
+    },
+    "nativePDFDifferential": {
+      "Modelo-autorizado": {
+        "B": {
+          "glyphs": 20091,
+          "maxDeltaXErrorPt": 0.00012235482284950194,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        },
+        "C": {
+          "glyphs": 20091,
+          "maxDeltaXErrorPt": 0.00015000000001919034,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        },
+        "D": {
+          "glyphs": 20091,
+          "maxDeltaXErrorPt": 0.00015000000001919034,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        }
+      },
+      "Ficticio": {
+        "B": {
+          "glyphs": 12508,
+          "maxDeltaXErrorPt": 0.0001700000000255386,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        },
+        "C": {
+          "glyphs": 12508,
+          "maxDeltaXErrorPt": 0.00019070620083994072,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        },
+        "D": {
+          "glyphs": 12508,
+          "maxDeltaXErrorPt": 0.00022070620070735458,
+          "maxDeltaYErrorPt": 0.0,
+          "passed": true,
+          "deliberateHalfPointRejected": true
+        }
+      }
+    },
+    "sdkRestored": {
+      "sdk": "2ce4beb9d82b15b1c0a03e9ea43f9f24ebdcbac27744721bb2d07e42934810b9",
+      "sdkAndCachesRestored": true,
+      "sourcesUnchanged": {
+        "Modelo-autorizado": true,
+        "Ficticio": true
+      },
+      "prototypeSHA256": "e78d4957f08af3761bb2635d0db6569e857f37a9107e29369f99c8b0e29d3690"
+    },
+    "preservation": {
+      "originalUnchanged": true,
+      "productionEngineUnchanged": true,
+      "baseNativeEngineUnchanged": true,
+      "frozenSourceMatches": true
+    },
+    "installedNativeEngineVerified": true,
+    "cleanup": {
+      "ownTabClosed": true,
+      "userTabPreserved": true,
+      "ownDocumentFlagsRemoved": true,
+      "containerTemporaryFolderRemoved": true,
+      "activeEditorsOrInflightSaves": 0
+    }
+  },
+  "knownLimitations": [
+    "Combined mode exceeds Undo median additional limit in fictitious corpus:17.3ms vs16.7ms. No post-hoc rerun to erase this result.",
+    "C passes measured performance gates; n30 exploratory p95, not a universal latency guarantee.",
+    "Long3pass pilot too slow; retained separately. Final bounded1pass frozen before formal measurements.",
+    "158page capture exceeded1GiB transient JS heap safety limit; stopped. Fresh-context interactivity without full diagnostic serialization passed. Prior occurrence retained; no claim of absence of peak memory risk.",
+    "PDF absolute error~0.241pt in fictitious control remains; added displacement matches within0.00023pt.",
+    "Ink bounding rectangles approximate outlines; short punctuation, sloped/curved shapes, case and vertical coverage are not modeled fully.",
+    "Coarse1em white concentration in<=3neighbour rows; fixed line means cannot be changed while preserving line widths.",
+    "Native global composer still supports links and notes; this experimental spacing refiner skips their paragraphs, tables, RTL, multi-range and>128lines. Final lines unchanged; native compressed spaces may receive no adjustment.",
+    "Single deterministic coordinate sweep is locally greedy; no claim of globally optimal redistribution.",
+    "No blinded reader evaluation, Word/LibreOffice live smoke or prolonged soak. Existing rapid-close autosave occurrence not isolated or fixed.",
+    "No new DP state, glyph expansion, tracking, content, style persistence or production activation."
+  ],
+  "conclusion": "Numerical improvements and small local visible changes; consistent whole-page perceptual superiority not demonstrated. Continue experimenting, do not incorporate or promote."
+}
