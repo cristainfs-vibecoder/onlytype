@@ -64,7 +64,15 @@
  	
 --- a/word/Editor/Paragraph_Recalculate.js
 +++ b/word/Editor/Paragraph_Recalculate.js
-@@ -217,6 +217,7 @@
+@@ -50,6 +50,7 @@
+ Paragraph.prototype.Recalculate_FastWholeParagraph = function()
+ {
++	if (AscWord.ParagraphComposer.active(this)) return [];
+     if (this.Pages.length <= 0 || undefined === this.Parent)
+         return [];
+ 
+     if (true === this.Parent.IsHdrFtr(false))
+@@ -217,6 +218,7 @@
   */
  Paragraph.prototype.RecalculateFastRunRange = function(oParaPos)
  {
@@ -72,7 +80,16 @@
  	if (this.Pages.length <= 0)
          return -1;
  
-@@ -1034,6 +1035,10 @@
+@@ -679,6 +681,8 @@
+ Paragraph.prototype.private_RecalculatePageInternal = function(PRS, CurPage, bFirstRecalculate)
+ {
++	if (AscWord.ParagraphComposer.restartPage(this, CurPage))
++		return recalcresult_PrevPage | recalcresultflags_Column;
+ 	PRS.Reset_Page(this, CurPage);
+ 
+     var Pr     = this.Get_CompiledPr();
+     var ParaPr = Pr.ParaPr;
+@@ -1034,6 +1038,10 @@
      //-------------------------------------------------------------------------------------------------------------
      // 5. Заполняем информацию о строке
      //-------------------------------------------------------------------------------------------------------------
@@ -83,7 +100,7 @@
      this.private_RecalculateLineInfo(CurLine, CurPage, PRS, ParaPr);
  
      //-------------------------------------------------------------------------------------------------------------
-@@ -2001,6 +2006,8 @@
+@@ -2001,6 +2009,8 @@
          var JustifyWord  = 0;
          var JustifySpace = 0;
          var RangeWidth   = Range.XEnd - Range.X;
@@ -92,7 +109,7 @@
  
          var X = 0;
  		
-@@ -2176,6 +2183,7 @@
+@@ -2176,6 +2186,7 @@
  			}
  		}
  		
@@ -100,7 +117,7 @@
  		if (0 === CurRange)
  			this.Lines[CurLine].X = X - PRSW.XStart;
  		
-@@ -2287,6 +2295,7 @@
+@@ -2287,6 +2298,7 @@
  	}
  	
  	PRS.resetRange(Range);
@@ -108,7 +125,7 @@
  
      var ContentLen = this.Content.length;
  
-@@ -2670,6 +2679,7 @@
+@@ -2670,6 +2682,7 @@
  	//       произошли изменения (далее влево и вправо найти позиции пробела/таба или другого разделителя слова)
  	//       и шейпить текст только в заданном промежутке
  

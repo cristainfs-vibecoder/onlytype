@@ -1,0 +1,40 @@
+{
+  "scope": "Correção da composição de parágrafos com hyperlinks textuais e referências de notas de fim; proteção do recálculo completo após Undo.",
+  "sdk": "c002226782c6fc91e99f0df55c3eb8dc7f8393753bbbf38aa3095fd7bd534b8d",
+  "sourceHashes": {
+    "extensions/paragraph-composer/engine.js": "638535e2606bbd1280bd7b147dc2e11b4f3694c8dffb0909d93ed78a3909f112",
+    "extensions/paragraph-composer/sdkjs.patch": "e4be19d1586b5c7cf47e13c5ed29cb6a230f6c91d59bc82ba35270dc3d1b10f9",
+    "extensions/grid/patch.mjs": "101f3d43bb6ae32a38ab961fc7181b023022c52b1f35eee75678e84c0b6b4b4a",
+    "extensions/font-features/assets/manifest.json": "30ca84acdee62b4b7d8ed05d86b8d059071f0bbb1aee707f5fcf8cf91bd4ad8b",
+    "tests/paragraph-composer-inline.test.mjs": "5a095933ccd836a1aee1fd712b61b65a7b075586d9ea8506a545350e72f3901f",
+    "tests/paragraph-composer.test.mjs": "7ddf3cd79453e6178dc746a92511870064a7d3455e4c18bd7b4b6c90993769d1",
+    "validation/engine-built/sdk-all.js": "c002226782c6fc91e99f0df55c3eb8dc7f8393753bbbf38aa3095fd7bd534b8d"
+  },
+  "previousReviewSourcesMatch": true,
+  "verification": {
+    "targetedTests": 59,
+    "targetedPassed": 59,
+    "fullSuiteHistoricalPassed": 747,
+    "historicalFullSuiteLogSHA256": "b2a76cc65b38f18bd93a6668fa6f81c19de0e912a663f6fb92df3ec499949d68",
+    "note": "Suíte integral e ensaios integrados anteriores correspondem aos mesmos fontes; somente testes direcionados repetidos nesta preparação."
+  },
+  "integrationPreviouslyVerified": {
+    "fixture": "14 parágrafos fictícios, 3 hyperlinks e 12 notas de fim",
+    "textLinksAndNotesPreserved": true,
+    "undoRedoNativeDrawingVerified": true,
+    "multipleReferences": "30 notas: 3 planos e 60 linhas processadas; caso multipágina: 3 planos e 62 linhas"
+  },
+  "performance": {
+    "scope": "Parágrafo fictício de 10.002 caracteres; 60 amostras por braço; composição e ótico alternados juntos",
+    "additionalMedianLimitMs": 16.7,
+    "undoPaintOpportunityAdditionalMedianMs": 25.100000023841858,
+    "passed": false,
+    "interpretation": "Duas RAF medem oportunidade de pintura, não apresentação física de pixels."
+  },
+  "limitations": [
+    "Não amplia suporte a referências de rodapé, tabelas, campos, RTL ou larguras variáveis.",
+    "Não certifica equivalência de layout com Word/LibreOffice.",
+    "Candidata c002 não teve nova matriz completa de PDF/abertura/soak após a última guarda."
+  ],
+  "publication": "Rascunho autorizado pelo usuário; sem merge ou promoção de produção."
+}
