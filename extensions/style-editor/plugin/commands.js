@@ -982,8 +982,6 @@ function writeStyle(api, scope) {
       if (!['auto', 'exact', 'atLeast'].includes(changes.lineRule) || !Number.isFinite(changes.lineValue) || changes.lineValue <= 0 || changes.lineValue > 31680) return { error: 'Entrelinha inválida.' };
     }
     if (['run', 'character'].includes(style.GetType()) && Object.keys(changes).some(key => ['lineValue', 'lineRule', 'fill', 'tabs', 'borders'].includes(key))) return { error: 'Este é um estilo de caractere.' };
-    const parsedDefinition = JSON.parse(definition);
-    if (!creation && parsedDefinition.link && Object.keys(changes).some(key => key === 'base' || key === 'color' || key === 'textPaint' || key === 'textShading' || key === 'fontFeatures' || key === 'textNative' || setters[key]?.[0] === 'text')) return { error: 'Este estilo está vinculado. Crie outro estilo para preservar o par original.' };
     if (api && !preview) return { validated: true }; // UI preflight: validation only, no native action.
     if (!preview && !creation && Object.keys(changes).length === 1 && 'noIndentAfter' in changes) {
       if (style.SetNoIndentAfter(changes.noIndentAfter) !== true) return { error: 'O editor recusou a regra de recuo.' };
@@ -1025,8 +1023,9 @@ function writeStyle(api, scope) {
     if ('fill' in changes) paragraph.SetShd('clear', color(changes.fill));
     if ('tabs' in changes) paragraph.SetTabs(changes.tabs.map(tab => tab.pos), changes.tabs.map(tab => tab.val));
     if ('borders' in changes) for (const border of changes.borders) paragraph['Set' + border.side[0].toUpperCase() + border.side.slice(1) + 'Border'](border.type, border.size, border.space, color(border.color));
+    const writesText = Boolean(creation && sourceStyle && creation.type !== 'numbering' || tableEdit?.rootTextResets.length || Object.keys(changes).some(key => key === 'color' || key === 'textPaint' || key === 'textShading' || key === 'fontFeatures' || key === 'textNative' || setters[key]?.[0] === 'text'));
     if (preview) return { prepared: true, id: creation ? '__style_preview__' : styleId,
-      type: style.GetType() === 'run' ? 'character' : style.GetType(), name: creation?.name.trim() || renamed || commandScope.styleName,
+      type: style.GetType() === 'run' ? 'character' : style.GetType(), name: creation?.name.trim() || renamed || commandScope.styleName, writesText,
       nativeStyle: creation ? undefined : style.Style, text: text.TextPr, paragraph: paragraph.ParaPr,
       basedOn: 'base' in changes ? baseStyle ? baseStyle.Style?.Get_Id() ?? JSON.parse(baseStyle.ToJSON()).styleId : null : style.Style?.BasedOn,
       noIndentAfter: 'noIndentAfter' in changes ? changes.noIndentAfter === null ? undefined : changes.noIndentAfter : style.Style?.NoIndentAfter,
@@ -1050,7 +1049,7 @@ function writeStyle(api, scope) {
         }
       }
     }
-    if (creation && sourceStyle && creation.type !== 'numbering' || tableEdit?.rootTextResets.length || Object.keys(changes).some(key => key === 'color' || key === 'textPaint' || key === 'textShading' || key === 'fontFeatures' || key === 'textNative' || setters[key]?.[0] === 'text')) style.SetTextPr(text);
+    if (writesText) style.SetTextPr(text);
     if (tableEdit) {
       if (tableEdit.roots) for (const [field,value] of Object.entries(tableEdit.roots)) style.Style['Set_'+field](value);
       for (const [field,value] of Object.entries(tableEdit.regions)) style.Style['Set_'+field](value);
