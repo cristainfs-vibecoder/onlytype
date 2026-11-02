@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "5e50142317270aeffef33cfea7bce4e558238a903504844cc2c3d7ce94a75923",
+  "revision": "e74f63849ea1cf9cd684d22af32c345d2acfe48739541f7d07de50c44a03a61a",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -25,11 +25,11 @@
     "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3",
     "../paragraph-composer/engine.js": "9e4decd608bf0962b1b0c5d2e7a4c4cf2d00a860b4d63749346247942220cfc9",
     "../paragraph-composer/sdkjs.patch": "bc20f0fb87c5f385c7cfa209c6698699c6515f32014c2dbd84fa74de97c3f586",
-    "../paragraph-composer/optical.js": "5febd5ae78a6b157b7225db42bcd0f6bbc10603532714794b48dfe6978836063",
+    "../paragraph-composer/optical.js": "1d08420c1360ab1e4944db0c62e16f736d7f77d6c2f00c2db7b39950d9341cf5",
     "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db"
   },
   "sdk": {
-    "sdk-all.js": "cb24fd26473e756e8cca9932ee20aa9a9e6c6a2d97a993bd4f1f47d85650ad20",
+    "sdk-all.js": "67e574ae28e5fbc0e9b9427e1ef04f9dad378bd54f9c6c2b1daf91ee16026e5d",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }
