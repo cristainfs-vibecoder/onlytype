@@ -16,7 +16,7 @@ const container = 'onlyoffice-local', ds = '/var/www/onlyoffice/documentserver/'
 const converter = ds + 'server/FileConverter/bin/', sdk = ds + 'sdkjs/word/';
 const paths = Object.fromEntries([
   ...['sdk-all.js', 'sdk-all.js.gz', 'sdk-all-min.js', 'sdk-all-min.js.gz', 'sdk-all.bin', 'sdk-all.cache'].map(n => [n, sdk + n]),
-  ...['x2t', 'x2t.font-features', 'libfontfeatures.so'].map(n => [n, converter + n]),
+  ...['x2t', 'x2t.font-features', 'libfontfeatures.so', 'libPdfFile.so'].map(n => [n, converter + n]),
   ...['fonts_native.js', 'fonts_native.js.gz'].map(n => [n, ds + 'sdkjs/common/libfont/engine/' + n]),
   ['@contextual-state', join(root, 'data/contextual-indent/state.json')],
 ]);
@@ -102,12 +102,14 @@ try {
       fontFeaturesRevision: revision, current: Object.fromEntries(Object.keys(source).filter(n => n.startsWith('sdk-all')).map(n => [n, digest(source[n])])) }));
     if (!state) {
       baseline = Object.fromEntries(await Promise.all(Object.keys(paths).map(async n => [n, await readAsset(n)])));
-      for (const [n, hash] of Object.entries({ x2t: '464346684b66ba4b2bd451088fa48c48111652cde531f0d19329ca7f850bd9cf', 'fonts_native.js': '3f9af4f52ceef81ac75b0bbced30058f3dc204f88f4baa3023cd09e746cf6c56', 'sdk-all.js': '507d344cbfccf14671884d0f16c20330e36528a10309b11c5c3a8a32efeeba93', 'sdk-all-min.js': '03701f34c825b771921f7f2b5f7ae374c29128aea3a00ad7739f996c202a11c5', 'x2t.font-features': null, 'libfontfeatures.so': null, 'sdk-all.bin': null }))
+      for (const [n, hash] of Object.entries({ x2t: '464346684b66ba4b2bd451088fa48c48111652cde531f0d19329ca7f850bd9cf', 'fonts_native.js': '3f9af4f52ceef81ac75b0bbced30058f3dc204f88f4baa3023cd09e746cf6c56', 'sdk-all.js': '507d344cbfccf14671884d0f16c20330e36528a10309b11c5c3a8a32efeeba93', 'sdk-all-min.js': '03701f34c825b771921f7f2b5f7ae374c29128aea3a00ad7739f996c202a11c5', 'x2t.font-features': null, 'libfontfeatures.so': null, 'sdk-all.bin': null, 'libPdfFile.so':'d4e62f1b4efd76a9eea6713e60e9fb1933dc421ca1c9a1e619e01abddf3df6ed' }))
         if (digest(baseline[n]) !== hash) throw Error('Unknown baseline asset: ' + n);
       for (const n of ['fonts_native.js', 'sdk-all.js', 'sdk-all-min.js'])
         if (digest(gunzipSync(baseline[n + '.gz'])) !== digest(baseline[n])) throw Error('Unknown baseline gzip: ' + n);
     }
   } else revision = state?.revision;
-  const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline, readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath });
+  const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline,
+    baselineAdditions:{'libPdfFile.so':'d4e62f1b4efd76a9eea6713e60e9fb1933dc421ca1c9a1e619e01abddf3df6ed'},
+    readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath });
   console.log(JSON.stringify(result));
 } finally { await rm(join(directory, 'staging'), { force: true }); await rm(lock, { force: true }); }

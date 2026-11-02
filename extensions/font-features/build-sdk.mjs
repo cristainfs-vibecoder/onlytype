@@ -21,7 +21,7 @@ if (!builderSource.includes('ApiRange.prototype.GetFontFeatureContext')) throw n
 // The composer extends the same final config entry as the spacing patch.
 // Verify its exact base config instead of pretending the two hunks are disjoint.
 const composerConfig = await readFile(join(sdk, 'configs/word.json'), 'utf8');
-const baseConfig = composerConfig.replace(',\n\t\t\t"word/Editor/ParagraphComposer.js"', '');
+const baseConfig = composerConfig.replace(',\n\t\t\t"word/Editor/ParagraphComposer.js",\n\t\t\t"word/Editor/ParagraphOptical.js"', '');
 if (createHash('sha256').update(baseConfig).digest('hex') !== 'ac0f74d76c2916b967328b348b47d6082958c7514b9a2965a6258429121fb5db') throw Error('Unknown SDK config under composer patch');
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', '--exclude=configs/word.json', join(root, 'extensions/contextual-indent/spacing.patch')]);
 if (await readFile(join(root, 'extensions/contextual-indent/spacing.js'), 'utf8') !== await readFile(join(sdk, 'word/Editor/ContextualParagraphSpacing.js'), 'utf8')) throw Error('Contextual spacing source differs from its maintained patch');
@@ -31,6 +31,8 @@ await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extens
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/paragraph-composer/sdkjs.patch')]);
 const composerSource = await readFile(join(root, 'extensions/paragraph-composer/engine.js'));
 await writeFile(join(sdk, 'word/Editor/ParagraphComposer.js'), composerSource);
+const opticalSource = await readFile(join(root, 'extensions/paragraph-composer/optical.js'));
+await writeFile(join(sdk, 'word/Editor/ParagraphOptical.js'), opticalSource);
 await copyFile(join(root, 'extensions/font-features/assets/shaper.js'), join(sdk, 'common/libfont/engine/opentype.js'));
 await run('python3', ['build/build.py', '--product', 'word'], {
   cwd: sdk, env: { ...process.env, PRODUCT_VERSION: '10.0.0', BUILD_NUMBER: '169' }, maxBuffer: 65536,
@@ -63,6 +65,7 @@ if (previousManifest) {
   }
   const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/sdkjs.patch': digest(await readFile(join(root, 'extensions/hyphenation/sdkjs.patch'))), '../contextual-indent/spacing.patch': digest(await readFile(join(root, 'extensions/contextual-indent/spacing.patch'))), 'numbering.patch': digest(await readFile(join(root, 'extensions/font-features/numbering.patch'))), '../notes/sdkjs.patch': digest(await readFile(join(root, 'extensions/notes/sdkjs.patch'))), '../style-editor/sdkjs.patch': digest(await readFile(join(root, 'extensions/style-editor/sdkjs.patch'))), '../contextual-indent/inheritance.patch': digest(await readFile(join(root, 'extensions/contextual-indent/inheritance.patch'))) };
   sourceHashes['../paragraph-composer/engine.js'] = digest(composerSource);
+  sourceHashes['../paragraph-composer/optical.js'] = digest(opticalSource);
   sourceHashes['../paragraph-composer/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/paragraph-composer/sdkjs.patch')));
   const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));
   await writeFile(manifestPath, JSON.stringify({ ...previousManifest, sourceHashes, sdk: hashes, revision }, null, 2));
