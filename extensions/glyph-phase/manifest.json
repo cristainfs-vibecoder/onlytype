@@ -1,0 +1,20 @@
+{
+  "version": "10.0.0-169",
+  "sdkRevision": "3679e0375a758d7dc59d31337a45461be3525ed8",
+  "coreRevision": "76af764fcb777291098c73728044249b6893af6a",
+  "originalWasm": "6b27107256a1df72419ac2b4894c65f9f6f0585ac303b8f3158dc441281e4482",
+  "originalLoader": "1842c0c31f598b8d27240dcf483bb96996a2d5a59b5e11e0227f039e6881608d",
+  "originalLoaderGzip": "8f4ba458671028e36d5260b11aa6d15786223c4ac8502e645b369ff45251cf18",
+  "phaseWasm": "3fb2634abdd2a5bf8063078248eae25640a89e44b7fad770d8f8226441d7d16a",
+  "phaseLoader": "2d1e603c7ed5818d4fe03c20244e9599ac0c4eede1c06df83a9e7318b94490d3",
+  "sources": {
+    "common/libfont/file.js": {
+      "before": "1fcf11c3c95aaf020aeb5d46e16ff1f2538bbf3056d5f703982cf34db170ab27",
+      "after": "bd5b888ddf8f499ad1619da74be33f57f7bcea62aba9b2aca60a9a2ca100e1bb"
+    },
+    "word/Drawing/Graphics.js": {
+      "before": "e12472e249fe4081e6fdf360b31f43db0bb307e9a57593e4b23feb77929b2aee",
+      "after": "d41ba7512b20aa1bbc12dc3205271239d9c7ae860f666dd27ba5ed1848e0aca8"
+    }
+  }
+}

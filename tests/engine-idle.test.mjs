@@ -9,9 +9,9 @@ for(const file of ['contextual-indent','font-features']) test(`${file} installer
   const start=text.indexOf('async function ensureIdle()');
   const end=text.indexOf('async function flush(',start);
   assert.ok(start>=0&&end>start);
-  for(const session of [{closed:false,version:0},{closed:false,activeEditors:0,version:0},{closed:true,activeEditors:1,version:0},{closed:true,activeEditors:0,version:1,committed:0}]) {
-    const context={root:'/test',join,run:async()=>({stdout:''}),readdir:async()=>[{isDirectory:()=>true,name:'00000000-0000-0000-0000-000000000000'}],stateAt:async()=>session,json:async()=>session};
+  for(const testInstance of [false,true]) for(const session of [{closed:false,version:0},{closed:false,activeEditors:0,version:0},{closed:true,activeEditors:1,version:0},{closed:true,activeEditors:0,version:1,committed:0}]) {
+    const context={root:'/test',testInstance,join,run:async()=>({stdout:''}),readdir:async()=>[{isDirectory:()=>true,name:'00000000-0000-0000-0000-000000000000'}],stateAt:async()=>session,json:async()=>session};
     await assert.rejects(vm.runInNewContext(text.slice(start,end)+'\nensureIdle()',context),/Close|Preserve/);
   }
-  await vm.runInNewContext(text.slice(start,end)+'\nensureIdle()',{root:'/test',join,run:async()=>({stdout:''}),readdir:async()=>[{isDirectory:()=>true,name:'00000000-0000-0000-0000-000000000000'}],stateAt:async()=>({closed:true,activeEditors:0,version:1,committed:1}),json:async()=>({closed:true,activeEditors:0,version:1,committed:1})});
+  await vm.runInNewContext(text.slice(start,end)+'\nensureIdle()',{root:'/test',testInstance:false,join,run:async()=>({stdout:''}),readdir:async()=>[{isDirectory:()=>true,name:'00000000-0000-0000-0000-000000000000'}],stateAt:async()=>({closed:true,activeEditors:0,version:1,committed:1}),json:async()=>({closed:true,activeEditors:0,version:1,committed:1})});
 });
