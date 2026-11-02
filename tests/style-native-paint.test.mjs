@@ -1,7 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { mergePropertyDraft } from '../extensions/style-editor/ui/src/numbering-draft-state.js';
+import { paintPropertyState } from '../extensions/style-editor/ui/src/paint-state.js';
+
+const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
+const compiled = await requireUI('esbuild').build({ entryPoints: [new URL('../extensions/style-editor/ui/src/ShadingPanel.jsx', import.meta.url).pathname], bundle: true, packages: 'external', platform: 'node', format: 'cjs', jsx: 'automatic', write: false, define: { 'import.meta.env.DEV': 'false' } });
+const componentModule = { exports: {} };
+vm.runInNewContext(compiled.outputFiles[0].text, { require: requireUI, module: componentModule, exports: componentModule.exports });
+const { ShadingPanel } = componentModule.exports;
+function shadingCheckbox(element) {
+  if (!element?.props) return;
+  if (element?.props?.['aria-label'] === 'Sem fundo') return element;
+  for (const child of [element?.props?.children].flat()) {
+    const found = shadingCheckbox(child);
+    if (found) return found;
+  }
+}
 
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js', import.meta.url), 'utf8');
@@ -53,6 +70,46 @@ function baseFixture(type = 'paragraph') {
   api.GetDocument = () => builderDocument; api.CreateParaPr = () => wrapper({ ParaPr: new c.CParaPr() });
   const run = scope => vm.runInNewContext(source + '\nwriteStyle(Api,scope)', { Api: api, scope: { ...scope, stylePreview: true }, AscWord: c.AscWord });
   return { run, old, next, context, registry, created: () => id };
+}
+
+for (const [changeKey, owner, stateKey] of [['paragraphShading', 'paragraph', 'nativeParagraph'], ['textShading', 'text', 'nativeText']]) {
+  test(`unchecking Sem fundo enables native ${owner} shading and retains its colors`, () => {
+    const f = fixture();
+    if (owner === 'text') f.text.Shd = f.paragraph.Shd.Copy();
+    f[owner].Shd.Value = 1;
+    const before = f[owner].Shd.Copy();
+    let changes;
+    const tree = ShadingPanel({ state: f.read()[stateKey], changeKey, onChange: patch => { changes = patch; } });
+    shadingCheckbox(tree).props.onChange({ target: { checked: false } });
+    const result = f.run(changes);
+    assert.equal(result.error, undefined, result.error);
+    assert.equal(f[owner].Shd.Value, 0);
+    assert.equal(f[owner].Shd.Fill.r, before.Fill.r);
+    assert.equal(f[owner].Shd.Color.r, before.Color.r);
+    assert.equal(f[owner].Shd.ThemeFill.fill.color.color.id, before.ThemeFill.fill.color.color.id);
+    assert.deepEqual(f[owner].Shd.ThemeFill.fill.color.Mods.Mods, before.ThemeFill.fill.color.Mods.Mods);
+    changes = mergePropertyDraft(changes, { [changeKey]: { base: { hex: '#abcdef' } } });
+    assert.equal(f.run(changes).saved, true, 'color editing still works after enabling');
+    assert.equal(f[owner].Shd.Fill.r, 171);
+  });
+  test(`toggling Sem fundo before Apply preserves the imported ${owner} pattern`, () => {
+    const f = fixture();
+    if (owner === 'text') f.text.Shd = f.paragraph.Shd.Copy();
+    const state = f.read()[stateKey];
+    let changes = {};
+    const onChange = patch => { changes = mergePropertyDraft(changes, patch); };
+    shadingCheckbox(ShadingPanel({ state, changeKey, onChange })).props.onChange({ target: { checked: true } });
+    const disabled = f.run(changes, true);
+    assert.equal(disabled.error, undefined, disabled.error);
+    assert.equal(disabled.validated, true);
+    assert.equal(f.writes, 0, 'draft preview does not change the native baseline');
+    const preview = paintPropertyState(state, 'Shd', changes[changeKey]);
+    shadingCheckbox(ShadingPanel({ state: preview, changeKey, onChange })).props.onChange({ target: { checked: false } });
+    const enabled = f.run(changes);
+    assert.equal(enabled.error, undefined, enabled.error);
+    assert.equal(f[owner].Shd.Value, 32, 'retain the native pattern instead of its approximate 25% density');
+    assert.equal(f[owner].Shd.ThemeFill.fill.color.Mods.Mods.length, 3);
+  });
 }
 
 test('partial paints on a new style use its selected native base without creating or editing either style', () => {

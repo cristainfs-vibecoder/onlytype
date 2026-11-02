@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-02",
+  "baseHead": "45bab50152644b3ac5c7d71a089a2de587f8f516",
+  "dialog": "e76d2667f924f5d3",
+  "panel": "5ea3c649bccc4dbc",
+  "sdkVersion": "10.0.0-169",
+  "productionChanged": false,
+  "newDependencies": false,
+  "fixes": [
+    "Checkbox emits an explicit shading activation/deactivation without deriving the native pattern from approximate density. The integration command accepts boolean none:false and preserves the copied native owner.",
+    "Snapshot refresh after Apply preserves the selected numbering level; changing styles still initializes the bound level."
+  ],
+  "tests": {
+    "regression": {
+      "pass": 20,
+      "fail": 0,
+      "redBeforeFix": [
+        "invalid native shading payload on paragraph/text activation",
+        "numbering level 3 reset to level 1 after snapshot refresh",
+        "imported shading Value32 replaced with Value10 after checkbox roundtrip"
+      ]
+    },
+    "portableCandidate": {
+      "pass": 285,
+      "fail": 0,
+      "testFiles": 58,
+      "trackedDependenciesVerifiedAgainstIndex": 146,
+      "externalSdkFixtures": 8
+    },
+    "fullLocalProfile": {
+      "pass": 860,
+      "fail": 0,
+      "note": "Complete test-instance profile. Portable source/dependency verification is reported separately."
+    }
+  },
+  "nativeVerification": {
+    "syntheticDocumentsOnly": true,
+    "backgroundActivation": [
+      "paragraph applied",
+      "character applied",
+      "numbering marker applied"
+    ],
+    "finalImportedPatternRoundtrip": [
+      {
+        "stage": "apply",
+        "shading": {
+          "pPr": {
+            "val": "thinDiagStripe",
+            "color": "102030",
+            "fill": "efe6dc"
+          },
+          "rPr": {
+            "val": "thinDiagStripe",
+            "color": "102030",
+            "fill": "efe6dc"
+          }
+        },
+        "bindingLevel": 0,
+        "level1Start": 1,
+        "level3Start": 5
+      },
+      {
+        "stage": "undo",
+        "shading": {
+          "pPr": {
+            "val": "thinDiagStripe",
+            "color": "102030",
+            "fill": "efe6dc"
+          },
+          "rPr": {
+            "val": "thinDiagStripe",
+            "color": "102030",
+            "fill": "efe6dc"
+          }
+        },
+        "bindingLevel": 0,
+        "level1Start": 1,
+        "level3Start": 4
+      },
+      {
+        "stage": "redo",
+        "shading": {
+          "pPr": {
+            "val": "thinDiagStripe",
+            "color": "102030",
+            "fill": "efe6dc"
+          },
+          "rPr": {
+            "val": "thinDiagStripe",
+            "color": "102030",
+            "fill": "efe6dc"
+          }
+        },
+        "bindingLevel": 0,
+        "level1Start": 1,
+        "level3Start": 5
+      }
+    ],
+    "finalNumberingApply": [
+      {
+        "editingLevel": 3,
+        "boundLevel": 1,
+        "level3Start": 4,
+        "status": "Estilo aplicado"
+      },
+      {
+        "editingLevel": 3,
+        "boundLevel": 1,
+        "level3Start": 5,
+        "status": "Estilo aplicado"
+      }
+    ],
+    "finalReimport": {
+      "paragraphPatternDensity": 25,
+      "characterPatternDensity": 25,
+      "styleBoundLevel": 1,
+      "level3Start": 5,
+      "pendingChanges": false
+    },
+    "testTabsClosed": true,
+    "originalTabPreserved": true,
+    "testDocumentAllowlistRestored": true
+  },
+  "independentReview": {
+    "remainingActionableFindings": 0,
+    "focusedTestsPassed": 20
+  },
+  "sourceSha256": {
+    "extensions/style-editor/ui/src/App.jsx": "d880877b94d92d784e4862890c6d21c729d9a276e65409f8c0a9ec1670ac9357",
+    "extensions/style-editor/ui/src/ShadingPanel.jsx": "a41268b9c277f052215dac584480c915990f86c7b9e92f8daa092b006927fe67",
+    "extensions/style-editor/plugin/commands.js": "cd6fd25a7b6b8477e3acc75c837831c9847e897800c75cb0b3713bae81679647",
+    "tests/style-native-paint.test.mjs": "b2ce065e0541648251878a1825189c4937f60fd2a6131ff6596bad8723ab6993",
+    "tests/style-navigation.test.mjs": "2218978c9eb799be800939a0868453b5365ffe5a30ab52e87e55fde00512102f"
+  },
+  "installedAssetSha256": {
+    "ui-e76d2667f924f5d3.js": "4c8198dcbd474b331ee9f4b32976dec9bbaecae8b5936bcad40dad05baaeb5f4",
+    "ui-e76d2667f924f5d3.css": "5ee33ecdaa0172d461124d997148f4c9d89d3e581c9363e931ef086a44144ee0",
+    "commands-e76d2667f924f5d3.js": "cd6fd25a7b6b8477e3acc75c837831c9847e897800c75cb0b3713bae81679647",
+    "panel-ui-5ea3c649bccc4dbc.js": "08ef74ea0a69c3a0a530470ddd7edca52102b37ec80c261b331d46a268a62f31"
+  },
+  "unchangedSdkSha256": {
+    "sdk-all.js": "425cfb706515ef400710907e885360574cd47fd71bbd6d3f2f6b7088e10ee7ab",
+    "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
+  },
+  "limits": [
+    "Native iframe clicks used CDP input after high-level clicks failed; visible state and exported OOXML were used as oracles.",
+    "The first synthetic pattern seed changed XML prefixes and was ignored by the importer; a seed preserving original namespaces replaced it for the final checks.",
+    "Long-running use and cross-editor compatibility were not repeated."
+  ],
+  "screenshot": "menu-editorial-regressoes-20261102.png"
+}
