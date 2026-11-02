@@ -23,10 +23,10 @@ export function GeneralPanel({ snapshot, draft, error, onChange, creating = fals
       {error && <p id="style-name-error" className="sd-field-error" role="alert">{error}</p>}
       <div className="sd-general-type-base">
         <PropertyRow label="Tipo" stacked className="sd-style-field"><AppSelect label="Tipo do estilo" value={snapshot.type} options={styleTypes} onValueChange={onTypeChange} /></PropertyRow>
-        <PropertyRow label="Baseado em" stacked className="sd-style-field"><AppSelect label="Baseado em" disabled={snapshot.linked} value={'base' in draft ? draft.base ?? '' : base?.name ?? ''} options={[{ value: '', label: 'Sem estilo base' }, ...baseChoices(snapshot)]} onValueChange={next => onChange({ base: next || null })} /></PropertyRow>
+        <PropertyRow label="Baseado em" stacked className="sd-style-field"><AppSelect label="Baseado em" value={'base' in draft ? draft.base ?? '' : base?.name ?? ''} options={[{ value: '', label: 'Sem estilo base' }, ...baseChoices(snapshot)]} onValueChange={next => onChange({ base: next || null })} /></PropertyRow>
       </div>
       {snapshot.type === 'paragraph' && <PropertyRow label="Próximo parágrafo" stacked className="sd-style-field"><AppSelect label="Próximo parágrafo" disabled={!meta.capabilities?.next} value={nextValue} options={nextOptions} onValueChange={value => changeMeta({ next: value === 'self' ? { self: true } : { id: value.slice(3) } })} /></PropertyRow>}
-      {snapshot.linked && <p className="sd-info">Este estilo faz parte de um par vinculado. Crie outro estilo para editar suas propriedades de caractere ou sua base.</p>}
+      {snapshot.linked && <p className="sd-info">Este estilo faz parte de um par vinculado. As alterações de fonte e idioma também serão aplicadas ao estilo vinculado.</p>}
       {creating && <p className="sd-info">{copying ? 'Será criado outro estilo com as propriedades compatíveis do original. Os trechos atuais continuarão usando o original.' : 'Será criado um estilo vazio, sem copiar o estilo consultado.'}</p>}
     </Island>
     <Island title="Galeria e organização" className="sd-general-gallery">

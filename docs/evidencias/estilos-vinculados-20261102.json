@@ -1,0 +1,49 @@
+{
+  "sdk": "10.0.0-169",
+  "dialog": "f63ba73d9ede763c",
+  "panel": "01d24c81d5d20bdc",
+  "base": "b9a5b9ed1c6731a053cad79d51c10eb67b1925f5",
+  "sourceSha256": {
+    "extensions/style-editor/plugin/commands.js": "1d9573e2693b9fdf3559de4eede7291452ce055dca7ff0375d1415be7c12a7eb",
+    "extensions/style-editor/ui/src/App.jsx": "fe066af0dbdc32f9c76abb51d3acfdfb5a9d89d44db24ddd1ccc18db399e09ff",
+    "extensions/style-editor/ui/src/GeneralPanel.jsx": "29bdfb1b932cbb738fa9a187bbe1662f01e508208b30b9a7da52dcaf08e4ba7e",
+    "extensions/style-editor/ui/src/native-preview-scene.js": "2a135f4e9287bef7b2dfa57a88ab4932bfbb3f0bc90a8db5766627fcbf2eb749",
+    "tests/style-controls.test.mjs": "e642986415443be9ae2962c2fe781fa79a51e2480abdeb800d32e3d6360d4a80",
+    "tests/style-dialog.test.mjs": "db628b56ca4231960d69cc7a2b01f4fd2b3c4fd4e1d1a3c8355b21c39bde7cd2",
+    "tests/style-native-delta.test.mjs": "6b63b637c4518c9e14b6abe893948fb6fc22f00d3fa54fe76a06260b607da383",
+    "tests/style-native-paint.test.mjs": "c2efeb7a710b70e36262832493b2d62cd5bf2645854403cf3d0e829d3884df4c",
+    "tests/native-preview-scene.test.mjs": "f21bdf48b9c44c61d67f89afb491b773dcebc4df471d13dccb6391df06f3c361"
+  },
+  "focusedTests": {
+    "command": "node --test tests/native-preview-scene.test.mjs tests/style-controls.test.mjs tests/style-dialog.test.mjs tests/style-native-delta.test.mjs tests/style-native-paint.test.mjs",
+    "passed": 46,
+    "failed": 0,
+    "dependenciesComparedToCandidateTree": 91
+  },
+  "nativeFixtureSha256": {
+    "validation/sources/sdkjs/word/Editor/Styles.js": "f079f4356dbd592c93198d252fe2b5856b204b13fd5f6e2b929fa7b5575715af",
+    "validation/sources/sdkjs/word/Editor/Styles/para-spacing.js": "d0baad35a3a2e8a8202e5e30a25e5c014e7a026e05ccac2bd13411e920f8f325"
+  },
+  "integration": {
+    "syntheticDocument": true,
+    "linkedStylesChanged": 2,
+    "otherStylesPreserved": 193,
+    "draftReadOnly": true,
+    "cancelExact": true,
+    "undoRedoExact": true,
+    "savedAndReopened": true,
+    "manualItalicPreserved": true,
+    "resetPreviewPoints": 11,
+    "resetAppliedPoints": 11
+  },
+  "limits": [
+    "Interação pelos controles reais via CDP no navegador interno; não comprova teclado físico.",
+    "A suíte de 835 casos da pasta compartilhada incluiu trabalho paralelo e não é atribuída integralmente a este PR.",
+    "Sem benchmark, mudança do SDK ou promoção para produção."
+  ],
+  "build": {
+    "reproducedInMemory": true,
+    "dialog": "f63ba73d9ede763c",
+    "panel": "01d24c81d5d20bdc"
+  }
+}
