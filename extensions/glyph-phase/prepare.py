@@ -73,8 +73,8 @@ def prepare(check=False):
     if not check:
         path = ASSETS / 'manifest.json'
         metadata = json.loads(path.read_text())
-        # This explicitly opts this SDK build into the experiment. The installer
-        # refuses activation outside the single test instance.
+        # This explicitly opts this SDK build into phase rendering. The installer
+        # accepts only the configured production or complete test instance.
         metadata['hashes']['fonts.js'] = digest(loader)
         for name in list(metadata['sourceHashes']):
             if name.startswith('../glyph-phase/'):

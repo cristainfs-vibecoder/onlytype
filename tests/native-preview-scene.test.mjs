@@ -95,3 +95,30 @@ test('Nenhuma preview stores native NumId zero so a base style cannot reintroduc
  assert.equal(scene.styles.Style.root.ParaPr.NumPr?.NumId,0);
  assert.equal(f.root.ParaPr.NumPr.NumId,'list','preview must not mutate the live style');
 });
+
+test('linked text resets update both transient styles without touching either live owner', () => {
+  for (const [type, nativeType] of [['paragraph', 1], ['character', 2]]) {
+    const f = fixture(); f.prepared.numbering = undefined;
+    f.root.Type = nativeType; f.root.Link = 'normal'; f.root.TextPr.Bold = true;
+    f.styles.Style.normal.Link = 'root'; f.styles.Style.normal.TextPr.Bold = true;
+    f.prepared.type = type; f.prepared.writesText = true;
+    f.prepared.text.Bold = undefined;
+    const scene = createNativePreviewScene(f.host, f.prepared, { active: 'font', contextStyleId: 'normal' });
+    assert.equal(scene.styles.Style.root.TextPr.Bold, undefined);
+    assert.equal(scene.styles.Style.normal.TextPr.Bold, undefined, 'the linked paragraph must stop contributing the removed effect');
+    assert.equal(scene.styles.Style.root.Link, 'normal');
+    assert.equal(scene.styles.Style.normal.Link, 'root');
+    assert.equal(f.root.TextPr.Bold, true);
+    assert.equal(f.styles.Style.normal.TextPr.Bold, true);
+  }
+});
+
+test('editing only linked style metadata does not synchronize its pair text in the preview', () => {
+  const f = fixture(); f.prepared.numbering = undefined;
+  f.root.Link = 'normal'; f.root.TextPr.Bold = true;
+  f.styles.Style.normal.TextPr.Bold = false;
+  f.prepared.writesText = false; f.prepared.basedOn = 'normal';
+  const scene = createNativePreviewScene(f.host, f.prepared, { active: 'general' });
+  assert.equal(scene.styles.Style.normal, f.styles.Style.normal);
+  assert.equal(scene.styles.Style.normal.TextPr.Bold, false);
+});

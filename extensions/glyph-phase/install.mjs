@@ -1,4 +1,4 @@
-// Activation deliberately stays in the existing complete test instance.
+// Activation uses only the configured production or complete test instance.
 // Publication, locking, idle checks, journal and rollback belong to the native
 // font tuple installer; this command only selects that transaction.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -11,14 +11,14 @@ export function isGlyphPhaseTestRoot(root) {
   const path = resolve(root);
   return basename(path) === 'app' && basename(dirname(path)) === 'ONLYOFFICE-testes';
 }
-export function assertGlyphPhaseTestRoot(root) {
-  if (!isGlyphPhaseTestRoot(root)) {
-    throw Error('O experimento de fase dos glifos só pode ser ativado na instância única de testes.');
+export function assertGlyphPhaseRoot(root) {
+  if (!isGlyphPhaseTestRoot(root) && resolve(root) !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE') {
+    throw Error('Use a instância configurada de produção ou a instância única de testes.');
   }
 }
 async function main() {
   const root = fileURLToPath(new URL('../../', import.meta.url));
-  assertGlyphPhaseTestRoot(root);
+  assertGlyphPhaseRoot(root);
   const mode = process.argv[2] || 'verify';
   if (!['enable', 'verify', 'restore'].includes(mode)) throw Error('Use enable, verify or restore [snapshot.json]');
   const directory = join(root, 'data/glyph-phase');

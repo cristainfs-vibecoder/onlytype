@@ -44,6 +44,12 @@ export function createNativePreviewScene(host, prepared, options = {}) {
     if (!Object.hasOwn(styles.Style, id) && liveStyles.Style[id]) styles.Style[id] = Object.assign(Object.create(liveStyles.Style[id]), { ParaPr: liveStyles.Style[id].ParaPr.Copy() });
     return styles.Style[id];
   };
+  // ApiStyle.SetTextPr also updates its linked owner. Mirror that native
+  // propagation on detached copies so character resets use the new context.
+  if (prepared.writesText && root.Link) {
+    const linked = ensureStyle(root.Link);
+    if (linked) linked.TextPr = prepared.text.Copy();
+  }
   const preset = (value, index) => {
     if (value.nativeLevels) return word.CNumberingLvl.FromJson(value.nativeLevels[index]);
     const entry = value.levels?.[index];

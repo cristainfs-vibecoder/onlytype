@@ -1,0 +1,523 @@
+{
+  "tabId": "6",
+  "contextIdentity": {
+    "auxData": {
+      "frameId": "ABD18E3EB322477B37D554170F9442D1",
+      "isDefault": true,
+      "type": "default"
+    },
+    "id": 14,
+    "name": "",
+    "origin": "http://localhost:8102",
+    "uniqueId": "-2964321807641751158.3927946504924721129"
+  },
+  "result": {
+    "active": {
+      "actions": 4312,
+      "elapsed": 180036.19999999923,
+      "finalStats": {
+        "heap": 143614918,
+        "history": -1,
+        "historyPoints": 1,
+        "nativeHistoryBytes": 76160,
+        "nativeObjects": 2765,
+        "pages": 24,
+        "paragraphs": 472,
+        "phase": {
+          "bytes": 483580,
+          "entries": 731,
+          "evictions": 0,
+          "hits": 1316480,
+          "misses": 3834,
+          "rejected": 0
+        }
+      },
+      "geometryUnchanged": true,
+      "initialStats": {
+        "heap": 148922308,
+        "history": -1,
+        "historyPoints": 1,
+        "nativeHistoryBytes": 700,
+        "nativeObjects": 2765,
+        "pages": 24,
+        "paragraphs": 472,
+        "phase": {
+          "bytes": 462968,
+          "entries": 701,
+          "evictions": 0,
+          "hits": 40436,
+          "misses": 3804,
+          "rejected": 0
+        }
+      },
+      "samples": [
+        {
+          "actions": 2,
+          "elapsed": 177,
+          "heap": 119794032,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 735,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 462968,
+            "entries": 701,
+            "evictions": 0,
+            "hits": 40709,
+            "misses": 3804,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 362,
+          "elapsed": 15177.699999999257,
+          "heap": 132614638,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 7035,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 147269,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 722,
+          "elapsed": 30178.39999999851,
+          "heap": 137511039,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 13335,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 253859,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 1082,
+          "elapsed": 45179.199999999255,
+          "heap": 140207283,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 19635,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 360449,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 1442,
+          "elapsed": 60179.29999999702,
+          "heap": 142402819,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 25935,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 467039,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 1800,
+          "elapsed": 75197.5,
+          "heap": 157741740,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 32200,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 572809,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 2160,
+          "elapsed": 90198.19999999924,
+          "heap": 158046669,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 38500,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 679399,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 2520,
+          "elapsed": 105265.59999999776,
+          "heap": 120019812,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 44800,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 785715,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 2880,
+          "elapsed": 120266.59999999776,
+          "heap": 120469716,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 51100,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 892305,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 3240,
+          "elapsed": 135300.5,
+          "heap": 136910300,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 57400,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 998623,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 3600,
+          "elapsed": 150334.5,
+          "heap": 136116028,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 63700,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 1105213,
+            "misses": 3834,
+            "rejected": 0
+          }
+        },
+        {
+          "actions": 3960,
+          "elapsed": 165335.09999999776,
+          "heap": 136353800,
+          "history": -1,
+          "historyPoints": 1,
+          "nativeHistoryBytes": 70000,
+          "nativeObjects": 2765,
+          "pages": 24,
+          "paragraphs": 472,
+          "phase": {
+            "bytes": 483580,
+            "entries": 731,
+            "evictions": 0,
+            "hits": 1211803,
+            "misses": 3834,
+            "rejected": 0
+          }
+        }
+      ]
+    },
+    "enabled": true,
+    "idleSeconds": 15,
+    "idleStats": {
+      "heap": 106567392,
+      "history": -1,
+      "historyPoints": 1,
+      "nativeHistoryBytes": 76160,
+      "nativeObjects": 2765,
+      "pages": 24,
+      "paragraphs": 472,
+      "phase": {
+        "bytes": 483580,
+        "entries": 731,
+        "evictions": 0,
+        "hits": 1316480,
+        "misses": 3834,
+        "rejected": 0
+      }
+    },
+    "index": 1,
+    "warmup": {
+      "after": {
+        "heap": 138169468,
+        "history": -1,
+        "historyPoints": 1,
+        "nativeHistoryBytes": 700,
+        "nativeObjects": 2765,
+        "pages": 24,
+        "paragraphs": 472,
+        "phase": {
+          "bytes": 483580,
+          "entries": 731,
+          "evictions": 0,
+          "hits": 36769,
+          "misses": 3103,
+          "rejected": 0
+        }
+      },
+      "before": {
+        "heap": 132000246,
+        "history": -1,
+        "historyPoints": 0,
+        "nativeHistoryBytes": 0,
+        "nativeObjects": 2765,
+        "pages": 24,
+        "paragraphs": 472,
+        "phase": {
+          "bytes": 462968,
+          "entries": 701,
+          "evictions": 0,
+          "hits": 4763,
+          "misses": 970,
+          "rejected": 0
+        }
+      },
+      "cold": [
+        61.39999999850989,
+        78,
+        168.20000000298023
+      ],
+      "edits": [
+        {
+          "editPaint": 33.100000001490116,
+          "editSync": 2.399999998509884,
+          "undoPaint": 32.69999999925494,
+          "undoSync": 2.199999999254942
+        },
+        {
+          "editPaint": 33.5,
+          "editSync": 2,
+          "undoPaint": 33.30000000074506,
+          "undoSync": 1.699999999254942
+        },
+        {
+          "editPaint": 32.899999998509884,
+          "editSync": 1.800000000745058,
+          "undoPaint": 34.100000001490116,
+          "undoSync": 1.7000000029802322
+        },
+        {
+          "editPaint": 33.100000001490116,
+          "editSync": 2.200000002980232,
+          "undoPaint": 32.19999999925494,
+          "undoSync": 1.699999999254942
+        },
+        {
+          "editPaint": 33.400000002235174,
+          "editSync": 1.800000000745058,
+          "undoPaint": 32.899999998509884,
+          "undoSync": 1.699999999254942
+        },
+        {
+          "editPaint": 32.599999997764826,
+          "editSync": 1.899999998509884,
+          "undoPaint": 33.80000000074506,
+          "undoSync": 1.7000000029802322
+        },
+        {
+          "editPaint": 34.100000001490116,
+          "editSync": 1.899999998509884,
+          "undoPaint": 32.19999999925494,
+          "undoSync": 1.699999999254942
+        },
+        {
+          "editPaint": 33.19999999925494,
+          "editSync": 1.7999999970197678,
+          "undoPaint": 33.19999999925494,
+          "undoSync": 1.699999999254942
+        },
+        {
+          "editPaint": 33.19999999925494,
+          "editSync": 1.5999999977648258,
+          "undoPaint": 33.100000001490116,
+          "undoSync": 1.5
+        },
+        {
+          "editPaint": 33.20000000298023,
+          "editSync": 1.7000000029802322,
+          "undoPaint": 32.5,
+          "undoSync": 1.5999999977648258
+        },
+        {
+          "editPaint": 34.5,
+          "editSync": 1.600000001490116,
+          "undoPaint": 32.5,
+          "undoSync": 1.600000001490116
+        },
+        {
+          "editPaint": 33.099999997764826,
+          "editSync": 1.5,
+          "undoPaint": 33.100000001490116,
+          "undoSync": 1.5
+        },
+        {
+          "editPaint": 33.20000000298023,
+          "editSync": 1.5,
+          "undoPaint": 32.399999998509884,
+          "undoSync": 1.5999999977648258
+        },
+        {
+          "editPaint": 34,
+          "editSync": 1.5999999977648258,
+          "undoPaint": 34.099999997764826,
+          "undoSync": 1.5999999977648258
+        },
+        {
+          "editPaint": 32.099999997764826,
+          "editSync": 1.5999999977648258,
+          "undoPaint": 33.100000001490116,
+          "undoSync": 1.399999998509884
+        },
+        {
+          "editPaint": 33.30000000074506,
+          "editSync": 1.4000000022351742,
+          "undoPaint": 32.100000001490116,
+          "undoSync": 1.5
+        },
+        {
+          "editPaint": 34.099999997764826,
+          "editSync": 1.5999999977648258,
+          "undoPaint": 33.30000000074506,
+          "undoSync": 1.5
+        },
+        {
+          "editPaint": 33.19999999925494,
+          "editSync": 1.5999999977648258,
+          "undoPaint": 33.19999999925494,
+          "undoSync": 1.699999999254942
+        }
+      ],
+      "enabled": true,
+      "geometryUnchanged": true,
+      "scroll": [
+        {
+          "actual": 423,
+          "newMasks": 0,
+          "sync": 0.30000000074505806,
+          "target": 700,
+          "twoFrames": 32.900000002235174
+        },
+        {
+          "actual": 0,
+          "newMasks": 0,
+          "sync": 0.30000000074505806,
+          "target": 0,
+          "twoFrames": 33.30000000074506
+        },
+        {
+          "actual": 700,
+          "newMasks": 0,
+          "sync": 0.09999999776482582,
+          "target": 700,
+          "twoFrames": 33.599999997764826
+        },
+        {
+          "actual": 0,
+          "newMasks": 0,
+          "sync": 0.1999999992549419,
+          "target": 0,
+          "twoFrames": 34.19999999925494
+        },
+        {
+          "actual": 700,
+          "newMasks": 0,
+          "sync": 0.20000000298023224,
+          "target": 700,
+          "twoFrames": 32.400000002235174
+        },
+        {
+          "actual": 0,
+          "newMasks": 0,
+          "sync": 0.1999999992549419,
+          "target": 0,
+          "twoFrames": 33.30000000074506
+        },
+        {
+          "actual": 700,
+          "newMasks": 0,
+          "sync": 0.29999999701976776,
+          "target": 700,
+          "twoFrames": 33.399999998509884
+        },
+        {
+          "actual": 0,
+          "newMasks": 0,
+          "sync": 0.1999999992549419,
+          "target": 0,
+          "twoFrames": 32.899999998509884
+        }
+      ],
+      "warm": [
+        28.600000001490116,
+        29.699999999254945,
+        24.100000001490116
+      ]
+    }
+  },
+  "deltaMiB": -5.061521530151367,
+  "editorFrameDestroyed": true
+}

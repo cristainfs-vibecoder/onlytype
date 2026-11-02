@@ -144,12 +144,18 @@ test('editing inherited paints clones the effective owner and preserves its uned
   assert.equal(f.paragraph.Shd.Value, 32);
   assert.equal(f.paragraph.Shd.ThemeFill.fill.color.color.id, 1);
 });
-test('paint and shading preflight reject malformed deltas and linked text before any native commit', () => {
+test('paint and shading preflight reject malformed deltas and allow linked text without preflight commits', () => {
   for (const change of [{ textPaint: {} }, { textPaint: { tint: 1.01 } }, { textPaint: { theme: 'invented' } }, { textPaint: { hex: '#fff', theme: 'accent1' } }, { paragraphShading: { density: 13 } }, { paragraphShading: { none: true, density: 50 } }, { textShading: { base: null } }]) {
     const f = fixture(); assert.ok(f.run(change).error, JSON.stringify(change)); assert.equal(f.writes, 0);
   }
   const f = fixture(); assert.equal(f.run({ paragraphShading: { density: 50 } }, true).validated, true); assert.equal(f.writes, 0);
-  const linked = fixture({ linked: true }); assert.match(linked.run({ textShading: { none: true } }).error, /vinculado/); assert.equal(linked.writes, 0);
+  const linked = fixture({ linked: true });
+  assert.equal(linked.run({ textShading: { none: true } }, true).validated, true);
+  assert.equal(linked.writes, 0);
+  assert.equal(linked.run({ textShading: { none: true } }).saved, true);
+  assert.equal(linked.writes, 1);
+  assert.equal(linked.text.Shd.Value, 1);
+  assert.equal(linked.text.FontSizeCS, 17);
 });
 test('native paint snapshots retain theme references, modifiers, imported pattern and the shading owner', () => {
   const f = fixture();
