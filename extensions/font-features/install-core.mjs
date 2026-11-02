@@ -12,7 +12,7 @@ async function json(path) {
 
 // One transaction covers the SDK, native converter and its revision metadata.
 // Blobs retain exact rollback bytes; gzip identity uses the uncompressed payload.
-export async function installFontFeatures({ directory, names, derived = [], mode, source, revision, baseline,
+export async function installFontFeatures({ directory, names, derived = [], mode, source, revision, baseline, baselineAdditions = {},
   readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath }) {
   if (!['enable', 'disable', 'verify', 'sync', 'restore'].includes(mode)) throw Error('Unknown font installation operation');
   const path = join(directory, 'state.json');
@@ -29,7 +29,22 @@ export async function installFontFeatures({ directory, names, derived = [], mode
     if (digest(bytes) !== hash) throw Error('Corrupt font backup');
     return bytes;
   }
-  const load = async refs => Object.fromEntries(await Promise.all(names.map(async n => [n, await get(refs[n])])));
+  async function loadReference(refs,n) {
+    if (Object.hasOwn(refs,n)) return get(refs[n]);
+    // Older tuples may omit only an explicitly pinned added asset. Never
+    // adopt arbitrary installed bytes as an original or weaken other fields.
+    const hash=baselineAdditions[n];
+    if (!/^[a-f0-9]{64}$/.test(hash || '')) throw Error('Missing tuple asset: '+n);
+    try { return await get(hash); }
+    catch (error) {
+      if (error.code!=='ENOENT') throw error;
+      const bytes=await readAsset(n);
+      if (digest(bytes)!==hash) throw Error('Unknown extension baseline asset: '+n);
+      if (mode!=='verify') await atomicWrite(blobPath(hash),bytes);
+      return bytes;
+    }
+  }
+  const load = async refs => Object.fromEntries(await Promise.all(names.map(async n => [n, await loadReference(refs,n)])));
   async function store(set) {
     const refs = {};
     for (const n of names) {
@@ -93,7 +108,8 @@ export async function installFontFeatures({ directory, names, derived = [], mode
     const saved = typeof snapshotPath === 'string' ? await json(snapshotPath) : null;
     if (!saved || saved.version !== '10.0.0-169' || !saved.enabled || !saved.ready || saved.installing ||
       !/^[a-f0-9]{64}$/.test(saved.revision) || !saved.current ||
-      JSON.stringify(Object.keys(saved.current).sort()) !== JSON.stringify([...names].sort()))
+      Object.keys(saved.current).some(n => !names.includes(n)) ||
+      names.some(n => !Object.hasOwn(saved.current,n) && !Object.hasOwn(baselineAdditions,n)))
       throw Error('Invalid font revision snapshot');
     desired = await load(saved.current);
     revision = saved.revision;

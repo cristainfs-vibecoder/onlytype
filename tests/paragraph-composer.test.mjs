@@ -125,6 +125,12 @@ function nativeFixture(text,hyphenEvery=0){
  const wrap={XStart:0,XLimit:40,XEnd:40,X:0,Line:0,Range:0,RangesCount:0,autoHyphenation:!!hyphenEvery,autoHyphenLimit:0,hyphenationZone:0,isAutoHyphenation:()=>!!hyphenEvery,getAutoHyphenWidth:()=>1};
  return{p,pr,wrap,shapes:()=>shapes};
 }
+test('optical final alignment requires a successful current global plan, not merely an enabled property',()=>{
+ const f=nativeFixture('aaa bbb ccc ddd');api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.hasPlan(f.p),true);
+ f.p.Content[0].Get_CompiledPr=()=>({RTL:true,RFonts:{Hint:0}});api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);
+ assert.equal(api.active(f.p),true,'the coarse active guard remains distinct from actual supported planning');
+ assert.equal(api.hasPlan(f.p),false,'RTL fallback must not receive the linked optical refinement');
+});
 test('a native forbidden closing punctuation cannot become the start of a planned line',()=>{
  const f=nativeFixture('aa )bb ccc');f.wrap.XLimit=f.wrap.XEnd=4;
  api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine,null);
@@ -259,6 +265,45 @@ test('numeric plan reuse preserves distinct paragraph state and geometry',()=>{
  api.clearMeasures(doc);api.invalidate(g.p);api.beginRange(g.p,g.wrap,g.pr);assert.equal(api.stats(doc).plans,plans+1);
  api.invalidate(g.p);g.wrap.XStart=1;g.wrap.XLimit=41;g.wrap.XEnd=41;g.wrap.X=1;
  api.beginRange(g.p,g.wrap,g.pr);assert.equal(api.stats(doc).plans,plans+2);
+});
+
+test('integrated optical plan reuse distinguishes line spacing and restores compact diagnostics',()=>{
+ const previous=context.AscWord.ParagraphOptical,records=new WeakMap();let selected=0;
+ context.AscWord.ParagraphOptical={mode:()=> 'C',select(input,model,p,plan){selected++;records.set(p,{arm:'C',changed:false,baselineCost:plan.cost,selectedCost:plan.cost});return plan;},cacheRecord:p=>records.get(p),restoreRecord(p,record,plan){records.set(p,{...record,cached:true,selectedBreaks:plan.lines.map(l=>l.to).join(',')});}};
+ try{
+  const a=nativeFixture('aaa bbb ccc ddd eee fff'),doc=a.p.GetLogicDocument();a.pr.Spacing={Line:1.25,LineRule:1};api.beginRange(a.p,a.wrap,a.pr);assert.equal(selected,1);
+  const b=nativeFixture('aaa bbb ccc ddd eee fff');b.p.Parent=doc;b.p.GetLogicDocument=()=>doc;b.p.GetTopDocumentContent=()=>doc;b.pr.Spacing={Line:1.25,LineRule:1};api.beginRange(b.p,b.wrap,b.pr);assert.equal(selected,1);assert.equal(records.get(b.p)?.cached,true);assert.equal(records.get(b.p)?.selectedBreaks,b.wrap.ComposerLine.state.plan.lines.map(l=>l.to).join(','));
+  api.invalidate(b.p);b.pr.Spacing.Line=1;api.beginRange(b.p,b.wrap,b.pr);assert.equal(selected,2,'different vertical geometry must not reuse an optical decision');
+  api.invalidate(b.p);b.p.Pages=[{X:3}];api.beginRange(b.p,b.wrap,b.pr);assert.equal(selected,2,'stale Pages must not alter the optical decision');
+  api.invalidate(b.p);b.wrap.XStart+=1;b.wrap.XLimit+=1;api.beginRange(b.p,b.wrap,b.pr);assert.equal(selected,3,'fresh native origin must invalidate the optical decision');
+ }finally{context.AscWord.ParagraphOptical=previous;}
+});
+
+test('integrated plan cache distinguishes hyperlink eligibility in both edit directions',()=>{
+ const previous=context.AscWord.ParagraphOptical,oldHyperlink=context.AscWord.ParaHyperlink;
+ class Hyperlink{constructor(content){this.Content=content;}}
+ context.AscWord.ParaHyperlink=Hyperlink;
+ try{
+  for(const startsNested of [false,true]){
+   const f=nativeFixture('aaa bbb ccc ddd eee fff'),run=f.p.Content[0],saw=[];
+   const end=new context.AscWord.ParaRun();end.Content=[run.Content.pop()];
+   context.AscWord.ParagraphOptical={select(input,model,p,plan){saw.push(model.units.some(u=>!!u.runPath));return plan;},cacheRecord:()=>({changed:false}),restoreRecord(){}};
+   const content=nested=>[...(nested?[new Hyperlink([run])]:[run]),end];
+   f.p.Content=content(startsNested);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);
+   f.p.Content=content(!startsNested);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);
+   assert.deepEqual(saw,[startsNested,!startsNested],'a structural edit must reconsider optical eligibility');
+   f.p.Content=content(startsNested);api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);
+   assert.equal(saw.length,2,'Undo can reuse its own structurally compatible plan');
+  }
+ }finally{context.AscWord.ParagraphOptical=previous;context.AscWord.ParaHyperlink=oldHyperlink;}
+});
+
+test('oversized optical metadata does not retain empty buckets beyond the cache budget',()=>{
+ const previous=context.AscWord.ParagraphOptical,OldMap=context.Map,observed=[];
+ context.Map=class extends OldMap{set(key,value){if(typeof key==='string'&&key.includes('optical-v1')&&Array.isArray(value))observed.push({map:this,key,value});return super.set(key,value);}};
+ context.AscWord.ParagraphOptical={mode:()=> 'C',select:(input,model,p,plan)=>plan,cacheRecord:()=>({oversized:'x'.repeat(1048576)}),restoreRecord(){}};
+ try{const f=nativeFixture('aaa bbb ccc ddd');api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);assert.equal(api.stats(f.p.GetLogicDocument()).planCacheCount,0);assert.equal(observed.filter(e=>e.map.get(e.key)===e.value&&e.value.length===0).length,0,'uncacheable payload must not retain an empty entry');}
+ finally{context.Map=OldMap;context.AscWord.ParagraphOptical=previous;}
 });
 
 test('a hash collision cannot reuse a different native measurement vector',()=>{
