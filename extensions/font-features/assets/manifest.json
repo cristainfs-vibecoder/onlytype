@@ -1,12 +1,13 @@
 {
   "version": "10.0.0-169",
-  "revision": "8e3996e5d4b85c6d098b79e6a6efdcb806d5517b961f417ca8187b82d2b3f3f8",
+  "revision": "5e50142317270aeffef33cfea7bce4e558238a903504844cc2c3d7ce94a75923",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
     "x2t.font-features": "7e1434551a279daf0c7cba8e9dced376a7d71d370b554b2e042e42d1677ed632",
     "libfontfeatures.so": "c88f727f969d1486f8f55b3f72a71ac9862e92f0f702bad12a157fe5a42ece30",
-    "fonts_native.js": "4198a7fabe00c0c6af9f8de00684aff64ab48fd6bc31b3444ad3281454332d72"
+    "fonts_native.js": "4198a7fabe00c0c6af9f8de00684aff64ab48fd6bc31b3444ad3281454332d72",
+    "libPdfFile.so": "8f50ce21a71bfc141e976795719d0d8d3f7fe2caeea0d0e2c83df0fe6ceaf7ae"
   },
   "sourceHashes": {
     "core.patch": "f549fce22364b24d8fc8ea5a86cf09d7da3f0dbb89ba2bbbde4b5b3e445fa433",
@@ -22,11 +23,13 @@
     "../hyphenation/sdkjs.patch": "51fa80c156dbadf79825eafda51f3b956e224a31ae4ffb00d22779d39ae589cb",
     "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121",
     "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3",
-    "../paragraph-composer/engine.js": "9b2550f0e1fa8429bca4b99c1616628f57fcb169b35ea1df818b7cc1ca1e0ff3",
-    "../paragraph-composer/sdkjs.patch": "2262969608adefc6889608be50581f01aca8ade3dd7eb13795896644236de095"
+    "../paragraph-composer/engine.js": "9e4decd608bf0962b1b0c5d2e7a4c4cf2d00a860b4d63749346247942220cfc9",
+    "../paragraph-composer/sdkjs.patch": "bc20f0fb87c5f385c7cfa209c6698699c6515f32014c2dbd84fa74de97c3f586",
+    "../paragraph-composer/optical.js": "5febd5ae78a6b157b7225db42bcd0f6bbc10603532714794b48dfe6978836063",
+    "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db"
   },
   "sdk": {
-    "sdk-all.js": "2ce4beb9d82b15b1c0a03e9ea43f9f24ebdcbac27744721bb2d07e42934810b9",
+    "sdk-all.js": "cb24fd26473e756e8cca9932ee20aa9a9e6c6a2d97a993bd4f1f47d85650ad20",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }

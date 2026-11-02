@@ -133,3 +133,33 @@ test('identity verification still checks rollback blobs before trusting the live
     readAsset: async () => { throw Error('Unexpected live asset transfer'); },
     readIdentities: async () => { throw Error('Backups must be checked first'); } }), /Corrupt font backup/);
 });
+
+async function addedPdfFixture(t){
+ const f=await fixture(t);await installFontFeatures({...f.options,mode:'enable'});
+ const snapshotPath=join(f.options.directory,'old-tuple.json');await writeFile(snapshotPath,await readFile(join(f.options.directory,'state.json')));
+ const originalPdf=Buffer.from('recognized original PDF writer');f.live['libPdfFile.so']=originalPdf;
+ const options={...f.options,names:[...f.options.names,'libPdfFile.so'],source:{...f.source,'libPdfFile.so':Buffer.from('fixed PDF writer')},
+  baselineAdditions:{'libPdfFile.so':digest(originalPdf)},revision:'c'.repeat(64)};
+ return {f,options,originalPdf,snapshotPath};
+}
+test('recognized PDF tuple extension upgrades an old installation and restores its exact original writer',async t=>{
+ const {f,options,originalPdf}=await addedPdfFixture(t);
+ await installFontFeatures({...options,mode:'enable'});assert.deepEqual(f.live,options.source);
+ assert.equal((await installFontFeatures({...options,mode:'verify'})).verified,true);
+ await installFontFeatures({...options,mode:'disable'});assert.deepEqual(f.live,{...f.original,'libPdfFile.so':originalPdf});
+});
+test('an unknown PDF writer cannot be adopted as an old tuple extension',async t=>{
+ const {f,options}=await addedPdfFixture(t);f.live['libPdfFile.so']=Buffer.from('foreign PDF writer');const writes=f.writes;
+ await assert.rejects(installFontFeatures({...options,mode:'enable'}),/Unknown.*baseline|Unknown.*extension/);assert.equal(f.writes,writes);
+});
+test('a failed extended tuple publication rolls back SDK and original PDF together',async t=>{
+ const {f,options,originalPdf}=await addedPdfFixture(t);f.failFlush();
+ await assert.rejects(installFontFeatures({...options,mode:'enable'}),/flush failed/);
+ assert.deepEqual(f.live,{...f.source,'libPdfFile.so':originalPdf});
+});
+test('restoring a pre-PDF snapshot uses its pinned original writer without weakening missing-asset validation',async t=>{
+ const {f,options,originalPdf,snapshotPath}=await addedPdfFixture(t);await installFontFeatures({...options,mode:'enable'});
+ await installFontFeatures({...options,mode:'restore',snapshotPath});assert.deepEqual(f.live,{...f.source,'libPdfFile.so':originalPdf});
+ const saved=JSON.parse(await readFile(snapshotPath));delete saved.current.metadata;await writeFile(snapshotPath,JSON.stringify(saved));const writes=f.writes;
+ await assert.rejects(installFontFeatures({...options,mode:'restore',snapshotPath}),/Invalid.*snapshot/);assert.equal(f.writes,writes);
+});

@@ -1,12 +1,13 @@
 --- a/configs/word.json
 +++ b/configs/word.json
-@@ -491,7 +491,8 @@
+@@ -491,7 +491,9 @@
  			"vendor/easysax.js",
  			"common/openxml.js",
  			"word/Editor/ContextualFirstLine.js",
 -			"word/Editor/ContextualParagraphSpacing.js"
 +			"word/Editor/ContextualParagraphSpacing.js",
-+			"word/Editor/ParagraphComposer.js"
++			"word/Editor/ParagraphComposer.js",
++			"word/Editor/ParagraphOptical.js"
  		],
  		"desktop": {
  			"min": [
