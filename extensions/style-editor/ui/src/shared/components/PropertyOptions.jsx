@@ -6,8 +6,8 @@ import { useId, useState } from 'react';
 import { sourceLabel } from '../../character-inheritance.js';
 
 export function PropertyOptions({ label, source, inheritedSource, onInherit, children, disabled = false, inheritDisabled = false, originLabel, menuChildren, resetLabel, actions, scopeLabel, group = false, functionalMenu = false, hideMenu = false }) {
-  const { presentation } = useInheritanceScope();
-  const showMenu = !hideMenu && (presentation === 'legacy' || (['character', 'marker'].includes(presentation) && group) || functionalMenu);
+  const { presentation, enabled } = useInheritanceScope();
+  const showMenu = !hideMenu && (functionalMenu || enabled && (presentation === 'legacy' || (['character', 'marker'].includes(presentation) && group)));
   const origin = originLabel || sourceLabel(source);
   const tooltipId = useId();
   const [tooltipOpen, setTooltipOpen] = useState(false);
