@@ -74,8 +74,8 @@ test('hyperlink and note-reference contexts retain PR6 global plans without unsu
  }
 });
 
-test('native adapter follows the existing composition property and keeps exact integer geometry',()=>{
- const Q=16384,doc={GetRecalcId:()=>1};let reads=0;
+function nativeFixture(){
+ const Q=16384,doc={GetRecalcId:()=>1};let reads=0,inkShift=0;
  class Run{Get_CompiledPr(){reads++;return {FontSize:12};}}
  const run=new Run(),lines=Array.from({length:4},()=>Array.from({length:5},(_,i)=>{
   const space=i===1||i===3,width=space?1:10;
@@ -87,16 +87,69 @@ test('native adapter follows the existing composition property and keeps exact i
  Paragraph.AlignRecalcState=Align;Paragraph.prototype.GetLogicDocument=()=>doc;Paragraph.prototype.GetAbsolutePage=()=>0;
  Paragraph.prototype.private_RecalculateLineAlign=function(line){const a=new Align();Object.assign(a,{X:25,LastW:0,Paragraph:this,SpacesSkip:0,SpacesCounter:2});for(const t of lines[line]){t.WidthVisible=t.base;a.handleBidiFlowRunElement([null,t,run],0);}return true;};
  const scale=12/576*25.4/72,cx={performance,Asc:{},AscWord:{Paragraph,ParaRun:Run,ParagraphComposer:{active:()=>true,hasPlan:()=>true}},
-  AscFonts:{NO_GRAPHEME:-1,GetGraphemeBBox:id=>({minX:(id===3?.1:0)/scale,maxX:(id===1?9.8:10)/scale})},AscCommon:{CTextMeasurer:class{Init(){}}}};cx.window=cx;
+  AscFonts:{NO_GRAPHEME:-1,GetGraphemeBBox:id=>({minX:((id===3?.1:0)+inkShift)/scale,maxX:(id===1?9.8:10)/scale})},AscCommon:{CTextMeasurer:class{Init(){}}}};cx.window=cx;
  vm.runInNewContext(fs.readFileSync('extensions/paragraph-composer/optical.js','utf8'),cx);
  const p=new Paragraph(),pr={ParagraphComposer:true,Jc:3,Bidi:false},wrap={Line:3,Range:0};
- function pass(){for(let i=0;i<4;i++){wrap.End=i===3;p.private_RecalculateLineAlign(i,0,wrap,pr,false);}}
+ function pass(target=p){for(let i=0;i<4;i++){wrap.End=i===3;target.private_RecalculateLineAlign(i,0,wrap,pr,false);}}
+ return {cx,p,pr,wrap,lines,pass,doc,Paragraph,getReads:()=>reads,setInkShift:value=>{inkShift=value;}};
+}
+
+test('native adapter follows the existing composition property and keeps exact integer geometry',()=>{
+ const {cx,p,pr,wrap,lines,pass,getReads}=nativeFixture();
  pass();const before=cx.AscWord.ParagraphOptical.alignmentSnapshot(p);assert.ok(before.result.accepted);
  for(const row of before.rows)assert.equal(row.sumQ,row.baselineSumQ);
  assert.equal(cx.AscWord.ParagraphOptical.stats().failures.length,0);
- const previousReads=reads;pr.ParagraphComposer=false;pr.OpticalMarginAlignment=true;pass();
- assert.equal(reads,previousReads,'disabled refinement must not read glyph/run metrics');assert.equal(cx.AscWord.ParagraphOptical.alignmentSnapshot(p),null);
+ const previousReads=getReads();pr.ParagraphComposer=false;pr.OpticalMarginAlignment=true;pass();
+ assert.equal(getReads(),previousReads,'disabled refinement must not read glyph/run metrics');assert.equal(cx.AscWord.ParagraphOptical.alignmentSnapshot(p),null);
  for(const row of lines)for(const t of row)assert.equal(t.WidthVisible,t.base);
  pr.ParagraphComposer=true;cx.AscWord.ParagraphComposer.hasPlan=()=>false;pass();
  assert.equal(cx.AscWord.ParagraphOptical.alignmentSnapshot(p),null,'an enabled property cannot refine text which the native global planner rejected');
+});
+
+
+test('repeated native geometry reuses exact refinement while native measurement still runs',()=>{
+ const {cx,p,pass,getReads,lines}=nativeFixture(),api=cx.AscWord.ParagraphOptical;
+ pass();const before=JSON.stringify(api.alignmentSnapshot(p)),reads=getReads();
+ pass();assert.equal(JSON.stringify(api.alignmentSnapshot(p)),before);
+ assert.ok(getReads()>reads,'cached refinement must still measure and align natively');
+ assert.ok(api.stats().cacheHits>0,'repeated geometry should not rerun refinement');
+ const old={rows:lines,elements:lines.flat()};for(const row of old.rows)for(let i=0;i<row.length;i++)row[i]={...row[i]};
+ p.Content[0].Content=old.rows.flat();for(const t of old.elements)t.WidthVisible=-123;
+ pass();assert.equal(JSON.stringify(api.alignmentSnapshot(p)),before);
+ assert.ok(old.elements.every(t=>t.WidthVisible===-123),'replay must target fresh native elements');
+});
+
+test('native refinement invalidates for changed widths, ink metrics and page geometry',()=>{
+ const {cx,p,pass,lines,setInkShift}=nativeFixture(),api=cx.AscWord.ParagraphOptical;
+ pass();const initial=JSON.stringify(api.alignmentSnapshot(p));
+ for(const [change,restore] of [
+  [()=>{lines[0][0].base++;},()=>{lines[0][0].base--;}],
+  [()=>{lines[0][1].GetWidth=()=>1.001;},()=>{lines[0][1].GetWidth=()=>1;}],
+  [()=>{setInkShift(.005);},()=>{setInkShift(0);}],
+  [()=>{setInkShift(1e-12);},()=>{setInkShift(0);}],
+  [()=>{lines[0][0].GetCodePoint=()=>undefined;},()=>{lines[0][0].GetCodePoint=()=>97;}],
+  [()=>{p.Pages[0].Y=.01;},()=>{p.Pages[0].Y=0;}],
+ ]){
+  const misses=api.stats().cacheMisses;change();pass();assert.equal(api.stats().cacheMisses,misses+1);
+  restore();pass();assert.equal(JSON.stringify(api.alignmentSnapshot(p)),initial);
+ }
+ assert.ok(api.stats().cacheHits>=6,'returning to measured geometry can reuse the prior exact result');
+});
+
+test('native refinement numeric cache remains bounded after many different layouts',()=>{
+ const {cx,p,pass}=nativeFixture(),api=cx.AscWord.ParagraphOptical;
+ for(let i=0;i<300;i++){p.Pages[0].Y=i;pass();}
+ const stats=api.stats();assert.ok(stats.cacheEntries>0&&stats.cacheEntries<=256);
+ assert.ok(stats.cacheBytes>0&&stats.cacheBytes<=1048576);
+ const misses=stats.cacheMisses;p.Pages[0].Y=0;pass();assert.equal(api.stats().cacheMisses,misses+1,'the oldest layout must be evicted');
+});
+
+
+test('a forward document scan does not evict the active paragraph refinement',()=>{
+ const {cx,p,pass,doc,Paragraph}=nativeFixture(),api=cx.AscWord.ParagraphOptical;
+ doc.GetCurrentParagraph=()=>p;pass();const expected=JSON.stringify(api.alignmentSnapshot(p));
+ for(let i=1;i<=300;i++){const other=new Paragraph();other.Pages[0].Y=i;pass(other);}
+ const hits=api.stats().cacheHits;pass();assert.equal(api.stats().cacheHits,hits+1);
+ assert.equal(JSON.stringify(api.alignmentSnapshot(p)),expected);
+ assert.ok(api.stats().cacheBytes<=1048576);
 });
