@@ -1,0 +1,41 @@
+{
+  "head": "13e58e4aaf7cde2e1f2de66970cc5ed2709cf2a0",
+  "reason": "Corrigir o estímulo do ensaio: asc_AddText usa AddTextWithPr e retém classes nativas de inserção formatada. Digitação usa EnterText, confirmado em20teclas reais sem criar IDs. Não houve alteração do produto.",
+  "order": [
+    false,
+    true,
+    true,
+    false,
+    false,
+    true
+  ],
+  "freshContextPerArm": true,
+  "activeSeconds": 180,
+  "warmupPairs": 20,
+  "idleAfterSeconds": 15,
+  "workload": "doc.EnterText(120), settle, Undo, settle, scroll; mesmo número de oportunidades de frame do ensaio anterior",
+  "primaryGate": {
+    "postWarmHeapDriftMiB": 32,
+    "checkpoint": "fim ativo, sem substituí-lo pelo pós-ociosidade"
+  },
+  "guards": {
+    "deadlineMinutes": 25,
+    "maxJSHeapBytes": 1073741824,
+    "maxCacheBytes": 8388608,
+    "maxCacheEntries": 1024,
+    "freeHostMemoryStopPercent": 15,
+    "diskReserveGiB": 5,
+    "concurrency": 1
+  },
+  "invariants": [
+    "texto/paginação/geometria exatos após Undo",
+    "nenhum crescimento de IDs nativos no caminho de digitação",
+    "cache limitado",
+    "correspondência de EnterText com20teclasreais comprovada"
+  ],
+  "limitations": [
+    "O ensaio prolongado usa chamada direta ao mesmo método nativo de digitação; os testes de teclado confiável e INP são medidos separadamente.",
+    "Sem GC forçado, sem alegar estabilidade de dias."
+  ],
+  "priorFailurePreserved": "../promocao-pr10-pr11-pr12-20261102/release12-verdict.json"
+}

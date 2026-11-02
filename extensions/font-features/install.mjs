@@ -8,16 +8,18 @@ import { atomicWrite } from '../../server/files.mjs';
 import { nativeCacheTag } from '../contextual-indent/cache-tag.mjs';
 import { installFontFeatures, digest } from './install-core.mjs';
 import { readRemoteIdentities } from '../contextual-indent/asset-identities.mjs';
+import { assertGlyphPhaseRoot, isGlyphPhaseTestRoot } from '../glyph-phase/install.mjs';
 
 const run = promisify(execFile), root = fileURLToPath(new URL('../../', import.meta.url));
-if (root !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE/') throw Error('Use the single test instance');
+const testInstance = isGlyphPhaseTestRoot(root);
+if (!testInstance && root !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE/') throw Error('Use the configured application instance');
 const directory = join(root, 'data/font-features'), assetRoot = join(root, 'extensions/font-features/assets');
-const container = 'onlyoffice-local', ds = '/var/www/onlyoffice/documentserver/';
+const container = testInstance ? 'onlyoffice-desktop-test' : 'onlyoffice-local', ds = '/var/www/onlyoffice/documentserver/';
 const converter = ds + 'server/FileConverter/bin/', sdk = ds + 'sdkjs/word/';
 const paths = Object.fromEntries([
   ...['sdk-all.js', 'sdk-all.js.gz', 'sdk-all-min.js', 'sdk-all-min.js.gz', 'sdk-all.bin', 'sdk-all.cache'].map(n => [n, sdk + n]),
   ...['x2t', 'x2t.font-features', 'libfontfeatures.so', 'libPdfFile.so'].map(n => [n, converter + n]),
-  ...['fonts_native.js', 'fonts_native.js.gz'].map(n => [n, ds + 'sdkjs/common/libfont/engine/' + n]),
+  ...['fonts_native.js', 'fonts_native.js.gz', 'fonts.js', 'fonts.js.gz'].map(n => [n, ds + 'sdkjs/common/libfont/engine/' + n]),
   ['@contextual-state', join(root, 'data/contextual-indent/state.json')],
 ]);
 async function optional(path) { try { return await readFile(path); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } }
@@ -42,7 +44,7 @@ async function putAsset(n, bytes) {
   await docker('exec', container, 'sh', '-ec', 'chmod "$1" "$2"; mv "$2" "$3"', 'publish', n.startsWith('x2t') ? '755' : '644', temporary, paths[n]);
 }
 async function ensureIdle() {
-  try { if ((await run('lsof', ['-t', '-iTCP:4319', '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
+  try { if ((await run('lsof', ['-t', `-iTCP:${testInstance ? 4351 : 4319}`, '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
   catch (e) { if (e.code !== 1) throw e; }
   for (const entry of await readdir(join(root, 'data/sessions'), { withFileTypes: true }).catch(e => { if (e.code === 'ENOENT') return []; throw e; })) {
     if (!entry.isDirectory() || !/^[a-f0-9-]{36}$/.test(entry.name)) continue;
@@ -81,9 +83,15 @@ try {
   if (graphics !== '9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006') throw Error('Unknown native shaping ABI');
   let source, revision, baseline;
   const state = await json(join(directory, 'state.json'));
+  const phase = await json(join(root, 'extensions/glyph-phase/manifest.json'));
+  if (state?.current?.['fonts.js'] === phase.phaseLoader || mode === 'enable') {
+    const wasm = (await docker('exec', container, 'sha256sum', ds + 'sdkjs/common/libfont/engine/fonts.wasm')).toString().split(/\s/)[0];
+    if (wasm !== phase.originalWasm) throw Error('Unrecognized glyph phase ABI');
+  }
   if (mode === 'enable') {
     const manifest = await json(join(assetRoot, 'manifest.json'));
     if (manifest?.version !== '10.0.0-169' || manifest.graphics !== graphics) throw Error('Unknown font build manifest');
+    if (manifest.hashes?.['fonts.js']) assertGlyphPhaseRoot(root);
     revision = manifest.revision; source = {};
     for (const [n, hash] of Object.entries(manifest.hashes)) {
       source[n] = await readFile(join(assetRoot, n));
@@ -95,6 +103,12 @@ try {
       source[n + '.gz'] = gzipSync(source[n]);
     }
     source['fonts_native.js.gz'] = gzipSync(source['fonts_native.js']);
+    if (!source['fonts.js']) {
+      const original = await optional(join(directory, 'blobs', phase.originalLoader)) || await remote(paths['fonts.js']);
+      if (digest(original) !== phase.originalLoader) throw Error('Missing pinned original font loader');
+      source['fonts.js'] = original;
+    }
+    source['fonts.js.gz'] = gzipSync(source['fonts.js']);
     source['sdk-all.bin'] = source['sdk-all.cache'] = null;
     const nativeState = await json(paths['@contextual-state']);
     if (!nativeState?.enabled || nativeState.installing) throw Error('A verified maintained SDK baseline is required');
@@ -109,7 +123,8 @@ try {
     }
   } else revision = state?.revision;
   const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline,
-    baselineAdditions:{'libPdfFile.so':'d4e62f1b4efd76a9eea6713e60e9fb1933dc421ca1c9a1e619e01abddf3df6ed'},
+    baselineAdditions: { 'libPdfFile.so': 'd4e62f1b4efd76a9eea6713e60e9fb1933dc421ca1c9a1e619e01abddf3df6ed',
+      'fonts.js': phase.originalLoader, 'fonts.js.gz': phase.originalLoaderGzip },
     readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath });
   console.log(JSON.stringify(result));
 } finally { await rm(join(directory, 'staging'), { force: true }); await rm(lock, { force: true }); }

@@ -1,0 +1,628 @@
+{
+  "scope": "Experimento reversível em Minion 3 e Equity OT A; sem ativação em produção.",
+  "baseCommit": "240d82300a546622aa80d4fc6f9be6f11b77e1fe",
+  "runtime": {
+    "sdk": "425cfb706515ef400710907e885360574cd47fd71bbd6d3f2f6b7088e10ee7ab",
+    "commonSdk": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b",
+    "loader": "2d1e603c7ed5818d4fe03c20244e9599ac0c4eede1c06df83a9e7318b94490d3",
+    "originalWasm": "6b27107256a1df72419ac2b4894c65f9f6f0585ac303b8f3158dc441281e4482",
+    "phaseBridge": "3fb2634abdd2a5bf8063078248eae25640a89e44b7fad770d8f8226441d7d16a",
+    "fontTupleRevision": "1609d7e857efe8247dbcc146d25e141388abf528f2686526ba92d42ef05710a1"
+  },
+  "controls": {
+    "zoom": 75,
+    "dpr": 2,
+    "fontPoints": [
+      9,
+      10,
+      11,
+      12,
+      14,
+      18
+    ],
+    "hinting": true,
+    "subpixelHinting": true,
+    "loadMode": 40960,
+    "phaseBinsPerAxis": 4,
+    "maxDevicePixelPositionError": 0.125,
+    "rasterCacheMaxBytes": 8388608,
+    "rasterCacheMaxEntries": 1024
+  },
+  "fonts": [
+    {
+      "faceIndex": 0,
+      "family": "Minion 3",
+      "len": 1102344,
+      "sha256": "92d4eb9460c41248ca8ff4451107f549f36ee1a6560a51332486ec6aa7c381ab",
+      "syntheticBold": false,
+      "syntheticItalic": false
+    },
+    {
+      "faceIndex": 0,
+      "family": "Equity OT A",
+      "len": 292028,
+      "sha256": "b5b842ae3d52c069fe06a5462275572ab6dd7766fcbcf61172c30eda2fe1900f",
+      "syntheticBold": false,
+      "syntheticItalic": false
+    }
+  ],
+  "rasterCases": 276,
+  "rasterZeroMasksAndMetricsIdentical": true,
+  "geometry": {
+    "paragraphs": 59,
+    "pages": 3,
+    "textAndLineGeometryUnchanged": true,
+    "controlPagePixelIdentical": true,
+    "disabledPagesPixelIdentical": 3
+  },
+  "docx": {
+    "paragraphs": 59,
+    "paragraphPropertiesAndEquivalentRunsIdentical": true,
+    "referencedStylesIdentical": true,
+    "sectionsIdentical": true,
+    "originalXmlByteIdentical": false,
+    "method": "Phase-off reference export vs phase-on candidate export: exact paragraph/run properties and characters; merge adjacent identical runs; resolve style identifiers by name and compare all referenced style definitions including relations; compare sections. No removal of font features or font properties.",
+    "reopenedTextAndGeometryUnchanged": true
+  },
+  "pdf": {
+    "pagesReference": 3,
+    "pagesCandidate": 3,
+    "pages": [
+      {
+        "page": 1,
+        "textIdentical": true,
+        "vectorContentIdentical": true,
+        "mediaBoxIdentical": true
+      },
+      {
+        "page": 2,
+        "textIdentical": true,
+        "vectorContentIdentical": true,
+        "mediaBoxIdentical": true
+      },
+      {
+        "page": 3,
+        "textIdentical": true,
+        "vectorContentIdentical": true,
+        "mediaBoxIdentical": true
+      }
+    ],
+    "reopenedPages": 3
+  },
+  "performance": {
+    "reference": {
+      "coldPaintMedianMs": 34.5,
+      "warmPaintMedianMs": 3.5,
+      "editCommandMedianMs": 3.400000000372529,
+      "undoCommandMedianMs": 2.150000000372529,
+      "scrollTwoFramesMedianMs": 33.29999999888241,
+      "scrollSyncMedianMs": 0.1999999992549419,
+      "heapRangeBytes": [
+        106225336,
+        109858936
+      ]
+    },
+    "candidate": {
+      "coldPaintMedianMs": 39.5,
+      "warmPaintMedianMs": 3.5,
+      "editCommandMedianMs": 2.750000001862645,
+      "undoCommandMedianMs": 1.6499999985098839,
+      "scrollTwoFramesMedianMs": 33.30000000074506,
+      "scrollSyncMedianMs": 0.1999999992549419,
+      "heapRangeBytes": [
+        106068048,
+        108596676
+      ]
+    }
+  },
+  "paintSamples": [
+    {
+      "enabled": false,
+      "cold": 34.5,
+      "stats": {
+        "heap": {
+          "totalJSHeapSize": 114414304,
+          "usedJSHeapSize": 106225336
+        },
+        "pages": 3,
+        "phase": {
+          "bytes": 0,
+          "entries": 0,
+          "evictions": 0,
+          "hits": 1106,
+          "misses": 805,
+          "rejected": 0
+        }
+      },
+      "warm": [
+        5.900000002235174,
+        4.099999997764826,
+        6.100000001490116,
+        4.899999998509884,
+        3.399999998509884
+      ]
+    },
+    {
+      "enabled": true,
+      "cold": 39.5,
+      "stats": {
+        "heap": {
+          "totalJSHeapSize": 114414304,
+          "usedJSHeapSize": 106068048
+        },
+        "pages": 3,
+        "phase": {
+          "bytes": 353572,
+          "entries": 536,
+          "evictions": 0,
+          "hits": 3851,
+          "misses": 1609,
+          "rejected": 0
+        }
+      },
+      "warm": [
+        4.699999999254942,
+        3.399999998509884,
+        3.600000001490116,
+        3.5,
+        3.600000001490116
+      ]
+    },
+    {
+      "enabled": true,
+      "cold": 37.29999999701977,
+      "stats": {
+        "heap": {
+          "totalJSHeapSize": 118035168,
+          "usedJSHeapSize": 108596676
+        },
+        "pages": 3,
+        "phase": {
+          "bytes": 353572,
+          "entries": 536,
+          "evictions": 0,
+          "hits": 6864,
+          "misses": 2145,
+          "rejected": 0
+        }
+      },
+      "warm": [
+        3.400000002235174,
+        3.100000001490116,
+        3.699999999254942,
+        2.900000002235174,
+        3.199999999254942
+      ]
+    },
+    {
+      "enabled": false,
+      "cold": 34.5,
+      "stats": {
+        "heap": {
+          "totalJSHeapSize": 118608608,
+          "usedJSHeapSize": 109229964
+        },
+        "pages": 3,
+        "phase": {
+          "bytes": 0,
+          "entries": 0,
+          "evictions": 0,
+          "hits": 6864,
+          "misses": 2145,
+          "rejected": 0
+        }
+      },
+      "warm": [
+        4,
+        3.399999998509884,
+        3.599999997764826,
+        2.900000002235174,
+        3
+      ]
+    },
+    {
+      "enabled": false,
+      "cold": 39.69999999925494,
+      "stats": {
+        "heap": {
+          "totalJSHeapSize": 119132896,
+          "usedJSHeapSize": 109858936
+        },
+        "pages": 3,
+        "phase": {
+          "bytes": 0,
+          "entries": 0,
+          "evictions": 0,
+          "hits": 6864,
+          "misses": 2145,
+          "rejected": 0
+        }
+      },
+      "warm": [
+        3.5,
+        3.599999997764826,
+        3,
+        3,
+        3.100000001490116
+      ]
+    },
+    {
+      "enabled": true,
+      "cold": 42.69999999925494,
+      "stats": {
+        "heap": {
+          "totalJSHeapSize": 120443616,
+          "usedJSHeapSize": 107396980
+        },
+        "pages": 3,
+        "phase": {
+          "bytes": 353572,
+          "entries": 536,
+          "evictions": 0,
+          "hits": 9609,
+          "misses": 2949,
+          "rejected": 0
+        }
+      },
+      "warm": [
+        3.599999997764826,
+        3.900000002235174,
+        2.899999998509884,
+        2.800000000745058,
+        3.600000001490116
+      ]
+    }
+  ],
+  "scrollSamples": [
+    {
+      "actual": 500,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.4000000022351742,
+      "target": 500,
+      "twoFrames": 5.199999999254942
+    },
+    {
+      "actual": 0,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.30000000074505806,
+      "target": 0,
+      "twoFrames": 33.400000002235174
+    },
+    {
+      "actual": 500,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.09999999776482582,
+      "target": 500,
+      "twoFrames": 33.19999999925494
+    },
+    {
+      "actual": 0,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.1999999992549419,
+      "target": 0,
+      "twoFrames": 33.599999997764826
+    },
+    {
+      "actual": 500,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.10000000149011612,
+      "target": 500,
+      "twoFrames": 32.900000002235174
+    },
+    {
+      "actual": 0,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.29999999701976776,
+      "target": 0,
+      "twoFrames": 33.399999998509884
+    },
+    {
+      "actual": 500,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.1999999992549419,
+      "target": 500,
+      "twoFrames": 35.30000000074506
+    },
+    {
+      "actual": 0,
+      "enabled": false,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.09999999776482582,
+      "target": 0,
+      "twoFrames": 31.399999998509884
+    },
+    {
+      "actual": 500,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.20000000298023224,
+      "target": 500,
+      "twoFrames": 4
+    },
+    {
+      "actual": 0,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.20000000298023224,
+      "target": 0,
+      "twoFrames": 33.30000000074506
+    },
+    {
+      "actual": 500,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.1999999992549419,
+      "target": 500,
+      "twoFrames": 33.400000002235174
+    },
+    {
+      "actual": 0,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.1999999992549419,
+      "target": 0,
+      "twoFrames": 33.5
+    },
+    {
+      "actual": 500,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.1999999992549419,
+      "target": 500,
+      "twoFrames": 33.19999999925494
+    },
+    {
+      "actual": 0,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.09999999776482582,
+      "target": 0,
+      "twoFrames": 33.30000000074506
+    },
+    {
+      "actual": 500,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 0,
+      "sync": 0.09999999776482582,
+      "target": 500,
+      "twoFrames": 35.599999997764826
+    },
+    {
+      "actual": 0,
+      "enabled": true,
+      "newPhaseRasters": 0,
+      "start": 500,
+      "sync": 0.1999999992549419,
+      "target": 0,
+      "twoFrames": 31.100000001490116
+    }
+  ],
+  "originalExperimentRollbackExact": true,
+  "limitations": [
+    "Efeito visual sutil; o peso observado no Word não foi igualado. Suavização e contornos não foram engrossados.",
+    "Ponte acoplada à ABI fixada e limitada às duas famílias; não é uma atualização genérica do rasterizador.",
+    "Medições curtas no navegador interno Chromium; WKWebView conferido visualmente e por interação no ensaio anterior, com reabertura e zoom 75% conferidos no SDK final.",
+    "Latência de apresentação da digitação não certificada; atrasos por dois frames ocorreram também no controle.",
+    "RSS total de WebKit, GPU e testes prolongados não certificados."
+  ],
+  "unitTests": {
+    "passed": 834,
+    "failed": 0,
+    "testedTree": "8fc3fc060a29bb58e7e773879b88a4eab39dbf11",
+    "localChangesRestoredExact": true,
+    "method": "Suite completa dos testes versionados com os bytes do índice; alterações locais preservadas e restauradas."
+  },
+  "normalCorpusPixelIdenticalToReviewedCandidate": [
+    true,
+    true,
+    true
+  ],
+  "comparisonImage": {
+    "file": "fase-fracionaria-12pt.png",
+    "sdk": "71814f19fab8890355b3992f14987b1e4bbafdc3c5d5cc00f154d3d9397687cf",
+    "note": "Comparação WKWebView do ensaio anterior; os PNGs das três páginas do corpus normal são idênticos com o SDK final, que corrige também o glifo substituto."
+  },
+  "defaultGlyph": {
+    "passed": true,
+    "rows": [
+      {
+        "candidate": {
+          "alpha": 1441574072,
+          "endX": 60.882,
+          "height": 12,
+          "metrics": {
+            "fHeight": 12,
+            "fHoriAdvance": 11,
+            "fHoriBearingX": 0,
+            "fHoriBearingY": 11,
+            "fVertAdvance": 24,
+            "fVertBearingX": -5,
+            "fVertBearingY": 6,
+            "fWidth": 11
+          },
+          "phaseCorrect": false,
+          "state": 1,
+          "width": 11,
+          "x": 0,
+          "y": 11
+        },
+        "family": "Minion 3",
+        "nativeFallbackPreserved": true,
+        "reference": {
+          "alpha": 1441574072,
+          "endX": 60.882,
+          "height": 12,
+          "metrics": {
+            "fHeight": 12,
+            "fHoriAdvance": 11,
+            "fHoriBearingX": 0,
+            "fHoriBearingY": 11,
+            "fVertAdvance": 24,
+            "fVertBearingX": -5,
+            "fVertBearingY": 6,
+            "fWidth": 11
+          },
+          "phaseCorrect": false,
+          "state": 1,
+          "width": 11,
+          "x": 0,
+          "y": 11
+        }
+      },
+      {
+        "candidate": {
+          "alpha": 2643945061,
+          "endX": 60.594,
+          "height": 11,
+          "metrics": {
+            "fHeight": 11,
+            "fHoriAdvance": 10,
+            "fHoriBearingX": 0,
+            "fHoriBearingY": 11,
+            "fVertAdvance": 24,
+            "fVertBearingX": 0,
+            "fVertBearingY": 0,
+            "fWidth": 11
+          },
+          "phaseCorrect": false,
+          "state": 1,
+          "width": 11,
+          "x": 0,
+          "y": 11
+        },
+        "family": "Equity OT A",
+        "nativeFallbackPreserved": true,
+        "reference": {
+          "alpha": 2643945061,
+          "endX": 60.594,
+          "height": 11,
+          "metrics": {
+            "fHeight": 11,
+            "fHoriAdvance": 10,
+            "fHoriBearingX": 0,
+            "fHoriBearingY": 11,
+            "fVertAdvance": 24,
+            "fVertBearingX": 0,
+            "fVertBearingY": 0,
+            "fWidth": 11
+          },
+          "phaseCorrect": false,
+          "state": 1,
+          "width": 11,
+          "x": 0,
+          "y": 11
+        }
+      }
+    ]
+  },
+  "interactionSamples": [
+    {
+      "edit": 28.5,
+      "enabled": false,
+      "undo": 5.399999998509884
+    },
+    {
+      "edit": 7.600000001490116,
+      "enabled": false,
+      "undo": 2.599999997764826
+    },
+    {
+      "edit": 3.5,
+      "enabled": false,
+      "undo": 1.899999998509884
+    },
+    {
+      "edit": 3.099999997764826,
+      "enabled": false,
+      "undo": 2.400000002235174
+    },
+    {
+      "edit": 3.300000000745058,
+      "enabled": false,
+      "undo": 1.899999998509884
+    },
+    {
+      "edit": 3.199999999254942,
+      "enabled": false,
+      "undo": 1.699999999254942
+    },
+    {
+      "edit": 2.800000000745058,
+      "enabled": true,
+      "undo": 1.699999999254942
+    },
+    {
+      "edit": 3.300000000745058,
+      "enabled": true,
+      "undo": 1.5
+    },
+    {
+      "edit": 2.699999999254942,
+      "enabled": true,
+      "undo": 1.800000000745058
+    },
+    {
+      "edit": 3.100000001490116,
+      "enabled": true,
+      "undo": 1.5999999977648258
+    },
+    {
+      "edit": 2.700000002980232,
+      "enabled": true,
+      "undo": 2
+    },
+    {
+      "edit": 2.600000001490116,
+      "enabled": true,
+      "undo": 1.5
+    }
+  ],
+  "scroll": {
+    "geometryUnchanged": true,
+    "recalcs": 0,
+    "newMasks": 0,
+    "lastCacheStats": {
+      "bytes": 688384,
+      "entries": 1024,
+      "evictions": 48,
+      "hits": 10984,
+      "misses": 3485,
+      "rejected": 0
+    }
+  },
+  "transactionalRollback": {
+    "baselineRevision": "e74f63849ea1cf9cd684d22af32c345d2acfe48739541f7d07de50c44a03a61a",
+    "allPriorReferencesExact": true,
+    "fontLoaderExact": true,
+    "fontLoaderGzipExact": true,
+    "metadataExact": true
+  },
+  "transactionalReinstallVerified": true,
+  "productionUnchanged": {
+    "sdk": "cb24fd26473e756e8cca9932ee20aa9a9e6c6a2d97a993bd4f1f47d85650ad20",
+    "loader": "1842c0c31f598b8d27240dcf483bb96996a2d5a59b5e11e0227f039e6881608d",
+    "loaderGzip": "8f4ba458671028e36d5260b11aa6d15786223c4ac8502e645b369ff45251cf18"
+  }
+}
