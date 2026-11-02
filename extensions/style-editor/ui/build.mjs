@@ -28,7 +28,7 @@ configuration.version = '2.0.0';
 configuration.name = 'Modificar estilo';
 configuration.variations[0].description = 'Modificar estilo';
 configuration.variations[0].url = `dialog-${hash}.html`;
-configuration.variations[0].size = [1040, 704];
+configuration.variations[0].size = [1312, 784];
 configuration.variations[0].isCustomWindow = true;
 await publish(join(output, 'config.json'), JSON.stringify(configuration, null, 2) + '\n');
 const panel = await build({ entryPoints: [fileURLToPath(new URL('src/StylePanel.jsx', import.meta.url))], bundle: true, external: ['/sdkjs-plugins/local-style-editor/fonts/*'], minify: true, write: false, outfile: 'panel-ui.js', format: 'iife', jsx: 'automatic', target: 'safari17', define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' }, legalComments: 'eof' });

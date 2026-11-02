@@ -1,0 +1,764 @@
+{
+  "date": "2026-11-02",
+  "status": "candidate-prepared-for-pr",
+  "dialog": "6cf3f06117f2fd3a",
+  "panel": "61892bc6522b133a",
+  "sdkVersion": "10.0.0-169",
+  "productionChanged": false,
+  "newDependencies": false,
+  "tests": {
+    "fullSuite": {
+      "tests": 854,
+      "pass": 854,
+      "fail": 0,
+      "scope": "Suíte da instância completa com perfil local de testes; prova portátil direcionada de279testes abaixo."
+    },
+    "initialSandboxRun": {
+      "tests": 851,
+      "pass": 754,
+      "fail": 97,
+      "note": "Execução limitada pelo sandbox; acesso a localhost/helpers impedido. Dois testes de navegação precisaram atualizar o contexto simulado para os novos setters e efeito de leitura; corrigidos. A execução autorizada posterior passou851/851, antes de dois testes novos de acessibilidade."
+    },
+    "portableCandidate": {
+      "tests": 279,
+      "pass": 279,
+      "fail": 0,
+      "testFiles": [
+        "tests/contextual-spacing-ui.test.mjs",
+        "tests/font-feature-settings.test.mjs",
+        "tests/font-resources-state.test.mjs",
+        "tests/font-scripts-controls.test.mjs",
+        "tests/native-preview-document.test.mjs",
+        "tests/native-preview-fit.test.mjs",
+        "tests/native-preview-lifecycle.test.mjs",
+        "tests/native-preview-owner-context.test.mjs",
+        "tests/native-preview-scene.test.mjs",
+        "tests/numbering-concept-render.test.mjs",
+        "tests/numbering-draft-binding.test.mjs",
+        "tests/numbering-draft-state.test.mjs",
+        "tests/numbering-font-glyphs.test.mjs",
+        "tests/numbering-level-delta.test.mjs",
+        "tests/numbering-level-navigation.test.mjs",
+        "tests/numbering-model.test.mjs",
+        "tests/numbering-native.test.mjs",
+        "tests/numbering-none-inheritance.test.mjs",
+        "tests/numbering-position.test.mjs",
+        "tests/numbering-style-binding.test.mjs",
+        "tests/paragraph-spacing-delta.test.mjs",
+        "tests/style-brasil.test.mjs",
+        "tests/style-color-owners.test.mjs",
+        "tests/style-composition-command.test.mjs",
+        "tests/style-composition-json.test.mjs",
+        "tests/style-composition-migration.test.mjs",
+        "tests/style-composition.test.mjs",
+        "tests/style-controls.test.mjs",
+        "tests/style-delete.test.mjs",
+        "tests/style-dialog.test.mjs",
+        "tests/style-editor-pages.test.mjs",
+        "tests/style-editor.test.mjs",
+        "tests/style-editorial-controls.test.mjs",
+        "tests/style-feature-origins.test.mjs",
+        "tests/style-font-features.test.mjs",
+        "tests/style-font-pages.test.mjs",
+        "tests/style-general.test.mjs",
+        "tests/style-hyphenation.test.mjs",
+        "tests/style-inheritance.test.mjs",
+        "tests/style-menu.test.mjs",
+        "tests/style-metadata.test.mjs",
+        "tests/style-native-borders.test.mjs",
+        "tests/style-native-delta.test.mjs",
+        "tests/style-native-paint.test.mjs",
+        "tests/style-native-prerequisites.test.mjs",
+        "tests/style-navigation.test.mjs",
+        "tests/style-organization.test.mjs",
+        "tests/style-panel-menu.test.mjs",
+        "tests/style-panel.test.mjs",
+        "tests/style-paragraph-sections.test.mjs",
+        "tests/style-preferences.test.mjs",
+        "tests/style-presentation.test.mjs",
+        "tests/style-preview-render.test.mjs",
+        "tests/style-read.test.mjs",
+        "tests/style-runtime.test.mjs",
+        "tests/style-tabs-native-delta.test.mjs",
+        "tests/style-text-case-command.test.mjs",
+        "tests/style-theme-state.test.mjs"
+      ],
+      "verification": "Arquivos importados pelo Node e fontes transitivos do esbuild comparados com os blobs preparados no índice; arquivo divergente interrompe a execução. Catálogo local e fixtures nativas registrados por hash. Sem restaurar configurações de produção no ambiente de testes."
+    }
+  },
+  "observedNativeChecks": {
+    "draftDoesNotCreateStyle": true,
+    "applyCreatesParagraph18ptBold": true,
+    "cancelExactNativeStyleSnapshot": true,
+    "allPreexistingStyleDefinitionsUnchangedBeforeSave": true,
+    "textUnchanged": true,
+    "undoRemovesCreatedStyle": true,
+    "redoRestoresExactCreatedStyle": true,
+    "markerModalCancelRestores18ptBaselineAcrossColorAndCase": true,
+    "markerOwn11ptBoldFalseIndependentOfParagraph18ptBoldTrue": true,
+    "characterResetRemovesOwnFontSizeAndPreviewShows10pt": true,
+    "tableFirstRowBoldOnly": true,
+    "allFourStyleTypesSavedAndReopened": true,
+    "marker11ptFalseAndPatternPersistedWithRenumberedNativeId": true,
+    "uppercaseCommandAndNativeUndoRedo": true,
+    "keyboardArrowHomeEndAndShiftTabHeaderFocus": true
+  },
+  "accessibility": {
+    "axeCore": "4.14.0",
+    "scope": "WCAG2 A/AA and WCAG2.1 AA in real plugin window;17pages plus numbering/table contexts, both native themes",
+    "violations": 0,
+    "incomplete": 0,
+    "fixes": [
+      "Visual group headings are presentational inside tablist",
+      "No empty listbox around empty tab stops",
+      "No empty aria-labelledby on named switches"
+    ]
+  },
+  "limits": [
+    "No claim of certification for every installed/variable font face",
+    "Word/LibreOffice and prolonged usage not repeated",
+    "Some iframe clicks required CDP UI dispatch; keyboard navigation passed through browser keypress; native content Undo/Redo command also checked directly",
+    "Produção, sessões, documentos e configurações locais de testes fora do PR."
+  ],
+  "sourceFixtureSha256": "a5eb80eab000c1621630912bba428b6c028cbf475687a867c1bc4431260d72bb",
+  "sourceFixtureUnchanged": true,
+  "review": {
+    "readOnly": true,
+    "criticalOrImportantFindings": 0,
+    "minorFixed": "Troca da página Fonte da numeração para um estilo sem lista agora retorna à página Numeração habilitada. Verificação no editor e teste de política aprovados."
+  },
+  "scope": "Menu editorial portátil; perfil local de testes, documentos e fontes do motor excluídos do PR.",
+  "design": "https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg?node-id=1212-2092",
+  "sourceFixture": "fixtures/Modelo ficticio.docx",
+  "referenceScreenshot": "menu-editorial-20261102.png",
+  "baseCommit": "90316c0b787fab473a41374ba7e544bc1984989a",
+  "dependencyProof": {
+    "extensions/font-features/assets/shaper.js": {
+      "gitBlob": "8819d4df849613e504db0848f8e3cca5687ce3c3",
+      "sha256": "f835979b685063956aead7cd700a85b3d962e30b9a75dd153a3b4469c84b3dfe"
+    },
+    "extensions/style-editor/exclude-style.mjs": {
+      "gitBlob": "6e81f36d3feeba05117feca460216ab06f51be90",
+      "sha256": "1f66691d2ebdaa67aa846007f8b1b2381c98723d9e5959f53ff2cd8d67be5f84"
+    },
+    "extensions/style-editor/menu-patch.mjs": {
+      "gitBlob": "9f6c4243a826ee0ef56a4d6e6b97780a93cb9b0d",
+      "sha256": "5f6b693ecfa27b3d8c0852607cc4291dc3b37c9b06bae32ab29382e6d1a92463"
+    },
+    "extensions/style-editor/plugin/commands.js": {
+      "gitBlob": "f3dcca44be8077bb34d5e3377a405be2cde42b6b",
+      "sha256": "1d9573e2693b9fdf3559de4eede7291452ce055dca7ff0375d1415be7c12a7eb"
+    },
+    "extensions/style-editor/plugin/panel-commands.js": {
+      "gitBlob": "93e680f464dc50762fd10ede57e1462bf8738c30",
+      "sha256": "ffb2ec7847afeee275f17476930c5b30dd002ee82f2ecc379028caca2731b6d5"
+    },
+    "extensions/style-editor/ui/build.mjs": {
+      "gitBlob": "205285dd1c38178e875c270aab4bb4199f429fe5",
+      "sha256": "8b7ffaec0a3348e0ef1989554dbdc0bf5f46093f32e3ba79ec64d49410b0b2b0"
+    },
+    "extensions/style-editor/ui/package-lock.json": {
+      "gitBlob": "39e6ef5ebae6c789d1b02957b3ecf54efbed6024",
+      "sha256": "88d56df4dab9f4ce52b28dbd4b954101b1656dea03767051c245080f7caa61c5"
+    },
+    "extensions/style-editor/ui/package.json": {
+      "gitBlob": "01fdad04c77f2ebcca415de2dea6b9611a5fea12",
+      "sha256": "e44bbe0f70f5f3f78c3b9c937b81f0aac92f0bb4e08e88cd035d386a3a2cb837"
+    },
+    "extensions/style-editor/ui/src/App.jsx": {
+      "gitBlob": "9d2bf7d03b314e93c3290e2117595d23fe169245",
+      "sha256": "62a9b5160ebf537823a7d0e49b7178ef2bef5a95ffbdb9c787dab20047a50d55"
+    },
+    "extensions/style-editor/ui/src/BorderPanel.jsx": {
+      "gitBlob": "90a9c6fa2b04687dc87ffc410ef057b12dfce86d",
+      "sha256": "13f93c452b17c5f68d35df266c6c7ac7b938d42f3b0a7a30709090169a25bde1"
+    },
+    "extensions/style-editor/ui/src/FontPanel.jsx": {
+      "gitBlob": "659f04942c409d220f23186e1bb58f8e9084d2a0",
+      "sha256": "8b20d87a4e5f99f625bccb2eef3c2f234833c946cb16e4891d7a62f5583521f0"
+    },
+    "extensions/style-editor/ui/src/FontScriptsPanel.jsx": {
+      "gitBlob": "b4fb05fc04ea24530591a596b9ff987808c935d1",
+      "sha256": "b7775bf55bdaeb0848a2de3280fbcba1de2516d687ebe8f7b3f8035c8c91f74f"
+    },
+    "extensions/style-editor/ui/src/GeneralPanel.jsx": {
+      "gitBlob": "c37abafe38ab5da78857e783f3ef96c8cf835bd0",
+      "sha256": "34d116c1c9b67f54989b5d52f53f3ab200c8a01b7a0c282d831616f418d372e1"
+    },
+    "extensions/style-editor/ui/src/Island.jsx": {
+      "gitBlob": "168bc4b79d68c559a35663100cf6f335f208a82c",
+      "sha256": "6af495ae6e49529e1054e2db53bdf993d37c77e206eff54dbd3bb3175e38c747"
+    },
+    "extensions/style-editor/ui/src/LanguagePanel.jsx": {
+      "gitBlob": "b793cf3c7910976cda432aea9665352cabfece06",
+      "sha256": "ae1770d31212bac1cb1295311e4122f153faa40570bd99fbb62633a7131bd57c"
+    },
+    "extensions/style-editor/ui/src/ListEditor.jsx": {
+      "gitBlob": "c04a91bf444978c0ea1357cc7bc3d0f94f6cdfff",
+      "sha256": "1bd7b22d8fcb5f343a88a3c38902efaa83b43e9d1846e576610c9d2358029c20"
+    },
+    "extensions/style-editor/ui/src/MarkerResources.jsx": {
+      "gitBlob": "1715cd3681eebd1761a9ca0856b5a028d9c04ae3",
+      "sha256": "796627dd9e80ce0d9712919bbfb791ca50682235d1b43cfe32230119538cbbc2"
+    },
+    "extensions/style-editor/ui/src/NativePreview.jsx": {
+      "gitBlob": "e1908b40c9611fd72fa9a238b58da540aded0779",
+      "sha256": "79e54915198a2bd54109093e0d9252751de44375a4799d81943ae8a1ecd0d5cc"
+    },
+    "extensions/style-editor/ui/src/NumberingPatternFields.jsx": {
+      "gitBlob": "85ed348c85d6eafdbe0460e5f7279fc44645e02f",
+      "sha256": "c1ada2e30196ae48845271e945256f73152f0fc6dbed4409006ab15c95387e17"
+    },
+    "extensions/style-editor/ui/src/ParagraphPanel.jsx": {
+      "gitBlob": "a31d019e72a79111ae837c8916962caf1b17540f",
+      "sha256": "24c5dc870998653d45f0eea10d99199c99e6a260e62b1e72ec28a5fafc71c478"
+    },
+    "extensions/style-editor/ui/src/ShadingPanel.jsx": {
+      "gitBlob": "5335711cfe5ba75bfa84ed8e44457140954cee0c",
+      "sha256": "dc3371a38705888ee12fb3aba88651ce86e2b6a8ef067a86cfd75b875b74ec57"
+    },
+    "extensions/style-editor/ui/src/StylePanel.jsx": {
+      "gitBlob": "8c7de72cf1dd51a70ba0b5e83504f5995064c5eb",
+      "sha256": "0ee2e02bcae3d5dac01631660e755a433f0aef798c2d44fbf627c9eefcf67be3"
+    },
+    "extensions/style-editor/ui/src/StyleSummary.jsx": {
+      "gitBlob": "8546db0e05b5868588510c2c8cc0d44d1df72bc1",
+      "sha256": "ccc39fb8c621f3412360af06a389a5346eb4624708d0dcbee91b355d95dd3677"
+    },
+    "extensions/style-editor/ui/src/TablePanel.jsx": {
+      "gitBlob": "9da90bbc0141853d6a0aaada26a0d785cc4245c3",
+      "sha256": "b1b06d72b6eda0caa45bb88d6234ec8c53acf9a7ed0a4b3af21a5510f56127f4"
+    },
+    "extensions/style-editor/ui/src/TabsPanel.jsx": {
+      "gitBlob": "afd569b2f5b02562d2689868be2a03bc38bf2cde",
+      "sha256": "7db1eb515f88c69dc3f6af5dbe0411c6ebf4d7b9a92247432982bb79474d8a27"
+    },
+    "extensions/style-editor/ui/src/border-state.js": {
+      "gitBlob": "ad568eafd19ac682dc98cd2544648436935eaaa2",
+      "sha256": "c981799a78c15a4a93e238e57fb30d7a1aee6f4d7d42c66f0765e1d535c068a9"
+    },
+    "extensions/style-editor/ui/src/brazil-authoring.js": {
+      "gitBlob": "cae7fbec029d93dc2799b067e75a46d421b34787",
+      "sha256": "93b3dd1c6a2fc9cf3e2d822ae0c9aed42b84ed30834a94d7408d1a409f892bdf"
+    },
+    "extensions/style-editor/ui/src/character-inheritance.js": {
+      "gitBlob": "72097cd424a462c58d3271539bab9569466cca16",
+      "sha256": "e0c4c3c0da4094b296e79c1c3a81cb1e344996ea1402d2a0dca8465907cf72f2"
+    },
+    "extensions/style-editor/ui/src/controls.css": {
+      "gitBlob": "70114a498465877332426527140cd216ff8c8cd1",
+      "sha256": "353ca467140f56a22f07906e63c35a5c3a9bc6e65fce0ffd0b4231290d033605"
+    },
+    "extensions/style-editor/ui/src/dialog.css": {
+      "gitBlob": "109a9fad46c96ad040413d11fae73a1e1f6882ec",
+      "sha256": "93b8a359b800c634ccf4a749020ecdfb2a7e9eedf6e1ba403b12aa795ac271db"
+    },
+    "extensions/style-editor/ui/src/drafts.js": {
+      "gitBlob": "75f8728ddf888d858faef2d506521bcd65684756",
+      "sha256": "d716519412e7647c6a4cd59df54c8abc14ef938b9da6575a1e44d6bbe54b3d77"
+    },
+    "extensions/style-editor/ui/src/editor-layout.css": {
+      "gitBlob": "c2164ea36a86b804b3cb19c89c808c68b4dd2f4f",
+      "sha256": "4f1186337b99b540a1df38ddad45bdc2ab5627555b6a33057b4b6fa3558a44ae"
+    },
+    "extensions/style-editor/ui/src/font-features.js": {
+      "gitBlob": "49d0a0f6134f19c24bf7e064f3f22ae503e1aadc",
+      "sha256": "8f0891746541475cb94babdbcc7b10027164bf6c584154b77368fdc661c21281"
+    },
+    "extensions/style-editor/ui/src/general.js": {
+      "gitBlob": "aadeaf8e807b502a181bd88c413e74858aaf0140",
+      "sha256": "519db6d097e87d76d0d713f737d62a71415df3f97e3403198dba54266f68548f"
+    },
+    "extensions/style-editor/ui/src/inheritance-controls.js": {
+      "gitBlob": "d60b78ccb0d843510986db8cce3d1454ba8b1746",
+      "sha256": "af3e2f60dbb1ecfbef837c1cc927232a33708762d892be37e8e9634ca608e04b"
+    },
+    "extensions/style-editor/ui/src/inheritance-presentation.js": {
+      "gitBlob": "399a47963d5311a45ba86cde12d023737070185e",
+      "sha256": "2b9bbb5f901a7b4e638f518bb3180d3300b7911a0287f09f720318592549a243"
+    },
+    "extensions/style-editor/ui/src/marker-resources.js": {
+      "gitBlob": "f063f864d1765796d84ee9813adcb209c2975310",
+      "sha256": "e32106df9279a00183917b608b7f71d1369726e55245e1a1598472bd6a8f8651"
+    },
+    "extensions/style-editor/ui/src/native-numbering.js": {
+      "gitBlob": "4d5285e9486553f8067edbd2d3bf567fbd1d008c",
+      "sha256": "c4124dd0195077cf500ac58db7a82f7201814d532944954f7ffc26146118b82a"
+    },
+    "extensions/style-editor/ui/src/native-preview-document.js": {
+      "gitBlob": "4c9ca67cc128c0a700ede55a71a3eda6ac2f8fcf",
+      "sha256": "4539f2b208c685d9f68508e2165f0c9c627cb7f3546a6e045890f236b4ad6364"
+    },
+    "extensions/style-editor/ui/src/native-preview-scene.js": {
+      "gitBlob": "4ee750cccb700e836df60c68d30998347c65729a",
+      "sha256": "2a135f4e9287bef7b2dfa57a88ab4932bfbb3f0bc90a8db5766627fcbf2eb749"
+    },
+    "extensions/style-editor/ui/src/native-preview.js": {
+      "gitBlob": "31b65a919fb6e426f146a380b6539289e415d63a",
+      "sha256": "361149c487943ec32756b580d50f4b8220f3afbdcbea8b434be12dafaedb6e62"
+    },
+    "extensions/style-editor/ui/src/native-property-state.js": {
+      "gitBlob": "c8ab48333d5b584abcb601d3e6a4dcb8f93dcd36",
+      "sha256": "f2a913e5acb588ebe8c2c183394872e467a1f41bc484fa02e021df31e3694323"
+    },
+    "extensions/style-editor/ui/src/native-scene-style.js": {
+      "gitBlob": "79dfd320fa497cbed194aba1f0723ffa86af6601",
+      "sha256": "5b73d0451c4a8c2f55ea9d365ebef4a4b64d30e65a28ec6d17209129f0d0a626"
+    },
+    "extensions/style-editor/ui/src/native-style-menu.js": {
+      "gitBlob": "40eb3bbc5bc652743e3fdb93541ec29b01481dce",
+      "sha256": "39f3893b150556ce0989331e491f8a24a10e0cb1c8c635fdbb30fee5cc302bbd"
+    },
+    "extensions/style-editor/ui/src/native-table-preview.js": {
+      "gitBlob": "46fb6b40bfed522a6362de303435bd4d672e3902",
+      "sha256": "047a33c733d1e423a437a2c1fe46025e5f3b1389059e41821bcc115a6b38689a"
+    },
+    "extensions/style-editor/ui/src/native-window-drag.js": {
+      "gitBlob": "43a7af0f3bbc652aa6d334f8b834b01f1ee91dbe",
+      "sha256": "00ab8140b4df883ed4a464cde9226eb4e53ae79aa7571e754743139afa1e5312"
+    },
+    "extensions/style-editor/ui/src/native-window-label.js": {
+      "gitBlob": "c093e43d6f1e62bcc82418ac45febef866728d00",
+      "sha256": "de9eff22aa249be4ddf0f9a530ef4901137a278387bd338e8aecec7758d605a1"
+    },
+    "extensions/style-editor/ui/src/numbering-draft-state.js": {
+      "gitBlob": "e585582f076525d0af5133a02d1d4582704fbdff",
+      "sha256": "7e1b8708093217309a0cb105dd77d2fb50f84c019d1be7329cc4a0934660d231"
+    },
+    "extensions/style-editor/ui/src/numbering-model.js": {
+      "gitBlob": "2c8257602582db1c5bfe0ef8057c7270aa955697",
+      "sha256": "e019feb527407bb7d73fff489fe9b2889e4341189654238466e19e9430763a92"
+    },
+    "extensions/style-editor/ui/src/paint-state.js": {
+      "gitBlob": "a1c290fc65139bb39310739dff93465d800a896c",
+      "sha256": "40af3429306b69d436b526303137fb58aaebbf2e389644dc7ea3b40d082850ef"
+    },
+    "extensions/style-editor/ui/src/panel-drop-target.js": {
+      "gitBlob": "05a64665cf3a92d91404035068b1abf06fefb8b5",
+      "sha256": "932409fa6ed1402d067e183557bbbc778da453020319c4a6b495280e78f81bd0"
+    },
+    "extensions/style-editor/ui/src/panel-header.js": {
+      "gitBlob": "f2a9365d3d388f5c18b35deb75fcfe2a683944e0",
+      "sha256": "031941d95d6f1262163600961774fff7dcfa1f7814e9a673137952a025a30be9"
+    },
+    "extensions/style-editor/ui/src/panel-model.js": {
+      "gitBlob": "d02225a94cd115092ce1ca76661e055c17b2af01",
+      "sha256": "4c9756b76360bedc4cc008b26a212aec5812d1a0eab9234295b2b0610ac89150"
+    },
+    "extensions/style-editor/ui/src/panel-organization-storage.js": {
+      "gitBlob": "068fc81d901c5aa30390d74d04d7f778aa4f051b",
+      "sha256": "cb514c12e1de5a59f44abf57a0068be70601e052f5968dec1d5233dea8517d42"
+    },
+    "extensions/style-editor/ui/src/panel-organization.js": {
+      "gitBlob": "2223cbc1e9537bf679407e4f257d768496e7fc90",
+      "sha256": "b3582e38168bea8988cc4612a315c2e60c801dbab70ffdaaeebb20b6bc4bbc69"
+    },
+    "extensions/style-editor/ui/src/panel-pointer-drag.js": {
+      "gitBlob": "5d565b689f3681c485ffb7cb818af00633a29f34",
+      "sha256": "dc9b26fd6312b06ff71fff5709d2e3f3ab3790cbb22d925d3a966bbfd6da6236"
+    },
+    "extensions/style-editor/ui/src/panel.css": {
+      "gitBlob": "8b13c7cd160d1a13870a56278b12d9d6b813e27b",
+      "sha256": "e6ba1c4fa9a2c8ecd57c71deb03f8a4f72f61fcfa6beed36df007bf29541bf36"
+    },
+    "extensions/style-editor/ui/src/paragraph-properties.js": {
+      "gitBlob": "6b0208af9d439f21b135d62c640da39512e3cc09",
+      "sha256": "f55e87d656f3673ed5a8956cfb6a905f8ac9814b41317656b657b16c69ff0b36"
+    },
+    "extensions/style-editor/ui/src/preview-counter.js": {
+      "gitBlob": "ff0a1c054ca3dec4038ec19e5e82df5134892ce5",
+      "sha256": "515ce75b572dbff2e6f0089de89742336ba1ebabf98dfc02dc3ae5eaaa02ef91"
+    },
+    "extensions/style-editor/ui/src/preview-surface.js": {
+      "gitBlob": "ae8b169f2c46c40587891da47ea364543f01cab0",
+      "sha256": "a52d6570fc11bfad35e5d2088a7374604401fa98eeedd9518a04363624c49131"
+    },
+    "extensions/style-editor/ui/src/read-style-data.js": {
+      "gitBlob": "5dfa87104e3729c8e17bc03e5873d9b27f984897",
+      "sha256": "ba1f094fcfe0176a36f6fa028257da058ed70a1cef959534758e361e0972251a"
+    },
+    "extensions/style-editor/ui/src/shared/components/Button.jsx": {
+      "gitBlob": "6457603820d089bb932226bcde61b454f66c65ec",
+      "sha256": "f38a227135a4ef4a123be646156a6680cfab18c2a0bca810309919ae9b0e86b3"
+    },
+    "extensions/style-editor/ui/src/shared/components/CatalogPicker.jsx": {
+      "gitBlob": "b30ee959f75a682077cbbd63de2fac9394815fc2",
+      "sha256": "cc6c09127822ecb72bb87a469f6ac3e80be80110596f850be6b74be1b22dc677"
+    },
+    "extensions/style-editor/ui/src/shared/components/DisclosureTrigger.jsx": {
+      "gitBlob": "d0630d6bd7ee6a4a42d2940f488fad83065727c9",
+      "sha256": "9a95e2fcbccda43fd4d5bd7272243c087ce07287493ab9f689e6f5272cd54d60"
+    },
+    "extensions/style-editor/ui/src/shared/components/IconChoiceGroup.jsx": {
+      "gitBlob": "cc8236faa153fabeaf3d2d795243d9f40a1a538c",
+      "sha256": "c5ff33d340faf33bc139a624a16392dc4f889a34c5cab2f74628450128f948d1"
+    },
+    "extensions/style-editor/ui/src/shared/components/InheritanceContext.jsx": {
+      "gitBlob": "c42aa17959391bd2e0a70f03d1a66c59cfda38a2",
+      "sha256": "43eaf6ea7e16979c8954117f297b589317cfe56f41cb2c0118d6a9160affcdda"
+    },
+    "extensions/style-editor/ui/src/shared/components/InspectorFields.jsx": {
+      "gitBlob": "f7e5963ccd6151cc2d783b6b8db8397a29d51ddc",
+      "sha256": "07b1b0a9ee3ef77e94ed7110b0641df5a9095ada5646fadf2e95f01b81b7c2e5"
+    },
+    "extensions/style-editor/ui/src/shared/components/NativeColorPicker.jsx": {
+      "gitBlob": "334bd5b790590f7d5363ce4bfc41975c131779f1",
+      "sha256": "6fd9478612cca521389fc8f3054d56b79f845846691793d55c2d66758062d0ea"
+    },
+    "extensions/style-editor/ui/src/shared/components/OriginTooltip.jsx": {
+      "gitBlob": "a2c399146c603ab4608124eac0399f151fc4144e",
+      "sha256": "1862c552f617217167cc6406b6114390b21a01dbb57c01c9ca459c8604cde31e"
+    },
+    "extensions/style-editor/ui/src/shared/components/PropertyContext.jsx": {
+      "gitBlob": "711738819f235f1275701e9a8b7f63b4c7c01b96",
+      "sha256": "0d307debc34a7f8b5fdfbd63da000b0943073abd9ecf97a9ea26d674a32e9be0"
+    },
+    "extensions/style-editor/ui/src/shared/components/PropertyOptions.jsx": {
+      "gitBlob": "e949dc82f7436b2b17ec50e1f632564712537f25",
+      "sha256": "176af8d7895f6860577042bccc2528cb1b6baf2a0b9d387d30df56bdf8343c27"
+    },
+    "extensions/style-editor/ui/src/shared/components/PropertyRow.jsx": {
+      "gitBlob": "fa29f2aaeefe8f9d3bfa418f73b625fcd94cf622",
+      "sha256": "b7b05952f7e08f512aab8be650efb9e21feff97d6b1f68f3aba7835ac5950940"
+    },
+    "extensions/style-editor/ui/src/shared/components/ShadingPicker.jsx": {
+      "gitBlob": "5fa27536ce031846fa7cad76f9a51590ad87343f",
+      "sha256": "d7922cfb0cda8c3eeb256fa9272c7fbbd3ef50b33360bfd0a260f479379c2f24"
+    },
+    "extensions/style-editor/ui/src/shared/components/StyleProperty.jsx": {
+      "gitBlob": "eefa80ff0dd65abb99a5d048a999e77eef578771",
+      "sha256": "352c29f16777a79230b2e149d80f4816917162dfb8e3fb9ec1e246f49a66702b"
+    },
+    "extensions/style-editor/ui/src/shared/components/ui.jsx": {
+      "gitBlob": "6a6e2b4bfab6e02126cfe4559a47db8beccde401",
+      "sha256": "881dc6817c6aeeb3e8585caa68728ccc4ae57d83dbc868fdf5e2143ba0dd1cb4"
+    },
+    "extensions/style-editor/ui/src/shared/components/useDeprecatedAlias.js": {
+      "gitBlob": "4850573667365b740fd27c35550ae5cc5fa3fce8",
+      "sha256": "d1b8141d89b10b693e0ec8ee880558969f256ee382ed7e06ed8c5f53ffc17b3e"
+    },
+    "extensions/style-editor/ui/src/shared/i18n/index.js": {
+      "gitBlob": "52b761a551782849195866285729c328a17648ba",
+      "sha256": "47acad954977990395ecb23a937dc4b8df76f54f8eafc910d85d0c7abf9e1d7c"
+    },
+    "extensions/style-editor/ui/src/shared/lib/focus-modality.js": {
+      "gitBlob": "27c6ed522dd06b986aed68d1c9d75c56a107bcc5",
+      "sha256": "4e0bb8b8a34266a2767962dcaa00a75d47f8485636afdb8caf5cf20922b46971"
+    },
+    "extensions/style-editor/ui/src/shared/lib/numeric-step.js": {
+      "gitBlob": "d2a9a23795e54599671f34c10d6e702cf62e1398",
+      "sha256": "11d630dad0c27365c49c5b93f3de75893bf16cccd12fccd37c98053e649d04ad"
+    },
+    "extensions/style-editor/ui/src/style-pages.js": {
+      "gitBlob": "bac8f8d3152709e95431a33b2d21e2c770b8e563",
+      "sha256": "692eb635ede3de748713456fd86be01134f62109f40d244ebcd5549540558119"
+    },
+    "extensions/style-editor/ui/src/tabs-state.js": {
+      "gitBlob": "aaae84d3fdfaded66705665d0a25cb832b9aa1ea",
+      "sha256": "207f8701c88a4641686b864bee99ecb47fdd53302e0c4158169486e45c3d13fe"
+    },
+    "extensions/style-editor/ui/src/text-case-command.js": {
+      "gitBlob": "f89f150b7abca686b21e3517ee5cab7659758d04",
+      "sha256": "91021d174783bffaf3bdfc6432d71f79105d4fc6b4e9834db40c0cbea126e086"
+    },
+    "extensions/style-editor/ui/src/theme-state.js": {
+      "gitBlob": "525e2bbe7c663ddd85152341c31245f4ab730ba3",
+      "sha256": "1f8512ffe810748c91a56bbf7eff93b9abea874d654d0567d522cf004ff9d8a7"
+    },
+    "extensions/style-editor/ui/src/tokens.css": {
+      "gitBlob": "db93677acb0f01008a612419643aaa26e20a3985",
+      "sha256": "e301739b93dff67251e035ba45b3bb40771ce2ce5cc297795ae3c66cbb73d855"
+    },
+    "server/files.mjs": {
+      "gitBlob": "4341b4cd05b877bbdd943f1106b62596db557cad",
+      "sha256": "f8cc12c94c10af50e46d3fee29c00e7aa23d89bd74d59ef7defcb94d38028ecf"
+    },
+    "server/style-editor.mjs": {
+      "gitBlob": "7f8ca9f18153874addc0b62e6130375efeb46e2a",
+      "sha256": "ad23ccabccdeb121417933cd7b2a11b09f58c81bb3b6dbfce049bff66d399b2c"
+    },
+    "tests/contextual-spacing-ui.test.mjs": {
+      "gitBlob": "5cc416a9c293f433a6903870e05d16e732d91736",
+      "sha256": "7888245ad5247debca6a8763dadf91c0b86fcf20bec972f70acc0f1327ce6a9e"
+    },
+    "tests/fixtures/native-style-gallery.js": {
+      "gitBlob": "908d96419555f7bd14e45d5c04473f304968b3ca",
+      "sha256": "2a8dc1aff0cf734f810016071cbc46f439d58e1e52a79e7627355f0a0badb103"
+    },
+    "tests/fixtures/style-composition-native.mjs": {
+      "gitBlob": "e4b384b94ee499215b03d95469faebafbfaee02b",
+      "sha256": "0f66d22e50aa7c718ab53ce7967ae65fa837536e6a3b927e8fd5cc33afca2a82"
+    },
+    "tests/font-feature-settings.test.mjs": {
+      "gitBlob": "49caac1401b5bf697a9c75b69f7aa7538e23752f",
+      "sha256": "13978c35b1bcaf4a9bd945ac585b7114a8a906541d2c3302453bd244c242f2d1"
+    },
+    "tests/font-resources-state.test.mjs": {
+      "gitBlob": "f15a7ce34b56ec59902678c58fb7327269401fa4",
+      "sha256": "a2780c48c6ef3c5fb62f389edc0a70720b605914d1f37e4f33d5ec0780637ef1"
+    },
+    "tests/font-scripts-controls.test.mjs": {
+      "gitBlob": "ab4fa4edce162296c887f173e8fc583acd779219",
+      "sha256": "31229b414077a8d3ccfada2221201a86fc7e605fe3203d9f8db277c205e08c47"
+    },
+    "tests/native-preview-document.test.mjs": {
+      "gitBlob": "a77b78c3014de8db1582df96dd4dee474fe06ad7",
+      "sha256": "1df0e12e0273b6b9f322c41870ec8954eaab6b09654f8afcbfcd8df056b631e4"
+    },
+    "tests/native-preview-fit.test.mjs": {
+      "gitBlob": "9e6e76c35ca086698fe042a35bb07cac5e2167f1",
+      "sha256": "a2b3970af0cd7da67f1f20990420e87ccd86b7a2d330a1b44fc5541d44cd81ac"
+    },
+    "tests/native-preview-lifecycle.test.mjs": {
+      "gitBlob": "b259f571eeb415507bfdb3a3e25971dd0bd401ca",
+      "sha256": "4c292882637bea231633717ede33669b9bb31ae392368501e85ad42fe8e6ab97"
+    },
+    "tests/native-preview-owner-context.test.mjs": {
+      "gitBlob": "a83327153fd910f8a2cd7688c900c184492c6def",
+      "sha256": "68772a0c784e046599d04fbd433a32565d3b9e5a668f95e5b2ff6ab3b3d02c13"
+    },
+    "tests/native-preview-scene.test.mjs": {
+      "gitBlob": "3d62c826bc94f4fc78a9dee178b0a65612d419a2",
+      "sha256": "f21bdf48b9c44c61d67f89afb491b773dcebc4df471d13dccb6391df06f3c361"
+    },
+    "tests/numbering-concept-render.test.mjs": {
+      "gitBlob": "ff3eb5563ebd603b0ed5426ae0de7d40bfbf6021",
+      "sha256": "b59a0ac7f095aa2409d808593e057145e4b86e5636610cd3204f99a244c901b2"
+    },
+    "tests/numbering-draft-binding.test.mjs": {
+      "gitBlob": "16231b34bcb49ea158918f80e862db36401e8d7b",
+      "sha256": "283963d16693d6ba5dbd5071bf7af32f36c33d17b871d721a17f17555a30c866"
+    },
+    "tests/numbering-draft-state.test.mjs": {
+      "gitBlob": "b41d3931745a67ca6e26564bb262ee95634c464e",
+      "sha256": "0183590db7f42474ab023aa2653411b3b0bf328ffb8a06a852ee232a04ac3482"
+    },
+    "tests/numbering-font-glyphs.test.mjs": {
+      "gitBlob": "048ddb6e5b8e9a3b0db73c2c78f9624aeb8e2bac",
+      "sha256": "4d478fcca05ce821a115d160d02177e886447762c7b7ed7492a47391706d3a1c"
+    },
+    "tests/numbering-level-delta.test.mjs": {
+      "gitBlob": "3c6b48e0fe313e9724e79792a6bad30070c43fbb",
+      "sha256": "0003fac8a097e655233b1b9779350c9f8f8e036e768d78ab3243e8647fb0eed8"
+    },
+    "tests/numbering-level-navigation.test.mjs": {
+      "gitBlob": "261484541316d34cbaee643d803b56da4d2d1fb3",
+      "sha256": "24e8f4ce89df745887edbdf96d9315cd998d586955d945f86a007f66fe965984"
+    },
+    "tests/numbering-model.test.mjs": {
+      "gitBlob": "46054f498c6d54410ef24f56bcc900bfc6373c32",
+      "sha256": "0077261304188c1dce2affb960580d362d5df40ef2cb0bfa89da2482cbc9f1f3"
+    },
+    "tests/numbering-native.test.mjs": {
+      "gitBlob": "449bcada3f5c511b059e4d418116e95021758aa6",
+      "sha256": "5efe51d44cd15034b0e170bcbf8742084e1edd830ec343b1f80f75e69c7af72a"
+    },
+    "tests/numbering-none-inheritance.test.mjs": {
+      "gitBlob": "1bc2302673957d5eba2ed3062bef1153f84d3d3f",
+      "sha256": "5edb396085c090ad84af4345800007d1942702b8328d1f262f086c4f9c0bf3dc"
+    },
+    "tests/numbering-position.test.mjs": {
+      "gitBlob": "e033c9783c0100c43fb36efb61664bfba89fffc0",
+      "sha256": "1bfe1d0f0a6197fc98a2a273bca95500effd98c01512a2816e2631ae81d7b7aa"
+    },
+    "tests/numbering-style-binding.test.mjs": {
+      "gitBlob": "81a8acf4e8ffe9df4de904a2bb1011c416176b0c",
+      "sha256": "ebc9aecf4c9be487e33153b349148c2cc961ce236a1bfb0d6cb1ba2c808a96a3"
+    },
+    "tests/paragraph-spacing-delta.test.mjs": {
+      "gitBlob": "638f9a19eb8b9eac84c977d7ae0b0401b0d47811",
+      "sha256": "8130f75d8ac83b77235b25a3cd92a07a39850c7596b26dd255051b7b2bad2165"
+    },
+    "tests/style-brasil.test.mjs": {
+      "gitBlob": "e36798605b87694cbecc45a88db85376ce5d46ed",
+      "sha256": "23c2307be2a4a7e719b5cd5cb691d5d572120fd15bdd93fdb97258bc9adbe39d"
+    },
+    "tests/style-color-owners.test.mjs": {
+      "gitBlob": "b91307931270290a3c1149dd30043bc33ca45a11",
+      "sha256": "920390f96a649e0c07174eadeeff59b4bfaa7cb0b9129f24dc6261203ae3ae92"
+    },
+    "tests/style-composition-command.test.mjs": {
+      "gitBlob": "3c810921672f98853f0ee7378befb99fcb9ca759",
+      "sha256": "90da0e3884dcfdf112f405dd68579f7960247a6ea75dba8b5012d33f215f8703"
+    },
+    "tests/style-composition-json.test.mjs": {
+      "gitBlob": "b7c21468b670159c4fa8ca289b9370941adf1918",
+      "sha256": "a24d09956f4014dcf1a23425c5f5377af83a1209099921e69389033d679555ed"
+    },
+    "tests/style-composition-migration.test.mjs": {
+      "gitBlob": "3ec87b971950d792d3788c760c70f0b10fa78deb",
+      "sha256": "3eae343b68b25ff36968f21158a1916596a6f89c0c912c4b2d026e2e75940409"
+    },
+    "tests/style-composition.test.mjs": {
+      "gitBlob": "a449d99a1d89e337bcc3dbf5e5064d38e5bb0efd",
+      "sha256": "595840ee965e3324f2bf015992625ace1a26986d43a87d0216fa924930aac355"
+    },
+    "tests/style-controls.test.mjs": {
+      "gitBlob": "c78b40ee3dac0d3a3cd6c716ff43bfa8bcfe2ad3",
+      "sha256": "12db6ea8daa88094bee884fc128c73da5799e94845c417dd23a23b2afca19bf1"
+    },
+    "tests/style-delete.test.mjs": {
+      "gitBlob": "f016a1e3bf307902374dac4904d70a4abf028760",
+      "sha256": "ccd853620711c337de76278b9b5cc8d86c18ac2a8ee5bf01f320e83e438a5cc1"
+    },
+    "tests/style-dialog.test.mjs": {
+      "gitBlob": "5da5157839719da569ff41d1b5681989395c4434",
+      "sha256": "db628b56ca4231960d69cc7a2b01f4fd2b3c4fd4e1d1a3c8355b21c39bde7cd2"
+    },
+    "tests/style-editor-pages.test.mjs": {
+      "gitBlob": "bc1460a560a406c7659edfea15e577c9d1fd1a87",
+      "sha256": "225d9a95c2b715186f5e78b91c2dba1c3a2e36becd7be4acbeb7e76b84da79a1"
+    },
+    "tests/style-editor.test.mjs": {
+      "gitBlob": "deab2b6d3686449e77a5b1e2c38c80188eb6767b",
+      "sha256": "f4c50559c7165b7907a3d3385e140d731fe054e3ace7105bbde2f35fab90bbd5"
+    },
+    "tests/style-editorial-controls.test.mjs": {
+      "gitBlob": "1cafacc7139c39f9c5fafa0674ef6b6fdbd40d9e",
+      "sha256": "9a5b36aa64ef5db8257f5b1d64c0d719e055af2730f3fecb17ed83c3388b994b"
+    },
+    "tests/style-feature-origins.test.mjs": {
+      "gitBlob": "43569378d6f4380ae7d3cd3c41434bb151e538e0",
+      "sha256": "d31bf4e9dd822a5b5bfda3885bf02d6e629ce45ec80528578dc31a74ed8c4536"
+    },
+    "tests/style-font-features.test.mjs": {
+      "gitBlob": "7133d4246a2f539d869883e8e28fe16318f00e13",
+      "sha256": "e1162f49493a312e1a28ebfdfbd3af9a91a437a27ba16c05cb939c58d7e04065"
+    },
+    "tests/style-font-pages.test.mjs": {
+      "gitBlob": "643e7f4daa40623bd693011c34d98b817a98d893",
+      "sha256": "2a5e3ea8a1c15708eecf6085338c2df539bffad0197cf5a5d4e1dd7f35f6f80f"
+    },
+    "tests/style-general.test.mjs": {
+      "gitBlob": "9a308d5bff5afb17b8deb2bc8e8e14aee4f65f13",
+      "sha256": "b8826034ac69de23ff80d5c798044d797c2ff5c0e18f62e2a9851a49094f871e"
+    },
+    "tests/style-hyphenation.test.mjs": {
+      "gitBlob": "50fbd5d7e068e92c91ea9709b8b9301af530f9c7",
+      "sha256": "a4b9a0dc821487c50b59bcc1d38a73c14df69f2fd48bdc78559397823127f919"
+    },
+    "tests/style-inheritance.test.mjs": {
+      "gitBlob": "1fc72a71dd82e6465c122a5e9fd1fff1e0719078",
+      "sha256": "9e32ad13e3174e3a9492eefe818da0766e26cd185836e1d14d4c61a46df3e040"
+    },
+    "tests/style-menu.test.mjs": {
+      "gitBlob": "568f360167183aec6f6559ae8af5e560d2465cb9",
+      "sha256": "0909715ca88580fcde08249c58aae686767c39a7661b2769d0d5b82878f9bf50"
+    },
+    "tests/style-metadata.test.mjs": {
+      "gitBlob": "c6209bf32a47769a41a048eb06c8ea1955dec47c",
+      "sha256": "1fa7d185a9ca8925c30af7067abc6f4b24948304ddf9aa1cc48e6084e797cc3c"
+    },
+    "tests/style-native-borders.test.mjs": {
+      "gitBlob": "48f34a91fb6eaf87b855931f2c509666fbcbc71a",
+      "sha256": "59da85fc1a7171a8a59c22ff2d0bf1886cd3b30cf7c4554c368bea0358067b25"
+    },
+    "tests/style-native-delta.test.mjs": {
+      "gitBlob": "3b7596f23972864a4f432329b8f937bf63f78666",
+      "sha256": "6b63b637c4518c9e14b6abe893948fb6fc22f00d3fa54fe76a06260b607da383"
+    },
+    "tests/style-native-paint.test.mjs": {
+      "gitBlob": "685b0165323530c2e95a4016ab44445c360d1588",
+      "sha256": "c2efeb7a710b70e36262832493b2d62cd5bf2645854403cf3d0e829d3884df4c"
+    },
+    "tests/style-native-prerequisites.test.mjs": {
+      "gitBlob": "26e368095d4f304833e7fc8fe8e4bada81b82b54",
+      "sha256": "4fb58daf99e369285f6effc4b9f1751741a7841077c6ab83f42fd024e3764553"
+    },
+    "tests/style-navigation.test.mjs": {
+      "gitBlob": "b32a1f579863ab1bbbba318db81b876a224f528b",
+      "sha256": "5ddf1a0303972c34e6c3760669219d5991343a65d6cb846865ff6dacd934b114"
+    },
+    "tests/style-organization.test.mjs": {
+      "gitBlob": "245da2d2bce88bfcf25cbf0d3b68d4278b6adfca",
+      "sha256": "17a6fbad79500b08405c3fc49ac7b7936d2ce0ab9dcddc9efe94f9e3556da688"
+    },
+    "tests/style-panel-menu.test.mjs": {
+      "gitBlob": "96b0434fc7e799a664a7c6d8942df768c415e670",
+      "sha256": "89ac7b80cbcc28ce89dcad7a8b269374587d19decea6864b7a640cd2a10779c4"
+    },
+    "tests/style-panel.test.mjs": {
+      "gitBlob": "e03ac009f14ee51c2356dd1024e9697bbcb6d2db",
+      "sha256": "332c68dc9292ef42fdbdb7a3f61f2bba9c262068e002c1e5610e1e9d07ce037d"
+    },
+    "tests/style-paragraph-sections.test.mjs": {
+      "gitBlob": "89d521eae9ad72bbaa84ce56bf559890a02bd72c",
+      "sha256": "479782cbe10075947454d4a3a0e33f9c6d227f6602ae8bf20c4f1bff33a6bf1d"
+    },
+    "tests/style-preferences.test.mjs": {
+      "gitBlob": "f4b7c796179c522dbd23a45aaa020a11f4088c83",
+      "sha256": "196be1fcbb20096aadd8efc4f43f6ef4d81a7ca18859923c0181648458546ec5"
+    },
+    "tests/style-presentation.test.mjs": {
+      "gitBlob": "12004e4bccaffa6eb62d564827f7465c090197d0",
+      "sha256": "1f5bc4f5e96597e5e5399b3b9ae73e592dcc0ab21389f9c563b3f4b06a50a230"
+    },
+    "tests/style-preview-render.test.mjs": {
+      "gitBlob": "ed01898b6197f4a2ef84bae17e08d9d9907599e6",
+      "sha256": "b135dfc40a84852e622e2359fde96afbf73ba614a55edef9a693dfdfdce9b80d"
+    },
+    "tests/style-read.test.mjs": {
+      "gitBlob": "a9fe102402bbc88d2253a8748c04d929c8df75ce",
+      "sha256": "309956b9f3a8b09dc3fc557f03b4f754e954e4e4f4c2bd32cfd173d517815c33"
+    },
+    "tests/style-runtime.test.mjs": {
+      "gitBlob": "89b669179bd4946820ed62e043dc5ec539b81c3b",
+      "sha256": "b17e047cd5431c94f2c7151415f0641d991c9317d2902c196b8a68eb44357198"
+    },
+    "tests/style-tabs-native-delta.test.mjs": {
+      "gitBlob": "c8bcd7f77bff5c7e7be0b126bcd84c36d513e953",
+      "sha256": "849a67ebe16b0df2384f25249fffa0328077370df2b1808307b6adb0b5a89f7d"
+    },
+    "tests/style-text-case-command.test.mjs": {
+      "gitBlob": "6571512f7af27bf96480c8b47a203efcb3cff71f",
+      "sha256": "e976f6f1ec98a6d74d9016858f84f675c61648d456bd8efaa24348e9c0b0660e"
+    },
+    "tests/style-theme-state.test.mjs": {
+      "gitBlob": "92b01d6559897869ad4a4c6c50e59bcae3c9c229",
+      "sha256": "1d71f144b7e65e3ff3baed40376fc840b851384087faf62683d4a9e1a2820644"
+    }
+  },
+  "externalFixtures": {
+    "bin/onlyoffice-files": {
+      "sha256": "06dbdf24773324da5f8008af5f7f9b5c591b8c7799bde24bdd3809f5de14b9be"
+    },
+    "validation/sources/sdkjs/common/FontFeatures.js": {
+      "sha256": "39e05b2187789dd9704325a349c6f93a66562e5a560fc0a3a7b63ee5fa5f155f"
+    },
+    "validation/sources/sdkjs/word/Editor/History.js": {
+      "sha256": "3a5fb19b3f80cbc435c1f166950f8cd26591aab53187d188836ac27ed7e124bf"
+    },
+    "validation/sources/sdkjs/word/Editor/Numbering/Numbering.js": {
+      "sha256": "38e08008a1f88fd6f921f029759e912527809a60e2f8a5a15ae05ff130d102a4"
+    },
+    "validation/sources/sdkjs/word/Editor/Paragraph/TextShaper.js": {
+      "sha256": "d939f61fda2c692594bca539ec92a820704ea973562b35e48f948fedebc438f2"
+    },
+    "validation/sources/sdkjs/word/Editor/Styles.js": {
+      "sha256": "f079f4356dbd592c93198d252fe2b5856b204b13fd5f6e2b929fa7b5575715af"
+    },
+    "validation/sources/sdkjs/word/Editor/Styles/para-spacing.js": {
+      "sha256": "d0baad35a3a2e8a8202e5e30a25e5c014e7a026e05ccac2bd13411e920f8f325"
+    },
+    "validation/sources/sdkjs/word/apiBuilder.js": {
+      "sha256": "d83a8e3f157c9d41e53f12d7d067d5d53781cf215a4c5583d24a4ede4e540b2b"
+    }
+  },
+  "installedAndRebuiltAssetsSha256": {
+    "extensions/style-editor/plugin/ui-6cf3f06117f2fd3a.js": "9bc7d7e6619b635ccab449be6565659ff46e250d2bb3704e1cc2b3b5ee60a58a",
+    "extensions/style-editor/plugin/ui-6cf3f06117f2fd3a.css": "5ee33ecdaa0172d461124d997148f4c9d89d3e581c9363e931ef086a44144ee0",
+    "extensions/style-editor/plugin/commands-6cf3f06117f2fd3a.js": "1d9573e2693b9fdf3559de4eede7291452ce055dca7ff0375d1415be7c12a7eb",
+    "extensions/style-editor/plugin/panel-ui-61892bc6522b133a.js": "08ef74ea0a69c3a0a530470ddd7edca52102b37ec80c261b331d46a268a62f31",
+    "extensions/style-editor/plugin/panel-ui-61892bc6522b133a.css": "193b3d1e9b2701fb8507006ea06d532dff383c94ea4073f07849dd896c62ff33"
+  },
+  "sdkSha256": {
+    "sdk-all.js": "425cfb706515ef400710907e885360574cd47fd71bbd6d3f2f6b7088e10ee7ab",
+    "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
+  },
+  "excludedFromCommit": [
+    "Perfil e scripts locais de testes",
+    "Experimentos de glifos e notas históricas de outros trabalhos",
+    "Sessões, documentos e caches",
+    "Capturas intermediárias e auditorias brutas do Figma"
+  ]
+}

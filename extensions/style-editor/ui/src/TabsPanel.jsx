@@ -1,24 +1,19 @@
 import { OriginTooltip } from './shared/components/OriginTooltip.jsx';
 import { useInheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { LinkRegular } from '@fluentui/react-icons';
-import { TextAlignLeftRegular, TextAlignCenterRegular, TextAlignRightRegular, DismissRegular } from '@fluentui/react-icons';
 import { Island } from './Island.jsx';
 import { Menu } from '@base-ui/react/menu';
 import { PropertyOptions } from './shared/components/PropertyOptions.jsx';
 import { sourceLabel } from './character-inheritance.js';
 import { mmToPoints } from './paragraph-properties.js';
-import { Button } from './shared/components/ui.jsx';
+import { AppSelect, Button } from './shared/components/ui.jsx';
 import { NumberField } from './shared/components/InspectorFields.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
-import { IconChoiceGroup } from './shared/components/IconChoiceGroup.jsx';
 
 const names = { Left: 'Esquerda', Center: 'Centro', Right: 'Direita', Decimal: 'Decimal', Bar: 'Barra', Num: 'Numeração', None: 'Sem preenchimento', Dot: 'Pontos', Hyphen: 'Hífens', MiddleDot: 'Ponto médio', Underscore: 'Sublinhado', Heavy: 'Sublinhado importado' };
 const leaderSamples = { None: '', Dot: '· · · · · · ·', Hyphen: '– – – – – –', MiddleDot: '·······', Underscore: '________', Heavy: '________' };
 const nativeName = (map, value) => Object.keys(map).find(key => map[key] === value);
-const leaderIcon = kind => function LeaderIcon() {
-  const index = { None: 0, Dot: 1, Hyphen: 2, MiddleDot: 1, Underscore: 3 }[kind];
-  return <span aria-hidden="true" className={'sd-tab-leader-glyph leader-' + kind} style={{ maskImage: 'url(/sdkjs-plugins/local-style-editor/font-glyphs/leader-' + index + '.svg)' }} />;
-};
+
 
 export function TabsPanel({ snapshot, state, selectedPosition, editor, pending, onSelect, onEditorChange, onConfirm, onAdd, onNew, onRemove, onRestore, onRestoreAll, onRemoveAll }) {
   const { presentation } = useInheritanceScope();
@@ -33,7 +28,7 @@ export function TabsPanel({ snapshot, state, selectedPosition, editor, pending, 
         {presentation !== 'paragraph' && <Menu.Item className="style-item-context-action" disabled={!selected || selected.source?.kind !== 'self'} onClick={() => onRestore(selected)}>Restaurar parada</Menu.Item>}
         <Menu.Item className="style-item-context-action" disabled={!state.values.length} onClick={onRemoveAll}>Remover todas</Menu.Item>
       </>} />} >
-      <div className="sd-tab-stop-list" role="listbox" aria-label="Paradas de tabulação">
+      <div className="sd-tab-stop-list" role={state.values.length ? 'listbox' : undefined} aria-label={state.values.length ? 'Paradas de tabulação' : undefined}>
         {state.values.map((row, index) => <OriginTooltip key={row.position} label="Parada de tabulação" source={row.source}><button type="button" role="option" className="sd-tab-stop" key={row.position} aria-selected={selectedPosition === row.position}
           tabIndex={selectedPosition === row.position || selectedPosition === null && index === 0 ? 0 : -1}
           aria-label={new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 }).format(mmToPoints(row.position)) + ' pt, ' + (names[nativeName(snapshot.types, row.alignment)] || 'Importada') + ', ' + (names[nativeName(snapshot.leaders, row.leader)] || 'Preenchimento importado')}
@@ -55,12 +50,8 @@ export function TabsPanel({ snapshot, state, selectedPosition, editor, pending, 
     <Island title="Editar parada">
       <fieldset className="sd-fieldset" disabled={Boolean(special)}>
         <NumberField label="Posição" value={editor.position} min={0} max={1584} step={.5} onValueChange={next => onEditorChange({ position: next })} />
-        <PropertyRow label="Alinhamento">{special ? <span>{names[nativeName(snapshot.types, selected.alignment)] || 'Importado'}</span> : <IconChoiceGroup label="Alinhamento da tabulação" value={editor.alignment} options={[
-          { value: 'Left', label: 'Esquerda', icon: TextAlignLeftRegular }, { value: 'Center', label: 'Centro', icon: TextAlignCenterRegular }, { value: 'Right', label: 'Direita', icon: TextAlignRightRegular },
-        ]} onValueChange={next => onEditorChange({ alignment: next })} />}</PropertyRow>
-        <PropertyRow label="Preenchimento"><IconChoiceGroup label="Preenchimento da tabulação" tooltip value={editor.leader} options={['None', 'Dot', 'Hyphen', 'MiddleDot', 'Underscore'].map(value => ({ value, label: names[value], icon: leaderIcon(value) }))} onValueChange={next => onEditorChange({ leader: next })} />
-          {editor.leader === 'Heavy' && <span className="sd-imported-value">Sublinhado importado</span>}
-        </PropertyRow>
+        <PropertyRow label="Alinhamento"><AppSelect label="Alinhamento da tabulação" value={special ? 'preserved' : editor.alignment} options={[...['Left','Center','Right'].map(value=>({value,label:names[value]})),...(special?[{value:'preserved',label:names[nativeName(snapshot.types,selected.alignment)] || 'Importado',disabled:true}]:[])]} onValueChange={alignment=>onEditorChange({alignment})} /></PropertyRow>
+        <PropertyRow label="Preenchimento"><AppSelect label="Preenchimento da tabulação" value={editor.leader} options={[...['None','Dot','Hyphen','MiddleDot','Underscore'].map(value=>({value,label:names[value]})),...(editor.leader==='Heavy'?[{value:'Heavy',label:'Sublinhado importado',disabled:true}]:[])]} onValueChange={leader=>onEditorChange({leader})} /></PropertyRow>
         <div className="sd-tab-edit-actions"><Button variant="primary" disabled={state.values.some(row => Math.abs(row.position - editor.position * 25.4 / 72) < 0.001)} onClick={onAdd || onConfirm}>Adicionar</Button><Button disabled={!selected || !pending} onClick={onConfirm}>Atualizar</Button></div>
       </fieldset>
       <Button className="sd-remove-tab" disabled={!selected} onClick={() => onRemove(selected)}>Remover parada</Button>

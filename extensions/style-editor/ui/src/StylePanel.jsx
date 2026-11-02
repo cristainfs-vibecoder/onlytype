@@ -270,7 +270,7 @@ function StylePanel() {
     const url = new URL(window.styleDialogUrl, location.href);
     if (style) url.searchParams.set('styleName', style.name);
     if (create) url.searchParams.set('newStyle', '1');
-    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1040, 704], buttons: [] });
+    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1312, 784], buttons: [] });
   };
 
   const openMenu = style => {

@@ -61,7 +61,7 @@ export function Toggle({ value, onValueChange, checked, onCheckedChange, disable
     <StyleProperty enabled={Boolean(onInherit) && !disabled} label={accessibleLabel} inherited={inherited} onInherit={onInherit}>
       <PropertyRow as={Row} label={label} className={`toggle-row ${variant === "field" ? "toggle-row--field" : ""} ${disabled ? "is-disabled" : ""} ${inherited ? "is-inherited" : ""}`}>
         {inherited ? <span className="inherit-placeholder">{t("Herdado")}</span> : null}
-        <InheritanceTooltip property={property}><Switch.Root aria-label={accessibleLabel} aria-labelledby="" checked={value ?? checked ?? false} disabled={disabled}
+        <InheritanceTooltip property={property}><Switch.Root aria-label={accessibleLabel} checked={value ?? checked ?? false} disabled={disabled}
           onCheckedChange={onValueChange ?? onCheckedChange} className={`switch-root ${variant === "field" ? "switch-root--field" : ""}`}>
           {variant === "field" && <>
             <span className="switch-field-off" aria-hidden="true">{t("Desligado")}</span>
