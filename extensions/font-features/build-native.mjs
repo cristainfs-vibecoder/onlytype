@@ -55,6 +55,7 @@ if (!process.argv.includes('--collect')) {
 }
 await run('git', ['-C', join(root, 'validation/sources/core'), 'apply', '--reverse', '--check', join(root, 'extensions/hyphenation/core.patch')]);
 await run('git', ['-C', join(root, 'validation/sources/core'), 'apply', '--reverse', '--check', join(root, 'extensions/notes/core.patch')]);
+await run('git', ['-C', join(root, 'validation/sources/core'), 'apply', '--reverse', '--check', join(root, 'extensions/paragraph-composer/core.patch')]);
 for (const file of ['OOXML/Binary/Document/BinReader/BinaryReaderD.cpp', 'OOXML/Binary/Document/BinWriter/BinaryWriterD.cpp', 'OOXML/Binary/Document/BinWriter/BinReaderWriterDefines.h', 'OOXML/DocxFormat/Footnote.cpp', 'OOXML/DocxFormat/Endnote.cpp', 'OOXML/DocxFormat/FtnEdn.cpp', 'OOXML/DocxFormat/Logic/Hyperlink.cpp', 'OOXML/DocxFormat/Logic/RunProperty.cpp', 'OOXML/DocxFormat/Logic/ParagraphProperty.cpp', 'OOXML/Common/ComplexTypes.cpp']) {
   const expected = digest(await readFile(join(root, 'validation/sources/core', file)));
   if (!(await docker('exec', container, 'sha256sum', build + '/core/' + file)).startsWith(expected + ' ')) throw Error('Converter source differs: ' + file);
@@ -62,11 +63,20 @@ for (const file of ['OOXML/Binary/Document/BinReader/BinaryReaderD.cpp', 'OOXML/
 const assets = join(root, 'extensions/font-features/assets');
 const previousManifest = JSON.parse(await readFile(join(assets, 'manifest.json')));
 for (const [name, expected] of Object.entries(previousManifest.sourceHashes)) {
-  if (name === '../hyphenation/core.patch' || name === '../notes/core.patch') continue;
+  if (name === '../hyphenation/core.patch' || name === '../notes/core.patch' || name === '../paragraph-composer/core.patch') continue;
   if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Source provenance changed: ' + name);
 }
 await mkdir(assets, { recursive: true });
-for (const [name, source] of [['x2t.font-features', 'core/build/bin/linux_64/x2t'], ['libfontfeatures.so', 'libfontfeatures.so']])
+// PdfFile is a separate native shared library. Build its pinned source even
+// when reusing the unchanged converter, then publish it in the same tuple.
+await docker('cp', join(root, 'validation/sources/core/PdfFile/SrcWriter/Pages.cpp'), container + ':' + build + '/core/PdfFile/SrcWriter/Pages.cpp');
+await docker('exec', container, 'sh', '-ec', `
+  cd /opt/opentype-build/core/PdfFile
+  touch SrcWriter/Pages.cpp
+  qmake PdfFile.pro CONFIG+=release CONFIG-=debug QMAKE_CXXFLAGS_RELEASE="-O2 -DNDEBUG" QMAKE_LFLAGS+=-L/var/www/onlyoffice/documentserver/server/FileConverter/bin
+  make -j1 > /opt/opentype-build/pdf-build.log 2>&1
+`);
+for (const [name, source] of [['x2t.font-features', 'core/build/bin/linux_64/x2t'], ['libfontfeatures.so', 'libfontfeatures.so'], ['libPdfFile.so', 'core/build/lib/linux_64/libPdfFile.so']])
   await docker('cp', container + ':' + build + '/' + source, join(assets, name));
 await writeFile(join(assets, 'x2t'), `#!/bin/sh
 directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -75,10 +85,11 @@ exec "$directory/x2t.font-features" "$@"
 `);
 await writeFile(join(assets, 'fonts_native.js'), await readFile(join(root, 'validation/sources/sdkjs/common/libfont/engine/fonts_native.js')));
 const hashes = {};
-for (const name of ['x2t', 'x2t.font-features', 'libfontfeatures.so', 'fonts_native.js']) hashes[name] = digest(await readFile(join(assets, name)));
+for (const name of ['x2t', 'x2t.font-features', 'libfontfeatures.so', 'fonts_native.js', 'libPdfFile.so']) hashes[name] = digest(await readFile(join(assets, name)));
 const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/core.patch': digest(await readFile(join(root, 'extensions/hyphenation/core.patch'))) };
 for (const name of ['core.patch', 'sdkjs.patch', 'native-shaper.cpp', 'shaper.cpp', 'build-shaper.py']) sourceHashes[name] = digest(await readFile(join(root, 'extensions/font-features', name)));
 sourceHashes['../notes/core.patch'] = digest(await readFile(join(root, 'extensions/notes/core.patch')));
+sourceHashes['../paragraph-composer/core.patch'] = digest(await readFile(join(root, 'extensions/paragraph-composer/core.patch')));
 sourceHashes['../style-editor/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/style-editor/sdkjs.patch')));
 const sdk = JSON.parse(await readFile(join(root, 'validation/opentype/sdk-build.json')));
 const revision = digest(Buffer.from(JSON.stringify({ hashes, sourceHashes, sdk: sdk.hashes })));

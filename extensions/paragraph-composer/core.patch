@@ -1,0 +1,13 @@
+--- a/PdfFile/SrcWriter/Pages.cpp
++++ b/PdfFile/SrcWriter/Pages.cpp
+@@ -1813,7 +1813,9 @@
+ 			m_pText[m_nIndex * 2 + 1] = pCodes[1];
+ 			m_nIndex++;
+ 
+-			m_dCurX = dX + dWidth;
++			// Track the emitted PDF cursor, retaining the residual until it
++			// exceeds the grouping tolerance and is written as a TJ shift.
++			m_dCurX += dWidth;
+ 		}
+ 
+ 		return true;

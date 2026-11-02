@@ -406,9 +406,9 @@
             var unit=model.units[i];
             if (unit.format===null || !unit.item.GetCodePoint) return null;
             // Format IDs are bounded to 0..4095. Pack the two small native
-            // integers and the space flag exactly (well below 2^53), leaving
+            // integers and space/nested flags exactly (well below 2^53), leaving
             // more of the same one-MiB budget for the pre-edit/Undo pair.
-            values[at++]=unit.item.GetCodePoint()*8192+unit.format*2+(unit.space?1:0);
+            values[at++]=unit.item.GetCodePoint()*16384+unit.format*4+(unit.space?2:0)+(unit.runPath?1:0);
             values[at++]=model.prefix[i+1];values[at++]=model.spaces[i+1];
         }
         values[at++]=model.points.length;
@@ -438,6 +438,10 @@
             }
         });
     }
+    function hasPlan(paragraph) {
+        var state=paragraphs.get(paragraph);
+        return !!(state && state.profile.enabled && state.plan && !state.measuringReferences);
+    }
     function beginRange(paragraph, wrap, pr) {
         wrap.ComposerLine = null;
         var doc=paragraph.GetLogicDocument();
@@ -453,12 +457,21 @@
         var rightLimit=Math.max(0,pageWidth-wrap.XLimit+pr.Ind.Right);
         var condensed=!!(wrap.IsCondensedSpaces && wrap.IsCondensedSpaces()
             && !(paragraph.IsBalanceSingleByteDoubleByteWidth && paragraph.IsBalanceSingleByteDoubleByteWidth()));
+        var optics=profile.enabled ? window.AscWord.ParagraphOptical : null;
+        var integrated=!!optics;
+        var originX=wrap.XStart+pr.Ind.Left;
+        var originY=wrap.Line===0 ? wrap.Y : state && state.originY;
+        var yLimit=wrap.Line===0 ? wrap.YLimit : state && state.yLimit;
         var key = [width,firstWidth,pr.Jc,wrap.autoHyphenation,wrap.autoHyphenLimit,wrap.hyphenationZone,wrap.XStart,wrap.XLimit,profile.enabled,optical.enabled,pageWidth,condensed].join(':');
+        if (integrated) key+=':optical-v1:'+[
+            pr.Spacing && pr.Spacing.LineRule,pr.Spacing && pr.Spacing.Line,
+            pr.Ind.Left,pr.Ind.Right,pr.Ind.FirstLine,
+            originX,originY,yLimit].join(':');
         if (state && state.key === key && state.profile === profile && state.optical === optical) {
             documentState(doc).hits++;
         } else {
             var model = collect(paragraph,wrap,optical.enabled);
-            state = {key:key, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit};
+            state = {key:key, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit,originY:originY,yLimit:yLimit};
             paragraphs.set(paragraph,state);
             if (!model) { reason(doc,'unsupported-content'); return; }
             var allowCondense=condensed && model.condensable;
@@ -469,11 +482,14 @@
             var exact = new Map(),exactOptical = new Map();
             var counters=documentState(doc);
             counters.points += model.points.length;
-            var cache=measureCache(doc),planning=cache.planning,identity=planInput(model,key+':'+allowCondense),shared=null;
+            var cache=measureCache(doc),planning=cache.planning,identity=planInput(model,key+':'+allowCondense),shared=null,sharedRecord=null;
             var bucket=identity && planning.plans.get(identity.key);
             if (bucket) for (var b=0;b<bucket.length;++b)
-                if (equalInput(identity.values,bucket[b].values)) {shared=bucket[b].plan;break;}
-            if (shared) {state.plan=copyPlan(shared);counters.planHits++;}
+                if (equalInput(identity.values,bucket[b].values)) {shared=bucket[b].plan;sharedRecord=bucket[b].optical;break;}
+            if (shared) {
+                state.plan=copyPlan(shared);counters.planHits++;
+                if (integrated) optics.restoreRecord(paragraph,sharedRecord,state.plan);
+            }
             else {
             // Resolve point metrics once. The hot edge loop then uses numeric
             // lookups instead of repeating Map probes and trimming spaces.
@@ -499,6 +515,7 @@
             // One scratch value avoids one short-lived object per measured edge.
             var measuredEdge={width:0,spaceWidth:0,minimumWidth:0,naturalWidth:undefined};
             var input = {points:model.points, width:width, firstWidth:firstWidth,
+                originX:originX,availableHeight:Number.isFinite(originY)&&Number.isFinite(yLimit)?yLimit-originY:undefined,
                 justify:pr.Jc === AscCommon.align_Justify, hyphenLimit:wrap.autoHyphenLimit,
                 measure:function(from,to) {
                     counters.measurements++;
@@ -554,6 +571,8 @@
             var refined;
             do {
                 state.plan = profile.enabled ? solve(input) : greedy(input); documentState(doc).plans++;
+                if (state.plan && profile.enabled && integrated)
+                    state.plan=optics.select(input,model,paragraph,state.plan,solve);
                 refined = false;
                 if (state.plan) state.plan.lines.forEach(function(selected) {
                     var a=selected.from,b=selected.to,pair=a+':'+b;
@@ -573,12 +592,16 @@
             if (state.plan && identity) {
                 // Rotate the bounded numeric cache instead of retaining only
                 // the first edits for the lifetime of a long-lived document.
-                if (planning.count>=256 || planning.bytes+identity.values.byteLength>1048576) {
+                var opticalRecord=integrated ? optics.cacheRecord(paragraph) : null;
+                var payloadBytes=identity.values.byteLength+(opticalRecord ? JSON.stringify(opticalRecord).length*2 : 0);
+                if (planning.count>=256 || planning.bytes+payloadBytes>1048576) {
                     planning.plans.clear();planning.bytes=0;planning.count=0;bucket=null;
                 }
-                if (!bucket) {bucket=[];planning.plans.set(identity.key,bucket);}
-                bucket.push({values:identity.values,plan:copyPlan(state.plan)});
-                planning.count++;planning.bytes+=identity.values.byteLength;
+                if (payloadBytes<=1048576) {
+                    if (!bucket) {bucket=[];planning.plans.set(identity.key,bucket);}
+                    bucket.push({values:identity.values,plan:copyPlan(state.plan),optical:opticalRecord});
+                    planning.count++;planning.bytes+=payloadBytes;
+                }
             }
             }
             // The speculative helper captures the slice cache and native items.
@@ -735,7 +758,11 @@
                 var naturalWidth=measurement.naturalWidth===undefined?measurement.width:measurement.naturalWidth;
                 var last=end===count-1,slack=measurement.naturalWidth===undefined?Math.max(0,capacity-naturalWidth):capacity-naturalWidth;
                 var ratio=input.justify?(measurement.spaceWidth>0?slack/measurement.spaceWidth:10*slack/capacity):2*slack/capacity;
-                var own=1+(last?0:ratio*ratio),edgeIndex=edges[start].length;
+                var penalty=input.edgePenalty ? input.edgePenalty(points[start].offset,points[end].offset,last) : 0;
+                if (!(penalty>=0) || !Number.isFinite(penalty)) throw Error('Invalid optical edge penalty');
+                // An edge-only nonnegative term changes neither the transition
+                // quadratic nor the admissibility of the freshly built suffix.
+                var own=1+(last?0:ratio*ratio)+penalty,edgeIndex=edges[start].length;
                 // Packed numeric edges avoid an object for every legal pair.
                 edges[start].push(end,naturalWidth,ratio,own);
                 var relaxed=own+suffix[end];
@@ -805,7 +832,7 @@
     }
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
     window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return styleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
-        sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
+        sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,
             planCacheBytes:s.planCache ? s.planCache.bytes : 0,planCacheCount:s.planCache ? s.planCache.count : 0,reasons:Object.assign({},s.reasons)}; }};
