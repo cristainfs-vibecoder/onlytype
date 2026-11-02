@@ -407,11 +407,12 @@ function writeStyle(api, scope) {
     };
     const prepareShading = (native, effective, value) => {
       if (value === null) return undefined;
-      if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length || Object.keys(value).some(key => !['none', 'density', 'base', 'foreground'].includes(key)) || 'none' in value && (value.none !== true || Object.keys(value).length !== 1) || 'density' in value && !Object.prototype.hasOwnProperty.call(densities, value.density) || ['base', 'foreground'].some(key => key in value && !validPaint(value[key]))) throw Error('Sombreamento inválido.');
+      if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length || Object.keys(value).some(key => !['none', 'density', 'base', 'foreground'].includes(key)) || 'none' in value && (typeof value.none !== 'boolean' || value.none && Object.keys(value).length !== 1) || 'density' in value && !Object.prototype.hasOwnProperty.call(densities, value.density) || ['base', 'foreground'].some(key => key in value && !validPaint(value[key]))) throw Error('Sombreamento inválido.');
       let shading = (native.Shd || effective?.Shd)?.Copy();
       if (!shading) { const properties = builder.CreateTextPr(); properties.SetShd('clear', builder.Color('auto')); shading = properties.TextPr.Shd; }
       if (value.none) shading.Value = 1;
       else {
+        // Enabling keeps the native pattern; the UI density can be approximate.
         if (shading.Value === 1) shading.Value = 0;
         if ('density' in value) shading.Value = densities[value.density];
         if ('base' in value) preparePaint(shading, 'Fill', 'ThemeFill', value.base, undefined, true);

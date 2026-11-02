@@ -203,7 +203,9 @@ function App({ initial }) {
     if (!['paragraph', 'numbering'].includes(editingType)) return;
     try {
       const lists = creatingStyle ? { lists: [], current: null } : readStyleData(window.parent, window.readNumbering, { styleName: snapshot.name });
-      setNumbering(lists); setEditingLevel(lists.current?.level ?? 0);
+      setNumbering(lists);
+      // changeStyle clears numbering; an Apply refresh keeps the chosen level.
+      if (numbering === null) setEditingLevel(lists.current?.level ?? 0);
     } catch (error) { setMessage(error.message); }
   }, [snapshot, editingType, creatingStyle]);
   const activate = async id => {
