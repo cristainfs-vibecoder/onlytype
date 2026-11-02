@@ -29,6 +29,11 @@ await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extens
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/hyphenation/sdkjs.patch')]);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/font-features/numbering.patch')]);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/paragraph-composer/sdkjs.patch')]);
+// A manifest with a phase loader must correspond to the exact maintained SDK patch.
+const phaseManifest = await readFile(join(root, 'extensions/font-features/assets/manifest.json'), 'utf8').then(JSON.parse);
+if (phaseManifest.hashes['fonts.js']) {
+  await run('python3', [join(root, 'extensions/glyph-phase/prepare.py'), '--check']);
+}
 const composerSource = await readFile(join(root, 'extensions/paragraph-composer/engine.js'));
 await writeFile(join(sdk, 'word/Editor/ParagraphComposer.js'), composerSource);
 const opticalSource = await readFile(join(root, 'extensions/paragraph-composer/optical.js'));

@@ -1,0 +1,146 @@
+--- a/common/libfont/file.js
++++ b/common/libfont/file.js
+@@ -148,6 +148,42 @@
+ 		return get_raster_bounds(rasterBitmap.data, rasterBitmap.width, rasterBitmap.rows, rasterBitmap.pitch);
+ 	}
+ 
++// Bounded raster variants only. Font-owned metrics/shaping caches stay native.
++var phaseRasters = new Map(), phaseBytes = 0;
++var phaseStats = { hits: 0, misses: 0, rejected: 0, evictions: 0 };
++function dropPhase(key) {
++    var value = phaseRasters.get(key);
++    if (!value) return;
++    phaseRasters.delete(key); phaseBytes -= value.bytes;
++    if (value.bitmap && value.bitmap.oGlyphData.RasterData) value.bitmap.Free();
++}
++function clearPhaseFont(font) {
++    phaseRasters.forEach(function(value, key) { if (value.font === font) dropPhase(key); });
++}
++function phaseBitmap(font, base, code, px, py) {
++    var key = base; // native base entry already identifies face/size/DPI/matrix/mode/GID.
++    var variants = base.phaseKeys || (base.phaseKeys = []);
++    var index = py * 4 + px;
++    key = variants[index] || (variants[index] = {});
++    var value = phaseRasters.get(key);
++    if (value) { phaseStats.hits++; return value.bitmap; }
++    phaseStats.misses++;
++    var raster = font.CacheGlyph(code, true, false, undefined, undefined, undefined, false, px * 16, py * 16);
++    if (!raster || !raster.phaseApplied || !raster.oBitmap) { phaseStats.rejected++; return null; }
++    var bitmap = raster.oBitmap, bytes = bitmap.nWidth * bitmap.nHeight * 4;
++    if (bytes > 8388608) { if (bitmap.oGlyphData.RasterData) bitmap.Free(); return null; }
++    while (phaseRasters.size >= 1024 || phaseBytes + bytes > 8388608) {
++        dropPhase(phaseRasters.keys().next().value); phaseStats.evictions++;
++    }
++    phaseRasters.set(key, {font:font, bitmap:bitmap, bytes:bytes}); phaseBytes += bytes;
++    return bitmap;
++}
++AscFonts.GlyphPhaseExperiment = {
++    enabled: true,
++    stats: function() { return {hits:phaseStats.hits,misses:phaseStats.misses,rejected:phaseStats.rejected,evictions:phaseStats.evictions,entries:phaseRasters.size,bytes:phaseBytes}; },
++    clear: function() { Array.from(phaseRasters.keys()).forEach(dropPhase); }
++};
++
+ 	function get_raster_bounds(data, width, height, stride)
+ 	{
+ 		var ret = {dist_l: 0, dist_t: 0, dist_r: 0, dist_b: 0};
+@@ -916,6 +952,7 @@
+ 
+ 		this.ClearCacheNoAttack = function()
+ 		{
++            clearPhaseFont(this);
+ 			this.m_arrCacheSizes = [];
+ 			this.m_arrCacheSizesGid = [];
+ 
+@@ -925,6 +962,7 @@
+ 
+ 		this.Destroy = function()
+ 		{
++            clearPhaseFont(this);
+ 			if (AscFonts.ReleaseFontFeatures) AscFonts.ReleaseFontFeatures(this);
+ 			if (this.m_oFontManager != null && this.m_oFontManager.RasterMemory != null)
+ 			{
+@@ -1068,7 +1106,7 @@
+ 			return segments;
+ 		};
+ 
+-		this.CacheGlyph = function(glyph_index_or_unicode, isRaster, isRasterDistances, workerVector, workerVectorX, workerVectorY, isFromPicker)
++		this.CacheGlyph = function(glyph_index_or_unicode, isRaster, isRasterDistances, workerVector, workerVectorX, workerVectorY, isFromPicker, phaseX, phaseY)
+ 		{
+ 			var oSizes = new CFontCacheSizes();
+ 			oSizes.ushUnicode = glyph_index_or_unicode;
+@@ -1217,6 +1255,10 @@
+ 			//measure_time_start = performance.now();
+ 
+ 			oSizes.bBitmap = true;
++            if (phaseX !== undefined && AscFonts.FT_Phase_Translate) {
++                oSizes.phaseApplied = !!AscFonts.FT_Phase_Translate(this.m_pFace, this.m_pFaceInfo.units_per_EM, this.m_pFaceInfo.num_glyphs, phaseX, phaseY);
++                if (!oSizes.phaseApplied) return oSizes;
++            }
+ 			var rasterInfo = AscFonts.FT_Glyph_Get_Raster(this.m_pFace, REND_MODE);
+ 			if (!rasterInfo || rasterInfo.pitch == 0)
+ 				return oSizes;
+@@ -1466,16 +1508,26 @@
+ 
+ 			var _cache_array = (this.m_bStringGID === false) ? this.m_arrCacheSizes : this.m_arrCacheSizesGid;
+ 
++            var usePhase = AscFonts.GlyphPhaseExperiment.enabled && AscFonts.FT_Phase_Translate && this.m_bStringGID && (this.m_pFaceInfo.family_name === "Minion 3" || this.m_pFaceInfo.family_name === "Equity OT A");
+ 			var charSymbolObj = _cache_array[ushUnicode];
+-			if (undefined == charSymbolObj || (null == charSymbolObj.oBitmap && charSymbolObj.bBitmap === false))
+-			{
+-				_cache_array[ushUnicode] = this.CacheGlyph(ushUnicode, true);
++			if (undefined == charSymbolObj || (null == charSymbolObj.oBitmap && charSymbolObj.bBitmap === false && !usePhase))
++			{
++				_cache_array[ushUnicode] = this.CacheGlyph(ushUnicode, !usePhase);
+ 				charSymbolObj = _cache_array[ushUnicode];
+ 			}
+ 
+ 			if (!charSymbolObj)
+ 				return;
+ 
++            // Non-normal glyphs keep the native raster path, including the
++            // default glyph. A measure-only entry must not hide its bitmap.
++            if (usePhase && charSymbolObj.eState !== EGlyphState.glyphstateNormal) {
++                usePhase = false;
++                if (!charSymbolObj.oBitmap && charSymbolObj.bBitmap === false) {
++                    _cache_array[ushUnicode] = this.CacheGlyph(ushUnicode, true);
++                    charSymbolObj = _cache_array[ushUnicode];
++                }
++            }
+ 			var eState = charSymbolObj.eState;
+ 			pCurGlyph.eState = charSymbolObj.eState;
+ 			if (EGlyphState.glyphstateMiss == eState)
+@@ -1511,6 +1563,21 @@
+ 
+ 			pCurGlyph.bBitmap = charSymbolObj.bBitmap;
+ 			pCurGlyph.oBitmap = charSymbolObj.oBitmap;
++            if (usePhase && eState === EGlyphState.glyphstateNormal) {
++                var qx = Math.round((pString.m_fX + pCurGlyph.fX) * 4);
++                var qy = Math.round((pString.m_fY + pCurGlyph.fY) * 4);
++                var ox = Math.floor(qx / 4), oy = Math.floor(qy / 4);
++                var px = qx - ox * 4, py = qy - oy * 4;
++                var bitmap = phaseBitmap(this, charSymbolObj, ushUnicode, px, py);
++                if (bitmap) {
++                    bitmap.phaseCorrect = true;
++                    pCurGlyph.oBitmap = bitmap;
++                    pCurGlyph.bBitmap = true;
++                } else if (!charSymbolObj.oBitmap) {
++                    var fallbackRaster = this.CacheGlyph(ushUnicode, true);
++                    pCurGlyph.oBitmap = fallbackRaster.oBitmap; pCurGlyph.bBitmap = fallbackRaster.bBitmap;
++                }
++            }
+ 
+ 			pString.m_fEndX = charSymbolObj.fAdvanceX + this.m_fCharSpacing + pString.m_fX;
+ 			pString.m_fEndY = pString.m_fY;
+--- a/word/Drawing/Graphics.js
++++ b/word/Drawing/Graphics.js
+@@ -1444,8 +1444,8 @@
+ 
+ 		var _font_manager = this.IsUseFonts2 ? this.m_oFontManager2 : this.m_oFontManager;
+ 
+-		var nX = (_font_manager.m_oGlyphString.m_fX + pGlyph.fX + pGlyph.oBitmap.nX + 0.5) >> 0;
+-		var nY = (_font_manager.m_oGlyphString.m_fY + pGlyph.fY - pGlyph.oBitmap.nY + 0.5) >> 0;
++        var nX = pGlyph.oBitmap.phaseCorrect ? Math.floor(Math.round((_font_manager.m_oGlyphString.m_fX + pGlyph.fX) * 4) / 4) + pGlyph.oBitmap.nX : (_font_manager.m_oGlyphString.m_fX + pGlyph.fX + pGlyph.oBitmap.nX + 0.5) >> 0;
++        var nY = pGlyph.oBitmap.phaseCorrect ? Math.floor(Math.round((_font_manager.m_oGlyphString.m_fY + pGlyph.fY) * 4) / 4) - pGlyph.oBitmap.nY : (_font_manager.m_oGlyphString.m_fY + pGlyph.fY - pGlyph.oBitmap.nY + 0.5) >> 0;
+ 
+ 		pGlyph.oBitmap.oGlyphData.checkColor(this.m_oBrush.Color1.R,this.m_oBrush.Color1.G,this.m_oBrush.Color1.B,nW,nH);
+ 
