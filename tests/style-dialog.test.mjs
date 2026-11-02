@@ -65,15 +65,15 @@ test('native style edits accept proven font properties without replacing the def
   assert.deepEqual(applied, [['caps', true], ['tracking', 20]]);
 });
 
-test('linked paragraph and native run styles refuse text edits that would propagate to their pair', async () => {
+test('linked paragraph and native run styles accept text edits without replacing their identity or link', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
   for (const type of ['paragraph', 'run']) {
     const definition = { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next' };
     const text = { SetBold: value => { definition.bold = value; } };
     const style = { GetType: () => type, ToJSON: () => JSON.stringify(definition), GetTextPr: () => text, GetParaPr: () => ({}), SetTextPr: value => assert.equal(value, text) };
     const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Vinculado', styleChanges: { bold: true } } } });
-    assert.match(result.error, /vinculado/i);
-    assert.deepEqual(definition, { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next' });
+    assert.equal(result.saved, true, result.error);
+    assert.deepEqual(definition, { styleId: 'same', link: 'paired', basedOn: 'base', next: 'next', bold: true });
   }
 });
 

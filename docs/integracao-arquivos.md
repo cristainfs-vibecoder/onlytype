@@ -942,3 +942,10 @@ Quebras, posições quantizadas, geometria de páginas e resultados completos de
 Conferência solicitada da produção PR9, sem aplicar esta candidata: Scopel01Inicial.dotx, em cópia protegida no app nativo, composição e margens óticas alternadas separadamente, limite de um hífen consecutivo mantido. Quatro PDFs13p; restaurar/reabrir repetiu exatamente a geometria de todos os glifos. Conteúdo de todos os membros ZIP do original preservado. O404 foi reproduzido numa referência antiga da sessão; renovar a sessão e reabrir repetidamente o painel resolveu, sem patch em produção. Instância principal continua b9a5b9e/SDKcb24fd26/revisão5e501423.
 
 Evidência sanitizada em docs/evidencias/desempenho-compositor-pos-pr9-20261102.json. Dados brutos e tentativas rejeitadas em validation/perf-pos-pr9-20261102/, documentos pessoais e capturas fora do Git. Preparação apenas para novo PR: sem merge, auto-merge ou promoção.
+
+
+### Correção da edição de estilos vinculados — 02/11/2026
+
+Estilos como Subtitle tinham Fonte, Idioma e Baseado em bloqueados pela integração. A candidata remove essas travas e reutiliza SetTextPr/SetBasedOn do SDK 10.0.0-169. Fonte e idioma seguem a sincronização nativa do par, informada na janela; base continua validada por tipo/ciclo e muda somente no estilo selecionado. Vínculos e identidades não são recriados. A cena de prévia copia também o TextPr do membro vinculado apenas quando o mesmo commit nativo gravaria texto, corrigindo a herança exibida ao editar o lado caractere.
+
+Diálogo f63ba73d9ede763c; painel 01d24c81d5d20bdc. Os 46 testes focados passaram com dependências de código conferidas contra a árvore desta candidata, e os assets compilados correspondem aos mesmos fontes. Amostra fictícia na instância completa: somente dois de 195 estilos mudaram, base isolada, prévia/reset em 11 pt iguais à aplicação, rascunho sem escrita, Cancelar e Undo/Redo exatos, itálicos/texto preservados e DOCX salvo/reaberto. Revisão independente teve o achado de prévia corrigido e reconferência sem novos achados. Limites e hashes em docs/evidencias/estilos-vinculados-20261102.json. Não houve alteração do motor nem publicação em produção.
