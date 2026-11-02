@@ -80,5 +80,7 @@
 **Files:** docs/integracao-arquivos.md e uma evidência agregada sanitizada; commits seletivos.
 
 - [x] Conferir bytes/configuração local que realmente entraram na verificação, conta/autoria/remoto e CI/CD.
-- [ ] Publicar nova branch/PR contra main somente com critérios críticos demonstrados; se não cumprir, apresentar alternativa validada e impedimento, sem forçar aprovação.
+- [x] Publicar nova branch/PR contra main somente com critérios críticos demonstrados; se não cumprir, apresentar alternativa validada e impedimento, sem forçar aprovação.
 - [x] Descrever arquitetura, dependências6/7/8/813c79e, descartes, limites, métricas e rollback. ManterPRs anteriores abertos e não promover.
+
+Entrega: PR #9, https://github.com/cristainfs-vibecoder/onlyoffice/pull/9, contra main1c50ec5. Candidata815/815, SHA do código37296f9; dados/hash de runtime em docs/evidencias/compositor-integrado-20261101.json. Sem merge/promoção.
