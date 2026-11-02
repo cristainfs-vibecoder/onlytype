@@ -7,6 +7,9 @@
  var Q=16384,measurer=null,planRecords=new WeakMap(),nativeRecords=new WeakMap(),capture=null,replay=null;
  var limits=Object.freeze({alternatives:4,units:4096,lines:128,edgeVisits:20000});
  var totals={paragraphs:0,optimizations:0,replays:0,optimizationMs:0,replayMs:0,failures:[]};
+ var alignmentCache=new Map(),cacheBytes=0,cacheEntries=0,cacheHits=0,cacheMisses=0;
+ var cacheLimit=1048576,cacheCount=256;
+ var cacheOwners=new WeakMap(),ownerEntries=new Map(),nextOwner=0;
  function clock(){return root.performance?root.performance.now():Date.now();}
     function bounds(row) {
         var x=row.x,result=[];
@@ -392,6 +395,94 @@
   var value={};['version','changed','reason','baselineCost','selectedCost','alternatives','edgeVisits'].forEach(function(k){if(state[k]!==undefined)value[k]=state[k];});return Object.freeze(value);
  }
  function restoreRecord(p,value,plan){planRecords.set(p,Object.assign({},value||{version:1},{cached:true,selectedBreaks:signature(plan)}));}
+ // Cache only the pure refinement of freshly captured native geometry. Native
+ // measuring, shaping, alignment and replay still run. The hash is a bucket
+ // index, never an equality test: compare every numeric input before reuse.
+ // No paragraph, run, glyph object, font handle or document is retained here.
+ function itemFlags(t){return (t.space?1:0)|(t.mutable?2:0)|(t.text&&t.text!=='\r'?4:0)|(t.hyphen?8:0);}
+ function cacheKey(rows){
+  var hash=2166136261,count=0;
+  function mix(value){hash=Math.imul(hash^((value*Q)|0),16777619);}
+  for(var i=0;i<rows.length;i++){
+   var r=rows[i];count+=r.items.length;
+   mix(r.items.length);mix(r.x);mix(r.y);mix(r.page);mix(r.em);mix(r.last?1:0);mix(r.line);mix(r.relativePage);
+   for(var j=0;j<r.items.length;j++){
+    var t=r.items[j];if(t.delta||!Number.isFinite(t.q)||!Number.isFinite(t.natural))return null;
+    mix(t.q);mix(t.natural);mix(t.inkLeft);mix(t.inkRight);mix(itemFlags(t));
+   }
+  }
+  // Refuse oversized entries before allocating the numeric snapshot.
+  if(count*37+rows.length*64>cacheLimit)return null;
+  return {key:rows.length+':'+count+':'+hash,count:count};
+ }
+ function cacheNumbers(rows,entry,write){
+  var at=0,item=0,values=entry.values,flags=entry.flags;
+  function number(value){
+   value=value===undefined?NaN:value;
+   if(write){values[at++]=value;return true;}
+   return Object.is(values[at++],value);
+  }
+  for(var i=0;i<rows.length;i++){
+   var r=rows[i];
+   if(!number(r.items.length)||!number(r.x)||!number(r.y)||!number(r.page)||!number(r.em)||!number(r.last?1:0)||!number(r.line)||!number(r.relativePage))return false;
+   for(var j=0;j<r.items.length;j++){
+    var t=r.items[j],f=itemFlags(t);
+    if(!number(t.q)||!number(t.natural)||!number(t.inkLeft)||!number(t.inkRight))return false;
+    if(write)flags[item++]=f;else if(flags[item++]!==f)return false;
+   }
+  }
+  return true;
+ }
+ function dropEntry(entry){
+  var bucket=alignmentCache.get(entry.key),index=bucket.indexOf(entry);bucket.splice(index,1);
+  if(!bucket.length)alignmentCache.delete(entry.key);
+  var owned=ownerEntries.get(entry.owner);owned.splice(owned.indexOf(entry),1);if(!owned.length)ownerEntries.delete(entry.owner);
+  cacheBytes-=entry.bytes;cacheEntries--;
+ }
+ function touchEntry(entry){
+  var bucket=alignmentCache.get(entry.key);alignmentCache.delete(entry.key);alignmentCache.set(entry.key,bucket);
+  var owned=ownerEntries.get(entry.owner);owned.splice(owned.indexOf(entry),1);owned.push(entry);
+ }
+ function refineCaptured(rows,paragraph){
+  var owner=cacheOwners.get(paragraph);if(owner===undefined){owner=++nextOwner;cacheOwners.set(paragraph,owner);}
+  var owned=ownerEntries.get(owner),count=0;for(var i=0;i<rows.length;i++)count+=rows[i].items.length;
+  var minimum=count*37+rows.length*64+128;
+  var doc=paragraph.GetLogicDocument(),active=doc.GetCurrentParagraph&&doc.GetCurrentParagraph()===paragraph;
+  // A long forward layout must not churn a small cache with hundreds of
+  // one-use paragraphs. Give the editing paragraph priority; retain at most
+  // two recent geometries per admitted paragraph (the edit and its Undo).
+  if(!owned&&!active&&(cacheBytes+minimum>cacheLimit||cacheEntries>=cacheCount)){cacheMisses++;return refine(rows,false);}
+  var key=cacheKey(rows);if(key)key.key=owner+':'+key.key;
+  var bucket=key&&alignmentCache.get(key.key);
+  if(bucket)for(var i=0;i<bucket.length;i++){
+   var entry=bucket[i];if(!cacheNumbers(rows,entry,false))continue;
+   // Fresh native elements receive numeric deltas, never stale element IDs.
+   var at=0;for(var r=0;r<rows.length;r++)for(var j=0;j<rows[r].items.length;j++)rows[r].items[j].delta=entry.deltas[at++];
+   touchEntry(entry);cacheHits++;
+   return JSON.parse(entry.result);
+  }
+  cacheMisses++;
+  var result=refine(rows,false);if(!key||!active&&(!owned||owned.length<2)&&cacheBytes+minimum>cacheLimit)return result;
+  var entry={key:key.key,owner:owner,values:new Float64Array(rows.length*8+key.count*4),flags:new Uint8Array(key.count),deltas:new Int32Array(key.count),result:JSON.stringify(result)};
+  cacheNumbers(rows,entry,true);
+  var at=0;for(var r=0;r<rows.length;r++)for(var j=0;j<rows[r].items.length;j++){
+   var delta=rows[r].items[j].delta||0;if((delta|0)!==delta)return result;entry.deltas[at++]=delta;
+  }
+  entry.bytes=entry.values.byteLength+entry.flags.byteLength+entry.deltas.byteLength+entry.result.length*2+128;
+  if(entry.bytes>cacheLimit)return result;
+  // Avoid serialization/admission churn for new, inactive paragraphs once
+  // the actual encoded result (including diagnostics) exceeds the budget.
+  if(!active&&!owned&&cacheBytes+entry.bytes>cacheLimit)return result;
+  if(owned&&owned.length>=2)dropEntry(owned[0]);
+  // Bucket eviction also bounds adversarial hash collisions. Geometry remains
+  // a full equality check even when two inputs have the same coarse hash.
+  while(cacheEntries>=cacheCount||cacheBytes+entry.bytes>cacheLimit){
+   var oldest=alignmentCache.keys().next().value;dropEntry(alignmentCache.get(oldest)[0]);
+  }
+  bucket=alignmentCache.get(key.key)||[];bucket.push(entry);alignmentCache.delete(key.key);alignmentCache.set(key.key,bucket);
+  owned=ownerEntries.get(owner)||[];owned.push(entry);ownerEntries.set(owner,owned);
+  cacheBytes+=entry.bytes;cacheEntries++;return result;
+ }
     function eligible(p,pr){return pr.ParagraphComposer===true&&p.Parent===p.GetLogicDocument()&&pr.Jc===3&&!pr.Bidi&&root.AscWord.ParagraphComposer.hasPlan(p)
         &&p.Content.every(function(run){return run instanceof root.AscWord.ParaRun&&run.Content.every(function(t){return t.IsText()||t.IsSpace()&&t.GetCodePoint()===32||t.IsParaEnd();});});}
     function alignmentSnapshot(p) {
@@ -404,7 +495,7 @@
  var api={limits:limits,select:select,refine:refine,quality:optical.quality,uniformCost:uniformCost,
   cacheRecord:cacheRecord,restoreRecord:restoreRecord,
   snapshot:function(p){return p.Get_CompiledPr2(false).ParaPr.ParagraphComposer===true?planRecords.get(p)||null:null;},alignmentSnapshot:alignmentSnapshot,
-  stats:function(){return JSON.parse(JSON.stringify(totals));}};
+  stats:function(){return JSON.parse(JSON.stringify(Object.assign({},totals,{cacheHits:cacheHits,cacheMisses:cacheMisses,cacheBytes:cacheBytes,cacheEntries:cacheEntries})));}};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
     if(!root.AscWord)root.AscWord={};
     if(!root.AscWord.Paragraph||!root.AscWord.Paragraph.AlignRecalcState){root.AscWord.ParagraphOptical=api;return;}
@@ -412,6 +503,7 @@
     var PP=root.AscWord.Paragraph.prototype,AP=root.AscWord.Paragraph.AlignRecalcState.prototype;
     var originalAlign=PP.private_RecalculateLineAlign,originalElement=AP.handleBidiFlowRunElement;
     AP.handleBidiFlowRunElement=function(data,direction){
+        if(!capture&&!replay)return originalElement.call(this,data,direction);
         var element=data[1],x=this.X,space=element.IsSpace&&element.IsSpace(),mutable=space&&this.SpacesSkip===0&&this.SpacesCounter>0;
         var delta=replay&&mutable&&replay.deltas.get(element)||0;
         var out=originalElement.call(this,data,direction);
@@ -456,7 +548,7 @@
         try{result=originalAlign.apply(this,arguments);}finally{capture=null;}
         row.x=this.Lines[line].Ranges[0].XVisible;state.rows[line]=row;
         if(!row.last||state.rows.some(function(r){return !r;}))return result;
-        var start=clock();state.result=refine(state.rows,false);totals.optimizationMs+=clock()-start;totals.optimizations++;totals.paragraphs++;
+        var start=clock();state.result=refineCaptured(state.rows,this);totals.optimizationMs+=clock()-start;totals.optimizations++;totals.paragraphs++;
         if(!state.result.accepted)return result;
         var deltas=new WeakMap();state.rows.forEach(function(r){r.items.forEach(function(t){if(t.delta)deltas.set(t.element,t.delta);});});
         var savedLine=wrap.Line,savedRange=wrap.Range;start=clock();replay={deltas:deltas};
@@ -477,6 +569,6 @@
         finally{replay=null;wrap.Line=savedLine;wrap.Range=savedRange;totals.replayMs+=clock()-start;}
         return result;
     };
-    api.uninstall=function(){PP.private_RecalculateLineAlign=originalAlign;AP.handleBidiFlowRunElement=originalElement;planRecords=new WeakMap();nativeRecords=new WeakMap();delete root.AscWord.ParagraphOptical;};
+    api.uninstall=function(){PP.private_RecalculateLineAlign=originalAlign;AP.handleBidiFlowRunElement=originalElement;planRecords=new WeakMap();nativeRecords=new WeakMap();alignmentCache.clear();ownerEntries.clear();cacheOwners=new WeakMap();cacheBytes=0;cacheEntries=0;delete root.AscWord.ParagraphOptical;};
     root.AscWord.ParagraphOptical=api;
 })(typeof window!=='undefined'?window:globalThis);
