@@ -86,6 +86,7 @@ exec "$directory/x2t.font-features" "$@"
 await writeFile(join(assets, 'fonts_native.js'), await readFile(join(root, 'validation/sources/sdkjs/common/libfont/engine/fonts_native.js')));
 const hashes = {};
 for (const name of ['x2t', 'x2t.font-features', 'libfontfeatures.so', 'fonts_native.js', 'libPdfFile.so']) hashes[name] = digest(await readFile(join(assets, name)));
+if (previousManifest.hashes['fonts.js']) hashes['fonts.js'] = digest(await readFile(join(assets, 'fonts.js')));
 const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/core.patch': digest(await readFile(join(root, 'extensions/hyphenation/core.patch'))) };
 for (const name of ['core.patch', 'sdkjs.patch', 'native-shaper.cpp', 'shaper.cpp', 'build-shaper.py']) sourceHashes[name] = digest(await readFile(join(root, 'extensions/font-features', name)));
 sourceHashes['../notes/core.patch'] = digest(await readFile(join(root, 'extensions/notes/core.patch')));

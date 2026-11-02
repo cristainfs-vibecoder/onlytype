@@ -1,13 +1,14 @@
 {
   "version": "10.0.0-169",
-  "revision": "e74f63849ea1cf9cd684d22af32c345d2acfe48739541f7d07de50c44a03a61a",
+  "revision": "6d14ab9a80fe2c25da8d108ae740703e70d481b9ab930c457594e47923416a63",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
     "x2t.font-features": "7e1434551a279daf0c7cba8e9dced376a7d71d370b554b2e042e42d1677ed632",
     "libfontfeatures.so": "c88f727f969d1486f8f55b3f72a71ac9862e92f0f702bad12a157fe5a42ece30",
     "fonts_native.js": "4198a7fabe00c0c6af9f8de00684aff64ab48fd6bc31b3444ad3281454332d72",
-    "libPdfFile.so": "8f50ce21a71bfc141e976795719d0d8d3f7fe2caeea0d0e2c83df0fe6ceaf7ae"
+    "libPdfFile.so": "8f50ce21a71bfc141e976795719d0d8d3f7fe2caeea0d0e2c83df0fe6ceaf7ae",
+    "fonts.js": "2d1e603c7ed5818d4fe03c20244e9599ac0c4eede1c06df83a9e7318b94490d3"
   },
   "sourceHashes": {
     "core.patch": "f549fce22364b24d8fc8ea5a86cf09d7da3f0dbb89ba2bbbde4b5b3e445fa433",
@@ -26,10 +27,24 @@
     "../paragraph-composer/engine.js": "9e4decd608bf0962b1b0c5d2e7a4c4cf2d00a860b4d63749346247942220cfc9",
     "../paragraph-composer/sdkjs.patch": "bc20f0fb87c5f385c7cfa209c6698699c6515f32014c2dbd84fa74de97c3f586",
     "../paragraph-composer/optical.js": "1d08420c1360ab1e4944db0c62e16f736d7f77d6c2f00c2db7b39950d9341cf5",
-    "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db"
+    "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db",
+    "../glyph-phase/phase.c": "95a0cddcdbb6ea2a83828e02bae27b7af810baedeebd644c88f564689845d816",
+    "../glyph-phase/phase.wasm": "3fb2634abdd2a5bf8063078248eae25640a89e44b7fad770d8f8226441d7d16a",
+    "../glyph-phase/build.py": "4ac8e06d9b66de512c65c22a3f15d9aa665ccaf2564bdbadbbe720bf58b1735c",
+    "../glyph-phase/prepare.py": "d95c9875696a6f24047ef9d8c08fdd677be1dc940d1695f9d94afb9928002cb7",
+    "../glyph-phase/cache.js": "72ca98975f3800e712c7f0ca1b3bc300e3f6d1fad640ff3cfb21c0e8c8a8a5f6",
+    "../glyph-phase/sdkjs.patch": "33c191949977bb448e3e4f80f036620730f09d320c097a7ca5fb5bcc64294340",
+    "../glyph-phase/manifest.json": "6c9258afe4f67acb289ec35a799d0cc59cc97f899ece14136307f4d7511a9198",
+    "../glyph-phase/install.mjs": "a36073293b9ee9b58a075c16cc76319e240506c932c12f790da517491b458181",
+    "../glyph-phase/cache.test.mjs": "80516022876836b9d24b5e74540e8dff8ca4d4595ed387c6b95bb83d9a4ee4b9",
+    "../glyph-phase/test.mjs": "6a7d6f3cce129429e9ee83a7007bf0674b5fa56b4e735842c495cf9d2bb06134",
+    "../glyph-phase/test-fixture.c": "0247d83f4aaf8273dd35d55c476d551457361f839d3029a14daffb4ac4429681",
+    "../glyph-phase/fixture.wasm": "8d3b359593549eeb416379b04f3c8e20fd1ff3ee4e14be17a3f09db3385a4e94",
+    "../glyph-phase/FTL.TXT": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1",
+    "../glyph-phase/glyph-string.js": "a06b11194d8ae507e7a604eff6756f90817ff8e5419936f17414753952a3cbf8"
   },
   "sdk": {
-    "sdk-all.js": "67e574ae28e5fbc0e9b9427e1ef04f9dad378bd54f9c6c2b1daf91ee16026e5d",
+    "sdk-all.js": "425cfb706515ef400710907e885360574cd47fd71bbd6d3f2f6b7088e10ee7ab",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }
