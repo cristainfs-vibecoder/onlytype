@@ -1,0 +1,506 @@
+{
+  "base": "b9a5b9ed1c6731a053cad79d51c10eb67b1925f5",
+  "branch": "perf/compositor-nativo-pos-pr9",
+  "sdkSha256": "67e574ae28e5fbc0e9b9427e1ef04f9dad378bd54f9c6c2b1daf91ee16026e5d",
+  "nativeRevision": "e74f63849ea1cf9cd684d22af32c345d2acfe48739541f7d07de50c44a03a61a",
+  "sourceHashes": {
+    "extensions/paragraph-composer/optical.js": "1d08420c1360ab1e4944db0c62e16f736d7f77d6c2f00c2db7b39950d9341cf5",
+    "tests/paragraph-optical.test.mjs": "94dae4e285d8a0166aa4211943d5f957d931e93d1ea4400b016fd9af3c65253e",
+    "extensions/grid/patch.mjs": "ab1757f227058a21647110d813631220a45659b5c42aa9857dd0c7fb1dd0a10e",
+    "extensions/font-features/assets/manifest.json": "fae9d3e8b8cca3220b9df155a41a4e4695ef4545e2d417d587a5e6520a2dc28a",
+    "validation/engine-built/sdk-all.js": "67e574ae28e5fbc0e9b9427e1ef04f9dad378bd54f9c6c2b1daf91ee16026e5d"
+  },
+  "tests": {
+    "passed": 819,
+    "failed": 0,
+    "skipped": 0,
+    "portable": true,
+    "portableLogSha256": "e0c61166ead07b114c6d7a3fd0e12739c37d1436a706be9285e438a94ed98fa6",
+    "localAdaptationsRestored": 30
+  },
+  "protocol": {
+    "samplesPerArmVersionCorpus": 60,
+    "warmupsPerBlock": 2,
+    "samplesPerBlock": 20,
+    "versionSequence": [
+      "before",
+      "after",
+      "after",
+      "before",
+      "before",
+      "after"
+    ],
+    "pairedUniformControl": true,
+    "phaseDelaysMs": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "limitsMs": {
+      "addedMedian": 16.7,
+      "addedP95": 33.4,
+      "enabledP95": 100
+    },
+    "p95": "nearest rank",
+    "timing": "synchronous command and two RAF opportunities; not physical presentation"
+  },
+  "performance": {
+    "Ficticio": {
+      "before": {
+        "samplesPerArm": 60,
+        "metrics": {
+          "editSync": {
+            "controlMedian": 14.100000000093132,
+            "featureMedian": 32.700000000186265,
+            "addedMedian": 18.600000000093132,
+            "addedP95": 21.899999999906868,
+            "featureP95": 38,
+            "passed": false
+          },
+          "undoSync": {
+            "controlMedian": 12.699999999720603,
+            "featureMedian": 28.200000000186265,
+            "addedMedian": 15.500000000465661,
+            "addedP95": 18.399999999906868,
+            "featureP95": 33.299999999813735,
+            "passed": true
+          },
+          "editTwoRAF": {
+            "controlMedian": 30.850000000093132,
+            "featureMedian": 49.25000000023283,
+            "addedMedian": 18.4000000001397,
+            "addedP95": 7.099999999627471,
+            "featureP95": 54.1999999997206,
+            "passed": false
+          },
+          "undoTwoRAF": {
+            "controlMedian": 29.40000000037253,
+            "featureMedian": 44.35000000009313,
+            "addedMedian": 14.949999999720603,
+            "addedP95": 13.299999999813735,
+            "featureP95": 55.5,
+            "passed": true
+          }
+        },
+        "coldFeatureMedian": 152.79999999981374,
+        "coldControlMedian": 110.10000000009312,
+        "geometryHashes": [
+          "9f195e62b2ef394c7c95dc3a80da13a3218f683b8721ef05f804102eb5453766"
+        ]
+      },
+      "after": {
+        "samplesPerArm": 60,
+        "metrics": {
+          "editSync": {
+            "controlMedian": 14.0,
+            "featureMedian": 28.0999999998603,
+            "addedMedian": 14.099999999860302,
+            "addedP95": 19.0,
+            "featureP95": 33.8000000002794,
+            "passed": true
+          },
+          "undoSync": {
+            "controlMedian": 12.300000000046566,
+            "featureMedian": 22.700000000186265,
+            "addedMedian": 10.400000000139698,
+            "addedP95": 12.599999999627471,
+            "featureP95": 25.899999999906868,
+            "passed": true
+          },
+          "editTwoRAF": {
+            "controlMedian": 29.800000000046566,
+            "featureMedian": 44.050000000046566,
+            "addedMedian": 14.25,
+            "addedP95": 5.400000000372529,
+            "featureP95": 52.3000000002794,
+            "passed": true
+          },
+          "undoTwoRAF": {
+            "controlMedian": 31.100000000325963,
+            "featureMedian": 38.449999999953434,
+            "addedMedian": 7.349999999627471,
+            "addedP95": 2.2000000001862645,
+            "featureP95": 45.799999999813735,
+            "passed": true
+          }
+        },
+        "coldFeatureMedian": 164,
+        "coldControlMedian": 101.29999999981374,
+        "geometryHashes": [
+          "9f195e62b2ef394c7c95dc3a80da13a3218f683b8721ef05f804102eb5453766"
+        ]
+      },
+      "geometryIdentical": true,
+      "qualityIdentical": true
+    },
+    "Longo": {
+      "before": {
+        "samplesPerArm": 60,
+        "metrics": {
+          "editSync": {
+            "controlMedian": 39.0,
+            "featureMedian": 49.35000000009313,
+            "addedMedian": 10.350000000093132,
+            "addedP95": 11.699999999720603,
+            "featureP95": 52.299999999813735,
+            "passed": true
+          },
+          "undoSync": {
+            "controlMedian": 38.199999999953434,
+            "featureMedian": 48.200000000186265,
+            "addedMedian": 10.00000000023283,
+            "addedP95": 10.300000000279397,
+            "featureP95": 51,
+            "passed": true
+          },
+          "editTwoRAF": {
+            "controlMedian": 55.4000000001397,
+            "featureMedian": 66.3499999998603,
+            "addedMedian": 10.949999999720603,
+            "addedP95": 9.899999999906868,
+            "featureP95": 69.10000000009313,
+            "passed": true
+          },
+          "undoTwoRAF": {
+            "controlMedian": 54.449999999953434,
+            "featureMedian": 65.05000000004657,
+            "addedMedian": 10.600000000093132,
+            "addedP95": 9.299999999813735,
+            "featureP95": 68.70000000018626,
+            "passed": true
+          }
+        },
+        "coldFeatureMedian": 68.89999999990687,
+        "coldControlMedian": 59.299999999813735,
+        "geometryHashes": [
+          "189a5bd24b9cec7e9c61f59a0700572a24172485eb00d0920408b26720c6621a"
+        ]
+      },
+      "after": {
+        "samplesPerArm": 60,
+        "metrics": {
+          "editSync": {
+            "controlMedian": 38.75,
+            "featureMedian": 50.39999999990687,
+            "addedMedian": 11.649999999906868,
+            "addedP95": 14.700000000186265,
+            "featureP95": 54.8000000002794,
+            "passed": true
+          },
+          "undoSync": {
+            "controlMedian": 37.700000000186265,
+            "featureMedian": 42.699999999953434,
+            "addedMedian": 4.999999999767169,
+            "addedP95": 6.2000000001862645,
+            "featureP95": 45.10000000009313,
+            "passed": true
+          },
+          "editTwoRAF": {
+            "controlMedian": 55.299999999813735,
+            "featureMedian": 67.0,
+            "addedMedian": 11.700000000186265,
+            "addedP95": 15.299999999813735,
+            "featureP95": 73.29999999981374,
+            "passed": true
+          },
+          "undoTwoRAF": {
+            "controlMedian": 53.74999999976717,
+            "featureMedian": 59.1500000001397,
+            "addedMedian": 5.400000000372529,
+            "addedP95": 7.600000000093132,
+            "featureP95": 64,
+            "passed": true
+          }
+        },
+        "coldFeatureMedian": 89.39999999990687,
+        "coldControlMedian": 58.6999999997206,
+        "geometryHashes": [
+          "189a5bd24b9cec7e9c61f59a0700572a24172485eb00d0920408b26720c6621a"
+        ]
+      },
+      "geometryIdentical": true,
+      "qualityIdentical": true
+    },
+    "Large": {
+      "before": {
+        "samplesPerArm": 60,
+        "metrics": {
+          "editSync": {
+            "controlMedian": 13.600000000093132,
+            "featureMedian": 25.899999999906868,
+            "addedMedian": 12.299999999813735,
+            "addedP95": 13.500000000465661,
+            "featureP95": 28.800000000279397,
+            "passed": true
+          },
+          "undoSync": {
+            "controlMedian": 12.849999999860302,
+            "featureMedian": 24.0,
+            "addedMedian": 11.150000000139698,
+            "addedP95": 10.5,
+            "featureP95": 26.300000000279397,
+            "passed": true
+          },
+          "editTwoRAF": {
+            "controlMedian": 32.5999999998603,
+            "featureMedian": 42.39999999990687,
+            "addedMedian": 9.800000000046566,
+            "addedP95": 1.7999999998137355,
+            "featureP95": 46,
+            "passed": true
+          },
+          "undoTwoRAF": {
+            "controlMedian": 32.699999999953434,
+            "featureMedian": 39.950000000186265,
+            "addedMedian": 7.250000000232831,
+            "addedP95": 0.2999999998137355,
+            "featureP95": 44.39999999990687,
+            "passed": true
+          }
+        },
+        "coldFeatureMedian": 2075.100000000093,
+        "coldControlMedian": 1247.8000000002794,
+        "geometryHashes": [
+          "2b05b214f7d6fafe56271a32e0200555258f4fa160abfaab0e85fcb031705841"
+        ]
+      },
+      "after": {
+        "samplesPerArm": 60,
+        "metrics": {
+          "editSync": {
+            "controlMedian": 13.199999999720603,
+            "featureMedian": 23.899999999906868,
+            "addedMedian": 10.700000000186265,
+            "addedP95": 15.299999999813737,
+            "featureP95": 29.700000000186265,
+            "passed": true
+          },
+          "undoSync": {
+            "controlMedian": 13.199999999720603,
+            "featureMedian": 21.550000000046566,
+            "addedMedian": 8.350000000325963,
+            "addedP95": 11.800000000279397,
+            "featureP95": 25.800000000279397,
+            "passed": true
+          },
+          "editTwoRAF": {
+            "controlMedian": 32.0,
+            "featureMedian": 40.450000000186265,
+            "addedMedian": 8.450000000186265,
+            "addedP95": 7.2999999998137355,
+            "featureP95": 56.89999999990687,
+            "passed": true
+          },
+          "undoTwoRAF": {
+            "controlMedian": 30.0999999998603,
+            "featureMedian": 37.0999999998603,
+            "addedMedian": 7.0,
+            "addedP95": 0.6000000000931323,
+            "featureP95": 44.60000000009313,
+            "passed": true
+          }
+        },
+        "coldFeatureMedian": 2107.5,
+        "coldControlMedian": 1241,
+        "geometryHashes": [
+          "2b05b214f7d6fafe56271a32e0200555258f4fa160abfaab0e85fcb031705841"
+        ]
+      },
+      "geometryIdentical": true,
+      "qualityIdentical": true
+    }
+  },
+  "qualityExact": {
+    "Ficticio": {
+      "geometry": true,
+      "quality": true,
+      "beforeSha256": "983fddd53410991f1244090ebd7cc96ebddee8bdcb251dc13a9723dcbbd842d7",
+      "afterSha256": "983fddd53410991f1244090ebd7cc96ebddee8bdcb251dc13a9723dcbbd842d7"
+    },
+    "Longo": {
+      "geometry": true,
+      "quality": true,
+      "beforeSha256": "ea0670765f5739456ed9cfe316f5378a2f92da1f3b4e39d6fba3b33b17f4990c",
+      "afterSha256": "ea0670765f5739456ed9cfe316f5378a2f92da1f3b4e39d6fba3b33b17f4990c"
+    },
+    "Large": {
+      "geometry": true,
+      "quality": true,
+      "beforeSha256": "68af53a244c7c467166020a120a0cd4e88583688e3b31a461bda89b8173db632",
+      "afterSha256": "68af53a244c7c467166020a120a0cd4e88583688e3b31a461bda89b8173db632"
+    }
+  },
+  "cache": {
+    "chargedBudgetBytes": 1048576,
+    "maxEntries": 256,
+    "maxRecentGeometriesPerParagraph": 2,
+    "glyphMeasurementsRemainNative": true,
+    "naturalWidthsUnchanged": true,
+    "strongNativeReferences": false,
+    "isTotalProcessMemoryMeasurement": false
+  },
+  "functional": {
+    "Ficticio": {
+      "checks": {
+        "authoringRestored": true,
+        "glyphPositionsRestored": true,
+        "historyRestored": true,
+        "incrementalEqualsFull": true,
+        "noReplayFailures": true
+      },
+      "edits": 10,
+      "pages": 5,
+      "targetIndex": 1,
+      "undoRedoActions": 30
+    },
+    "Longo": {
+      "checks": {
+        "authoringRestored": true,
+        "glyphPositionsRestored": true,
+        "historyRestored": true,
+        "incrementalEqualsFull": true,
+        "noReplayFailures": true
+      },
+      "edits": 10,
+      "pages": 3,
+      "targetIndex": 0,
+      "undoRedoActions": 30
+    },
+    "linksAndNotes": {
+      "failures": [],
+      "geometryRestored": true,
+      "historyRestored": true,
+      "paragraphs": 14,
+      "reasons": {},
+      "textAndNotesRestored": true
+    },
+    "fixture": {
+      "hyperlinks": 3,
+      "noteReferences": 12
+    },
+    "cursorSelection": {
+      "hitTests": [
+        {
+          "same": true,
+          "steps": 0
+        },
+        {
+          "same": true,
+          "steps": 10
+        },
+        {
+          "same": true,
+          "steps": 40
+        },
+        {
+          "same": true,
+          "steps": 80
+        },
+        {
+          "same": true,
+          "steps": 120
+        }
+      ],
+      "selectedLength": 10,
+      "selectedTenCharacters": true
+    },
+    "zoomUnchanged": true,
+    "reopen": {
+      "savedMarkerReopened": true,
+      "markerRemovedWithNativeKeyboard": true,
+      "restoredOriginalContentAndStyles": true,
+      "nativeStyleIdRemapping": true,
+      "browserKeyboardDriverUnavailable": "Used real WKWebView selection and Backspace instead"
+    },
+    "roundtrip": {
+      "checks": {
+        "word/document.xml": true,
+        "word/styles.xml": true,
+        "word/footnotes.xml": true,
+        "word/endnotes.xml": true,
+        "customProperties": true
+      },
+      "allPassed": true,
+      "byteIdentical": false,
+      "normalizations": [
+        "style IDs and known metadata resolved to style names",
+        "style definition order",
+        "empty separator runs",
+        "native default clear shading with color and none-border color/size/space"
+      ],
+      "defaultSources": [
+        "validation/sources/sdkjs/word/Editor/Serialize2.js:1835",
+        "validation/sources/sdkjs/word/Editor/Styles.js:10528"
+      ]
+    },
+    "reopenedGeometryIdentical": true,
+    "nativeWKSmoke": true
+  },
+  "pdf": {
+    "Ficticio": {
+      "nativePages": 5,
+      "pdfPages": 5,
+      "matchedGlyphCalls": 12505,
+      "missing": 0,
+      "maxXErrorPt": 0.0100677846128292,
+      "maxYErrorPt": 3.000000003794412e-05,
+      "passed": true,
+      "orderedMatching": true,
+      "firstMissing": []
+    },
+    "Longo": {
+      "nativePages": 3,
+      "pdfPages": 3,
+      "matchedGlyphCalls": 8652,
+      "missing": 0,
+      "maxXErrorPt": 0.010050846456721274,
+      "maxYErrorPt": 2.999999992425728e-05,
+      "passed": true,
+      "orderedMatching": true,
+      "firstMissing": []
+    },
+    "WK": {
+      "nativePages": 5,
+      "pdfPages": 5,
+      "matchedGlyphCalls": 12505,
+      "missing": 0,
+      "maxXErrorPt": 0.0100677846128292,
+      "maxYErrorPt": 3.000000003794412e-05,
+      "passed": true,
+      "orderedMatching": true,
+      "firstMissing": []
+    }
+  },
+  "productionScopelPR9": {
+    "productionCommit": "b9a5b9e",
+    "nativeApp": "WKWebView",
+    "template": "Scopel 01 Inicial.dotx",
+    "testedInProtectedCopy": true,
+    "hyphenLimit": 1,
+    "independentComposerToggle": true,
+    "independentOpticalMarginToggle": true,
+    "pdfExports": 4,
+    "pages": 13,
+    "restoredPdfAllGlyphGeometryIdentical": true,
+    "editUndoRedoMarkerRemoved": true,
+    "originalAllZipMembersUnchanged": true,
+    "copyDifference": [
+      "docProps/core.xml"
+    ],
+    "stylePanel404": "old session path reproduced; renewed session and repeated panel reopen passed",
+    "limits": [
+      "No independent coordinate extraction from WKWebView; absolute editor/PDF glyph audit is the prior Chromium/native converter validation",
+      "No new Word/LibreOffice interoperability test"
+    ]
+  },
+  "limitations": [
+    "Long paragraph edit median +1.05ms; Undo median -5.5ms; no quality reduction",
+    "Cold 158-page recalculation 2075.1 -> 2107.5ms; no cold-start speedup claimed",
+    "Reference exceeded added median on fictitious edit in this campaign (18.6/18.4ms); prior passing campaign retained",
+    "First cache-admission trial increased large-document work; rejected and retained locally",
+    "No new Word/LibreOffice interoperability or prolonged soak; formal latency in Chromium, native WK functional/PDF smoke",
+    "Logical cache budget and JS heap guard are not process RSS measurements"
+  ],
+  "productionChanged": false
+}
