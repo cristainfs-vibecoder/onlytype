@@ -1,0 +1,24 @@
+{
+  "restore": {
+    "enabled": true,
+    "installed": true,
+    "revision": "e74f63849ea1cf9cd684d22af32c345d2acfe48739541f7d07de50c44a03a61a"
+  },
+  "verifyRestored": {
+    "enabled": true,
+    "verified": true,
+    "revision": "e74f63849ea1cf9cd684d22af32c345d2acfe48739541f7d07de50c44a03a61a",
+    "glyphPhaseEnabled": false
+  },
+  "enable": {
+    "enabled": true,
+    "installed": true,
+    "revision": "6d14ab9a80fe2c25da8d108ae740703e70d481b9ab930c457594e47923416a63"
+  },
+  "verifyEnabled": {
+    "enabled": true,
+    "verified": true,
+    "revision": "6d14ab9a80fe2c25da8d108ae740703e70d481b9ab930c457594e47923416a63",
+    "glyphPhaseEnabled": true
+  }
+}

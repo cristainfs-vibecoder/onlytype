@@ -1,0 +1,358 @@
+{
+  "before": {
+    "heap": 115574354,
+    "history": -1,
+    "historyPoints": 1,
+    "nativeHistoryBytes": 449252,
+    "nativeObjects": 3887,
+    "pages": 24,
+    "paragraphs": 472,
+    "phase": {
+      "bytes": 0,
+      "entries": 0,
+      "evictions": 0,
+      "hits": 823,
+      "misses": 269,
+      "rejected": 0
+    }
+  },
+  "after": {
+    "heap": 118304795,
+    "history": -1,
+    "historyPoints": 1,
+    "nativeHistoryBytes": 449952,
+    "nativeObjects": 3887,
+    "pages": 24,
+    "paragraphs": 472,
+    "phase": {
+      "bytes": 0,
+      "entries": 0,
+      "evictions": 0,
+      "hits": 823,
+      "misses": 269,
+      "rejected": 0
+    }
+  },
+  "rows": [
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 80,
+        "inputDelay": 1.699999999254942,
+        "interactionId": 5262,
+        "processing": 8.599999997764826,
+        "start": 48748.60000000149
+      },
+      "processingStart": 48751.10000000149,
+      "start": 48748.60000000149,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 44.19999999925494
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 48,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5269,
+        "processing": 0.7000000029802322,
+        "start": 48928.199999999255
+      },
+      "processingStart": 48928.39999999851,
+      "start": 48928.199999999255,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 27.100000001490116
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 48,
+        "inputDelay": 0.10000000149011612,
+        "interactionId": 5276,
+        "processing": 0.5999999977648258,
+        "start": 49046
+      },
+      "processingStart": 49046.199999999255,
+      "start": 49046,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 26
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.09999999776482582,
+        "interactionId": 5283,
+        "processing": 0.5,
+        "start": 49161.300000000745
+      },
+      "processingStart": 49161.5,
+      "start": 49161.300000000745,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 29.199999999254945
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 48,
+        "inputDelay": 0.10000000149011612,
+        "interactionId": 5290,
+        "processing": 0.6000000014901161,
+        "start": 49301.39999999851
+      },
+      "processingStart": 49301.5,
+      "start": 49301.39999999851,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 19.900000002235178
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5297,
+        "processing": 0.5,
+        "start": 49549.60000000149
+      },
+      "processingStart": 49549.800000000745,
+      "start": 49549.60000000149,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 22.5
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5304,
+        "processing": 0.4000000022351742,
+        "start": 49661.699999999255
+      },
+      "processingStart": 49661.89999999851,
+      "start": 49661.699999999255,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 29.5
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 48,
+        "inputDelay": 0.10000000149011612,
+        "interactionId": 5311,
+        "processing": 0.5,
+        "start": 49778.39999999851
+      },
+      "processingStart": 49778.5,
+      "start": 49778.39999999851,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 26.900000002235178
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 24,
+        "inputDelay": 0.09999999776482582,
+        "interactionId": 5318,
+        "processing": 0.6000000014901161,
+        "start": 49901.300000000745
+      },
+      "processingStart": 49901.39999999851,
+      "start": 49901.300000000745,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 20.300000000745055
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5325,
+        "processing": 0.7000000029802322,
+        "start": 50045.699999999255
+      },
+      "processingStart": 50046,
+      "start": 50045.699999999255,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 26.300000000745055
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 48,
+        "inputDelay": 0.10000000149011612,
+        "interactionId": 5332,
+        "processing": 0.5,
+        "start": 50178
+      },
+      "processingStart": 50178.199999999255,
+      "start": 50178,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 27.399999998509884
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5339,
+        "processing": 0.30000000074505806,
+        "start": 50294.699999999255
+      },
+      "processingStart": 50294.89999999851,
+      "start": 50294.699999999255,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 27.300000000745055
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0,
+        "interactionId": 5346,
+        "processing": 0.3999999985098839,
+        "start": 50410.800000000745
+      },
+      "processingStart": 50410.800000000745,
+      "start": 50410.800000000745,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 29.399999998509884
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.09999999776482582,
+        "interactionId": 5353,
+        "processing": 0.4000000022351742,
+        "start": 50545.300000000745
+      },
+      "processingStart": 50545.39999999851,
+      "start": 50545.300000000745,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 26.699999999254945
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 48,
+        "inputDelay": 0.09999999776482582,
+        "interactionId": 5360,
+        "processing": 0.5,
+        "start": 50682.300000000745
+      },
+      "processingStart": 50682.5,
+      "start": 50682.300000000745,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 23
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5367,
+        "processing": 0.4000000022351742,
+        "start": 50795.699999999255
+      },
+      "processingStart": 50795.89999999851,
+      "start": 50795.699999999255,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 26.5
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.09999999776482582,
+        "interactionId": 5374,
+        "processing": 0.4000000022351742,
+        "start": 50911.300000000745
+      },
+      "processingStart": 50911.39999999851,
+      "start": 50911.300000000745,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 28.899999998509884
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5381,
+        "processing": 0.4000000022351742,
+        "start": 51044
+      },
+      "processingStart": 51044.199999999255,
+      "start": 51044,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 28.100000001490116
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 32,
+        "inputDelay": 0.20000000298023224,
+        "interactionId": 5388,
+        "processing": 0.3999999985098839,
+        "start": 51160.39999999851
+      },
+      "processingStart": 51160.60000000149,
+      "start": 51160.39999999851,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 29.5
+    },
+    {
+      "chars": 1,
+      "enabled": false,
+      "eventTiming": {
+        "duration": 48,
+        "inputDelay": 0.1999999992549419,
+        "interactionId": 5395,
+        "processing": 0.3999999985098839,
+        "start": 51278.10000000149
+      },
+      "processingStart": 51278.300000000745,
+      "start": 51278.10000000149,
+      "textRestored": true,
+      "trusted": true,
+      "twoFrames": 27.299999997019768
+    }
+  ]
+}

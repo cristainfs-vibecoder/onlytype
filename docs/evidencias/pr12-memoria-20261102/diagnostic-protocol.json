@@ -1,0 +1,24 @@
+{
+  "hypothesis": "O ensaio original mede inserção formatada repetida, criando classes nativas retidas por TableId/History mesmo após Undo. Comparar com EnterText usado no caminho nativo de keypress; nenhuma limpeza artificial do histórico/GC.",
+  "initialDiagnostic": {
+    "pasteCycles": 100,
+    "typingCycles": 100,
+    "phase": false,
+    "metrics": [
+      "nativeObjectCount",
+      "nativeHistoryBytes",
+      "heap",
+      "geometry",
+      "textUndo"
+    ]
+  },
+  "unchangedLimits": {
+    "heapDriftMiB": 32,
+    "cacheBytes": 8388608,
+    "cacheEntries": 1024,
+    "absoluteHeapBytes": 1073741824,
+    "hostFreePercent": 15
+  },
+  "noProductChanges": true,
+  "deadlineMinutes": 10
+}

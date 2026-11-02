@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { verifyPhaseBridge } from '../extensions/glyph-phase/test.mjs';
-import { assertGlyphPhaseTestRoot } from '../extensions/glyph-phase/install.mjs';
+import { assertGlyphPhaseRoot } from '../extensions/glyph-phase/install.mjs';
 import { installFontFeatures, digest } from '../extensions/font-features/install-core.mjs';
 import '../extensions/glyph-phase/cache.test.mjs';
 
@@ -27,10 +27,11 @@ test('the loader embeds that bridge only after the original WASM memory is ready
   assert.equal(hash(source.replace(block, '')), manifest.originalLoader);
   assert.equal(hash(source), manifest.phaseLoader);
 });
-test('activation is limited to the dedicated test checkout', () => {
-  assert.doesNotThrow(() => assertGlyphPhaseTestRoot('/workspace/ONLYOFFICE-testes/app'));
-  assert.throws(() => assertGlyphPhaseTestRoot('/workspace/ONLYOFFICE'), /testes/);
-  assert.throws(() => assertGlyphPhaseTestRoot('/workspace/other/app'), /testes/);
+test('activation accepts the configured production and dedicated test instances only', () => {
+  assert.doesNotThrow(() => assertGlyphPhaseRoot('/workspace/ONLYOFFICE-testes/app'));
+  assert.doesNotThrow(() => assertGlyphPhaseRoot('/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/'));
+  assert.throws(() => assertGlyphPhaseRoot('/workspace/ONLYOFFICE'), /instância/);
+  assert.throws(() => assertGlyphPhaseRoot('/workspace/other/app'), /instância/);
 });
 
 async function fixture(t) {

@@ -57,7 +57,7 @@ function fixture(linked = false) {
   stored.FontSizeCS = 17;
   stored.BoldCS = true;
   const style = { GetType: () => 'paragraph', ToJSON: () => JSON.stringify({ styleId: 'test', ...(linked ? { link: 'pair' } : {}) }), GetTextPr: () => ({ TextPr: stored.Copy(), Parent: style }), GetParaPr: () => ({}), SetTextPr: value => { stored = value.TextPr.Copy(); writes++; } };
-  const run = (changes, preflight = false) => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Test', styleChanges: changes } } });
+  const run = (changes, preflight = false) => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Test', styleChanges: changes, stylePreview: preflight === 'preview' } } });
   return { run, get stored() { return stored; }, get writes() { return writes; } };
 }
 
@@ -77,6 +77,17 @@ test('script delta changes only the requested native font slot, retaining other 
   assert.equal(f.stored.FontSizeCS, 14);
   assert.equal(f.stored.Lang.Bidi, 1025);
   assert.equal(f.stored.FontFeatures, 'ss02=1');
+});
+
+test('native preview identifies text commits, including resets, without writing the document', () => {
+  const f = fixture(true);
+  const reset = f.run({ textNative: { BoldCS: null } }, 'preview');
+  assert.equal(reset.prepared, true, reset.error);
+  assert.equal(reset.writesText, true);
+  assert.equal(reset.text.BoldCS, undefined);
+  assert.equal(f.run({}, 'preview').writesText, false);
+  assert.equal(f.stored.BoldCS, true);
+  assert.equal(f.writes, 0);
 });
 
 test('script reset removes only the selected slot pair and leaf, preserving explicit defaults elsewhere', () => {
@@ -118,7 +129,7 @@ test('native property reader retains explicit zero ligatures and distinguishes a
   assert.equal(read(native).Ligatures, 15);
 });
 
-test('native delta validates every leaf and linked-pair protection before any commit', () => {
+test('native delta validates every leaf before commit and permits linked styles', () => {
   for (const changes of [
     { textNative: { BoldCS: false, Unknown: true } },
     { textNative: { 'RFonts.CS': { theme: 'invented' } } },
@@ -132,8 +143,14 @@ test('native delta validates every leaf and linked-pair protection before any co
     assert.equal(f.writes, 0);
   }
   const linked = fixture(true);
-  assert.match(linked.run({ textNative: { BoldCS: false } }).error, /vinculado/);
-  assert.equal(linked.writes, 0);
+  assert.equal(linked.run({ textNative: { BoldCS: false, 'Lang.Val': 1046 } }, true).validated, true);
+  assert.equal(linked.writes, 0, 'preflight must remain read-only');
+  assert.equal(linked.run({ textNative: { BoldCS: false, 'Lang.Val': 1046 } }).saved, true);
+  assert.equal(linked.writes, 1);
+  assert.equal(linked.stored.BoldCS, false);
+  assert.equal(linked.stored.Lang.Val, 1046);
+  assert.equal(linked.stored.Lang.Bidi, 1025);
+  assert.equal(linked.stored.FontFeatures, 'ss02=1');
 });
 
 test('native text snapshot reports effective script values and leaf origins without flattening the theme', () => {

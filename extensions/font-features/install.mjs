@@ -8,7 +8,7 @@ import { atomicWrite } from '../../server/files.mjs';
 import { nativeCacheTag } from '../contextual-indent/cache-tag.mjs';
 import { installFontFeatures, digest } from './install-core.mjs';
 import { readRemoteIdentities } from '../contextual-indent/asset-identities.mjs';
-import { assertGlyphPhaseTestRoot, isGlyphPhaseTestRoot } from '../glyph-phase/install.mjs';
+import { assertGlyphPhaseRoot, isGlyphPhaseTestRoot } from '../glyph-phase/install.mjs';
 
 const run = promisify(execFile), root = fileURLToPath(new URL('../../', import.meta.url));
 const testInstance = isGlyphPhaseTestRoot(root);
@@ -91,7 +91,7 @@ try {
   if (mode === 'enable') {
     const manifest = await json(join(assetRoot, 'manifest.json'));
     if (manifest?.version !== '10.0.0-169' || manifest.graphics !== graphics) throw Error('Unknown font build manifest');
-    if (manifest.hashes?.['fonts.js']) assertGlyphPhaseTestRoot(root);
+    if (manifest.hashes?.['fonts.js']) assertGlyphPhaseRoot(root);
     revision = manifest.revision; source = {};
     for (const [n, hash] of Object.entries(manifest.hashes)) {
       source[n] = await readFile(join(assetRoot, n));
