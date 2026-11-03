@@ -5,8 +5,8 @@ import { IconButton } from './shared/components/ui.jsx';
 
 /** Ilha estática do inspetor do Quill: mesma superfície, cabeçalho de 38 px. */
 export function Island({ title, onReset, resetLabel, actions, children, className = '' }) {
-  const { presentation } = useInheritanceScope();
-  if (presentation === 'paragraph') onReset = undefined;
+  const { presentation, enabled } = useInheritanceScope();
+  if (!enabled || presentation === 'paragraph') onReset = undefined;
   return <section className={`inspector-accordion is-open sd-island ${className}`.trim()}>
     {(title || onReset) && <header className="sd-island-head">
       <h3>{title}</h3>
