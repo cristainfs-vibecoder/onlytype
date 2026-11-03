@@ -20,17 +20,17 @@ function fixture(loaded=true) {
 const render=props=>renderToStaticMarkup(React.createElement(ListEditor,props));
 test('no list keeps the single Lista selector and hides level configuration and position',()=>{
  const html=render(fixture(false));
- assert.match(html,/Configurações do Nível/);
+ assert.match(html,/Configurações do nível/);
  assert.match(html,/aria-label="Lista"/);
  assert.doesNotMatch(html,/Texto da numeração|Posição do número|Lista e fonte|Sequência e posição|Mais opções/);
 });
 test('configured numbering keeps pattern and Fonte together and exposes the real native position fields',()=>{
  const html=render(fixture());
  for(const label of ['Texto da numeração','Formato do número','Início do nível','Alinhamento do número','Número em','Início do texto','Após o número'])assert.ok(html.includes('aria-label="'+label+'"'),label);
- assert.match(html,/>Fonte<\/span>/);
+ assert.match(html,/>Fonte do número…<\/span>/);
  assert.doesNotMatch(html,/Fonte…|Família do marcador|Opções avançadas|Mais opções/);
 });
-test('hierarchical lists expose one selected level in a vertical rail without other task groups',()=>{
+test('hierarchical lists expose one selected level in a horizontal group without other task groups',()=>{
  const html=render({...fixture(),list:{id:'list',bindings:[],levels:[{listText:'%1.'},{listText:'%1.%2.'}]},index:1});
  assert.equal((html.match(/aria-label="Editar nível /g)||[]).length,9);
  assert.match(html,/aria-label="Nível em edição"/);
@@ -38,6 +38,6 @@ test('hierarchical lists expose one selected level in a vertical rail without ot
 });
 test('marker font dialog gathers controls without language, level navigation or inner tabs',()=>{
  const html=render({...fixture(),view:'font'});
- for(const label of ['Família do marcador','Tamanho do marcador','Sobrescrito','Subscrito','Sem tachado','Tachado simples','Caixa normal','Maiúsculas','Versaletes','Realce','Fundo do marcador','Espaçamento','Deslocamento'])assert.ok(html.includes('aria-label="'+label+'"'),label);
+ for(const label of ['Família do marcador','Tamanho do marcador','Negrito','Itálico','Sublinhado','Tachado','Posição do marcador','Caixa do marcador','Realce do marcador','Fundo do marcador','Espaçamento','Deslocamento'])assert.ok(html.includes('aria-label="'+label+'"'),label);
  assert.doesNotMatch(html,/Opções da fonte|Idioma|1 de 2|Nível em edição/);
 });

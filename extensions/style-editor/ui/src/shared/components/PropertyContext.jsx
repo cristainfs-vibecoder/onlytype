@@ -6,12 +6,12 @@ import { sourceLabel } from '../../character-inheritance.js';
 // Retains the existing contextual reset on controls whose approved composition
 // has no visible options button. It does not add an inline action or tab stop.
 export function PropertyContext({ label, source, inheritedSource, onInherit, children, allowParagraph = false, disabled = false }) {
-  const { presentation } = useInheritanceScope();
+  const { presentation, enabled } = useInheritanceScope();
   const origin = sourceLabel(source);
   const [open, setOpen] = useState(false);
   const [keyboardAnchor, setKeyboardAnchor] = useState(null);
   const returnFocus = useRef(null);
-  if (presentation === 'paragraph' && !allowParagraph) return children;
+  if (!enabled || presentation === 'paragraph' && !allowParagraph) return children;
   return <InheritanceProperty label={label} source={source} inheritedSource={inheritedSource} onInherit={onInherit}><ContextMenu.Root open={open} onOpenChange={next => setOpen(next)}>
     <ContextMenu.Trigger render={<div role="group" />} className="sd-property-context" tabIndex={-1} aria-label={label + ': ' + origin} title={origin}
       onContextMenu={() => { setKeyboardAnchor(null); returnFocus.current = document.activeElement; }}

@@ -36,13 +36,14 @@ export function NativePreview({ numberingKind, markerFont = false, request, acti
   }, [bounds, pixelsPerMM]);
   const description = state.result?.paragraphs.map(row => [row.number,row.text].filter(Boolean).join(' ')).join('; ');
   const multiplePages = state.result?.pageCount > 1 && !state.result.truncated;
-  return <aside className="sd-preview" aria-label="Prévia">
+  return <aside className="sd-preview-container" aria-label="Prévia"><section className="sd-preview">
     <div className="sd-preview-head"><h3>Prévia</h3></div>
     <div ref={viewport} className="sd-native-preview-scroll" role="region" tabIndex={0} aria-label="Página de prévia" aria-busy={Boolean(state.loading)}>
       <div className="sd-native-paper"><canvas ref={canvas} role="img" aria-label={(description || 'Amostra do estilo renderizada pelo ONLYOFFICE') + (multiplePages ? '; ' + state.result.pageCount + ' páginas' : '')} />
         {!markerFont && bounds && <div aria-hidden="true" className="sd-native-selected-level" style={{ top: bounds.Top * pixelsPerMM, height: Math.max(4, (bounds.Bottom - bounds.Top) * pixelsPerMM) }} />}
       </div>
     </div>
+    </section>
     {!markerFont && (type === 'character' || active === 'tabs' || row || multiplePages) && <div className="sd-summary">
       {type === 'character' && <p>Contexto: {snapshot.paragraphContext?.name || 'parágrafo atual'}</p>}
 
