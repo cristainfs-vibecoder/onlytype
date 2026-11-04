@@ -7,11 +7,14 @@ import { Engine } from './engine.mjs';
 import { Templates } from './templates.mjs';
 import { styleEditorPlugin } from './style-editor.mjs';
 import { FontFeatureCatalog } from './font-features.mjs';
+import { AgentService } from './agent.mjs';
+import { operations, MAX_RESPONSE } from '../shared/agent-contract.mjs';
 import { sign, sameSecret, authenticateCallback, authorizeBrowser } from './security.mjs';
 import { atomicWrite, readJSON, native, formats, failure } from './files.mjs';
 
 const publicAssets = new Map([
   ['/app.mjs', 'text/javascript'],
+  ['/agent-client.mjs', 'text/javascript'],
   ['/theme.js', 'text/javascript'],
   ['/style.css', 'text/css'],
   ['/dark.css', 'text/css'],
@@ -64,6 +67,8 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
   };
   const store = new SessionStore({ root: join(root, 'sessions'), engineRevision, refreshEditors });
   await store.init();
+  const agent = new AgentService({ root: join(root, 'agent'), store });
+  await agent.init();
   const previewSources = new Map();
   const templates = new Templates({ root: join(root, 'templates'), folder: templatesFolder, renderPreview: async source => {
     const key = randomUUID();
@@ -82,7 +87,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
     }
   } });
   let activeCreations = 0;
-  const app = { origin: null, store, server: null };
+  const app = { origin: null, store, agent, server: null };
   const pendingSaves = new Map();
   const syncFonts = () => fonts?.ensure ? fonts.ensure() : fonts?.sync();
   async function save(id) {
@@ -92,7 +97,10 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
       if (ticket.reused) return;
       try {
         const result = await engine.forceSave(store.get(id).key, ticket);
-        if (result.error === 4) await store.noChanges(id, ticket);
+        if (result.error === 4) {
+          await store.noChanges(id, ticket);
+          await agent.confirmCommitted(id).catch(error => console.error(`Registro da API não confirmado (${error.code || 'JOURNAL_FAILED'}); salvamento original preservado.`));
+        }
       } catch (error) {
         await store.commandFailed(id, ticket, error);
         throw error;
@@ -137,6 +145,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
           try {
             const bytes = [2, 6].includes(payload.status) ? await engine.download(payload.url) : undefined;
             await store.accept(id, key, payload, bytes);
+            await agent.confirmCommitted(id).catch(error => console.error(`Registro da API não confirmado (${error.code || 'JOURNAL_FAILED'}); salvamento original preservado.`));
             json(response, { error: 0 });
           } catch (error) {
             await store.commandFailed(id, session.inflight || { sequence: -1 }, error);
@@ -147,6 +156,41 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
       }
       if (!hostAllowed) throw failure('HOST', 'Use o endereço local do ONLYOFFICE.', 403);
+      if (parts[0] === 'api' && parts[1] === 'agent' && parts[2] === 'v1') {
+        agent.authorize(request, app.origin);
+        const reply = (value, status = 200) => {
+          if (Buffer.byteLength(JSON.stringify(value)) > MAX_RESPONSE) throw failure('RESULT_SIZE', 'Reduza o intervalo da consulta.', 413);
+          json(response, value, status);
+        };
+        if (parts.length === 4 && parts[3] === 'documents' && request.method === 'GET') {
+          const all = agent.documents(app.origin);
+          const from = Math.max(0, Number(url.searchParams.get('from')) || 0);
+          const limit = Math.max(1, Math.min(50, Number(url.searchParams.get('limit')) || 20));
+          reply({ documents: all.slice(from, from + limit), total: all.length, next: from + limit < all.length ? from + limit : null }); return;
+        }
+        if (parts.length === 5 && parts[3] === 'documents' && parts[4] === 'open' && request.method === 'POST') {
+          const requested = await bodyJSON(request);
+          if (Object.keys(requested).some(key => key !== 'path')) throw failure('INVALID_ARGUMENT', 'Informe somente o caminho do arquivo.');
+          await syncFonts();
+          const session = await store.open(requested.path);
+          reply({ ...store.status(session.id), url: `${app.origin}/?document=${session.id}`, ready: false }); return;
+        }
+        if (parts.length === 6 && parts[3] === 'documents') {
+          const id = parts[4], action = parts[5];
+          if (action === 'capabilities' && request.method === 'GET') {
+            reply(agent.capabilities(id)); return;
+          }
+          if (action === 'queries' && request.method === 'POST') { reply(await agent.query(id, await bodyJSON(request))); return; }
+          if (action === 'commands' && request.method === 'POST') { reply(await agent.submit(id, await bodyJSON(request), request.headers['idempotency-key']), 202); return; }
+        }
+        if (parts[3] === 'commands' && parts[4]) {
+          if (parts.length === 5 && request.method === 'GET') {
+            reply(url.searchParams.get('wait') === 'true' ? await agent.wait(parts[4]) : agent.command(parts[4])); return;
+          }
+          if (parts.length === 6 && parts[5] === 'save' && request.method === 'POST') { await bodyJSON(request); reply(await agent.resumeSave(parts[4]), 202); return; }
+        }
+        throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
+      }
       if (url.pathname === '/api/font-features' && request.method === 'GET') {
         if (request.headers.origin === engine.origin) {
           response.setHeader('access-control-allow-origin', engine.origin);
@@ -175,6 +219,26 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         return;
       }
       authorizeBrowser(request, { origin: app.origin, secret });
+      if (parts[0] === 'api' && parts[1] === 'agent-internal' && parts[2] === 'executors' && parts.length === 5) {
+        const editorId = parts[3], token = request.headers['x-onlyoffice-executor'];
+        const executor = agent.editor(editorId, token || '');
+        if (parts[4] === 'ready' && request.method === 'POST') {
+          const body = await bodyJSON(request);
+          if (!Array.isArray(body.capabilities) || body.capabilities.length > 100 || body.capabilities.some(name => !Object.hasOwn(operations, name))) throw failure('INVALID_ARGUMENT', 'Capacidades inválidas.');
+          executor.capabilities = body.capabilities;
+          json(response, { ready: true }); return;
+        }
+        if (parts[4] === 'events' && request.method === 'GET') {
+          const disconnect = agent.connect(editorId, token, value => response.write(`data: ${JSON.stringify(value)}\n\n`));
+          response.writeHead(200, { 'content-type': 'text/event-stream', 'connection': 'keep-alive', 'x-accel-buffering': 'no' });
+          response.write(': connected\n\n');
+          const heartbeat = setInterval(() => response.write(': keepalive\n\n'), 25000); heartbeat.unref();
+          response.on('close', () => { clearInterval(heartbeat); disconnect(); });
+          return;
+        }
+        if (parts[4] === 'results' && request.method === 'POST') { await agent.result(editorId, token, await bodyJSON(request)); json(response, { accepted: true }); return; }
+        throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
+      }
       if (url.pathname === '/api/open' && request.method === 'POST') {
         const { path } = await bodyJSON(request);
         await syncFonts();
@@ -283,8 +347,17 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
               goback: { url: app.origin, text: 'Arquivos locais', requestClose: true } } } };
         const stylePlugin = await styleEditorPlugin(root, session, engine.origin);
         if (stylePlugin) config.editorConfig.plugins = stylePlugin;
+        const automation = await agent.plugin(session, app.origin, engine.origin);
+        if (automation) {
+          const existing = config.editorConfig.plugins || {};
+          config.editorConfig.plugins = { ...existing,
+            pluginsData: [...(existing.pluginsData || []), ...automation.config.pluginsData],
+            autostart: [...(existing.autostart || []), ...automation.config.autostart],
+            options: { ...(existing.options || {}), ...automation.config.options },
+          };
+        }
         config.token = sign(config, jwtSecret);
-        json(response, { config, state: store.status(id), engineOrigin: engine.origin });
+        json(response, { config, state: store.status(id), engineOrigin: engine.origin, ...(automation ? { automation: automation.bootstrap } : {}) });
         return;
       }
       if (action === 'dirty' && request.method === 'POST') { json(response, await store.dirty(id)); return; }
@@ -306,6 +379,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
     }
   });
   app.server.requestTimeout = 180000;
+  app.server.on('close', () => agent.close());
   app.listen = async (port = 4319) => {
     await new Promise((resolve, reject) => {
       app.server.once('error', reject);

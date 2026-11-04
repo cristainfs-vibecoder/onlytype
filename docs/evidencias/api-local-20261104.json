@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-04",
+  "base": "46b17639d158da041cebbcfd1083525153b60671",
+  "portableCandidate": "e068d8de11c580e9",
+  "portableSourceSha256": {
+    "extensions/agent-editor/build.mjs": "b8cdd03d8e70e555300623937c5297f3cfcfcb62638a7a60970744d51e446ae9",
+    "extensions/agent-editor/native-common.js": "9ea88d8bf67cb0040cdce3c3ec4aea4fde5199c2e1dc2cc3a927c716afc357ef",
+    "extensions/agent-editor/native-objects.js": "51e1352b80d865f0402d3291e266a9015f10399bd63f28f4d0db1cdbbd1ab28a",
+    "extensions/agent-editor/native-query.js": "a6c3508aaac4e7ffc1a15f2314484968dc8518611cfcc3294e2da70b84769ff3",
+    "extensions/agent-editor/native-styles.js": "b97b7eb4342aec6a13c5e9bb0818c83b50d78e73a68bbcdbee85c67ee016cf3e",
+    "extensions/agent-editor/native-text.js": "860f860f987bde9b2a0fe752a06bf70e6b191d080ce241ef86ec1ac8204bab1e",
+    "extensions/agent-editor/plugin.js": "75c02452078e8a85369a3de75beda97f0b0e5be91ca1c40f073d7edff82a31d7",
+    "public/agent-client.mjs": "3ca49daccf990760eb549afaef055a5f1309ee21d13a4ddf355788f2634d8823",
+    "public/app.mjs": "9196817bd54ea635628dff5cee1483e22195e7312fc368340da037c2b407b75b",
+    "scripts/agent-plugin.mjs": "9f01ccae8af742342b78e8f4ba9e7c00cfac3105f4a07905ec7b011225702016",
+    "server/agent.mjs": "1a3efa56eba81e0f372606a312e7c2901fafddc62ef3db03cc9e9e0974ce15bf",
+    "server/app.mjs": "ff055ca40ac5066fa770938fc1c57d54f96622c89bfe96a5ee154854ce7c963c",
+    "server/main.mjs": "09691023cf0c0c008605844dca33a0be9e68ca1a2552dd5b803181c7e266525c",
+    "shared/agent-contract.mjs": "7c8b2fd404b77bf40022ef7d74ecb227381dba21ec3f2201c26e269ea32746f0",
+    "shared/agent-fingerprint.mjs": "f4ec407ec48f15d5f7fd3f034b799bb78b2f83f0a0a34c187a5ea06a0fba10c6",
+    "shared/agent-range.mjs": "a8a722817a7de78863015ff65054fbaa70075a1afa0df9be9bcd1a79dcb02991",
+    "shared/agent-table.mjs": "1d7e5b970fbed43fc57515f02b4ce956ba4bd932800f585ab673b19e7d5a5676",
+    "tests/agent-api.test.mjs": "b9a0de529bfc5f2730106751dd1336405ce3b093c0fee7dccff456f3283d002f",
+    "tests/agent-client.test.mjs": "35918c7724a743563942efa7ab2d22c8289cb13b7dd71fc39ccef8336b993a21",
+    "tests/agent-editor.e2e.mjs": "aba92f067116f1f553a2d62aec1f3cf63c77a915bd1eb2b1732212cd1b0cbc3f",
+    "tests/agent-history.e2e.mjs": "cd31d79a9e35a8dade5c7cca4936e7e831a6fd9fe0943bf37f411f3b8812a215",
+    "tests/agent-live-mcp.e2e.mjs": "df6f904d49e3ab6e96f217b91e81740cbfa407ffd20f203b68455ef940dcb4bd",
+    "tests/agent-mcp.test.mjs": "8e7ec238a679f40ce48dda760b0ba6339505c42aad6bedf79bdd46d5e13bfc26",
+    "tests/agent-native.test.mjs": "cdc4ae17d05dba732173c42a0c45cfe9e11f48c355f756e38b493b5a80cf5598",
+    "tests/agent-range.test.mjs": "8d4f6f97b46efe62eb5e72b00697e6c502b3d6109f71ae192195c596e1da8480",
+    "tools/onlyoffice-mcp/package-lock.json": "25074c780c8eded71dce902812c848a6484336c8c8279c31a0cd5dc6324bf062",
+    "tools/onlyoffice-mcp/package.json": "566c2abfd9c0ae66847f74196a3459a1760c4c63248e563b75b826a7e24c3cc9",
+    "tools/onlyoffice-mcp/server.mjs": "934b0e7e2317f350027130420e1c92158b82a7275d6c2812b9dcc70ecc7fdc8a"
+  },
+  "nativePluginRevision": "dff6357d36d91e84",
+  "engineVersion": "10.0.0-169",
+  "verification": {
+    "portableTests": {
+      "tests": 104,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "testFiles": [
+        "tests/agent-api.test.mjs",
+        "tests/agent-client.test.mjs",
+        "tests/agent-mcp.test.mjs",
+        "tests/agent-native.test.mjs",
+        "tests/agent-range.test.mjs",
+        "tests/sessions.test.mjs",
+        "tests/security.test.mjs",
+        "tests/session-presence.test.mjs",
+        "tests/autosave-client.test.mjs",
+        "tests/document-integrity.test.mjs",
+        "tests/templates.test.mjs",
+        "tests/native-files.test.mjs"
+      ],
+      "sourceFilesChecked": 37,
+      "method": "Fontes preparados verificados no índice e usados na mesma raiz de testes; dois arquivos temporariamente substituídos e restaurados byte a byte, sem reiniciar serviços."
+    },
+    "localProfileSuite": {
+      "tests": 882,
+      "passed": 882,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Perfil completo local de testes; evidência complementar, não equivalência integral ao commit portátil."
+    },
+    "nativeEditor": {
+      "expandedSavedOperations": 23,
+      "mcpSavedOperations": 7,
+      "mcpDiscoveredTools": 35,
+      "nativeUndoRedoPhases": 8,
+      "dotxTemplatePreserved": true,
+      "readWithoutDirtyOrHistory": true,
+      "trackChangesExactInsSobDelPara": true,
+      "externalBoldParagraphPreserved": true,
+      "freshBridgeMcpSaveDurableJournalAndIdempotency": true,
+      "provenance": "Fontes do plugin/runtime idênticos à candidata validada. No adaptador, somente o fallback da URL foi ajustado; chamadas de testes mantêm ONLYOFFICE_URL explícito."
+    }
+  },
+  "limits": [
+    "Sem soak ou certificação da sincronização remota do iCloud.",
+    "Desempenho: duas amostras por modo, sem inferência estatística.",
+    "Catálogo da conversa já aberta pode exigir reconexão do MCP."
+  ],
+  "productionUpdated": false,
+  "concurrentLocalChangesIncluded": false
+}
