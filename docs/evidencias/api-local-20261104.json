@@ -1,7 +1,7 @@
 {
   "date": "2026-11-04",
   "base": "46b17639d158da041cebbcfd1083525153b60671",
-  "portableCandidate": "e068d8de11c580e9",
+  "portableCandidate": "766996b7d016b313",
   "portableSourceSha256": {
     "extensions/agent-editor/build.mjs": "b8cdd03d8e70e555300623937c5297f3cfcfcb62638a7a60970744d51e446ae9",
     "extensions/agent-editor/native-common.js": "9ea88d8bf67cb0040cdce3c3ec4aea4fde5199c2e1dc2cc3a927c716afc357ef",
@@ -13,7 +13,7 @@
     "public/agent-client.mjs": "3ca49daccf990760eb549afaef055a5f1309ee21d13a4ddf355788f2634d8823",
     "public/app.mjs": "9196817bd54ea635628dff5cee1483e22195e7312fc368340da037c2b407b75b",
     "scripts/agent-plugin.mjs": "9f01ccae8af742342b78e8f4ba9e7c00cfac3105f4a07905ec7b011225702016",
-    "server/agent.mjs": "1a3efa56eba81e0f372606a312e7c2901fafddc62ef3db03cc9e9e0974ce15bf",
+    "server/agent.mjs": "4741bfe409c9b135dca49cfcaa7d497da055b09a88aa7c2296cc9292c10420c5",
     "server/app.mjs": "ff055ca40ac5066fa770938fc1c57d54f96622c89bfe96a5ee154854ce7c963c",
     "server/main.mjs": "09691023cf0c0c008605844dca33a0be9e68ca1a2552dd5b803181c7e266525c",
     "shared/agent-contract.mjs": "7c8b2fd404b77bf40022ef7d74ecb227381dba21ec3f2201c26e269ea32746f0",
@@ -30,14 +30,15 @@
     "tests/agent-range.test.mjs": "8d4f6f97b46efe62eb5e72b00697e6c502b3d6109f71ae192195c596e1da8480",
     "tools/onlyoffice-mcp/package-lock.json": "25074c780c8eded71dce902812c848a6484336c8c8279c31a0cd5dc6324bf062",
     "tools/onlyoffice-mcp/package.json": "566c2abfd9c0ae66847f74196a3459a1760c4c63248e563b75b826a7e24c3cc9",
-    "tools/onlyoffice-mcp/server.mjs": "934b0e7e2317f350027130420e1c92158b82a7275d6c2812b9dcc70ecc7fdc8a"
+    "tools/onlyoffice-mcp/server.mjs": "934b0e7e2317f350027130420e1c92158b82a7275d6c2812b9dcc70ecc7fdc8a",
+    "tests/agent-lifecycle.test.mjs": "af7de32d882f743384e76ce1fa7d8042ca3b5fb6ad6a1c2c9f334d2b12a9f0bb"
   },
   "nativePluginRevision": "dff6357d36d91e84",
   "engineVersion": "10.0.0-169",
   "verification": {
     "portableTests": {
-      "tests": 104,
-      "passed": 104,
+      "tests": 110,
+      "passed": 110,
       "failed": 0,
       "skipped": 0,
       "testFiles": [
@@ -52,14 +53,15 @@
         "tests/autosave-client.test.mjs",
         "tests/document-integrity.test.mjs",
         "tests/templates.test.mjs",
-        "tests/native-files.test.mjs"
+        "tests/native-files.test.mjs",
+        "tests/agent-lifecycle.test.mjs"
       ],
-      "sourceFilesChecked": 37,
+      "sourceFilesChecked": 38,
       "method": "Fontes preparados verificados no índice e usados na mesma raiz de testes; dois arquivos temporariamente substituídos e restaurados byte a byte, sem reiniciar serviços."
     },
     "localProfileSuite": {
-      "tests": 882,
-      "passed": 882,
+      "tests": 888,
+      "passed": 888,
       "failed": 0,
       "skipped": 0,
       "scope": "Perfil completo local de testes; evidência complementar, não equivalência integral ao commit portátil."
@@ -83,5 +85,62 @@
     "Catálogo da conversa já aberta pode exigir reconexão do MCP."
   ],
   "productionUpdated": false,
-  "concurrentLocalChangesIncluded": false
+  "concurrentLocalChangesIncluded": false,
+  "stabilityCorrections": {
+    "priorHead": "fddcb6e3a1481547f545bcea4a2ccc3e37d8f929",
+    "regressionTests": 6,
+    "redBeforeFix": 6,
+    "greenAfterFix": 6,
+    "independentTargetedTests": 20,
+    "editorRecordsAfter4000Cycles": 0,
+    "bootstrapConnectionDeadlineSeconds": 180,
+    "confirmedSaveNotRedispatched": true,
+    "retryDisconnectControlledWithoutTimer": true,
+    "durableIdempotencyPreserved": true,
+    "scope": "Somente ciclo de vida de executores e retomada de salvamento; plugin/motor sem alteração.",
+    "heapAfterGcCheckpoints": [
+      {
+        "cycles": 1000,
+        "retainedEditors": 0,
+        "heapDeltaMiB": 0.195281982421875
+      },
+      {
+        "cycles": 2000,
+        "retainedEditors": 0,
+        "heapDeltaMiB": 0.1546630859375
+      },
+      {
+        "cycles": 3000,
+        "retainedEditors": 0,
+        "heapDeltaMiB": 0.15612030029296875
+      },
+      {
+        "cycles": 4000,
+        "retainedEditors": 0,
+        "heapDeltaMiB": 0.1494903564453125
+      }
+    ],
+    "nativeAfterBridgeRestart": {
+      "readQueries": 100,
+      "savedWrites": 20,
+      "idempotentRetries": 20,
+      "paragraphsChecked": 122,
+      "nativeUndoRedo": true,
+      "saveReopenXmlExact": true
+    },
+    "apiLatencyMs": {
+      "query": {
+        "n": 100,
+        "median": 7.851,
+        "min": 6.828,
+        "max": 89.062
+      },
+      "write_save": {
+        "n": 20,
+        "median": 2147.025,
+        "min": 2063.185,
+        "max": 2679.509
+      }
+    }
+  }
 }

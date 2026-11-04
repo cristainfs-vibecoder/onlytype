@@ -59,7 +59,11 @@ export class AgentService {
   bootstrap(session, hostOrigin, engineOrigin) {
     const editor = {editorId:randomUUID(),epoch:randomUUID(),nonce:randomBytes(32).toString('hex'),token:randomBytes(32).toString('hex'),documentId:session.id,key:session.key,hostOrigin,engineOrigin,capabilities:Object.keys(operations)};
     this.editors.set(editor.editorId,editor);
-    return {...editor};
+    const bootstrap={...editor};
+    // A configuration request can be abandoned before the page opens its SSE.
+    editor.bootstrapTimer=setTimeout(()=>this.disconnect(editor.editorId),180000);
+    editor.bootstrapTimer.unref();
+    return bootstrap;
   }
   editor(id, token) {
     const editor = this.editors.get(id);
@@ -71,12 +75,14 @@ export class AgentService {
     const editor = this.editor(id,token);
     if (editor.send) throw failure('EXECUTOR_CONNECTED','Esta instância já está conectada.',409);
     if (editor.retired) throw failure('STALE_EXECUTOR','A conexão foi encerrada. Reabra o documento para reconectar.',409);
+    clearTimeout(editor.bootstrapTimer); delete editor.bootstrapTimer;
     editor.send = send;
     return () => this.disconnect(id);
   }
   disconnect(id) {
     const editor = this.editors.get(id);
-    if (!editor || !editor.send) return;
+    if (!editor) return;
+    clearTimeout(editor.bootstrapTimer); this.editors.delete(id);
     editor.send = null; editor.retired = true;
     for (const query of this.queries.values()) if (query.editorId === id) query.reject(failure('EDITOR_OFFLINE','O editor desconectou.',409));
     return Promise.all([...this.jobs.values()].filter(job=>job.editorId===id&&!finished(job)).map(job=>this.expire(job,'EDITOR_OFFLINE').catch(()=>{})));
@@ -224,8 +230,15 @@ export class AgentService {
     const editor=this.select(job.documentId,job.editorId);
     if (editor.key !== job.key) throw failure('STALE_EXECUTOR','A geração do documento mudou.',409);
     if (job.save !== 'pending') {
-      job.save='pending'; await this.persist(job); this.arm(job,75000);
-      editor.send({kind:'save',id:job.id,epoch:editor.epoch,deadline:Date.now()+60000});
+      job.save='pending'; await this.persist(job);
+      // Disconnect or physical confirmation can finish this save during I/O.
+      if(job.save!=='pending')return this.command(id);
+      try {
+        const current=this.select(job.documentId,job.editorId);
+        if(current!==editor||current.key!==job.key)throw failure('STALE_EXECUTOR','A conexão do documento mudou.',409);
+        this.arm(job,75000);
+        current.send({kind:'save',id:job.id,epoch:current.epoch,deadline:Date.now()+60000});
+      } catch(error) {await this.expire(job,error.code||'EDITOR_OFFLINE');}
     }
     return this.command(id);
   }
@@ -259,6 +272,8 @@ export class AgentService {
     return {bootstrap,config:{pluginsData:[`${engineOrigin}/sdkjs-plugins/local-agent-editor/config.json?v=${state.revision}`],autostart:[AGENT_GUID],options:{[AGENT_GUID]:{editorId:bootstrap.editorId,epoch:bootstrap.epoch,nonce:bootstrap.nonce,hostOrigin,documentId:session.id}}}};
   }
   close() {
+    for(const editor of this.editors.values())clearTimeout(editor.bootstrapTimer);
+    this.editors.clear();
     for(const timer of this.timers.values())clearTimeout(timer);
     this.timers.clear();
     for(const query of this.queries.values())query.reject(failure('EDITOR_OFFLINE','A ponte encerrou.',503));
