@@ -1,0 +1,88 @@
+function agentContext(api, packet) {
+  const fail=(code,message)=>{throw Object.assign(Error(message),{code});};
+  if (!packet || packet.deadline < Date.now()) fail('EXPIRED','O pedido expirou antes da execução.');
+  const document=api.GetDocument(), request=packet.request;
+  let changed=false;
+  const kind=object=>object?.GetClassType?.();
+  const noteList=type=>{
+    const method=type==='footnote' ? 'GetFootnotesFirstParagraphs':'GetEndNotesFirstParagraphs';
+    if(typeof document[method]!=='function')fail('UNSUPPORTED_OPERATION','Notas indisponíveis nesta versão.');
+    return document[method]().map(paragraph=>paragraph.GetParent());
+  };
+  const commentData=comment=>({id:comment.GetId(),text:comment.GetText(),author:comment.GetAuthorName(),quote:comment.GetQuoteText(),resolved:comment.IsSolved(),replies:Array.from({length:comment.GetRepliesCount()},(_,i)=>{const reply=comment.GetReply(i);return {text:reply.GetText(),author:reply.GetAuthorName()};})});
+  const styles=()=>document.GetAllStyles().map(style=>({name:style.GetName(),type:style.GetType(),definition:style.ToJSON()}));
+  const resolve=path=>{
+    let object=document;
+    for(let i=0;i<path.length;i++) {
+      const part=path[i];
+      if(part==='footnote'||part==='endnote')object=noteList(part)[path[++i]];
+      else if(part==='cell')object=object.GetCell(path[++i],path[++i])?.GetContent();
+      else if(part==='style')object=document.GetStyle(path[++i]);
+      else if(part==='styles')object={GetClassType:()=> 'styles',ToJSON:()=>JSON.stringify(styles())};
+      else if(part==='comment')object=document.GetCommentById(path[++i]);
+      else if(Number.isInteger(part))object=object?.GetElement?.(part);
+      else fail('INVALID_TARGET','Localização de alvo inválida.');
+      if(!object)fail('STALE_TARGET','O alvo não está mais nesta localização. Leia novamente.');
+    }
+    return object;
+  };
+  const snapshot=object=>kind(object)==='comment' ? JSON.stringify(commentData(object)) : object.ToJSON?.() ?? JSON.stringify(object.GetText?.() || '');
+  const signature=(object,path)=>fingerprint(JSON.stringify([path,object.GetInternalId?.() ?? object.GetId?.() ?? '',snapshot(object),object.GetStyle?.()?.ToJSON?.() ?? '']));
+  const reference=(object,path)=>({epoch:packet.epoch,path,fingerprint:signature(object,path),...(object.GetInternalId ? {nativeId:object.GetInternalId()}: {})});
+  const target=()=>{
+    const target=request.target;
+    if(!target || target.epoch!==packet.epoch)fail('STALE_TARGET','Leia o alvo novamente nesta sessão.');
+    const object=resolve(target.path);
+    if(target.nativeId && target.nativeId!==object.GetInternalId?.() || signature(object,target.path)!==target.fingerprint)fail('STALE_TARGET','O conteúdo ou a formatação do alvo mudou. Leia novamente.');
+    return object;
+  };
+  const text=object=>{
+    const value=object.GetText?.({ParaSeparator:'',NewLineSeparator:'\n',Numbering:false}) ?? object.GetRange?.()?.GetText?.({Numbering:false}) ?? '';
+    if(kind(object)!=='paragraph')return value;
+    return object.GetParentTableCell?.()?value.replace(/(?:\r\n|\t)$/,''):value.replace(/\r\n$/,'');
+  };
+  const plain=object=>{
+    let value;try{value=JSON.parse(object.ToJSON());}catch{return false;}
+    const visit=node=>{
+      if(node===null||typeof node!=='object')return true;
+      if(Array.isArray(node))return node.every(visit);
+      if(node.type && !['paragraph','run','endRun','text','tab','break','lineBreak','space'].includes(node.type))return false;
+      if(node.footnotes?.length||node.endnotes?.length)return false;
+      return (!node.content || visit(node.content));
+    };
+    return kind(object)==='paragraph' && visit(value);
+  };
+  const paragraph=object=>{if(kind(object)!=='paragraph')fail('INVALID_TARGET','Escolha um parágrafo.');return object;};
+  const range=(object,start,end)=>{
+    paragraph(object);
+    if(!plain(object))fail('PROTECTED_CONTENT','Este parágrafo contém campos, notas ou objetos. A edição simples não os remove implicitamente.');
+    const content=text(object);
+    if(start<0||end<start||end>content.length)fail('INVALID_RANGE','O intervalo está fora do texto.');
+    for(const offset of [start,end])if(offset>0 && /[\uD800-\uDBFF]/.test(content[offset-1]) && /[\uDC00-\uDFFF]/.test(content[offset]||''))fail('INVALID_RANGE','O intervalo divide um caractere Unicode.');
+    const native=nativeOffsets(JSON.parse(object.ToJSON()),start,end);
+    const value=object.GetRange(native.start,native.end);
+    if(!value)fail('INVALID_RANGE','O editor não disponibilizou este intervalo.');
+    return value;
+  };
+  const mutate=fn=>{
+    let value;
+    try{value=fn();}catch(error){if(!changed)error.uncertain=true;throw error;}
+    if(value===false||value===null)fail('NATIVE_REJECTED','O editor recusou a alteração.');
+    changed=true;return value;
+  };
+  const block=(object,path,offset=0)=>{
+    const content=text(object);
+    return {kind:kind(object),text:content.slice(offset,offset+4096),offset,totalLength:content.length,nextOffset:content.length>offset+4096 ? offset+4096:null,
+      ...(object.GetStyle ? {style:object.GetStyle()?.GetName?.()}:{}),target:reference(object,path),
+      ...(kind(object)==='table'?{rows:object.GetRowsCount(),columns:object.GetColumnsCount()}:{}),
+      ...(kind(object)==='paragraph'?{protected:!plain(object)}:{})};
+  };
+  return {api,packet,request,document,fail,kind,noteList,commentData,styles,resolve,reference,target,text,plain,paragraph,range,mutate,block,
+    finish:data=>({execution:'applied',changed,data}),error:error=>({execution:changed?'partial':error.uncertain?'unknown':'rejected',changed,error:{code:error.code||'NATIVE_ERROR',message:String(error.message||error).slice(0,1000)}})};
+}
+
+function agentRun(handler) {
+  let context;
+  try { context=agentContext(Api,Asc.scope.agentRequest);return handler(context); }
+  catch(error) {return context ? context.error(error):{execution:'rejected',changed:false,error:{code:error.code||'NATIVE_ERROR',message:String(error.message||error)}};}
+}
