@@ -52,8 +52,10 @@ function registerChanges() {
   changes = changes.catch(() => {}).then(() => api(`documents/${id}/dirty`, {})).then(next => {
     unregisteredChanges = false;
     render(next);
+    return next;
   });
   changes.catch(error => message(error.message));
+  return changes;
 }
 async function saveOriginal() {
   if (!id) return;
@@ -363,6 +365,8 @@ if (!id) {
 } else {
   try {
     const configured = await api(`documents/${id}/config`);
+    const automation = configured.automation ? (await import('./agent-client.mjs')).createAgentClient({ bootstrap: configured.automation,
+      engineOrigin: configured.engineOrigin, registerChanges, saveOriginal, onError: error => message(error.message) }) : null;
     render(configured.state);
     element('welcome').hidden = true;
     element('workspace').hidden = false;
@@ -378,7 +382,7 @@ if (!id) {
         } else if (state.pending) scheduleSave();
         render(state);
       },
-      onDocumentReady: () => { documentReady = true; if (state.pending) scheduleSave(); },
+      onDocumentReady: () => { documentReady = true; automation?.start(); if (state.pending) scheduleSave(); },
       onRequestClose: action(leave),
       onError: event => message(`O editor informou um erro: ${event.data?.errorDescription || event.data?.errorCode || 'verifique a conexão local'}. O original foi preservado.`),
     };

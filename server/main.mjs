@@ -12,6 +12,8 @@ const verifiedEngine = JSON.parse((await promisify(execFile)(process.execPath, [
 if (!verifiedEngine.verified || verifiedEngine.recoveryRequired) throw Error('Confira ou recupere os assets do motor antes de iniciar a ponte.');
 const engineState = await readFile(new URL('../data/contextual-indent/state.json', import.meta.url), 'utf8').then(JSON.parse).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
 const engineRevision = revisionForEngine(engineState);
+await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/agent-plugin.mjs', import.meta.url)), 'sync'], { timeout: 30000 })
+  .catch(error => console.error(`Edição assistida indisponível: ${error.message}`));
 
 await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/style-editor.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Extensão de estilos indisponível: ${error.message}`));

@@ -987,3 +987,65 @@ Preparação do PR:279testes direcionados aprovados com146arquivos de código/da
 O checkbox “Sem fundo” envia somente a ativação/desativação. O comando da integração aceita `none:false` como ativação da cópia nativa, preservando padrões importados e cores sem inferir o padrão pela densidade aproximada da interface. `none:true` continua exclusivo. O refresh após Aplicar preserva o nível de numeração escolhido; carregar outro estilo continua inicializando no nível vinculado. Sem mudança do SDK ou dependência nova.
 
 Candidata e76d2667f924f5d3/painel 5ea3c649bccc4dbc: 20 testes focados, 285 testes portáteis com 146 dependências conferidas e 860 testes no perfil local completo passaram. Na instância de testes, amostras fictícias confirmaram os fundos de parágrafo, caractere e marcador; padrão diagonal e cores preservados após desligar/religar; aplicações consecutivas no nível 3 com vínculo no nível 1; Desfazer/Refazer e salvar/reimportar DOCX. Reconferência independente sem achados remanescentes no escopo. A aba original foi preservada e as abas temporárias encerradas. [Evidências e limites](evidencias/menu-editorial-regressoes-20261102.json). Produção não atualizada.
+
+
+### API local e MCP de edição — candidata de 04/11/2026
+
+Implementação na instância única de testes, `http://localhost:4351`, motor `http://localhost:8102`, contêiner `onlyoffice-desktop-test`, SDK `10.0.0-169`. Produção na porta 4319 não recebeu estas alterações. A candidata acrescenta API HTTP, plugin dedicado sem janela e adaptador MCP stdio. O motor continua responsável pelo documento, seleção, histórico e paginação; não há novo patch no SDK, cópia permanente do conteúdo ou polling de documento. O host recebe pedidos por SSE, encaminha ao plugin por `postMessage` validando origem/janela/nonce e reutiliza `registerChanges`/`saveOriginal`.
+
+#### Instalação e conexão
+
+O adaptador usa `http://127.0.0.1:4319` por padrão; `ONLYOFFICE_URL` seleciona explicitamente a ponte de testes. Na raiz da instalação, `npm --prefix tools/onlyoffice-mcp ci` prepara o adaptador isolado (SDK oficial `@modelcontextprotocol/server` 2.4.0 e Zod; o pacote client é dependência de desenvolvimento para os testes). A ponte e o plugin não recebem dependências de execução novas. `node scripts/agent-plugin.mjs enable` instala somente os assets do plugin; `sync`, `status` e `disable` conservam o mecanismo existente. O instalador identifica o contêiner pelo acionador desta instalação e recusa outra versão do motor. Desativar retira o plugin das próximas aberturas; abas existentes devem ser encerradas normalmente. Não recarregar documentos com pendências.
+
+O servidor `onlyoffice-testes` foi registrado no Codex com comando Node apontando para `tools/onlyoffice-mcp/server.mjs`, `ONLYOFFICE_URL=http://localhost:4351`, `ONLYOFFICE_DATA` da instância de testes e prazo de ferramenta de 90 segundos. Não há segredo na configuração do Codex: ele é lido em execução de `data/agent/credentials.json`, modo 0600. Esse segredo é separado do cookie da interface e do JWT do motor. A lista de ferramentas de uma conversa já aberta pode exigir reconexão do MCP; a configuração por si só não comprova descoberta nem chamada.
+
+#### Contrato HTTP
+
+Base `/api/agent/v1`, acesso exclusivamente local com `Authorization: Bearer TOKEN`. Não imprimir nem colocar o token em URL, histórico do shell ou documentação. Pedidos têm limite de 64 KiB. Consultas devem ser paginadas; retornos grandes recebem `RESULT_SIZE` para reduzir `limit`/intervalo, mantendo a conexão utilizável.
+
+| Método e recurso | Resultado |
+| --- | --- |
+| `GET /documents?from=0&limit=20` | Sessões abertas ou com pendências, seus IDs, URLs e executores conectados. |
+| `POST /documents/open`, `{path}` | Sessão e URL de um caminho absoluto; abrir essa URL no navegador interno para conectar o editor. |
+| `GET /documents/:id/capabilities` | Operações, parâmetros e capacidades de cada executor conectado. |
+| `POST /documents/:id/queries` | Consulta tipada `read`, `selection`, `search`, `styles`, `table`, `notes` ou `comments`. |
+| `POST /documents/:id/commands` | Operação tipada; exige cabeçalho `Idempotency-Key` estável de 8 a 128 caracteres. |
+| `GET /commands/:id?wait=true` | Estado, com espera por conclusão sem repetir edição. |
+| `POST /commands/:id/save`, `{}` | Retoma apenas a gravação de uma edição já aplicada. |
+
+Exemplo de fluxo: consultar `read` com `{type:"read",from:0,limit:5}`, escolher o parágrafo retornado e enviar `{type:"text.replace",target:bloco.target,start:0,end:5,text:"Novo"}`. O ID pertence ao documento explicitamente vinculado à conversa, nunca ao último documento global. Havendo duas abas, informar `editorId`; uma referência de outra aba/geração é recusada. `read.offset` continua um parágrafo longo. Para continuar `search`, reenviar os campos `from`/`offset` recebidos em `next`; a busca visita corpo, células e notas.
+
+As operações abrangem texto, inserção/exclusão de parágrafos, aplicação/criação/alteração de estilos, tabelas retangulares, notas de rodapé/fim e comentários (incluindo resposta e resolução). Estilo de caractere exige `start`/`end` e usa `CreateTextPr.SetStyle`/`range.SetTextPr`, como o painel existente; não muda o estilo do parágrafo. O editor de estilos fornece suas funções-fonte de validação/escrita, sem abrir a janela ou carregar sua UI.
+
+Offsets são índices UTF-16 do texto retornado. A conversão para `ApiRange` considera a posição adicional entre runs do SDK 10; não confundir posição nativa com índice de string. Referências incluem geração, caminho, ID quando disponível e SHA-256 de conteúdo/propriedades, conferidos no mesmo comando antes de alterar o alvo. Objetos como campos e chamadas de notas não são removidos por edição de texto simples. Tabelas mescladas, seções, cabeçalhos/rodapés, imagens e JavaScript arbitrário ficam fora do contrato. Para excluir a última linha/coluna, usar a exclusão explícita da tabela.
+
+#### Execução, gravação e recuperação
+
+`execution` distingue `pending`, `applied`, `partial`, `rejected` e `unknown`; `save` distingue `not_requested`, `pending`, `saved` e `failed`. Somente `saved` confirma a versão no arquivo físico. O modo de revisão do documento é mantido; não se aceitam/rejeitam revisões automaticamente. Desfazer/Refazer permanecem nativos. Uma operação parcial não é revertida por um Desfazer global que poderia atingir trabalho manual.
+
+Cada pedido é registrado antes do envio. A mesma chave e os mesmos argumentos retornam a mesma operação; outro conteúdo ou geração é recusado. Não há replay automático após desconexão/reinício. Uma execução indeterminada bloqueia novas escritas nessa geração: fechar e reabrir o documento e conferir o conteúdo antes de formular outro pedido. O journal contém hashes e metadados limitados, sem texto inserido ou cópia bruta do documento. Suas escritas são serializadas por operação; falha no journal não rebaixa o salvamento físico nem altera o sucesso do callback. `journalError` informa essa falha auxiliar; na inicialização, resultados conhecidos são reconciliados com a confirmação física do SessionStore.
+
+Erros relevantes: `EDITOR_OFFLINE`, `AMBIGUOUS_EDITOR`, `STALE_TARGET`, `IDEMPOTENCY_CONFLICT`, `DOCUMENT_BUSY`, `EXECUTION_UNKNOWN`, `PROTECTED_CONTENT` e `RESULT_SIZE`. Se a edição foi aplicada e a gravação falhou, usar `/commands/:id/save` ou `onlyoffice_retry_save`, sem repetir a edição. As ferramentas MCP retornam `isError` em rejeição, execução parcial/indeterminada ou falha de gravação, conservando o estado estruturado.
+
+#### Verificação e limites da candidata
+
+Os testes `agent-*.test.mjs` cobrem autenticação separada, validação, Unicode, fronteiras de runs, guarda de alvos, duas instâncias, pedidos simultâneos, persistência sem texto, respostas tardias, gravação monotônica, falha isolada no journal e ordenação durável. A suíte completa final passou em 882 testes, sem falhas ou skips. O teste MCP usa cliente e servidor oficiais. Os scripts `agent-editor.e2e.mjs` e `agent-live-mcp.e2e.mjs` exigem um ID fictício explícito e a instância completa de testes; passaram 23 operações ampliadas e sete escritas reais via MCP, além da descoberta de 35 ferramentas e repetição idempotente da mesma chamada. As notas atualizadas foram conferidas integralmente no XML salvo, e o estilo de caractere preservou o estilo de parágrafo. `agent-history.e2e.mjs` verificou oito fases de Desfazer/Refazer nativos para estilos, tabelas, notas e comentários, com limpeza dos objetos temporários; texto foi verificado separadamente.
+
+Evidências locais em `validation/agent-api-20261104/`: resultados por operação, DOCX fictícios, confirmação de duas abas, revisão ativa com inserção `sob` e exclusão `para`, Desfazer/Refazer e preservação do parágrafo externo em negrito. `performance.json` registra duas amostras de digitação/seleção/rolagem por modo: houve funcionamento com o plugin conectado e desconectado, mas a amostra curta e o overhead de automação não permitem afirmar melhoria ou ausência de regressões de desempenho. Não foi realizado soak nem certificação de todos os formatos importados ou de sincronização remota do iCloud.
+
+A conferência final também editou um DOTX e verificou no ZIP físico a preservação do tipo de modelo. Após reiniciar a ponte e reabrir o DOCX, três leituras conservaram a versão, o hash do arquivo e o histórico vazio; uma nova edição pelo cliente MCP oficial foi salva, registrada no journal e repetida com a mesma chave sem duplicação (`dotx.json`, `reopen-read.json` e `final-mcp.json`). O manifesto está em `validation/agent-api-20261104/manifest.json`.
+
+Preparação do PR: 104 testes portáteis passaram sobre os mesmos bytes preparados, com 37 dependências-fonte conferidas no índice, incluindo autenticação, persistência, callbacks, conflitos, recuperação, autosave e cliente MCP. Os 882 testes da instância completa são evidência complementar do perfil local de testes. Padrões de origem/porta e identificação da instalação principal foram preservados no código portátil; a configuração local de testes e os trabalhos concorrentes ficaram fora do commit. [Identificação e verificações sanitizadas](evidencias/api-local-20261104.json).
+
+A revisão independente identificou e a candidata corrigiu falhas de timeout, confirmação/persistência de resultados e paginação. A conferência nativa adicional corrigiu posições em formatação mista/revisão e a distinção entre estilo de caractere e parágrafo. O manifesto da validação identifica os arquivos exatos. A promoção exige aprovação explícita da candidata e integração seletiva sobre a instalação principal; não copiar dados, credenciais, volumes, portas ou a pasta inteira de testes. Publicação limitada ao PR, sem merge ou promoção.
+
+
+### API local — correções de estabilidade do PR #14
+
+A desconexão remove o executor transitório, invalida mensagens/credenciais antigas e preserva o journal e as chaves de idempotência. Configurações que nunca abrem a conexão SSE expiram em 180 segundos por um timer único; conectar cancela esse prazo, e encerrar a ponte limpa esses timers. Se o carregamento inicial exceder esse prazo, a automação exige reabrir o documento; a edição nativa do arquivo não é cancelada. Não há polling nem alteração do motor.
+
+A retomada do salvamento revalida o estado e a conexão depois de persistir o pedido. Uma desconexão ou falha de envio retorna o estado de gravação falha com erro controlado, sem repetir a edição nem deixar um timer residual. Uma confirmação física que chegue durante essa persistência permanece confirmada e não provoca outro envio.
+
+Seis regressões novas falharam antes da correção e passaram depois, incluindo 4.000 ciclos sem executores retidos, expiração de bootstrap abandonado, idempotência após desconexão, corrida no retry, falha síncrona de transporte e confirmação física concorrente. A suíte completa local passou em 888 testes. A verificação portátil passou em 110 testes, com os mesmos bytes preparados e 38 dependências-fonte conferidas. A reconferência independente passou em 20 testes direcionados, sem novo defeito concreto no delta. Produção não atualizada; sem merge ou implantação.
+
+Após reiniciar somente a ponte de testes com os documentos fictícios já salvos e fechados, foram repetidas 100 leituras, 20 edições/gravações físicas e 20 repetições idempotentes. Desfazer/Refazer nativos e salvar/fechar/reabrir conservaram integralmente os 122 parágrafos da amostra de 15 páginas. A correção não altera os fontes do plugin ou do motor. As limitações anteriores de soak e sincronização remota do iCloud permanecem.
