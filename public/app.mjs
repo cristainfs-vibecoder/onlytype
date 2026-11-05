@@ -12,6 +12,9 @@ let saveTimer;
 let connectionError = false;
 let unregisteredChanges = false;
 let revealError = '';
+let reopenError = '';
+let editorOrigin;
+let pdfExportStatus;
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 function message(text = '') {
@@ -40,7 +43,8 @@ function render(next) {
     status('Original não gravado', 'error');
     message(`${state.error.message}${state.recovery ? '\nA versão editada está preservada neste Mac. Use Salvar cópia de recuperação.' : ''}`);
   } else {
-    if (!connectionError) message(revealError);
+    if (!connectionError) message(reopenError || revealError ||
+      (pdfExportStatus === 'failed' ? 'Não foi possível preparar o PDF. Tente exportar novamente.' : ''));
     status(cacheDirty ? 'Enviando alterações ao editor…' : state.saving ? 'Gravando no original…' : state.pending ? 'Alterações ainda não gravadas no original' : state.lastSavedAt ? 'Salvo no arquivo original' : 'Arquivo original conectado',
       cacheDirty || state.saving || state.pending ? 'pending' : 'saved');
   }
@@ -94,24 +98,39 @@ function scheduleSave() {
   }, 2000);
 }
 async function prepareToLeave() {
+  if (pdfExportStatus === 'waiting') throw new Error('Aguarde a exportação do PDF antes de fechar.');
   if (templateBusy) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
-  if (id && (!state || (!documentReady && !recoveryCopied))) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
+  if (id && (!state || (!documentReady && !recoveryCopied && !reopenError))) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
   if (id && (cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving)) await saveOriginal();
   if (state?.error && !recoveryCopied) throw new Error(state.error.message);
   if (state?.pending || state?.saving || cacheDirty || unregisteredChanges) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
 }
 async function leave() {
+  if (choosing) throw new Error('Conclua ou cancele a abertura do arquivo antes de sair.');
   await prepareToLeave();
+  editor?.destroyEditor();
   location.href = '/';
 }
+function openResult(opened) {
+  if (!opened.url) return;
+  const desktop = window.webkit?.messageHandlers?.desktopOpen;
+  if (desktop) desktop.postMessage({ url: opened.url, title: opened.title });
+  else location.href = opened.url;
+}
+let choosing = false;
 async function choose() {
-  if (id && (cacheDirty || state?.pending || state?.saving)) await saveOriginal();
+  if (choosing || templateBusy) return;
+  choosing = true;
   element('open').disabled = true;
   element('choose').disabled = true;
   try {
-    const opened = await api('choose', {});
-    if (opened.url) location.href = opened.url;
-  } finally { element('open').disabled = false; element('choose').disabled = false; }
+    if (!window.webkit?.messageHandlers?.desktopOpen && id && (cacheDirty || state?.pending || state?.saving)) await saveOriginal();
+    openResult(await api('choose', {}));
+  } finally {
+    choosing = false;
+    element('open').disabled = false;
+    element('choose').disabled = false;
+  }
 }
 function action(operation) { return () => operation().catch(error => message(error.message)); }
 element('home').onclick = action(leave);
@@ -141,9 +160,13 @@ element('recover').onclick = action(async () => {
   const copied = await api(`documents/${id}/recover`, {});
   if (copied.path) { recoveryCopied = true; message(`Cópia de recuperação salva em:\n${copied.path}\nO original foi preservado.`); }
 });
-element('path-form').onsubmit = event => {
+element('path-form').onsubmit = async event => {
   event.preventDefault();
-  api('open', { path: element('file-path').value.trim() }).then(opened => { location.href = opened.url; }).catch(error => message(error.message));
+  if (choosing || templateBusy) return;
+  choosing = true;
+  try { openResult(await api('open', { path: element('file-path').value.trim() })); }
+  catch (error) { message(error.message); }
+  finally { choosing = false; }
 };
 function closePath() {
   element('path-panel').hidden = true;
@@ -289,7 +312,7 @@ async function loadTemplates(directory = templateDirectory) {
       element('template-status').textContent = 'Confirme o nome e o destino na janela do Mac…';
       try {
         const created = await api('templates/create', { id: template.id });
-        if (created.url) location.href = created.url;
+        if (created.url) openResult(created);
         else element('template-status').textContent = 'Criação cancelada. Nenhum documento foi criado.';
       } catch (error) { element('template-status').textContent = error.message; }
       finally { templateButtons(false); }
@@ -306,7 +329,7 @@ async function loadTemplates(directory = templateDirectory) {
       element('template-status').textContent = 'Abrindo o modelo original para edição…';
       try {
         const opened = await api('templates/edit', { id: template.id });
-        location.href = opened.url;
+        openResult(opened);
       } catch (error) { element('template-status').textContent = error.message; }
       finally { templateButtons(false); }
     };
@@ -343,19 +366,23 @@ window.addEventListener('keydown', event => {
     saveOriginal().catch(error => message(error.message));
   }
 });
+window.addEventListener('message', event => {
+  if (event.data?.type !== 'onlyoffice-pdf-export' || event.origin !== editorOrigin ||
+      event.source !== element('workspace').querySelector('iframe')?.contentWindow ||
+      !['waiting', 'ready', 'failed'].includes(event.data.status)) return;
+  pdfExportStatus = event.data.status;
+  render(state);
+});
 
 window.onlyofficeDesktop = Object.freeze({
   getCloseState: () => ({
-    ready: !id || Boolean(state && (documentReady || recoveryCopied)),
+    ready: !id || Boolean(state && (documentReady || recoveryCopied || reopenError)),
     pending: Boolean(cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving || state?.error && !recoveryCopied),
-    busy: templateBusy,
+    busy: templateBusy || choosing || pdfExportStatus === 'waiting',
   }),
   prepareToQuit: prepareToLeave,
-  openDocument: async path => {
-    await prepareToLeave();
-    const opened = await api('open', { path });
-    return opened.url;
-  },
+  openDocument: path => api('open', { path }),
+  chooseDocument: action(choose),
 });
 window.webkit?.messageHandlers?.desktopReady?.postMessage(null);
 
@@ -365,8 +392,59 @@ if (!id) {
 } else {
   try {
     const configured = await api(`documents/${id}/config`);
-    const automation = configured.automation ? (await import('./agent-client.mjs')).createAgentClient({ bootstrap: configured.automation,
-      engineOrigin: configured.engineOrigin, registerChanges, saveOriginal, onError: error => message(error.message) }) : null;
+    let automation;
+    let reopening = false;
+    const canReopen = () => !documentReady && !cacheDirty && !unregisteredChanges && !saving &&
+      !state.pending && !state.saving && !state.error;
+    const initializeEditor = async ({ config, engineOrigin, automation: bootstrap }) => {
+      editorOrigin = new URL(engineOrigin).origin;
+      let refreshing = false;
+      if (bootstrap) {
+        const { createAgentClient } = await import('./agent-client.mjs');
+        automation = createAgentClient({ bootstrap, engineOrigin, registerChanges, saveOriginal, onError: error => message(error.message) });
+      }
+      const refreshVersion = async () => {
+        if (refreshing) return;
+        if (!canReopen()) {
+          throw new Error('A versão do arquivo mudou. Preserve as alterações antes de reabrir.');
+        }
+        if (reopening) throw new Error('Não foi possível confirmar a versão atual. Feche a aba e tente abrir novamente.');
+        refreshing = true;
+        reopening = true;
+        const deadline = Date.now() + 8000;
+        let fresh;
+        while (!fresh) {
+          try { fresh = await api(`documents/${id}/config?refresh=${encodeURIComponent(config.document.key)}`); }
+          catch (error) {
+            if (error.code !== 'EDITOR_FINISHING' || Date.now() >= deadline) throw error;
+            await delay(500);
+          }
+        }
+        if (documentReady) return;
+        if (!canReopen()) throw new Error('A versão do arquivo mudou. Preserve as alterações antes de reabrir.');
+        automation?.dispose();
+        automation = undefined;
+        editor.destroyEditor();
+        render(fresh.state);
+        await initializeEditor(fresh);
+      };
+      config.events = {
+        onDocumentStateChange: event => {
+          cacheDirty = event.data === true;
+          if (cacheDirty) registerChanges();
+          else if (state.pending) scheduleSave();
+          render(state);
+        },
+        onDocumentReady: () => { documentReady = true; reopenError = ''; automation?.start(); if (state.pending) scheduleSave(); },
+        onRequestClose: action(leave),
+        onRequestRefreshFile: () => refreshVersion().catch(error => {
+          reopenError = error.message;
+          message(reopenError);
+        }),
+        onError: event => message(`O editor informou um erro: ${event.data?.errorDescription || event.data?.errorCode || 'verifique a conexão local'}. O original foi preservado.`),
+      };
+      editor = new DocsAPI.DocEditor('editor', config);
+    };
     render(configured.state);
     element('welcome').hidden = true;
     element('workspace').hidden = false;
@@ -374,19 +452,7 @@ if (!id) {
     const script = document.createElement('script');
     script.src = `${configured.engineOrigin}/web-apps/apps/api/documents/api.js`;
     await new Promise((resolve, reject) => { script.onload = resolve; script.onerror = () => reject(new Error('O motor do ONLYOFFICE não está disponível.')); document.head.append(script); });
-    configured.config.events = {
-      onDocumentStateChange: event => {
-        cacheDirty = event.data === true;
-        if (cacheDirty) {
-          registerChanges();
-        } else if (state.pending) scheduleSave();
-        render(state);
-      },
-      onDocumentReady: () => { documentReady = true; automation?.start(); if (state.pending) scheduleSave(); },
-      onRequestClose: action(leave),
-      onError: event => message(`O editor informou um erro: ${event.data?.errorDescription || event.data?.errorCode || 'verifique a conexão local'}. O original foi preservado.`),
-    };
-    editor = new DocsAPI.DocEditor('editor', configured.config);
+    await initializeEditor(configured);
     setInterval(() => {
       refresh().then(() => {
         connectionError = false;

@@ -334,8 +334,13 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
       if (action === 'config' && request.method === 'GET') {
         await syncFonts();
         const current = store.get(id);
+        const previousKey = url.searchParams.get('refresh');
+        if (previousKey === current.key && !current.closed && !store.status(id).pending && !current.inflight && !current.error) {
+          await refreshEditors(current);
+        }
         const revisionChanged = engineRevision && current.engineRevision !== engineRevision;
         const session = !revisionChanged && (store.status(id).pending || current.error) ? current : await store.open(current.path);
+        if (previousKey === session.key) throw failure('EDITOR_FINISHING', 'Aguarde o editor concluir a sessão anterior.', 409);
         const base = `${bridgeOrigin}/bridge/${session.id}/${session.key}`;
         const suffix = `?cap=${session.capability}`;
         const config = { documentType: formats[session.extension], type: 'desktop', width: '100%', height: '100%',

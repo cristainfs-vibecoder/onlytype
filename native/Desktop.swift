@@ -3,17 +3,29 @@ import WebKit
 
 @MainActor
 final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
-    private var window: NSWindow!
-    private var web: WKWebView!
+    private final class EditorWindow {
+        let window: NSWindow
+        let web: WKWebView
+        var document: UUID?
+        var ready = false
+        var closing = false
+
+        init(window: NSWindow, web: WKWebView) {
+            self.window = window
+            self.web = web
+        }
+    }
+
+    private var editors: [EditorWindow] = []
     private var statusItem: NSStatusItem!
     private var service: Process?
-    private var pendingFile: String?
-    private var openingFile = false
-    private var interfaceReady = false
+    private var pendingFiles: [[String]] = []
+    private var openingFiles = false
     private var starting = false
-    private var startupFailed = false
+    private var servicesReady = false
     private var quitting = false
     private var allowTermination = false
+    private var unloading: Set<ObjectIdentifier> = []
     private var loading: NSView!
     private var loadingLabel: NSTextField!
     private var popups: [NSWindow] = []
@@ -21,24 +33,43 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     private var activeDownloads: [ObjectIdentifier: WKDownload] = [:]
     private var failedDownloads: Set<ObjectIdentifier> = []
     private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "OnlyOffice"
-    private let root = Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICERoot") as? String ?? ""
-    private let node = Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICENode") as? String ?? ""
-    private let origin = URL(string: Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICEOrigin") as? String ?? "")!
-    private let engineOrigin = URL(string: Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICEEngineOrigin") as? String ?? "")!
+    private let root: String = {
+        let bundled = Bundle.main.resourceURL?.appendingPathComponent("app").path ?? ""
+        return FileManager.default.fileExists(atPath: bundled + "/packaging-layout.json") ? bundled : (Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICERoot") as? String ?? "")
+    }()
+    private let node: String = {
+        let candidates = ["/opt/homebrew/bin/node", "/usr/local/bin/node", Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICENode") as? String ?? ""]
+        return candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) ?? ""
+    }()
+    private let flavor = ProcessInfo.processInfo.environment["ONLYOFFICE_FLAVOR"] ?? (Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICEFlavor") as? String)
+    private lazy var origin: URL = {
+        if flavor == "test" { return URL(string: "http://localhost:4351/")! }
+        return URL(string: Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICEOrigin") as? String ?? "")!
+    }()
+    private lazy var engineOrigin: URL = {
+        if flavor == "test" { return URL(string: "http://localhost:8102/")! }
+        return URL(string: Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICEEngineOrigin") as? String ?? "")!
+    }()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenus()
+        showWindow(nil)
+    }
+
+    private func makeWindow() -> EditorWindow {
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(self, name: "desktopReady")
+        configuration.userContentController.add(self, name: "desktopOpen")
         configuration.websiteDataStore = .default()
-        web = WKWebView(frame: .zero, configuration: configuration)
+        let web = WKWebView(frame: .zero, configuration: configuration)
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = false
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = appName
         window.minSize = NSSize(width: 800, height: 580)
+        window.tabbingMode = .disallowed
         window.isReleasedWhenClosed = false
         window.delegate = self
         let host = NSView(frame: NSRect(x: 0, y: 0, width: 1280, height: 860))
@@ -46,11 +77,17 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         web.autoresizingMask = [.width, .height]
         host.addSubview(web)
         window.contentView = host
-        window.setFrameAutosaveName("ONLYOFFICELocalWindow")
-        window.center()
-        makeLoadingView()
-        showWindow(nil)
-        startServices()
+        if let other = currentEditor {
+            let frame = other.window.frame
+            window.setFrame(frame, display: false)
+            window.cascadeTopLeft(from: NSPoint(x: frame.minX + 22, y: frame.maxY - 22))
+        } else {
+            window.center()
+            window.setFrameAutosaveName("ONLYOFFICELocalWindow")
+        }
+        let editor = EditorWindow(window: window, web: web)
+        editors.append(editor)
+        return editor
     }
 
     private func buildMenus() {
@@ -67,6 +104,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             edit.addItem(withTitle: title, action: Selector(selector), keyEquivalent: key)
         }
         let editItem = NSMenuItem(); editItem.submenu = edit; main.addItem(editItem)
+        let file = NSMenu(title: "Arquivo")
+        let newWindow = file.addItem(withTitle: "Nova janela", action: #selector(showHome(_:)), keyEquivalent: "n")
+        newWindow.target = self
+        let openFile = file.addItem(withTitle: "Abrir…", action: #selector(chooseDocument(_:)), keyEquivalent: "o")
+        openFile.target = self
+        let fileItem = NSMenuItem(); fileItem.submenu = file; main.insertItem(fileItem, at: 1)
         let windows = NSMenu(title: "Janela")
         windows.addItem(withTitle: "Fechar janela", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let reopen = windows.addItem(withTitle: "Abrir " + appName, action: #selector(showWindow(_:)), keyEquivalent: "0")
@@ -88,8 +131,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         statusItem.menu = menu
     }
 
-    private func makeLoadingView() {
-        loading = NSView(frame: web.bounds)
+    private func makeLoadingView(in editor: EditorWindow) {
+        loading = NSView(frame: editor.web.bounds)
         loading.autoresizingMask = [.width, .height]
         loading.wantsLayer = true
         loading.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
@@ -106,17 +149,91 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                                      stack.centerYAnchor.constraint(equalTo: loading.centerYAnchor)])
     }
 
-    @objc private func showWindow(_ sender: Any?) {
-        NSApp.setActivationPolicy(.regular)
-        window?.makeKeyAndOrderFront(nil)
+    private var currentEditor: EditorWindow? {
+        NSApp.orderedWindows.lazy.compactMap { window in self.editors.first { $0.window === window } }.first ?? editors.last
+    }
+
+    private func activate(_ editor: EditorWindow) {
+        editor.window.deminiaturize(nil)
+        editor.window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        if startupFailed { startServices() }
+    }
+
+    @objc private func showWindow(_ sender: Any?) {
+        guard !quitting else { return }
+        let editor = currentEditor ?? makeWindow()
+        activate(editor)
+        if !servicesReady { startServices(in: editor) }
+        else if editor.web.url == nil && !editor.web.isLoading { editor.web.load(URLRequest(url: origin)) }
+    }
+
+    @objc private func showHome(_ sender: Any?) {
+        guard !quitting else { return }
+        guard servicesReady else { showWindow(nil); return }
+        if let home = editors.first(where: { $0.document == nil && !$0.closing }) {
+            activate(home)
+        } else {
+            let home = makeWindow()
+            home.web.load(URLRequest(url: origin))
+            activate(home)
+        }
+    }
+
+    @objc private func chooseDocument(_ sender: Any?) {
+        showWindow(nil)
+        guard !quitting, let editor = currentEditor, editor.ready, !editor.closing else { return }
+        Task {
+            do { _ = try await script("await window.onlyofficeDesktop.chooseDocument();", in: editor) }
+            catch { alert("Não foi possível abrir o arquivo", javaScriptMessage(error)) }
+        }
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        if sender !== window { return true }
-        NSApp.terminate(nil)
+        guard !quitting, !starting, !openingFiles else { return false }
+        guard let editor = editors.first(where: { $0.window === sender }) else {
+            return !hasDownload(in: sender.contentView as? WKWebView)
+        }
+        guard !editor.closing else { return false }
+        if hasDownload(in: editor.web) {
+            alert("Há um download em andamento", "Conclua ou cancele o download antes de fechar a janela.")
+            return false
+        }
+        if !servicesReady { return true }
+        lock(editor, true)
+        Task {
+            do {
+                let pending = try await hasPendingChanges(in: editor)
+                if pending && !confirmSave(allWindows: false) { lock(editor, false); return }
+                _ = try await script("await window.onlyofficeDesktop.prepareToQuit();", in: editor)
+                guard !hasDownload(in: editor.web) else {
+                    lock(editor, false)
+                    alert("Há um download em andamento", "Conclua ou cancele o download antes de fechar a janela.")
+                    return
+                }
+                sender.close()
+            } catch {
+                lock(editor, false)
+                alert("Não foi possível fechar a janela", javaScriptMessage(error))
+            }
+        }
         return false
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow else { return }
+        if let index = editors.firstIndex(where: { $0.window === window }) {
+            let editor = editors.remove(at: index)
+            for name in ["desktopReady", "desktopOpen"] {
+                editor.web.configuration.userContentController.removeScriptMessageHandler(forName: name)
+            }
+            editor.web.stopLoading()
+            window.contentView = nil
+        }
+        popups.removeAll { $0 === window }
+        if !pendingFiles.isEmpty && !quitting {
+            showWindow(nil)
+            openPendingFiles()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -126,78 +243,105 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     func application(_ sender: NSApplication, openFiles filenames: [String]) {
-        guard filenames.count == 1, let path = filenames.first,
-              URL(fileURLWithPath: path).pathExtension.lowercased() == "docx",
-              pendingFile == nil, !openingFile, !quitting else {
-            if window != nil { alert("Não foi possível abrir o arquivo", "Abra um documento DOCX por vez e conclua a operação atual antes de continuar.") }
+        guard !filenames.isEmpty, !quitting else {
             sender.reply(toOpenOrPrint: .failure)
             return
         }
-        pendingFile = path
-        if window != nil { showWindow(nil) }
-        openPendingFile()
+        pendingFiles.append(filenames)
+        if statusItem != nil { showWindow(nil) }
+        openPendingFiles()
     }
 
-    private func openPendingFile() {
-        guard interfaceReady, !starting, !openingFile, !quitting, let path = pendingFile else { return }
-        pendingFile = nil
-        openingFile = true
-        web.callAsyncJavaScript("""
-          if (!window.onlyofficeDesktop) throw new Error('Aguarde a interface terminar de abrir.');
-          return await window.onlyofficeDesktop.openDocument(path);
-          """, arguments: ["path": path], in: nil, in: .page) { [weak self] result in
-            guard let self else { return }
-            self.openingFile = false
-            switch result {
-            case .success(let value):
-                guard let address = value as? String, let url = URL(string: address),
-                      url.scheme == self.origin.scheme, url.host == self.origin.host, url.port == self.origin.port else {
-                    NSApp.reply(toOpenOrPrint: .failure)
-                    self.alert("Não foi possível abrir o arquivo", "O serviço não retornou um endereço local válido.")
-                    return
+    private func openPendingFiles() {
+        guard servicesReady, !openingFiles, !quitting, !pendingFiles.isEmpty,
+              !editors.contains(where: \.closing),
+              let source = editors.first(where: \.ready) else { return }
+        openingFiles = true
+        let paths = pendingFiles.removeFirst()
+        Task {
+            var opened: [[String: Any]] = []
+            var errors: [String] = []
+            for path in paths {
+                do {
+                    let value = try await script("return await window.onlyofficeDesktop.openDocument(path);", in: source, arguments: ["path": path])
+                    if let result = value as? [String: Any] { opened.append(result) }
+                    else { errors.append("O serviço não retornou um documento válido.") }
+                } catch {
+                    errors.append(URL(fileURLWithPath: path).lastPathComponent + "\n" + javaScriptMessage(error))
                 }
-                self.interfaceReady = false
-                self.web.load(URLRequest(url: url))
-                NSApp.reply(toOpenOrPrint: .success)
-            case .failure(let error):
-                NSApp.reply(toOpenOrPrint: .failure)
-                self.alert("Não foi possível abrir o arquivo", self.javaScriptMessage(error))
             }
+            var reusableHome: EditorWindow?
+            if source.document == nil, (try? await hasPendingChanges(in: source)) == false {
+                reusableHome = source
+            }
+            for result in opened {
+                do { try showDocument(result, from: reusableHome) }
+                catch { errors.append(error.localizedDescription) }
+            }
+            NSApp.reply(toOpenOrPrint: errors.isEmpty ? .success : .failure)
+            openingFiles = false
+            if !errors.isEmpty { alert("Não foi possível abrir todos os arquivos", errors.joined(separator: "\n\n")) }
+            openPendingFiles()
         }
     }
 
-    private func startServices() {
+    private func showDocument(_ opened: [String: Any], from source: EditorWindow?) throws {
+        guard let address = opened["url"] as? String, let url = URL(string: address),
+              let document = documentID(url), let title = opened["title"] as? String else {
+            throw WindowError("O serviço não retornou um endereço local válido.")
+        }
+        if let existing = editors.first(where: { $0.document == document }) {
+            guard !existing.closing else {
+                throw WindowError("A janela desse documento ainda está fechando. Tente abrir o arquivo novamente.")
+            }
+            activate(existing)
+            return
+        }
+        let editor = source.flatMap { $0.document == nil && $0.ready && !$0.closing ? $0 : nil } ?? makeWindow()
+        editor.document = document
+        editor.ready = false
+        editor.window.title = title + " — " + appName
+        editor.web.load(URLRequest(url: url))
+        activate(editor)
+    }
+
+    private func startServices(in editor: EditorWindow) {
         guard !starting else { return }
-        startupFailed = false
         starting = true
-        showLoading("Iniciando ONLYOFFICE…")
+        loading?.removeFromSuperview()
+        makeLoadingView(in: editor)
+        editor.window.contentView?.addSubview(loading)
         runService("start") { [weak self] error in
             guard let self else { return }
             self.starting = false
             if let error {
                 self.loadingLabel.stringValue = "O serviço não iniciou. Use Abrir ONLYOFFICE para tentar novamente."
                 self.alert("Não foi possível iniciar o ONLYOFFICE", error)
-                self.startupFailed = true
-                if self.pendingFile != nil {
-                    self.pendingFile = nil
-                    NSApp.reply(toOpenOrPrint: .failure)
-                }
-            } else { self.web.load(URLRequest(url: self.origin)) }
+                for _ in self.pendingFiles { NSApp.reply(toOpenOrPrint: .failure) }
+                self.pendingFiles.removeAll()
+            } else {
+                self.servicesReady = true
+                editor.web.load(URLRequest(url: self.origin))
+            }
         }
-    }
-
-    private func showLoading(_ title: String) {
-        loadingLabel.stringValue = title
-        window.contentView?.addSubview(loading)
     }
 
     private func runService(_ operation: String, completion: @escaping (String?) -> Void) {
         let task = Process()
+        guard !node.isEmpty else { completion("Instale Node 26.7 (série 26) e Docker/Colima para abrir o OnlyOffice."); return }
         task.executableURL = URL(fileURLWithPath: node)
         task.arguments = [root + "/scripts/desktop-service.mjs", operation]
         task.currentDirectoryURL = URL(fileURLWithPath: root)
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+        if let flavor = flavor {
+            environment["ONLYOFFICE_FLAVOR"] = flavor
+            let name = flavor == "test" ? "OnlyOffice Test" : "OnlyOffice"
+            let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            environment["ONLYOFFICE_DATA"] = flavor == "test" ? (environment["ONLYOFFICE_DATA"] ?? support.appendingPathComponent(name).path) : support.appendingPathComponent(name).path
+            environment["ONLYOFFICE_CACHE"] = flavor == "test" ? (environment["ONLYOFFICE_CACHE"] ?? caches.appendingPathComponent(name).path) : caches.appendingPathComponent(name).path
+        }
         task.environment = environment
         let logURL = FileManager.default.temporaryDirectory.appendingPathComponent("onlyoffice-desktop-" + UUID().uuidString)
         FileManager.default.createFile(atPath: logURL.path, contents: nil, attributes: [.posixPermissions: 0o600])
@@ -227,12 +371,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if allowTermination { return .terminateNow }
+        if quitting { return .terminateCancel }
         if starting {
             alert("O ONLYOFFICE ainda está iniciando", "Aguarde a preparação dos serviços para encerrar completamente.")
             return .terminateCancel
         }
-        if quitting { return .terminateCancel }
-        if openingFile || pendingFile != nil {
+        if openingFiles || !pendingFiles.isEmpty || editors.contains(where: \.closing) {
             alert("Há um arquivo sendo aberto", "Aguarde a abertura terminar antes de encerrar.")
             return .terminateCancel
         }
@@ -240,59 +384,87 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             alert("Há um download em andamento", "Conclua ou cancele o download antes de encerrar.")
             return .terminateCancel
         }
+        guard servicesReady else { return .terminateNow }
         quitting = true
-        showWindow(nil)
-        if startupFailed {
-            allowTermination = true
-            return .terminateNow
-        }
-        web.callAsyncJavaScript("""
-          if (!window.onlyofficeDesktop) throw new Error('Aguarde a interface terminar de abrir antes de encerrar.');
-          return window.onlyofficeDesktop.getCloseState();
-          """, arguments: [:], in: nil, in: .page) { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success(let value):
-                guard let state = value as? [String: Any], let pending = state["pending"] as? Bool,
-                      let ready = state["ready"] as? Bool, let busy = state["busy"] as? Bool else {
-                    self.cancelQuit("Não foi possível consultar o estado do documento.")
-                    return
-                }
-                guard ready && !busy else {
-                    self.cancelQuit(busy ? "Conclua ou cancele a operação de arquivo antes de encerrar." : "Aguarde o documento terminar de abrir antes de encerrar.")
-                    return
-                }
-                if pending {
-                    let confirmation = NSAlert()
-                    confirmation.messageText = "Salvar alterações antes de encerrar?"
-                    confirmation.informativeText = "O documento tem alterações que ainda não foram salvas no arquivo original."
-                    confirmation.addButton(withTitle: "Salvar e encerrar")
-                    confirmation.addButton(withTitle: "Cancelar").keyEquivalent = "\u{1b}"
-                    guard confirmation.runModal() == .alertFirstButtonReturn else {
-                        self.cancelQuit()
-                        return
-                    }
-                }
-                self.prepareQuit()
-            case .failure(let error): self.cancelQuit(self.javaScriptMessage(error))
-            }
-        }
+        let windows = editors
+        for editor in windows { lock(editor, true) }
+        Task { await prepareQuit(windows) }
         return .terminateLater
     }
 
-    private func prepareQuit() {
-        showLoading("Salvando e encerrando ONLYOFFICE…")
-        web.callAsyncJavaScript("""
-          await window.onlyofficeDesktop.prepareToQuit();
-          return true;
-          """, arguments: [:], in: nil, in: .page) { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success:
-                // Keep the editor intact until the existing save flow confirms preservation.
-                self.web.load(URLRequest(url: URL(string: "about:blank")!))
-            case .failure(let error): self.cancelQuit(self.javaScriptMessage(error))
+    private func lock(_ editor: EditorWindow, _ locked: Bool) {
+        editor.closing = locked
+        editor.window.ignoresMouseEvents = locked
+        if locked { editor.window.makeFirstResponder(nil) }
+        else {
+            if editor.window.isKeyWindow { editor.window.makeFirstResponder(editor.web) }
+            openPendingFiles()
+        }
+    }
+
+    private func hasDownload(in web: WKWebView?) -> Bool {
+        guard let web else { return false }
+        return activeDownloads.values.contains { $0.webView === web }
+    }
+
+    private func script(_ source: String, in editor: EditorWindow, arguments: [String: Any] = [:]) async throws -> Any? {
+        try await editor.web.callAsyncJavaScript(source, arguments: arguments, in: nil, contentWorld: .page)
+    }
+
+    private func hasPendingChanges(in editor: EditorWindow) async throws -> Bool {
+        let value = try await script("return window.onlyofficeDesktop.getCloseState();", in: editor)
+        guard let state = value as? [String: Bool], let pending = state["pending"],
+              let ready = state["ready"], let busy = state["busy"] else {
+            throw WindowError("Não foi possível consultar o estado do documento.")
+        }
+        guard ready && !busy else {
+            throw WindowError(busy ? "Conclua ou cancele a operação de arquivo em andamento." : "Aguarde o documento terminar de abrir.")
+        }
+        return pending
+    }
+
+    private struct WindowError: LocalizedError {
+        let errorDescription: String?
+        init(_ message: String) { errorDescription = message }
+    }
+
+    private func confirmSave(allWindows: Bool) -> Bool {
+        let confirmation = NSAlert()
+        confirmation.messageText = allWindows ? "Salvar alterações antes de encerrar?" : "Salvar alterações antes de fechar a janela?"
+        confirmation.informativeText = "Há alterações que ainda não foram salvas nos arquivos originais."
+        confirmation.addButton(withTitle: allWindows ? "Salvar e encerrar" : "Salvar e fechar")
+        confirmation.addButton(withTitle: "Cancelar").keyEquivalent = "\u{1b}"
+        return confirmation.runModal() == .alertFirstButtonReturn
+    }
+
+    private func prepareQuit(_ windows: [EditorWindow]) async {
+        do {
+            var pending = false
+            for editor in windows {
+                if try await hasPendingChanges(in: editor) { pending = true }
             }
+            if pending && !confirmSave(allWindows: true) { cancelQuit(); return }
+            for editor in windows {
+                _ = try await script("await window.onlyofficeDesktop.prepareToQuit();", in: editor)
+            }
+            guard activeDownloads.isEmpty else {
+                cancelQuit("Conclua ou cancele o download antes de encerrar.")
+                return
+            }
+            unloading = Set(windows.map { ObjectIdentifier($0.web) })
+            if unloading.isEmpty { stopServices() }
+            else {
+                let blank = URLRequest(url: URL(string: "about:blank")!)
+                for editor in windows { editor.web.load(blank) }
+            }
+        } catch {
+            cancelQuit(javaScriptMessage(error))
+        }
+    }
+
+    private func unloaded(_ web: WKWebView) {
+        if unloading.remove(ObjectIdentifier(web)) != nil && unloading.isEmpty {
+            stopServices()
         }
     }
 
@@ -312,7 +484,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     private func cancelQuit(_ message: String? = nil) {
         quitting = false
-        loading.removeFromSuperview()
+        unloading.removeAll()
+        for editor in editors { lock(editor, false) }
         NSApp.reply(toApplicationShouldTerminate: false)
         if let message { alert("Não foi possível encerrar o ONLYOFFICE", message) }
     }
@@ -323,7 +496,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     private func alert(_ title: String, _ message: String) {
-        showWindow(nil)
+        NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = message
@@ -331,13 +504,27 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         alert.runModal()
     }
 
+    private func matchesOrigin(_ url: URL, _ expected: URL) -> Bool {
+        let defaultPort: Int? = url.scheme == "http" ? 80 : nil
+        return expected.scheme == url.scheme && expected.host == url.host &&
+            (expected.port ?? defaultPort) == (url.port ?? defaultPort)
+    }
+
     private func isLocal(_ url: URL) -> Bool {
-        [origin, engineOrigin].contains { $0.scheme == url.scheme && $0.host == url.host && $0.port == url.port }
+        matchesOrigin(url, origin) || matchesOrigin(url, engineOrigin)
+    }
+
+    private func documentID(_ url: URL) -> UUID? {
+        guard matchesOrigin(url, origin), url.path == "/", url.user == nil, url.password == nil, url.fragment == nil,
+              let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems, query.count == 1,
+              query[0].name == "document", let value = query[0].value else { return nil }
+        return UUID(uuidString: value)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
-        if url.absoluteString == "about:blank" || isLocal(url) || ((webView !== web || action.targetFrame?.isMainFrame == false) && ["blob", "data"].contains(url.scheme ?? "")) {
+        if url.absoluteString == "about:blank" || isLocal(url) ||
+            ((popups.contains { $0.contentView === webView } || action.targetFrame?.isMainFrame == false) && ["blob", "data"].contains(url.scheme ?? "")) {
             decisionHandler(action.shouldPerformDownload ? .download : .allow)
         } else { decisionHandler(.cancel) }
     }
@@ -348,30 +535,47 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if webView === web {
-            if quitting && webView.url?.absoluteString == "about:blank" { stopServices() }
-            else if !starting, let url = webView.url, isLocal(url) {
-                loading.removeFromSuperview()
-            }
+        if quitting && webView.url?.absoluteString == "about:blank" { unloaded(webView) }
+        else if let url = webView.url, matchesOrigin(url, origin), loading?.window === webView.window {
+            loading?.removeFromSuperview()
         }
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "desktopReady", message.frameInfo.isMainFrame,
-              let url = message.frameInfo.request.url,
-              url.scheme == origin.scheme, url.host == origin.host, url.port == origin.port else { return }
-        interfaceReady = true
-        openPendingFile()
+        guard !quitting, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
+              matchesOrigin(url, origin), url.path == "/",
+              let source = editors.first(where: { $0.web === message.webView }), !source.closing else { return }
+        if message.name == "desktopReady" {
+            source.ready = true
+            openPendingFiles()
+        } else if message.name == "desktopOpen", let opened = message.body as? [String: Any] {
+            do { try showDocument(opened, from: source) }
+            catch { alert("Não foi possível abrir o arquivo", error.localizedDescription) }
+        }
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        if webView === web { interfaceReady = false }
+        editors.first(where: { $0.web === webView })?.ready = false
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard let editor = editors.first(where: { $0.web === webView }),
+              let url = webView.url, matchesOrigin(url, origin) else { return }
+        editor.document = documentID(url)
+        if editor.document == nil { editor.window.title = appName }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code == NSURLErrorCancelled { return }
-        if quitting { cancelQuit(error.localizedDescription) }
-        else { loading.removeFromSuperview(); alert("Não foi possível abrir o editor", error.localizedDescription) }
+        if quitting {
+            if unloading.contains(ObjectIdentifier(webView)) {
+                webView.window?.close()
+                unloaded(webView)
+            } else { cancelQuit(error.localizedDescription) }
+        } else {
+            if loading?.window === webView.window { loading?.removeFromSuperview() }
+            alert("Não foi possível abrir o editor", error.localizedDescription)
+        }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -379,18 +583,24 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        guard action.targetFrame == nil, let url = action.request.url, isLocal(url) || url.scheme == "blob" || url.absoluteString == "about:blank" else { return nil }
+        guard !quitting, action.targetFrame == nil, let url = action.request.url,
+              isLocal(url) || url.scheme == "blob" || url.absoluteString == "about:blank" else { return nil }
         let child = WKWebView(frame: .zero, configuration: configuration)
         child.navigationDelegate = self
         child.uiDelegate = self
         let popup = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         popup.title = appName + " — Visualização"
         popup.isReleasedWhenClosed = false
+        popup.delegate = self
         popup.contentView = child
         popups.append(popup)
         popup.center()
         popup.makeKeyAndOrderFront(nil)
         return child
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        popups.first(where: { $0.contentView === webView })?.performClose(nil)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
