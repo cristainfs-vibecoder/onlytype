@@ -21,7 +21,7 @@ async function fixture(t, { mode = 'missing', revision = 'engine-a' } = {}) {
   await old.init();
   const session = await old.open(path);
   await old.accept(session.id, session.key, { key: session.key, status: 1, users: ['old-client'] });
-  const control = { mode, requests: 0, fonts: { state: { syncing: false } } };
+  const control = { mode, requests: 0, fonts: { state: { syncing: false }, async sync() {} } };
   let app;
   const engine = createServer(async (request, response) => {
     try {
@@ -87,6 +87,27 @@ test('zero connected users does not mean the native pending assembly may be disc
   assert.equal(response.status, 409);
   assert.equal((await response.json()).error, 'EDITOR_FINISHING');
   assert.equal(f.app.store.get(f.session.id).closed, false);
+});
+
+test('the editor can request a fresh key when the last session already ended in the engine', async t => {
+  const f = await fixture(t);
+  const response = await fetch(`${f.app.origin}/api/documents/${f.session.id}/config?refresh=${f.session.key}`, {
+    headers: { authorization: 'Bearer synthetic-local-secret' },
+  });
+  assert.equal(response.status, 200);
+  assert.notEqual((await response.json()).config.document.key, f.session.key);
+  assert.equal(f.control.requests, 1);
+  assert.deepEqual(await readFile(f.path), f.original);
+});
+
+test('the refresh request cannot replace the key while the previous editor is still saving', async t => {
+  const f = await fixture(t, { mode: 'assembling' });
+  const response = await fetch(`${f.app.origin}/api/documents/${f.session.id}/config?refresh=${f.session.key}`, {
+    headers: { authorization: 'Bearer synthetic-local-secret' },
+  });
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, 'EDITOR_FINISHING');
+  assert.equal(f.app.store.get(f.session.id).key, f.session.key);
 });
 
 test('a native presence error fails closed without clearing the cached editor count', async t => {
