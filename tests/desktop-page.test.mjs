@@ -6,12 +6,15 @@ import { runInNewContext } from 'node:vm';
 async function page({ dirty = false, pending = false, busy = false, cacheDirty = false, saving = false, connected = true, ready = true, editorReady = true, error = false, recoveredCopy = false, failSave = false, failOpen = false } = {}) {
   const elements = new Map();
   const element = id => {
-    if (!elements.has(id)) elements.set(id, { classList: { toggle() {} }, hidden: true });
+    if (!elements.has(id)) elements.set(id, { classList: { toggle() {} }, dataset: {}, hidden: true });
     return elements.get(id);
   };
   let notifiedReady = false;
   const presented = [];
-  const window = { addEventListener() {}, webkit: { messageHandlers: { desktopReady: { postMessage() {
+  const events = new Map();
+  const frame = { contentWindow: {} };
+  element('workspace').querySelector = () => frame;
+  const window = { addEventListener(name, callback) { events.set(name, callback); }, webkit: { messageHandlers: { desktopReady: { postMessage() {
     assert.equal(typeof window.onlyofficeDesktop?.openDocument, 'function');
     notifiedReady = true;
   } }, desktopOpen: { postMessage(value) { presented.push(value); } } } } };
@@ -21,7 +24,7 @@ async function page({ dirty = false, pending = false, busy = false, cacheDirty =
   const source = await readFile(new URL('../public/app.mjs', import.meta.url), 'utf8');
   // Exercise the production module without initiating editor loading or template I/O.
   const prefix = source.slice(0, source.indexOf('\nif (!id) {'));
-  const run = prefix + `\ndocumentReady = ${editorReady}; recoveryCopied = ${recoveredCopy}; state = ${ready ? `{ pending: ${pending}, saving: false, error: ${error ? '{ message: "Original em conflito" }' : 'null'} }` : 'undefined'}; cacheDirty = ${cacheDirty}; saving = ${saving ? 'Promise.resolve()' : 'undefined'}; connectionError = ${!connected}; unregisteredChanges = ${dirty}; templateBusy = ${busy};\n` +
+  const run = prefix + `\neditorOrigin = 'http://localhost:8102'; documentReady = ${editorReady}; recoveryCopied = ${recoveredCopy}; state = ${ready ? `{ pending: ${pending}, saving: false, error: ${error ? '{ message: "Original em conflito" }' : 'null'} }` : 'undefined'}; cacheDirty = ${cacheDirty}; saving = ${saving ? 'Promise.resolve()' : 'undefined'}; connectionError = ${!connected}; unregisteredChanges = ${dirty}; templateBusy = ${busy};\n` +
     `saveOriginal = async () => { saves(); ${failSave ? "throw new Error('Conflito no original');" : 'state.pending = false; unregisteredChanges = false;'} };`;
   runInNewContext(run, {
     window, document: { getElementById: element, body: { classList: { toggle() {} } } },
@@ -29,7 +32,10 @@ async function page({ dirty = false, pending = false, busy = false, cacheDirty =
     saves: () => saves++,
     fetch: async (url, options) => { opened.push({ url, body: JSON.parse(options.body), saves }); return { ok: !failOpen, json: async () => failOpen ? { message: 'Arquivo indisponível' } : { url: 'http://127.0.0.1:4319/?document=next', title: 'Outro.docx' } }; },
   });
-  return { window, opened, presented, location, saves: () => saves, notifiedReady };
+  return { window, opened, presented, location, saves: () => saves, notifiedReady,
+    notifyPdf(status, { origin = 'http://localhost:8102', source = frame.contentWindow } = {}) {
+      events.get('message')?.({ data: { type: 'onlyoffice-pdf-export', status }, origin, source });
+    } };
 }
 
 test('the native readiness event is sent only after the file-opening bridge exists', async () => {
@@ -55,6 +61,24 @@ test('desktop quit refuses to unload while a native template operation is in pro
   assert.equal(typeof f.window.onlyofficeDesktop?.prepareToQuit, 'function');
   await assert.rejects(f.window.onlyofficeDesktop.prepareToQuit(), /Conclua ou cancele/);
   assert.equal(f.saves(), 0);
+});
+
+test('the native window stays open during deferred PDF export and ignores other frames', async () => {
+  const f = await page();
+  const close = f.window.onlyofficeDesktop;
+  f.notifyPdf('waiting', { source: {} });
+  f.notifyPdf('waiting', { origin: 'http://localhost:443' });
+  assert.equal(close.getCloseState().busy, false);
+  f.notifyPdf('waiting');
+  assert.equal(close.getCloseState().busy, true);
+  await assert.rejects(close.prepareToQuit(), /exportação do PDF/);
+  f.notifyPdf('ready', { source: {} });
+  assert.equal(close.getCloseState().busy, true);
+  f.notifyPdf('ready');
+  await close.prepareToQuit();
+  f.notifyPdf('waiting');
+  f.notifyPdf('failed');
+  await close.prepareToQuit();
 });
 
 test('close status is a read-only snapshot and distinguishes saved text from pending edits', async () => {

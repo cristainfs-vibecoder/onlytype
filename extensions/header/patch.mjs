@@ -14,12 +14,15 @@ function installPdfTocUpdate() {
     document.removeEventListener('load', onSdkLoad, true);
     const downloadAs = api.asc_DownloadAs;
     const { PDF, PDFA } = window.Asc.c_oAscFileType;
-    const waitingForPagination = new WeakSet();
+    const downloadAction = window.Asc.c_oAscAsyncAction.DownloadAs;
+    const deferredExports = new WeakSet();
+    const notify = status => window.parent.postMessage({ type: 'onlyoffice-pdf-export', status }, '*');
     api.asc_DownloadAs = function (options) {
       const format = options?.fileType;
-      if (format !== PDF && format !== PDFA || this.isViewMode || this.isLongAction()) return downloadAs.call(this, options);
-      if (waitingForPagination.has(this)) return;
+      if (format !== PDF && format !== PDFA || this.isViewMode) return downloadAs.call(this, options);
+      if (deferredExports.has(this) || this.isLongAction()) return;
       const word = this.WordControl;
+      if (word?.ReaderModeCurrent === 1) return downloadAs.call(this, options);
       const fields = word?.m_oLogicDocument?.GetAllTablesOfContentsInDoc();
       if (!fields?.length) return downloadAs.call(this, options);
       for (const field of fields) this.asc_UpdateTableOfContents(true, field);
@@ -27,12 +30,38 @@ function installPdfTocUpdate() {
       if (!drawing?.m_bIsDocumentCalculating) return downloadAs.call(this, options);
 
       // The native print queue toggles reader mode. Export after pagination has settled.
+      const finish = status => {
+        deferredExports.delete(this);
+        notify(status);
+      };
+      const onEndAction = (_type, action) => {
+        if (action !== downloadAction) return;
+        queueMicrotask(() => {
+          this.asc_unregisterCallback('asc_onEndAction', onEndAction);
+          finish('ready');
+        });
+      };
       const onEndCalculate = () => queueMicrotask(() => {
-        if (drawing.m_bIsDocumentCalculating || !waitingForPagination.delete(this)) return;
+        if (drawing.m_bIsDocumentCalculating || !paginationTimeout) return;
+        clearTimeout(paginationTimeout);
+        paginationTimeout = null;
         this.asc_unregisterCallback('asc_onEndCalculate', onEndCalculate);
-        downloadAs.call(this, options);
+        if (word.ReaderModeCurrent === 1 || this.isLongAction()) { finish('failed'); return; }
+        this.asc_registerCallback('asc_onEndAction', onEndAction);
+        try { downloadAs.call(this, options); }
+        catch (error) {
+          this.asc_unregisterCallback('asc_onEndAction', onEndAction);
+          finish('failed');
+          throw error;
+        }
       });
-      waitingForPagination.add(this);
+      let paginationTimeout = setTimeout(() => {
+        paginationTimeout = null;
+        this.asc_unregisterCallback('asc_onEndCalculate', onEndCalculate);
+        finish('failed');
+      }, 30000);
+      deferredExports.add(this);
+      notify('waiting');
       this.asc_registerCallback('asc_onEndCalculate', onEndCalculate);
     };
   }

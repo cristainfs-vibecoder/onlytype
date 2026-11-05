@@ -254,7 +254,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     private func openPendingFiles() {
         guard servicesReady, !openingFiles, !quitting, !pendingFiles.isEmpty,
-              let source = editors.first(where: { $0.ready && !$0.closing }) else { return }
+              !editors.contains(where: \.closing),
+              let source = editors.first(where: \.ready) else { return }
         openingFiles = true
         let paths = pendingFiles.removeFirst()
         Task {
@@ -269,8 +270,13 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                     errors.append(URL(fileURLWithPath: path).lastPathComponent + "\n" + javaScriptMessage(error))
                 }
             }
-            for result in opened where !showDocument(result, from: source) {
-                errors.append("O serviço não retornou um endereço local válido.")
+            var reusableHome: EditorWindow?
+            if source.document == nil, (try? await hasPendingChanges(in: source)) == false {
+                reusableHome = source
+            }
+            for result in opened {
+                do { try showDocument(result, from: reusableHome) }
+                catch { errors.append(error.localizedDescription) }
             }
             NSApp.reply(toOpenOrPrint: errors.isEmpty ? .success : .failure)
             openingFiles = false
@@ -279,20 +285,24 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         }
     }
 
-    private func showDocument(_ opened: [String: Any], from source: EditorWindow) -> Bool {
+    private func showDocument(_ opened: [String: Any], from source: EditorWindow?) throws {
         guard let address = opened["url"] as? String, let url = URL(string: address),
-              let document = documentID(url), let title = opened["title"] as? String else { return false }
-        if let existing = editors.first(where: { $0.document == document }) {
-            activate(existing)
-            return true
+              let document = documentID(url), let title = opened["title"] as? String else {
+            throw WindowError("O serviço não retornou um endereço local válido.")
         }
-        let editor = source.document == nil && source.ready && !source.closing ? source : makeWindow()
+        if let existing = editors.first(where: { $0.document == document }) {
+            guard !existing.closing else {
+                throw WindowError("A janela desse documento ainda está fechando. Tente abrir o arquivo novamente.")
+            }
+            activate(existing)
+            return
+        }
+        let editor = source.flatMap { $0.document == nil && $0.ready && !$0.closing ? $0 : nil } ?? makeWindow()
         editor.document = document
         editor.ready = false
         editor.window.title = title + " — " + appName
         editor.web.load(URLRequest(url: url))
         activate(editor)
-        return true
     }
 
     private func startServices(in editor: EditorWindow) {
@@ -386,7 +396,10 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         editor.closing = locked
         editor.window.ignoresMouseEvents = locked
         if locked { editor.window.makeFirstResponder(nil) }
-        else if editor.window.isKeyWindow { editor.window.makeFirstResponder(editor.web) }
+        else {
+            if editor.window.isKeyWindow { editor.window.makeFirstResponder(editor.web) }
+            openPendingFiles()
+        }
     }
 
     private func hasDownload(in web: WKWebView?) -> Bool {
@@ -402,15 +415,15 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         let value = try await script("return window.onlyofficeDesktop.getCloseState();", in: editor)
         guard let state = value as? [String: Bool], let pending = state["pending"],
               let ready = state["ready"], let busy = state["busy"] else {
-            throw CloseError("Não foi possível consultar o estado do documento.")
+            throw WindowError("Não foi possível consultar o estado do documento.")
         }
         guard ready && !busy else {
-            throw CloseError(busy ? "Conclua ou cancele a operação de arquivo em andamento." : "Aguarde o documento terminar de abrir.")
+            throw WindowError(busy ? "Conclua ou cancele a operação de arquivo em andamento." : "Aguarde o documento terminar de abrir.")
         }
         return pending
     }
 
-    private struct CloseError: LocalizedError {
+    private struct WindowError: LocalizedError {
         let errorDescription: String?
         init(_ message: String) { errorDescription = message }
     }
@@ -535,9 +548,9 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         if message.name == "desktopReady" {
             source.ready = true
             openPendingFiles()
-        } else if message.name == "desktopOpen", let opened = message.body as? [String: Any],
-                  !showDocument(opened, from: source) {
-            alert("Não foi possível abrir o arquivo", "O serviço não retornou um endereço local válido.")
+        } else if message.name == "desktopOpen", let opened = message.body as? [String: Any] {
+            do { try showDocument(opened, from: source) }
+            catch { alert("Não foi possível abrir o arquivo", error.localizedDescription) }
         }
     }
 

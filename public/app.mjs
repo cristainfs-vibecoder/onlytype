@@ -13,6 +13,8 @@ let connectionError = false;
 let unregisteredChanges = false;
 let revealError = '';
 let reopenError = '';
+let editorOrigin;
+let pdfExportStatus;
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 function message(text = '') {
@@ -41,7 +43,8 @@ function render(next) {
     status('Original não gravado', 'error');
     message(`${state.error.message}${state.recovery ? '\nA versão editada está preservada neste Mac. Use Salvar cópia de recuperação.' : ''}`);
   } else {
-    if (!connectionError) message(reopenError || revealError);
+    if (!connectionError) message(reopenError || revealError ||
+      (pdfExportStatus === 'failed' ? 'Não foi possível preparar o PDF. Tente exportar novamente.' : ''));
     status(cacheDirty ? 'Enviando alterações ao editor…' : state.saving ? 'Gravando no original…' : state.pending ? 'Alterações ainda não gravadas no original' : state.lastSavedAt ? 'Salvo no arquivo original' : 'Arquivo original conectado',
       cacheDirty || state.saving || state.pending ? 'pending' : 'saved');
   }
@@ -95,6 +98,7 @@ function scheduleSave() {
   }, 2000);
 }
 async function prepareToLeave() {
+  if (pdfExportStatus === 'waiting') throw new Error('Aguarde a exportação do PDF antes de fechar.');
   if (templateBusy) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
   if (id && (!state || (!documentReady && !recoveryCopied && !reopenError))) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
   if (id && (cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving)) await saveOriginal();
@@ -362,12 +366,19 @@ window.addEventListener('keydown', event => {
     saveOriginal().catch(error => message(error.message));
   }
 });
+window.addEventListener('message', event => {
+  if (event.data?.type !== 'onlyoffice-pdf-export' || event.origin !== editorOrigin ||
+      event.source !== element('workspace').querySelector('iframe')?.contentWindow ||
+      !['waiting', 'ready', 'failed'].includes(event.data.status)) return;
+  pdfExportStatus = event.data.status;
+  render(state);
+});
 
 window.onlyofficeDesktop = Object.freeze({
   getCloseState: () => ({
     ready: !id || Boolean(state && (documentReady || recoveryCopied || reopenError)),
     pending: Boolean(cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving || state?.error && !recoveryCopied),
-    busy: templateBusy || choosing,
+    busy: templateBusy || choosing || pdfExportStatus === 'waiting',
   }),
   prepareToQuit: prepareToLeave,
   openDocument: path => api('open', { path }),
@@ -386,6 +397,7 @@ if (!id) {
     const canReopen = () => !documentReady && !cacheDirty && !unregisteredChanges && !saving &&
       !state.pending && !state.saving && !state.error;
     const initializeEditor = async ({ config, engineOrigin, automation: bootstrap }) => {
+      editorOrigin = new URL(engineOrigin).origin;
       let refreshing = false;
       if (bootstrap) {
         const { createAgentClient } = await import('./agent-client.mjs');
