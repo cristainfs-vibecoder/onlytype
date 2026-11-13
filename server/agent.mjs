@@ -29,6 +29,7 @@ export class AgentService {
       if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
       const job = await readJSON(join(this.root,'commands',name));
       if (name !== job.id+'.json' || !job.documentId || !job.key || !job.argumentHash) throw Error('Registro de automação inválido; dados preservados.');
+      const beforeRecovery = JSON.stringify(job);
       if (job.execution === 'pending') { job.execution = 'unknown'; job.error = safeError({code:'INTERRUPTED',message:'A execução foi interrompida. Ela não será repetida automaticamente.'}); }
       if (job.save === 'pending') job.save = 'failed';
       const session=this.store.sessions.get(job.documentId);
@@ -36,7 +37,7 @@ export class AgentService {
         job.save='saved';delete job.saveError;if(job.executionError)job.error=job.executionError;else delete job.error;
       }
       this.jobs.set(job.id,job); this.keys.set(job.documentId+':'+job.idempotencyKey,job.id);
-      await this.persist(job);
+      if (JSON.stringify(job) !== beforeRecovery) await this.persist(job);
     }
   }
   authorize(request, origin) {

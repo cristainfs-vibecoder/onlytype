@@ -40,10 +40,10 @@ export class FontSync {
     this.inflight = null;
     this.state = { syncing: false, fontFiles: 0, error: null };
   }
-  sync() {
+  sync({ engineReady } = {}) {
     if (this.inflight) return this.inflight;
     this.state.syncing = true;
-    this.inflight = this.lockedPerform().then(async result => {
+    this.inflight = this.lockedPerform(engineReady).then(async result => {
       if (result.changed || this.state.error) await this.onChange?.(result);
       const { changed, ...catalog } = result;
       this.state = { ...catalog, syncing: false, error: null };
@@ -70,15 +70,15 @@ export class FontSync {
       throw error;
     }
   }
-  async lockedPerform() {
+  async lockedPerform(engineReady) {
     await mkdir(this.root, { recursive: true, mode: 0o700 });
     const lock = join(this.root, 'sync.lock');
     try { await execute('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]); }
     catch { throw new Error('Outra sincronização de fontes está em andamento.'); }
-    try { return await this.perform(); }
+    try { return await this.perform(engineReady); }
     finally { await rm(lock, { force: true }); }
   }
-  async perform() {
+  async prepareCatalog() {
     const directory = join(this.root, 'files');
     await mkdir(directory, { recursive: true, mode: 0o700 });
     const manifestPath = join(this.root, 'manifest.json');
@@ -114,6 +114,11 @@ export class FontSync {
     const cacheVersions = new Map(await Promise.all(files.map(async file => [file, signature(await stat(join(directory, file)))])));
     for (const source of Object.values(sources)) source.cacheVersion = cacheVersions.get(source.file);
     const revision = digest(files.join('\n'));
+    return { directory, manifestPath, previous, sources, files, revision, ignored };
+  }
+  async perform(engineReady) {
+    const { directory, manifestPath, previous, sources, files, revision, ignored } = await this.prepareCatalog();
+    await engineReady;
     const changed = await this.engine.revision() !== revision;
     if (changed) await this.engine.install({ directory, files, revision });
     const manifest = JSON.stringify({ sources, files, revision });

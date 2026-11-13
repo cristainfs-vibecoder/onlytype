@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AgentService } from '../server/agent.mjs';
@@ -100,4 +100,36 @@ test('physical confirmation during retry persistence is preserved without a new 
   const result=await agent.resumeSave(job.id);
   assert.equal(result.save,'saved');assert.equal(agent.timers.has(job.id),false);
   assert.deepEqual(sent.map(event=>event.kind),['command']);
+});
+
+
+test('startup preserves unchanged journal files and durably reconciles interrupted commands', async context => {
+  const { agent, session } = service(context);
+  agent.root = await mkdtemp(join(tmpdir(), 'onlyoffice-agent-recovery-'));
+  context.after(() => rm(agent.root, { recursive: true, force: true }));
+  await agent.init();
+  const intact = {
+    id: '00000000-0000-0000-0000-000000000002', documentId: session.id, key: session.key,
+    idempotencyKey: 'completed-command', argumentHash: 'a'.repeat(64), execution: 'applied',
+    targetVersion: 1, save: 'saved'
+  };
+  const interrupted = {
+    ...intact, id: '00000000-0000-0000-0000-000000000003', idempotencyKey: 'interrupted-command',
+    execution: 'pending', save: 'pending'
+  };
+  await agent.persist(intact);
+  await agent.persist(interrupted);
+  const journal = job => join(agent.root, 'commands', job.id + '.json');
+  const intactBefore = await stat(journal(intact));
+  const restarted = new AgentService({ root: agent.root, store: agent.store });
+  await restarted.init();
+  assert.equal((await stat(journal(intact))).ino, intactBefore.ino);
+  assert.equal(restarted.keys.get(session.id + ':' + intact.idempotencyKey), intact.id);
+  const recovered = JSON.parse(await readFile(journal(interrupted), 'utf8'));
+  assert.equal(recovered.execution, 'unknown');
+  assert.equal(recovered.save, 'failed');
+  assert.equal(recovered.error.code, 'INTERRUPTED');
+  const recoveredBefore = await stat(journal(interrupted));
+  await new AgentService({ root: agent.root, store: agent.store }).init();
+  assert.equal((await stat(journal(interrupted))).ino, recoveredBefore.ino);
 });

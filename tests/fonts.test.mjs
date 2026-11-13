@@ -80,6 +80,34 @@ test('concurrent editor readiness publishes the new catalog once before returnin
   assert.equal(results[2].changed, true);
 });
 
+test('local fonts prepare while engine checks run, and a rejected check cannot publish them', async context => {
+  const files = await fixture(context);
+  const engineReady = Promise.withResolvers();
+  let revisionChecks = 0;
+  const revision = files.engine.revision;
+  files.engine.revision = async () => { revisionChecks += 1; return revision(); };
+  const prepared = Promise.withResolvers();
+  const prepare = files.sync.prepareCatalog.bind(files.sync);
+  files.sync.prepareCatalog = async () => {
+    const catalog = await prepare();
+    prepared.resolve();
+    return catalog;
+  };
+  const sync = files.sync.sync({ engineReady: engineReady.promise });
+  try {
+    await Promise.race([prepared.promise, sync]);
+    assert.equal(revisionChecks, 0);
+    assert.equal(files.sync.state.syncing, true);
+  } finally {
+    engineReady.reject(new Error('Motor inválido'));
+    await assert.rejects(sync, /Motor inválido/);
+  }
+  assert.equal(files.installations, 0);
+  await assert.rejects(stat(join(files.root, 'data', 'manifest.json')), { code: 'ENOENT' });
+  assert.equal((await files.sync.sync()).changed, true);
+  assert.equal(files.installations, 1);
+});
+
 test('a periodic sync completing during the readiness probe does not cause a third discovery', async context => {
   const files = await fixture(context);
   await files.sync.sync();
