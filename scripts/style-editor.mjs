@@ -93,12 +93,13 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
     }
     let revision = state?.revision || 'disabled';
     if (operation !== 'disable') {
-      const configuration = JSON.parse(await readFile(join(root, 'extensions/style-editor/plugin/config.json')));
-      const entry = configuration.variations[0].url;
-      if (!/^dialog-[a-f0-9]{16}\.html$/.test(entry)) throw new Error('Compile a janela de estilos antes de instalar.');
-      const suffix = entry.slice(7, -5);
-      const files = ['config.json', entry, `ui-${suffix}.js`, `ui-${suffix}.css`, `commands-${suffix}.js`];
-      const pluginAssets = await Promise.all(files.map(file => readFile(join(root, 'extensions/style-editor/plugin', file))));
+      const source = join(root, 'extensions/style-editor/plugin');
+      const release = JSON.parse(await readFile(join(source, 'panel/current.json')));
+      if (!/^[a-f0-9]{16}$/.test(release.revision) || release.url !== `panel-${release.revision}.html`) {
+        throw new Error('Compile o ONLYOFFICE Advanced antes de instalar.');
+      }
+      const files = ['config.json', 'advanced.html', 'panel/current.json', release.url];
+      const pluginAssets = await Promise.all(files.map(file => readFile(join(source, file))));
       revision = digest(Buffer.concat([...pluginAssets, patched.view, patched.controller])).slice(0, 16);
     }
     await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);

@@ -33,10 +33,10 @@ else if (operation === 'disable') {
       await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
       throw Error('Painel desativado: versão do motor não verificada.');
     }
-    const config = JSON.parse(await readFile(join(root, 'extensions/style-editor/plugin/panel/config.json'), 'utf8'));
+    const config = JSON.parse(await readFile(join(root, 'extensions/style-editor/plugin/config.json'), 'utf8'));
     const release = JSON.parse(await readFile(join(root, 'extensions/style-editor/plugin/panel/current.json'), 'utf8'));
     const match = /^panel-([a-f0-9]{16})\.html$/.exec(release.url);
-    if (config.variations[0].url !== 'entry.html' || match?.[1] !== release.revision) throw Error('Entrada do painel incompatível.');
+    if (config.variations[0].url !== 'advanced.html' || match?.[1] !== release.revision) throw Error('Entrada do painel incompatível.');
     if (!match) throw Error('Compile o painel antes de instalar.');
     await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
     await docker('exec', 'onlyoffice-local', 'mkdir', '-p', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');

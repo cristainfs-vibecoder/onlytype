@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { revisionForEngine } from '../extensions/contextual-indent/cache-tag.mjs';
 import { createApp } from './app.mjs';
+import { removeBundledPlugins } from './bundled-plugins.mjs';
 import { FontSync } from './fonts.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -27,6 +28,7 @@ async function initializeEngine() {
     .catch(error => console.error(`Grade de referência indisponível: ${error.message}`));
   await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extensions/notes/install.mjs', import.meta.url)), 'sync'], { timeout: 30000 });
   await syncHeader();
+  await removeBundledPlugins();
   return engineRevision;
 }
 
