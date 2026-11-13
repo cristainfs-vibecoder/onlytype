@@ -1,14 +1,5 @@
 # Integração com arquivos originais
 
-
-## ONLYOFFICE Advanced e preferências iniciais — 13/11/2026
-
-O painel Estilos e a janela Modificar estilo compartilham o registro **ONLYOFFICE Advanced**. A galeria envia o estilo clicado ao painel, que abre a janela com `Asc.PluginWindow`. O gerenciador do SDK 10.0.0-169 entrega o pedido também quando o painel ainda está carregando. O inicializador do plugin busca o manifesto ao lado do HTML, por isso os dois pontos de entrada ficam na raiz. O novo endereço do painel evita que um cache antigo use o manifesto separado.
-
-A tela de arquivos começa em modo escuro e mantém a escolha explícita gravada no navegador. O editor recebe `customization.uiTheme: 'default-dark'` na configuração compartilhada pelo app macOS e pelo navegador interno. A preferência gravada pelo próprio editor continua tendo precedência.
-
-O Document Server 10.0.0-169 aplica `plugin-list-default.json` em segundo plano ao iniciar o contêiner. A ponte esvazia essa lista e move as dez extensões de terceiros distribuídas com a imagem para fora do diretório descoberto pelo servidor. A operação é repetível e preserva os plugins locais e o Plugin Manager. As pastas movidas ficam disponíveis para reversão no contêiner. Novos contêineres criados pelo inicializador do repositório também recebem `PLUGINS_ENABLED=false`.
-
 ## Fix de aplicação de estilos de parágrafo — 28/10/2026
 
 Usuário solicitou fix rápido no comportamento em produção. Setter Builder do painel alterava apenas PStyle, deixando fonte/tamanho/cor/alinhamento/recuos colados. Agora o ramo de parágrafo usa os comandos nativos SetParagraphStyle e Clear_TextFormatting(true), na mesma ação Builder, com preflight de todas as capacidades antes de escrever. Escopo: parágrafos alvo, não a cascata global do editor. Acesso ao Paragraph nativo justificado pela lacuna do setter público, restrito ao SDK10.0.0-169 já verificado pelo instalador; sem patch de SDK. Casos reais: mesmo/outro estilo, múltiplos parágrafos, cursor sem seleção, seleção preservada, Undo/Redo único, DOCX salvo/reaberto e controles externos intactos.582/582testes. Painel67f737e56636b92a publicado e reconferido em produção; JS visual/CSS/diálogo e SDK idênticos, sem trabalho por tecla novo. Petição não alterada/recarregada, amostras fechadas e leases próprios removidos. Painéis abertos precisam somente ser reabertos. Backups/hashes/evidências em validation/style-direct-format-20261028/. Sem commit/push.
@@ -20,6 +11,14 @@ Após o relato do usuário, reprodução em produção confirma que ss02=0→1 c
 ## Promoção autorizada — 28/10/2026
 
 Usuário autorizou explicitamente promover a candidata auditada. Instalada na produção, preservando portas4319/80, identidades, credenciais, catálogo, sessões e volumes. Diálogo462bac163e80ec2d/painel1331803fa0f55714, recursos tipográficos5c211d1da6016ebbe25308a11e2433559ed45a8c13d1a013d77ff644e7a6a273 e notas6d5399384c2e6e73; inclui Tall figures ss02 da Equity. Tabela não ampliada.179arquivos selecionados conferidos; nenhuma cópia indiscriminada de testes ou dados.581/581testes reconfirmados na instância de testes; instaladores verificaram os hashes do motor de produção. Amostra integralmente fictícia comprova prévia, aplicação isolada, Undo/Redo, salvamento e reabertura dos18níveis/7textos. Manifests de tradução200. Defesa preservada pelo encerramento normal e restaurada no aplicativo; aba de testes mantida. Recuperação antiga em conflito copiada separadamente, sem sobrescrever original. Sem novos registros no log durante a conferência final. Backup de reversão4afaed56624516e9cc960a6b4d7e8b7db6f263c1bcf7a9b3fcbfed5b5bd4cfe9 e fontes/metadados anteriores preservados. Sem commit/push. Relatório e manifesto em validation/promotion-20261028/. Limites de desempenho do parecer anterior continuam válidos, incluindo aproximadamente9ms adicionais no Desfazer com painel aberto; não se afirma custo zero.
+
+## ONLYOFFICE Advanced e preferências iniciais — 13/11/2026
+
+O painel Estilos e a janela Modificar estilo compartilham o registro **ONLYOFFICE Advanced**. A galeria envia o estilo clicado ao painel, que abre a janela com `Asc.PluginWindow`. O gerenciador do SDK 10.0.0-169 entrega o pedido também quando o painel ainda está carregando. O inicializador do plugin busca o manifesto ao lado do HTML, por isso os dois pontos de entrada ficam na raiz. O novo endereço do painel evita que um cache antigo use o manifesto separado.
+
+A tela de arquivos começa em modo escuro e mantém a escolha explícita gravada no navegador. O editor recebe `customization.uiTheme: 'default-dark'` na configuração compartilhada pelo app macOS e pelo navegador interno. A preferência gravada pelo próprio editor continua tendo precedência.
+
+O Document Server 10.0.0-169 aplica `plugin-list-default.json` em segundo plano ao iniciar o contêiner. A ponte esvazia essa lista e move as dez extensões de terceiros distribuídas com a imagem para fora do diretório descoberto pelo servidor. A operação é repetível e preserva os plugins locais e o Plugin Manager. As pastas movidas ficam disponíveis para reversão no contêiner. Novos contêineres criados pelo inicializador do repositório também recebem `PLUGINS_ENABLED=false`.
 
 ## Contrato
 
@@ -1125,6 +1124,16 @@ A consulta de fechamento fica limitada a 3 s por janela no AppKit. Se o estado j
 Na build final, Encerrar completamente saiu com o WebContent suspenso em um DOCX salvo. Com edição pendente antes do autosave, Fechar janela → Fechar mesmo assim fechou o documento, e a saída completa encerrou o processo sem SIGCONT. Os originais coincidiram byte a byte com os snapshots de abertura. Em outra rodada, Cancelar manteve a janela aberta e SIGCONT permitiu salvar a edição, conferida no XML do DOCX. O fluxo normal Salvar e encerrar também foi exercitado na build final. A suspensão após o envio do pedido de gravação não foi exercitada isoladamente. As oito sessões fictícias foram arquivadas com os originais.
 
 A revisão do PR reproduziu outro bloqueio ao pedir ao Finder a abertura de um segundo DOCX com o processo WebContent suspenso. O encerramento agora cancela a espera nativa pelo pedido de abertura, confirma o estado das janelas e mantém os serviços disponíveis para operações já encaminhadas. Na repetição, o aplicativo encerrou antes de retomar o WebContent. O estado da ponte é reiniciado a cada navegação confirmada. A saída durante a preparação dos serviços pode deixar a inicialização em curso, e operações interativas oferecem confirmação nativa antes de fechar.
+
+### Otimização da partida a frio na instância de testes — 13/11/2026
+
+A inicialização da automação carrega e reconcilia o histórico antes de aceitar comandos e grava atomicamente só os registros que a recuperação alterou. O sincronizador de fontes prepara o catálogo do Mac em paralelo à verificação do motor e à sincronização das extensões. A comparação e a publicação do catálogo no motor aguardam a ponte pronta. A abertura de documentos aguarda a sincronização pelo mesmo fluxo de verificação e recuperação de fontes.
+
+Em três blocos com ordem alternada e 4 GiB de RAM, app, ponte, motor e Colima partiram parados. A versão anterior com 2 CPUs ficou em 35,72 / 40,60 / 42,14 s. A candidata com 2 CPUs ficou em 49,49 / 37,76 / 29,46 s. A candidata com 4 CPUs ficou em 28,24 / 31,65 / 31,56 s. As medianas foram 40,60 s, 37,76 s e 31,56 s. Com 2 CPUs, o histórico da automação caiu de 2,34 s para 39 ms e a fase da ponte caiu de 8,80 s para 4,92 s. A leitura local das fontes terminou antes de a ponte ficar pronta nas seis partidas da candidata.
+
+A redução mediana de 2,84 s com as mudanças do app ocorreu em amostras com grande sobreposição dos tempos. O efeito total a 2 CPUs é inconclusivo. A redução mediana ao passar de 2 para 4 CPUs foi de 6,20 s nesta rodada, com sobreposição entre as faixas e apenas três aberturas por cenário. A primeira tentativa da candidata com 2 CPUs foi descartada porque o Finder iniciou o app antes de terminar o preparo da medição. A repetição partiu com os serviços parados.
+
+A gravação foi conferida nos nove DOCX fictícios. A candidata também passou por Desfazer, Refazer, gravação e reabertura com negrito e itálico preservados em outro parágrafo. Os 108 testes direcionados passaram. A candidata fica no app de testes e o perfil compartilhado volta a 2 CPUs e 4 GiB, com o Colima parado. As medições foram feitas no bundle empacotado da instância de testes.
 
 ### Avançado no editor de estilos — 13/11/2026
 
