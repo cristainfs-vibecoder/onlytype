@@ -606,45 +606,78 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         alert.runModal()
     }
 
-    private func matchesOrigin(_ url: URL, _ expected: URL) -> Bool {
+    private static func matchesOrigin(_ url: URL, _ expected: URL) -> Bool {
         let defaultPort: Int? = url.scheme == "http" ? 80 : nil
         return expected.scheme == url.scheme && expected.host == url.host &&
             (expected.port ?? defaultPort) == (url.port ?? defaultPort)
     }
 
     private func isLocal(_ url: URL) -> Bool {
-        matchesOrigin(url, origin) || matchesOrigin(url, engineOrigin)
+        Self.matchesOrigin(url, origin) || Self.matchesOrigin(url, engineOrigin)
     }
 
     private func documentID(_ url: URL) -> UUID? {
-        guard matchesOrigin(url, origin), url.path == "/", url.user == nil, url.password == nil, url.fragment == nil,
+        guard Self.matchesOrigin(url, origin), url.path == "/", url.user == nil, url.password == nil, url.fragment == nil,
               let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems, query.count == 1,
               query[0].name == "document", let value = query[0].value else { return nil }
         return UUID(uuidString: value)
     }
 
+    private static func isMarketplaceCatalog(_ url: URL) -> Bool {
+        url.scheme == "https" && url.host == "onlyoffice.github.io" && (url.port ?? 443) == 443 &&
+            url.user == nil && url.password == nil && url.fragment == nil &&
+            url.path(percentEncoded: true) == "/store/index.html"
+    }
+
+    static func allowsMarketplaceNavigation(
+        from source: URL, to destination: URL, engineOrigin: URL,
+        sourceIsMain: Bool, targetIsMain: Bool?, download: Bool
+    ) -> Bool {
+        guard !sourceIsMain, targetIsMain == false, !download, matchesOrigin(source, engineOrigin),
+              source.user == nil, source.password == nil, isMarketplaceCatalog(destination) else { return false }
+        let managerPath = "/sdkjs-plugins/marketplace/index.html"
+        let sourcePath = source.path(percentEncoded: true)
+        if sourcePath == managerPath { return true }
+        // The engine also serves the manager under a single versioned asset directory.
+        guard sourcePath.hasSuffix(managerPath) else { return false }
+        let prefix = sourcePath.dropLast(managerPath.count)
+        return prefix.range(of: #"^/[0-9]+\.[0-9]+\.[0-9]+-[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
+    }
+
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
+        let isPopup = popups.contains { $0.contentView === webView }
         if url.absoluteString == "about:blank" || isLocal(url) ||
-            ((popups.contains { $0.contentView === webView } || action.targetFrame?.isMainFrame == false) && ["blob", "data"].contains(url.scheme ?? "")) {
+            ((isPopup || action.targetFrame?.isMainFrame == false) && ["blob", "data"].contains(url.scheme ?? "")) {
             decisionHandler(action.shouldPerformDownload ? .download : .allow)
+        } else if !isPopup, let source = action.sourceFrame.request.url,
+                  Self.allowsMarketplaceNavigation(from: source, to: url, engineOrigin: engineOrigin,
+                                                   sourceIsMain: action.sourceFrame.isMainFrame,
+                                                   targetIsMain: action.targetFrame?.isMainFrame, download: action.shouldPerformDownload) {
+            decisionHandler(.allow)
         } else { decisionHandler(.cancel) }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
-        decisionHandler(!response.canShowMIMEType || disposition.lowercased().contains("attachment") ? .download : .allow)
+        let download = !response.canShowMIMEType || disposition.lowercased().contains("attachment")
+        if let url = response.response.url, ["http", "https"].contains(url.scheme ?? ""), !isLocal(url) {
+            // Check the final URL after redirects and keep external responses out of the download flow.
+            decisionHandler(!response.isForMainFrame && !download && Self.isMarketplaceCatalog(url) ? .allow : .cancel)
+        } else {
+            decisionHandler(download ? .download : .allow)
+        }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if let url = webView.url, matchesOrigin(url, origin), loading?.window === webView.window {
+        if let url = webView.url, Self.matchesOrigin(url, origin), loading?.window === webView.window {
             loading?.removeFromSuperview()
         }
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard !quitting, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
-              matchesOrigin(url, origin), url.path == "/",
+              Self.matchesOrigin(url, origin), url.path == "/",
               let source = editors.first(where: { $0.web === message.webView }) else { return }
         if message.name == "desktopReady" {
             source.hasLoadedBridge = true
@@ -662,7 +695,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard let editor = editors.first(where: { $0.web === webView }),
-              let url = webView.url, matchesOrigin(url, origin) else { return }
+              let url = webView.url, Self.matchesOrigin(url, origin) else { return }
         editor.hasLoadedBridge = false
         editor.document = documentID(url)
         if editor.document == nil { editor.window.title = appName }
