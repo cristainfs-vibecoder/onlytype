@@ -1083,3 +1083,36 @@ A validação cobre o corpo justificado em coluna única, na versão 10.0.0-169 
 A revisão do PR #16 reproduziu uma diferença com apenas Ajustar última linha ligado. No fim da página, o limite inferior podia coincidir após ganhar uma linha, e o parágrafo seguinte mantinha seu número antigo. O ajuste isolado agora passa pelas mesmas verificações de recomposição e contagem de linhas. Na repetição, a numeração do parágrafo seguinte coincidiu com o recálculo integral.
 
 Com os três recursos ligados, a repetição comparou seis casos em Minion 3 e confirmou quebras, posições e larguras visíveis dos glifos, Desfazer e Refazer. Em edições de altura estável, as medianas sem/com atualização local foram 68,50/2,45 ms na página 1, 36,50/2,35 ms na página 10 e 4,05/1,90 ms na página 20. Quando a edição ganhou uma linha nas páginas 1 ou 10, o editor repaginou. A revisão corrigida do SDK é `be84539643c9be2d979ade22b886a1501d363ea44b7a5799cebd6cb8bbd76974`.
+
+
+## Abertura e encerramento do aplicativo — 13/11/2026
+
+Depois de confirmar o salvamento e descarregar as janelas, o encerramento nativo dá até dois segundos para as notificações de desconexão quando a ponte informa que ainda há outro editor conectado. O serviço fica disponível para a sessão ativa. As esperas de finalização de salvamento e de fontes continuam com o limite anterior. No app de testes, com outra sessão conectada no navegador, o encerramento medido passou de 20,49 s para 2,32 s.
+
+Falhas definitivas de configuração, de carregamento do script ou reportadas pelo motor durante a abertura permitem sair da tela e tentar abrir novamente. Havendo edição conhecida ou erro de gravação, a saída continua passando pelas verificações de salvamento e recuperação. Foram verificados o retorno ao início com documento inexistente e, no app nativo, abertura de DOCX fictício, edição, desfazer/refazer, cancelamento da saída, gravação, encerramento e reabertura. A edição também foi conferida no XML do arquivo salvo.
+
+### Bloqueios restantes no fechamento — 13/11/2026
+
+Após confirmar o salvamento de todas as janelas, o encerramento completo usa a mesma desmontagem do WebKit que fechar uma janela. A parada dos serviços continua condicionada à verificação da ponte. Uma janela que nunca iniciou a interface da ponte pode ser fechada, e pedidos do Finder ainda na fila recebem resposta de cancelamento quando o aplicativo encerra.
+
+A configuração, o estado e as chamadas de gravação têm prazo de 20 segundos por requisição. O script inicial do editor usa o mesmo prazo. Uma requisição de abertura por caminho tem prazo de 120 segundos, e os seletores nativos continuam aguardando a ação do usuário. Uma falha de gravação solta os controles da janela para nova tentativa e conserva o documento aberto. A cópia de recuperação devolve o estado persistido de sua versão, de modo que uma saída logo após a cópia não tente gravar novamente no original em conflito.
+
+O PDF com sumário libera o fechamento se o motor não sinalizar o fim da exportação em 60 segundos após a paginação. Se o destino recusar a gravação de um download já recebido, o arquivo temporário fica disponível em Janela → Recuperar download enquanto o app está aberto. A falha de destino deixa de bloquear o fechamento.
+
+### Encerramento após pane do WebKit — 13/11/2026
+
+Na instância de testes, a interrupção real do processo de conteúdo da janela deixou o app ativo com um DOCX fictício salvo e com uma edição registrada ainda sem gravação ou cópia de recuperação. O fluxo anterior continuava consultando o JavaScript do processo interrompido. Também houve recusa durante a confirmação de salvamento, com erro de tipo de retorno do WebKit.
+
+O aviso nativo de término do processo agora libera as chamadas JavaScript da janela interrompida. Para fechar essa janela, o AppKit oferece confirmação explícita e preserva o original, as recuperações existentes e os serviços locais. As demais janelas continuam passando pelo fluxo de salvamento. A janela interrompida não é recarregada automaticamente.
+
+Na repetição com a build assinada de testes, o documento sem pendências encerrou pelo menu e manteve seu SHA-256. No caso pendente, a interrupção foi disparada ao registrar a versão 1, com versão gravada 0 e nenhuma versão recuperável. Cancelar manteve a janela aberta. Fechar mesmo assim a fechou, e o encerramento em seguida terminou o processo do app. O documento manteve o texto gravado antes da pane. As sessões sintéticas foram arquivadas fora da ponte de testes para preservar a evidência e liberar o encerramento normal dos serviços.
+
+### Encerramento com WebKit congelado — 13/11/2026
+
+O processo WebContent da instância de testes foi suspenso com SIGSTOP, mantendo o PID vivo. Na versão anterior, a saída ficou bloqueada enquanto o processo permanecia suspenso, com o arquivo salvo e com uma alteração registrada ainda pendente. O encerramento retomou após SIGCONT.
+
+A consulta de fechamento fica limitada a 3 s por janela no AppKit. Se o estado já foi consultado e a chamada de preparação para fechar parar de responder, o AppKit usa 85 s como limite, cobrindo o prazo de salvamento normal do editor e sua última chamada à ponte. Os prazos começam apenas quando a chamada é feita. Uma janela sem resposta segue para a confirmação nativa, com Cancelar como padrão e os serviços de recuperação preservados. Uma resposta tardia do WebKit não conclui o fechamento já cancelado.
+
+Na build final, Encerrar completamente saiu com o WebContent suspenso em um DOCX salvo. Com edição pendente antes do autosave, Fechar janela → Fechar mesmo assim fechou o documento, e a saída completa encerrou o processo sem SIGCONT. Os originais coincidiram byte a byte com os snapshots de abertura. Em outra rodada, Cancelar manteve a janela aberta e SIGCONT permitiu salvar a edição, conferida no XML do DOCX. O fluxo normal Salvar e encerrar também foi exercitado na build final. A suspensão após o envio do pedido de gravação não foi exercitada isoladamente. As oito sessões fictícias foram arquivadas com os originais.
+
+A revisão do PR reproduziu outro bloqueio ao pedir ao Finder a abertura de um segundo DOCX com o processo WebContent suspenso. O encerramento agora cancela a espera nativa pelo pedido de abertura, confirma o estado das janelas e mantém os serviços disponíveis para operações já encaminhadas. Na repetição, o aplicativo encerrou antes de retomar o WebContent. O estado da ponte é reiniciado a cada navegação confirmada. A saída durante a preparação dos serviços pode deixar a inicialização em curso, e operações interativas oferecem confirmação nativa antes de fechar.

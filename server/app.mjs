@@ -374,7 +374,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         const chosen = requested.path ? { path: requested.path } : await native('choose-copy', `Recuperação - ${basename(session.path)}`);
         if (!chosen.path) { json(response, { cancelled: true }); return; }
         const result = await store.copyRecovery(id, chosen.path);
-        json(response, { path: result.path });
+        json(response, { path: result.path, state: result.state });
         return;
       }
       throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
