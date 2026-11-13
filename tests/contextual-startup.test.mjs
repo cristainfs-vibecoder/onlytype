@@ -17,7 +17,7 @@ async function boot(t, verdict, typography = { verified: true }) {
   await writeFile(join(root, 'data/contextual-indent/state.json'), JSON.stringify({ enabled: true, version: '10.0.0-169', built: { 'sdk-all.js': 'a'.repeat(64), 'sdk-all-min.js': 'b'.repeat(64) } }));
   const log = join(root, 'order.log');
   const mark = `import {appendFileSync} from 'node:fs';const mark=s=>appendFileSync(${JSON.stringify(log)},s+'\\n');`;
-  await writeFile(join(root, 'server/fonts.mjs'), mark + `export class FontSync { constructor(){mark('fonts')} sync(){return Promise.resolve({changed:false})} }`);
+  await writeFile(join(root, 'server/fonts.mjs'), mark + `export class FontSync { constructor(){mark('fonts')} async sync({engineReady}){mark('fonts:prepare');await engineReady;mark('fonts:publish');return {changed:false}} }`);
   await writeFile(join(root, 'server/app.mjs'), mark + `export async function createApp(){mark('app');return{server:{on(){},close(){}},async listen(){mark('listen');return'fake'}}}`);
   for (const name of ['style-editor', 'style-panel', 'grid', 'header']) await writeFile(join(root, 'scripts', name + '.mjs'), mark + `mark('${name}');`);
   await writeFile(join(root, 'extensions/contextual-indent/install.mjs'), mark + `mark('verify:'+process.argv[2]);${verdict === 'error' ? "throw Error('SDK differs from enabled fork')" : `console.log(JSON.stringify(${JSON.stringify(verdict)}));`}`);
@@ -27,19 +27,23 @@ async function boot(t, verdict, typography = { verified: true }) {
   const order = await readFile(log, 'utf8').catch(() => '');
   return { ...result, order: order.trim().split('\n') };
 }
-test('startup verifies actual SDK assets before extension sync, fonts or listening', async t => {
+test('startup verifies actual SDK assets before extension sync, font publication or listening', async t => {
   const result = await boot(t, { verified: true });
   assert.equal(result.failed, false, result.stderr);
-  assert.deepEqual(result.order.slice(0,2), ['typography:verify', 'verify:verify']);
-  assert.ok(result.order.includes('fonts') && result.order.includes('listen'));
+  assert.deepEqual(result.order.filter(entry => entry.endsWith(':verify')), ['typography:verify', 'verify:verify']);
+  assert.ok(result.order.indexOf('fonts:prepare') < result.order.indexOf('verify:verify'));
+  assert.ok(result.order.indexOf('header') < result.order.indexOf('fonts:publish'));
+  assert.ok(result.order.indexOf('header') < result.order.indexOf('listen'));
 });
 for (const verdict of ['error', { recoveryRequired: true }]) test('startup refuses readiness when actual assets mismatch or need recovery: ' + JSON.stringify(verdict), async t => {
   const result = await boot(t, verdict);
   assert.equal(result.failed, true);
-  assert.deepEqual(result.order, ['typography:verify', 'verify:verify']);
+  assert.deepEqual(result.order.filter(entry => entry.endsWith(':verify')), ['typography:verify', 'verify:verify']);
+  assert.ok(!result.order.some(entry => ['fonts:publish', 'listen'].includes(entry)));
 });
 test('an interrupted native font installation prevents SDK loading and bridge readiness', async t => {
   const result = await boot(t, { verified: true }, { recoveryRequired: true });
   assert.equal(result.failed, true);
-  assert.deepEqual(result.order, ['typography:verify']);
+  assert.deepEqual(result.order.filter(entry => entry.endsWith(':verify')), ['typography:verify']);
+  assert.ok(!result.order.some(entry => ['fonts:publish', 'listen'].includes(entry)));
 });
