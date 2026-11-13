@@ -1,5 +1,11 @@
 # Integração com arquivos originais
 
+## Catálogo do gerenciador de plug-ins no macOS — 13/11/2026
+
+No motor 10.0.0-169, o gerenciador local carrega o catálogo oficial em um iframe e repassa os parâmetros de idioma e tema. O delegado de navegação do `WKWebView` autoriza `https://onlyoffice.github.io/store/index.html` na porta HTTPS padrão apenas para um subquadro existente, quando a solicitação vem do subquadro do gerenciador na origem configurada do motor. O caminho do gerenciador pode ter um único prefixo de versão. Respostas externas são conferidas pela URL final, pelo tipo de conteúdo e pelo cabeçalho de anexo antes de serem exibidas.
+
+No app nativo da instância única de testes, a modal antes vazia passou a exibir o catálogo. Com um DOCX fictício, a busca por Bergamot mostrou Bergamot Translator, a lista Instalados abriu e o catálogo voltou após fechar e reabrir a modal. O link externo do catálogo permaneceu bloqueado. A regra de navegação também foi conferida com casos de origem, caminho, porta, quadro principal, pop-up e download.
+
 ## Fix de aplicação de estilos de parágrafo — 28/10/2026
 
 Usuário solicitou fix rápido no comportamento em produção. Setter Builder do painel alterava apenas PStyle, deixando fonte/tamanho/cor/alinhamento/recuos colados. Agora o ramo de parágrafo usa os comandos nativos SetParagraphStyle e Clear_TextFormatting(true), na mesma ação Builder, com preflight de todas as capacidades antes de escrever. Escopo: parágrafos alvo, não a cascata global do editor. Acesso ao Paragraph nativo justificado pela lacuna do setter público, restrito ao SDK10.0.0-169 já verificado pelo instalador; sem patch de SDK. Casos reais: mesmo/outro estilo, múltiplos parágrafos, cursor sem seleção, seleção preservada, Undo/Redo único, DOCX salvo/reaberto e controles externos intactos.582/582testes. Painel67f737e56636b92a publicado e reconferido em produção; JS visual/CSS/diálogo e SDK idênticos, sem trabalho por tecla novo. Petição não alterada/recarregada, amostras fechadas e leases próprios removidos. Painéis abertos precisam somente ser reabertos. Backups/hashes/evidências em validation/style-direct-format-20261028/. Sem commit/push.
