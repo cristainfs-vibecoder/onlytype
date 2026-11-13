@@ -22,7 +22,7 @@ Usuário autorizou explicitamente promover a candidata auditada. Instalada na pr
 
 O painel Estilos e a janela Modificar estilo compartilham o registro **ONLYOFFICE Advanced**. A galeria envia o estilo clicado ao painel, que abre a janela com `Asc.PluginWindow`. O gerenciador do SDK 10.0.0-169 entrega o pedido também quando o painel ainda está carregando. O inicializador do plugin busca o manifesto ao lado do HTML, por isso os dois pontos de entrada ficam na raiz. O novo endereço do painel evita que um cache antigo use o manifesto separado.
 
-A tela de arquivos começa em modo escuro e mantém a escolha explícita gravada no navegador. O editor recebe `customization.uiTheme: 'default-dark'` na configuração compartilhada pelo app macOS e pelo navegador interno. A preferência gravada pelo próprio editor continua tendo precedência.
+A tela de arquivos começa em modo escuro e mantém a escolha explícita gravada no navegador. O editor recebe `customization.uiTheme: 'theme-dark'` na configuração compartilhada pelo app macOS e pelo navegador interno. Esse identificador seleciona o tema Escuro. O alias `default-dark` seleciona Escuro moderno nesta versão. A preferência gravada pelo próprio editor continua tendo precedência.
 
 O Document Server 10.0.0-169 aplica `plugin-list-default.json` em segundo plano ao iniciar o contêiner. A ponte esvazia essa lista e move as dez extensões de terceiros distribuídas com a imagem para fora do diretório descoberto pelo servidor. A operação é repetível e preserva os plugins locais e o Plugin Manager. As pastas movidas ficam disponíveis para reversão no contêiner. Novos contêineres criados pelo inicializador do repositório também recebem `PLUGINS_ENABLED=false`.
 
