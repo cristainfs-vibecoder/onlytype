@@ -14,19 +14,19 @@ test('spacing retains configured measures and excludes flow, optical and compose
   const html = render('spacing');
   assert.match(html, /aria-label="Espaço depois"[^>]*disabled=""[^>]*value="12"/);
   assert.match(html, /aria-label="À esquerda"/);
-  assert.doesNotMatch(html, /Manter com o próximo|Ignorar espaçamento seguinte|Composição global|Alinhamento óptico/);
+  assert.doesNotMatch(html, /Manter com o próximo|Ignorar espaçamento seguinte|Composição de parágrafo|Alinhamento ótico/);
 });
 test('flow owns contextual behavior without duplicating spacing or global composition', () => {
   const html = render('flow');
   assert.match(html, /Manter com o próximo/);
   assert.match(html, /Ignorar espaçamento seguinte/);
   assert.match(html, /Nível estrutural/);
-  assert.doesNotMatch(html, /aria-label="Espaço depois"|Composição global|Alinhamento óptico/);
+  assert.doesNotMatch(html, /aria-label="Espaço depois"|Composição de parágrafo|Alinhamento ótico/);
 });
-test('optical and justification expose independent single native switches', () => {
-  const optical = render('optical'), composer = render('justification');
-  assert.match(optical, /Alinhamento óptico/);
-  assert.doesNotMatch(optical, /Composição global|Manter com o próximo|Medida entre linhas/);
-  assert.match(composer, /Composição global/);
-  assert.doesNotMatch(composer, /Alinhamento óptico|Manter com o próximo|Medida entre linhas/);
+test('advanced shows both native switches with action labels and the last-line controls', () => {
+  const html = render('advanced');
+  assert.match(html, />Composição de parágrafo<.*>Desativar<.*aria-label="Composição de parágrafo"/);
+  assert.match(html, />Alinhamento ótico<.*>Ativar<.*aria-label="Alinhamento ótico"/);
+  assert.match(html, /Ajustar última linha/);
+  assert.doesNotMatch(html, /Manter com o próximo|Medida entre linhas/);
 });

@@ -1116,3 +1116,9 @@ A consulta de fechamento fica limitada a 3 s por janela no AppKit. Se o estado j
 Na build final, Encerrar completamente saiu com o WebContent suspenso em um DOCX salvo. Com edição pendente antes do autosave, Fechar janela → Fechar mesmo assim fechou o documento, e a saída completa encerrou o processo sem SIGCONT. Os originais coincidiram byte a byte com os snapshots de abertura. Em outra rodada, Cancelar manteve a janela aberta e SIGCONT permitiu salvar a edição, conferida no XML do DOCX. O fluxo normal Salvar e encerrar também foi exercitado na build final. A suspensão após o envio do pedido de gravação não foi exercitada isoladamente. As oito sessões fictícias foram arquivadas com os originais.
 
 A revisão do PR reproduziu outro bloqueio ao pedir ao Finder a abertura de um segundo DOCX com o processo WebContent suspenso. O encerramento agora cancela a espera nativa pelo pedido de abertura, confirma o estado das janelas e mantém os serviços disponíveis para operações já encaminhadas. Na repetição, o aplicativo encerrou antes de retomar o WebContent. O estado da ponte é reiniciado a cada navegação confirmada. A saída durante a preparação dos serviços pode deixar a inicialização em curso, e operações interativas oferecem confirmação nativa antes de fechar.
+
+### Avançado no editor de estilos — 13/11/2026
+
+Avançado reúne Composição de parágrafo, Alinhamento ótico e Última linha. Os dois primeiros controles usam os interruptores e as propriedades nativas existentes, com Ativar ou Desativar conforme o estado. Os recursos OpenType que usam seletor mantêm o mesmo controle após a escolha de um valor.
+
+Na amostra fictícia, a janela `a21536965b706cdd` abriu pelo menu da galeria. Os interruptores alternaram o rótulo, e Frações continuou no seletor ao passar por Ativado e Desativado. Em Última linha, o mínimo de 0,4 pt e o máximo de 0,3 pt bloquearam Aplicar e OK. Ao igualar os valores, ambos voltaram a ficar disponíveis.

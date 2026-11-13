@@ -47,14 +47,10 @@ test('resource choices display their compiled value and localize generic charact
   assert.ok(features.featureOptions({ tag: 'ss02' }, undefined, undefined).some(option => option.value === 'fontDefault' && option.disabled));
 });
 
-test('known binary resources use toggles even when the catalog lists both states', () => {
-  const binary = { tag: 'calt', options: [{ value: 0, name: 'Off' }, { value: 1, name: 'On' }] };
-  assert.equal(features.featureToggleValue(binary, 0), false);
-  assert.equal(features.featureToggleValue(binary, 1), true);
-  assert.equal(features.featureToggleValue({ tag: 'c2sc', options: [{ value: 1 }] }, 0), false);
-  assert.equal(features.featureToggleValue({ tag: 'ccmp' }, 1), true);
-  assert.equal(features.featureToggleValue(binary, undefined), undefined, 'absence is not false');
-  assert.equal(features.featureToggleValue(binary, 2), undefined, 'unknown imported values remain selectable');
-  assert.equal(features.featureToggleValue({ tag: 'aalt', options: [{ value: 1 }, { value: 2 }] }, 1), undefined);
-  assert.equal(features.featureToggleValue({ tag: 'cv01', options: [{ value: 2 }] }, 0), undefined);
+test('binary resource choices keep both values and represent an unknown imported value', () => {
+  const binary = { tag: 'frac', options: [{ value: 0, name: 'Desativado' }, { value: 1, name: 'Ativado' }] };
+  for (const value of [0, 1]) {
+    assert.deepEqual(features.featureOptions(binary, 'frac=' + value).map(option => option.value), ['0', '1']);
+  }
+  assert.deepEqual(features.featureOptions(binary, 'frac=2').at(-1), { value: '2', label: 'Alternativa 2' });
 });
