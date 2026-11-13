@@ -12,7 +12,7 @@ test('a cached entry resolves the current frontend release once on every opening
   await runInNewContext(source, context);
   revision = '2222222222222222';
   await runInNewContext(source, context);
-  assert.deepEqual(requests, [['current.json', 'no-store'], ['current.json', 'no-store']]);
+  assert.deepEqual(requests, [['panel/current.json', 'no-store'], ['panel/current.json', 'no-store']]);
   assert.deepEqual(navigations, ['panel-1111111111111111.html?lang=pt&theme-type=dark&windowID=123#panel', 'panel-2222222222222222.html?lang=pt&theme-type=dark&windowID=123#panel']);
 });
 

@@ -1,27 +1,26 @@
 {
-  "name": "Modificar estilo",
+  "name": "ONLYOFFICE Advanced",
   "guid": "asc.{719DD606-10FA-46D6-B135-547E263415B9}",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "variations": [
     {
-      "description": "Modificar estilo",
-      "url": "dialog-f6995e25644c80c7.html",
+      "description": "Estilos",
+      "url": "advanced.html",
+      "type": "panelRight",
       "isViewer": false,
       "EditorsSupport": [
         "word"
       ],
-      "isVisual": true,
-      "isModal": true,
-      "isInsideMode": false,
-      "initDataType": "text",
+      "initDataType": "none",
       "initData": "",
       "initOnSelectionChanged": false,
       "buttons": [],
-      "size": [
-        1312,
-        784
+      "icons": [
+        "panel-icon.svg"
       ],
-      "isCustomWindow": true
+      "events": [
+        "onAdvancedEditStyle"
+      ]
     }
   ]
 }

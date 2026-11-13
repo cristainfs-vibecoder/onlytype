@@ -17,8 +17,16 @@ test('the panel can be restricted to a fictitious DOCX independently of the styl
   const state = { ready: true, enabled: false, documents: ['test'], version: '10.0.0-169', revision: 'abc' };
   await atomicWrite(join(root, 'style-panel/state.json'), JSON.stringify(state));
   const config = await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine');
-  assert.deepEqual(config.pluginsData, ['http://engine/sdkjs-plugins/local-style-editor/panel/config.json?v=abc']);
-  assert.equal(config.autostart.length, 1);
+  assert.deepEqual(config.pluginsData, ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=abc']);
+  assert.deepEqual(config.autostart, ['asc.{719DD606-10FA-46D6-B135-547E263415B9}']);
+  assert.equal(config.options[config.autostart[0]].gallery, false);
+  await mkdir(join(root, 'style-editor'));
+  await atomicWrite(join(root, 'style-editor/state.json'), JSON.stringify({ ...state, revision: 'xyz' }));
+  const combined = await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine');
+  assert.deepEqual(combined.pluginsData, ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=xyz-abc']);
+  assert.deepEqual(combined.autostart, config.autostart);
+  assert.equal(combined.options[config.autostart[0]].gallery, true);
+  await rm(join(root, 'style-editor'), { recursive: true });
   assert.equal(await styleEditorPlugin(root, { id: 'piece', extension: 'docx' }, 'http://engine'), undefined);
   await atomicWrite(join(root, 'style-panel/state.json'), JSON.stringify({ ...state, ready: false, enabled: true }));
   assert.equal(await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine'), undefined);
@@ -97,19 +105,24 @@ test('native run styles are applied as text properties without calling the parag
 });
 
 test('panel and child dialog initialize against the panel manifest and reference readable local assets', async () => {
-  const directory = new URL('../extensions/style-editor/plugin/panel/', import.meta.url);
-  const config = JSON.parse(await readFile(new URL('config.json', directory)));
+  const root = new URL('../extensions/style-editor/plugin/', import.meta.url);
+  const directory = new URL('panel/', root);
+  const config = JSON.parse(await readFile(new URL('config.json', root)));
+  assert.equal(config.name, 'ONLYOFFICE Advanced');
+  assert.equal(config.variations.length, 1);
   assert.equal(config.variations[0].type, 'panelRight');
-  assert.equal(config.variations[0].url, 'entry.html');
-  assert.ok((await readFile(new URL('entry.html', directory), 'utf8')).includes("cache: 'no-store'"));
+  assert.equal(config.variations[0].url, 'advanced.html');
+  assert.ok((await readFile(new URL('advanced.html', root), 'utf8')).includes("cache: 'no-store'"));
+  await assert.rejects(readFile(new URL('config.json', directory)), { code: 'ENOENT' });
   const entry = JSON.parse(await readFile(new URL('current.json', directory))).url;
   assert.match(entry, /^panel-[a-f0-9]{16}\.html$/);
-  const html = await readFile(new URL(entry, directory), 'utf8');
+  const html = await readFile(new URL(entry, root), 'utf8');
   const dialog = /window\.styleDialogUrl="(dialog-[a-f0-9]{16}\.html)"/.exec(html)[1];
-  for (const page of [html, await readFile(new URL(dialog, directory), 'utf8')]) {
-    for (const asset of page.matchAll(/(?:src|href)="([^"]+)"/g)) {
+  for (const page of [new URL(entry, root), new URL(dialog, root)]) {
+    const contents = await readFile(page, 'utf8');
+    for (const asset of contents.matchAll(/(?:src|href)="([^"]+)"/g)) {
       if (asset[1].endsWith('/v1/plugins.js')) continue;
-      assert.ok((await readFile(new URL(asset[1], directory))).length > 0);
+      assert.ok((await readFile(new URL(asset[1], page))).length > 0);
     }
   }
 });
