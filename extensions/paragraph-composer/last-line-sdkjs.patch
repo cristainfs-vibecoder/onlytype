@@ -127,17 +127,20 @@
  			case c_oSerProp_pPrType.contextualSpacing:
 --- a/word/Editor/Paragraph_Recalculate.js
 +++ b/word/Editor/Paragraph_Recalculate.js
-@@ -48,7 +48,8 @@
+@@ -48,7 +48,11 @@
   */
  Paragraph.prototype.Recalculate_FastWholeParagraph = function()
  {
 -	if (AscWord.ParagraphComposer.active(this)) return [];
 +	var composed = AscWord.ParagraphComposer.active(this);
-+	if (composed && !AscWord.ParagraphComposer.canRecalculateSinglePage(this)) return [];
++	var paraPr = this.Get_CompiledPr2(false).ParaPr;
++	var needsFullLayout = composed || AscWord.LastLineAdjustment.needsWholeParagraph(this, paraPr);
++	if (needsFullLayout && (!composed && !AscWord.ParagraphComposer.eligible(this, paraPr, {enabled: true})
++		|| !AscWord.ParagraphComposer.canRecalculateSinglePage(this))) return [];
      if (this.Pages.length <= 0 || undefined === this.Parent)
          return [];
  
-@@ -98,7 +99,10 @@
+@@ -98,7 +102,10 @@
          var OldBounds            = this.Pages[0].Bounds;
          var isPageBreakLastLine1 = this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakPage;
          var isPageBreakLastLine2 = this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakRealPage;
@@ -145,19 +148,19 @@
 +        var oldLineCount = this.Lines.length;
 +        // Rebuild composition and optical glyph positions with full paragraph layout.
 +        // Only the native document-level acceptance of the local redraw is fast.
-+        var FastRecalcResult     = this.Recalculate_Page(0, true, !composed);
++        var FastRecalcResult     = this.Recalculate_Page(0, true, !needsFullLayout);
  
  		if (!this.GetEndInfo().IsEqual(oEndInfo))
  			return [];
-@@ -107,6 +111,7 @@
+@@ -107,6 +114,7 @@
              && 1 === this.Pages.length
              && true === this.Pages[0].Bounds.Compare(OldBounds)
              && this.Lines.length > 0
-+            && (!composed || this.Lines.length === oldLineCount)
++            && (!needsFullLayout || this.Lines.length === oldLineCount)
              && isPageBreakLastLine1 === (this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakPage)
              && isPageBreakLastLine2 === (this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakRealPage))
          {
-@@ -218,6 +223,7 @@
+@@ -218,6 +226,7 @@
   */
  Paragraph.prototype.RecalculateFastRunRange = function(oParaPos)
  {
@@ -165,7 +168,7 @@
  	if (AscWord.ParagraphComposer.active(this)) return -1;
  	if (this.Pages.length <= 0)
          return -1;
-@@ -433,6 +439,7 @@
+@@ -433,6 +442,7 @@
  {
  	if (0 === CurPage)
  	{

@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "92b1c921395be83bd35e52c5172d58d1ad87895b92467da7cd6ab40def54f546",
+  "revision": "be84539643c9be2d979ade22b886a1501d363ea44b7a5799cebd6cb8bbd76974",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -43,10 +43,10 @@
     "../glyph-phase/FTL.TXT": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1",
     "../glyph-phase/glyph-string.js": "a06b11194d8ae507e7a604eff6756f90817ff8e5419936f17414753952a3cbf8",
     "../paragraph-composer/last-line.js": "915649e4789ebb537cd71d3056fdf3fd9978a0109ce89a456af97be51917f3ad",
-    "../paragraph-composer/last-line-sdkjs.patch": "67b01b3000d2a982406540b3279879a86b654d38af377a2e39954f6b4bd8d6ac"
+    "../paragraph-composer/last-line-sdkjs.patch": "d16a2c281f74771a5cd4385e19336c26cab3b121bf49e503707d6c9afbb7be9c"
   },
   "sdk": {
-    "sdk-all.js": "b4b70068035fee9cdac5d26fe53cc53c5d9a5d388984f3b6faa150cf052a329b",
+    "sdk-all.js": "640b8907f49d81661e15352bb0c44984db9f2591b97a150df3e4edf843b13b81",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }

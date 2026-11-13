@@ -78,18 +78,20 @@ test('several changing references finish native measurement before one paragraph
  assert.equal(f.api.stats(f.doc).plans,2,'thirty changed references require one replacement plan, not thirty');
 });
 
-function recalculateLocal(f, {sameBounds = true} = {}) {
+function recalculateLocal(f, {sameBounds = true, editedLines = 1} = {}) {
  const source=fs.readFileSync('validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js','utf8');
  const start=source.indexOf('Paragraph.prototype.Recalculate_FastWholeParagraph = function');
  const end=source.indexOf('\nParagraph.prototype.',start+1);
- const context={AscWord:{ParagraphComposer:f.api},recalcresult_NextElement:1,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
+ const context={AscCommon:{align_Justify:3},AscWord:{ParagraphComposer:f.api},recalcresult_NextElement:1,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
+ context.window=context;
+ vm.runInNewContext(fs.readFileSync('extensions/paragraph-composer/last-line.js','utf8'),context);
  const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.Recalculate_FastWholeParagraph',context);
  const modes=[];
  Object.assign(f.doc,{IsHdrFtr:()=>false,Check_AutoFit:()=>false,IsTrackRevisions:()=>false,FullRecalc:{Id:null}});
  Object.assign(f.p,{
   Pages:[{Bounds:{Compare:()=>sameBounds},StartLine:0}],Lines:[{Info:0}],
   SetIsRecalculated(){},GetEndInfo:()=>({Copy:()=>({}),IsEqual:()=>true}),
-  Recalculate_Page(page, start, isFast){modes.push(isFast);return 1;},GetAbsolutePage:()=>7
+  Recalculate_Page(page, start, isFast){modes.push(isFast);this.Lines=Array.from({length:editedLines},()=>({Info:0}));return 1;},GetAbsolutePage:()=>7
  });
  return {pages:Array.from(fn.call(f.p)),modes};
 }
@@ -116,4 +118,11 @@ test('inline notes in composed paragraphs retain the document recalculation path
  const f=composedFixture();
  f.p.Content[0].Content.push(new f.Endnote());
  assert.deepEqual(recalculateLocal(f),{pages:[],modes:[]});
+});
+
+test('a last-line adjustment alone reflows after a line-count change with equal page bounds',()=>{
+ const f=composedFixture();
+ f.pr.ParagraphComposer=f.pr.OpticalMarginAlignment=false;
+ assert.deepEqual(recalculateLocal(f,{editedLines:2}),{pages:[],modes:[false]},
+  'page-bottom clipping can leave bounds unchanged while downstream line numbers need recomputing');
 });
