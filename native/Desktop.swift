@@ -23,7 +23,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     private var statusItem: NSStatusItem!
     private var service: Process?
     private var pendingFiles: [[String]] = []
-    private var openingFiles = false
+    private var openingFiles: Task<Void, Never>?
+    private weak var fileOpeningWindow: EditorWindow?
     private var starting = false
     private var servicesReady = false
     private var quitting = false
@@ -192,7 +193,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard !quitting, !starting, !openingFiles else { return false }
+        guard !quitting else { return false }
         guard let editor = editors.first(where: { $0.window === sender }) else {
             return !hasDownload(in: sender.contentView as? WKWebView)
         }
@@ -207,18 +208,19 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             do {
                 let state = try await closeState(in: editor)
                 if state == .pending && !confirmSave(allWindows: false) { lock(editor, false); return }
-                let saved = state == .unavailable ? false : try await saveBeforeClosing(editor)
+                let saved = state.permitsSave ? try await saveBeforeClosing(editor) : false
                 guard !hasDownload(in: editor.web) else {
                     lock(editor, false)
                     alert("Há um download em andamento", "Conclua ou cancele o download antes de fechar a janela.")
                     return
                 }
                 let interrupted = !saved || editor.contentTerminated
-                if interrupted && editor.document != nil && !confirmInterruptedClose(allWindows: false) {
+                let needsConfirmation = interrupted && (editor.document != nil || state == .busy)
+                if needsConfirmation && !confirmInterruptedClose(allWindows: false, busy: state == .busy) {
                     lock(editor, false)
                     return
                 }
-                if interrupted && editor.document != nil { preserveServicesAfterInterruptedClose = true }
+                if needsConfirmation { preserveServicesAfterInterruptedClose = true }
                 sender.close()
             } catch {
                 lock(editor, false)
@@ -232,6 +234,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         guard let window = notification.object as? NSWindow else { return }
         if let index = editors.firstIndex(where: { $0.window === window }) {
             let editor = editors.remove(at: index)
+            if fileOpeningWindow === editor { openingFiles?.cancel() }
             for name in ["desktopReady", "desktopOpen"] {
                 editor.web.configuration.userContentController.removeScriptMessageHandler(forName: name)
             }
@@ -262,35 +265,50 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     private func openPendingFiles() {
-        guard servicesReady, !openingFiles, !quitting, !pendingFiles.isEmpty,
+        guard servicesReady, openingFiles == nil, !quitting, !pendingFiles.isEmpty,
               !editors.contains(where: \.closing),
               let source = editors.first(where: \.ready) else { return }
-        openingFiles = true
         let paths = pendingFiles.removeFirst()
-        Task {
+        fileOpeningWindow = source
+        openingFiles = Task {
+            defer {
+                openingFiles = nil
+                fileOpeningWindow = nil
+                openPendingFiles()
+            }
             var opened: [[String: Any]] = []
             var errors: [String] = []
             for path in paths {
                 do {
-                    let value = try await script("return await window.onlyofficeDesktop.openDocument(path);", in: source, arguments: ["path": path])
+                    try Task.checkCancellation()
+                    let value = try await script("return await window.onlyofficeDesktop.openDocument(path);", in: source,
+                                                 arguments: ["path": path], timeout: .seconds(125))
                     if let result = value as? [String: Any] { opened.append(result) }
                     else { errors.append("O serviço não retornou um documento válido.") }
+                } catch is CancellationError {
+                    break
                 } catch {
                     errors.append(URL(fileURLWithPath: path).lastPathComponent + "\n" + javaScriptMessage(error))
                 }
             }
+            guard !Task.isCancelled, !quitting else {
+                NSApp.reply(toOpenOrPrint: .failure)
+                return
+            }
             var reusableHome: EditorWindow?
             if source.document == nil, (try? await closeState(in: source)) == .clean {
                 reusableHome = source
+            }
+            guard !Task.isCancelled, !quitting else {
+                NSApp.reply(toOpenOrPrint: .failure)
+                return
             }
             for result in opened {
                 do { try showDocument(result, from: reusableHome) }
                 catch { errors.append(error.localizedDescription) }
             }
             NSApp.reply(toOpenOrPrint: errors.isEmpty ? .success : .failure)
-            openingFiles = false
             if !errors.isEmpty { alert("Não foi possível abrir todos os arquivos", errors.joined(separator: "\n\n")) }
-            openPendingFiles()
         }
     }
 
@@ -330,7 +348,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 self.pendingFiles.removeAll()
             } else {
                 self.servicesReady = true
-                editor.web.load(URLRequest(url: self.origin))
+                self.currentEditor?.web.load(URLRequest(url: self.origin))
             }
         }
     }
@@ -381,12 +399,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if allowTermination { return .terminateNow }
         if quitting { return .terminateCancel }
-        if starting {
-            alert("O ONLYOFFICE ainda está iniciando", "Aguarde a preparação dos serviços para encerrar completamente.")
-            return .terminateCancel
-        }
-        if openingFiles || editors.contains(where: \.closing) {
-            alert("Há um arquivo sendo aberto", "Aguarde a abertura terminar antes de encerrar.")
+        if editors.contains(where: \.closing) {
+            alert("Há uma janela sendo fechada", "Aguarde a janela terminar de fechar antes de encerrar.")
             return .terminateCancel
         }
         if downloadsInProgress {
@@ -395,9 +409,11 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         }
         guard servicesReady else { return .terminateNow }
         quitting = true
+        let interruptedOpening = openingFiles != nil
+        openingFiles?.cancel()
         let windows = editors
         for editor in windows { lock(editor, true) }
-        Task { await prepareQuit(windows) }
+        Task { await prepareQuit(windows, interruptedOpening: interruptedOpening) }
         return .terminateLater
     }
 
@@ -432,15 +448,26 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             }
         }
         defer { watchdog?.cancel() }
-        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Any?, Error>) in
-            editor.scriptReplies[id] = continuation
-            editor.web.callAsyncJavaScript(source, arguments: arguments, in: nil, in: .page, completionHandler: { [weak editor] result in
-                editor?.scriptReplies.removeValue(forKey: id)?.resume(with: result.map { $0 as Any? })
-            })
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Any?, Error>) in
+                guard !Task.isCancelled else { continuation.resume(throwing: CancellationError()); return }
+                editor.scriptReplies[id] = continuation
+                editor.web.callAsyncJavaScript(source, arguments: arguments, in: nil, in: .page, completionHandler: { [weak editor] result in
+                    editor?.scriptReplies.removeValue(forKey: id)?.resume(with: result.map { $0 as Any? })
+                })
+            }
+        } onCancel: {
+            Task { @MainActor [weak editor] in
+                editor?.scriptReplies.removeValue(forKey: id)?.resume(throwing: CancellationError())
+            }
         }
     }
 
-    private enum CloseState { case clean, pending, unavailable }
+    private enum CloseState {
+        case clean, pending, unavailable, busy
+
+        var permitsSave: Bool { self == .clean || self == .pending }
+    }
     private struct WebKitReplyTimeout: LocalizedError {
         var errorDescription: String? { "A interface do editor não respondeu." }
     }
@@ -457,9 +484,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
               let ready = state["ready"], let busy = state["busy"] else {
             throw WindowError("Não foi possível consultar o estado do documento.")
         }
-        guard ready && !busy else {
-            throw WindowError(busy ? "Conclua ou cancele a operação de arquivo em andamento." : "Aguarde o documento terminar de abrir.")
-        }
+        if busy { return .busy }
+        guard ready else { throw WindowError("Aguarde o documento terminar de abrir.") }
         return pending ? .pending : .clean
     }
 
@@ -488,9 +514,13 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         return confirmation.runModal() == .alertFirstButtonReturn
     }
 
-    private func confirmInterruptedClose(allWindows: Bool) -> Bool {
+    private func confirmInterruptedClose(allWindows: Bool, busy: Bool = false) -> Bool {
         let confirmation = NSAlert()
-        confirmation.messageText = allWindows ? "Encerrar sem resposta do editor?" : "Fechar a janela sem resposta do editor?"
+        if busy {
+            confirmation.messageText = "Há uma operação do editor em andamento"
+        } else {
+            confirmation.messageText = allWindows ? "Encerrar sem resposta do editor?" : "Fechar a janela sem resposta do editor?"
+        }
         confirmation.informativeText = "Se você fechar agora, alterações que ainda não chegaram ao salvamento podem ser perdidas. O arquivo original e as cópias de recuperação existentes serão preservados."
         let close = confirmation.addButton(withTitle: allWindows ? "Encerrar mesmo assim" : "Fechar mesmo assim")
         close.keyEquivalent = ""
@@ -500,15 +530,19 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         return confirmation.runModal() == .alertFirstButtonReturn
     }
 
-    private func prepareQuit(_ windows: [EditorWindow]) async {
+    private func prepareQuit(_ windows: [EditorWindow], interruptedOpening: Bool) async {
         do {
             var pending = false
+            var busy = false
             var unavailable: Set<ObjectIdentifier> = []
             for editor in windows where editor.hasLoadedBridge {
                 switch try await closeState(in: editor) {
                 case .clean: break
                 case .pending: pending = true
                 case .unavailable: unavailable.insert(ObjectIdentifier(editor))
+                case .busy:
+                    busy = true
+                    unavailable.insert(ObjectIdentifier(editor))
                 }
             }
             if pending && !confirmSave(allWindows: true) { cancelQuit(); return }
@@ -519,14 +553,14 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 cancelQuit("Conclua ou cancele o download antes de encerrar.")
                 return
             }
-            if windows.contains(where: { $0.document != nil && ($0.contentTerminated || unavailable.contains(ObjectIdentifier($0))) }) {
-                guard confirmInterruptedClose(allWindows: true) else { cancelQuit(); return }
+            if busy || windows.contains(where: { $0.document != nil && ($0.contentTerminated || unavailable.contains(ObjectIdentifier($0))) }) {
+                guard confirmInterruptedClose(allWindows: true, busy: busy) else { cancelQuit(); return }
                 preserveServicesAfterInterruptedClose = true
             }
             for _ in pendingFiles { NSApp.reply(toOpenOrPrint: .failure) }
             pendingFiles.removeAll()
             for editor in windows { editor.window.close() }
-            if preserveServicesAfterInterruptedClose { finishQuit() }
+            if preserveServicesAfterInterruptedClose || interruptedOpening { finishQuit() }
             else { stopServices() }
         } catch {
             cancelQuit(javaScriptMessage(error))
@@ -629,6 +663,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard let editor = editors.first(where: { $0.web === webView }),
               let url = webView.url, matchesOrigin(url, origin) else { return }
+        editor.hasLoadedBridge = false
         editor.document = documentID(url)
         if editor.document == nil { editor.window.title = appName }
     }
