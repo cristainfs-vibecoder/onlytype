@@ -348,7 +348,8 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
             permissions: { edit: true, download: true, print: true, review: true } },
           editorConfig: { callbackUrl: `${base}/callback${suffix}`, lang: 'pt', mode: 'edit',
             user: { id: 'local', name: 'Usuário local' },
-            customization: { uiTheme: 'theme-dark', autosave: true, forcesave: false, feedback: false,
+            customization: { uiTheme: 'theme-dark', ...(formats[session.extension] === 'word' ? { unit: 'pt' } : {}),
+              autosave: true, forcesave: false, feedback: false,
               goback: { url: app.origin, text: 'Arquivos locais', requestClose: true } } } };
         const stylePlugin = await styleEditorPlugin(root, session, engine.origin);
         if (stylePlugin) config.editorConfig.plugins = stylePlugin;
