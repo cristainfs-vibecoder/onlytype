@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { transform } from '../style-editor/ui/node_modules/esbuild/lib/main.js';
+import { wheelSourceNames } from '../wheel-zoom/assets.mjs';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -33,13 +34,19 @@ const composerPatch = join(root, 'extensions/paragraph-composer/sdkjs.patch');
 const lastLinePatch = join(root, 'extensions/paragraph-composer/last-line-sdkjs.patch');
 const percentagesPatch = join(root, 'extensions/paragraph-composer/percentages-sdkjs.patch');
 const thumbnailsPatch = join(root, 'extensions/paragraph-composer/style-thumbnails-sdkjs.patch');
+const scrollPatch = join(root, 'extensions/vertical-scroll/sdkjs.patch');
+const viewportPatch = join(root, 'extensions/viewport-render/sdkjs.patch');
+const wheelSources = wheelSourceNames.map(name => '../wheel-zoom/' + name);
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', viewportPatch]);
 const patchCheck = await mkdtemp(join(tmpdir(), 'onlyoffice-composer-check-'));
 try {
-  const patchText = (await Promise.all([composerPatch, lastLinePatch, percentagesPatch, thumbnailsPatch].map(path => readFile(path, 'utf8')))).join('');
+  const patchText = (await Promise.all([composerPatch, lastLinePatch, percentagesPatch, thumbnailsPatch, scrollPatch, viewportPatch].map(path => readFile(path, 'utf8')))).join('');
   for (const [, path] of patchText.matchAll(/^--- a\/(.+)$/gm)) {
     await mkdir(dirname(join(patchCheck, path)), { recursive: true });
     await copyFile(join(sdk, path), join(patchCheck, path));
   }
+  await run('git', ['apply', '--reverse', viewportPatch], { cwd: patchCheck });
+  await run('git', ['apply', '--reverse', '--check', scrollPatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', thumbnailsPatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', percentagesPatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', lastLinePatch], { cwd: patchCheck });
@@ -50,7 +57,7 @@ try {
 // A manifest with a phase loader must correspond to the exact maintained SDK patch.
 const phaseManifest = await readFile(join(root, 'extensions/font-features/assets/manifest.json'), 'utf8').then(JSON.parse);
 if (phaseManifest.hashes['fonts.js']) {
-  await run('python3', [join(root, 'extensions/glyph-phase/prepare.py'), '--check']);
+  await run('python3', [join(root, 'extensions/glyph-phase/prepare.py'), '--check', '--under-viewport']);
 }
 const composerSource = await readFile(join(root, 'extensions/paragraph-composer/engine.js'));
 const lastLineSource = await readFile(join(root, 'extensions/paragraph-composer/last-line.js'));
@@ -84,6 +91,8 @@ if (previousManifest) {
     if (digest(await readFile(join(root, 'extensions/font-features/assets', name))) !== expected) throw Error('Native build changed: ' + name);
   }
   for (const [name, expected] of Object.entries(previousManifest.sourceHashes)) {
+    if (name === '../glyph-phase/prepare.py' || name === '../vertical-scroll/sdkjs.patch' || name === '../viewport-render/sdkjs.patch') continue; // SDK-only sources verified above.
+    if (wheelSources.includes(name)) continue; // Web controller rebuilt on installation.
     if (name === '../hyphenation/sdkjs.patch' || name === '../contextual-indent/spacing.patch' || name === '../style-editor/sdkjs.patch' || name === '../contextual-indent/inheritance.patch' || name === '../notes/sdkjs.patch' || name === 'numbering.patch' || name.startsWith('../paragraph-composer/')) continue; // SDK-only source being rebuilt.
     if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Native source provenance changed: ' + name);
   }
@@ -95,6 +104,12 @@ if (previousManifest) {
   sourceHashes['../paragraph-composer/style-thumbnails-sdkjs.patch'] = digest(await readFile(thumbnailsPatch));
   sourceHashes['../paragraph-composer/optical.js'] = digest(opticalSource);
   sourceHashes['../paragraph-composer/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/paragraph-composer/sdkjs.patch')));
+  sourceHashes['../vertical-scroll/sdkjs.patch'] = digest(await readFile(scrollPatch));
+  sourceHashes['../viewport-render/sdkjs.patch'] = digest(await readFile(viewportPatch));
+  for (const name of wheelSources)
+    sourceHashes[name] = digest(await readFile(join(root, 'extensions/font-features', name)));
+  if (previousManifest.hashes['fonts.js'])
+    sourceHashes['../glyph-phase/prepare.py'] = digest(await readFile(join(root, 'extensions/glyph-phase/prepare.py')));
   const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));
   await writeFile(manifestPath, JSON.stringify({ ...previousManifest, sourceHashes, sdk: hashes, revision }, null, 2));
 }

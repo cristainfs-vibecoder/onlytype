@@ -1,0 +1,24 @@
+{
+  "platform": "macOS WKWebView",
+  "pages": 53,
+  "zoomPercent": 100,
+  "stylesPanelOpen": true,
+  "reference": {
+    "count": 30,
+    "initialCacheHits": 0,
+    "edgePaintMedianMs": 8.0,
+    "edgePaintP95Ms": 10,
+    "edgeRenderCount": 30,
+    "paintIntervalMedianMs": 60,
+    "repaginationCount": 0
+  },
+  "candidate": {
+    "count": 30,
+    "initialCacheHits": 0,
+    "edgePaintMedianMs": 1.0,
+    "edgePaintP95Ms": 1,
+    "edgeRenderCount": 0,
+    "paintIntervalMedianMs": 33.0,
+    "repaginationCount": 0
+  }
+}
