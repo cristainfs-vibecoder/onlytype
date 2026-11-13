@@ -7,7 +7,7 @@ const React = requireUI('react'), { renderToStaticMarkup } = requireUI('react-do
 const built = await build({ entryPoints: [new URL('../extensions/style-editor/ui/src/ParagraphPanel.jsx', import.meta.url).pathname], bundle: true, write: false, platform: 'node', packages: 'external', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' } });
 const module = { exports: {} };
 runInNewContext(built.outputFiles[0].text, { module, exports: module.exports, require: requireUI, document: { getElementById: () => null, documentElement: { lang: 'pt-BR' } }, console });
-const state = { values: { OpticalMarginAlignment: false, ParagraphComposer: true, 'Spacing.After': 4.233333333333333 }, sources: {}, inheritedSources: {} };
+const state = { values: { OpticalMarginAlignment: false, ParagraphComposer: true, LastLineAdjustment: 0, OpticalIntensity: 40803, SpaceRedistribution: 21, 'Spacing.After': 4.233333333333333 }, sources: {}, inheritedSources: {} };
 const render = (section, extra = {}) => renderToStaticMarkup(React.createElement(module.exports.ParagraphPanel, { section, state, onChange() {}, spacingRule: true, onSpacingRuleChange() {}, styleRule: true, onStyleRuleChange() {}, ...extra }));
 
 test('spacing retains configured measures and excludes flow, optical and composer controls', () => {
@@ -23,10 +23,18 @@ test('flow owns contextual behavior without duplicating spacing or global compos
   assert.match(html, /Nível estrutural/);
   assert.doesNotMatch(html, /aria-label="Espaço depois"|Composição de parágrafo|Alinhamento ótico/);
 });
-test('advanced shows both native switches with action labels and the last-line controls', () => {
-  const html = render('advanced');
-  assert.match(html, />Composição de parágrafo<.*>Desativar<.*aria-label="Composição de parágrafo"/);
-  assert.match(html, />Alinhamento ótico<.*>Ativar<.*aria-label="Alinhamento ótico"/);
+test('composition shows breaks and spaces and the last-line controls', () => {
+  const html = render('composition');
+  assert.match(html, />Quebras e espaços<.*aria-label="Otimizar quebras de linha"/);
   assert.match(html, /Ajustar última linha/);
-  assert.doesNotMatch(html, /Manter com o próximo|Medida entre linhas/);
+  assert.match(html, /aria-label="Redistribuição máxima entre palavras"[^>]*max="10"/);
+  assert.doesNotMatch(html, /Alinhamento óptico|Manter com o próximo|Medida entre linhas/);
+});
+
+test('optical alignment has its own pane and remains a paragraph-style property', () => {
+  const html = render('optical');
+  assert.match(html, />Ajustes nas margens<.*Pontuação nas margens/);
+  assert.match(html, /aria-label="Intensidade da pontuação"[^>]*max="100"/);
+  assert.match(html, /aria-label="Intensidade das letras"[^>]*max="100"/);
+  assert.doesNotMatch(html, /Otimizar quebras de linha|Ajustar última linha/);
 });

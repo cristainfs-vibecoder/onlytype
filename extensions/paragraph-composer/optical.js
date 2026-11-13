@@ -1,6 +1,5 @@
 /* Native optical quality, bounded candidate selection and final alignment.
- * Derived from the verified 813c79e kernels. ParagraphComposer is the only
- * activation property; no geometric changes are persisted in the document.
+ * Derived from the verified 813c79e kernels. Layout changes are transient.
  */
 (function(root){
  'use strict';
@@ -185,9 +184,11 @@
   result.score=result.inkVariance+.1*result.roughness+.25*result.changePenalty+.1*result.shiftPenalty+.04*result.texture+(combined ? .35*result.river:0);
   return result;
  }
- function refine(rows,scoreOnly){
+ function refine(rows,scoreOnly,percent){
+  if(percent===undefined)percent=10;
   var before=scoreOnly?{score:river.score(rows)}:river.analyze(rows),none={before:before,after:before,changed:0,accepted:false};
-  if(!rows.length||rows.length>128)return none;
+  if(!percent||!rows.length||rows.length>128)return none;
+  var fraction=percent/100,stepFraction=fraction/2;
   var data=setup(rows,river),geometry=data.geometry;if(!data.valid)return none;
   var combined=true,initial=diagnostics(rows,geometry,river,combined,before),coordinates=[],fields=textureFields(rows,geometry),rowCosts=rows.map(function(row,i){return rowQuality(row,geometry[i]).score;});
   geometry.forEach(function(spaces,ri){var previous=null;spaces.forEach(function(s){if(!s.measured||!s.item.mutable||rows[ri].last)return;s.previous=previous;if(previous)previous.next=s;previous=s;});if(rows[ri].last)return;
@@ -215,13 +216,13 @@
    r.right=r.left+(co.right.q+co.right.delta)/Q;r.center=(r.left+r.right)/2;rowCosts[co.row]+=affected(co,l,r)-previousCost;
    for(var j=Math.max(0,co.row-2);j<=co.row;j++)if(co.row<=fields[j].end){fill(fields[j],l.left-l.bearingLeft,l.right+l.bearingRight,1);fill(fields[j],r.left-r.bearingLeft,r.right+r.bearingRight,1);}
   }
-  function allowed(t,d){var next=(t.delta||0)+d;return Math.abs(next)<=Math.floor(.1*t.natural*Q)&&t.q+next>=Math.ceil(t.natural*Q-1e-7);}
+  function allowed(t,d){var next=(t.delta||0)+d;return Math.abs(next)<=Math.floor(fraction*t.natural*Q)&&t.q+next>=Math.ceil(t.natural*Q-1e-7);}
   var changed=0;
   // One bounded coordinate sweep: extra passes cost more than the measured
   // interactive budget in the 111-line pilot. This is not a global optimum.
   {
    var lastRow=-1,lastCost=0;
-   coordinates.forEach(function(co){var limit=Math.floor(.05*rows[co.row].em*Q),step=Math.max(1,Math.floor(Math.min(co.left.natural,co.right.natural)*Q*.05));
+   coordinates.forEach(function(co){var limit=Math.floor(stepFraction*rows[co.row].em*Q),step=Math.max(1,Math.floor(Math.min(co.left.natural,co.right.natural)*Q*stepFraction));
     var best=co.row===lastRow?lastCost:local(co.row),chosen=0;
     for(var sign=-1;sign<=1;sign+=2){var d=sign*step;if(Math.abs(co.shift+d)>limit||!allowed(co.left,d)||!allowed(co.right,-d))continue;
      move(co,d);var cost=local(co.row);move(co,-d);if(cost<best-1e-9){best=cost;chosen=d;}}
@@ -253,7 +254,7 @@
   }
   return from===input.points[input.points.length-1].offset?cost:Infinity;
  }
- function select(input,model,paragraph,baseline,solve){
+ function select(input,model,paragraph,baseline,solve,percent){
   var doc=paragraph.GetLogicDocument();
   var pr=paragraph.Get_CompiledPr2(false).ParaPr;
   if(pr.ParagraphComposer!==true){planRecords.delete(paragraph);return baseline;}
@@ -346,7 +347,7 @@
    // reset their private edge scratch instead of cloning every native unit.
    var row=e.row;row.line=i;row.y=i*lineStep;row.items.forEach(function(t){t.delta=0;});out.push(row);
   }return out;}
-  function refine(plan){var r=rows(plan);if(!r)return null;var result=optical.refine(r,true);return {quality:result.opticalAfter||optical.quality(r),rows:r,accepted:result.accepted};}
+  function refine(plan){var r=rows(plan);if(!r)return null;var result=optical.refine(r,true,percent);return {quality:result.opticalAfter||optical.quality(r),rows:r,accepted:result.accepted};}
   function countHyphens(plan){return plan.lines.filter(function(l){return l.hyphen;}).length;}
   function guarded(plan){var cost=uniformCost(input,plan,pointIndex);if(!Number.isFinite(cost)||plan.lines.length!==baseline.lines.length||countHyphens(plan)>countHyphens(baseline))return false;
    if(cost>baseline.cost+Math.min(.5,.05*Math.max(1,baseline.cost)))return false;
@@ -443,7 +444,7 @@
   var bucket=alignmentCache.get(entry.key);alignmentCache.delete(entry.key);alignmentCache.set(entry.key,bucket);
   var owned=ownerEntries.get(entry.owner);owned.splice(owned.indexOf(entry),1);owned.push(entry);
  }
- function refineCaptured(rows,paragraph){
+ function refineCaptured(rows,paragraph,percent){
   var owner=cacheOwners.get(paragraph);if(owner===undefined){owner=++nextOwner;cacheOwners.set(paragraph,owner);}
   var owned=ownerEntries.get(owner),count=0;for(var i=0;i<rows.length;i++)count+=rows[i].items.length;
   var minimum=count*37+rows.length*64+128;
@@ -451,8 +452,8 @@
   // A long forward layout must not churn a small cache with hundreds of
   // one-use paragraphs. Give the editing paragraph priority; retain at most
   // two recent geometries per admitted paragraph (the edit and its Undo).
-  if(!owned&&!active&&(cacheBytes+minimum>cacheLimit||cacheEntries>=cacheCount)){cacheMisses++;return refine(rows,false);}
-  var key=cacheKey(rows);if(key)key.key=owner+':'+key.key;
+  if(!owned&&!active&&(cacheBytes+minimum>cacheLimit||cacheEntries>=cacheCount)){cacheMisses++;return refine(rows,false,percent);}
+  var key=cacheKey(rows);if(key)key.key=owner+':'+percent+':'+key.key;
   var bucket=key&&alignmentCache.get(key.key);
   if(bucket)for(var i=0;i<bucket.length;i++){
    var entry=bucket[i];if(!cacheNumbers(rows,entry,false))continue;
@@ -462,7 +463,7 @@
    return JSON.parse(entry.result);
   }
   cacheMisses++;
-  var result=refine(rows,false);if(!key||!active&&(!owned||owned.length<2)&&cacheBytes+minimum>cacheLimit)return result;
+  var result=refine(rows,false,percent);if(!key||!active&&(!owned||owned.length<2)&&cacheBytes+minimum>cacheLimit)return result;
   var entry={key:key.key,owner:owner,values:new Float64Array(rows.length*8+key.count*4),flags:new Uint8Array(key.count),deltas:new Int32Array(key.count),result:JSON.stringify(result)};
   cacheNumbers(rows,entry,true);
   var at=0;for(var r=0;r<rows.length;r++)for(var j=0;j<rows[r].items.length;j++){
@@ -524,8 +525,8 @@
     };
     PP.private_RecalculateLineAlign=function(line,page,wrap,pr,fast){
         if(replay || root.AscWord.LastLineAdjustment?.isTrial(this))return originalAlign.apply(this,arguments);
-        var doc=this.GetLogicDocument(),mode=pr.ParagraphComposer===true?'combinada':'off';
-        if(!mode||mode==='off'){
+        var doc=this.GetLogicDocument(),percent=root.AscWord.ParagraphComposer.redistribution(pr),mode='combinada';
+        if(!percent){
             // The native pass already visits each paragraph. Release inactive
             // diagnostic geometry here, without another document traversal.
             if(line===0){nativeRecords.delete(this);planRecords.delete(this);}
@@ -537,9 +538,9 @@
         // alignment pass. Recheck at its first line, never across a new pass.
         if(line===0){
             if(!eligible(this,pr)){nativeRecords.delete(this);planRecords.delete(this);return originalAlign.apply(this,arguments);}
-            state={mode:mode,rows:[],result:null,epoch:epoch,wrap:wrap,inkCache:new Map()};nativeRecords.set(this,state);
+            state={mode:mode,percent:percent,rows:[],result:null,epoch:epoch,wrap:wrap,inkCache:new Map()};nativeRecords.set(this,state);
         }
-        if(!state||state.mode!==mode||state.epoch!==epoch||state.wrap!==wrap||pr.Jc!==3||pr.Bidi||!root.AscWord.ParagraphComposer.hasPlan(this)){
+        if(!state||state.percent!==percent||state.epoch!==epoch||state.wrap!==wrap||pr.Jc!==3||pr.Bidi||!root.AscWord.ParagraphComposer.hasPlan(this)){
             nativeRecords.delete(this);planRecords.delete(this);return originalAlign.apply(this,arguments);
         }
         if(line!==state.rows.length){nativeRecords.delete(this);return originalAlign.apply(this,arguments);}
@@ -548,7 +549,7 @@
         try{result=originalAlign.apply(this,arguments);}finally{capture=null;}
         row.x=this.Lines[line].Ranges[0].XVisible;state.rows[line]=row;
         if(!row.last||state.rows.some(function(r){return !r;}))return result;
-        var start=clock();state.result=refineCaptured(state.rows,this);totals.optimizationMs+=clock()-start;totals.optimizations++;totals.paragraphs++;
+        var start=clock();state.result=refineCaptured(state.rows,this,percent);totals.optimizationMs+=clock()-start;totals.optimizations++;totals.paragraphs++;
         if(!state.result.accepted)return result;
         var deltas=new WeakMap();state.rows.forEach(function(r){r.items.forEach(function(t){if(t.delta)deltas.set(t.element,t.delta);});});
         var savedLine=wrap.Line,savedRange=wrap.Range;start=clock();replay={deltas:deltas};

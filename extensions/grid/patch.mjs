@@ -16,6 +16,7 @@ export const hashes = {
   sdkMinContextualSpacing: '2e8b0e214901721379047d3c05648fc42285ee34349bee6dae74beaaa51fab57',
   sdkLastLineAdjustment: 'bcf016d5bcc901eabf25fa8ad414b0b43e9f578cbc8b9fda48a85253db53d778',
   sdkLastLineTyping: 'b4b70068035fee9cdac5d26fe53cc53c5d9a5d388984f3b6faa150cf052a329b',
+  sdkStyleComposition: 'b86d1b1496da078bc0cbb79db363fec9e1d29b4d339af2ae93ac49438149c4be',
   sdkLastLineFlow: '640b8907f49d81661e15352bb0c44984db9f2591b97a150df3e4edf843b13b81',
   sdkMinLastLineAdjustment: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
   sdkFontFeaturesPrevious: '68b55c42511b9b6c10fc55a4aec72ce4eedec0c75730d61a864a3876e170d072',

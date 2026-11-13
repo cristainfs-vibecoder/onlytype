@@ -44,6 +44,25 @@ test('integrated combined quality preserves all 64 frozen decisions and scores',
   assert.deepEqual(JSON.parse(JSON.stringify(r.opticalAfter||null)),reference.optical);
  }
 });
+test('redistribution honors each space budget at 0, 1, 5 and 10 percent',()=>{
+ const {api}=load();
+ for(const percent of [0,1,5,10]){
+  let changed=0;
+  for(let seed=1;seed<=64;seed++){
+   const rows=opticalReferenceRows(seed),result=api.refine(rows,false,percent);
+   changed+=result.changed;
+   for(const row of rows){
+    assert.equal(row.items.reduce((sum,item)=>sum+(item.delta||0),0),0);
+    for(const item of row.items){
+     const delta=Math.abs(item.delta||0);
+     if(delta) assert.ok(item.space && !row.last && delta<=Math.floor(percent/100*item.natural*16384));
+    }
+   }
+  }
+  if(!percent)assert.equal(changed,0);
+  else if(percent===10)assert.ok(changed>0);
+ }
+});
 test('integrated optical quality really chooses a different guarded native composition',()=>{
  const {api,input,model,p,solve,f}=frozen(),baseline=solve(input),chosen=api.select(input,model,p,baseline,solve),record=api.snapshot(p);
  assert.notEqual(JSON.stringify(chosen.lines),JSON.stringify(baseline.lines));
@@ -86,7 +105,7 @@ function nativeFixture(){
  function Paragraph(){this.Parent=doc;this.Content=[run];this.Pages=[{Y:0}];this.Lines=lines.map((_,i)=>({Y:20+i*5,Ranges:[{XVisible:25}]}));}
  Paragraph.AlignRecalcState=Align;Paragraph.prototype.GetLogicDocument=()=>doc;Paragraph.prototype.GetAbsolutePage=()=>0;
  Paragraph.prototype.private_RecalculateLineAlign=function(line){const a=new Align();Object.assign(a,{X:25,LastW:0,Paragraph:this,SpacesSkip:0,SpacesCounter:2});for(const t of lines[line]){t.WidthVisible=t.base;a.handleBidiFlowRunElement([null,t,run],0);}return true;};
- const scale=12/576*25.4/72,cx={performance,Asc:{},AscWord:{Paragraph,ParaRun:Run,ParagraphComposer:{active:()=>true,hasPlan:()=>true}},
+ const scale=12/576*25.4/72,cx={performance,Asc:{},AscWord:{Paragraph,ParaRun:Run,ParagraphComposer:{active:()=>true,hasPlan:()=>true,redistribution:pr=>pr.ParagraphComposer ? (pr.SpaceRedistribution ?? 21)>>1 : 0}},
   AscFonts:{NO_GRAPHEME:-1,GetGraphemeBBox:id=>({minX:((id===3?.1:0)+inkShift)/scale,maxX:(id===1?9.8:10)/scale})},AscCommon:{CTextMeasurer:class{Init(){}}}};cx.window=cx;
  vm.runInNewContext(fs.readFileSync('extensions/paragraph-composer/optical.js','utf8'),cx);
  const p=new Paragraph(),pr={ParagraphComposer:true,Jc:3,Bidi:false},wrap={Line:3,Range:0};
