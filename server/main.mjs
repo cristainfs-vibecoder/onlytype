@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { revisionForEngine } from '../extensions/contextual-indent/cache-tag.mjs';
 import { createApp } from './app.mjs';
+import { removeBundledPlugins } from './bundled-plugins.mjs';
 import { FontSync } from './fonts.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -25,6 +26,7 @@ await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../extension
 const syncHeader = () => promisify(execFile)(process.execPath, [fileURLToPath(new URL('../scripts/header.mjs', import.meta.url)), 'sync'], { timeout: 20000 })
   .catch(error => console.error(`Cabeçalho simplificado indisponível: ${error.message}`));
 await syncHeader();
+await removeBundledPlugins();
 const environment = await readFile(new URL('../.env', import.meta.url), 'utf8');
 const jwtSecret = environment.split('\n').find(line => line.startsWith('JWT_SECRET='))?.slice(11);
 const fonts = new FontSync({ root: fileURLToPath(new URL('../data/mac-fonts/', import.meta.url)), onChange: syncHeader });

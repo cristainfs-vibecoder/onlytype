@@ -12,11 +12,15 @@ test('the optional gallery entry launches the official plugin with the clicked s
                                 editStyleMenuDeleteAll
                             ] };`;
   const items = Array.from({ length: 5 }, () => ({}));
-  let launched;
-  let options;
-  const toolbar = { api: { setPluginsOptions: value => { options = value; }, asc_pluginRun: (...args) => { launched = args; } } };
+  const launches = [], requests = [];
+  let running = false;
+  const pluginManager = {
+    isRunned: () => running,
+    onPluginEvent2: (...args) => { requests.push(args); },
+  };
+  const toolbar = { api: { asc_pluginRun: (...args) => { launches.push(args); running = true; } } };
   runInNewContext(`(function(){${patchView(view)}}).call(toolbar)`, {
-    toolbar, editStyleMenuUpdate: items[0], editStyleMenuRestore: items[1], editStyleMenuDelete: items[2], editStyleMenuRestoreAll: items[3], editStyleMenuDeleteAll: items[4],
+    toolbar, window: { g_asc_plugins: pluginManager }, editStyleMenuUpdate: items[0], editStyleMenuRestore: items[1], editStyleMenuDelete: items[2], editStyleMenuRestoreAll: items[3], editStyleMenuDeleteAll: items[4],
     Common: { UI: { MenuItem: class { constructor(options) { Object.assign(this, options); } on(event, callback) { this.click = callback; return this; } } } }
   });
   assert.equal(toolbar.styleMenu.items.length, 7);
@@ -25,8 +29,10 @@ test('the optional gallery entry launches the official plugin with the clicked s
   const item = toolbar.styleMenu.items[5];
   let visible;
   item.setVisible = value => { visible = value; };
+  const guid = 'asc.{719DD606-10FA-46D6-B135-547E263415B9}';
+  const config = { options: { [guid]: { gallery: true } }, pluginsData: ['http://local/sdkjs-plugins/local-style-editor/config.json'] };
   const controller = { toolbar,
-    getApplication: () => ({ getController: () => ({ configPlugins: { config: { options: { all: { preserved: true } }, pluginsData: ['http://local/sdkjs-plugins/local-style-editor/config.json'] } } }) }) };
+    getApplication: () => ({ getController: () => ({ configPlugins: { config } }) }) };
   const handler = patchController(`var menu = this.toolbar.styleMenu;
 if(record) { var isDefault = false; menu.items[1].setVisible(!isDefault); for(var index in menu.items) menu.items[index].styleTitle = record.get('title'); }
 function init() {
@@ -43,10 +49,16 @@ function init() {
   runInNewContext(`(function(record){${handler}}).call(controller,record)`, { controller, record, window: {} });
   assert.equal(visible, true);
   item.click(item);
-  assert.equal(launched[1], 0);
-  assert.equal(launched[2], '');
-  assert.equal(options[launched[0]].styleName, 'Título escolhido');
-  assert.equal(options.all.preserved, true);
+  item.styleTitle = 'Outro estilo';
+  item.click(item);
+  assert.deepEqual(launches, [[guid, 0, '']], 'A galeria não pode fechar o painel ao pedir outra edição');
+  assert.deepEqual(requests.map(([event, name, targets]) => [event, name, Object.keys(targets)]), [
+    ['onAdvancedEditStyle', 'Título escolhido', [guid]],
+    ['onAdvancedEditStyle', 'Outro estilo', [guid]],
+  ]);
+  config.options[guid].gallery = false;
+  runInNewContext(`(function(record){${handler}}).call(controller,record)`, { controller, record, window: {} });
+  assert.equal(visible, false);
   runInNewContext(`(function(record){${handler}}).call(controller,undefined)`, { controller, window: {} });
   assert.equal(visible, false);
   controller.getApplication = () => ({ getController: () => ({ configPlugins: {} }) });

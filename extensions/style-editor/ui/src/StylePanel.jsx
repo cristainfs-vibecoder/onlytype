@@ -261,7 +261,7 @@ function StylePanel() {
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   };
-  const edit = (style, create = false) => {
+  function edit(style, create = false) {
     if (!canEditStyles(window.parent)) { setMessage('O documento não permite editar estilos neste momento.'); return; }
     if (editing.current) return;
     const modal = new Asc.PluginWindow();
@@ -271,7 +271,17 @@ function StylePanel() {
     if (style) url.searchParams.set('styleName', style.name);
     if (create) url.searchParams.set('newStyle', '1');
     modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1312, 784], buttons: [] });
-  };
+  }
+
+  useEffect(() => {
+    openGalleryStyle = name => edit({ name });
+    if (pendingGalleryStyle) {
+      const name = pendingGalleryStyle;
+      pendingGalleryStyle = undefined;
+      openGalleryStyle(name);
+    }
+    return () => { openGalleryStyle = undefined; };
+  }, []);
 
   const openMenu = style => {
     try { setMenuEditable(canEditStyles(window.parent)); setMenuActions(styleMenuActions(window.parent, style)); }
@@ -332,6 +342,14 @@ function StylePanel() {
     </div>
   </section></Tooltip.Provider>;
 }
+
+let openGalleryStyle;
+let pendingGalleryStyle;
+Asc.plugin.event_onAdvancedEditStyle = name => {
+  if (typeof name !== 'string' || !name) return;
+  if (openGalleryStyle) openGalleryStyle(name);
+  else pendingGalleryStyle = name;
+};
 
 const root = createRoot(document.getElementById('root'));
 Asc.plugin.init = () => root.render(<StylePanel />);

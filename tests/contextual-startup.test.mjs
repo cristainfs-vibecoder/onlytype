@@ -18,6 +18,7 @@ async function boot(t, verdict, typography = { verified: true }) {
   const log = join(root, 'order.log');
   const mark = `import {appendFileSync} from 'node:fs';const mark=s=>appendFileSync(${JSON.stringify(log)},s+'\\n');`;
   await writeFile(join(root, 'server/fonts.mjs'), mark + `export class FontSync { constructor(){mark('fonts')} sync(){return Promise.resolve({changed:false})} }`);
+  await writeFile(join(root, 'server/bundled-plugins.mjs'), mark + `export async function removeBundledPlugins(){mark('bundled-plugins')}`);
   await writeFile(join(root, 'server/app.mjs'), mark + `export async function createApp(){mark('app');return{server:{on(){},close(){}},async listen(){mark('listen');return'fake'}}}`);
   for (const name of ['style-editor', 'style-panel', 'grid', 'header']) await writeFile(join(root, 'scripts', name + '.mjs'), mark + `mark('${name}');`);
   await writeFile(join(root, 'extensions/contextual-indent/install.mjs'), mark + `mark('verify:'+process.argv[2]);${verdict === 'error' ? "throw Error('SDK differs from enabled fork')" : `console.log(JSON.stringify(${JSON.stringify(verdict)}));`}`);
@@ -32,6 +33,8 @@ test('startup verifies actual SDK assets before extension sync, fonts or listeni
   assert.equal(result.failed, false, result.stderr);
   assert.deepEqual(result.order.slice(0,2), ['typography:verify', 'verify:verify']);
   assert.ok(result.order.includes('fonts') && result.order.includes('listen'));
+  assert.ok(result.order.includes('bundled-plugins'));
+  assert.ok(result.order.indexOf('bundled-plugins') < result.order.indexOf('listen'));
 });
 for (const verdict of ['error', { recoveryRequired: true }]) test('startup refuses readiness when actual assets mismatch or need recovery: ' + JSON.stringify(verdict), async t => {
   const result = await boot(t, verdict);

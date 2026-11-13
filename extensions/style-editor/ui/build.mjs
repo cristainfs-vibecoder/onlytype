@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { atomicWrite } from '../../../server/files.mjs';
+import { guid } from '../menu-patch.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'plugin');
@@ -23,14 +24,6 @@ await publish(join(output, `ui-${hash}.js`), javascript);
 await publish(join(output, `ui-${hash}.css`), css);
 await publish(join(output, `commands-${hash}.js`), commands);
 await publish(join(output, `dialog-${hash}.html`), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modificar estilo</title><link rel="stylesheet" href="ui-${hash}.css"><script src="../v1/plugins.js"></script></head><body style="margin:0"><main id="root"></main><script src="commands-${hash}.js"></script><script src="ui-${hash}.js"></script></body></html>`);
-const configuration = JSON.parse(await readFile(join(output, 'config.json')));
-configuration.version = '2.0.0';
-configuration.name = 'Modificar estilo';
-configuration.variations[0].description = 'Modificar estilo';
-configuration.variations[0].url = `dialog-${hash}.html`;
-configuration.variations[0].size = [1312, 784];
-configuration.variations[0].isCustomWindow = true;
-await publish(join(output, 'config.json'), JSON.stringify(configuration, null, 2) + '\n');
 const panel = await build({ entryPoints: [fileURLToPath(new URL('src/StylePanel.jsx', import.meta.url))], bundle: true, external: ['/sdkjs-plugins/local-style-editor/fonts/*'], minify: true, write: false, outfile: 'panel-ui.js', format: 'iife', jsx: 'automatic', target: 'safari17', define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' }, legalComments: 'eof' });
 const panelJS = panel.outputFiles.find(file => file.path.endsWith('.js')).contents;
 const panelCSS = panel.outputFiles.find(file => file.path.endsWith('.css')).contents;
@@ -41,11 +34,17 @@ await publish(join(output, `panel-ui-${panelHash}.js`), panelJS);
 await publish(join(output, `panel-ui-${panelHash}.css`), panelCSS);
 await publish(join(output, `panel-commands-${panelHash}.js`), panelCommands);
 await mkdir(join(output, 'panel'), { recursive: true });
-await publish(join(output, 'panel', `panel-${panelHash}.html`), `<!doctype html><html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estilos</title><link rel="stylesheet" href="../panel-ui-${panelHash}.css"><script src="../../v1/plugins.js"></script></head><body><div id="root" class="app-shell style-editor-root"></div><script>window.styleDialogUrl="dialog-${hash}.html";</script><script src="../panel-commands-${panelHash}.js"></script><script src="../panel-ui-${panelHash}.js"></script></body></html>`);
-await publish(join(output, 'panel', `dialog-${hash}.html`), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modificar estilo</title><link rel="stylesheet" href="../ui-${hash}.css"><script src="../../v1/plugins.js"></script></head><body style="margin:0"><main id="root"></main><script src="../commands-${hash}.js"></script><script src="../ui-${hash}.js"></script></body></html>`);
+await publish(join(output, `panel-${panelHash}.html`), `<!doctype html><html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estilos</title><link rel="stylesheet" href="panel-ui-${panelHash}.css"><script src="../v1/plugins.js"></script></head><body><div id="root" class="app-shell style-editor-root"></div><script>window.styleDialogUrl="dialog-${hash}.html";</script><script src="panel-commands-${panelHash}.js"></script><script src="panel-ui-${panelHash}.js"></script></body></html>`);
 await publish(join(output, 'panel/current.json'), JSON.stringify({ revision: panelHash, url: `panel-${panelHash}.html` }) + '\n');
-await publish(join(output, 'panel/entry.html'), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Estilos</title></head><body><script>${panelEntry}</script></body></html>`);
-await publish(join(output, 'panel/config.json'), JSON.stringify({ name: 'Estilos', guid: 'asc.{3D37F290-C754-4F5A-AB7C-12E533CDBA63}', version: '2.0.0', variations: [{ description: 'Estilos', url: 'entry.html', type: 'panelRight', isViewer: false, EditorsSupport: ['word'], initDataType: 'none', initData: '', initOnSelectionChanged: false, buttons: [], icons: ['../panel-icon.svg'] }] }, null, 2) + '\n');
+await publish(join(output, 'advanced.html'), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>ONLYOFFICE Advanced</title></head><body><script>${panelEntry}</script></body></html>`);
+await publish(join(output, 'config.json'), JSON.stringify({
+  name: 'ONLYOFFICE Advanced', guid, version: '3.0.0',
+  variations: [{
+    description: 'Estilos', url: 'advanced.html', type: 'panelRight', isViewer: false,
+    EditorsSupport: ['word'], initDataType: 'none', initData: '',
+    initOnSelectionChanged: false, buttons: [], icons: ['panel-icon.svg'], events: ['onAdvancedEditStyle'],
+  }],
+}, null, 2) + '\n');
 await rm(join(output, 'panel-config.json'), { force: true });
 for (const name of await readdir(output)) if (/^panel(?:-ui|-commands)?-[a-f0-9]{16}\.(?:html|js|css)$/.test(name) && !name.includes(panelHash)) await rm(join(output, name));
 for (const name of await readdir(join(output, 'panel'))) if (/^panel-[a-f0-9]{16}\.html$/.test(name) && !name.includes(panelHash)) await rm(join(output, 'panel', name));

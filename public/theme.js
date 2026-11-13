@@ -1,8 +1,8 @@
 (() => {
   const key = 'onlyoffice-local-theme';
-  let theme = 'light';
+  let theme = 'dark';
   try {
-    if (localStorage.getItem(key) === 'dark') theme = 'dark';
+    if (localStorage.getItem(key) === 'light') theme = 'light';
   } catch {}
   document.documentElement.dataset.theme = theme;
 
