@@ -1,6 +1,9 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
-import { readFile, mkdir, realpath } from 'node:fs/promises';
-import { join, basename, dirname } from 'node:path';
+import { readFile, mkdir, realpath, mkdtemp, rm } from 'node:fs/promises';
+import { join, basename, dirname, extname } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { SessionStore } from './sessions.mjs';
 import { Engine } from './engine.mjs';
@@ -14,6 +17,8 @@ import { atomicWrite, readJSON, native, formats, failure } from './files.mjs';
 
 const publicAssets = new Map([
   ['/app.mjs', 'text/javascript'],
+  ['/document-session.mjs', 'text/javascript'],
+  ['/document-workspace.mjs', 'text/javascript'],
   ['/agent-client.mjs', 'text/javascript'],
   ['/theme.js', 'text/javascript'],
   ['/style.css', 'text/css'],
@@ -331,6 +336,54 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         return;
       }
       if (action === 'state' && request.method === 'GET') { json(response, store.status(id)); return; }
+      if (action === 'export' && parts.length === 4 && request.method === 'POST') {
+        const session = store.get(id);
+        const { format, url: raw } = await bodyJSON(request);
+        const formats = { docx: 'docx', dotx: 'docx', xlsx: 'xlsx', pptx: 'pptx' };
+        const error = () => failure('DOWNLOAD_URL', 'O editor retornou um endereço de download inválido.');
+        let generated;
+        try { generated = new URL(raw); } catch { throw error(); }
+        const path = generated.pathname.split('/');
+        const key = path[4];
+        const nativeOutput = path[5] === 'output.' + format;
+        const originalPdf = session.extension === 'pdf' && format === 'pdf' && path[5] === 'origin.pdf';
+        if (typeof format !== 'string' || !(format === 'pdf' || formats[session.extension] === format) || generated.origin !== engine.origin ||
+            generated.username || generated.password || generated.hash || path[1] !== 'cache' || path[2] !== 'files' ||
+            path[3] !== 'data' || !(key === session.key || key?.startsWith(session.key + '_')) ||
+            !(nativeOutput || originalPdf) || path.length !== 7) throw error();
+        const folder = dirname(session.path);
+        const resolvedFolder = await realpath(folder).catch(() => null);
+        if (!resolvedFolder || resolvedFolder.normalize('NFC').replace(/^\/private\/(tmp|var)\//, '/$1/') !==
+            folder.normalize('NFC').replace(/^\/private\/(tmp|var)\//, '/$1/')) {
+          throw failure('EXPORT_FOLDER', 'A pasta do documento foi movida ou está indisponível.', 409);
+        }
+        const title = basename(session.path, extname(session.path));
+        const directory = await mkdtemp(join(tmpdir(), 'onlyoffice-export-'));
+        const source = join(directory, 'export.' + format);
+        try {
+          await atomicWrite(source, await engine.download(generated.href));
+          for (let index = 0; index < 100; index++) {
+            const filename = title + (index ? ` (${index})` : '') + '.' + format;
+            const destination = join(folder, filename);
+            try {
+              await native('copy', destination, source);
+              json(response, { filename, path: destination });
+              return;
+            } catch (error) {
+              if (error.code !== 'EXISTS' && await realpath(destination).catch(() => null) === null) throw error;
+            }
+          }
+          throw failure('EXISTS', 'Não há um nome de cópia livre na pasta do documento.', 409);
+        } finally { await rm(directory, { recursive: true, force: true }); }
+      }
+      if (action === 'desktop' && parts.length === 4 && request.method === 'POST') {
+        const session = store.get(id);
+        const bundleId = process.env.ONLYOFFICE_FLAVOR === 'test' ? 'local.onlyoffice.desktop.test' : 'local.onlyoffice.desktop';
+        await promisify(execFile)('/usr/bin/open', ['-b', bundleId, session.path], { timeout: 15000 })
+          .catch(() => { throw failure('DESKTOP_OPEN', 'Não foi possível abrir este documento no app do Mac.', 503); });
+        json(response, { opened: true });
+        return;
+      }
       if (action === 'config' && request.method === 'GET') {
         await syncFonts();
         const current = store.get(id);
@@ -348,8 +401,8 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
             permissions: { edit: true, download: true, print: true, review: true } },
           editorConfig: { callbackUrl: `${base}/callback${suffix}`, lang: 'pt', mode: 'edit',
             user: { id: 'local', name: 'Usuário local' },
-            customization: { uiTheme: 'theme-dark', ...(formats[session.extension] === 'word' ? { unit: 'pt' } : {}),
-              autosave: true, forcesave: false, feedback: false,
+            customization: { uiTheme: url.searchParams.get('theme') === 'light' ? 'theme-white' : 'theme-dark', ...(formats[session.extension] === 'word' ? { unit: 'pt' } : {}),
+              compactHeader: true, toolbarHideFileName: true, autosave: true, forcesave: false, feedback: false,
               goback: { url: app.origin, text: 'Arquivos locais', requestClose: true } } } };
         const stylePlugin = await styleEditorPlugin(root, session, engine.origin);
         if (stylePlugin) config.editorConfig.plugins = stylePlugin;

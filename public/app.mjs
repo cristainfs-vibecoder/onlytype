@@ -1,22 +1,7 @@
-const element = id => document.getElementById(id);
-const id = new URL(location.href).searchParams.get('document');
-document.body.classList.toggle('is-editor', Boolean(id));
-let state;
-let editor;
-let documentReady = false;
-let recoveryCopied = false;
-let cacheDirty = false;
-let changes = Promise.resolve();
-let saving;
-let saveTimer;
-let connectionError = false;
-let unregisteredChanges = false;
-let revealError = '';
-let reopenError = '';
-let editorOrigin;
-let pdfExportStatus;
-const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+import { DocumentWorkspace, downloadFormats } from './document-workspace.mjs';
+import { createDocumentSession } from './document-session.mjs';
 
+const element = id => document.getElementById(id);
 function message(text = '') {
   element('message').textContent = text;
   element('message').hidden = !text;
@@ -24,7 +9,8 @@ function message(text = '') {
 }
 async function api(path, body) {
   const operation = path.split('?')[0].split('/').at(-1);
-  const timeout = ['config', 'state', 'dirty', 'save'].includes(operation) ? 20000 : path === 'open' ? 120000 : null;
+  const timeout = ['config', 'state', 'dirty', 'save'].includes(operation) ? 20000
+    : operation === 'export' ? 180000 : path === 'open' ? 120000 : null;
   const signal = timeout ? AbortSignal.timeout(timeout) : undefined;
   try {
     const response = await fetch(`/api/${path}`, {
@@ -40,168 +26,37 @@ async function api(path, body) {
     throw error;
   }
 }
-function status(text, kind) {
-  element('status').textContent = text;
-  element('save-status').title = text;
-  element('save-status').dataset.state = kind;
-}
-function render(next) {
-  state = next;
-  element('reveal').hidden = false;
-  element('recover').hidden = !(state.error && state.recovery);
-  if (state.error) {
-    status('Original não gravado', 'error');
-    message(`${state.error.message}${state.recovery ? '\nA versão editada está preservada neste Mac. Use Salvar cópia de recuperação.' : ''}`);
-  } else {
-    if (!connectionError) message(reopenError || revealError ||
-      (pdfExportStatus === 'failed' ? 'Não foi possível preparar o PDF. Tente exportar novamente.' : ''));
-    status(cacheDirty ? 'Enviando alterações ao editor…' : state.saving ? 'Gravando no original…' : state.pending ? 'Alterações ainda não gravadas no original' : state.lastSavedAt ? 'Salvo no arquivo original' : 'Arquivo original conectado',
-      cacheDirty || state.saving || state.pending ? 'pending' : 'saved');
-  }
-}
-async function refresh() { render(await api(`documents/${id}/state`)); }
-function registerChanges() {
-  recoveryCopied = false;
-  unregisteredChanges = true;
-  changes = changes.catch(() => {}).then(() => api(`documents/${id}/dirty`, {})).then(next => {
-    unregisteredChanges = false;
-    render(next);
-    return next;
-  });
-  changes.catch(error => message(error.message));
-  return changes;
-}
-async function saveOriginal() {
-  if (!id) return;
-  if (saving) return saving;
-  saving = (async () => {
-    element('save').disabled = true;
-    try {
-      const deadline = Date.now() + 60000;
-      do {
-        while (cacheDirty && Date.now() < deadline) await delay(150);
-        if (cacheDirty) throw new Error('O editor ainda não confirmou o envio das últimas alterações. Mantenha o documento aberto e tente novamente.');
-        if (unregisteredChanges) registerChanges();
-        await changes;
-        render(await api(`documents/${id}/save`, {}));
-        do {
-          if (state.error) throw new Error(state.error.message);
-          if (!state.saving) {
-            if (!state.pending && !cacheDirty && !unregisteredChanges) return;
-            break;
-          }
-          await delay(500);
-          await refresh();
-        } while (Date.now() < deadline);
-      } while (Date.now() < deadline);
-      throw new Error('A gravação ainda não foi confirmada. Mantenha o documento aberto; suas alterações não foram descartadas.');
-    } finally { element('save').disabled = false; }
-  })();
-  try { await saving; } finally { saving = null; }
-}
-function scheduleSave() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    if (cacheDirty || unregisteredChanges || state?.pending || state?.saving) {
-      return saveOriginal().catch(error => message(error.message));
-    }
-  }, 2000);
-}
-function closeReady() {
-  if (!id) return true;
-  if (!state) return Boolean(reopenError && !editor);
-  return Boolean(documentReady || recoveryCopied || reopenError);
-}
-async function prepareToLeave() {
-  if (pdfExportStatus === 'waiting') throw new Error('Aguarde a exportação do PDF antes de fechar.');
-  if (templateBusy) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
-  if (!closeReady()) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
-  if (id && (cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving)) await saveOriginal();
-  if (state?.error && !recoveryCopied) throw new Error(state.error.message);
-  if (state?.pending || state?.saving || cacheDirty || unregisteredChanges) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
-}
-async function leave() {
-  if (choosing) throw new Error('Conclua ou cancele a abertura do arquivo antes de sair.');
-  await prepareToLeave();
-  editor?.destroyEditor();
-  location.href = '/';
-}
-function openResult(opened) {
-  if (!opened.url) return;
-  const desktop = window.webkit?.messageHandlers?.desktopOpen;
-  if (desktop) desktop.postMessage({ url: opened.url, title: opened.title });
-  else location.href = opened.url;
-}
+
 let choosing = false;
 async function choose() {
   if (choosing || templateBusy) return;
   choosing = true;
-  element('open').disabled = true;
-  element('choose').disabled = true;
-  try {
-    if (!window.webkit?.messageHandlers?.desktopOpen && id && (cacheDirty || state?.pending || state?.saving)) await saveOriginal();
-    openResult(await api('choose', {}));
-  } finally {
+  for (const id of ['open', 'choose']) element(id).disabled = true;
+  try { await openResult(await api('choose', {})); }
+  finally {
     choosing = false;
-    element('open').disabled = false;
-    element('choose').disabled = false;
+    for (const id of ['open', 'choose']) element(id).disabled = false;
   }
 }
-function action(operation) { return () => operation().catch(error => message(error.message)); }
-element('home').onclick = action(leave);
-element('open').onclick = action(choose);
-element('choose').onclick = action(choose);
-element('save').onclick = action(saveOriginal);
-element('reveal').onclick = action(async () => {
-  element('reveal').disabled = true;
-  try { await api(`documents/${id}/reveal`, {}); revealError = ''; render(state); }
-  catch (error) { revealError = error.message; throw error; }
-  finally { element('reveal').disabled = false; }
-});
-element('recover').onclick = action(async () => {
-  const deadline = Date.now() + 60000;
-  while (cacheDirty && Date.now() < deadline) await delay(150);
-  if (cacheDirty) throw new Error('Aguarde o editor enviar as últimas alterações antes de salvar a recuperação.');
-  if (unregisteredChanges) registerChanges();
-  await changes;
-  await refresh();
-  if (state.recoveryVersion < state.version || state.saving) await api(`documents/${id}/save`, {});
-  do {
-    await refresh();
-    if (state.recoveryVersion >= state.version && !state.saving) break;
-    await delay(500);
-  } while (Date.now() < deadline);
-  if (state.recoveryVersion < state.version || state.saving) throw new Error('Ainda não foi possível obter todas as alterações. Mantenha o editor aberto e tente novamente.');
-  const copied = await api(`documents/${id}/recover`, {});
-  if (copied.path) {
-    if (!cacheDirty && !unregisteredChanges && copied.state?.version >= state.version) {
-      recoveryCopied = true;
-      render(copied.state);
-    }
-    message(`Cópia de recuperação salva em:\n${copied.path}\nO original foi preservado.`);
-  }
-});
+function action(operation) { return () => Promise.resolve().then(operation).catch(error => message(error.message)); }
 element('path-form').onsubmit = async event => {
   event.preventDefault();
   if (choosing || templateBusy) return;
   choosing = true;
-  try { openResult(await api('open', { path: element('file-path').value.trim() })); }
+  try { await openResult(await api('open', { path: element('file-path').value.trim() })); }
   catch (error) { message(error.message); }
   finally { choosing = false; }
 };
-function closePath() {
-  element('path-panel').hidden = true;
-  element('toggle-path').setAttribute('aria-expanded', 'false');
-  element('toggle-path').focus();
+function setPathOpen(open, focus = true) {
+  const form = element('path-form');
+  form.hidden = !open;
+  element('toggle-path').setAttribute('aria-expanded', String(open));
+  if (open) form.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (focus) element(open ? 'file-path' : 'toggle-path').focus();
 }
-element('toggle-path').onclick = () => {
-  if (!element('path-panel').hidden) { closePath(); return; }
-  element('path-panel').hidden = false;
-  element('toggle-path').setAttribute('aria-expanded', 'true');
-  element('file-path').focus();
-};
+element('toggle-path').onclick = () => setPathOpen(element('path-form').hidden);
 element('path-form').onkeydown = event => {
-  if (event.key === 'Escape') { event.preventDefault(); closePath(); }
+  if (event.key === 'Escape') { event.preventDefault(); setPathOpen(false); }
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -231,11 +86,12 @@ let templateDirectory = '';
 let templateRootFolders = [];
 function templateButtons(disabled) {
   templateBusy = disabled;
-  for (const button of document.querySelectorAll('#welcome button, .home-actions button, #path-panel button, header #open')) button.disabled = disabled;
+  for (const button of document.querySelectorAll('#welcome button, header #open')) button.disabled = disabled;
 }
 async function browseTemplates(directory, refreshRoot = false) {
   if (templateBusy) return;
   const focusArea = document.activeElement?.closest('#template-breadcrumbs, .folder-navigation');
+  const refreshing = document.activeElement === element('refresh-templates');
   templateButtons(true);
   try {
     if (refreshRoot && directory) templateRootFolders = (await api('templates?directory=')).folders;
@@ -250,7 +106,7 @@ async function browseTemplates(directory, refreshRoot = false) {
     templateButtons(false);
     if (focusArea && document.activeElement === document.body) {
       const navigation = focusArea.id === 'template-breadcrumbs' ? element('template-breadcrumbs') : element('template-folders');
-      (navigation.querySelector('[aria-current]') || element('template-root')).focus();
+      (refreshing ? element('refresh-templates') : navigation.querySelector('[aria-current]') || element('template-root')).focus();
     }
   }
 }
@@ -258,15 +114,15 @@ async function loadTemplates(directory = templateDirectory) {
   const catalog = await api(`templates?directory=${encodeURIComponent(directory)}`);
   templateDirectory = catalog.directory;
   if (!catalog.directory) templateRootFolders = catalog.folders;
-  element('work-folder-path').textContent = catalog.workFolder ? catalog.workFolder.split('/').filter(Boolean).pop() || '/' : '';
-  element('work-folder-path').hidden = !catalog.workFolder;
-  element('work-folder-path').title = catalog.workFolder || '';
+  const destination = 'Pasta sugerida ao salvar um documento novo a partir de um modelo';
+  const destinationHint = catalog.workFolder ? `${destination}: ${catalog.workFolder}` : `${destination}.`;
+  element('work-folder-path').textContent = element('choose-work-folder').title = destinationHint;
   const root = element('template-root');
-  const rootName = catalog.folder.split('/').filter(Boolean).pop() || '/';
+  const rootName = catalog.folder ? catalog.folder.split('/').filter(Boolean).pop() || '/' : 'Modelos';
   const rootLabel = document.createElement('span');
   rootLabel.textContent = rootName;
   root.replaceChildren(icon('folder'), rootLabel, icon('chevron'));
-  root.title = catalog.folder;
+  root.title = catalog.folder || 'Escolha sua pasta de modelos';
   if (!catalog.directory) root.setAttribute('aria-current', 'page');
   else root.removeAttribute('aria-current');
   const breadcrumbs = element('template-breadcrumbs');
@@ -333,7 +189,7 @@ async function loadTemplates(directory = templateDirectory) {
       element('template-status').textContent = 'Confirme o nome e o destino na janela do Mac…';
       try {
         const created = await api('templates/create', { id: template.id });
-        if (created.url) openResult(created);
+        if (created.url) await openResult(created);
         else element('template-status').textContent = 'Criação cancelada. Nenhum documento foi criado.';
       } catch (error) { element('template-status').textContent = error.message; }
       finally { templateButtons(false); }
@@ -350,14 +206,14 @@ async function loadTemplates(directory = templateDirectory) {
       element('template-status').textContent = 'Abrindo o modelo original para edição…';
       try {
         const opened = await api('templates/edit', { id: template.id });
-        openResult(opened);
+        await openResult(opened);
       } catch (error) { element('template-status').textContent = error.message; }
       finally { templateButtons(false); }
     };
     card.append(button, edit);
     element('template-list').append(card);
   }
-  element('template-status').textContent = catalog.templates.length ? '' : 'Nenhum modelo DOTX encontrado na pasta.';
+  element('template-status').textContent = catalog.templates.length ? '' : catalog.folder ? 'Nenhum modelo DOTX encontrado na pasta.' : 'Escolha sua pasta de modelos para começar.';
 }
 element('template-root').onclick = () => browseTemplates('');
 element('refresh-templates').onclick = () => browseTemplates(templateDirectory, true);
@@ -378,131 +234,452 @@ element('choose-work-folder').onclick = async () => {
   catch (error) { element('template-status').textContent = error.message; }
   finally { templateButtons(false); }
 };
-window.addEventListener('beforeunload', event => {
-  if (cacheDirty || unregisteredChanges || state?.pending || state?.saving) { event.preventDefault(); event.returnValue = ''; }
-});
-window.addEventListener('keydown', event => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's' && id) {
-    event.preventDefault();
-    saveOriginal().catch(error => message(error.message));
-  }
-});
-window.addEventListener('message', event => {
-  if (event.data?.type !== 'onlyoffice-pdf-export' || event.origin !== editorOrigin ||
-      event.source !== element('workspace').querySelector('iframe')?.contentWindow ||
-      !['waiting', 'ready', 'failed'].includes(event.data.status)) return;
-  pdfExportStatus = event.data.status;
-  render(state);
-});
 
-window.onlyofficeDesktop = Object.freeze({
-  getCloseState: () => ({
-    ready: closeReady(),
-    pending: Boolean(cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving || state?.error && !recoveryCopied),
-    busy: templateBusy || choosing || pdfExportStatus === 'waiting',
-  }),
-  prepareToQuit: prepareToLeave,
-  openDocument: path => api('open', { path }),
-  chooseDocument: action(choose),
-});
-window.webkit?.messageHandlers?.desktopReady?.postMessage(null);
+const workspace = new DocumentWorkspace();
+const native = window.webkit?.messageHandlers;
+const area = element('workspace');
+const tabs = element('document-tabs');
+const divider = element('splitter');
+let home = true;
+let templatesLoaded = false;
+let engineScript;
+let tabSequence = 0;
+let menuTarget;
+let menuButton;
 
-if (!id) {
-  try { await loadTemplates(); }
-  catch (error) { element('template-status').textContent = `Não foi possível ler os modelos: ${error.message}`; }
-} else {
-  try {
-    const configured = await api(`documents/${id}/config`);
-    let automation;
-    let reopening = false;
-    const canReopen = () => !documentReady && !cacheDirty && !unregisteredChanges && !saving &&
-      !state.pending && !state.saving && !state.error;
-    const initializeEditor = async ({ config, engineOrigin, automation: bootstrap }) => {
-      editorOrigin = new URL(engineOrigin).origin;
-      let refreshing = false;
-      if (bootstrap) {
-        const { createAgentClient } = await import('./agent-client.mjs');
-        automation = createAgentClient({ bootstrap, engineOrigin, registerChanges, saveOriginal, onError: error => message(error.message) });
-      }
-      const refreshVersion = async () => {
-        if (refreshing) return;
-        if (!canReopen()) {
-          throw new Error('A versão do arquivo mudou. Preserve as alterações antes de reabrir.');
-        }
-        if (reopening) throw new Error('Não foi possível confirmar a versão atual. Feche a aba e tente abrir novamente.');
-        refreshing = true;
-        reopening = true;
-        const deadline = Date.now() + 8000;
-        let fresh;
-        while (!fresh) {
-          try { fresh = await api(`documents/${id}/config?refresh=${encodeURIComponent(config.document.key)}`); }
-          catch (error) {
-            if (error.code !== 'EDITOR_FINISHING' || Date.now() >= deadline) throw error;
-            await delay(500);
-          }
-        }
-        if (documentReady) return;
-        if (!canReopen()) throw new Error('A versão do arquivo mudou. Preserve as alterações antes de reabrir.');
-        automation?.dispose();
-        automation = undefined;
-        editor.destroyEditor();
-        render(fresh.state);
-        await initializeEditor(fresh);
-      };
-      config.events = {
-        onDocumentStateChange: event => {
-          cacheDirty = event.data === true;
-          if (cacheDirty) registerChanges();
-          else if (state.pending) scheduleSave();
-          render(state);
-        },
-        onDocumentReady: () => { documentReady = true; reopenError = ''; automation?.start(); if (state.pending) scheduleSave(); },
-        onRequestClose: action(leave),
-        onRequestRefreshFile: () => refreshVersion().catch(error => {
-          reopenError = error.message;
-          message(reopenError);
-        }),
-        onError: event => {
-          const detail = `O editor informou um erro: ${event.data?.errorDescription || event.data?.errorCode || 'verifique a conexão local'}. O original foi preservado.`;
-          // The native editor reports critical errors here and sends warnings separately.
-          if (!documentReady) reopenError = detail;
-          message(detail);
-        },
-      };
-      editor = new DocsAPI.DocEditor('editor', config);
-    };
-    render(configured.state);
-    element('welcome').hidden = true;
-    element('workspace').hidden = false;
-    element('save').hidden = false;
+if (native?.desktopReady) document.body.classList.add('native-window');
+
+function loadEngine(origin) {
+  if (!engineScript) engineScript = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = `${configured.engineOrigin}/web-apps/apps/api/documents/api.js`;
-    await new Promise((resolve, reject) => {
-      const failed = () => {
-        clearTimeout(timeout);
-        script.remove();
-        reject(new Error('O motor do ONLYOFFICE não está disponível.'));
-      };
-      const timeout = setTimeout(failed, 20000);
-      script.onload = () => { clearTimeout(timeout); resolve(); };
-      script.onerror = failed;
-      document.head.append(script);
-    });
-    await initializeEditor(configured);
-    setInterval(() => {
-      refresh().then(() => {
-        connectionError = false;
-        if (unregisteredChanges && !cacheDirty && !saving) registerChanges();
-        if (state.pending && !state.error && !cacheDirty && !saving && !state.saving) scheduleSave();
-      }).catch(() => { connectionError = true; status('Sem confirmação do serviço local', 'error'); message('Sem confirmação do serviço local. Mantenha o editor aberto e reinicie a ponte antes de sair.'); });
-    }, 3000);
-  } catch (error) {
-    reopenError = error.message;
-    try {
-      render(await api(`documents/${id}/state`));
-      element('recover').hidden = !state.recovery;
-      status('Original indisponível', 'error');
-    } catch {}
-    message(reopenError);
+    script.src = `${origin}/web-apps/apps/api/documents/api.js`;
+    const fail = () => {
+      clearTimeout(timeout);
+      script.remove();
+      reject(new Error('O motor do ONLYOFFICE não está disponível.'));
+    };
+    const timeout = setTimeout(fail, 20000);
+    script.onload = () => { clearTimeout(timeout); resolve(); };
+    script.onerror = fail;
+    document.head.append(script);
+  }).catch(error => { engineScript = undefined; throw error; });
+  return engineScript;
+}
+
+function fileId(address) {
+  const url = new URL(address, location.origin);
+  const document = url.searchParams.get('document');
+  if (url.origin !== location.origin || url.pathname !== '/' ||
+      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(document ?? '')) {
+    throw new Error('O serviço não retornou um documento local válido.');
+  }
+  return document.toLowerCase();
+}
+
+async function openResult(opened) {
+  if (!opened.url) return;
+  if (native?.desktopOpen) await native.desktopOpen.postMessage(opened);
+  else present(opened);
+}
+
+function taskButton(name, iconName) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon-button';
+  button.title = name;
+  button.setAttribute('aria-label', name);
+  button.append(icon(iconName));
+  return button;
+}
+
+function updateTab(record) {
+  const { title, status, kind } = record.view;
+  const name = title || record.title;
+  const description = status || 'Abrindo documento';
+  const renamed = record.label.textContent !== name;
+  if (renamed) {
+    record.label.textContent = record.label.title = name;
+    record.close.title = 'Fechar aba · ' + name;
+    record.close.setAttribute('aria-label', record.close.title);
+  }
+  if (renamed || record.badge.title !== description) {
+    record.badge.title = description;
+    record.tab.setAttribute('aria-label', `${name} · ${description}`);
+  }
+  if (record.badge.dataset.state !== (kind || 'idle')) record.badge.dataset.state = kind || 'idle';
+  record.close.disabled = Boolean(record.closing);
+}
+
+function present(opened) {
+  const id = fileId(opened.url);
+  if (workspace.documents.has(id)) { selectTab(id); return workspace.documents.get(id); }
+  const pane = document.createElement('section');
+  const slot = document.createElement('div');
+  pane.id = 'document-pane-' + ++tabSequence;
+  pane.className = 'document-pane';
+  pane.setAttribute('role', 'tabpanel');
+  slot.id = pane.id + '-editor';
+  slot.className = 'editor-slot';
+  pane.append(slot);
+  area.append(pane);
+
+  const tab = document.createElement('div');
+  tab.className = 'document-tab';
+  const select = document.createElement('button');
+  select.type = 'button';
+  select.id = pane.id + '-tab';
+  select.setAttribute('role', 'tab');
+  select.setAttribute('aria-controls', pane.id);
+  pane.setAttribute('aria-labelledby', select.id);
+  const label = document.createElement('span');
+  label.className = 'tab-label';
+  const badge = document.createElement('span');
+  badge.className = 'save-status';
+  badge.setAttribute('aria-hidden', 'true');
+  select.append(icon('document'), label);
+  select.onclick = () => {
+    selectTab(id);
+    pane.querySelector('iframe')?.focus();
+  };
+  tab.oncontextmenu = event => { event.preventDefault(); showTabMenu(id, select); };
+  const close = taskButton('Fechar aba', 'close');
+  close.onclick = action(async () => {
+    await closeTab(id);
+    (active()?.tab ?? element('open')).focus();
+  });
+  tab.append(select, close, badge);
+  tabs.append(tab);
+  const record = { id, pane, tab: select, item: tab, label, badge, close, title: opened.title || 'Documento', view: {} };
+  record.session = createDocumentSession({
+    id, pane, api, loadEngine, theme: document.documentElement.dataset.theme,
+    onDownload: (data, format) => api(`documents/${id}/export`, { url: data?.url, format }),
+    onUpdate(view) {
+      record.view = view;
+      updateTab(record);
+      if (workspace.active === id && !home) {
+        if (view.title && document.title !== view.title) { document.title = view.title; notifyWorkspace(); }
+        renderControls();
+      }
+    },
+    onClose: () => closeTab(id),
+    onFocus: () => selectFocusedPane(id),
+  });
+  workspace.add(id, record);
+  updateTab(record);
+  selectTab(id);
+  void record.session.start();
+  return record;
+}
+
+function active() { return workspace.documents.get(workspace.active); }
+
+function notifyWorkspace() {
+  native?.desktopWorkspace?.postMessage({
+    documents: [...workspace.documents.keys()], active: home ? null : workspace.active, title: document.title,
+  });
+}
+
+if (native?.desktopChrome) {
+  const drag = element('window-drag');
+  const publishRegion = () => {
+    const { x, width } = drag.getBoundingClientRect();
+    native.desktopChrome.postMessage({ x, width });
+  };
+  const layout = new ResizeObserver(publishRegion);
+  layout.observe(drag);
+  layout.observe(element('app-bar'));
+}
+
+function renderControls() {
+  const record = home ? null : active();
+  const view = record?.view;
+  element('save').hidden = element('reveal').hidden = element('download').hidden = !record;
+  element('save').disabled = !view?.ready || view.saving || record.closing;
+  element('download').disabled = !view?.ready || view.exporting || record.closing || !downloadFormats(view.fileType).length;
+  element('reveal').disabled = !view?.ready || record.closing;
+  element('recover').hidden = !view?.recovery;
+  element('split-off').hidden = home || workspace.visible.length !== 2;
+  element('export-notice').textContent = view?.exportNotice || '';
+  message(view?.message || '');
+}
+
+function display() {
+  const visible = home ? [] : workspace.visible;
+  document.body.classList.toggle('is-editor', workspace.documents.size > 0);
+  document.body.classList.toggle('showing-home', home);
+  area.hidden = home;
+  area.classList.toggle('is-split', visible.length === 2);
+  divider.hidden = visible.length !== 2;
+  element('welcome').hidden = !home;
+  element('tabs-group').hidden = !workspace.documents.size;
+  element('home').setAttribute('aria-pressed', String(home));
+  for (const record of workspace.documents.values()) {
+    const index = visible.indexOf(record.id);
+    record.pane.hidden = index === -1;
+    record.pane.style.gridColumn = index === 1 ? '3' : '1';
+    record.tab.setAttribute('aria-selected', String(!home && record === active()));
+    record.tab.tabIndex = record === active() ? 0 : -1;
+  }
+  const url = new URL(location.href);
+  if (home) url.searchParams.delete('document');
+  else url.searchParams.set('document', workspace.active);
+  if (url.href !== location.href) history.replaceState(null, '', url);
+  document.title = home ? 'ONLYOFFICE · Arquivos locais' : active().label.textContent || active().title;
+  renderControls();
+}
+
+function selectTab(id) {
+  workspace.select(id);
+  home = false;
+  setPathOpen(false, false);
+  display();
+  active().item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  notifyWorkspace();
+}
+
+async function showHome() {
+  home = true;
+  display();
+  notifyWorkspace();
+  if (!templatesLoaded) {
+    await loadTemplates();
+    templatesLoaded = true;
   }
 }
+
+function removeTab(record) {
+  record.session.destroy();
+  record.item.remove();
+  workspace.remove(record.id);
+  if (workspace.active) display();
+  else void showHome().catch(error => message(error.message));
+  notifyWorkspace();
+}
+
+async function closeTab(id, transfer) {
+  const record = workspace.documents.get(id);
+  if (!record || record.closing) return;
+  record.closing = true;
+  record.pane.inert = true;
+  updateTab(record);
+  renderControls();
+  try {
+    await record.session.readyToClose();
+    if (transfer) {
+      await transfer({
+        url: `${location.origin}/?document=${id}`, title: record.label.textContent,
+      });
+    }
+    removeTab(record);
+  } finally {
+    record.closing = false;
+    record.pane.inert = false;
+    updateTab(record);
+    renderControls();
+  }
+}
+
+function showMenu(event) {
+  const menu = event.currentTarget;
+  if (menu === element('download-menu')) element('download').setAttribute('aria-expanded', String(event.newState === 'open'));
+  else element('tab-options').setAttribute('aria-expanded', String(event.newState === 'open'));
+  if (event.newState !== 'open') return;
+  const anchor = menuButton.getBoundingClientRect();
+  const height = menu.offsetHeight;
+  menu.style.left = Math.max(4, Math.min(anchor.left, window.innerWidth - menu.offsetWidth - 4)) + 'px';
+  menu.style.top = Math.max(4, Math.min(anchor.bottom + 3, window.innerHeight - height - 4)) + 'px';
+  menu.querySelector('button:not([hidden]):not(:disabled)')?.focus();
+}
+for (const menu of [element('download-menu'), element('tab-menu')]) {
+  menu.addEventListener('toggle', showMenu);
+  menu.addEventListener('keydown', event => {
+    const items = [...menu.querySelectorAll('button:not([hidden]):not(:disabled)')];
+    const index = items.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(index + items.length + (event.key === 'ArrowDown' ? 1 : -1)) % items.length]?.focus();
+    }
+    if (event.key === 'Escape') { event.preventDefault(); menu.hidePopover(); menuButton?.focus(); }
+  });
+}
+
+function showTabMenu(id, anchor) {
+  menuTarget = id;
+  menuButton = anchor;
+  const nativeWindow = Boolean(native?.desktopReady);
+  element('split-with').hidden = !workspace.active || workspace.active === id;
+  const splitCandidates = element('split-candidates');
+  splitCandidates.replaceChildren();
+  if (workspace.active === id) {
+    for (const record of workspace.documents.values()) {
+      if (record.id === id) continue;
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.textContent = 'Exibir lado a lado · ' + record.label.textContent;
+      option.onclick = () => splitWith(record.id);
+      splitCandidates.append(option);
+    }
+  }
+  element('move-back').hidden = !nativeWindow || !document.body.classList.contains('detached-window');
+  element('detach-tab').textContent = nativeWindow ? 'Mover para nova janela' : 'Abrir no app do Mac';
+  element('tab-menu').showPopover();
+}
+element('tab-options').onclick = () => {
+  if (element('tab-menu').matches(':popover-open')) element('tab-menu').hidePopover();
+  else if (active()) showTabMenu(active().id, element('tab-options'));
+};
+function splitWith(id) {
+  element('tab-menu').hidePopover();
+  workspace.splitWith(id);
+  selectTab(workspace.active);
+}
+element('split-with').onclick = () => splitWith(menuTarget);
+element('split-off').onclick = () => { workspace.unsplit(); display(); active()?.tab.focus(); };
+element('close-tab').onclick = action(async () => {
+  element('tab-menu').hidePopover();
+  await closeTab(menuTarget);
+  (active()?.tab ?? element('open')).focus();
+});
+element('detach-tab').onclick = action(async () => {
+  element('tab-menu').hidePopover();
+  if (native?.desktopTransfer) {
+    await closeTab(menuTarget, opened => native.desktopTransfer.postMessage({ ...opened, destination: 'window' }));
+  } else {
+    const record = workspace.documents.get(menuTarget);
+    if (!record) return;
+    await record.session.readyToClose();
+    await api(`documents/${record.id}/desktop`, {});
+  }
+});
+element('move-back').onclick = action(async () => {
+  element('tab-menu').hidePopover();
+  await closeTab(menuTarget, opened => native.desktopTransfer.postMessage({ ...opened, destination: 'group' }));
+});
+
+function selectFocusedPane(id) {
+  if (home || workspace.visible.length !== 2 || id === workspace.active || !workspace.visible.includes(id)) return;
+  workspace.select(id);
+  display();
+  notifyWorkspace();
+}
+
+function refreshFocusedPane() {
+  if (home || workspace.visible.length !== 2) return;
+  const pane = document.activeElement?.closest('.document-pane');
+  selectFocusedPane(workspace.visible.find(id => workspace.documents.get(id).pane === pane));
+}
+window.addEventListener('blur', () => setTimeout(refreshFocusedPane, 0));
+element('app-bar').addEventListener('pointerdown', refreshFocusedPane, true);
+element('download').onclick = () => {
+  const menu = element('download-menu');
+  if (menu.matches(':popover-open')) { menu.hidePopover(); return; }
+  const record = active();
+  menuButton = element('download');
+  menu.replaceChildren(...downloadFormats(record?.view.fileType).map(format => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Baixar em ' + format.toUpperCase();
+    button.onclick = () => {
+      menu.hidePopover();
+      record.session.download(format);
+      const next = record.tab;
+      next.focus();
+    };
+    return button;
+  }));
+  if (menu.childElementCount) menu.showPopover();
+};
+
+element('home').onclick = action(showHome);
+element('open').onclick = element('choose').onclick = action(choose);
+element('save').onclick = action(() => active()?.session.saveOriginal());
+element('reveal').onclick = action(() => active()?.session.reveal());
+element('recover').onclick = action(() => active()?.session.recover());
+tabs.addEventListener('keydown', event => {
+  const record = active();
+  if (!record || event.target.getAttribute('role') !== 'tab') return;
+  const ids = [...workspace.documents.keys()];
+  const index = ids.indexOf(record.id);
+  const next = { ArrowLeft: ids.at(index - 1), ArrowRight: ids[(index + 1) % ids.length], Home: ids[0], End: ids.at(-1) }[event.key];
+  if (next) {
+    event.preventDefault();
+    selectTab(next);
+    active().tab.focus();
+  } else if (event.key === 'ContextMenu' || event.key === 'F10' && event.shiftKey) {
+    event.preventDefault();
+    showTabMenu(record.id, record.tab);
+  } else if (event.key === 'Delete') void closeTab(record.id).then(() => active()?.tab.focus()).catch(error => message(error.message));
+});
+
+function resizeSplit(percent) {
+  const size = Math.max(25, Math.min(75, percent));
+  area.style.setProperty('--split-first', size + '%');
+  divider.setAttribute('aria-valuenow', String(Math.round(size)));
+}
+divider.addEventListener('pointerdown', event => { divider.setPointerCapture(event.pointerId); });
+divider.addEventListener('pointermove', event => {
+  if (!divider.hasPointerCapture(event.pointerId)) return;
+  const bounds = area.getBoundingClientRect();
+  resizeSplit(100 * (event.clientX - bounds.left) / bounds.width);
+});
+divider.addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  resizeSplit(Number(divider.getAttribute('aria-valuenow')) + (event.key === 'ArrowLeft' ? -5 : 5));
+});
+
+function closeState() {
+  const records = [...workspace.documents.values()];
+  const states = records.map(record => record.session.getCloseState());
+  return {
+    ready: states.every(s => s.ready),
+    pending: states.some(s => s.pending),
+    busy: templateBusy || choosing || states.some(s => s.busy) || records.some(record => record.closing),
+  };
+}
+window.addEventListener('beforeunload', event => {
+  const state = closeState();
+  if (state.pending || state.busy) { event.preventDefault(); event.returnValue = ''; }
+});
+window.addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's' && !home && active()) {
+    event.preventDefault();
+    void active().session.saveOriginal().catch(error => message(error.message));
+  }
+});
+window.onlyofficeDesktop = Object.freeze({
+  getCloseState: closeState,
+  async prepareToQuit() {
+    if (templateBusy || choosing) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
+    if ([...workspace.documents.values()].some(record => record.closing)) throw new Error('Aguarde a aba terminar de fechar ou mover.');
+    for (const record of workspace.documents.values()) await record.session.readyToClose();
+  },
+  openDocument: path => api('open', { path }),
+  chooseDocument: action(choose),
+  present(opened) { present(opened); },
+  async acceptTransfer(opened) {
+    const record = present(opened);
+    record.pane.inert = true;
+    let deadline;
+    try {
+      await Promise.race([record.session.waitUntilReady(), new Promise((_, reject) => {
+        deadline = setTimeout(() => reject(new Error('O documento não ficou pronto na janela de destino.')), 40000);
+      })]);
+    } catch (error) {
+      if (!record.session.getCloseState().pending) removeTab(record);
+      throw error;
+    } finally { clearTimeout(deadline); record.pane.inert = false; }
+  },
+  showHome: action(showHome),
+  closeTab: action(() => active() && closeTab(active().id)),
+  setDetached(value) { document.body.classList.toggle('detached-window', value); },
+});
+native?.desktopReady?.postMessage(null);
+
+try {
+  const initial = new URL(location.href);
+  if (initial.searchParams.has('document')) {
+    const id = fileId(initial.href);
+    present({ url: initial.href, title: 'Documento' });
+  } else await showHome();
+} catch (error) { message(error.message); }
