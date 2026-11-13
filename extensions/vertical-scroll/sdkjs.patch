@@ -1,0 +1,189 @@
+diff --git a/word/Drawing/DrawingDocument.js b/word/Drawing/DrawingDocument.js
+index 40f7f35..01b7975 100644
+--- a/word/Drawing/DrawingDocument.js
++++ b/word/Drawing/DrawingDocument.js
+@@ -6485,8 +6485,12 @@ function CDrawingDocument()
+ 
+ 		var bIsRaster = false;
+ 		var _checker = this.m_oWordControl.m_oLogicDocument.DrawingObjects;
+-		for (var i = this.m_lDrawingFirst; i <= this.m_lDrawingEnd; i++)
++		// A neighbouring page can already have a canvas when its image finishes loading.
++		for (var i = Math.max(0, this.m_lDrawingFirst - 1); i <= Math.min(this.m_lPagesCount - 1, this.m_lDrawingEnd + 1); i++)
+ 		{
++			const visible = i >= this.m_lDrawingFirst && i <= this.m_lDrawingEnd;
++			if (!visible && !this.m_arrPages[i]?.drawingPage.cachedImage)
++				continue;
+ 			var _imgs = _checker.getAllRasterImagesOnPage(i);
+ 
+ 			var _len = _imgs.length;
+@@ -6495,7 +6499,7 @@ function CDrawingDocument()
+ 				if (AscCommon.getFullImageSrc2(_imgs[j]) == src)
+ 				{
+ 					this.StopRenderingPage(i);
+-					bIsRaster = true;
++					bIsRaster = bIsRaster || visible;
+ 					break;
+ 				}
+ 			}
+diff --git a/word/Drawing/HtmlPage.js b/word/Drawing/HtmlPage.js
+index 5571aaf..dc3f276 100644
+--- a/word/Drawing/HtmlPage.js
++++ b/word/Drawing/HtmlPage.js
+@@ -182,6 +182,9 @@ function CEditorPage(api)
+ 	this.m_bIsScroll = false;
+ 	this.m_bIsRePaintOnScroll = true;
+ 	this.m_bIsFullRepaint = false;
++	this.verticalScrollFrame = null;
++	this.verticalScrollDirection = 0;
++	this.verticalScrollPainted = false;
+ 
+ 	this.ScrollsWidthPx = 14;
+ 
+@@ -1604,9 +1607,13 @@ function CEditorPage(api)
+ 			};
+ 			this.m_oScrollVer_.bind("scrollvertical", function(evt)
+ 			{
++				const previousY = oThis.m_dScrollY;
+ 				oThis.verticalScroll(this, evt.scrollD, evt.maxScrollY);
+ 				if (evt.userScroll)
++				{
+ 					oThis.onUserScroll();
++					oThis.ScheduleVerticalScrollPaint(previousY);
++				}
+ 			});
+ 			this.m_oScrollVer_.bind("correctVerticalScroll", function(yPos)
+ 			{
+@@ -2817,6 +2824,69 @@ function CEditorPage(api)
+ 	};
+ 
+ 	// paint loop
++	this.CanAdvanceVerticalScrollPaint = function()
++	{
++		return AscBrowser.isMacOs && !this.m_oApi.isMobileVersion && !this.m_oApi.isOnlyReaderMode &&
++			!this.m_oApi.isPdfEditor() && !this.m_oApi.isDocumentRenderer() && !!window.requestAnimationFrame;
++	};
++
++	this.ScheduleVerticalScrollPaint = function(previousY)
++	{
++		if (!this.m_bIsScroll || previousY === this.m_dScrollY || !this.CanAdvanceVerticalScrollPaint())
++			return;
++
++		this.verticalScrollDirection = this.m_dScrollY > previousY ? 1 : -1;
++		if (this.verticalScrollFrame !== null)
++			return;
++
++		this.verticalScrollFrame = window.requestAnimationFrame(() => {
++			this.verticalScrollFrame = null;
++			if (!this.m_bIsScroll || this.DrawingFreeze || this.m_oApi.isLongAction() ||
++				!this.m_oApi.bInit_word_control || this.m_oApi.isOnlyReaderMode)
++				return;
++
++			const start = performance.now();
++			this.PaintPendingScroll();
++			this.verticalScrollPainted = true;
++			if (performance.now() - start <= 4)
++				this.PrepareAdjacentScrollPage();
++		});
++	};
++
++	this.PaintPendingScroll = function()
++	{
++		this.m_bIsScroll = false;
++		this.OnPaint();
++		if (this.m_oLogicDocument && this.m_oApi.bInit_word_control)
++			this.m_oLogicDocument.Viewer_OnChangePosition();
++	};
++
++	this.PrepareAdjacentScrollPage = function()
++	{
++		const drawing = this.m_oDrawingDocument;
++		const first = drawing.m_lDrawingFirst;
++		const last = drawing.m_lDrawingEnd;
++		if (first < 0 || last < 0 || this.NoneRepaintPages || this.isUseMultiPageView())
++			return;
++
++		const forward = this.verticalScrollDirection > 0;
++		const index = forward ? last + 1 : first - 1;
++		const page = drawing.m_arrPages[index]?.drawingPage;
++		if (!page || page.cachedImage || drawing.IsFreezePage(index))
++			return;
++
++		const viewportHeight = AscBrowser.convertToRetinaValue(this.m_oEditor.HtmlElement.height);
++		const distance = forward ? page.top - viewportHeight : -page.bottom;
++		if (distance < 0 || distance > viewportHeight / 2)
++			return;
++
++		const other = drawing.m_arrPages[forward ? first - 1 : last + 1]?.drawingPage?.cachedImage?.image;
++		const width = AscBrowser.convertToRetinaValue(page.right - page.left, true);
++		const height = AscBrowser.convertToRetinaValue(page.bottom - page.top, true);
++		if ((width * height + (other ? other.width * other.height : 0)) * 4 <= 32 * 1024 * 1024)
++			drawing.StartRenderingPage(index);
++	};
++
+ 	this.StartMainTimer = function()
+ 	{
+ 		this.paintMessageLoop.Start(this.onTimerScroll.bind(this));
+@@ -2836,7 +2906,8 @@ function CEditorPage(api)
+ 		if (isLongAction)
+ 			return;
+ 
+-		var isRepaint = oWordControl.m_bIsScroll;
++		var isRepaint = oWordControl.verticalScrollPainted;
++		oWordControl.verticalScrollPainted = false;
+ 		if (null != oWordControl.m_oLogicDocument && !oWordControl.m_oApi.isLockTargetUpdate)
+ 		{
+ 			oWordControl.m_oDrawingDocument.UpdateTargetFromPaint = true;
+@@ -2847,14 +2918,10 @@ function CEditorPage(api)
+ 			oWordControl.CheckFontCache();
+ 			oWordControl.m_oDrawingDocument.CheckTrackTable();
+ 		}
+-		if (oWordControl.m_bIsScroll)
++		if (oWordControl.m_bIsScroll && (oWordControl.verticalScrollFrame === null || document.hidden))
+ 		{
+ 			isRepaint = true;
+-			oWordControl.m_bIsScroll = false;
+-			oWordControl.OnPaint();
+-
+-			if (null != oWordControl.m_oLogicDocument && oWordControl.m_oApi.bInit_word_control)
+-				oWordControl.m_oLogicDocument.Viewer_OnChangePosition();
++			oWordControl.PaintPendingScroll();
+ 		}
+ 
+ 		oWordControl.m_oDrawingDocument.Collaborative_TargetsUpdate(isRepaint);
+@@ -3018,12 +3085,34 @@ function CEditorPage(api)
+ 		}
+ 		else
+ 		{
+-			for (let i = 0; i < this.m_oDrawingDocument.m_lDrawingFirst; i++)
++			const keepAdjacent = this.CanAdvanceVerticalScrollPaint() && !this.m_bIsFullRepaint && !this.isUseMultiPageView();
++			const keepBefore = keepAdjacent ? 1 : 0;
++			for (let i = 0; i < this.m_oDrawingDocument.m_lDrawingFirst - keepBefore; i++)
+ 				this.m_oDrawingDocument.StopRenderingPage(i);
+ 
+-			for (let i = this.m_oDrawingDocument.m_lDrawingEnd + 1; i < this.m_oDrawingDocument.m_lPagesCount; i++)
++			for (let i = this.m_oDrawingDocument.m_lDrawingEnd + 1 + keepBefore; i < this.m_oDrawingDocument.m_lPagesCount; i++)
+ 				this.m_oDrawingDocument.StopRenderingPage(i);
+ 
++			if (keepAdjacent)
++			{
++				// Bound retained Retina canvases, including those leaving the viewport.
++				let budget = 32 * 1024 * 1024;
++				const first = this.m_oDrawingDocument.m_lDrawingFirst;
++				const last = this.m_oDrawingDocument.m_lDrawingEnd;
++				const adjacent = this.verticalScrollDirection < 0 ? [first - 1, last + 1] : [last + 1, first - 1];
++				for (const index of adjacent)
++				{
++					const image = this.m_oDrawingDocument.m_arrPages[index]?.drawingPage?.cachedImage?.image;
++					if (!image)
++						continue;
++					const size = image.width * image.height * 4;
++					if (size > budget)
++						this.m_oDrawingDocument.StopRenderingPage(index);
++					else
++						budget -= size;
++				}
++			}
++
+ 			for (let i = this.m_oDrawingDocument.m_lDrawingFirst; i <= this.m_oDrawingDocument.m_lDrawingEnd; i++)
+ 			{
+ 				let drawPage = this.m_oDrawingDocument.m_arrPages[i].drawingPage;
