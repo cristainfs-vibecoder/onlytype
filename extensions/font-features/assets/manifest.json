@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "8bad9327f678fb49822ebb746c20374567873b5301717a8da932a6c0c47ffa58",
+  "revision": "4b5b8813ec48a86ce35efa82e3aaa34c6416c688fb5676971f16fc705147c7de",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -48,7 +48,7 @@
     "../paragraph-composer/style-thumbnails-sdkjs.patch": "b4e8233824c10b6481e7e26ccd6ff9a984707cfe775b06d9ce11fa87aca10b7d",
     "../vertical-scroll/sdkjs.patch": "ee067bcb7cdd8c12783ec01e0ce0c7324f82de74bc60636cb0c7377adc01083b",
     "../viewport-render/sdkjs.patch": "55e0fd27f03df89c3ed3127ed4d50f83dbe22a4a859cec00237d141a0e6092a4",
-    "../wheel-zoom/patch.mjs": "ca76191bd085bfce4bd9a4263ea6df4460800aaaa22320504ed603f6bd45b214",
+    "../wheel-zoom/patch.mjs": "bd368cfc10ac1d9e5aabdbbb01166990fcd72a0959a7168c7f6c309121be4af7",
     "../wheel-zoom/assets.mjs": "ee781baa2714eaf876b845d7290a335f24b50d2a254cc108c2766981767c4f5a",
     "../wheel-zoom/DocumentHolder.original.js.gz": "130a3ec94fd6be6ed746a98d4dff93163600b529234668347b25b7bbd3e51f21"
   },
