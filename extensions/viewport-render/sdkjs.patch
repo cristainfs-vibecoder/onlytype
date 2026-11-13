@@ -1,0 +1,348 @@
+diff --git a/common/libfont/file.js b/common/libfont/file.js
+--- a/common/libfont/file.js
++++ b/common/libfont/file.js
+@@ -1497,7 +1497,7 @@
+ 			pString.m_fEndY = fPenY + pString.m_fY;
+ 		};
+ 
+-		this.GetString2C = function(pString)
++		this.GetString2C = function(pString, clip)
+ 		{
+ 			// First we calculate everything based only on the font FontMatrix
+ 			if (this.m_bIsTransform)
+@@ -1568,14 +1568,28 @@
+                 var qy = Math.round((pString.m_fY + pCurGlyph.fY) * 4);
+                 var ox = Math.floor(qx / 4), oy = Math.floor(qy / 4);
+                 var px = qx - ox * 4, py = qy - oy * 4;
+-                var bitmap = phaseBitmap(this, charSymbolObj, ushUnicode, px, py);
+-                if (bitmap) {
+-                    bitmap.phaseCorrect = true;
+-                    pCurGlyph.oBitmap = bitmap;
+-                    pCurGlyph.bBitmap = true;
+-                } else if (!charSymbolObj.oBitmap) {
+-                    var fallbackRaster = this.CacheGlyph(ushUnicode, true);
+-                    pCurGlyph.oBitmap = fallbackRaster.oBitmap; pCurGlyph.bBitmap = fallbackRaster.bBitmap;
++                // The measure-only entry contains the FreeType control box in
++                // device pixels. Leave room for phase, rounding and synthetic bold.
++                var box = charSymbolObj.oBBox;
++                var pad = clip ? clip.pad : 0;
++                var outside = clip && !this.m_pFaceInfo.monochromeSizes.length &&
++                    !(this.m_pFaceInfo.face_flags & (1 << 14)) &&
++                    box.fMaxX > box.fMinX && box.fMaxY > box.fMinY &&
++                    (ox + box.fMaxX + pad < 0 || ox + box.fMinX - pad >= clip.right ||
++                     oy - box.fMinY + pad < 0 || oy - box.fMaxY - pad >= clip.bottom);
++                if (outside) {
++                    pCurGlyph.oBitmap = null;
++                    pCurGlyph.bBitmap = false;
++                } else {
++                    var bitmap = phaseBitmap(this, charSymbolObj, ushUnicode, px, py);
++                    if (bitmap) {
++                        bitmap.phaseCorrect = true;
++                        pCurGlyph.oBitmap = bitmap;
++                        pCurGlyph.bBitmap = true;
++                    } else if (!charSymbolObj.oBitmap) {
++                        var fallbackRaster = this.CacheGlyph(ushUnicode, true);
++                        pCurGlyph.oBitmap = fallbackRaster.oBitmap; pCurGlyph.bBitmap = fallbackRaster.bBitmap;
++                    }
+                 }
+             }
+ 
+diff --git a/common/libfont/manager.js b/common/libfont/manager.js
+--- a/common/libfont/manager.js
++++ b/common/libfont/manager.js
+@@ -302,7 +302,7 @@
+ 				return true;
+ 			},
+ 
+-			LoadString3C : function(gid, fX, fY, codepoints)
++			LoadString3C : function(gid, fX, fY, codepoints, clip)
+ 			{
+ 				if (!this.m_pFont)
+ 					return false;
+@@ -325,7 +325,7 @@
+ 				_g.eState = AscFonts.EGlyphState.glyphstateNormal;
+ 				_g.lUnicode = gid;
+ 
+-				this.m_pFont.GetString2C(string);
++				this.m_pFont.GetString2C(string, clip);
+ 
+ 				this.SetStringGID(false);
+ 
+diff --git a/word/Drawing/CacheManager.js b/word/Drawing/CacheManager.js
+--- a/word/Drawing/CacheManager.js
++++ b/word/Drawing/CacheManager.js
+@@ -71,6 +71,7 @@
+ 
+ 	_cache_image.image_locked = 0;
+ 	_cache_image.image_unusedCount = 0;
++	_cache_image.viewportRegion = null;
+ 	// затем нужно сбросить ссылку в ноль (_cache_image = null) <- это обязательно !!!!!!!
+ };
+ 
+diff --git a/word/Drawing/DrawingDocument.js b/word/Drawing/DrawingDocument.js
+--- a/word/Drawing/DrawingDocument.js
++++ b/word/Drawing/DrawingDocument.js
+@@ -1078,8 +1078,16 @@
+ 
+ 	if (null != this.drawingPage.cachedImage)
+ 	{
+-		// потом посмотреть на кусочную отрисовку
+-		context.drawImage(this.drawingPage.cachedImage.image, xDst, yDst, wDst, hDst);
++		const cache = this.drawingPage.cachedImage;
++		const region = cache.viewportRegion;
++		if (region)
++		{
++			const sx = wDst / region.pageWidth, sy = hDst / region.pageHeight;
++			context.drawImage(cache.image, xDst + region.x * sx, yDst + region.y * sy,
++				cache.image.width * sx, cache.image.height * sy);
++		}
++		else
++			context.drawImage(cache.image, xDst, yDst, wDst, hDst);
+ 	}
+ 	else
+ 	{
+@@ -4049,7 +4057,26 @@
+ 		return [w, h];
+ 	};
+ 
+-	this.CheckRecalculatePage = function (width, height, pageIndex)
++	// Map the screen intersection into the source bitmap's device pixels.
++	this.GetViewportPageRect = function (x, y, width, height, canvas, pageWidth, pageHeight, marginX, marginY = marginX)
++	{
++		if (width <= 0 || height <= 0 || x >= canvas.width || y >= canvas.height || x + width <= 0 || y + height <= 0)
++			return null;
++		const left = Math.max(0, Math.floor(-x * pageWidth / width) - marginX);
++		const top = Math.max(0, Math.floor(-y * pageHeight / height) - marginY);
++		const right = Math.min(pageWidth, Math.ceil((canvas.width - x) * pageWidth / width) + marginX);
++		const bottom = Math.min(pageHeight, Math.ceil((canvas.height - y) * pageHeight / height) + marginY);
++		return {x: left, y: top, width: right - left, height: bottom - top, pageWidth, pageHeight};
++	};
++
++	this.ViewportRegionContains = function (region, rect)
++	{
++		return !!rect && region.x <= rect.x && region.y <= rect.y &&
++			region.x + region.width >= rect.x + rect.width &&
++			region.y + region.height >= rect.y + rect.height;
++	};
++
++	this.CheckRecalculatePage = function (width, height, pageIndex, visible)
+ 	{
+ 		var _drawingPage = this.m_arrPages[pageIndex].drawingPage;
+ 		var isUnlock = false;
+@@ -4057,7 +4084,10 @@
+ 		if (_drawingPage.cachedImage != null && _drawingPage.cachedImage.image != null)
+ 		{
+ 			var _check = this.CheckPagesSizeMaximum(width, height);
+-			if (_check[0] != _drawingPage.cachedImage.image.width || _check[1] != _drawingPage.cachedImage.image.height)
++			const region = _drawingPage.cachedImage.viewportRegion;
++			if (region ? (_check[0] !== region.pageWidth || _check[1] !== region.pageHeight ||
++				!this.ViewportRegionContains(region, visible)) :
++				(_check[0] != _drawingPage.cachedImage.image.width || _check[1] != _drawingPage.cachedImage.image.height))
+ 				isUnlock = true;
+ 		}
+ 
+@@ -4079,7 +4109,7 @@
+ 			_drawingPage.UnLock(this.m_oCacheManager);
+ 	};
+ 
+-	this.StartRenderingPage = function (pageIndex)
++	this.StartRenderingPage = function (pageIndex, region)
+ 	{
+ 		if (true === this.IsFreezePage(pageIndex))
+ 		{
+@@ -4099,15 +4129,26 @@
+ 		var _check = this.CheckPagesSizeMaximum(w, h);
+ 		w = _check[0];
+ 		h = _check[1];
++		if (region && (region.pageWidth !== w || region.pageHeight !== h))
++			region = null;
+ 
+ 		page.drawingPage.UnLock(this.m_oCacheManager);
+-		page.drawingPage.cachedImage = this.m_oCacheManager.Lock(w, h, this);
++		const cache = this.m_oCacheManager.Lock(region ? region.width : w, region ? region.height : h, this);
++		page.drawingPage.cachedImage = cache;
++		cache.viewportRegion = region || null;
+ 
+ 		//var StartTime = new Date().getTime();
+ 
+ 		// теперь берем графикс
+ 		var g = new AscCommon.CGraphics();
+-		g.init(page.drawingPage.cachedImage.image.ctx, w, h, page.width_mm, page.height_mm);
++		g.init(cache.image.ctx, w, h, page.width_mm, page.height_mm);
++		if (region)
++		{
++			g.m_oCoordTransform.tx = -region.x;
++			g.m_oCoordTransform.ty = -region.y;
++			g.viewportGlyphClip = {right: region.width, bottom: region.height,
++				pad: Math.max(4, Math.ceil(AscBrowser.retinaPixelRatio) + 2)};
++		}
+ 		g.m_oFontManager = AscCommon.g_fontManager;
+ 		g.endGlobalAlphaColor = this.m_oWordControl.m_oApi.getPageBackgroundColor();
+ 
+diff --git a/word/Drawing/Graphics.js b/word/Drawing/Graphics.js
+--- a/word/Drawing/Graphics.js
++++ b/word/Drawing/Graphics.js
+@@ -393,7 +393,8 @@
+ 		this.CalculateFullTransform(false);
+ 
+ 		if (!this.m_bIntegerGrid)
+-			this.m_oContext.setTransform(this.m_oCoordTransform.sx,0,0,this.m_oCoordTransform.sy,0, 0);
++			this.m_oContext.setTransform(this.m_oCoordTransform.sx,0,0,this.m_oCoordTransform.sy,
++				this.m_oCoordTransform.tx,this.m_oCoordTransform.ty);
+ 	};
+ 
+ 	CGraphics.prototype.transform = function(sx,shy,shx,sy,tx,ty)
+@@ -1396,7 +1397,9 @@
+ 
+ 		try
+ 		{
+-			_font_manager.LoadString3C(text,_x,_y,codepoints);
++			const clip = this.viewportGlyphClip;
++			_font_manager.LoadString3C(text,_x,_y,codepoints,
++				clip && global_MatrixTransformer.IsIdentity(this.m_oTransform) ? clip : null);
+ 		}
+ 		catch(err)
+ 		{
+@@ -2847,11 +2850,12 @@
+ 
+ 	CGraphics.prototype.SetTextClipRect = function(_l, _t, _r, _b)
+ 	{
++		const m = this.m_oCoordTransform;
+ 		this.TextClipRect = {
+-			l : (_l * this.m_oCoordTransform.sx) >> 0,
+-			t : (_t * this.m_oCoordTransform.sy) >> 0,
+-			r : (_r * this.m_oCoordTransform.sx) >> 0,
+-			b : (_b * this.m_oCoordTransform.sy) >> 0
++			l : ((_l * m.sx) >> 0) + m.tx,
++			t : ((_t * m.sy) >> 0) + m.ty,
++			r : ((_r * m.sx) >> 0) + m.tx,
++			b : ((_b * m.sy) >> 0) + m.ty
+ 		};
+ 	};
+ 
+diff --git a/word/Drawing/HtmlPage.js b/word/Drawing/HtmlPage.js
+--- a/word/Drawing/HtmlPage.js
++++ b/word/Drawing/HtmlPage.js
+@@ -2996,6 +2996,32 @@
+ 		}
+ 	};
+ 
++	this.CanPaintViewportZoomPreview = function()
++	{
++		const drawing = this.m_oDrawingDocument;
++		const canvas = this.m_oEditor.HtmlElement;
++		const ratio = AscBrowser.retinaPixelRatio;
++		if (!canvas || drawing.m_lDrawingFirst < 0 || drawing.m_lDrawingEnd < drawing.m_lDrawingFirst)
++			return false;
++		for (let i = drawing.m_lDrawingFirst; i <= drawing.m_lDrawingEnd; ++i)
++		{
++			const page = drawing.m_arrPages[i]?.drawingPage;
++			const cache = page?.cachedImage;
++			if (!cache || page.IsRecalculate)
++				return false;
++			const region = cache.viewportRegion;
++			if (region)
++			{
++				const x = (page.left * ratio) >> 0, y = (page.top * ratio) >> 0;
++				const w = ((page.right * ratio) >> 0) - x, h = ((page.bottom * ratio) >> 0) - y;
++				const visible = drawing.GetViewportPageRect(x, y, w, h, canvas, region.pageWidth, region.pageHeight, 0);
++				if (visible && !drawing.ViewportRegionContains(region, visible))
++					return false;
++			}
++		}
++		return true;
++	};
++
+ 	this.OnPaint = function()
+ 	{
+ 		var isNoPaint = this.m_oApi.isLongAction();
+@@ -3064,7 +3090,7 @@
+ 			this.m_oOverlayApi.m_oContext.globalAlpha = 0.2;
+ 		}
+ 
+-		if (this.NoneRepaintPages)
++		if (this.NoneRepaintPages && (this.m_oApi.isMobileVersion || this.CanPaintViewportZoomPreview()))
+ 		{
+ 			this.m_bIsFullRepaint = false;
+ 
+@@ -3085,7 +3111,14 @@
+ 		}
+ 		else
+ 		{
+-			const keepAdjacent = this.CanAdvanceVerticalScrollPaint() && !this.m_bIsFullRepaint && !this.isUseMultiPageView();
++			const singleDesktopPageView = this.CanAdvanceVerticalScrollPaint() && !this.isUseMultiPageView();
++			const keepAdjacent = singleDesktopPageView && !this.m_bIsFullRepaint;
++			const canCrop = singleDesktopPageView && !g_page_outline_inner && !this.m_oApi.watermarkDraw &&
++				this.m_oLogicDocument && !this.m_oLogicDocument.Background.shape && !this.m_oLogicDocument.Background.Unifill &&
++				this.m_oLogicDocument.GetDocPosType() !== docpostype_HdrFtr;
++			// Image/shape sampling can depend on the destination canvas in WebKit.
++			// Keep the original backing surface on pages with those objects.
++			const hasObjects = p => p && (p.inlineObjects.length || p.behindDocObjects.length || p.beforeTextObjects.length);
+ 			const keepBefore = keepAdjacent ? 1 : 0;
+ 			for (let i = 0; i < this.m_oDrawingDocument.m_lDrawingFirst - keepBefore; i++)
+ 				this.m_oDrawingDocument.StopRenderingPage(i);
+@@ -3132,10 +3165,41 @@
+ 				__w = AscCommon.AscBrowser.convertToRetinaValue(__w, true);
+ 				__h = AscCommon.AscBrowser.convertToRetinaValue(__h, true);
+ 
+-				this.m_oDrawingDocument.CheckRecalculatePage(__w, __h, i);
++				const drawing = this.m_oDrawingDocument;
++				const largePage = canCrop && __w * __h >= 4 * canvas.width * canvas.height;
++				const graphics = largePage ? this.m_oLogicDocument.DrawingObjects.graphicPages[i] : null;
++				const headerGraphics = graphics?.hdrFtrPage;
++				const visible = largePage && graphics && !hasObjects(graphics) && !hasObjects(headerGraphics) ?
++					drawing.GetViewportPageRect(__x, __y, __w, __h, canvas, __w, __h, 0) : null;
++				drawing.CheckRecalculatePage(__w, __h, i, visible);
+ 				if (null == drawPage.cachedImage)
+ 				{
+-					this.m_oDrawingDocument.StartRenderingPage(i);
++					let region = null;
++					if (visible)
++					{
++						const margin = Math.ceil(96 * AscBrowser.retinaPixelRatio);
++						// The viewport grows vertically when the horizontal bar disappears.
++						// Above this width the centered 70% preview cannot hide the bar.
++						const barMayDisappear = this.m_bIsHorScrollVisible &&
++							0.7 * (this.m_dDocumentWidth - 40) + 40 <= canvas.width / AscBrowser.retinaPixelRatio + 1;
++						const unbarredHeight = canvas.height + (barMayDisappear ?
++							Math.ceil(this.ScrollsWidthPx * AscBrowser.retinaPixelRatio) : 0);
++						// Cover a centered zoom out to 70%, with a smaller reserve on large screens.
++						for (const extra of [3 / 14, 1 / 8])
++						{
++							const reserveX = Math.max(margin, Math.ceil(canvas.width * extra) + 4);
++							const reserveY = Math.max(margin, Math.ceil(unbarredHeight * extra + (unbarredHeight - canvas.height)) + 4);
++							const candidate = drawing.GetViewportPageRect(__x, __y, __w, __h, canvas, __w, __h, reserveX, reserveY);
++							if (candidate.width * candidate.height <= 6 * 1024 * 1024)
++							{
++								region = candidate;
++								break;
++							}
++						}
++						if (!region)
++							region = drawing.GetViewportPageRect(__x, __y, __w, __h, canvas, __w, __h, margin);
++					}
++					drawing.StartRenderingPage(i, region);
+ 				}
+ 
+ 				this.m_oDrawingDocument.m_arrPages[i].Draw(context, __x, __y, __w, __h, this.m_oApi);
+@@ -3503,6 +3567,10 @@
+ 
+ 	this.OnResize = function(isAttack)
+ 	{
++		// A wheel preview can resize the canvas when the horizontal bar toggles.
++		// zoom_Fire will paint after placing the anchor in the resized viewport.
++		const deferZoomPaint = this.NoneRepaintPages && !this.m_bIsRePaintOnScroll &&
++			this.CanAdvanceVerticalScrollPaint() && !this.isUseMultiPageView();
+ 		AscBrowser.checkZoom();
+ 
+ 		var isNewSize = this.checkBodySize();
+@@ -3605,7 +3673,8 @@
+ 		this.m_oBoundsController.ClearNoAttack();
+ 
+ 		this.OnScroll();
+-		this.onTimerScroll_sync();
++		if (!deferZoomPaint)
++			this.onTimerScroll_sync();
+ 
+ 		if (this.MobileTouchManager)
+ 			this.MobileTouchManager.Resize_After();

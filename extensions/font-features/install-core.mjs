@@ -12,7 +12,7 @@ async function json(path) {
 
 // One transaction covers the SDK, native converter and its revision metadata.
 // Blobs retain exact rollback bytes; gzip identity uses the uncompressed payload.
-export async function installFontFeatures({ directory, names, derived = [], mode, source, revision, baseline, baselineAdditions = {},
+export async function installFontFeatures({ directory, names, derived = [], mode, source, revision, baseline, baselineAdditions = {}, baselineAssets = {},
   readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath }) {
   if (!['enable', 'disable', 'verify', 'sync', 'restore'].includes(mode)) throw Error('Unknown font installation operation');
   const path = join(directory, 'state.json');
@@ -35,6 +35,13 @@ export async function installFontFeatures({ directory, names, derived = [], mode
     // adopt arbitrary installed bytes as an original or weaken other fields.
     const hash=baselineAdditions[n];
     if (!/^[a-f0-9]{64}$/.test(hash || '')) throw Error('Missing tuple asset: '+n);
+    if (Object.hasOwn(baselineAssets, n)) {
+      // A shipped original can resolve an old snapshot even after the live
+      // file was replaced, or when the original gzip stream was regenerated.
+      const bytes = baselineAssets[n];
+      if (digest(bytes) !== hash) throw Error('Unknown extension baseline asset: '+n);
+      return bytes;
+    }
     try { return await get(hash); }
     catch (error) {
       if (error.code!=='ENOENT') throw error;
