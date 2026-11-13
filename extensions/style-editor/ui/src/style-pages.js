@@ -6,19 +6,21 @@ export const stylePages = [
   { id: 'color', label: 'Cor' },
   { id: 'position', label: 'Posição' },
   { id: 'language', label: 'Idioma' },
+  { id: 'optical', label: 'Alinhamento óptico' },
   { id: 'case', label: 'Maiúsculas', group: 'Tipografia' },
   { id: 'features', label: 'Recursos da fonte' },
   { id: 'spacing', label: 'Espaçamento', group: 'Parágrafo' },
   { id: 'flow', label: 'Fluxo e paginação' },
   { id: 'tabs', label: 'Tabulações' },
   { id: 'borders', label: 'Bordas e fundo' },
-  { id: 'advanced', label: 'Avançado' },
+  { id: 'composition', label: 'Composição', title: 'Composição do parágrafo' },
   { id: 'numbering', label: 'Numeração' },
   { id: 'numbering-font', label: 'Fonte da numeração' },
   { id: 'table', label: 'Tabela' },
 ];
 
-const paragraphPages = new Set(['spacing', 'flow', 'tabs', 'borders', 'advanced']);
+// Optical alignment is presented in Caractere and stored on the paragraph style.
+const paragraphPages = new Set(['optical', 'spacing', 'flow', 'tabs', 'borders', 'composition']);
 const markerPages = new Set(['color', 'case', 'numbering-font']);
 
 export function stylePageAllowed(id, type, { hasNumbering = true, markerFontOpen = false } = {}) {

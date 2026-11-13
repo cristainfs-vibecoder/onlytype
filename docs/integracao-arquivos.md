@@ -1122,3 +1122,13 @@ A revisão do PR reproduziu outro bloqueio ao pedir ao Finder a abertura de um s
 Avançado reúne Composição de parágrafo, Alinhamento ótico e Última linha. Os dois primeiros controles usam os interruptores e as propriedades nativas existentes, com Ativar ou Desativar conforme o estado. Os recursos OpenType que usam seletor mantêm o mesmo controle após a escolha de um valor.
 
 Na amostra fictícia, a janela `a21536965b706cdd` abriu pelo menu da galeria. Os interruptores alternaram o rótulo, e Frações continuou no seletor ao passar por Ativado e Desativado. Em Última linha, o mínimo de 0,4 pt e o máximo de 0,3 pt bloquearam Aplicar e OK. Ao igualar os valores, ambos voltaram a ficar disponíveis.
+
+### Composição e alinhamento óptico no editor de estilos — 13/11/2026
+
+Parágrafo → Composição reúne **Quebras e espaços** e **Última linha**. O interruptor **Otimizar quebras de linha** habilita a composição. **Reduzir rios de branco** depende dessa opção e permite limitar a redistribuição a 0–10% da largura natural de cada espaço. Caractere → Alinhamento óptico oferece controles independentes de 0–100% para pontuação e letras. O alinhamento óptico continua sendo uma propriedade do estilo de parágrafo.
+
+Os valores de partida são 100% da correção óptica calculada para cada categoria e 10% de limite para a redistribuição. Os interruptores preservam os percentuais do estilo, inclusive valores herdados. Os percentuais passam pela cópia, compilação, histórico e serialização nativos de estilos e persistem no DOCX por ID de estilo.
+
+Na revisão do SDK 10.0.0-169 `3e40bbf45a7cf224b9676223de53beceaa51f692de04aea094ba4f5abc5f02fe`, o histórico recalcula os parágrafos afetados e dispensa gerar as miniaturas da galeria quando a alteração afeta somente a composição do corpo. Alterações visuais no mesmo lote mantêm a atualização da galeria. A prévia da janela continua renderizando o rascunho enquanto os valores são editados.
+
+No mesmo DOCX fictício de 120 parágrafos justificados, alternando 5% e 10% de redistribuição, a mediana de **Aplicar** passou de 387,5 ms para 340 ms, e a mediana de execução de scripts de 332,5 ms para 276 ms. Foram seis aplicações por revisão após uma rodada de aquecimento. A medição da interface inclui a automação e a confirmação no rodapé.

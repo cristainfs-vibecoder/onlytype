@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "be84539643c9be2d979ade22b886a1501d363ea44b7a5799cebd6cb8bbd76974",
+  "revision": "3e40bbf45a7cf224b9676223de53beceaa51f692de04aea094ba4f5abc5f02fe",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -24,9 +24,9 @@
     "../hyphenation/sdkjs.patch": "51fa80c156dbadf79825eafda51f3b956e224a31ae4ffb00d22779d39ae589cb",
     "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121",
     "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3",
-    "../paragraph-composer/engine.js": "9a1a2173de9b75cf55ddce9182006ec12e418a180f6517453e4bbb2ed609bd74",
+    "../paragraph-composer/engine.js": "07455557ef3fb85a5ee2ab05afe04be15dfe85bbff74e22d45a56132a0c751cf",
     "../paragraph-composer/sdkjs.patch": "bc20f0fb87c5f385c7cfa209c6698699c6515f32014c2dbd84fa74de97c3f586",
-    "../paragraph-composer/optical.js": "cc4d9c272014337b405d6df0d5f4fedab4be2254e5ea31e12ebc77325be3b0b9",
+    "../paragraph-composer/optical.js": "625f8febd700faec8916cd4fcb086c5e3add1b14508549461b46783f9d2060a3",
     "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db",
     "../glyph-phase/phase.c": "95a0cddcdbb6ea2a83828e02bae27b7af810baedeebd644c88f564689845d816",
     "../glyph-phase/phase.wasm": "3fb2634abdd2a5bf8063078248eae25640a89e44b7fad770d8f8226441d7d16a",
@@ -42,11 +42,13 @@
     "../glyph-phase/fixture.wasm": "8d3b359593549eeb416379b04f3c8e20fd1ff3ee4e14be17a3f09db3385a4e94",
     "../glyph-phase/FTL.TXT": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1",
     "../glyph-phase/glyph-string.js": "a06b11194d8ae507e7a604eff6756f90817ff8e5419936f17414753952a3cbf8",
-    "../paragraph-composer/last-line.js": "915649e4789ebb537cd71d3056fdf3fd9978a0109ce89a456af97be51917f3ad",
-    "../paragraph-composer/last-line-sdkjs.patch": "d16a2c281f74771a5cd4385e19336c26cab3b121bf49e503707d6c9afbb7be9c"
+    "../paragraph-composer/last-line.js": "917797cd0d2e20d5921e489e3d242cc31a0de8e6a7590e3cfd543599ee3b4da0",
+    "../paragraph-composer/last-line-sdkjs.patch": "d16a2c281f74771a5cd4385e19336c26cab3b121bf49e503707d6c9afbb7be9c",
+    "../paragraph-composer/percentages-sdkjs.patch": "44cc515f369f2c02c3f10082df8a5f8e308d6ae1fc5a68a02679b5b3b0b21269",
+    "../paragraph-composer/style-thumbnails-sdkjs.patch": "b4e8233824c10b6481e7e26ccd6ff9a984707cfe775b06d9ce11fa87aca10b7d"
   },
   "sdk": {
-    "sdk-all.js": "640b8907f49d81661e15352bb0c44984db9f2591b97a150df3e4edf843b13b81",
+    "sdk-all.js": "b86d1b1496da078bc0cbb79db363fec9e1d29b4d339af2ae93ac49438149c4be",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }

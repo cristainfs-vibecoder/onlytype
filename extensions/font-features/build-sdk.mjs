@@ -31,13 +31,17 @@ await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extens
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/font-features/numbering.patch')]);
 const composerPatch = join(root, 'extensions/paragraph-composer/sdkjs.patch');
 const lastLinePatch = join(root, 'extensions/paragraph-composer/last-line-sdkjs.patch');
+const percentagesPatch = join(root, 'extensions/paragraph-composer/percentages-sdkjs.patch');
+const thumbnailsPatch = join(root, 'extensions/paragraph-composer/style-thumbnails-sdkjs.patch');
 const patchCheck = await mkdtemp(join(tmpdir(), 'onlyoffice-composer-check-'));
 try {
-  const patchText = (await readFile(composerPatch, 'utf8')) + (await readFile(lastLinePatch, 'utf8'));
+  const patchText = (await Promise.all([composerPatch, lastLinePatch, percentagesPatch, thumbnailsPatch].map(path => readFile(path, 'utf8')))).join('');
   for (const [, path] of patchText.matchAll(/^--- a\/(.+)$/gm)) {
     await mkdir(dirname(join(patchCheck, path)), { recursive: true });
     await copyFile(join(sdk, path), join(patchCheck, path));
   }
+  await run('git', ['apply', '--reverse', thumbnailsPatch], { cwd: patchCheck });
+  await run('git', ['apply', '--reverse', percentagesPatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', lastLinePatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', '--check', composerPatch], { cwd: patchCheck });
 } finally {
@@ -87,6 +91,8 @@ if (previousManifest) {
   sourceHashes['../paragraph-composer/engine.js'] = digest(composerSource);
   sourceHashes['../paragraph-composer/last-line.js'] = digest(lastLineSource);
   sourceHashes['../paragraph-composer/last-line-sdkjs.patch'] = digest(await readFile(lastLinePatch));
+  sourceHashes['../paragraph-composer/percentages-sdkjs.patch'] = digest(await readFile(percentagesPatch));
+  sourceHashes['../paragraph-composer/style-thumbnails-sdkjs.patch'] = digest(await readFile(thumbnailsPatch));
   sourceHashes['../paragraph-composer/optical.js'] = digest(opticalSource);
   sourceHashes['../paragraph-composer/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/paragraph-composer/sdkjs.patch')));
   const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));

@@ -47,6 +47,20 @@ test('document-level activation APIs are absent after moving configuration into 
  assert.equal(config.composer.enabled,true);assert.equal(config.optical.enabled,false);
 });
 
+test('percentage profiles preserve old defaults and reject out-of-range metadata',()=>{
+ const read = (field, value) => api.decode(JSON.stringify({version:2,styles:[{id:'Normal',value}]}),true,field);
+ assert.equal(api.configuration({OpticalMarginAlignment:true}).optical.enabled,true);
+ assert.equal(api.configuration({OpticalMarginAlignment:true,OpticalIntensity:3}).optical.enabled,false);
+ assert.equal(api.configuration({OpticalMarginAlignment:true,OpticalIntensity:40800}).optical.enabled,false);
+ assert.equal(api.configuration({ParagraphComposer:true}).redistribution,10);
+ assert.equal(api.configuration({ParagraphComposer:true,SpaceRedistribution:0}).redistribution,0);
+ assert.equal(api.configuration({ParagraphComposer:true,SpaceRedistribution:16}).redistribution,0);
+ assert.equal(read('OpticalIntensity',40803).unsupported,false);
+ assert.equal(read('OpticalIntensity',40804).unsupported,true);
+ assert.equal(read('SpaceRedistribution',21).unsupported,false);
+ assert.equal(read('SpaceRedistribution',22).unsupported,true);
+});
+
 test('the native adapter rejects non-body, numbered, bidi and variable-width contexts',()=>{
  assert.equal(typeof api.eligible,'function');
  const doc={CustomProperties:{getAllProperties:()=>[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":true}'}]},GetDocumentSettings:()=>({}),DrawingObjects:{drawingObjects:[]}};
@@ -126,6 +140,38 @@ function nativeFixture(text,hyphenEvery=0){
  const wrap={XStart:0,XLimit:40,XEnd:40,X:0,Line:0,Range:0,RangesCount:0,autoHyphenation:!!hyphenEvery,autoHyphenLimit:0,hyphenationZone:0,isAutoHyphenation:()=>!!hyphenEvery,getAutoHyphenWidth:()=>1};
  return{p,pr,wrap,shapes:()=>shapes};
 }
+test('native margin edges use independent percentages with the same shaped glyphs',()=>{
+ const f=nativeFixture('“A VA'),originalFonts=context.AscFonts;
+ const nativeCommon=context.AscCommon;
+ context.AscFonts={NO_GRAPHEME:-1,MEASURE_FONTSIZE:576,GetGraphemeBBox:()=>({minX:0,maxX:120}),
+  GetGraphemeCodePoints:cp=>[cp]};
+ nativeCommon.CTextMeasurer=class{Init(){}};
+ const section=f.p.Get_SectPr();
+ f.p.Get_SectPr=()=>({...section,GetPageWidth:()=>100});
+ Object.assign(f.wrap,{XStart:10,XLimit:50,XEnd:50,X:10});
+ f.pr.OpticalMarginAlignment=true;
+ for(const item of f.p.Content[0].Content.filter(item=>item.Type===1)){
+  item.Flags=768<<16;
+  item.GetGrapheme=item.GetCodePoint;
+ }
+ const edges=(punctuation,letters,flags=3)=>{
+  f.pr.OpticalIntensity=(punctuation+101*letters)*4+flags;
+  api.beginRange(f.p,f.wrap,f.pr);
+  const line=api.opticalEdges(f.p,0,0);
+  return [line.left,line.right];
+ };
+ try{
+  const full=edges(100,100);
+  assert.ok(full.every(value=>value>0));
+  assert.deepEqual(edges(50,25),[full[0]*.5,full[1]*.25]);
+  assert.deepEqual(edges(50,25,2),[0,full[1]*.25]);
+  assert.deepEqual(edges(0,0),[0,0]);
+  assert.deepEqual(edges(100,100),full);
+ }finally{
+  context.AscFonts=originalFonts;
+  delete nativeCommon.CTextMeasurer;
+ }
+});
 test('optical final alignment requires a successful current global plan, not merely an enabled property',()=>{
  const f=nativeFixture('aaa bbb ccc ddd');api.beginRange(f.p,f.wrap,f.pr);assert.equal(api.hasPlan(f.p),true);
  f.p.Content[0].Get_CompiledPr=()=>({RTL:true,RFonts:{Hint:0}});api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);

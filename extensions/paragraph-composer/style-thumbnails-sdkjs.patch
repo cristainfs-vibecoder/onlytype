@@ -1,0 +1,105 @@
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -6132,9 +6132,9 @@
+         {
+             // Сообщаем родительскому классу, что изменения произошли в элементе с номером this.Index и на странице this.PageNum
+-            return this.Refresh_RecalcData2();
++            return this.Refresh_RecalcData2(Data);
+         }
+     },
+ 
+-	Refresh_RecalcData2 : function()
++	Refresh_RecalcData2 : function(change)
+ 	{
+ 		var oHistory = AscCommon.History;
+@@ -6142,9 +6142,18 @@
+ 			return;
+ 
+-		if (!oHistory.AddChangedStyleToRecalculateData(this.Get_Id(), this))
++		// The native gallery draws a single line outside the document body.
++		// Its thumbnails are unaffected by body-only composition settings.
++		var thumbnailsUnchanged = change && change.Type === AscDFH.historyitem_Style_ParaPr
++			&& change.Old && change.New && change.Old.Is_Equal(change.New, true)
++			&& change.Old.DefaultRunPr === change.New.DefaultRunPr && change.Old.Bullet === change.New.Bullet
++			&& change.Old.Lvl === change.New.Lvl && change.Old.DefaultTab === change.New.DefaultTab
++			&& change.Old.LnSpcReduction === change.New.LnSpcReduction && change.Old.PrChange === change.New.PrChange
++			&& change.Old.ReviewInfo === change.New.ReviewInfo && change.Old.Brd.First === change.New.Brd.First
++			&& change.Old.Brd.Last === change.New.Brd.Last;
++		if (!oHistory.AddChangedStyleToRecalculateData(this.Get_Id(), this, thumbnailsUnchanged))
+ 			return;
+ 	},
+ 
+-	RecalculateRelatedParagraphs : function()
++	RecalculateRelatedParagraphs : function(thumbnailsUnchanged)
+ 	{
+ 		var oHistory = AscCommon.History;
+@@ -6163,10 +6172,12 @@
+ 			var AllStylesId = Styles.private_GetAllBasedStylesId(this.Id);
+ 			AllParagraphs   = oHistory.GetAllParagraphsForRecalcData({Style : true, StylesId : AllStylesId});
+-			LogicDocument.Add_ChangedStyle(AllStylesId);
++			if (!thumbnailsUnchanged)
++				LogicDocument.Add_ChangedStyle(AllStylesId);
+ 		}
+ 		else
+ 		{
+ 			AllParagraphs = oHistory.GetAllParagraphsForRecalcData({All : true});
+-			LogicDocument.Add_ChangedStyle([this.Id]);
++			if (!thumbnailsUnchanged)
++				LogicDocument.Add_ChangedStyle([this.Id]);
+ 		}
+ 
+@@ -17361,12 +17372,13 @@
+ 	return true;
+ };
+-CParaPr.prototype.Is_Equal = function(ParaPr)
++CParaPr.prototype.Is_Equal = function(ParaPr, ignoreBodyComposition)
+ {
+ 	return !(this.ContextualSpacing !== ParaPr.ContextualSpacing
+-		|| this.ParagraphComposer !== ParaPr.ParagraphComposer
+-		|| this.OpticalMarginAlignment !== ParaPr.OpticalMarginAlignment
+-		|| this.LastLineAdjustment !== ParaPr.LastLineAdjustment
+-		|| this.OpticalIntensity !== ParaPr.OpticalIntensity
+-		|| this.SpaceRedistribution !== ParaPr.SpaceRedistribution
++		|| (!ignoreBodyComposition && (
++			this.ParagraphComposer !== ParaPr.ParagraphComposer
++			|| this.OpticalMarginAlignment !== ParaPr.OpticalMarginAlignment
++			|| this.LastLineAdjustment !== ParaPr.LastLineAdjustment
++			|| this.OpticalIntensity !== ParaPr.OpticalIntensity
++			|| this.SpaceRedistribution !== ParaPr.SpaceRedistribution))
+ 		|| true !== IsEqualStyleObjects(this.Ind, ParaPr.Ind)
+ 		|| this.Jc !== ParaPr.Jc
+--- a/word/Editor/History.js
++++ b/word/Editor/History.js
+@@ -58,4 +58,5 @@
+ 		this.Update = true;
+ 		this.ChangedStyles = {};
++		this.StylesWithUnchangedThumbnails = {};
+ 		this.ChangedNums = {};
+ 		this.LineNumbers = false;
+@@ -647,5 +648,5 @@
+     },
+ 
+-	AddChangedStyleToRecalculateData : function(sId, oStyle)
++	AddChangedStyleToRecalculateData : function(sId, oStyle, thumbnailsUnchanged)
+ 	{
+ 		if (!this.RecalculateData.ChangedStyles)
+@@ -653,5 +654,12 @@
+ 
+ 		if (this.RecalculateData.ChangedStyles[sId] === oStyle)
++		{
++			if (!thumbnailsUnchanged)
++				delete this.RecalculateData.StylesWithUnchangedThumbnails[sId];
+ 			return false;
++		}
++
++		if (thumbnailsUnchanged)
++			this.RecalculateData.StylesWithUnchangedThumbnails[sId] = true;
+ 
+ 		this.RecalculateData.ChangedStyles[sId] = oStyle;
+@@ -1429,5 +1437,5 @@
+ 	{
+ 		var oStyle = this.RecalculateData.ChangedStyles[sId];
+-		oStyle.RecalculateRelatedParagraphs();
++		oStyle.RecalculateRelatedParagraphs(this.RecalculateData.StylesWithUnchangedThumbnails[sId] === true);
+ 	}
+ };

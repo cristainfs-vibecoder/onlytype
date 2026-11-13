@@ -8,9 +8,12 @@
     var opticalMeasurer = null;
     var zeroOptical={left:0,right:0,inkLeft:0,inkRight:0};
     var styleFields = ['ParagraphComposer','OpticalMarginAlignment'];
-    var lastLineField = 'LastLineAdjustment';
+    var valueFields = {LastLineAdjustment:null,OpticalIntensity:40803,SpaceRedistribution:21};
+    var allStyleFields = styleFields.concat(Object.keys(valueFields));
+    function usesValue(field) { return Object.prototype.hasOwnProperty.call(valueFields,field); }
     function validStyleValue(field, value) {
-        return field === lastLineField ? !!(AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.decode(value)) : typeof value === 'boolean';
+        if (field === 'LastLineAdjustment') return !!(AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.decode(value));
+        return usesValue(field) ? Number.isInteger(value) && value>=0 && value<=valueFields[field] : typeof value === 'boolean';
     }
     var enabledProfile = {enabled:true}, disabledProfile = {enabled:false};
 
@@ -21,13 +24,13 @@
         try {
             if (typeof raw !== 'string' || raw.length>2097152) throw Error('Invalid profile');
             var value=JSON.parse(raw);
-            if (value && value.version===1 && field!==lastLineField && typeof value.enabled==='boolean')
+            if (value && value.version===1 && !usesValue(field) && typeof value.enabled==='boolean')
                 return {version:1,enabled:value.enabled,unsupported:false};
             if (!value || value.version!==2 || !Array.isArray(value.styles) || value.styles.length>10000) throw Error('Invalid style profile');
             var seen=new Set();
             if (value.styles.some(function(entry) {
                 if (!entry || typeof entry.id!=='string' || !entry.id || entry.id.length>256
-                    || !validStyleValue(field,field===lastLineField ? entry.value : entry.enabled) || seen.has(entry.id)) return true;
+                    || !validStyleValue(field,usesValue(field) ? entry.value : entry.enabled) || seen.has(entry.id)) return true;
                 seen.add(entry.id);return false;
             })) throw Error('Invalid style identities');
             return {version:2,styles:value.styles,unsupported:false};
@@ -42,12 +45,12 @@
     function prepare(doc) {
         if (!doc.CustomProperties) return;
         var styles=doc.GetStyles().Style;
-        styleFields.concat(lastLineField).forEach(function(field) {
+        allStyleFields.forEach(function(field) {
             var profile=readProfile(doc,field);
             if (profile.unsupported) return; // Keep foreign/invalid metadata literal.
             var entries=Object.keys(styles).sort().filter(function(id) {
                 return styles[id].Get_Type()===1 && validStyleValue(field,styles[id].ParaPr[field]);
-            }).map(function(id) { return field===lastLineField ? {id:id,value:styles[id].ParaPr[field]} : {id:id,enabled:styles[id].ParaPr[field]}; });
+            }).map(function(id) { return usesValue(field) ? {id:id,value:styles[id].ParaPr[field]} : {id:id,enabled:styles[id].ParaPr[field]}; });
             if (!entries.length && profile.version===0) return;
             AscCommon.History.TurnOff();
             try { doc.CustomProperties.AddProperty(field,AscCommon.c_oVariantTypes.vtLpwstr,JSON.stringify({version:2,styles:entries})); }
@@ -57,7 +60,7 @@
     function restore(doc, sourceStyles) {
         if (!doc.CustomProperties) return;
         var styles=doc.GetStyles();
-        styleFields.concat(lastLineField).forEach(function(field) {
+        allStyleFields.forEach(function(field) {
             var profile=readProfile(doc,field);
             if (profile.version===0) return;
             if (profile.version===1) {
@@ -79,13 +82,32 @@
             profile.styles.forEach(function(entry) {
                 var style=sourceStyles[entry.id] && sourceStyles[entry.id].style;
                 if (style && styles.Get(style.Get_Id())===style && style.Get_Type()===1)
-                    style.ParaPr[field]=field===lastLineField ? entry.value : entry.enabled;
+                    style.ParaPr[field]=usesValue(field) ? entry.value : entry.enabled;
             });
         });
     }
     function configuration(pr) {
+        var value=opticalIntensity(pr);
         return {composer:pr.ParagraphComposer===true ? enabledProfile : disabledProfile,
-            optical:pr.OpticalMarginAlignment===true ? enabledProfile : disabledProfile};
+            optical:value ? enabledProfile : disabledProfile,intensity:value,redistribution:redistribution(pr)};
+    }
+    // Low two bits enable punctuation and letters. The quotient stores both
+    // percentages in base 101 so that zero and inheritance stay distinct.
+    function opticalIntensity(pr) {
+        if (pr.OpticalMarginAlignment!==true) return 0;
+        var value=pr.OpticalIntensity;
+        if (!validStyleValue('OpticalIntensity',value)) return valueFields.OpticalIntensity;
+        var percentages=value>>2;
+        if ((value&1) && percentages%101 || (value&2) && percentages>=101) return value;
+        return 0;
+    }
+    function redistribution(pr) {
+        if (pr.ParagraphComposer!==true) return 0;
+        var value=pr.SpaceRedistribution;
+        return validStyleValue('SpaceRedistribution',value) ? ((value&1) ? value>>1 : 0) : 10;
+    }
+    function marginScales(value) {
+        return [value&1 ? ((value>>2)%101)/100 : 0,value&2 ? Math.floor((value>>2)/101)/100 : 0];
     }
     // Profile 1: conservative optical fractions of the shaped ink, bounded by
     // its advance and half an em. These are our profile, not imported tables.
@@ -97,9 +119,9 @@
         if ('([{'.indexOf(base)>=0) return [.35,0,.6];
         if (')]}'.indexOf(base)>=0) return [0,.35,.6];
         if ('-\u2010\u2011\u2013\u2014'.indexOf(base)>=0) return [.4,.4,.6];
-        if ('AVWavwy'.indexOf(base)>=0) return [.08,.08,.18];
-        if ('TFTY'.indexOf(base)>=0) return [.04,.08,.18];
-        if ('COQGcoeq'.indexOf(base)>=0) return [.035,.035,.15];
+        if ('AVWavwy'.indexOf(base)>=0) return [.08,.08,.18,1];
+        if ('TFTY'.indexOf(base)>=0) return [.04,.08,.18,1];
+        if ('COQGcoeq'.indexOf(base)>=0) return [.035,.035,.15,1];
         return null;
     }
     function opticalMeasure(item, cache, nativeAdvance) {
@@ -134,7 +156,8 @@
         if (!(advance>0) || !(ink>0) || !Number.isFinite(min) || !Number.isFinite(max)) throw Error('Métricas óticas inválidas.');
         var cap=Math.min(advance*profile[2],size*25.4/72*.5);
         var result={left:profile[0] ? Math.max(0,Math.min(cap,min+ink*profile[0])) : 0,
-            right:profile[1] ? Math.max(0,Math.min(cap,advance-max+ink*profile[1])) : 0,inkLeft:min,inkRight:max-advance};
+            right:profile[1] ? Math.max(0,Math.min(cap,advance-max+ink*profile[1])) : 0,inkLeft:min,inkRight:max-advance,
+            category:profile[3]||0};
         if (cache.size<4096) cache.set(key,result);
         return result;
     }
@@ -202,7 +225,7 @@
     }
     function eligible(paragraph, pr, profile, optical) {
         var doc = paragraph.GetLogicDocument();
-        if (!doc || (!(profile ? profile.enabled : pr.ParagraphComposer===true) && !(optical ? optical.enabled : pr.OpticalMarginAlignment===true)) || paragraph.Parent !== doc
+        if (!doc || (!(profile ? profile.enabled : pr.ParagraphComposer===true) && !(optical ? optical.enabled : opticalIntensity(pr))) || paragraph.Parent !== doc
             || paragraph.GetTopDocumentContent() !== doc || paragraph.IsTableCellContent()
             || !paragraph.Is_Inline() || paragraph.Get_SectionPr()
             || pr.Bidi || (pr.Jc !== AscCommon.align_Left && pr.Jc !== AscCommon.align_Justify)
@@ -237,7 +260,7 @@
     function endnoteReference(item) {
         return AscWord.CRunEndnoteReference && item instanceof AscWord.CRunEndnoteReference;
     }
-    function collect(paragraph, wrap, optical) {
+    function collect(paragraph, wrap, optical, intensity) {
         // One native paragraph end leaves exactly units.length + 1 metrics.
         // Fixed numeric storage avoids growing and copying four JS arrays.
         var capacity=0,runs=[];
@@ -250,6 +273,8 @@
         var authorText='',textOffsets=new Uint32Array(capacity);
         var counters=documentState(paragraph.GetLogicDocument()),cache=measureCache(paragraph.GetLogicDocument());
         var opticalBefore=cache.optical.measurements||0;
+        var scales=optical ? marginScales(intensity) : null;
+        function scale(edge) { return scales[edge.category]||0; }
         function formatKey(run,textPr) {
             if (run.GetParentForm && run.GetParentForm()) return null;
             var signature=JSON.stringify([textPr,!!(run.IsUseAscFont && run.IsUseAscFont(textPr))]);
@@ -344,7 +369,7 @@
             var cachedEdges=needEdges && key!==null ? cache.shapedEdges.get(key) : null;
             if (cachedWidth!==undefined && (!needEdges || cachedEdges)) {
                 counters.shapeHits++;
-                if (needEdges) Object.assign(borders,cachedEdges);
+                if (needEdges) assignEdges(borders,cachedEdges);
                 return cachedWidth;
             }
             counters.shapes++; counters.shapeChars += to-from;
@@ -353,14 +378,18 @@
             for (var k = from; k < to; ++k) width += units[k].item.GetWidth();
             var firstEdge=needEdges ? leftEdge(units,from,to,cache.optical) : null;
             var lastEdge=needEdges ? rightEdge(units,from,to,cache.optical) : null;
-            var edges=needEdges ? {left:firstEdge.left,right:lastEdge.right,inkLeft:firstEdge.inkLeft,inkRight:lastEdge.inkRight} : null;
-            if (borders && edges) Object.assign(borders,edges);
+            var edges=needEdges ? {first:firstEdge,last:lastEdge} : null;
+            if (borders && edges) assignEdges(borders,edges);
             for (var q = from; q < to; ++q) if (units[q].item.Type===para_Text) units[q].item.ResetTemporaryGrapheme();
             if (key!==null && cache.widths.size<4096 && cache.characters+key.length<=1048576) {
                 cache.widths.set(key,width);cache.characters+=key.length;
                 if (edges) cache.shapedEdges.set(key,edges);
             }
             return width;
+        }
+        function assignEdges(target,edges) {
+            target.left=edges.first.left*scale(edges.first); target.inkLeft=edges.first.inkLeft;
+            target.right=edges.last.right*scale(edges.last); target.inkRight=edges.last.inkRight;
         }
         var prefixAdjust = new Map(), suffixAdjust = new Map(),suffixOptical = new Map();
         hyphens.forEach(function(_,offset) {
@@ -374,9 +403,9 @@
         var opticalLeftInk=new Float64Array(units.length+1),opticalRightInk=new Float64Array(units.length+1);
         if (optical) points.forEach(function(point) {
             var offset=point.offset,trim=offset;
-            if (offset<units.length && !units[offset].space) {var first=leftEdge(units,offset,units.length,cache.optical);opticalLeft[offset]=first.left;opticalLeftInk[offset]=first.inkLeft;}
+            if (offset<units.length && !units[offset].space) {var first=leftEdge(units,offset,units.length,cache.optical);opticalLeft[offset]=first.left*scale(first);opticalLeftInk[offset]=first.inkLeft;}
             while (trim>0 && units[trim-1].space) --trim;
-            if (trim>0 && !point.hyphen) {var last=rightEdge(units,0,trim,cache.optical);opticalRight[offset]=last.right;opticalRightInk[offset]=last.inkRight;}
+            if (trim>0 && !point.hyphen) {var last=rightEdge(units,0,trim,cache.optical);opticalRight[offset]=last.right*scale(last);opticalRightInk[offset]=last.inkRight;}
             else if (trim>0 && point.hyphen) {
                 var unit=units[trim-1],advance=hyphens.get(offset);
                 var edgeKey=unit.format===null ? null : 'hyphen:'+unit.format+':'+(unit.item.Flags>>>16)+':'+advance;
@@ -391,7 +420,7 @@
                     });
                     if (edgeKey!==null && cache.optical.size<4096) cache.optical.set(edgeKey,hyphenEdge);
                 }
-                opticalRight[offset]=hyphenEdge.right;opticalRightInk[offset]=hyphenEdge.inkRight;
+                opticalRight[offset]=hyphenEdge.right*scale(hyphenEdge);opticalRightInk[offset]=hyphenEdge.inkRight;
             }
         });
         if (optical) suffixOptical.forEach(function(edge,offset){opticalLeft[offset]=edge.left;opticalLeftInk[offset]=edge.inkLeft;});
@@ -475,12 +504,12 @@
         var rightLimit=Math.max(0,pageWidth-wrap.XLimit+pr.Ind.Right);
         var condensed=!!(wrap.IsCondensedSpaces && wrap.IsCondensedSpaces()
             && !(paragraph.IsBalanceSingleByteDoubleByteWidth && paragraph.IsBalanceSingleByteDoubleByteWidth()));
-        var optics=profile.enabled ? window.AscWord.ParagraphOptical : null;
+        var optics=config.redistribution ? window.AscWord.ParagraphOptical : null;
         var integrated=!!optics;
         var originX=wrap.XStart+pr.Ind.Left;
         var originY=wrap.Line===0 ? wrap.Y : state && state.originY;
         var yLimit=wrap.Line===0 ? wrap.YLimit : state && state.yLimit;
-        var key = [width,firstWidth,pr.Jc,wrap.autoHyphenation,wrap.autoHyphenLimit,wrap.hyphenationZone,wrap.XStart,wrap.XLimit,profile.enabled,optical.enabled,pageWidth,condensed].join(':');
+        var key = [width,firstWidth,pr.Jc,wrap.autoHyphenation,wrap.autoHyphenLimit,wrap.hyphenationZone,wrap.XStart,wrap.XLimit,profile.enabled,config.intensity,config.redistribution,pageWidth,condensed].join(':');
         if (integrated) key+=':optical-v1:'+[
             pr.Spacing && pr.Spacing.LineRule,pr.Spacing && pr.Spacing.Line,
             pr.Ind.Left,pr.Ind.Right,pr.Ind.FirstLine,
@@ -488,7 +517,7 @@
         if (state && state.key === key && state.profile === profile && state.optical === optical) {
             documentState(doc).hits++;
         } else {
-            var model = collect(paragraph,wrap,optical.enabled);
+            var model = collect(paragraph,wrap,optical.enabled,config.intensity);
             state = {key:key, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit,originY:originY,yLimit:yLimit};
             paragraphs.set(paragraph,state);
             if (!model) { reason(doc,'unsupported-content'); return; }
@@ -590,7 +619,7 @@
             do {
                 state.plan = profile.enabled ? solve(input) : greedy(input); documentState(doc).plans++;
                 if (state.plan && profile.enabled && integrated)
-                    state.plan=optics.select(input,model,paragraph,state.plan,solve);
+                    state.plan=optics.select(input,model,paragraph,state.plan,solve,config.redistribution);
                 refined = false;
                 if (state.plan) state.plan.lines.forEach(function(selected) {
                     var a=selected.from,b=selected.to,pair=a+':'+b;
@@ -849,7 +878,7 @@
         return {lines:lines,cost:cost};
     }
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
-    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return (field===lastLineField || styleFields.indexOf(field)>=0) && !readProfile(doc,field).unsupported;}, configuration:configuration, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
+    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return allStyleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, redistribution:redistribution, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
         sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, canRecalculateSinglePage:canRecalculateSinglePage, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,
