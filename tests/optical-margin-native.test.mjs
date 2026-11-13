@@ -38,7 +38,8 @@ test('a hyphenated suffix uses its reshaped first grapheme rather than the unbro
  for(let i=0;i<9;i++)run.Content.push({Type:1,glyph:65,Flags:(12*64)<<16,GetWidth:()=>1,GetCodePoint:()=>{codePointReads++;return 65;},GetGrapheme(){return this.glyph;},ResetTemporaryGrapheme(){this.glyph=65;},ResetTemporaryHyphenAfter(){},getBidiType:()=>0,IsSpaceAfter:()=>false,IsSpaceBefore:()=>false,CanBeAtEndOfLine:()=>true,CanBeAtBeginOfLine:()=>true,isHyphenAfter:()=>[2,5].includes(i),IsLigatureContinue:()=>false});run.Content.push({Type:3});
  const doc={GetRecalcId:()=>epoch,CustomProperties:{getAllProperties:()=>[]}},p={Content:[run],GetLogicDocument:()=>doc,ShapeTextInRange(from){if(from.Data[1]>0)run.Content[from.Data[1]].glyph=66;}};
  const wrap={isAutoHyphenation:()=>true,getAutoHyphenWidth:()=>{hyphenWidthReads++;return fontSize/12;}};
- const model=cx.__collect(p,wrap,true);
+ const fullIntensity=cx.AscWord.ParagraphComposer.configuration({OpticalMarginAlignment:true}).intensity;
+ const model=cx.__collect(p,wrap,true,fullIntensity);
  assert.ok(Math.abs(model.opticalLeft[3]-.048)<1e-9,'suffix shaping changes the optical first edge');
  assert.equal(run.Content[3].glyph,65,'speculative shaping must release temporary glyphs');
  const before=codePointReads;
@@ -47,9 +48,9 @@ test('a hyphenated suffix uses its reshaped first grapheme rather than the unbro
  assert.equal(hyphenWidthReads,1,'identical native hyphen widths share the scoped formatting cache');
  assert.equal(hyphenGlyphReads,1,'identical optical hyphens do not reload the same native glyph');
  fontSize=24;for(const i of run.Content)if(i.Type===1)i.Flags=(fontSize*64)<<16;
- const resized=cx.__collect(p,wrap,true);
+ const resized=cx.__collect(p,wrap,true,fullIntensity);
  assert.equal(resized.hyphens.get(3),2);assert.equal(hyphenWidthReads,2);assert.equal(hyphenGlyphReads,2);
- epoch++;cx.__collect(p,wrap,true);
+ epoch++;cx.__collect(p,wrap,true,fullIntensity);
  assert.equal(hyphenWidthReads,3,'a new native recalc expires the cached hyphen width');
  assert.equal(hyphenGlyphReads,3,'a new native recalc expires the cached hyphen geometry');
 });
@@ -62,7 +63,8 @@ test('native decomposed accents and precomposed characters have equal right opti
   class Run{IsMathRun(){return false;}Get_CompiledPr(){return {RFonts:{Hint:0}};}Recalculate_MeasureContent(){}}
   cx.AscWord.ParaRun=Run;const run=new Run();
   run.Content=Array.from(text,(c,i)=>({Type:1,Flags:(12*64)<<16,GetWidth:()=>1/text.length,GetCodePoint:()=>c.codePointAt(0),GetGrapheme:()=>i===0?65:0,IsCombiningMark:()=>i>0,ResetTemporaryGrapheme(){},ResetTemporaryHyphenAfter(){},getBidiType:()=>0,IsSpaceAfter:()=>false,IsSpaceBefore:()=>false,CanBeAtEndOfLine:()=>true,CanBeAtBeginOfLine:()=>true}));run.Content.push({Type:3});
-  const doc={CustomProperties:{getAllProperties:()=>[]}};return cx.__collect({Content:[run],GetLogicDocument:()=>doc},{isAutoHyphenation:()=>false},true);
+  const fullIntensity=cx.AscWord.ParagraphComposer.configuration({OpticalMarginAlignment:true}).intensity;
+  const doc={CustomProperties:{getAllProperties:()=>[]}};return cx.__collect({Content:[run],GetLogicDocument:()=>doc},{isAutoHyphenation:()=>false},true,fullIntensity);
  }
  const composed=collect('Á'),decomposed=collect('A\u0301');
  assert.ok(composed.opticalRight[1]>0);assert.equal(decomposed.opticalRight[2],composed.opticalRight[1]);assert.equal(decomposed.opticalLeft[0],composed.opticalLeft[0]);

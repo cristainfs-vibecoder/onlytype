@@ -1,0 +1,161 @@
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16321,4 +16321,6 @@
+ 	this.OpticalMarginAlignment = undefined;
+ 	this.LastLineAdjustment = undefined;
++	this.OpticalIntensity = undefined;
++	this.SpaceRedistribution = undefined;
+ 	this.ContextualSpacing = undefined;          // Удалять ли интервал между параграфами одинакового стиля
+ 	this.Ind               = new CParaInd();     // Отступы
+@@ -16371,4 +16373,6 @@
+ 	ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
+ 	ParaPr.LastLineAdjustment = this.LastLineAdjustment;
++	ParaPr.OpticalIntensity = this.OpticalIntensity;
++	ParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 
+ 	if (undefined != this.Ind)
+@@ -16501,4 +16505,8 @@
+ 	if (undefined !== ParaPr.LastLineAdjustment)
+ 		this.LastLineAdjustment = ParaPr.LastLineAdjustment;
++	if (undefined !== ParaPr.OpticalIntensity)
++		this.OpticalIntensity = ParaPr.OpticalIntensity;
++	if (undefined !== ParaPr.SpaceRedistribution)
++		this.SpaceRedistribution = ParaPr.SpaceRedistribution;
+ 
+ 	if (undefined != ParaPr.Ind)
+@@ -16659,4 +16667,6 @@
+ 	this.OpticalMarginAlignment = false;
+ 	this.LastLineAdjustment = 0;
++	this.OpticalIntensity = 40803;
++	this.SpaceRedistribution = 21;
+ 	this.Ind                       = new CParaInd();
+ 	this.Ind.Left                  = 0;
+@@ -16705,4 +16715,6 @@
+ 	this.OpticalMarginAlignment = ParaPr.OpticalMarginAlignment;
+ 	this.LastLineAdjustment = ParaPr.LastLineAdjustment;
++	this.OpticalIntensity = ParaPr.OpticalIntensity;
++	this.SpaceRedistribution = ParaPr.SpaceRedistribution;
+ 
+ 	this.Ind = new CParaInd();
+@@ -16852,4 +16864,8 @@
+ 	if (this.LastLineAdjustment === ParaPr.LastLineAdjustment)
+ 		Result_ParaPr.LastLineAdjustment = this.LastLineAdjustment;
++	if (this.OpticalIntensity === ParaPr.OpticalIntensity)
++		Result_ParaPr.OpticalIntensity = this.OpticalIntensity;
++	if (this.SpaceRedistribution === ParaPr.SpaceRedistribution)
++		Result_ParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 
+ 	Result_ParaPr.Ind = new CParaInd();
+@@ -16997,4 +17013,14 @@
+ 		Writer.WriteLong(this.LastLineAdjustment);
+ 		Flags |= (1 << 29);
++	}
++	if (undefined !== this.OpticalIntensity)
++	{
++		Writer.WriteLong(this.OpticalIntensity);
++		Flags |= (1 << 30);
++	}
++	if (undefined !== this.SpaceRedistribution)
++	{
++		Writer.WriteLong(this.SpaceRedistribution);
++		Flags |= (1 << 31);
+ 	}
+ 
+@@ -17178,4 +17204,8 @@
+ 	if (Flags & (1 << 29))
+ 		this.LastLineAdjustment = Reader.GetLong();
++	if (Flags & (1 << 30))
++		this.OpticalIntensity = Reader.GetLong();
++	if (Flags & (1 << 31))
++		this.SpaceRedistribution = Reader.GetLong();
+ 
+ 	if (Flags & 1)
+@@ -17337,4 +17367,6 @@
+ 		|| this.OpticalMarginAlignment !== ParaPr.OpticalMarginAlignment
+ 		|| this.LastLineAdjustment !== ParaPr.LastLineAdjustment
++		|| this.OpticalIntensity !== ParaPr.OpticalIntensity
++		|| this.SpaceRedistribution !== ParaPr.SpaceRedistribution
+ 		|| true !== IsEqualStyleObjects(this.Ind, ParaPr.Ind)
+ 		|| this.Jc !== ParaPr.Jc
+@@ -17383,4 +17415,8 @@
+ 	if (this.LastLineAdjustment !== oParaPr.LastLineAdjustment)
+ 		oResultParaPr.LastLineAdjustment = this.LastLineAdjustment;
++	if (this.OpticalIntensity !== oParaPr.OpticalIntensity)
++		oResultParaPr.OpticalIntensity = this.OpticalIntensity;
++	if (this.SpaceRedistribution !== oParaPr.SpaceRedistribution)
++		oResultParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 
+ 	if (!this.Ind.IsEqual(oParaPr.Ind))
+@@ -17563,4 +17599,6 @@
+ 		|| undefined !== this.OpticalMarginAlignment
+ 		|| undefined !== this.LastLineAdjustment
++		|| undefined !== this.OpticalIntensity
++		|| undefined !== this.SpaceRedistribution
+ 		|| true !== (bIsSingleLvlPresetJSON || this.Ind.Is_Empty())
+ 		|| undefined !== this.Jc
+@@ -17621,4 +17659,8 @@
+ 	if (this.LastLineAdjustment !== PrChange.LastLineAdjustment)
+ 		ParaPr.LastLineAdjustment = this.LastLineAdjustment;
++	if (this.OpticalIntensity !== PrChange.OpticalIntensity)
++		ParaPr.OpticalIntensity = this.OpticalIntensity;
++	if (this.SpaceRedistribution !== PrChange.SpaceRedistribution)
++		ParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 
+ 	ParaPr.Ind = this.Ind.Get_Diff(PrChange.Ind);
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -16572,4 +16572,8 @@
+ 			if (this.LastLineAdjustment != null)
+ 				oResult["lastLineAdjustment"] = this.LastLineAdjustment;
++			if (this.OpticalIntensity != null)
++				oResult["opticalIntensity"] = this.OpticalIntensity;
++			if (this.SpaceRedistribution != null)
++				oResult["spaceRedistribution"] = this.SpaceRedistribution;
+ 			if (this.FramePr != null)
+ 				oResult["framePr"] = WriterToJSON.prototype.SerFramePr(this.FramePr);
+@@ -16757,4 +16761,8 @@
+ 			if (oParsedJson["lastLineAdjustment"] != null)
+ 				this.LastLineAdjustment = oParsedJson["lastLineAdjustment"];
++			if (oParsedJson["opticalIntensity"] != null)
++				this.OpticalIntensity = oParsedJson["opticalIntensity"];
++			if (oParsedJson["spaceRedistribution"] != null)
++				this.SpaceRedistribution = oParsedJson["spaceRedistribution"];
+ 			if (oParsedJson["framePr"] != null)
+ 				this.FramePr = ReaderFromJSON.prototype.FramePrFromJSON(oParsedJson["framePr"]);
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -247,4 +247,6 @@
+ 	OpticalMarginAlignment: 52,
+ 	LastLineAdjustment: 53,
++	OpticalIntensity: 54,
++	SpaceRedistribution: 55,
+     contextualSpacing:0,
+     Ind:1,
+@@ -2471,4 +2473,16 @@
+ 			this.memory.WriteLong(pPr.LastLineAdjustment);
+ 		}
++		if(undefined !== pPr.OpticalIntensity)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.OpticalIntensity);
++			this.memory.WriteByte(c_oSerPropLenType.Long);
++			this.memory.WriteLong(pPr.OpticalIntensity);
++		}
++		if(undefined !== pPr.SpaceRedistribution)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.SpaceRedistribution);
++			this.memory.WriteByte(c_oSerPropLenType.Long);
++			this.memory.WriteLong(pPr.SpaceRedistribution);
++		}
+ 		if(null != pPr.ContextualSpacing)
+         {
+@@ -9366,4 +9380,10 @@
+ 			case c_oSerProp_pPrType.LastLineAdjustment:
+ 				pPr.LastLineAdjustment = this.stream.GetLong();
++				break;
++			case c_oSerProp_pPrType.OpticalIntensity:
++				pPr.OpticalIntensity = this.stream.GetLong();
++				break;
++			case c_oSerProp_pPrType.SpaceRedistribution:
++				pPr.SpaceRedistribution = this.stream.GetLong();
+ 				break;
+ 			case c_oSerProp_pPrType.contextualSpacing:

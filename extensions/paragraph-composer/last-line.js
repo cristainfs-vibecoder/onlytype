@@ -102,7 +102,7 @@
         var hyphenation = paragraph.isAutoHyphenation();
         return [pr.LastLineAdjustment, paragraph.X, paragraph.XLimit, pr.Jc, pr.Ind.Left, pr.Ind.Right,
             AscWord.ContextualFirstLine.applies(paragraph) ? 0 : pr.Ind.FirstLine,
-            pr.ParagraphComposer, pr.OpticalMarginAlignment, section.GetPageWidth(), pr.SnapToGrid,
+            pr.ParagraphComposer, pr.OpticalMarginAlignment, pr.OpticalIntensity, pr.SpaceRedistribution, section.GetPageWidth(), pr.SnapToGrid,
             pr.Spacing.LineRule, pr.Spacing.Line, settings.getCompatibilityMode(),
             paragraph.IsBalanceSingleByteDoubleByteWidth(), hyphenation,
             hyphenation && settings.getConsecutiveHyphenLimit(), hyphenation && settings.getHyphenationZone(),
