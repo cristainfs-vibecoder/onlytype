@@ -1180,3 +1180,9 @@ Em um DOCX de 49 páginas, o WebKit registrou falha na alocação de uma superf�
 No app nativo, o motor usa a rasterização padrão dos glifos e pede superfícies em software para as máscaras individuais. A página continua na GPU. A rolagem mantém a pintura por quadro e reaproveita as páginas vizinhas que já têm imagem. O desenho de uma página ainda fora da janela deixa de concorrer com o quadro de rolagem. A grade reconhece o novo par de arquivos do SDK por hash.
 
 Na instância de testes, a revisão `d1f292039042c035a5d0aa67fcb071158a7bd05939bd2f41aade611bb4753223` completou oito passagens pela réplica a 106%, com o painel de estilos aberto. Nos 1.494 intervalos entre callbacks de animação, a mediana foi 17 ms, o percentil 95 foi 19 ms e três intervalos passaram de 33 ms, com máximo de 79 ms. O teste não registrou nova falha gráfica e o usuário validou a rolagem com a roda física. A revisão foi instalada, revertida e reinstalada na instância de testes.
+
+### Ícone do aplicativo de produção — 13/11/2026
+
+O pacote de produção usa o documento marfim sobre grafite de `native/AppIcon-production.icns`. Na preparação do próximo instalador pessoal, extraia esse arquivo da revisão integrada e copie-o para `Contents/Resources/AppIcon.icns` no bundle de produção em preparação, antes de assinar. O `Info.plist` já aponta para `AppIcon`. Atualize no manifesto do instalador o tamanho e o SHA-256 do recurso e confira esse hash no payload extraído do `.pkg`.
+
+A montagem do aplicativo de testes continua usando `native/AppIcon.icns`, o ícone azul. Inclua a substituição do recurso somente no pacote de produção para distinguir as duas instâncias no Dock.
