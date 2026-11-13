@@ -4,7 +4,6 @@ export const stylePages = [
   { id: 'font', label: 'Fonte', group: 'Caractere' },
   { id: 'effects', label: 'Efeitos' },
   { id: 'color', label: 'Cor' },
-  { id: 'optical', label: 'Alinhamento óptico' },
   { id: 'position', label: 'Posição' },
   { id: 'language', label: 'Idioma' },
   { id: 'case', label: 'Maiúsculas', group: 'Tipografia' },
@@ -13,13 +12,13 @@ export const stylePages = [
   { id: 'flow', label: 'Fluxo e paginação' },
   { id: 'tabs', label: 'Tabulações' },
   { id: 'borders', label: 'Bordas e fundo' },
-  { id: 'justification', label: 'Justificação' },
+  { id: 'advanced', label: 'Avançado' },
   { id: 'numbering', label: 'Numeração' },
   { id: 'numbering-font', label: 'Fonte da numeração' },
   { id: 'table', label: 'Tabela' },
 ];
 
-const paragraphPages = new Set(['optical', 'spacing', 'flow', 'tabs', 'borders', 'justification']);
+const paragraphPages = new Set(['spacing', 'flow', 'tabs', 'borders', 'advanced']);
 const markerPages = new Set(['color', 'case', 'numbering-font']);
 
 export function stylePageAllowed(id, type, { hasNumbering = true, markerFontOpen = false } = {}) {

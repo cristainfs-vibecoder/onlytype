@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AppSelect, NumericStepper, Toggle } from './shared/components/ui.jsx';
+import { AppSelect, NumericStepper } from './shared/components/ui.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyOptions } from './shared/components/PropertyOptions.jsx';
 import { NativeColorPicker } from './shared/components/NativeColorPicker.jsx';
@@ -9,7 +9,7 @@ import { Island } from './Island.jsx';
 import { MarkerResources } from './MarkerResources.jsx';
 import { useInheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { markerSources } from './numbering-draft-state.js';
-import { changeFeature, decodeFeatures, effectiveFeatures, featureLabel, featureOptions, featureToggleValue, ligatureFlags, ligaturePreferences, changeLigature, inheritLigatures, fontQueryFace, mixedFontFamilies } from './font-features.js';
+import { changeFeature, decodeFeatures, effectiveFeatures, featureLabel, featureOptions, ligatureFlags, ligaturePreferences, changeLigature, inheritLigatures, fontQueryFace, mixedFontFamilies } from './font-features.js';
 import { editableFeature } from './brazil-authoring.js';
 
 export const caseFeatureTags = new Set(['smcp', 'c2sc', 'pcap', 'c2pc', 'case', 'cpsp', 'unic', 'titl']);
@@ -65,9 +65,9 @@ export function FontPanel({ page = 'all', values, fonts, highlights, onChange, f
     if (!features.length) return <p className="sd-info">Esta face não oferece recursos opcionais deste grupo.</p>;
     if (marker) return <MarkerResources title={false} catalog={{ ...catalog, features }} message={featureMessage} state={nativeState} own={ownFontFeatures} onChange={onChange} />;
     return features.map(feature => {
-      const boolean = featureToggleValue(feature, selectedFeatures[feature.tag]), label = featureLabel(feature);
+      const label = featureLabel(feature);
       return <PropertyOptions key={feature.tag} hideMenu label={label} source={featureSource(feature.tag)} inheritDisabled={ownFeatures[feature.tag] == null} onInherit={() => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, 'inherit') })}><PropertyRow label={label}>
-        {boolean !== undefined ? <Toggle label="" labelText={label} value={boolean} onValueChange={next => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, next ? '1' : '0') })} /> : <AppSelect label={label} value={selectedFeatures[feature.tag] == null ? 'fontDefault' : String(selectedFeatures[feature.tag])} options={featureOptions(feature, ownFontFeatures, inheritedFontFeatures)} onValueChange={next => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, next) })} />}
+        <AppSelect label={label} value={selectedFeatures[feature.tag] == null ? 'fontDefault' : String(selectedFeatures[feature.tag])} options={featureOptions(feature, ownFontFeatures, inheritedFontFeatures)} onValueChange={next => onChange({ fontFeatures: changeFeature(ownFontFeatures, feature.tag, next) })} />
       </PropertyRow></PropertyOptions>;
     });
   };
