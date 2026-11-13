@@ -1132,3 +1132,13 @@ Os valores de partida são 100% da correção óptica calculada para cada catego
 Na revisão do SDK 10.0.0-169 `3e40bbf45a7cf224b9676223de53beceaa51f692de04aea094ba4f5abc5f02fe`, o histórico recalcula os parágrafos afetados e dispensa gerar as miniaturas da galeria quando a alteração afeta somente a composição do corpo. Alterações visuais no mesmo lote mantêm a atualização da galeria. A prévia da janela continua renderizando o rascunho enquanto os valores são editados.
 
 No mesmo DOCX fictício de 120 parágrafos justificados, alternando 5% e 10% de redistribuição, a mediana de **Aplicar** passou de 387,5 ms para 340 ms, e a mediana de execução de scripts de 332,5 ms para 276 ms. Foram seis aplicações por revisão após uma rodada de aquecimento. A medição da interface inclui a automação e a confirmação no rodapé.
+
+### Otimização da partida a frio na instância de testes — 13/11/2026
+
+A inicialização da automação carrega e reconcilia o histórico antes de aceitar comandos e grava atomicamente só os registros que a recuperação alterou. O sincronizador de fontes prepara o catálogo do Mac em paralelo à verificação do motor e à sincronização das extensões. A comparação e a publicação do catálogo no motor aguardam a ponte pronta. A abertura de documentos aguarda a sincronização pelo mesmo fluxo de verificação e recuperação de fontes.
+
+Em três blocos com ordem alternada e 4 GiB de RAM, app, ponte, motor e Colima partiram parados. A versão anterior com 2 CPUs ficou em 35,72 / 40,60 / 42,14 s. A candidata com 2 CPUs ficou em 49,49 / 37,76 / 29,46 s. A candidata com 4 CPUs ficou em 28,24 / 31,65 / 31,56 s. As medianas foram 40,60 s, 37,76 s e 31,56 s. Com 2 CPUs, o histórico da automação caiu de 2,34 s para 39 ms e a fase da ponte caiu de 8,80 s para 4,92 s. A leitura local das fontes terminou antes de a ponte ficar pronta nas seis partidas da candidata.
+
+A redução mediana de 2,84 s com as mudanças do app ocorreu em amostras com grande sobreposição dos tempos. O efeito total a 2 CPUs é inconclusivo. A redução mediana ao passar de 2 para 4 CPUs foi de 6,20 s nesta rodada, com sobreposição entre as faixas e apenas três aberturas por cenário. A primeira tentativa da candidata com 2 CPUs foi descartada porque o Finder iniciou o app antes de terminar o preparo da medição. A repetição partiu com os serviços parados.
+
+A gravação foi conferida nos nove DOCX fictícios. A candidata também passou por Desfazer, Refazer, gravação e reabertura com negrito e itálico preservados em outro parágrafo. Os 108 testes direcionados passaram. A candidata fica no app de testes e o perfil compartilhado volta a 2 CPUs e 4 GiB, com o Colima parado. As medições foram feitas no bundle empacotado da instância de testes.
