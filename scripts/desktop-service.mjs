@@ -41,12 +41,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const operation = process.argv[2];
     if (operation === 'start') { await startDesktop(); console.log(`${defaults.origin}/`); }
     else if (operation === 'stop') {
-      const deadline = Date.now() + 20000;
+      const started = performance.now();
       while (true) {
         try { await stopDesktop(); break; }
         catch (error) {
-          if (!['EDITOR_OPEN', 'EDITOR_FINISHING', 'FONT_SYNC_ACTIVE'].includes(error.code) || Date.now() >= deadline) throw error;
-          await new Promise(resolve => setTimeout(resolve, 750));
+          if (!['EDITOR_OPEN', 'EDITOR_FINISHING', 'FONT_SYNC_ACTIVE'].includes(error.code)) throw error;
+          // Give our disconnect callback time to arrive. Other editors can keep the engine.
+          const remaining = (error.code === 'EDITOR_OPEN' ? 2000 : 20000) - (performance.now() - started);
+          if (remaining <= 0) throw error;
+          await new Promise(resolve => setTimeout(resolve, Math.min(remaining, 750)));
         }
       }
     } else throw new Error('Use start ou stop.');

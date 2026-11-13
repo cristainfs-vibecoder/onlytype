@@ -31,16 +31,21 @@ function installPdfTocUpdate() {
 
       // The native print queue toggles reader mode. Export after pagination has settled.
       const finish = status => {
+        clearTimeout(exportTimeout);
         deferredExports.delete(this);
         notify(status);
       };
+      const stopExport = status => {
+        if (!exportTimeout) return;
+        this.asc_unregisterCallback('asc_onEndAction', onEndAction);
+        finish(status);
+        exportTimeout = null;
+      };
       const onEndAction = (_type, action) => {
         if (action !== downloadAction) return;
-        queueMicrotask(() => {
-          this.asc_unregisterCallback('asc_onEndAction', onEndAction);
-          finish('ready');
-        });
+        queueMicrotask(() => stopExport('ready'));
       };
+      let exportTimeout;
       const onEndCalculate = () => queueMicrotask(() => {
         if (drawing.m_bIsDocumentCalculating || !paginationTimeout) return;
         clearTimeout(paginationTimeout);
@@ -48,10 +53,10 @@ function installPdfTocUpdate() {
         this.asc_unregisterCallback('asc_onEndCalculate', onEndCalculate);
         if (word.ReaderModeCurrent === 1 || this.isLongAction()) { finish('failed'); return; }
         this.asc_registerCallback('asc_onEndAction', onEndAction);
+        exportTimeout = setTimeout(() => stopExport('failed'), 60000);
         try { downloadAs.call(this, options); }
         catch (error) {
-          this.asc_unregisterCallback('asc_onEndAction', onEndAction);
-          finish('failed');
+          stopExport('failed');
           throw error;
         }
       });

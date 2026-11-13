@@ -236,7 +236,7 @@ export class SessionStore {
       session.recovered = session.candidateVersion || 0;
       session.recoveredHash = result.hash;
       await this.persist(session);
-      return result;
+      return { ...result, state: this.status(id) };
     });
   }
   async accept(id, key, payload, bytes) {

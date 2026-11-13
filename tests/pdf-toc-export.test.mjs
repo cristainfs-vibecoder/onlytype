@@ -90,4 +90,17 @@ test('the native PDF and PDF/A exports update page numbers and wait for paginati
   assert.deepEqual(calls, [[true, one], [true, two]]);
   assert.equal(notifications.at(-1), 'failed');
   assert.equal(callbacks.size, 0);
+
+  drawing.m_bIsDocumentCalculating = true;
+  editor.WordControl.ReaderModeCurrent = 0;
+  editor.asc_DownloadAs({ fileType: 513 });
+  drawing.m_bIsDocumentCalculating = false;
+  callbacks.get('asc_onEndCalculate')();
+  await Promise.resolve();
+  assert.equal(typeof timeout, 'function', 'A stalled native PDF export must release the window');
+  timeout();
+  assert.equal(notifications.at(-1), 'failed');
+  assert.equal(callbacks.size, 0);
+  editor.asc_DownloadAs({ fileType: 513 });
+  assert.equal(calls.at(-1), 513);
 });

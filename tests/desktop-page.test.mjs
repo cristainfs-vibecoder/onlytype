@@ -28,7 +28,7 @@ async function page({ dirty = false, pending = false, busy = false, cacheDirty =
     `saveOriginal = async () => { saves(); ${failSave ? "throw new Error('Conflito no original');" : 'state.pending = false; unregisteredChanges = false;'} };`;
   runInNewContext(run, {
     window, document: { getElementById: element, body: { classList: { toggle() {} } } },
-    location, URL, setTimeout, clearTimeout,
+    location, URL, AbortSignal, setTimeout, clearTimeout,
     saves: () => saves++,
     fetch: async (url, options) => { opened.push({ url, body: JSON.parse(options.body), saves }); return { ok: !failOpen, json: async () => failOpen ? { message: 'Arquivo indisponível' } : { url: 'http://127.0.0.1:4319/?document=next', title: 'Outro.docx' } }; },
   });

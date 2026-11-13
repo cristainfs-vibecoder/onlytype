@@ -116,6 +116,10 @@ test('HTTP integration authenticates callbacks and saves bytes in the chosen ori
     method: 'POST', headers: auth, body: JSON.stringify({ path: recoveryPath }),
   });
   assert.equal(recovered.status, 200);
+  const recoveredBody = await recovered.json();
+  assert.equal(recoveredBody.path.normalize(), recoveryPath.normalize());
+  assert.equal(recoveredBody.state.pending, false);
+  assert.equal(recoveredBody.state.version, recoveredBody.state.recoveryVersion);
   assert.deepEqual(await readFile(recoveryPath), result);
   assert.equal(await readFile(original, 'utf8'), 'Versão externa intocável');
   const resumed = await fetch(`${app.origin}/api/documents/${id}/config`, { headers: auth });
