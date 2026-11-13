@@ -523,8 +523,8 @@
         return out;
     };
     PP.private_RecalculateLineAlign=function(line,page,wrap,pr,fast){
+        if(replay || root.AscWord.LastLineAdjustment?.isTrial(this))return originalAlign.apply(this,arguments);
         var doc=this.GetLogicDocument(),mode=pr.ParagraphComposer===true?'combinada':'off';
-        if(replay)return originalAlign.apply(this,arguments);
         if(!mode||mode==='off'){
             // The native pass already visits each paragraph. Release inactive
             // diagnostic geometry here, without another document traversal.

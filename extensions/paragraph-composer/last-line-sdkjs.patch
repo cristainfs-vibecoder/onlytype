@@ -1,0 +1,198 @@
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16320,4 +16320,5 @@
+ 	this.ParagraphComposer = undefined;
+ 	this.OpticalMarginAlignment = undefined;
++	this.LastLineAdjustment = undefined;
+ 	this.ContextualSpacing = undefined;          // Удалять ли интервал между параграфами одинакового стиля
+ 	this.Ind               = new CParaInd();     // Отступы
+@@ -16369,4 +16370,5 @@
+ 	ParaPr.ParagraphComposer = this.ParagraphComposer;
+ 	ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++	ParaPr.LastLineAdjustment = this.LastLineAdjustment;
+ 
+ 	if (undefined != this.Ind)
+@@ -16497,4 +16499,6 @@
+ 	if (undefined !== ParaPr.OpticalMarginAlignment)
+ 		this.OpticalMarginAlignment = ParaPr.OpticalMarginAlignment;
++	if (undefined !== ParaPr.LastLineAdjustment)
++		this.LastLineAdjustment = ParaPr.LastLineAdjustment;
+ 
+ 	if (undefined != ParaPr.Ind)
+@@ -16654,4 +16658,5 @@
+ 	this.ParagraphComposer = false;
+ 	this.OpticalMarginAlignment = false;
++	this.LastLineAdjustment = 0;
+ 	this.Ind                       = new CParaInd();
+ 	this.Ind.Left                  = 0;
+@@ -16699,4 +16704,5 @@
+ 	this.ParagraphComposer = ParaPr.ParagraphComposer;
+ 	this.OpticalMarginAlignment = ParaPr.OpticalMarginAlignment;
++	this.LastLineAdjustment = ParaPr.LastLineAdjustment;
+ 
+ 	this.Ind = new CParaInd();
+@@ -16844,4 +16850,6 @@
+ 	if (this.OpticalMarginAlignment === ParaPr.OpticalMarginAlignment)
+ 		Result_ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++	if (this.LastLineAdjustment === ParaPr.LastLineAdjustment)
++		Result_ParaPr.LastLineAdjustment = this.LastLineAdjustment;
+ 
+ 	Result_ParaPr.Ind = new CParaInd();
+@@ -16985,4 +16993,10 @@
+ 	}
+ 
++	if (undefined !== this.LastLineAdjustment)
++	{
++		Writer.WriteLong(this.LastLineAdjustment);
++		Flags |= (1 << 29);
++	}
++
+ 
+ 	if (undefined != this.ContextualSpacing)
+@@ -17162,4 +17176,6 @@
+ 	if (Flags & (1 << 28))
+ 		this.OpticalMarginAlignment = Reader.GetBool();
++	if (Flags & (1 << 29))
++		this.LastLineAdjustment = Reader.GetLong();
+ 
+ 	if (Flags & 1)
+@@ -17320,4 +17336,5 @@
+ 		|| this.ParagraphComposer !== ParaPr.ParagraphComposer
+ 		|| this.OpticalMarginAlignment !== ParaPr.OpticalMarginAlignment
++		|| this.LastLineAdjustment !== ParaPr.LastLineAdjustment
+ 		|| true !== IsEqualStyleObjects(this.Ind, ParaPr.Ind)
+ 		|| this.Jc !== ParaPr.Jc
+@@ -17364,4 +17381,6 @@
+ 	if (this.OpticalMarginAlignment !== oParaPr.OpticalMarginAlignment)
+ 		oResultParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++	if (this.LastLineAdjustment !== oParaPr.LastLineAdjustment)
++		oResultParaPr.LastLineAdjustment = this.LastLineAdjustment;
+ 
+ 	if (!this.Ind.IsEqual(oParaPr.Ind))
+@@ -17543,4 +17562,5 @@
+ 		|| undefined !== this.ParagraphComposer
+ 		|| undefined !== this.OpticalMarginAlignment
++		|| undefined !== this.LastLineAdjustment
+ 		|| true !== (bIsSingleLvlPresetJSON || this.Ind.Is_Empty())
+ 		|| undefined !== this.Jc
+@@ -17599,4 +17619,6 @@
+ 	if (this.OpticalMarginAlignment !== PrChange.OpticalMarginAlignment)
+ 		ParaPr.OpticalMarginAlignment = this.OpticalMarginAlignment;
++	if (this.LastLineAdjustment !== PrChange.LastLineAdjustment)
++		ParaPr.LastLineAdjustment = this.LastLineAdjustment;
+ 
+ 	ParaPr.Ind = this.Ind.Get_Diff(PrChange.Ind);
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -16570,4 +16570,6 @@
+ 			if (this.OpticalMarginAlignment != null)
+ 				oResult["opticalMarginAlignment"] = this.OpticalMarginAlignment;
++			if (this.LastLineAdjustment != null)
++				oResult["lastLineAdjustment"] = this.LastLineAdjustment;
+ 			if (this.FramePr != null)
+ 				oResult["framePr"] = WriterToJSON.prototype.SerFramePr(this.FramePr);
+@@ -16753,4 +16755,6 @@
+ 			if (oParsedJson["opticalMarginAlignment"] != null)
+ 				this.OpticalMarginAlignment = oParsedJson["opticalMarginAlignment"];
++			if (oParsedJson["lastLineAdjustment"] != null)
++				this.LastLineAdjustment = oParsedJson["lastLineAdjustment"];
+ 			if (oParsedJson["framePr"] != null)
+ 				this.FramePr = ReaderFromJSON.prototype.FramePrFromJSON(oParsedJson["framePr"]);
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -246,4 +246,5 @@
+ 	ParagraphComposer: 51,
+ 	OpticalMarginAlignment: 52,
++	LastLineAdjustment: 53,
+     contextualSpacing:0,
+     Ind:1,
+@@ -2464,4 +2465,10 @@
+ 			this.memory.WriteBool(pPr.OpticalMarginAlignment);
+ 		}
++		if(undefined !== pPr.LastLineAdjustment)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.LastLineAdjustment);
++			this.memory.WriteByte(c_oSerPropLenType.Long);
++			this.memory.WriteLong(pPr.LastLineAdjustment);
++		}
+ 		if(null != pPr.ContextualSpacing)
+         {
+@@ -9356,4 +9363,7 @@
+ 			case c_oSerProp_pPrType.OpticalMarginAlignment:
+ 				pPr.OpticalMarginAlignment = this.stream.GetBool();
++				break;
++			case c_oSerProp_pPrType.LastLineAdjustment:
++				pPr.LastLineAdjustment = this.stream.GetLong();
+ 				break;
+ 			case c_oSerProp_pPrType.contextualSpacing:
+--- a/word/Editor/Paragraph_Recalculate.js
++++ b/word/Editor/Paragraph_Recalculate.js
+@@ -48,7 +48,8 @@
+  */
+ Paragraph.prototype.Recalculate_FastWholeParagraph = function()
+ {
+-	if (AscWord.ParagraphComposer.active(this)) return [];
++	var composed = AscWord.ParagraphComposer.active(this);
++	if (composed && !AscWord.ParagraphComposer.canRecalculateSinglePage(this)) return [];
+     if (this.Pages.length <= 0 || undefined === this.Parent)
+         return [];
+ 
+@@ -98,7 +99,10 @@
+         var OldBounds            = this.Pages[0].Bounds;
+         var isPageBreakLastLine1 = this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakPage;
+         var isPageBreakLastLine2 = this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakRealPage;
+-        var FastRecalcResult     = this.Recalculate_Page(0, true, true);
++        var oldLineCount = this.Lines.length;
++        // Rebuild composition and optical glyph positions with full paragraph layout.
++        // Only the native document-level acceptance of the local redraw is fast.
++        var FastRecalcResult     = this.Recalculate_Page(0, true, !composed);
+ 
+ 		if (!this.GetEndInfo().IsEqual(oEndInfo))
+ 			return [];
+@@ -107,6 +111,7 @@
+             && 1 === this.Pages.length
+             && true === this.Pages[0].Bounds.Compare(OldBounds)
+             && this.Lines.length > 0
++            && (!composed || this.Lines.length === oldLineCount)
+             && isPageBreakLastLine1 === (this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakPage)
+             && isPageBreakLastLine2 === (this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakRealPage))
+         {
+@@ -218,6 +223,7 @@
+  */
+ Paragraph.prototype.RecalculateFastRunRange = function(oParaPos)
+ {
++	if (AscWord.LastLineAdjustment.needsWholeParagraph(this, this.Get_CompiledPr2(false).ParaPr)) return -1;
+ 	if (AscWord.ParagraphComposer.active(this)) return -1;
+ 	if (this.Pages.length <= 0)
+         return -1;
+@@ -433,6 +439,7 @@
+ {
+ 	if (0 === CurPage)
+ 	{
++		AscWord.LastLineAdjustment.prepare(this);
+ 		this.CalculatedFrame = null;
+ 		this.ShapeText();
+ 		this.HyphenateText();
+--- a/word/Editor/Paragraph.js
++++ b/word/Editor/Paragraph.js
+@@ -1344,4 +1344,5 @@
+ Paragraph.prototype.NeedHyphenateText = function()
+ {
++	AscWord.LastLineAdjustment.invalidate(this);
+ 	AscWord.ParagraphComposer.invalidate(this);
+ 	this.RecalcInfo.NeedHyphenateText();
+@@ -14710,4 +14711,6 @@
+ Paragraph.prototype.Refresh_RecalcData2 = function(CurPage)
+ {
++	AscWord.LastLineAdjustment.invalidate(this);
++	if (AscWord.LastLineAdjustment.needsWholeParagraph(this, this.Get_CompiledPr2(false).ParaPr)) CurPage = 0;
+ 	if (AscWord.ParagraphComposer.invalidate(this) || AscWord.ParagraphComposer.active(this)) CurPage = 0;
+ 	if (!this.Parent)
+--- a/word/Editor/Paragraph/TextShaper.js
++++ b/word/Editor/Paragraph/TextShaper.js
+@@ -238,4 +238,5 @@
+ 		let oRunParent = oRun.GetParent();
+ 		let oTextPr    = oRun.Get_CompiledPr(false);
++		oTextPr = AscWord.LastLineAdjustment.textPr(oRun, oTextPr);
+ 
+ 		if (this.Parent !== oRunParent || !this.IsEqualTextPr(oTextPr))

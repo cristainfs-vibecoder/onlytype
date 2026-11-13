@@ -1,9 +1,10 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, mkdtemp, rm } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { transform } from '../style-editor/ui/node_modules/esbuild/lib/main.js';
 
@@ -28,14 +29,28 @@ if (await readFile(join(root, 'extensions/contextual-indent/spacing.js'), 'utf8'
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/notes/sdkjs.patch')]);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/hyphenation/sdkjs.patch')]);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/font-features/numbering.patch')]);
-await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/paragraph-composer/sdkjs.patch')]);
+const composerPatch = join(root, 'extensions/paragraph-composer/sdkjs.patch');
+const lastLinePatch = join(root, 'extensions/paragraph-composer/last-line-sdkjs.patch');
+const patchCheck = await mkdtemp(join(tmpdir(), 'onlyoffice-composer-check-'));
+try {
+  const patchText = (await readFile(composerPatch, 'utf8')) + (await readFile(lastLinePatch, 'utf8'));
+  for (const [, path] of patchText.matchAll(/^--- a\/(.+)$/gm)) {
+    await mkdir(dirname(join(patchCheck, path)), { recursive: true });
+    await copyFile(join(sdk, path), join(patchCheck, path));
+  }
+  await run('git', ['apply', '--reverse', lastLinePatch], { cwd: patchCheck });
+  await run('git', ['apply', '--reverse', '--check', composerPatch], { cwd: patchCheck });
+} finally {
+  await rm(patchCheck, { recursive: true, force: true });
+}
 // A manifest with a phase loader must correspond to the exact maintained SDK patch.
 const phaseManifest = await readFile(join(root, 'extensions/font-features/assets/manifest.json'), 'utf8').then(JSON.parse);
 if (phaseManifest.hashes['fonts.js']) {
   await run('python3', [join(root, 'extensions/glyph-phase/prepare.py'), '--check']);
 }
 const composerSource = await readFile(join(root, 'extensions/paragraph-composer/engine.js'));
-await writeFile(join(sdk, 'word/Editor/ParagraphComposer.js'), composerSource);
+const lastLineSource = await readFile(join(root, 'extensions/paragraph-composer/last-line.js'));
+await writeFile(join(sdk, 'word/Editor/ParagraphComposer.js'), Buffer.concat([composerSource, lastLineSource]));
 const opticalSource = await readFile(join(root, 'extensions/paragraph-composer/optical.js'));
 await writeFile(join(sdk, 'word/Editor/ParagraphOptical.js'), opticalSource);
 await copyFile(join(root, 'extensions/font-features/assets/shaper.js'), join(sdk, 'common/libfont/engine/opentype.js'));
@@ -70,6 +85,8 @@ if (previousManifest) {
   }
   const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/sdkjs.patch': digest(await readFile(join(root, 'extensions/hyphenation/sdkjs.patch'))), '../contextual-indent/spacing.patch': digest(await readFile(join(root, 'extensions/contextual-indent/spacing.patch'))), 'numbering.patch': digest(await readFile(join(root, 'extensions/font-features/numbering.patch'))), '../notes/sdkjs.patch': digest(await readFile(join(root, 'extensions/notes/sdkjs.patch'))), '../style-editor/sdkjs.patch': digest(await readFile(join(root, 'extensions/style-editor/sdkjs.patch'))), '../contextual-indent/inheritance.patch': digest(await readFile(join(root, 'extensions/contextual-indent/inheritance.patch'))) };
   sourceHashes['../paragraph-composer/engine.js'] = digest(composerSource);
+  sourceHashes['../paragraph-composer/last-line.js'] = digest(lastLineSource);
+  sourceHashes['../paragraph-composer/last-line-sdkjs.patch'] = digest(await readFile(lastLinePatch));
   sourceHashes['../paragraph-composer/optical.js'] = digest(opticalSource);
   sourceHashes['../paragraph-composer/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/paragraph-composer/sdkjs.patch')));
   const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));

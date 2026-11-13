@@ -74,7 +74,7 @@ export function Toggle({ value, onValueChange, checked, onCheckedChange, disable
   );
 }
 
-export function NumericInput({ label, value, min, max, step, snapToStep = false, disabled = false, onValueChange, onChange, onCommit, onDraftReset, onStep, placeholder, inherited = false, onInherit, onClear, emptyValue = min }) {
+export function NumericInput({ label, value, min, max, step, snapToStep = false, disabled = false, invalid, describedBy, onValueChange, onChange, onCommit, onDraftReset, onStep, placeholder, inherited = false, onInherit, onClear, emptyValue = min }) {
   useUILanguage();
   useDeprecatedAlias("NumericInput", "onChange", "onValueChange", onChange);
   useDeprecatedAlias("NumericInput", "onClear", "onInherit", onClear);
@@ -113,6 +113,8 @@ export function NumericInput({ label, value, min, max, step, snapToStep = false,
     <input
       type="number"
       aria-label={label}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
       value={inputValue}
       placeholder={placeholder}
       className={inherited ? "is-inherited" : undefined}
@@ -179,6 +181,8 @@ export function NumericStepper({
   step = 1,
   snapToStep = false,
   disabled = false,
+  invalid,
+  describedBy,
   className = "",
   onValueChange,
   onChange,
@@ -236,6 +240,8 @@ export function NumericStepper({
         {['character', 'marker', 'level'].includes(property?.presentation) && inherited && <span className="sd-origin-field-label">{inheritanceLabel(property)}</span>}
         <NumericInput
           label={label}
+          invalid={invalid}
+          describedBy={describedBy}
           value={value}
           placeholder={placeholder}
           emptyValue={emptyValue}

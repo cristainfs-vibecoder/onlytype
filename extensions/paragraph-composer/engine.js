@@ -8,22 +8,26 @@
     var opticalMeasurer = null;
     var zeroOptical={left:0,right:0,inkLeft:0,inkRight:0};
     var styleFields = ['ParagraphComposer','OpticalMarginAlignment'];
+    var lastLineField = 'LastLineAdjustment';
+    function validStyleValue(field, value) {
+        return field === lastLineField ? !!(AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.decode(value)) : typeof value === 'boolean';
+    }
     var enabledProfile = {enabled:true}, disabledProfile = {enabled:false};
 
     // Document metadata transports style rules only. Layout reads compiled
     // CParaPr, so it follows the engine's existing inheritance and history.
-    function decode(raw, present) {
+    function decode(raw, present, field) {
         if (!present && (raw === null || raw === undefined)) return {version:0,styles:[],unsupported:false};
         try {
             if (typeof raw !== 'string' || raw.length>2097152) throw Error('Invalid profile');
             var value=JSON.parse(raw);
-            if (value && value.version===1 && typeof value.enabled==='boolean')
+            if (value && value.version===1 && field!==lastLineField && typeof value.enabled==='boolean')
                 return {version:1,enabled:value.enabled,unsupported:false};
             if (!value || value.version!==2 || !Array.isArray(value.styles) || value.styles.length>10000) throw Error('Invalid style profile');
             var seen=new Set();
             if (value.styles.some(function(entry) {
                 if (!entry || typeof entry.id!=='string' || !entry.id || entry.id.length>256
-                    || typeof entry.enabled!=='boolean' || seen.has(entry.id)) return true;
+                    || !validStyleValue(field,field===lastLineField ? entry.value : entry.enabled) || seen.has(entry.id)) return true;
                 seen.add(entry.id);return false;
             })) throw Error('Invalid style identities');
             return {version:2,styles:value.styles,unsupported:false};
@@ -32,18 +36,18 @@
     function readProfile(doc, name) {
         var properties=doc.CustomProperties ? doc.CustomProperties.getAllProperties() : [];
         for (var i=0;i<properties.length;++i)
-            if (properties[i].asc_getName()===name) return decode(properties[i].asc_getValue(),true);
+            if (properties[i].asc_getName()===name) return decode(properties[i].asc_getValue(),true,name);
         return decode(null);
     }
     function prepare(doc) {
         if (!doc.CustomProperties) return;
         var styles=doc.GetStyles().Style;
-        styleFields.forEach(function(field) {
+        styleFields.concat(lastLineField).forEach(function(field) {
             var profile=readProfile(doc,field);
             if (profile.unsupported) return; // Keep foreign/invalid metadata literal.
             var entries=Object.keys(styles).sort().filter(function(id) {
-                return styles[id].Get_Type()===1 && typeof styles[id].ParaPr[field]==='boolean';
-            }).map(function(id) { return {id:id,enabled:styles[id].ParaPr[field]}; });
+                return styles[id].Get_Type()===1 && validStyleValue(field,styles[id].ParaPr[field]);
+            }).map(function(id) { return field===lastLineField ? {id:id,value:styles[id].ParaPr[field]} : {id:id,enabled:styles[id].ParaPr[field]}; });
             if (!entries.length && profile.version===0) return;
             AscCommon.History.TurnOff();
             try { doc.CustomProperties.AddProperty(field,AscCommon.c_oVariantTypes.vtLpwstr,JSON.stringify({version:2,styles:entries})); }
@@ -53,7 +57,7 @@
     function restore(doc, sourceStyles) {
         if (!doc.CustomProperties) return;
         var styles=doc.GetStyles();
-        styleFields.forEach(function(field) {
+        styleFields.concat(lastLineField).forEach(function(field) {
             var profile=readProfile(doc,field);
             if (profile.version===0) return;
             if (profile.version===1) {
@@ -75,7 +79,7 @@
             profile.styles.forEach(function(entry) {
                 var style=sourceStyles[entry.id] && sourceStyles[entry.id].style;
                 if (style && styles.Get(style.Get_Id())===style && style.Get_Type()===1)
-                    style.ParaPr[field]=entry.enabled;
+                    style.ParaPr[field]=field===lastLineField ? entry.value : entry.enabled;
             });
         });
     }
@@ -435,6 +439,20 @@
             for (var k = 0; k < run.Content.length; ++k) {
                 var type = run.Content[k].Type;
                 if (type !== para_Text && type !== para_Space && type !== para_End && !endnoteReference(run.Content[k])) return false;
+            }
+        });
+    }
+    function canRecalculateSinglePage(paragraph) {
+        var doc = paragraph.Parent;
+        if (paragraph.Pages.length !== 1 || paragraph.Pages[0].StartLine !== 0 || !paragraph.Lines.length
+            || doc.FullRecalc.Id !== null || doc.IsTrackRevisions()) return false;
+
+        return visitRuns(paragraph.Content, function(run, index, path) {
+            if (path || run.GetReviewType() !== reviewtype_Common || run.HavePrChange()) return false;
+            for (var i = 0; i < run.Content.length; ++i) {
+                var item = run.Content[i];
+                if (item.Type !== para_Text && item.Type !== para_Space && item.Type !== para_End) return false;
+                if (item.Type === para_Text && (item.getBidiType() & AscBidi.FLAG.RTL)) return false;
             }
         });
     }
@@ -831,8 +849,8 @@
         return {lines:lines,cost:cost};
     }
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
-    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return styleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
-        sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
+    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return (field===lastLineField || styleFields.indexOf(field)>=0) && !readProfile(doc,field).unsupported;}, configuration:configuration, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
+        sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, canRecalculateSinglePage:canRecalculateSinglePage, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,
             planCacheBytes:s.planCache ? s.planCache.bytes : 0,planCacheCount:s.planCache ? s.planCache.count : 0,reasons:Object.assign({},s.reasons)}; }};

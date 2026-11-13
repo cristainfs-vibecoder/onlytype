@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 function fixture() {
- const cx={AscWord:{},AscCommon:{align_Left:0,align_Justify:3},AscBidi:{FLAG:{RTL:2}},para_Text:1,para_Space:2,para_End:4};cx.window=cx;
+ const cx={AscWord:{},AscCommon:{align_Left:0,align_Justify:3},AscBidi:{FLAG:{RTL:2}},para_Text:1,para_Space:2,para_End:4,reviewtype_Common:0};cx.window=cx;
  class Pos{constructor(){this.Data=[];}Add(n){this.Data.push(n);}Get(n){return this.Data[n];}IsEqual(p){return JSON.stringify(this.Data)===JSON.stringify(p.Data);}}
  class Run{constructor(text=''){this.Content=Array.from(text,c=>element(c));this.StartLine=0;this.StartRange=0;}IsMathRun(){return false;}Get_CompiledPr(){return {RFonts:{Hint:0}};}Recalculate_MeasureContent(){}protected_GetRangeEndPos(){return this.Content.length;}}
  class Link{constructor(...runs){this.Content=runs;}}
@@ -78,14 +78,42 @@ test('several changing references finish native measurement before one paragraph
  assert.equal(f.api.stats(f.doc).plans,2,'thirty changed references require one replacement plan, not thirty');
 });
 
-test('composed paragraphs use full native recalculation instead of accepting a fast snapshot',()=>{
+function recalculateLocal(f, {sameBounds = true} = {}) {
  const source=fs.readFileSync('validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js','utf8');
  const start=source.indexOf('Paragraph.prototype.Recalculate_FastWholeParagraph = function');
  const end=source.indexOf('\nParagraph.prototype.',start+1);
- let calls=0;
- const context={AscWord:{ParagraphComposer:{active:()=>true}},recalcresult_NextElement:1,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
+ const context={AscWord:{ParagraphComposer:f.api},recalcresult_NextElement:1,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
  const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.Recalculate_FastWholeParagraph',context);
- const p={Pages:[{Bounds:{Compare:()=>true}}],Parent:{IsHdrFtr:()=>false,Check_AutoFit:()=>false},IsTableCellContent:()=>false,Lines:[{Info:0}],Is_Inline:()=>true,SetIsRecalculated(){},GetEndInfo:()=>({Copy:()=>({}),IsEqual:()=>true}),Recalculate_Page(){calls++;return 1;},GetAbsolutePage:()=>0};
- assert.deepEqual(Array.from(fn.call(p)),[],'the native caller must continue through its full paragraph path');
- assert.equal(calls,0,'the fast pass must not leave speculative glyph state behind');
+ const modes=[];
+ Object.assign(f.doc,{IsHdrFtr:()=>false,Check_AutoFit:()=>false,IsTrackRevisions:()=>false,FullRecalc:{Id:null}});
+ Object.assign(f.p,{
+  Pages:[{Bounds:{Compare:()=>sameBounds},StartLine:0}],Lines:[{Info:0}],
+  SetIsRecalculated(){},GetEndInfo:()=>({Copy:()=>({}),IsEqual:()=>true}),
+  Recalculate_Page(page, start, isFast){modes.push(isFast);return 1;},GetAbsolutePage:()=>7
+ });
+ return {pages:Array.from(fn.call(f.p)),modes};
+}
+
+function composedFixture() {
+ const f=fixture();
+ Object.assign(f.pr,{Jc:3,OpticalMarginAlignment:true,LastLineAdjustment:1003001003});
+ f.Run.prototype.GetReviewType=()=>0;
+ f.Run.prototype.HavePrChange=()=>false;
+ f.p.Content=[new f.Run('aa bb cc'),f.end];
+ return f;
+}
+
+test('editing a plain composed paragraph with stable bounds only redraws its page',()=>{
+ assert.deepEqual(recalculateLocal(composedFixture()),{pages:[7],modes:[false]},
+  'the paragraph must rebuild its native glyph state before accepting the local redraw');
+});
+
+test('a composed paragraph that changes its bounds requires forward reflow',()=>{
+ assert.deepEqual(recalculateLocal(composedFixture(),{sameBounds:false}),{pages:[],modes:[false]});
+});
+
+test('inline notes in composed paragraphs retain the document recalculation path',()=>{
+ const f=composedFixture();
+ f.p.Content[0].Content.push(new f.Endnote());
+ assert.deepEqual(recalculateLocal(f),{pages:[],modes:[]});
 });
