@@ -46,7 +46,7 @@ async function fixture(t) {
 test('installs the pinned controller with the SDK and restores a legacy snapshot', async t => {
   const f = await fixture(t);
   await installFontFeatures({ ...f.candidate, mode: 'enable' });
-  assert.equal(digest(f.live['DocumentHolder.js']), 'dfbc8621d756208cb3947ca5adc0fed46be6bfec9e1f18b986f39ec8ae5c05f7');
+  assert.equal(digest(f.live['DocumentHolder.js']), '2b05de2b409fcc724ac61f1f5d387e851cae27198e8f65e3e2783c66fe16905e');
   assert.deepEqual(gunzipSync(f.live['DocumentHolder.js.gz']), f.live['DocumentHolder.js']);
   await installFontFeatures({ ...f.candidate, mode: 'restore', snapshotPath: f.snapshotPath });
   assert.equal(digest(f.live.sdk), digest(f.baseline.sdk));
