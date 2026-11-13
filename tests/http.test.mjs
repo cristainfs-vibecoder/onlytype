@@ -82,6 +82,7 @@ test('HTTP integration authenticates callbacks and saves bytes in the chosen ori
   const configured = await fetch(`${app.origin}/api/documents/${id}/config`, { headers: auth });
   const { config } = await configured.json();
   assert.equal(config.document.permissions.download, true, 'A exportação nativa precisa estar disponível');
+  assert.equal(config.editorConfig.customization.uiTheme, 'default-dark');
   assert.equal(config.document.permissions.print, true);
   const session = app.store.get(id);
   await app.store.dirty(id);

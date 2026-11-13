@@ -16,8 +16,8 @@ test('the style editor is disabled by default and can be restricted to one ficti
   const path = join(root, 'style-editor/state.json');
   const state = { ready: true, enabled: false, version: '10.0.0-169', revision: 'test', documents: ['test-document'] };
   await atomicWrite(path, JSON.stringify(state));
-  assert.deepEqual(await styleEditorPlugin(root, session, 'http://engine'), { pluginsData: ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=test'] });
-  assert.deepEqual(await styleEditorPlugin(root, { ...session, extension: 'dotx' }, 'http://engine'), { pluginsData: ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=test'] });
+  assert.deepEqual(await styleEditorPlugin(root, session, 'http://engine'), { pluginsData: ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=test'], options: { 'asc.{719DD606-10FA-46D6-B135-547E263415B9}': { gallery: true } } });
+  assert.deepEqual(await styleEditorPlugin(root, { ...session, extension: 'dotx' }, 'http://engine'), { pluginsData: ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=test'], options: { 'asc.{719DD606-10FA-46D6-B135-547E263415B9}': { gallery: true } } });
   assert.equal(await styleEditorPlugin(root, { ...session, id: 'real-document' }, 'http://engine'), undefined);
   assert.equal(await styleEditorPlugin(root, { ...session, extension: 'xlsx' }, 'http://engine'), undefined);
   await atomicWrite(path, JSON.stringify({ ...state, ready: false, enabled: true }));

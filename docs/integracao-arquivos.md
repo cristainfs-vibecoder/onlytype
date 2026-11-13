@@ -1,5 +1,14 @@
 # Integração com arquivos originais
 
+
+## ONLYOFFICE Advanced e preferências iniciais — 13/11/2026
+
+O painel Estilos e a janela Modificar estilo compartilham o registro **ONLYOFFICE Advanced**. A galeria envia o estilo clicado ao painel, que abre a janela com `Asc.PluginWindow`. O gerenciador do SDK 10.0.0-169 entrega o pedido também quando o painel ainda está carregando. O inicializador do plugin busca o manifesto ao lado do HTML, por isso os dois pontos de entrada ficam na raiz. O novo endereço do painel evita que um cache antigo use o manifesto separado.
+
+A tela de arquivos começa em modo escuro e mantém a escolha explícita gravada no navegador. O editor recebe `customization.uiTheme: 'default-dark'` na configuração compartilhada pelo app macOS e pelo navegador interno. A preferência gravada pelo próprio editor continua tendo precedência.
+
+O Document Server 10.0.0-169 aplica `plugin-list-default.json` em segundo plano ao iniciar o contêiner. A ponte esvazia essa lista e move as dez extensões de terceiros distribuídas com a imagem para fora do diretório descoberto pelo servidor. A operação é repetível e preserva os plugins locais e o Plugin Manager. As pastas movidas ficam disponíveis para reversão no contêiner. Novos contêineres criados pelo inicializador do repositório também recebem `PLUGINS_ENABLED=false`.
+
 ## Fix de aplicação de estilos de parágrafo — 28/10/2026
 
 Usuário solicitou fix rápido no comportamento em produção. Setter Builder do painel alterava apenas PStyle, deixando fonte/tamanho/cor/alinhamento/recuos colados. Agora o ramo de parágrafo usa os comandos nativos SetParagraphStyle e Clear_TextFormatting(true), na mesma ação Builder, com preflight de todas as capacidades antes de escrever. Escopo: parágrafos alvo, não a cascata global do editor. Acesso ao Paragraph nativo justificado pela lacuna do setter público, restrito ao SDK10.0.0-169 já verificado pelo instalador; sem patch de SDK. Casos reais: mesmo/outro estilo, múltiplos parágrafos, cursor sem seleção, seleção preservada, Undo/Redo único, DOCX salvo/reaberto e controles externos intactos.582/582testes. Painel67f737e56636b92a publicado e reconferido em produção; JS visual/CSS/diálogo e SDK idênticos, sem trabalho por tecla novo. Petição não alterada/recarregada, amostras fechadas e leases próprios removidos. Painéis abertos precisam somente ser reabertos. Backups/hashes/evidências em validation/style-direct-format-20261028/. Sem commit/push.

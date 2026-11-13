@@ -30,7 +30,7 @@ case "${1:-start}" in
         --name "$CONTAINER" --restart unless-stopped \
         --platform linux/arm64 --publish 127.0.0.1:80:80 \
         --env-file "$APP_DIR/.env" --env JWT_ENABLED=true \
-        --env EXAMPLE_ENABLED=false --env GENERATE_FONTS=false \
+        --env EXAMPLE_ENABLED=false --env GENERATE_FONTS=false --env PLUGINS_ENABLED=false \
         --mount type=volume,source=onlyoffice-data,target=/var/www/onlyoffice/Data \
         --mount type=volume,source=onlyoffice-lib,target=/var/lib/onlyoffice \
         --mount type=volume,source=onlyoffice-db,target=/var/lib/postgresql \

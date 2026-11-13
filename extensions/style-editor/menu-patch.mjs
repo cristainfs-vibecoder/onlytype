@@ -12,10 +12,9 @@ function replaceOnce(source, anchor, replacement) {
 export function patchView(source) {
   return replaceOnce(source, '                                editStyleMenuDeleteAll\n', `                                editStyleMenuDeleteAll,
                                 new Common.UI.MenuItem({ caption: 'Editar estilo…' }).on('click', function(item) {
-                                    var options = Object.assign({}, item.styleOptions);
-                                    options['${guid}'] = Object.assign({}, options['${guid}'], { styleName: item.styleTitle });
-                                    me.api.setPluginsOptions(options);
-                                    me.api.asc_pluginRun('${guid}', 0, '');
+                                    var plugins = window.g_asc_plugins;
+                                    if (!plugins.isRunned('${guid}')) me.api.asc_pluginRun('${guid}', 0, '');
+                                    plugins.onPluginEvent2('onAdvancedEditStyle', item.styleTitle, { '${guid}': true });
                                 }),
                                 new Common.UI.MenuItem({ caption: me.textStyleMenuDelete }).on('click', function(item) {
                                     try {
@@ -38,11 +37,8 @@ export function patchController(source) {
                     imageUrl: style.asc_getImage(),`);
   return replaceOnce(source, 'var menu = this.toolbar.styleMenu;', `var menu = this.toolbar.styleMenu;
             var localPluginConfig = this.getApplication().getController('Common.Controllers.Plugins').configPlugins.config;
-            var localStyleDeleteEnabled = !!localPluginConfig && (localPluginConfig.pluginsData || []).some(function(url) { return url.indexOf('/local-style-editor/config.json') !== -1; });
+            var localStyleDeleteEnabled = localPluginConfig?.options?.['${guid}']?.gallery === true;
             menu.items[6].setVisible(!!record && localStyleDeleteEnabled);
             menu.items[6].setDisabled(!record || !(${excludeStyle.toString()})(window, record.get('title'), true));
-            menu.items[5].styleOptions = localPluginConfig && localPluginConfig.options;
-            menu.items[5].setVisible(!!record && !!localPluginConfig && (localPluginConfig.pluginsData || []).some(function(url) {
-                return url.indexOf('/local-style-editor/config.json') !== -1;
-            }));`);
+            menu.items[5].setVisible(!!record && localStyleDeleteEnabled);`);
 }

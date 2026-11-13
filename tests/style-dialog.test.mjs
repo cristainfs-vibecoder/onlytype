@@ -26,8 +26,9 @@ test('style controls read effective base and document values without losing expl
 
 test('the published dialog references complete assets readable by the engine web server', async () => {
   const directory = new URL('../extensions/style-editor/plugin/', import.meta.url);
-  const config = JSON.parse(await readFile(new URL('config.json', directory)));
-  const entry = config.variations[0].url;
+  const release = JSON.parse(await readFile(new URL('panel/current.json', directory)));
+  const panel = await readFile(new URL(release.url, directory), 'utf8');
+  const entry = /window\.styleDialogUrl="(dialog-[a-f0-9]{16}\.html)"/.exec(panel)[1];
   assert.match(entry, /^dialog-[a-f0-9]{16}\.html$/);
   const html = await readFile(new URL(entry, directory), 'utf8');
   for (const name of [entry, 'config.json', ...Array.from(html.matchAll(/(?:src|href)="((?:ui|commands)-[a-f0-9]{16}\.(?:js|css))"/g), match => match[1])]) {
