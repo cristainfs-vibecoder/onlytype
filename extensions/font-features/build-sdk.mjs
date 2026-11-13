@@ -37,6 +37,7 @@ const thumbnailsPatch = join(root, 'extensions/paragraph-composer/style-thumbnai
 const scrollPatch = join(root, 'extensions/vertical-scroll/sdkjs.patch');
 const viewportPatch = join(root, 'extensions/viewport-render/sdkjs.patch');
 const wheelSources = wheelSourceNames.map(name => '../wheel-zoom/' + name);
+const phaseSources = ['cache.js', 'cache.test.mjs', 'manifest.json', 'prepare.py', 'sdkjs.patch'].map(name => '../glyph-phase/' + name);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', viewportPatch]);
 const patchCheck = await mkdtemp(join(tmpdir(), 'onlyoffice-composer-check-'));
 try {
@@ -91,7 +92,7 @@ if (previousManifest) {
     if (digest(await readFile(join(root, 'extensions/font-features/assets', name))) !== expected) throw Error('Native build changed: ' + name);
   }
   for (const [name, expected] of Object.entries(previousManifest.sourceHashes)) {
-    if (name === '../glyph-phase/prepare.py' || name === '../vertical-scroll/sdkjs.patch' || name === '../viewport-render/sdkjs.patch') continue; // SDK-only sources verified above.
+    if (phaseSources.includes(name) || name === '../vertical-scroll/sdkjs.patch' || name === '../viewport-render/sdkjs.patch') continue; // SDK-only sources verified above.
     if (wheelSources.includes(name)) continue; // Web controller rebuilt on installation.
     if (name === '../hyphenation/sdkjs.patch' || name === '../contextual-indent/spacing.patch' || name === '../style-editor/sdkjs.patch' || name === '../contextual-indent/inheritance.patch' || name === '../notes/sdkjs.patch' || name === 'numbering.patch' || name.startsWith('../paragraph-composer/')) continue; // SDK-only source being rebuilt.
     if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Native source provenance changed: ' + name);
@@ -108,8 +109,10 @@ if (previousManifest) {
   sourceHashes['../viewport-render/sdkjs.patch'] = digest(await readFile(viewportPatch));
   for (const name of wheelSources)
     sourceHashes[name] = digest(await readFile(join(root, 'extensions/font-features', name)));
-  if (previousManifest.hashes['fonts.js'])
-    sourceHashes['../glyph-phase/prepare.py'] = digest(await readFile(join(root, 'extensions/glyph-phase/prepare.py')));
+  if (previousManifest.hashes['fonts.js']) {
+    for (const name of phaseSources)
+      sourceHashes[name] = digest(await readFile(join(root, 'extensions/font-features', name)));
+  }
   const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));
   await writeFile(manifestPath, JSON.stringify({ ...previousManifest, sourceHashes, sdk: hashes, revision }, null, 2));
 }

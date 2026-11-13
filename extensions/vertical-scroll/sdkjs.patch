@@ -81,7 +81,7 @@ index 5571aaf..dc3f276 100644
 +			const start = performance.now();
 +			this.PaintPendingScroll();
 +			this.verticalScrollPainted = true;
-+			if (performance.now() - start <= 4)
++			if (!window.webkit?.messageHandlers?.desktopReady && performance.now() - start <= 4)
 +				this.PrepareAdjacentScrollPage();
 +		});
 +	};
