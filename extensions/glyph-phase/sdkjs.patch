@@ -1,9 +1,13 @@
 --- a/common/libfont/file.js
 +++ b/common/libfont/file.js
-@@ -148,6 +148,42 @@
+@@ -148,6 +148,46 @@
  		return get_raster_bounds(rasterBitmap.data, rasterBitmap.width, rasterBitmap.rows, rasterBitmap.pitch);
  	}
  
++// Native WKWebView can exhaust remote surfaces while copying glyph masks.
++var isMacDesktop = AscCommon.AscBrowser.isMacOs &&
++    !!window.webkit?.messageHandlers?.desktopReady;
++
 +// Bounded raster variants only. Font-owned metrics/shaping caches stay native.
 +var phaseRasters = new Map(), phaseBytes = 0;
 +var phaseStats = { hits: 0, misses: 0, rejected: 0, evictions: 0 };
@@ -35,7 +39,7 @@
 +    return bitmap;
 +}
 +AscFonts.GlyphPhaseExperiment = {
-+    enabled: true,
++    enabled: !isMacDesktop,
 +    stats: function() { return {hits:phaseStats.hits,misses:phaseStats.misses,rejected:phaseStats.rejected,evictions:phaseStats.evictions,entries:phaseRasters.size,bytes:phaseBytes}; },
 +    clear: function() { Array.from(phaseRasters.keys()).forEach(dropPhase); }
 +};
@@ -43,7 +47,18 @@
  	function get_raster_bounds(data, width, height, stride)
  	{
  		var ret = {dist_l: 0, dist_t: 0, dist_r: 0, dist_b: 0};
-@@ -916,6 +952,7 @@
+@@ -379,7 +419,9 @@
+ 			this.m_oCanvas.height = (height == 0) ? 1 : height;
+ 
+-			this.m_oContext = AscCommon.AscBrowser.getContext2D(this.m_oCanvas);
++			this.m_oContext = isMacDesktop
++				? this.m_oCanvas.getContext('2d', {willReadFrequently: true})
++				: AscCommon.AscBrowser.getContext2D(this.m_oCanvas);
+ 			this.m_oContext.globalCompositeOperation = "source-in";
+ 		}
+ 	};
+ 
+@@ -916,6 +958,7 @@
  
  		this.ClearCacheNoAttack = function()
  		{
@@ -51,7 +66,7 @@
  			this.m_arrCacheSizes = [];
  			this.m_arrCacheSizesGid = [];
  
-@@ -925,6 +962,7 @@
+@@ -925,6 +968,7 @@
  
  		this.Destroy = function()
  		{
@@ -59,7 +74,7 @@
  			if (AscFonts.ReleaseFontFeatures) AscFonts.ReleaseFontFeatures(this);
  			if (this.m_oFontManager != null && this.m_oFontManager.RasterMemory != null)
  			{
-@@ -1068,7 +1106,7 @@
+@@ -1068,7 +1112,7 @@
  			return segments;
  		};
  
@@ -68,7 +83,7 @@
  		{
  			var oSizes = new CFontCacheSizes();
  			oSizes.ushUnicode = glyph_index_or_unicode;
-@@ -1217,6 +1255,10 @@
+@@ -1217,6 +1261,10 @@
  			//measure_time_start = performance.now();
  
  			oSizes.bBitmap = true;
@@ -79,7 +94,7 @@
  			var rasterInfo = AscFonts.FT_Glyph_Get_Raster(this.m_pFace, REND_MODE);
  			if (!rasterInfo || rasterInfo.pitch == 0)
  				return oSizes;
-@@ -1466,16 +1508,26 @@
+@@ -1466,16 +1514,26 @@
  
  			var _cache_array = (this.m_bStringGID === false) ? this.m_arrCacheSizes : this.m_arrCacheSizesGid;
  
@@ -109,7 +124,7 @@
  			var eState = charSymbolObj.eState;
  			pCurGlyph.eState = charSymbolObj.eState;
  			if (EGlyphState.glyphstateMiss == eState)
-@@ -1511,6 +1563,21 @@
+@@ -1511,6 +1569,21 @@
  
  			pCurGlyph.bBitmap = charSymbolObj.bBitmap;
  			pCurGlyph.oBitmap = charSymbolObj.oBitmap;

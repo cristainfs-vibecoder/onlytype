@@ -105,3 +105,25 @@ test('a normal phase glyph does not create a redundant integer mask', async () =
   assert.equal(f.draw().oBitmap, f.variant);
   f.draw();assert.deepEqual(f.calls,[false]);
 });
+
+test('macOS desktop uses standard glyph rendering and software glyph surfaces', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const patch = await readFile(new URL('../extensions/glyph-phase/sdkjs.patch', import.meta.url), 'utf8');
+  const init = patch.split('\n').filter(line => /^[ +]/.test(line)).map(line => line.slice(1)).join('\n');
+  const contextCall = init.match(/this\.m_oContext = isMacDesktop\s*\?[^;]+;/)?.[0];
+  assert.ok(contextCall, 'glyph surface selection must be present in the SDK patch');
+  const cache = await readFile(new URL('../extensions/glyph-phase/cache.js', import.meta.url), 'utf8');
+  for (const [isMacOs, desktop, expected] of [[true, true, true], [true, false, false], [false, true, false]]) {
+    const context = {}, calls = [];
+    const canvas = { getContext(type, options) { calls.push(['software', type, options.willReadFrequently]); return context; } };
+    const scope = { AscFonts: {}, AscCommon: { AscBrowser: { isMacOs, getContext2D(value) {
+      assert.equal(value, canvas); calls.push(['native']); return context;
+    } } }, window: { webkit: { messageHandlers: desktop ? { desktopReady: {} } : {} } } };
+    runInNewContext(cache, scope);
+    const glyph = { m_oCanvas: canvas };
+    runInNewContext('(function () {' + contextCall + '})', scope).call(glyph);
+    assert.equal(scope.AscFonts.GlyphPhaseExperiment.enabled, !expected);
+    assert.deepEqual(calls, expected ? [['software', '2d', true]] : [['native']]);
+    assert.equal(glyph.m_oContext, context);
+  }
+});

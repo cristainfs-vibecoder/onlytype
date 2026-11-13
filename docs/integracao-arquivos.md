@@ -24,6 +24,8 @@ O painel Estilos e a janela Modificar estilo compartilham o registro **ONLYOFFIC
 
 A tela de arquivos começa em modo escuro e mantém a escolha explícita gravada no navegador. O editor recebe `customization.uiTheme: 'theme-dark'` na configuração compartilhada pelo app macOS e pelo navegador interno. Esse identificador seleciona o tema Escuro. O alias `default-dark` seleciona Escuro moderno nesta versão. A preferência gravada pelo próprio editor continua tendo precedência.
 
+O editor de texto recebe `customization.unit: 'pt'`. O patch de cabeçalho do Word no Document Server 10.0.0-169 reaplica a unidade em pontos e os comandos Desfazer, Refazer e Baixar arquivo na barra de acesso rápido antes de inicializar o editor. O ONLYOFFICE dá precedência à unidade gravada e usa preferências locais para a barra, por isso o patch atualiza as chaves nativas a cada abertura. O menu de personalização permanece disponível durante a sessão.
+
 O Document Server 10.0.0-169 aplica `plugin-list-default.json` em segundo plano ao iniciar o contêiner. A ponte esvazia essa lista e move as dez extensões de terceiros distribuídas com a imagem para fora do diretório descoberto pelo servidor. A operação é repetível e preserva os plugins locais e o Plugin Manager. As pastas movidas ficam disponíveis para reversão no contêiner. Novos contêineres criados pelo inicializador do repositório também recebem `PLUGINS_ENABLED=false`.
 
 ## Contrato
@@ -1168,3 +1170,11 @@ No WKWebView de testes, com um DOCX fictício de 53 páginas, a mediana da pintu
 O SDK Word 10.0.0-169 parte de `3679e0375a758d7dc59d31337a45461be3525ed8`, com `extensions/vertical-scroll/sdkjs.patch` seguido de `extensions/viewport-render/sdkjs.patch` sobre a base mantida. O SDK compilado tem SHA-256 `b82865431d3e6753de5a3e14b7866aead9e925b91b75b1ac620d2507ca09a3f9` e o controlador aplicado tem SHA-256 `75c1ef5435c4bd07d17a27133729dc7f96a31095297edfb3da2ae3158f3440d8`. O instalador de recursos tipográficos verifica e publica o par, incluindo as versões gzip, na mesma transação. Para uma futura instalação autorizada, preserve um snapshot do estado vigente antes de usar `enable`, com documentos fechados e a ponte parada. Use `verify` para conferir a publicação e `restore <snapshot.json>` para recuperar a revisão anterior. Em uma revisão anterior à inclusão do zoom, a restauração usa o controlador original identificado por hash. Produção não foi atualizada.
 
 A revisão preserva o redesenho final enquanto o próximo quadro está pendente. Se a janela ficar oculta ou o motor congelar a pintura antes de aplicar o novo pulso, o editor redesenha a última ampliação aplicada pelo fluxo normal. O SDK medido permanece idêntico. O controlador revisado tem SHA-256 `dfbc8621d756208cb3947ca5adc0fed46be6bfec9e1f18b986f39ec8ae5c05f7`.
+
+### Estabilidade da rolagem no app nativo do macOS — 13/11/2026
+
+Em um DOCX de 49 páginas, o WebKit registrou falha na alocação de uma superfície gráfica seguida do encerramento da interface. A medição isolou a recriação de centenas de superfícies pequenas para as variantes de glifos em cache frio. O editor também chegou a atrasar quadros com páginas já em cache.
+
+No app nativo, o motor usa a rasterização padrão dos glifos e pede superfícies em software para as máscaras individuais. A página continua na GPU. A rolagem mantém a pintura por quadro e reaproveita as páginas vizinhas que já têm imagem. O desenho de uma página ainda fora da janela deixa de concorrer com o quadro de rolagem. A grade reconhece o novo par de arquivos do SDK por hash.
+
+Na instância de testes, a revisão `d1f292039042c035a5d0aa67fcb071158a7bd05939bd2f41aade611bb4753223` completou oito passagens pela réplica a 106%, com o painel de estilos aberto. Nos 1.494 intervalos entre callbacks de animação, a mediana foi 17 ms, o percentil 95 foi 19 ms e três intervalos passaram de 33 ms, com máximo de 79 ms. O teste não registrou nova falha gráfica e o usuário validou a rolagem com a roda física. A revisão foi instalada, revertida e reinstalada na instância de testes.
