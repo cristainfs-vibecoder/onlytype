@@ -24,6 +24,8 @@ O painel Estilos e a janela Modificar estilo compartilham o registro **ONLYOFFIC
 
 A tela de arquivos começa em modo escuro e mantém a escolha explícita gravada no navegador. O editor recebe `customization.uiTheme: 'theme-dark'` na configuração compartilhada pelo app macOS e pelo navegador interno. Esse identificador seleciona o tema Escuro. O alias `default-dark` seleciona Escuro moderno nesta versão. A preferência gravada pelo próprio editor continua tendo precedência.
 
+O editor de texto recebe `customization.unit: 'pt'`. O patch de cabeçalho do Word no Document Server 10.0.0-169 reaplica a unidade em pontos e os comandos Desfazer, Refazer e Baixar arquivo na barra de acesso rápido antes de inicializar o editor. O ONLYOFFICE dá precedência à unidade gravada e usa preferências locais para a barra, por isso o patch atualiza as chaves nativas a cada abertura. O menu de personalização permanece disponível durante a sessão.
+
 O Document Server 10.0.0-169 aplica `plugin-list-default.json` em segundo plano ao iniciar o contêiner. A ponte esvazia essa lista e move as dez extensões de terceiros distribuídas com a imagem para fora do diretório descoberto pelo servidor. A operação é repetível e preserva os plugins locais e o Plugin Manager. As pastas movidas ficam disponíveis para reversão no contêiner. Novos contêineres criados pelo inicializador do repositório também recebem `PLUGINS_ENABLED=false`.
 
 ## Contrato
