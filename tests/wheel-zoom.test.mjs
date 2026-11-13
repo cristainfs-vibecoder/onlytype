@@ -86,6 +86,29 @@ test('a pulse below the next integer zoom keeps the preview alive',()=>{
   assert.deepEqual(h.paints,[[105,true],[105,false]]);
 });
 
+test('a temporarily frozen editor still finalizes the last applied zoom',()=>{
+  const h=harness();
+  h.wheel(120);h.frame();
+  assert.deepEqual(h.paints,[[105,true]]);
+  h.wheel(120);
+  h.word.DrawingFreeze=true;h.frame();
+  h.word.DrawingFreeze=false;h.settle();
+  assert.deepEqual(h.calls,[105]);
+  assert.deepEqual(h.paints,[[105,true],[105,false]]);
+  h.wheel(120);h.frame();
+  assert.deepEqual(h.calls,[105,110]);
+});
+
+test('a hidden window can finalize the last zoom even if the queued frame never runs',()=>{
+  const h=harness();
+  h.wheel(120);h.frame();
+  h.wheel(120);
+  h.document.hidden=true;
+  h.settle();
+  assert.deepEqual(h.calls,[105]);
+  assert.deepEqual(h.paints,[[105,true],[105,false]]);
+});
+
 test('normal zoom during a preview takes ownership of the final paint',()=>{
   const h=harness(400);
   h.wheel(120);h.frame();h.api.zoom(175);h.settle();

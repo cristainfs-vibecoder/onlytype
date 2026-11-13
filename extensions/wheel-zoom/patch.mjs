@@ -24,8 +24,6 @@ function queueWheelZoom(controller, event) {
     const max = Math.max(500, word.m_nZoomValueMax || 0);
     // Five percent per notch gives comparable steps at different magnifications.
     state.target = Math.max(min, Math.min(max, state.target * Math.pow(1.05, delta / 120)));
-    clearTimeout(state.finish);
-    state.finish = null;
     if (state.scheduled)
         return true;
 
@@ -50,9 +48,13 @@ function queueWheelZoom(controller, event) {
             return;
         if (controller.api !== api || word.m_nZoomValue !== state.applied || word.m_nZoomType !== state.mode ||
             document.hidden || word.DrawingFreeze || api.isLongAction()) {
-            controller._wheelZoom = null;
+            // If the view is temporarily unavailable, discard only the unapplied pulses.
+            state.target = state.applied;
             return;
         }
+        // Keep the previous preview's final paint armed until this frame can advance it.
+        clearTimeout(state.finish);
+        state.finish = null;
         const next = Math.round(state.target);
         if (next === state.applied) {
             settle();
