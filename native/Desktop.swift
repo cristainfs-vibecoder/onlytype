@@ -8,6 +8,9 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         let web: WKWebView
         var document: UUID?
         var ready = false
+        var hasLoadedBridge = false
+        var contentTerminated = false
+        var scriptReplies: [UUID: CheckedContinuation<Any?, Error>] = [:]
         var closing = false
 
         init(window: NSWindow, web: WKWebView) {
@@ -25,7 +28,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     private var servicesReady = false
     private var quitting = false
     private var allowTermination = false
-    private var unloading: Set<ObjectIdentifier> = []
+    private var preserveServicesAfterInterruptedClose = false
     private var loading: NSView!
     private var loadingLabel: NSTextField!
     private var popups: [NSWindow] = []
@@ -198,18 +201,24 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             alert("Há um download em andamento", "Conclua ou cancele o download antes de fechar a janela.")
             return false
         }
-        if !servicesReady { return true }
+        if !servicesReady || !editor.hasLoadedBridge { return true }
         lock(editor, true)
         Task {
             do {
-                let pending = try await hasPendingChanges(in: editor)
-                if pending && !confirmSave(allWindows: false) { lock(editor, false); return }
-                _ = try await script("await window.onlyofficeDesktop.prepareToQuit();", in: editor)
+                let state = try await closeState(in: editor)
+                if state == .pending && !confirmSave(allWindows: false) { lock(editor, false); return }
+                let saved = state == .unavailable ? false : try await saveBeforeClosing(editor)
                 guard !hasDownload(in: editor.web) else {
                     lock(editor, false)
                     alert("Há um download em andamento", "Conclua ou cancele o download antes de fechar a janela.")
                     return
                 }
+                let interrupted = !saved || editor.contentTerminated
+                if interrupted && editor.document != nil && !confirmInterruptedClose(allWindows: false) {
+                    lock(editor, false)
+                    return
+                }
+                if interrupted && editor.document != nil { preserveServicesAfterInterruptedClose = true }
                 sender.close()
             } catch {
                 lock(editor, false)
@@ -271,7 +280,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 }
             }
             var reusableHome: EditorWindow?
-            if source.document == nil, (try? await hasPendingChanges(in: source)) == false {
+            if source.document == nil, (try? await closeState(in: source)) == .clean {
                 reusableHome = source
             }
             for result in opened {
@@ -376,11 +385,11 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             alert("O ONLYOFFICE ainda está iniciando", "Aguarde a preparação dos serviços para encerrar completamente.")
             return .terminateCancel
         }
-        if openingFiles || !pendingFiles.isEmpty || editors.contains(where: \.closing) {
+        if openingFiles || editors.contains(where: \.closing) {
             alert("Há um arquivo sendo aberto", "Aguarde a abertura terminar antes de encerrar.")
             return .terminateCancel
         }
-        if !activeDownloads.isEmpty {
+        if downloadsInProgress {
             alert("Há um download em andamento", "Conclua ou cancele o download antes de encerrar.")
             return .terminateCancel
         }
@@ -404,15 +413,46 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     private func hasDownload(in web: WKWebView?) -> Bool {
         guard let web else { return false }
-        return activeDownloads.values.contains { $0.webView === web }
+        return activeDownloads.contains { !failedDownloads.contains($0.key) && $0.value.webView === web }
     }
 
-    private func script(_ source: String, in editor: EditorWindow, arguments: [String: Any] = [:]) async throws -> Any? {
-        try await editor.web.callAsyncJavaScript(source, arguments: arguments, in: nil, contentWorld: .page)
+    private var downloadsInProgress: Bool {
+        activeDownloads.keys.contains { !failedDownloads.contains($0) }
     }
 
-    private func hasPendingChanges(in editor: EditorWindow) async throws -> Bool {
-        let value = try await script("return window.onlyofficeDesktop.getCloseState();", in: editor)
+    private func script(_ source: String, in editor: EditorWindow, arguments: [String: Any] = [:],
+                        timeout: Duration? = nil) async throws -> Any? {
+        guard !editor.contentTerminated else { throw WindowError("O processo da interface foi interrompido.") }
+        let id = UUID()
+        let watchdog = timeout.map { timeout in
+            Task { @MainActor [weak editor] in
+                do { try await Task.sleep(for: timeout) }
+                catch { return }
+                editor?.scriptReplies.removeValue(forKey: id)?.resume(throwing: WebKitReplyTimeout())
+            }
+        }
+        defer { watchdog?.cancel() }
+        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Any?, Error>) in
+            editor.scriptReplies[id] = continuation
+            editor.web.callAsyncJavaScript(source, arguments: arguments, in: nil, in: .page, completionHandler: { [weak editor] result in
+                editor?.scriptReplies.removeValue(forKey: id)?.resume(with: result.map { $0 as Any? })
+            })
+        }
+    }
+
+    private enum CloseState { case clean, pending, unavailable }
+    private struct WebKitReplyTimeout: LocalizedError {
+        var errorDescription: String? { "A interface do editor não respondeu." }
+    }
+
+    private func closeState(in editor: EditorWindow) async throws -> CloseState {
+        if editor.contentTerminated { return .unavailable }
+        let value: Any?
+        do {
+            value = try await script("return window.onlyofficeDesktop.getCloseState();", in: editor, timeout: .seconds(3))
+        } catch where editor.contentTerminated || error is WebKitReplyTimeout {
+            return .unavailable
+        }
         guard let state = value as? [String: Bool], let pending = state["pending"],
               let ready = state["ready"], let busy = state["busy"] else {
             throw WindowError("Não foi possível consultar o estado do documento.")
@@ -420,7 +460,18 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         guard ready && !busy else {
             throw WindowError(busy ? "Conclua ou cancele a operação de arquivo em andamento." : "Aguarde o documento terminar de abrir.")
         }
-        return pending
+        return pending ? .pending : .clean
+    }
+
+    private func saveBeforeClosing(_ editor: EditorWindow) async throws -> Bool {
+        if editor.contentTerminated { return false }
+        do {
+            // Allow the editor's save loop (60 s) and its last bridge request (20 s) to finish.
+            _ = try await script("await window.onlyofficeDesktop.prepareToQuit();", in: editor, timeout: .seconds(85))
+            return true
+        } catch where editor.contentTerminated || error is WebKitReplyTimeout {
+            return false
+        }
     }
 
     private struct WindowError: LocalizedError {
@@ -437,34 +488,48 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         return confirmation.runModal() == .alertFirstButtonReturn
     }
 
+    private func confirmInterruptedClose(allWindows: Bool) -> Bool {
+        let confirmation = NSAlert()
+        confirmation.messageText = allWindows ? "Encerrar sem resposta do editor?" : "Fechar a janela sem resposta do editor?"
+        confirmation.informativeText = "Se você fechar agora, alterações que ainda não chegaram ao salvamento podem ser perdidas. O arquivo original e as cópias de recuperação existentes serão preservados."
+        let close = confirmation.addButton(withTitle: allWindows ? "Encerrar mesmo assim" : "Fechar mesmo assim")
+        close.keyEquivalent = ""
+        let cancel = confirmation.addButton(withTitle: "Cancelar")
+        cancel.keyEquivalent = "\u{1b}"
+        confirmation.window.defaultButtonCell = cancel.cell as? NSButtonCell
+        return confirmation.runModal() == .alertFirstButtonReturn
+    }
+
     private func prepareQuit(_ windows: [EditorWindow]) async {
         do {
             var pending = false
-            for editor in windows {
-                if try await hasPendingChanges(in: editor) { pending = true }
+            var unavailable: Set<ObjectIdentifier> = []
+            for editor in windows where editor.hasLoadedBridge {
+                switch try await closeState(in: editor) {
+                case .clean: break
+                case .pending: pending = true
+                case .unavailable: unavailable.insert(ObjectIdentifier(editor))
+                }
             }
             if pending && !confirmSave(allWindows: true) { cancelQuit(); return }
-            for editor in windows {
-                _ = try await script("await window.onlyofficeDesktop.prepareToQuit();", in: editor)
+            for editor in windows where editor.hasLoadedBridge && !unavailable.contains(ObjectIdentifier(editor)) {
+                if try await !saveBeforeClosing(editor) { unavailable.insert(ObjectIdentifier(editor)) }
             }
-            guard activeDownloads.isEmpty else {
+            guard !downloadsInProgress else {
                 cancelQuit("Conclua ou cancele o download antes de encerrar.")
                 return
             }
-            unloading = Set(windows.map { ObjectIdentifier($0.web) })
-            if unloading.isEmpty { stopServices() }
-            else {
-                let blank = URLRequest(url: URL(string: "about:blank")!)
-                for editor in windows { editor.web.load(blank) }
+            if windows.contains(where: { $0.document != nil && ($0.contentTerminated || unavailable.contains(ObjectIdentifier($0))) }) {
+                guard confirmInterruptedClose(allWindows: true) else { cancelQuit(); return }
+                preserveServicesAfterInterruptedClose = true
             }
+            for _ in pendingFiles { NSApp.reply(toOpenOrPrint: .failure) }
+            pendingFiles.removeAll()
+            for editor in windows { editor.window.close() }
+            if preserveServicesAfterInterruptedClose { finishQuit() }
+            else { stopServices() }
         } catch {
             cancelQuit(javaScriptMessage(error))
-        }
-    }
-
-    private func unloaded(_ web: WKWebView) {
-        if unloading.remove(ObjectIdentifier(web)) != nil && unloading.isEmpty {
-            stopServices()
         }
     }
 
@@ -477,14 +542,17 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 // this application open or authorizes starting services again.
                 NSLog("ONLYOFFICE: aplicativo encerrado; parada dos serviços não confirmada: %@", error)
             }
-            self.allowTermination = true
-            NSApp.reply(toApplicationShouldTerminate: true)
+            self.finishQuit()
         }
+    }
+
+    private func finishQuit() {
+        allowTermination = true
+        NSApp.reply(toApplicationShouldTerminate: true)
     }
 
     private func cancelQuit(_ message: String? = nil) {
         quitting = false
-        unloading.removeAll()
         for editor in editors { lock(editor, false) }
         NSApp.reply(toApplicationShouldTerminate: false)
         if let message { alert("Não foi possível encerrar o ONLYOFFICE", message) }
@@ -535,8 +603,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if quitting && webView.url?.absoluteString == "about:blank" { unloaded(webView) }
-        else if let url = webView.url, matchesOrigin(url, origin), loading?.window === webView.window {
+        if let url = webView.url, matchesOrigin(url, origin), loading?.window === webView.window {
             loading?.removeFromSuperview()
         }
     }
@@ -544,11 +611,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard !quitting, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
               matchesOrigin(url, origin), url.path == "/",
-              let source = editors.first(where: { $0.web === message.webView }), !source.closing else { return }
+              let source = editors.first(where: { $0.web === message.webView }) else { return }
         if message.name == "desktopReady" {
+            source.hasLoadedBridge = true
             source.ready = true
             openPendingFiles()
-        } else if message.name == "desktopOpen", let opened = message.body as? [String: Any] {
+        } else if !source.closing, message.name == "desktopOpen", let opened = message.body as? [String: Any] {
             do { try showDocument(opened, from: source) }
             catch { alert("Não foi possível abrir o arquivo", error.localizedDescription) }
         }
@@ -567,19 +635,22 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code == NSURLErrorCancelled { return }
-        if quitting {
-            if unloading.contains(ObjectIdentifier(webView)) {
-                webView.window?.close()
-                unloaded(webView)
-            } else { cancelQuit(error.localizedDescription) }
-        } else {
+        if !quitting && editors.contains(where: { $0.web === webView && !$0.closing }) {
             if loading?.window === webView.window { loading?.removeFromSuperview() }
             alert("Não foi possível abrir o editor", error.localizedDescription)
         }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        alert("O processo da interface foi interrompido", "O editor não foi recarregado automaticamente. Preserve as recuperações locais antes de reabrir o documento.")
+        guard let editor = editors.first(where: { $0.web === webView }), !editor.contentTerminated else { return }
+        editor.contentTerminated = true
+        editor.ready = false
+        let replies = editor.scriptReplies
+        editor.scriptReplies.removeAll()
+        for reply in replies.values { reply.resume(throwing: WindowError("O processo da interface foi interrompido.")) }
+        if !editor.closing && !quitting {
+            alert("O processo da interface foi interrompido", "Você pode fechar esta janela ou encerrar pelo menu do aplicativo.")
+        }
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
@@ -644,7 +715,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     func downloadDidFinish(_ download: WKDownload) {
-        commitDownload(ObjectIdentifier(download))
+        let id = ObjectIdentifier(download)
+        guard downloads[id] != nil else {
+            activeDownloads.removeValue(forKey: id)
+            return
+        }
+        commitDownload(id)
     }
 
     private func commitDownload(_ id: ObjectIdentifier) {

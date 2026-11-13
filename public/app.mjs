@@ -23,12 +23,22 @@ function message(text = '') {
   document.body.classList.toggle('has-message', Boolean(text));
 }
 async function api(path, body) {
-  const response = await fetch(`/api/${path}`, body === undefined ? {} : {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
-  });
-  const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.message || 'Falha no serviço local.'), { code: result.error });
-  return result;
+  const operation = path.split('?')[0].split('/').at(-1);
+  const timeout = ['config', 'state', 'dirty', 'save'].includes(operation) ? 20000 : path === 'open' ? 120000 : null;
+  const signal = timeout ? AbortSignal.timeout(timeout) : undefined;
+  try {
+    const response = await fetch(`/api/${path}`, {
+      signal, ...(body === undefined ? {} : {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw Object.assign(new Error(result.message || 'Falha no serviço local.'), { code: result.error });
+    return result;
+  } catch (error) {
+    if (signal?.aborted) throw new Error('O serviço local demorou a responder. Tente novamente.');
+    throw error;
+  }
 }
 function status(text, kind) {
   element('status').textContent = text;
@@ -97,10 +107,15 @@ function scheduleSave() {
     }
   }, 2000);
 }
+function closeReady() {
+  if (!id) return true;
+  if (!state) return Boolean(reopenError && !editor);
+  return Boolean(documentReady || recoveryCopied || reopenError);
+}
 async function prepareToLeave() {
   if (pdfExportStatus === 'waiting') throw new Error('Aguarde a exportação do PDF antes de fechar.');
   if (templateBusy) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
-  if (id && (!state || (!documentReady && !recoveryCopied && !reopenError))) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
+  if (!closeReady()) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
   if (id && (cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving)) await saveOriginal();
   if (state?.error && !recoveryCopied) throw new Error(state.error.message);
   if (state?.pending || state?.saving || cacheDirty || unregisteredChanges) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
@@ -158,7 +173,13 @@ element('recover').onclick = action(async () => {
   } while (Date.now() < deadline);
   if (state.recoveryVersion < state.version || state.saving) throw new Error('Ainda não foi possível obter todas as alterações. Mantenha o editor aberto e tente novamente.');
   const copied = await api(`documents/${id}/recover`, {});
-  if (copied.path) { recoveryCopied = true; message(`Cópia de recuperação salva em:\n${copied.path}\nO original foi preservado.`); }
+  if (copied.path) {
+    if (!cacheDirty && !unregisteredChanges && copied.state?.version >= state.version) {
+      recoveryCopied = true;
+      render(copied.state);
+    }
+    message(`Cópia de recuperação salva em:\n${copied.path}\nO original foi preservado.`);
+  }
 });
 element('path-form').onsubmit = async event => {
   event.preventDefault();
@@ -376,7 +397,7 @@ window.addEventListener('message', event => {
 
 window.onlyofficeDesktop = Object.freeze({
   getCloseState: () => ({
-    ready: !id || Boolean(state && (documentReady || recoveryCopied || reopenError)),
+    ready: closeReady(),
     pending: Boolean(cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving || state?.error && !recoveryCopied),
     busy: templateBusy || choosing || pdfExportStatus === 'waiting',
   }),
@@ -441,7 +462,12 @@ if (!id) {
           reopenError = error.message;
           message(reopenError);
         }),
-        onError: event => message(`O editor informou um erro: ${event.data?.errorDescription || event.data?.errorCode || 'verifique a conexão local'}. O original foi preservado.`),
+        onError: event => {
+          const detail = `O editor informou um erro: ${event.data?.errorDescription || event.data?.errorCode || 'verifique a conexão local'}. O original foi preservado.`;
+          // The native editor reports critical errors here and sends warnings separately.
+          if (!documentReady) reopenError = detail;
+          message(detail);
+        },
       };
       editor = new DocsAPI.DocEditor('editor', config);
     };
@@ -451,7 +477,17 @@ if (!id) {
     element('save').hidden = false;
     const script = document.createElement('script');
     script.src = `${configured.engineOrigin}/web-apps/apps/api/documents/api.js`;
-    await new Promise((resolve, reject) => { script.onload = resolve; script.onerror = () => reject(new Error('O motor do ONLYOFFICE não está disponível.')); document.head.append(script); });
+    await new Promise((resolve, reject) => {
+      const failed = () => {
+        clearTimeout(timeout);
+        script.remove();
+        reject(new Error('O motor do ONLYOFFICE não está disponível.'));
+      };
+      const timeout = setTimeout(failed, 20000);
+      script.onload = () => { clearTimeout(timeout); resolve(); };
+      script.onerror = failed;
+      document.head.append(script);
+    });
     await initializeEditor(configured);
     setInterval(() => {
       refresh().then(() => {
@@ -461,11 +497,12 @@ if (!id) {
       }).catch(() => { connectionError = true; status('Sem confirmação do serviço local', 'error'); message('Sem confirmação do serviço local. Mantenha o editor aberto e reinicie a ponte antes de sair.'); });
     }, 3000);
   } catch (error) {
+    reopenError = error.message;
     try {
       render(await api(`documents/${id}/state`));
       element('recover').hidden = !state.recovery;
       status('Original indisponível', 'error');
     } catch {}
-    message(error.message);
+    message(reopenError);
   }
 }

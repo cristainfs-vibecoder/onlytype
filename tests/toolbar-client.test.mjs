@@ -21,7 +21,7 @@ test('a Finder error survives healthy polling until a successful retry', async (
   };
   await runInNewContext(`(async () => { ${source}\n})()`, {
     document, URL, location: { href: 'http://localhost/?document=original' },
-    window: { addEventListener() {} },
+    window: { addEventListener() {} }, AbortSignal,
     DocsAPI: { DocEditor: class {} },
     setInterval: callback => { polling = callback; }, setTimeout, clearTimeout,
     fetch: async path => {
