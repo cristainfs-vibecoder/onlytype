@@ -13,6 +13,8 @@ test('the file screen serves local Quill styles, icons and fonts without exposin
   context.after(() => new Promise(resolve => app.server.close(resolve)));
   const assets = [
     ['/theme.js', 'text/javascript', 'localStorage'],
+    ['/document-session.mjs', 'text/javascript', 'downloadAs'],
+    ['/document-workspace.mjs', 'text/javascript', 'DocumentWorkspace'],
     ['/components/quill/design-system.css', 'text/css', '--ui-accent'],
     ['/components/quill/components.css', 'text/css', '.ui-button'],
     ['/components/quill/icons.svg', 'image/svg+xml', '<symbol'],

@@ -93,16 +93,27 @@ function installPdfTocUpdate() {
   document.addEventListener('load', onSdkLoad, true);
 }
 
+function notifyDocumentFocus() {
+  if (window.parent === window) return;
+  const origin = new URLSearchParams(location.search).get('parentOrigin');
+  if (!origin) return;
+  const notify = () => window.parent.postMessage({ type: 'onlyoffice-document-focus' }, origin);
+  window.addEventListener('focus', notify);
+  document.addEventListener('pointerdown', notify, { capture: true, passive: true });
+}
+
 export function patchHeader(source) {
   const anchor = '</head>';
   if (source.split(anchor).length !== 2) throw new Error('Cabeçalho incompatível; nenhuma adaptação aproximada foi aplicada.');
-  // Preserve the occupied space so the native search control does not move.
   return source.replace(anchor, `<style id="onlyoffice-local-header">
 [data-layout-name="header-editMode"],
 [data-layout-name="header-user"],
 #slot-btn-back { visibility: hidden !important; }
+.toolbar .box-tabs .extra.left .logo,
+.toolbar .box-tabs #slot-btn-search { display: none !important; }
 </style>
 <script id="onlyoffice-local-editor-preferences">(${applyWordPreferences.toString()})();</script>
+<script id="onlyoffice-local-document-focus">(${notifyDocumentFocus.toString()})();</script>
 <script id="onlyoffice-local-pdf-toc">(${installPdfTocUpdate.toString()})();</script>
 ${anchor}`);
 }
