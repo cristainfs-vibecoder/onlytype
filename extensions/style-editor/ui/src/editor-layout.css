@@ -113,3 +113,7 @@
   .sd-dialog.sd-editorial .sd-actions { padding-inline:16px; }
   .sd-dialog.sd-editorial .sd-actions>.ui-button { width:88px; flex-basis:88px; }
 }
+
+.sd-last-line .sd-last-line-invalid .numeric-stepper { border-color: var(--ui-danger); }
+.sd-last-line .sd-field-error { margin: 0; line-height: 14px; font-size: 11px; }
+.sd-last-line .sd-last-line-error-row { min-height: 14px; }

@@ -4,6 +4,7 @@ import { AppSelect, NumericStepper, Toggle } from './shared/components/ui.jsx';
 import { NumberField } from './shared/components/InspectorFields.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyContext } from './shared/components/PropertyContext.jsx';
+import { lastLineProfile, encodeLastLineProfile, lastLineError } from './last-line-profile.js';
 
 function ParagraphSpacing({ side, label, state, onChange, unit, disabled = false }) {
   const path = 'Spacing.' + side;
@@ -19,7 +20,32 @@ function ParagraphSpacing({ side, label, state, onChange, unit, disabled = false
   </PropertyContext>;
 }
 
-export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onStyleRuleChange, spacingRule, spacingRuleState, onSpacingRuleChange, section = 'all', spacingUnit = generalMeasurementUnit(typeof window === 'undefined' ? null : window.parent) }) {
+function LastLinePanel({ value, draft, onChange }) {
+  const profile = draft || lastLineProfile(value);
+  const disabled = value === undefined;
+  const error = lastLineError(profile);
+  const fields = [
+    ['words', 'Máximo de palavras na última linha', '', 1, 999],
+    ['min', 'Redução mínima entre caracteres', 'pt', .1, 20],
+    ['max', 'Redução máxima entre caracteres', 'pt', .1, 20],
+  ];
+  const change = patch => onChange({ ...profile, ...patch });
+  return <Island title="Última linha" className="sd-last-line">
+    <Toggle label="Ajustar última linha" disabled={disabled} value={profile.enabled} onValueChange={enabled => change({ enabled })} />
+    {fields.map(([key, label, unit, min, max]) => {
+      const scale = unit ? 10 : 1;
+      const invalid = key === 'min' && Boolean(error);
+      return <PropertyRow key={key} label={label} className={invalid ? 'sd-last-line-invalid' : ''}>
+        <NumericStepper label={label} value={profile[key] / scale} unit={unit} min={min} max={max} step={1 / scale} snapToStep
+          disabled={disabled || !profile.enabled} invalid={invalid} describedBy={invalid ? 'sd-last-line-error' : undefined}
+          onValueChange={value => change({ [key]: Math.round(value * scale) })} />
+      </PropertyRow>;
+    })}
+    {error && <PropertyRow label="" className="sd-last-line-error-row"><p id="sd-last-line-error" className="sd-field-error" role="alert">{error}</p></PropertyRow>}
+  </Island>;
+}
+
+export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onStyleRuleChange, spacingRule, spacingRuleState, onSpacingRuleChange, lastLineDraft, onLastLineChange, section = 'all', spacingUnit = generalMeasurementUnit(typeof window === 'undefined' ? null : window.parent) }) {
   if (!state) return <p className="sd-info">As propriedades nativas de parágrafo não estão disponíveis nesta versão.</p>;
   const update = patch => onChange({ paragraphNative: patch });
   const field = (path, label, children) => <PropertyContext allowParagraph label={label} source={state.sources[path]} inheritedSource={state.inheritedSources[path]} onInherit={() => update({ [path]: null })}>{children}</PropertyContext>;
@@ -50,6 +76,9 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
       </Island>
     </>}
     {show('optical') && <Island title="Alinhamento óptico">{composition('OpticalMarginAlignment', 'Alinhamento óptico')}</Island>}
-    {show('justification') && <Island title="Composição global">{composition('ParagraphComposer', 'Composição global')}</Island>}
+    {show('justification') && <>
+      <Island title="Composição global">{composition('ParagraphComposer', 'Composição global')}</Island>
+      <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />
+    </>}
   </div>;
 }

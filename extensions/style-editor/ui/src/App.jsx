@@ -16,6 +16,7 @@ import { GeneralPanel } from './GeneralPanel.jsx';
 import { FontPanel } from './FontPanel.jsx';
 import { LanguagePanel } from './LanguagePanel.jsx';
 import { ParagraphPanel } from './ParagraphPanel.jsx';
+import { lastLineProfile, encodeLastLineProfile, lastLineError } from './last-line-profile.js';
 import { TabsPanel } from './TabsPanel.jsx';
 import { pointToMM, mmToPoints } from './paragraph-properties.js';
 import { tabState, prepareTabForm, removeTabChanges, inheritTabChanges } from './tabs-state.js';
@@ -106,6 +107,17 @@ function App({ initial }) {
   const creatingStyle = Boolean(draft.newStyle || draft.copy);
   const editingType = draft.type || snapshot.type;
   const paragraph = editingType === 'paragraph';
+  const lastLineValue = draft.paragraphNative?.LastLineAdjustment;
+  const lastLineDraft = lastLineValue === undefined ? undefined : lastLineProfile(lastLineValue);
+  const lastLineValidation = lastLineDraft ? lastLineError(lastLineDraft) : '';
+  const previewChanges = changes => {
+    if (!lastLineValidation) return changes;
+    const { LastLineAdjustment, ...rest } = changes.paragraphNative;
+    const safe = { ...changes };
+    if (Object.keys(rest).length) safe.paragraphNative = rest;
+    else delete safe.paragraphNative;
+    return safe;
+  };
   const compose = changes => {
     const prepared = readStyleData(window.parent, window.writeStyle, { ...scopeFor(snapshot, changes, editingType), stylePreview: true });
     const scene = createNativePreviewScene(window.parent, prepared, { contextStyleId: snapshot.paragraphContext?.id });
@@ -113,9 +125,10 @@ function App({ initial }) {
   };
   const composition = useMemo(() => {
     try {
-      return Object.keys(draft).length ? compose(draft) : { snapshot };
+      const changes = previewChanges(draft);
+      return Object.keys(changes).length ? compose(changes) : { snapshot };
     } catch (error) { return { error: error.message }; }
-  }, [snapshot, draft, editingType]);
+  }, [snapshot, draft, editingType, lastLineValidation]);
   const tabFoundation = useMemo(() => {
     if (!draft.tabChanges || composition.error) return composition.snapshot?.nativeTabs;
     try { const { tabChanges, ...changes } = draft; return compose(changes).snapshot.nativeTabs; }
@@ -229,7 +242,7 @@ function App({ initial }) {
     finally { setBusy(false); }
   };
   const apply = async finish => {
-    if (busy) return;
+    if (busy || lastLineValidation) return;
     if (!dirty) { if (finish) close(); return; }
     if (renameError) { setMessage(renameError); setActive('general'); return; }
     setBusy(true);
@@ -312,7 +325,7 @@ function App({ initial }) {
     updateMany({ type, copy: !draft.newStyle, name: creatingStyle ? draft.name : '', base: null }); setNumbering(null); setLevelForm(emptyLevelForm());
   };
   const previewRequest = useMemo(() => {
-    try { return { ...(!tabPending && !levelForm.pending ? { prepared: composition.prepared } : {}), scope: { ...scopeFor(snapshot, pendingChanges(), editingType), stylePreview: true } }; }
+    try { return { ...(!tabPending && !levelForm.pending ? { prepared: composition.prepared } : {}), scope: { ...scopeFor(snapshot, previewChanges(pendingChanges()), editingType), stylePreview: true } }; }
     catch (error) { return { error: error.message }; }
   }, [snapshot, draft, composition, tabPending, tabPosition, tabDraft, levelForm, levelRead, selectedList?.id, selectedLevel, editingLevel]);
   const inheritedOwner = editingSnapshot.catalog.find(item => item.id === editingSnapshot.base);
@@ -349,7 +362,7 @@ function App({ initial }) {
                 {editingType === 'table' && <TablePanel state={editingSnapshot.nativeTable} fonts={fontNames} themeColors={editingSnapshot.themeColors} onChange={updateMany} section="color" area={tableArea} onAreaChange={setTableArea} />}
               </>}
               {active === 'case' && <><fieldset className="sd-fieldset" disabled={markerFontOpen || editingType === 'numbering'}>{font('case')}</fieldset>{['paragraph', 'numbering'].includes(editingType) && marker('case')}{!markerFontOpen && <Island title="Transformar texto selecionado"><p className="sd-info">Altera os caracteres selecionados e fecha esta janela. Não é uma propriedade do estilo.</p><PropertyRow label="Transformação"><AppSelect label="Transformação do texto selecionado" value="" disabled={dirty || creatingStyle || busy} options={[{value:'',label:'Escolher transformação',disabled:true},...textCaseOptions]} onValueChange={value=>{try{changeSelectedTextCase(window.parent,value);close();}catch(error){setMessage(error.message);}}} /></PropertyRow></Island>}</>}
-              {['spacing', 'flow', 'optical', 'justification'].includes(active) && <ParagraphPanel section={active} state={nativeParagraphState} onChange={updateMany} spacingRuleState={editingSnapshot.noSpacingAfterState} spacingRule={snapshot.noSpacingAfterSupported ? Boolean(value('noSpacingAfter')) : undefined} onSpacingRuleChange={next => update('noSpacingAfter', next)} styleRuleState={editingSnapshot.noIndentAfterState} styleRule={snapshot.noIndentAfterSupported ? Boolean(value('noIndentAfter')) : undefined} onStyleRuleChange={next => update('noIndentAfter', next)} />}
+              {['spacing', 'flow', 'optical', 'justification'].includes(active) && <ParagraphPanel section={active} state={nativeParagraphState} onChange={updateMany} lastLineDraft={lastLineDraft} onLastLineChange={profile => updateMany({ paragraphNative: { LastLineAdjustment: encodeLastLineProfile(profile) } })} spacingRuleState={editingSnapshot.noSpacingAfterState} spacingRule={snapshot.noSpacingAfterSupported ? Boolean(value('noSpacingAfter')) : undefined} onSpacingRuleChange={next => update('noSpacingAfter', next)} styleRuleState={editingSnapshot.noIndentAfterState} styleRule={snapshot.noIndentAfterSupported ? Boolean(value('noIndentAfter')) : undefined} onStyleRuleChange={next => update('noIndentAfter', next)} />}
               {active === 'tabs' && <TabsPanel snapshot={editingSnapshot.nativeTabs} state={nativeTabState} selectedPosition={tabPosition} editor={tabDraft} pending={tabPending} onSelect={selectTab} onEditorChange={patch => { setTabDraft(current => ({ ...current, ...patch })); setTabPending(true); }} onConfirm={() => addTab()} onAdd={() => addTab(true)} onNew={newTab} onRemove={removeTab} onRestore={restoreTab} onRestoreAll={() => { update('tabChanges', [{ action: 'inheritAll' }]); setTabPosition(null); setTabPending(false); }} onRemoveAll={() => { update('tabChanges', nativeTabState.values.reduce((operations, row) => removeTabChanges(editingSnapshot.nativeTabs, operations, row), draft.tabChanges || [])); setTabPosition(null); setTabPending(false); }} />}
               {active === 'borders' && <BorderPanel state={nativeParagraphState} themeColors={editingSnapshot.themeColors} onChange={updateMany} page="borders" side={borderSide} onSideChange={setBorderSide} />}
               {active === 'numbering' && (numbering ? <ListEditor {...listProps} /> : <p className="sd-info">Carregando listas…</p>)}
@@ -363,7 +376,7 @@ function App({ initial }) {
         <div className="sd-preview-column"><NativePreview numberingKind={numberingKind(selectedList,draft.numbering?.levelChanges)} markerFont={markerFontOpen || active === 'numbering-font'} fontSection={fontSection} request={previewRequest} active={previewPage} snapshot={snapshot} type={editingType} numberingId={selectedList?.id} selectedLevel={editingLevel} /></div>
       </div>
     </div>
-    {markerFontOpen ? <footer className="document-dialog-actions sd-actions"><span className="sd-status" role="status">{message || composition.error}</span><Button onClick={() => finishMarkerFont(false)}>Cancelar fonte</Button><Button variant="primary" disabled={busy || Boolean(composition.error)} onClick={() => finishMarkerFont(true)}>OK</Button></footer> : <footer className="document-dialog-actions sd-actions"><div className="sd-footer-leading">{active === 'features' && editingType === 'character' && <Button disabled={!inheritanceEnabled || busy || !fontResourceTags} title="Restaura os recursos oferecidos e as ligaturas herdadas." onClick={() => updateMany(inheritEditableFeatures(nativeTextState.own.FontFeatures, fontResourceTags))}><ArrowUndoRegular aria-hidden="true" />Herdar recursos</Button>}</div><span className="sd-status" role="status">{busy ? 'Aguarde…' : message || renameError || (dirty ? 'Alterações pendentes' : 'Sem alterações')}</span><Button aria-disabled={busy} onClick={() => { if (!busy) close(); }}>Cancelar</Button><Button aria-disabled={busy || !dirty || Boolean(renameError)} onClick={() => apply(false)}>Aplicar</Button><Button variant="primary" aria-disabled={busy || Boolean(renameError)} onClick={() => apply(true)}>OK</Button></footer>}
+    {markerFontOpen ? <footer className="document-dialog-actions sd-actions"><span className="sd-status" role="status">{message || composition.error}</span><Button onClick={() => finishMarkerFont(false)}>Cancelar fonte</Button><Button variant="primary" disabled={busy || Boolean(composition.error)} onClick={() => finishMarkerFont(true)}>OK</Button></footer> : <footer className="document-dialog-actions sd-actions"><div className="sd-footer-leading">{active === 'features' && editingType === 'character' && <Button disabled={!inheritanceEnabled || busy || !fontResourceTags} title="Restaura os recursos oferecidos e as ligaturas herdadas." onClick={() => updateMany(inheritEditableFeatures(nativeTextState.own.FontFeatures, fontResourceTags))}><ArrowUndoRegular aria-hidden="true" />Herdar recursos</Button>}</div><span className="sd-status" role="status">{busy ? 'Aguarde…' : message || renameError || (dirty ? 'Alterações pendentes' : 'Sem alterações')}</span><Button aria-disabled={busy} onClick={() => { if (!busy) close(); }}>Cancelar</Button><Button aria-disabled={busy || !dirty || Boolean(renameError || lastLineValidation)} onClick={() => apply(false)}>Aplicar</Button><Button variant="primary" aria-disabled={busy || Boolean(renameError || lastLineValidation)} onClick={() => apply(true)}>OK</Button></footer>}
     </Dialog.Popup>
     </Dialog.Portal>
   </Dialog.Root></InheritanceScope>;

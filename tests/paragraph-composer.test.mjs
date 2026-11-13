@@ -67,18 +67,19 @@ test('legacy metadata does not become a live global layout switch',()=>{
 test('whole-paragraph composition bypasses only the incompatible native fast-range path',async()=>{
  const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js',import.meta.url),'utf8');
  const start=source.indexOf('Paragraph.prototype.RecalculateFastRunRange = function(');const end=source.indexOf('\nParagraph.prototype.',start+1);
- const cx={AscWord:{ParagraphComposer:{active:()=>true}}};
+ const cx={AscWord:{LastLineAdjustment:{needsWholeParagraph:()=>false},ParagraphComposer:{active:()=>true}}};
  const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.RecalculateFastRunRange',cx);
- assert.equal(fn.call({get Pages(){throw Error('A local range is not sufficient for a paragraph-wide plan');}},{}),-1);
+ assert.equal(fn.call({Get_CompiledPr2:()=>({ParaPr:{}}),get Pages(){throw Error('A local range is not sufficient for a paragraph-wide plan');}},{}),-1);
 });
 
 
 test('native dictionary completion invalidates paragraph plans before new opportunities are used',async()=>{
  const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph.js',import.meta.url),'utf8');
  const start=source.indexOf('Paragraph.prototype.NeedHyphenateText = function()');const end=source.indexOf('\nParagraph.prototype.',start+1);let invalidated=0;
- const cx={AscWord:{ParagraphComposer:{invalidate:()=>invalidated++}}};
+ let lastLineInvalidated=0;
+ const cx={AscWord:{LastLineAdjustment:{invalidate:()=>lastLineInvalidated++},ParagraphComposer:{invalidate:()=>invalidated++}}};
  const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.NeedHyphenateText',cx);
- fn.call({RecalcInfo:{NeedHyphenateText(){}}});assert.equal(invalidated,1);
+ fn.call({RecalcInfo:{NeedHyphenateText(){}}});assert.equal(invalidated,1);assert.equal(lastLineInvalidated,1);
 });
 
 test('native planner agrees with exhaustive partitions on independently scored small paragraphs',()=>{
@@ -143,9 +144,9 @@ test('very long hyphenated words do not eagerly shape every pair of internal opp
 test('an invalidated composed paragraph restarts native recalculation at its first page',async()=>{
  const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph.js',import.meta.url),'utf8');
  const start=source.indexOf('Paragraph.prototype.Refresh_RecalcData2 = function(CurPage)');const end=source.indexOf('\nParagraph.prototype.',start+1);
- let page=null;const cx={AscWord:{ParagraphComposer:{invalidate:()=>true,active:()=>true}}};
+ let page=null;const cx={AscWord:{LastLineAdjustment:{invalidate(){},needsWholeParagraph:()=>false},ParagraphComposer:{invalidate:()=>true,active:()=>true}}};
  const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.Refresh_RecalcData2',cx);
- fn.call({Parent:{Refresh_RecalcData2:(i,p)=>page=p},Index:0,GetRelativePage:p=>p},3);assert.equal(page,0);
+ fn.call({Get_CompiledPr2:()=>({ParaPr:{}}),Parent:{Refresh_RecalcData2:(i,p)=>page=p},Index:0,GetRelativePage:p=>p},3);assert.equal(page,0);
 });
 
 
