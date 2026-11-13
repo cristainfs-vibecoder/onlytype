@@ -55,8 +55,3 @@ export function featureOptions(feature, own, inherited) {
   if (current != null && !options.some(option => option.value === String(current))) options.push({ value: String(current), label: `Alternativa ${current}` });
   return options;
 }
-
-export function featureToggleValue(feature, current) {
-  const binary = (feature.options || []).every(option => option.value === 0 || option.value === 1);
-  return binary && (current === 0 || current === 1) ? current === 1 : undefined;
-}

@@ -1083,3 +1083,9 @@ A validação cobre o corpo justificado em coluna única, na versão 10.0.0-169 
 A revisão do PR #16 reproduziu uma diferença com apenas Ajustar última linha ligado. No fim da página, o limite inferior podia coincidir após ganhar uma linha, e o parágrafo seguinte mantinha seu número antigo. O ajuste isolado agora passa pelas mesmas verificações de recomposição e contagem de linhas. Na repetição, a numeração do parágrafo seguinte coincidiu com o recálculo integral.
 
 Com os três recursos ligados, a repetição comparou seis casos em Minion 3 e confirmou quebras, posições e larguras visíveis dos glifos, Desfazer e Refazer. Em edições de altura estável, as medianas sem/com atualização local foram 68,50/2,45 ms na página 1, 36,50/2,35 ms na página 10 e 4,05/1,90 ms na página 20. Quando a edição ganhou uma linha nas páginas 1 ou 10, o editor repaginou. A revisão corrigida do SDK é `be84539643c9be2d979ade22b886a1501d363ea44b7a5799cebd6cb8bbd76974`.
+
+### Avançado no editor de estilos — 13/11/2026
+
+Avançado reúne Composição de parágrafo, Alinhamento ótico e Última linha. Os dois primeiros controles usam os interruptores e as propriedades nativas existentes, com Ativar ou Desativar conforme o estado. Os recursos OpenType que usam seletor mantêm o mesmo controle após a escolha de um valor.
+
+Na amostra fictícia, a janela `a21536965b706cdd` abriu pelo menu da galeria. Os interruptores alternaram o rótulo, e Frações continuou no seletor ao passar por Ativado e Desativado. Em Última linha, o mínimo de 0,4 pt e o máximo de 0,3 pt bloquearam Aplicar e OK. Ao igualar os valores, ambos voltaram a ficar disponíveis.

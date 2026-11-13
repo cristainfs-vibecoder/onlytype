@@ -53,7 +53,13 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
   const indent = (path, label) => field(path, label, <NumberField label={label} value={mmToPoints(state.values[path] ?? 0)} min={-1584} max={1584} step={.5} onValueChange={next => update({ [path]: next * pointToMM })} />);
   const rule = state.values['Spacing.LineRule'] ?? 1;
   const show = name => section === 'all' || section === name;
-  const composition = (path, label) => field(path, label, <div title={path in state.values ? (path === 'ParagraphComposer' ? 'Otimiza as quebras de linha e a distribuição dos espaços entre palavras em conjunto.' : 'Ajusta opticamente as margens, independentemente da composição global.') : 'Recurso indisponível ou configuração do documento incompatível com esta versão.'}><Toggle label={label} value={Boolean(state.values[path])} disabled={!(path in state.values)} onValueChange={next => update({ [path]: next })} /></div>);
+  const composition = (path, label, help) => {
+    const value = Boolean(state.values[path]);
+    const disabled = !(path in state.values);
+    return field(path, label, <div title={disabled ? 'Recurso indisponível ou configuração do documento incompatível com esta versão.' : help}>
+      <Toggle label={value ? 'Desativar' : 'Ativar'} labelText={label} value={value} disabled={disabled} onValueChange={next => update({ [path]: next })} />
+    </div>);
+  };
   return <div className="sd-paragraph-sections">
     {show('spacing') && <>
       <Island title="Alinhamento e entrelinha">
@@ -75,9 +81,9 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
         {spacingRule !== undefined && <PropertyContext allowParagraph label="Ignorar espaçamento seguinte" source={spacingRuleState?.source} inheritedSource={spacingRuleState?.inheritedSource} onInherit={() => onSpacingRuleChange(null)}><div title="Ignora o espaço depois deste parágrafo e antes do próximo, preservando as medidas configuradas."><Toggle label="Ignorar espaçamento seguinte" value={spacingRule} onValueChange={onSpacingRuleChange} /></div></PropertyContext>}
       </Island>
     </>}
-    {show('optical') && <Island title="Alinhamento óptico">{composition('OpticalMarginAlignment', 'Alinhamento óptico')}</Island>}
-    {show('justification') && <>
-      <Island title="Composição global">{composition('ParagraphComposer', 'Composição global')}</Island>
+    {show('advanced') && <>
+      <Island title="Composição de parágrafo">{composition('ParagraphComposer', 'Composição de parágrafo', 'Otimiza as quebras de linha e a distribuição dos espaços entre palavras em conjunto.')}</Island>
+      <Island title="Alinhamento ótico">{composition('OpticalMarginAlignment', 'Alinhamento ótico', 'Ajusta opticamente as margens, independentemente da composição de parágrafo.')}</Island>
       <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />
     </>}
   </div>;

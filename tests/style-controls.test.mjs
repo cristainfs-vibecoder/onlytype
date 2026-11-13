@@ -55,8 +55,8 @@ test('the style dialog content leaves theme and close controls to the native edi
   const primary = numbered.match(/aria-label="Formatação do estilo"[\s\S]*?<\/nav>/)[0];
   assert.equal((primary.match(/<h3 role="presentation"/g) || []).length, 3, 'visual group headings are presentational inside the tablist');
   const tabIds = [...primary.matchAll(/id="tab-([^" ]+)"/g)].map(match => match[1]);
-  assert.deepEqual(tabIds, ['general', 'font', 'effects', 'color', 'optical', 'position', 'language', 'case', 'features', 'spacing', 'flow', 'tabs', 'borders', 'justification', 'numbering', 'numbering-font', 'table']);
-  for (const id of ['font', 'effects', 'optical', 'position', 'language', 'features', 'spacing', 'flow', 'tabs', 'borders', 'justification', 'table']) assert.match(primary, new RegExp('id="tab-' + id + '"[^>]*disabled=""'));
+  assert.deepEqual(tabIds, ['general', 'font', 'effects', 'color', 'position', 'language', 'case', 'features', 'spacing', 'flow', 'tabs', 'borders', 'advanced', 'numbering', 'numbering-font', 'table']);
+  for (const id of ['font', 'effects', 'position', 'language', 'features', 'spacing', 'flow', 'tabs', 'borders', 'advanced', 'table']) assert.match(primary, new RegExp('id="tab-' + id + '"[^>]*disabled=""'));
   assert.doesNotMatch(header, />Claro<|>Escuro<|>Voltar</);
   assert.doesNotMatch(numbered, /id="panel-font"/);
   const linked = { ...initial, linked: true, inheritanceCapabilities: { nativeReset: true }, nativeText: { values: { FontSize: 12, 'RFonts.Ascii': { name: 'Arial' }, 'RFonts.HAnsi': { name: 'Arial' }, 'Lang.Val': 1046 }, own: {}, inherited: {}, sources: {}, inheritedSources: {} } };
