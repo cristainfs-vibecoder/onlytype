@@ -96,21 +96,32 @@ test('an unexpected successful shutdown response cannot authorize stopping the m
   assert.equal(commands, 0);
 });
 
-test('the native shutdown command waits for an ongoing font sync before stopping services', async t => {
-  const f = await fixture(t, 409, count => count < 3
-    ? { status: 409, body: { error: 'FONT_SYNC_ACTIVE', message: 'Aguarde as fontes.' } }
-    : { status: 200, body: { stopped: true } });
+async function runStopCommand(f) {
   await mkdir(join(f.root, 'scripts'));
   await mkdir(join(f.root, 'bin'));
   const source = (await readFile(new URL('../scripts/desktop-service.mjs', import.meta.url), 'utf8')).replace("origin: 'http://127.0.0.1:4319'", `origin: '${f.origin}'`);
   const script = join(f.root, 'scripts/desktop-service.mjs');
   await writeFile(script, source);
   await writeFile(join(f.root, 'bin/docker'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });
-  const result = await promisify(execFile)(process.execPath, [await realpath(script), 'stop'], {
+  return promisify(execFile)(process.execPath, [await realpath(script), 'stop'], {
     timeout: 10000, env: { ...process.env, PATH: `${join(f.root, 'bin')}:${process.env.PATH}` },
   });
+}
+
+test('the native shutdown command waits for an ongoing font sync before stopping services', async t => {
+  const f = await fixture(t, 409, count => count < 3
+    ? { status: 409, body: { error: 'FONT_SYNC_ACTIVE', message: 'Aguarde as fontes.' } }
+    : { status: 200, body: { stopped: true } });
+  const result = await runStopCommand(f);
   assert.equal(result.stderr, '');
   assert.equal(f.requests.length, 3, 'A parada só continua após a ponte confirmar que as fontes terminaram');
+});
+
+test('native quit stops retrying promptly when another editor stays connected', async t => {
+  const f = await fixture(t, 409, { error: 'EDITOR_OPEN', message: 'Outro editor está aberto.' });
+  await assert.rejects(runStopCommand(f), { code: 1, stderr: /Outro editor está aberto/ });
+  assert.ok(f.requests.length >= 2, 'Allow native disconnect callbacks to arrive before giving up');
+  assert.ok(f.requests.length <= 5, 'Do not hold the desktop process open for a different editor');
 });
 
 test('desktop shutdown checks promptly after the supervisor releases its PID', async t => {
