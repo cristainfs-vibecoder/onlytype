@@ -1,3 +1,7 @@
+// Native WKWebView can exhaust remote surfaces while copying glyph masks.
+var isMacDesktop = AscCommon.AscBrowser.isMacOs &&
+    !!window.webkit?.messageHandlers?.desktopReady;
+
 // Bounded raster variants only. Font-owned metrics/shaping caches stay native.
 var phaseRasters = new Map(), phaseBytes = 0;
 var phaseStats = { hits: 0, misses: 0, rejected: 0, evictions: 0 };
@@ -29,7 +33,7 @@ function phaseBitmap(font, base, code, px, py) {
     return bitmap;
 }
 AscFonts.GlyphPhaseExperiment = {
-    enabled: true,
+    enabled: !isMacDesktop,
     stats: function() { return {hits:phaseStats.hits,misses:phaseStats.misses,rejected:phaseStats.rejected,evictions:phaseStats.evictions,entries:phaseRasters.size,bytes:phaseBytes}; },
     clear: function() { Array.from(phaseRasters.keys()).forEach(dropPhase); }
 };

@@ -4,6 +4,26 @@ export const hashes = {
   header: '645add8254358f7fe6e11b19e30ca54542d5cc95fa864d0f8c15708f6717a262'
 };
 
+function applyWordPreferences() {
+  // Word 10.0.0-169 reads these native preferences during startup.
+  const values = {
+    'de-settings-unit': '1',
+    'de-quick-access-save': '0',
+    'de-quick-access-print': '0',
+    'de-quick-access-quick-print': '0',
+    'de-quick-access-undo': '1',
+    'de-quick-access-redo': '1',
+    'de-quick-access-download': '1',
+  };
+  try {
+    for (const [key, value] of Object.entries(values)) {
+      if (localStorage.getItem(key) !== value) localStorage.setItem(key, value);
+    }
+  } catch {
+    // The editor can still start when WebKit blocks storage.
+  }
+}
+
 function installPdfTocUpdate() {
   function onSdkLoad(event) {
     const script = event.target;
@@ -82,6 +102,7 @@ export function patchHeader(source) {
 [data-layout-name="header-user"],
 #slot-btn-back { visibility: hidden !important; }
 </style>
+<script id="onlyoffice-local-editor-preferences">(${applyWordPreferences.toString()})();</script>
 <script id="onlyoffice-local-pdf-toc">(${installPdfTocUpdate.toString()})();</script>
 ${anchor}`);
 }
