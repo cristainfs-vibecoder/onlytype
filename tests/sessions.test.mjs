@@ -189,6 +189,24 @@ test('discard refuses stale consent and other editors, preserves the original an
   assert.notEqual((await restarted.open(files.original)).key, key);
 });
 
+test('a save that never gets a callback expires and can be explicitly discarded', async t => {
+  const files = await fixture(t);
+  const { id, key } = files.session;
+  const original = await readFile(files.original);
+  await files.store.dirty(id);
+  const ticket = await files.store.beginSave(id);
+  assert.equal(files.store.status(id).saving, true);
+  await assert.rejects(files.store.discard(id, key, 1), { code: 'UNSAVED' });
+  files.store.get(id).inflight.startedAt -= 60_000;
+  const expired = files.store.status(id);
+  assert.equal(expired.pending, true);
+  assert.equal(expired.saving, false);
+  assert.equal(expired.error.code, 'SAVE_TIMEOUT');
+  assert.equal((await files.store.discard(id, key, 1)).saving, false);
+  await assert.rejects(saved(files, ticket), { code: 'STALE_SESSION' });
+  assert.deepEqual(await readFile(files.original), original);
+});
+
 test('a conflict can preserve newer edits and a recovery copy resolves pending changes', async context => {
   const files = await fixture(context);
   await files.store.dirty(files.session.id);

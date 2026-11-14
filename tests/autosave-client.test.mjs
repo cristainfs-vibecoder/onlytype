@@ -448,6 +448,19 @@ test('closing after failed generation lets the user keep editing or discard with
   }
 });
 
+test('closing after an expired save offers an exit without starting another wait', async () => {
+  const pending = { pending: true, saving: false, version: 2, error: { code: 'SAVE_TIMEOUT', message: 'Editor sem resposta' } };
+  const f = await page({ openEditor: true, confirmDiscard: () => true, respond: (path, { body }) => {
+    if (path.endsWith('/config')) return { ...configured('old-key'), state: pending };
+    assert.ok(path.endsWith('/discard'));
+    assert.equal(body.version, 2);
+    return { pending: false };
+  } });
+  f.editors[0].config.events.onDocumentReady();
+  await f.leave();
+  assert.equal(f.editors[0].destroyed, true);
+});
+
 test('an already scheduled autosave cannot interrupt the recovery destination picker', async () => {
   const pending = { pending: true, saving: false, version: 2, recoveryVersion: 2, recovery: true, error: { code: 'CONFLICT' } };
   let finish;

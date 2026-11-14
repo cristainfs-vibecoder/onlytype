@@ -101,14 +101,15 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
     const operation = (async () => {
       const ticket = await store.beginSave(id);
       if (ticket.reused) return;
+      const { key } = store.get(id);
       try {
-        const result = await engine.forceSave(store.get(id).key, ticket);
+        const result = await engine.forceSave(key, ticket);
         if (result.error === 4) {
           await store.noChanges(id, ticket);
           await agent.confirmCommitted(id).catch(error => console.error(`Registro da API não confirmado (${error.code || 'JOURNAL_FAILED'}); salvamento original preservado.`));
         }
       } catch (error) {
-        await store.commandFailed(id, ticket, error);
+        await store.commandFailed(id, ticket, error, key);
         throw error;
       }
     })();
