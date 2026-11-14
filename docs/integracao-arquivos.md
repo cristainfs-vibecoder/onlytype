@@ -148,7 +148,7 @@ A tela operacional usa esse kit em temas claro e escuro. A linha abaixo do cabe�
 
 A ponte serve somente os caminhos explícitos de CSS, sprite SVG e fonte WOFF2 necessários ao kit; não expõe diretórios nem o catálogo de demonstração. A barra de documento mantém 40 px e as ações nativas da integração, incluindo Salvar original, Mostrar no Finder e Recuperar quando necessário. Sessões, callbacks, salvamento e o motor do ONLYOFFICE mantêm seus contratos. O conceito aprovado está em `Arquivos de trabalho/conceito-quill/`; a conferência desta integração está em `Arquivos de trabalho/interface-quill/`.
 
-A barra usa os controles de janela do AppKit e mantém uma sessão nativa do editor por aba. É possível dividir a área de edição ou mover uma aba para outra janela depois de concluir qualquer gravação pendente. O atalho de download solicita a exportação ao editor da aba ativa e grava a cópia na pasta do original, usando um sufixo numérico quando o nome já existe.
+A barra usa os controles de janela do AppKit e mantém uma sessão nativa do editor por aba. É possível dividir a área de edição ou mover uma aba para outra janela depois de concluir qualquer gravação pendente. O atalho de download solicita a exportação ao editor da aba ativa e grava a cópia na pasta do original, usando um sufixo numérico quando o nome já existe. Abas ocultas sem alterações pendentes suspendem as consultas de estado. A próxima consulta de uma aba é agendada depois de a anterior terminar, preservando a confirmação de gravação em segundo plano.
 
 ## Grade visual de documentos
 
@@ -1180,6 +1180,10 @@ Em um DOCX de 49 páginas, o WebKit registrou falha na alocação de uma superf�
 No app nativo, o motor usa a rasterização padrão dos glifos e pede superfícies em software para as máscaras individuais. A página continua na GPU. A rolagem mantém a pintura por quadro e reaproveita as páginas vizinhas que já têm imagem. O desenho de uma página ainda fora da janela deixa de concorrer com o quadro de rolagem. A grade reconhece o novo par de arquivos do SDK por hash.
 
 Na instância de testes, a revisão `d1f292039042c035a5d0aa67fcb071158a7bd05939bd2f41aade611bb4753223` completou oito passagens pela réplica a 106%, com o painel de estilos aberto. Nos 1.494 intervalos entre callbacks de animação, a mediana foi 17 ms, o percentil 95 foi 19 ms e três intervalos passaram de 33 ms, com máximo de 79 ms. O teste não registrou nova falha gráfica e o usuário validou a rolagem com a roda física. A revisão foi instalada, revertida e reinstalada na instância de testes.
+
+A pinça de dois dedos no WKWebView entrega eventos `gesturestart` e `gesturechange` junto com pulsos de zoom `Ctrl+wheel`. O controlador usa `deltaY` quando um pulso confiável coincide com um evento da pinça no documento. Movimentos pequenos têm ganho unitário e os mais rápidos têm ganho progressivo limitado a 7. Ao soltar ainda em movimento, a distância da inércia depende do último deslocamento e diminui se houver uma pausa. A inércia desacelera ao longo de até 600 ms e cede a uma nova interação. Usa a prévia por quadro e o redesenho final do zoom. A revisão de testes `931bc661a4a6c6755a5df2c2b6a8500a00e9a5793c0fea4e39caf0d3f15435ff` usa o mesmo SDK da produção. O experimento com LinearMouse foi revertido.
+
+A inércia termina ao atingir o limite ou quando o restante não pode alterar o zoom inteiro. O redesenho final fica agendado mesmo se o WebKit suspender os quadros. O controlador aplicado tem SHA-256 `32863ddf492811ac978089d6ac0e8f2a23d97e6a3621a483976da29e57ac429b`.
 
 ### Ícone do aplicativo de produção — 13/11/2026
 
