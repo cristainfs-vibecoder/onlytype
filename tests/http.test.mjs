@@ -55,6 +55,43 @@ test('Finder reveal uses the connected original, requires authentication and doe
   assert.equal((await fetch(`${app.origin}/api/documents/missing/reveal`, { method: 'POST', headers })).status, 404);
 });
 
+test('the download route saves the native PDF beside the original without replacing existing files', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-export-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const original = await docx(root, 'original.docx', 'Documento fictício');
+  const bytes = Buffer.from('%PDF-1.7\nNative export result\n');
+  let requests = 0;
+  const engine = createServer((request, response) => { requests++; response.end(bytes); });
+  await new Promise(resolve => engine.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => engine.close(resolve)));
+  const engineOrigin = `http://127.0.0.1:${engine.address().port}`;
+  const app = await createApp({ root: join(root, 'data'), engineOrigin, jwtSecret: 'engine-secret', secret: 'local-secret' });
+  await app.listen(0);
+  t.after(() => new Promise(resolve => app.server.close(resolve)));
+  const { id, key } = await app.store.open(original);
+  const auth = { authorization: 'Bearer local-secret' };
+  const exportFile = (url, headers = auth) => fetch(`${app.origin}/api/documents/${id}/export`, {
+    method: 'POST', headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ url, format: 'pdf' }),
+  });
+  const file = `${engineOrigin}/cache/files/data/${key}_123/output.pdf/original.pdf?md5=signed`;
+  const before = await readFile(original);
+  await writeFile(join(root, 'original.pdf'), 'preserve existing export');
+  assert.equal((await exportFile(file, {})).status, 401);
+  assert.equal((await exportFile(file.replace(key, 'different'))).status, 400);
+  assert.equal((await exportFile('https://example.com/other.pdf')).status, 400);
+  assert.equal(requests, 0);
+  const result = await exportFile(file);
+  assert.equal(result.status, 200);
+  const { filename, path } = await result.json();
+  assert.equal(filename, 'original (1).pdf');
+  assert.equal(path, join(root, filename));
+  assert.deepEqual(await readFile(path), bytes);
+  assert.equal(await readFile(join(root, 'original.pdf'), 'utf8'), 'preserve existing export');
+  assert.deepEqual(await readFile(original), before);
+  assert.equal(requests, 1);
+});
+
 test('HTTP integration authenticates callbacks and saves bytes in the chosen original', async context => {
   assert.equal(typeof createApp, 'function', 'O serviço HTTP precisa existir');
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-http-'));
@@ -84,6 +121,8 @@ test('HTTP integration authenticates callbacks and saves bytes in the chosen ori
   assert.equal(config.document.permissions.download, true, 'A exportação nativa precisa estar disponível');
   assert.equal(config.editorConfig.customization.uiTheme, 'theme-dark');
   assert.equal(config.editorConfig.customization.unit, 'pt');
+  assert.equal(config.editorConfig.customization.compactHeader, true);
+  assert.equal(config.editorConfig.customization.toolbarHideFileName, true);
   assert.equal(config.document.permissions.print, true);
   const session = app.store.get(id);
   await app.store.dirty(id);

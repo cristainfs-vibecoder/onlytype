@@ -2,11 +2,16 @@ import AppKit
 import WebKit
 
 @MainActor
-final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
+final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
     private final class EditorWindow {
         let window: NSWindow
         let web: WKWebView
         var document: UUID?
+        var documents: Set<UUID> = []
+        var detached = false
+        weak var group: EditorWindow?
+        var dragRegion: CGRect = .zero
+        var loadingBridge: CheckedContinuation<Void, Error>?
         var ready = false
         var hasLoadedBridge = false
         var contentTerminated = false
@@ -20,6 +25,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     private var editors: [EditorWindow] = []
+    private var transfers: Set<UUID> = []
+    private var windowDragMonitor: Any?
     private var statusItem: NSStatusItem!
     private var service: Process?
     private var pendingFiles: [[String]] = []
@@ -57,21 +64,30 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenus()
+        windowDragMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            let handled = MainActor.assumeIsolated { self?.dragWindow(event) ?? false }
+            return handled ? nil : event
+        }
         showWindow(nil)
     }
 
     private func makeWindow() -> EditorWindow {
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(self, name: "desktopReady")
-        configuration.userContentController.add(self, name: "desktopOpen")
+        configuration.userContentController.add(self, name: "desktopWorkspace")
+        configuration.userContentController.add(self, name: "desktopChrome")
+        configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "desktopOpen")
+        configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "desktopTransfer")
         configuration.websiteDataStore = .default()
         let web = WKWebView(frame: .zero, configuration: configuration)
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = false
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.title = appName
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
         window.minSize = NSSize(width: 800, height: 580)
         window.tabbingMode = .disallowed
         window.isReleasedWhenClosed = false
@@ -92,6 +108,22 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         let editor = EditorWindow(window: window, web: web)
         editors.append(editor)
         return editor
+    }
+
+    private func dragWindow(_ event: NSEvent) -> Bool {
+        guard let editor = editors.first(where: { $0.window === event.window }), !editor.closing,
+              !editor.window.styleMask.contains(.fullScreen) else { return false }
+        let point = editor.web.convert(event.locationInWindow, from: nil)
+        let y = editor.web.isFlipped ? point.y : editor.web.bounds.height - point.y
+        guard editor.dragRegion.contains(CGPoint(x: point.x, y: y)) else { return false }
+        if event.clickCount == 2 {
+            switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+            case "Minimize": editor.window.miniaturize(nil)
+            case "None": break
+            default: editor.window.performZoom(nil)
+            }
+        } else { editor.window.performDrag(with: event) }
+        return true
     }
 
     private func buildMenus() {
@@ -115,7 +147,10 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         openFile.target = self
         let fileItem = NSMenuItem(); fileItem.submenu = file; main.insertItem(fileItem, at: 1)
         let windows = NSMenu(title: "Janela")
-        windows.addItem(withTitle: "Fechar janela", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let closeTab = windows.addItem(withTitle: "Fechar aba", action: #selector(closeDocumentTab(_:)), keyEquivalent: "w")
+        closeTab.target = self
+        let closeWindow = windows.addItem(withTitle: "Fechar janela", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "W")
+        closeWindow.keyEquivalentModifierMask = [.command, .shift]
         let reopen = windows.addItem(withTitle: "Abrir " + appName, action: #selector(showWindow(_:)), keyEquivalent: "0")
         reopen.target = self
         let recover = windows.addItem(withTitle: "Recuperar download…", action: #selector(recoverDownload(_:)), keyEquivalent: "")
@@ -154,7 +189,18 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     }
 
     private var currentEditor: EditorWindow? {
-        NSApp.orderedWindows.lazy.compactMap { window in self.editors.first { $0.window === window } }.first ?? editors.last
+        editors.first { $0.window === NSApp.keyWindow }
+            ?? NSApp.orderedWindows.lazy.compactMap { window in self.editors.first { $0.window === window } }.first
+            ?? editors.last
+    }
+
+    @objc private func closeDocumentTab(_ sender: Any?) {
+        guard let editor = currentEditor, !editor.closing else { return }
+        if editor.document == nil { editor.window.performClose(sender); return }
+        Task {
+            do { _ = try await script("await window.onlyofficeDesktop.closeTab();", in: editor) }
+            catch { alert("Não foi possível fechar a aba", javaScriptMessage(error)) }
+        }
     }
 
     private func activate(_ editor: EditorWindow) {
@@ -174,13 +220,9 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     @objc private func showHome(_ sender: Any?) {
         guard !quitting else { return }
         guard servicesReady else { showWindow(nil); return }
-        if let home = editors.first(where: { $0.document == nil && !$0.closing }) {
-            activate(home)
-        } else {
-            let home = makeWindow()
-            home.web.load(URLRequest(url: origin))
-            activate(home)
-        }
+        let home = makeWindow()
+        home.web.load(URLRequest(url: origin))
+        activate(home)
     }
 
     @objc private func chooseDocument(_ sender: Any?) {
@@ -215,7 +257,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                     return
                 }
                 let interrupted = !saved || editor.contentTerminated
-                let needsConfirmation = interrupted && (editor.document != nil || state == .busy)
+                let needsConfirmation = interrupted && (!editor.documents.isEmpty || state == .busy)
                 if needsConfirmation && !confirmInterruptedClose(allWindows: false, busy: state == .busy) {
                     lock(editor, false)
                     return
@@ -234,9 +276,13 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         guard let window = notification.object as? NSWindow else { return }
         if let index = editors.firstIndex(where: { $0.window === window }) {
             let editor = editors.remove(at: index)
+            resolveBridge(in: editor, error: WindowError("A janela de destino foi fechada."))
             if fileOpeningWindow === editor { openingFiles?.cancel() }
-            for name in ["desktopReady", "desktopOpen"] {
+            for name in ["desktopReady", "desktopWorkspace", "desktopChrome"] {
                 editor.web.configuration.userContentController.removeScriptMessageHandler(forName: name)
+            }
+            for name in ["desktopOpen", "desktopTransfer"] {
+                editor.web.configuration.userContentController.removeScriptMessageHandler(forName: name, contentWorld: .page)
             }
             editor.web.stopLoading()
             window.contentView = nil
@@ -246,6 +292,27 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             showWindow(nil)
             openPendingFiles()
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        if let windowDragMonitor { NSEvent.removeMonitor(windowDragMonitor) }
+    }
+
+    func windowDidEnterFullScreen(_ notification: Notification) { updateWindowChrome(notification) }
+    func windowDidExitFullScreen(_ notification: Notification) { updateWindowChrome(notification) }
+
+    private func updateWindowChrome(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow,
+              let editor = editors.first(where: { $0.window === window }) else { return }
+        updateWindowChrome(in: editor)
+    }
+
+    private func updateWindowChrome(in editor: EditorWindow) {
+        let window = editor.window
+        let fullScreen = window.styleMask.contains(.fullScreen)
+        let right = window.standardWindowButton(.zoomButton).map { $0.convert($0.bounds, to: nil).maxX } ?? 77
+        let inset = fullScreen ? 8 : max(85, Int(right.rounded(.up)) + 10)
+        editor.web.evaluateJavaScript("document.body.style.setProperty('--window-controls', '\(inset)px');")
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -267,7 +334,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     private func openPendingFiles() {
         guard servicesReady, openingFiles == nil, !quitting, !pendingFiles.isEmpty,
               !editors.contains(where: \.closing),
-              let source = editors.first(where: \.ready) else { return }
+              let source = (currentEditor?.ready == true ? currentEditor : editors.first(where: \.ready)) else { return }
         let paths = pendingFiles.removeFirst()
         fileOpeningWindow = source
         openingFiles = Task {
@@ -295,16 +362,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 NSApp.reply(toOpenOrPrint: .failure)
                 return
             }
-            var reusableHome: EditorWindow?
-            if source.document == nil, (try? await closeState(in: source)) == .clean {
-                reusableHome = source
-            }
-            guard !Task.isCancelled, !quitting else {
-                NSApp.reply(toOpenOrPrint: .failure)
-                return
-            }
             for result in opened {
-                do { try showDocument(result, from: reusableHome) }
+                do { try await showDocument(result, from: source) }
                 catch { errors.append(error.localizedDescription) }
             }
             NSApp.reply(toOpenOrPrint: errors.isEmpty ? .success : .failure)
@@ -312,24 +371,62 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         }
     }
 
-    private func showDocument(_ opened: [String: Any], from source: EditorWindow?) throws {
+    private func showDocument(_ opened: [String: Any], from source: EditorWindow, destination: String? = nil) async throws {
         guard let address = opened["url"] as? String, let url = URL(string: address),
               let document = documentID(url), let title = opened["title"] as? String else {
             throw WindowError("O serviço não retornou um endereço local válido.")
         }
-        if let existing = editors.first(where: { $0.document == document }) {
-            guard !existing.closing else {
-                throw WindowError("A janela desse documento ainda está fechando. Tente abrir o arquivo novamente.")
-            }
-            activate(existing)
+        if destination == nil, transfers.contains(document) { throw WindowError("Aguarde a transferência deste documento.") }
+        let args = ["url": address, "title": title]
+        let existing = editors.first(where: { $0.documents.contains(document) && (destination == nil || $0 !== source) })
+        let originalGroup = source.group.flatMap { group in
+            editors.contains(where: { $0 === group }) && group.ready && !group.closing ? group : nil
+        }
+        let target = existing ?? (destination == "group" ? originalGroup ?? editors.first(where: { !$0.detached && $0 !== source && $0.ready && !$0.closing })
+            : (destination == nil ? source : nil))
+        if let target {
+            guard target.ready && !target.closing else { throw WindowError("A janela do documento ainda está ocupada.") }
+            let method = destination == nil || existing != nil ? "present" : "acceptTransfer"
+            _ = try await script("await window.onlyofficeDesktop.\(method)(opened);", in: target,
+                                 arguments: ["opened": args], timeout: .seconds(45))
+            target.documents.insert(document)
+            activate(target)
             return
         }
-        let editor = source.flatMap { $0.document == nil && $0.ready && !$0.closing ? $0 : nil } ?? makeWindow()
-        editor.document = document
-        editor.ready = false
-        editor.window.title = title + " — " + appName
-        editor.web.load(URLRequest(url: url))
-        activate(editor)
+        let editor = makeWindow()
+        editor.detached = destination == "window"
+        if editor.detached { editor.group = source.detached ? source.group : source }
+        do {
+            try await loadBridge(in: editor)
+            _ = try await script("await window.onlyofficeDesktop.acceptTransfer(opened);", in: editor,
+                                 arguments: ["opened": args], timeout: .seconds(45))
+            editor.documents.insert(document)
+            activate(editor)
+        } catch {
+            if editor.documents.isEmpty { editor.window.close() }
+            throw error
+        }
+    }
+
+    private func loadBridge(in editor: EditorWindow) async throws {
+        let timeout = Task { @MainActor in
+            do { try await Task.sleep(for: .seconds(10)) }
+            catch { return }
+            resolveBridge(in: editor, error: WindowError("A janela de destino não respondeu."))
+        }
+        defer { timeout.cancel() }
+        try await withCheckedThrowingContinuation { continuation in
+            editor.loadingBridge = continuation
+            editor.web.load(URLRequest(url: origin))
+            activate(editor)
+        }
+    }
+
+    private func resolveBridge(in editor: EditorWindow, error: Error? = nil) {
+        guard let continuation = editor.loadingBridge else { return }
+        editor.loadingBridge = nil
+        if let error { continuation.resume(throwing: error) }
+        else { continuation.resume() }
     }
 
     private func startServices(in editor: EditorWindow) {
@@ -399,7 +496,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if allowTermination { return .terminateNow }
         if quitting { return .terminateCancel }
-        if editors.contains(where: \.closing) {
+        if editors.contains(where: \.closing) || !transfers.isEmpty {
             alert("Há uma janela sendo fechada", "Aguarde a janela terminar de fechar antes de encerrar.")
             return .terminateCancel
         }
@@ -553,7 +650,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
                 cancelQuit("Conclua ou cancele o download antes de encerrar.")
                 return
             }
-            if busy || windows.contains(where: { $0.document != nil && ($0.contentTerminated || unavailable.contains(ObjectIdentifier($0))) }) {
+            if busy || windows.contains(where: { !$0.documents.isEmpty && ($0.contentTerminated || unavailable.contains(ObjectIdentifier($0))) }) {
                 guard confirmInterruptedClose(allWindows: true, busy: busy) else { cancelQuit(); return }
                 preserveServicesAfterInterruptedClose = true
             }
@@ -682,10 +779,52 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         if message.name == "desktopReady" {
             source.hasLoadedBridge = true
             source.ready = true
+            source.web.evaluateJavaScript("window.onlyofficeDesktop.setDetached(\(source.detached));")
+            updateWindowChrome(in: source)
+            resolveBridge(in: source)
             openPendingFiles()
-        } else if !source.closing, message.name == "desktopOpen", let opened = message.body as? [String: Any] {
-            do { try showDocument(opened, from: source) }
-            catch { alert("Não foi possível abrir o arquivo", error.localizedDescription) }
+        } else if message.name == "desktopWorkspace", let state = message.body as? [String: Any],
+                  let documents = state["documents"] as? [String] {
+            let wasPopulated = !source.documents.isEmpty
+            source.documents = Set(documents.compactMap { UUID(uuidString: $0) })
+            source.document = (state["active"] as? String).flatMap { UUID(uuidString: $0) }
+            source.window.title = (state["title"] as? String) ?? appName
+            if source.detached && wasPopulated && source.documents.isEmpty && !hasDownload(in: source.web) {
+                source.window.performClose(nil)
+            }
+        } else if message.name == "desktopChrome", let state = message.body as? [String: Double],
+                  let x = state["x"], let width = state["width"], x.isFinite, width.isFinite {
+            source.dragRegion = CGRect(x: x, y: 0, width: max(0, width), height: 40)
+        }
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard !quitting, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
+              Self.matchesOrigin(url, origin), url.path == "/",
+              let source = editors.first(where: { $0.web === message.webView }), !source.closing,
+              let opened = message.body as? [String: Any] else {
+            replyHandler(nil, "A janela do editor está indisponível.")
+            return
+        }
+        let destination = message.name == "desktopTransfer" ? opened["destination"] as? String : nil
+        var transferredDocument: UUID?
+        if message.name == "desktopTransfer" {
+            guard destination == "window" || destination == "group",
+                  let address = opened["url"] as? String, let url = URL(string: address),
+                  let document = documentID(url), source.documents.contains(document), !hasDownload(in: source.web),
+                  transfers.insert(document).inserted else {
+                replyHandler(nil, "Conclua a operação do documento antes de mover a aba.")
+                return
+            }
+            transferredDocument = document
+        }
+        Task {
+            defer { if let transferredDocument { transfers.remove(transferredDocument) } }
+            do {
+                try await showDocument(opened, from: source, destination: destination)
+                replyHandler(true, nil)
+            } catch { replyHandler(nil, javaScriptMessage(error)) }
         }
     }
 
@@ -698,6 +837,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
               let url = webView.url, Self.matchesOrigin(url, origin) else { return }
         editor.hasLoadedBridge = false
         editor.document = documentID(url)
+        editor.documents = Set([editor.document].compactMap { $0 })
         if editor.document == nil { editor.window.title = appName }
     }
 

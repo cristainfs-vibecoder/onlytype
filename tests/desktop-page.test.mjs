@@ -2,40 +2,53 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
+import { DocumentWorkspace, downloadFormats } from '../public/document-workspace.mjs';
 
 async function page({ dirty = false, pending = false, busy = false, cacheDirty = false, saving = false, connected = true, ready = true, editorReady = true, error = false, recoveredCopy = false, failSave = false, failOpen = false } = {}) {
   const elements = new Map();
+  const node = () => ({ hidden: true, classList: { toggle() {}, add() {} }, dataset: {}, style: {},
+    setAttribute() {}, addEventListener() {}, append() {}, remove() {}, scrollIntoView() {},
+  });
   const element = id => {
-    if (!elements.has(id)) elements.set(id, { classList: { toggle() {} }, dataset: {}, hidden: true });
+    if (!elements.has(id)) elements.set(id, node());
     return elements.get(id);
   };
-  let notifiedReady = false;
-  const presented = [];
-  const events = new Map();
-  const frame = { contentWindow: {} };
-  element('workspace').querySelector = () => frame;
-  const window = { addEventListener(name, callback) { events.set(name, callback); }, webkit: { messageHandlers: { desktopReady: { postMessage() {
+  let notifiedReady = false, saves = 0, current;
+  const presented = [], opened = [];
+  const frame = {};
+  const window = { addEventListener() {}, webkit: { messageHandlers: { desktopReady: { postMessage() {
     assert.equal(typeof window.onlyofficeDesktop?.openDocument, 'function');
     notifiedReady = true;
   } }, desktopOpen: { postMessage(value) { presented.push(value); } } } } };
-  const location = { href: 'http://127.0.0.1:4319/?document=fictitious' };
-  let saves = 0;
-  const opened = [];
+  const origin = 'http://127.0.0.1:4319';
+  const location = { origin, href: origin + '/' };
+  const state = { pending: dirty || pending || cacheDirty || saving || error && !recoveredCopy, ready: ready && editorReady, busy: false };
   const source = await readFile(new URL('../public/app.mjs', import.meta.url), 'utf8');
-  // Exercise the production module without initiating editor loading or template I/O.
-  const prefix = source.slice(0, source.indexOf('\nif (!id) {'));
-  const run = prefix + `\neditorOrigin = 'http://localhost:8102'; documentReady = ${editorReady}; recoveryCopied = ${recoveredCopy}; state = ${ready ? `{ pending: ${pending}, saving: false, error: ${error ? '{ message: "Original em conflito" }' : 'null'} }` : 'undefined'}; cacheDirty = ${cacheDirty}; saving = ${saving ? 'Promise.resolve()' : 'undefined'}; connectionError = ${!connected}; unregisteredChanges = ${dirty}; templateBusy = ${busy};\n` +
-    `saveOriginal = async () => { saves(); ${failSave ? "throw new Error('Conflito no original');" : 'state.pending = false; unregisteredChanges = false;'} };`;
-  runInNewContext(run, {
-    window, document: { getElementById: element, body: { classList: { toggle() {} } } },
-    location, URL, AbortSignal, setTimeout, clearTimeout,
-    saves: () => saves++,
-    fetch: async (url, options) => { opened.push({ url, body: JSON.parse(options.body), saves }); return { ok: !failOpen, json: async () => failOpen ? { message: 'Arquivo indisponível' } : { url: 'http://127.0.0.1:4319/?document=next', title: 'Outro.docx' } }; },
+  const prefix = source.replace(/^import .*;$/gm, '').split('native?.desktopReady?.postMessage(null);')[0];
+  runInNewContext(prefix + '\nnative?.desktopReady?.postMessage(null);\nglobalThis.start = () => present({url: location.origin + "/?document=12345678-1234-1234-1234-123456789abc", title: "Documento.docx"}); globalThis.busy = () => { templateBusy = true; };', current = {
+    window, document: { getElementById: element, body: node(), documentElement: node(), createElement: node, createElementNS: node },
+    location, history: { replaceState(_, __, url) { location.href = url.href; } }, URL, AbortSignal, setTimeout, clearTimeout,
+    DocumentWorkspace, downloadFormats,
+    createDocumentSession: () => ({
+      start() {},
+      setVisible() {},
+      getCloseState: () => state,
+      async readyToClose() {
+        if (state.busy) throw Error('Aguarde a exportação antes de fechar.');
+        if (!state.ready) throw Error('Aguarde o documento terminar de abrir.');
+        if (state.pending && !error) { saves++; if (failSave) throw Error('Conflito no original'); }
+        if (error && !recoveredCopy) throw Error('Original em conflito');
+      },
+    }),
+    fetch: async (url, options) => {
+      opened.push({ url, body: JSON.parse(options.body), saves });
+      return { ok: !failOpen, json: async () => failOpen ? { message: 'Arquivo indisponível' } : { url: origin + '/?document=next', title: 'Outro.docx' } };
+    },
   });
-  return { window, opened, presented, location, saves: () => saves, notifiedReady,
-    notifyPdf(status, { origin = 'http://localhost:8102', source = frame.contentWindow } = {}) {
-      events.get('message')?.({ data: { type: 'onlyoffice-pdf-export', status }, origin, source });
-    } };
+  current.start();
+  if (busy) current.busy();
+  const initial = location.href;
+  return { window, opened, presented, location, initial, saves: () => saves, notifiedReady };
 }
 
 test('the native readiness event is sent only after the file-opening bridge exists', async () => {
@@ -61,24 +74,6 @@ test('desktop quit refuses to unload while a native template operation is in pro
   assert.equal(typeof f.window.onlyofficeDesktop?.prepareToQuit, 'function');
   await assert.rejects(f.window.onlyofficeDesktop.prepareToQuit(), /Conclua ou cancele/);
   assert.equal(f.saves(), 0);
-});
-
-test('the native window stays open during deferred PDF export and ignores other frames', async () => {
-  const f = await page();
-  const close = f.window.onlyofficeDesktop;
-  f.notifyPdf('waiting', { source: {} });
-  f.notifyPdf('waiting', { origin: 'http://localhost:443' });
-  assert.equal(close.getCloseState().busy, false);
-  f.notifyPdf('waiting');
-  assert.equal(close.getCloseState().busy, true);
-  await assert.rejects(close.prepareToQuit(), /exportação do PDF/);
-  f.notifyPdf('ready', { source: {} });
-  assert.equal(close.getCloseState().busy, true);
-  f.notifyPdf('ready');
-  await close.prepareToQuit();
-  f.notifyPdf('waiting');
-  f.notifyPdf('failed');
-  await close.prepareToQuit();
 });
 
 test('close status is a read-only snapshot and distinguishes saved text from pending edits', async () => {
@@ -130,12 +125,13 @@ test('Finder opens another session independently of the current document and its
   assert.equal(f.opened.length, 1);
   assert.equal(f.opened[0].saves, 0);
   assert.equal(f.opened[0].body.path, '/tmp/Cópia com espaços.docx');
-  assert.equal(f.location.href, 'http://127.0.0.1:4319/?document=fictitious');
+  assert.equal(f.location.href, f.initial);
 });
 
 test('the desktop file picker presents the new session without navigating or saving the current window', async () => {
   const f = await page({ pending: true, failSave: true });
   const picking = f.window.onlyofficeDesktop.chooseDocument();
+  await Promise.resolve();
   assert.equal(f.window.onlyofficeDesktop.getCloseState().busy, true);
   await f.window.onlyofficeDesktop.chooseDocument();
   await picking;
@@ -145,7 +141,7 @@ test('the desktop file picker presents the new session without navigating or sav
   assert.equal(f.saves(), 0);
   assert.equal(f.presented.length, 1);
   assert.equal(f.presented[0].title, 'Outro.docx');
-  assert.equal(f.location.href, 'http://127.0.0.1:4319/?document=fictitious');
+  assert.equal(f.location.href, f.initial);
 });
 
 test('Finder opening returns an error without navigating when the requested file cannot open', async () => {
