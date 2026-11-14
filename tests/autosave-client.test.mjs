@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createContext, runInContext } from 'node:vm';
 
-async function page({ respond, openEditor = false, failEngineScript = false, engineScriptStalls = false, bridgeSignal = AbortSignal } = {}) {
+async function page({ respond, openEditor = false, hidden = false, failEngineScript = false, engineScriptStalls = false, bridgeSignal = AbortSignal } = {}) {
   const source = (await readFile(new URL('../public/document-session.mjs', import.meta.url), 'utf8'))
     .replace('export function', 'function')
     .replace('return { start,', 'return { start, refresh, scheduleSave, setState: values => { if (values.state) state = values.state; if (values.ready) documentReady = true; if (values.unregistered) unregisteredChanges = true; }, noteChanges: () => { registerChanges(); scheduleSave(); },');
   const timers = new Map(), requests = [], editors = [], downloads = [];
   const listeners = new Map(), frame = {};
   let sequence = 0, clock = 0, view, focusCount = 0;
-  const pane = { firstElementChild: { id: 'test-editor' }, querySelector: () => ({ contentWindow: frame }), remove() {} };
+  const polls = new Map();
+  const pane = { hidden, firstElementChild: { id: 'test-editor' }, querySelector: () => ({ contentWindow: frame }), remove() {} };
   const context = createContext({
     window: { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) },
     URL, AbortSignal: bridgeSignal,
@@ -21,11 +22,11 @@ async function page({ respond, openEditor = false, failEngineScript = false, eng
     } },
     Date: class extends Date { static now() { return clock; } },
     setTimeout: (callback, milliseconds) => {
+      if (milliseconds === 3000) { const id = ++sequence; polls.set(id, callback); return id; }
       if (milliseconds < 2000) { queueMicrotask(() => { clock += milliseconds; callback(); }); return ++sequence; }
       const id = ++sequence; timers.set(id, callback); return id;
     },
-    clearTimeout: id => timers.delete(id),
-    setInterval() {}, clearInterval() {},
+    clearTimeout(id) { timers.delete(id); polls.delete(id); },
     options: {
       id: 'fixture', pane,
       onUpdate: next => { view = next; },
@@ -57,6 +58,14 @@ async function page({ respond, openEditor = false, failEngineScript = false, eng
     await new Promise(resolve => setImmediate(resolve));
   };
   return { ...session, requests, fireTimers, editors, downloads, startup, view: () => view,
+    pendingPolls: () => polls.size,
+    async poll() {
+      for (const [id, callback] of [...polls]) {
+        polls.delete(id);
+        callback();
+      }
+      await new Promise(resolve => setImmediate(resolve));
+    },
     notifyPdf(status, { source = frame, origin = 'http://localhost:8102' } = {}) {
       listeners.get('message')?.({ origin, source, data: { type: 'onlyoffice-pdf-export', status } });
     },
@@ -297,4 +306,60 @@ test('a verified recovery copy permits immediate close after an original conflic
   assert.equal(f.close.getCloseState().pending, false);
   await f.leave();
   assert.equal(f.editors[0].destroyed, true);
+});
+
+test('a clean hidden document stops polling and resumes on display', async () => {
+  const setup = configured('editor-key');
+  const f = await page({ openEditor: true, hidden: true,
+    respond: path => path.endsWith('/config') ? setup : setup.state });
+  f.editors[0].config.events.onDocumentReady();
+  assert.equal(f.pendingPolls(), 0);
+  f.setVisible(true);
+  assert.equal(f.pendingPolls(), 1);
+  await f.poll();
+  assert.equal(f.requests.filter(path => path.endsWith('/state')).length, 1);
+  f.setVisible(false);
+  assert.equal(f.pendingPolls(), 0);
+  await f.leave();
+});
+
+test('a slow state check stays alone across a hide and show, and stops after close', async () => {
+  const setup = configured('editor-key');
+  let release;
+  const waiting = new Promise(resolve => { release = resolve; });
+  const f = await page({ openEditor: true,
+    respond: path => path.endsWith('/config') ? setup : waiting });
+  f.editors[0].config.events.onDocumentReady();
+  assert.equal(f.pendingPolls(), 1);
+  await f.poll();
+  f.setVisible(false);
+  f.setVisible(true);
+  assert.equal(f.pendingPolls(), 0);
+  await f.poll();
+  assert.equal(f.requests.filter(path => path.endsWith('/state')).length, 1);
+  await f.leave();
+  release(setup.state);
+  await f.poll();
+  assert.equal(f.pendingPolls(), 0);
+});
+
+test('a hidden edited document keeps checking for the engine save and stops once clean', async () => {
+  const setup = configured('editor-key');
+  const pending = { ...setup.state, pending: true };
+  const f = await page({ openEditor: true, hidden: true, respond: path => {
+    if (path.endsWith('/config')) return setup;
+    if (path.endsWith('/save')) return setup.state;
+    return pending;
+  }});
+  const events = f.editors[0].config.events;
+  events.onDocumentReady();
+  events.onDocumentStateChange({ data: true });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(f.pendingPolls(), 1);
+  events.onDocumentStateChange({ data: false });
+  await f.poll();
+  await f.fireTimers();
+  assert.equal(f.requests.filter(path => path.endsWith('/save')).length, 1);
+  assert.equal(f.pendingPolls(), 0);
+  await f.leave();
 });

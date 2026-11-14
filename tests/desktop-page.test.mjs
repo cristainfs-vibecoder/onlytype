@@ -31,6 +31,7 @@ async function page({ dirty = false, pending = false, busy = false, cacheDirty =
     DocumentWorkspace, downloadFormats,
     createDocumentSession: () => ({
       start() {},
+      setVisible() {},
       getCloseState: () => state,
       async readyToClose() {
         if (state.busy) throw Error('Aguarde a exportação antes de fechar.');

@@ -415,7 +415,7 @@ function display() {
   element('home').setAttribute('aria-pressed', String(home));
   for (const record of workspace.documents.values()) {
     const index = visible.indexOf(record.id);
-    record.pane.hidden = index === -1;
+    record.session.setVisible(index !== -1);
     record.pane.style.gridColumn = index === 1 ? '3' : '1';
     record.tab.setAttribute('aria-selected', String(!home && record === active()));
     record.tab.tabIndex = record === active() ? 0 : -1;
