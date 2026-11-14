@@ -1060,7 +1060,7 @@ A revisão independente identificou e a candidata corrigiu falhas de timeout, co
 
 ### API local — correções de estabilidade do PR #14
 
-A desconexão remove o executor transitório, invalida mensagens/credenciais antigas e preserva o journal e as chaves de idempotência. Configurações que nunca abrem a conexão SSE expiram em 180 segundos por um timer único; conectar cancela esse prazo, e encerrar a ponte limpa esses timers. Se o carregamento inicial exceder esse prazo, a automação exige reabrir o documento; a edição nativa do arquivo não é cancelada. Não há polling nem alteração do motor.
+A desconexão remove o executor transitório, invalida mensagens/credenciais antigas e preserva o journal e as chaves de idempotência. Configurações que nunca abrem a conexão SSE expiram em 180 segundos por um timer único; conectar cancela esse prazo, e encerrar a ponte limpa esses timers. Se o carregamento inicial exceder esse prazo, a automação exige reabrir o documento; a edição nativa do arquivo não é cancelada. Não há polling nem alteração do motor. No app com abas, os editores compartilham um fluxo de eventos por janela para preservar conexões HTTP disponíveis para abrir, consultar e salvar. O registro e o encerramento de cada editor continuam autenticados pelo seu token. Fechar uma aba libera seu executor e fechar a janela termina o fluxo.
 
 A retomada do salvamento revalida o estado e a conexão depois de persistir o pedido. Uma desconexão ou falha de envio retorna o estado de gravação falha com erro controlado, sem repetir a edição nem deixar um timer residual. Uma confirmação física que chegue durante essa persistência permanece confirmada e não provoca outro envio.
 
