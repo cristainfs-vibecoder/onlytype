@@ -204,3 +204,35 @@ test('journal writes preserve request order even when the older rename is slower
     assert.equal(JSON.parse(await readFile(join(root,'data/agent/commands',accepted.id+'.json'))).save,'saved');
   } finally {mock.mock.restore();syncBuiltinESMExports();}
 });
+
+test('six editors receive separately authenticated commands on one browser event stream', async context => {
+  const { app, session } = await fixture(context);
+  const channel = 'a'.repeat(64);
+  const headers = { authorization: 'Bearer browser', 'content-type': 'application/json' };
+  const stream = await fetch(app.origin + '/api/agent-internal/events', {
+    headers: { ...headers, 'x-onlyoffice-channel': channel }, signal: AbortSignal.timeout(3000),
+  });
+  assert.equal(stream.status, 200);
+  context.after(() => stream.body.cancel().catch(() => {}));
+  const reader = stream.body.getReader();
+  context.after(() => reader.cancel().catch(() => {}));
+  const decoder = new TextDecoder();
+  assert.match(decoder.decode((await reader.read()).value), /connected/);
+  const editors = Array.from({ length: 6 }, () => app.agent.bootstrap(session, app.origin, 'http://127.0.0.1'));
+  const request = (editor, action, token = editor.token) => fetch(
+    app.origin + '/api/agent-internal/executors/' + editor.editorId + '/' + action,
+    { method: 'POST', headers: { ...headers, 'x-onlyoffice-channel': channel, 'x-onlyoffice-executor': token },
+      body: JSON.stringify(action === 'ready' ? { capabilities: ['read'] } : {}) },
+  );
+  assert.equal((await request(editors[0], 'ready', editors[1].token)).status, 403);
+  for (const editor of editors) assert.equal((await request(editor, 'ready')).status, 200);
+  assert.equal(app.agent.capabilities(session.id).editors.length, 6);
+  app.agent.editor(editors[5].editorId).send({ kind: 'query', id: 'fixture' });
+  const message = JSON.parse(decoder.decode((await reader.read()).value).trim().slice(6));
+  assert.deepEqual(message, { editorId: editors[5].editorId, job: { kind: 'query', id: 'fixture' } });
+  assert.equal((await request(editors[0], 'disconnect')).status, 200);
+  assert.equal(app.agent.capabilities(session.id).editors.length, 5);
+  await reader.cancel();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(app.agent.capabilities(session.id).editors.length, 0);
+});
