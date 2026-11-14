@@ -49,7 +49,7 @@ function harness(level=100) {
   }
   const frame=()=>{timestamp+=16;for(const f of callbacks.splice(0))f(timestamp);};
   const settle=()=>{for(const [id,f] of [...timers]){if(timers.delete(id))f();}if(word.m_bIsScroll)word.PaintPendingScroll();};
-  return {word,api,document,wheel,gesture,frame,settle,calls,paints,timers};
+  return {word,api,document,wheel,gesture,frame,settle,calls,paints,timers,callbacks};
 }
 
 test('large zooms use the cached page during the gesture, then draw at final resolution once',()=>{
@@ -227,4 +227,29 @@ test('ending a trackpad pinch restores the ordinary wheel zoom gain',()=>{
   h.wheel(120,{deltaY:-40,timeStamp:100});h.frame();
   assert.deepEqual(h.calls,[105]);
   assert.equal(harness().wheel(120,{ctrlKey:false,deltaY:-40,timeStamp:110}).prevented,undefined);
+});
+
+test('a pinch stops scheduling frames at either zoom limit',()=>{
+  for (const [level, delta, limit] of [[480,-30,500],[55,30,50]]) {
+    const h=harness(level);
+    assert.equal(releasePinch(h,delta),limit);
+    if (h.callbacks.length) h.frame();
+    assert.equal(h.callbacks.length,0);
+    h.settle();
+    assert.deepEqual(h.paints,[[limit,true],[limit,false]]);
+  }
+});
+
+test('an interrupted inertia preview is repainted even if the next frame never runs',()=>{
+  for (const runNextFrame of [false,true]) {
+    const h=harness(200);
+    releasePinch(h,-30);
+    h.frame();
+    const last=h.word.m_nZoomValue;
+    h.document.hidden=true;
+    if (runNextFrame) h.frame();
+    h.settle();
+    assert.deepEqual(h.paints.at(-1),[last,false]);
+    assert.equal(h.paints.filter(([,preview])=>!preview).length,1);
+  }
 });
