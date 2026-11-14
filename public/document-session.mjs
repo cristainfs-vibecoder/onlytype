@@ -1,3 +1,5 @@
+const closeWithPending = new Set(['FORMAT', 'NO_CONFIRMED_SNAPSHOT', 'RECOVERY_INVALID', 'CONFLICT', 'CLOSED', 'EDITOR_SAVE_ERROR', 'SAVE_TIMEOUT']);
+
 export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEngine, theme, onDownload, onFocus, confirmDiscard }) {
   const view = { title: '', status: '', kind: 'idle', message: '' };
   let fileType;
@@ -154,7 +156,7 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   function scheduleSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      if (!recovering && (cacheDirty || unregisteredChanges || state?.pending || state?.saving)) {
+      if (!closing && !recovering && (cacheDirty || unregisteredChanges || state?.pending || state?.saving)) {
         return saveOriginal().catch(error => message(error.message));
       }
     }, 2000);
@@ -167,6 +169,9 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
     if (recovering) throw new Error('Aguarde a cópia de recuperação antes de fechar.');
     if (exportRequest || pdfExportStatus === 'waiting') throw new Error('Aguarde a exportação antes de fechar.');
     if (!closeReady()) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
+    if (state?.pending && closeWithPending.has(state.error?.code) && !cacheDirty && !unregisteredChanges && !saving && !state.saving) {
+      throw new Error(state.error.message);
+    }
     if (cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving) await saveOriginal();
     if (state?.error && !recoveryCopied) throw new Error(state.error.message);
     if (state?.pending || state?.saving || cacheDirty || unregisteredChanges) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
@@ -293,8 +298,8 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
       return false;
     } catch (error) {
       if (!allowDiscard || !state?.pending || state.saving || exportRequest || recovering || pdfExportStatus === 'waiting' ||
-          !['FORMAT', 'NO_CONFIRMED_SNAPSHOT', 'RECOVERY_INVALID', 'CONFLICT', 'CLOSED', 'EDITOR_SAVE_ERROR'].includes(state.error?.code ?? error.code)) throw error;
-      if (!confirmDiscard?.(view.title)) throw error;
+          !closeWithPending.has(state.error?.code ?? error.code)) throw error;
+      if (!await confirmDiscard?.(view.title)) throw error;
       await changes.catch(() => {});
       if (unregisteredChanges) throw new Error('Há alterações ainda não registradas. Confira o documento antes de fechar.');
       await api(`documents/${id}/discard`, { key: documentKey, version: state.version });

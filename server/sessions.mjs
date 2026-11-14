@@ -5,6 +5,7 @@ import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { atomicWrite, native, validateDocument, readJSON, formats, failure } from './files.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const saveInProgress = session => Boolean(session.inflight && Date.now() - session.inflight.startedAt < 45_000);
 export class SessionStore {
   constructor({ root, engineRevision = '', refreshEditors }) {
     this.engineRevision = engineRevision;
@@ -164,10 +165,14 @@ export class SessionStore {
   }
   status(id) {
     const session = this.get(id);
+    const pending = session.version > Math.max(session.committed, session.recovered || 0) ||
+      Boolean(session.stage && session.stage.version > (session.recovered || 0));
+    const saving = saveInProgress(session);
+    const error = pending && session.inflight && !saving
+      ? { code: 'SAVE_TIMEOUT', message: 'O editor não confirmou a gravação. Tente salvar novamente ou escolha como fechar o documento.' }
+      : session.error;
     return { id: session.id, title: basename(session.path), path: session.path, version: session.version,
-      recoveryVersion: session.candidateVersion || 0,
-      pending: session.version > Math.max(session.committed, session.recovered || 0) || Boolean(session.stage && session.stage.version > (session.recovered || 0)),
-      saving: Boolean(session.inflight), error: session.error, lastSavedAt: session.lastSavedAt,
+      recoveryVersion: session.candidateVersion || 0, pending, saving, error, lastSavedAt: session.lastSavedAt,
       recovery: Boolean(session.candidate), recoveryInvalid: Boolean(session.recoveryInvalid), closed: session.closed };
   }
   dirty(id) {
@@ -183,7 +188,7 @@ export class SessionStore {
       const session = this.get(id);
       if (this.engineRevision && session.engineRevision !== this.engineRevision) throw failure('ENGINE_CHANGED', 'Reabra o documento com a revisão atual do motor antes de gravar.', 409);
       if (session.closed) throw failure('CLOSED', 'Reabra o documento para iniciar outra sessão.');
-      if (session.inflight && Date.now() - session.inflight.startedAt < 45000) return { ...session.inflight, reused: true };
+      if (saveInProgress(session)) return { ...session.inflight, reused: true };
       const ticket = { sequence: ++session.sequence, version: session.version, startedAt: Date.now() };
       session.inflight = ticket;
       if (!session.conflicted) session.error = null;
@@ -194,7 +199,7 @@ export class SessionStore {
   discard(id, key, version) {
     return this.enqueue(id, async () => {
       const session = this.get(id);
-      if (session.key !== key || session.version !== version || session.inflight || session.pendingCandidate) {
+      if (session.key !== key || session.version !== version || saveInProgress(session) || session.pendingCandidate) {
         throw failure('UNSAVED', 'As alterações mudaram ou estão sendo gravadas. Confira o documento antes de fechar.', 409);
       }
       if (session.activeEditors > 1) throw failure('EDITOR_OPEN', 'Feche as outras janelas deste documento antes de descartar alterações.', 409);
@@ -202,7 +207,7 @@ export class SessionStore {
       const discarded = { ...session, key: randomUUID(), capability: randomBytes(32).toString('hex'),
         version: session.committed, recovered: 0, recoveredHash: null, stage: null,
         candidateVersion: 0, recoveryInvalid: false, unconfirmedAfterRestart: false,
-        error: null, closed: true, activeEditors: 0 };
+        inflight: null, error: null, closed: true, activeEditors: 0 };
       await this.persist(discarded);
       Object.assign(session, discarded);
       return this.status(id);
@@ -220,6 +225,7 @@ export class SessionStore {
   noChanges(id, ticket) {
     return this.enqueue(id, async () => {
       const session = this.get(id);
+      if (session.inflight?.sequence !== ticket.sequence) return;
       if (session.recoveryInvalid || (session.unconfirmedAfterRestart && ticket.version > session.committed && (session.candidateVersion || 0) < ticket.version)) {
         throw failure('NO_CONFIRMED_SNAPSHOT', 'O editor não gerou uma nova versão. Você pode continuar editando e tentar salvar de novo, ou fechar descartando as alterações pendentes.');
       }
@@ -252,7 +258,7 @@ export class SessionStore {
     return this.enqueue(id, async () => {
       const session = this.get(id);
       if (typeof path !== 'string' || !path.startsWith('/') || extname(path).slice(1).toLowerCase() !== session.extension) throw failure('PATH', 'Escolha um caminho absoluto com a extensão original.');
-      if ((session.candidateVersion || 0) < session.version || session.inflight) throw failure('RECOVERY_STALE', 'Aguarde a atualização da cópia com as últimas alterações.', 409);
+      if ((session.candidateVersion || 0) < session.version || saveInProgress(session)) throw failure('RECOVERY_STALE', 'Aguarde a atualização da cópia com as últimas alterações.', 409);
       const candidate = this.recoveryPath(id);
       const directory = await mkdtemp(join(tmpdir(), 'onlyoffice-recovery-'));
       try {

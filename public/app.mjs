@@ -352,7 +352,7 @@ function present(opened) {
   const record = { id, pane, tab: select, item: tab, label, badge, close, title: opened.title || 'Documento', view: {} };
   record.session = createDocumentSession({
     id, pane, api, loadEngine, theme: document.documentElement.dataset.theme,
-    confirmDiscard: title => window.confirm(`Não foi possível salvar as alterações em “${title || 'Documento'}”. Fechar e descartar as alterações pendentes? O arquivo original será preservado. Cancele para continuar editando ou tentar salvar uma cópia.`),
+    confirmDiscard,
     onDownload: (data, format) => api(`documents/${id}/export`, { url: data?.url, format }),
     onUpdate(view) {
       record.view = view;
@@ -373,6 +373,33 @@ function present(opened) {
 }
 
 function active() { return workspace.documents.get(workspace.active); }
+
+function confirmDiscard(title) {
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    const heading = document.createElement('h2');
+    heading.textContent = 'Não foi possível salvar “' + (title || 'Documento') + '”';
+    dialog.setAttribute('aria-label', 'Fechar documento com alterações pendentes');
+    const detail = document.createElement('p');
+    detail.textContent = 'Você pode voltar ao documento para continuar editando ou salvar uma recuperação quando disponível. Se descartar, as alterações pendentes serão perdidas e o arquivo original será preservado.';
+    const form = document.createElement('form');
+    form.method = 'dialog';
+    for (const [label, value] of [['Voltar ao documento', 'keep'], ['Descartar alterações e fechar', 'discard']]) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.value = value;
+      button.autofocus = value === 'keep';
+      form.append(button);
+    }
+    dialog.append(heading, detail, form);
+    document.body.append(dialog);
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'discard');
+    }, { once: true });
+    dialog.showModal();
+  });
+}
 
 function notifyWorkspace() {
   native?.desktopWorkspace?.postMessage({
