@@ -19,7 +19,7 @@ async function api(path, body) {
       }),
     });
     const result = await response.json();
-    if (!response.ok) throw Object.assign(new Error(result.message || 'Falha no serviço local.'), { code: result.error });
+    if (!response.ok) throw Object.assign(new Error(result.message || 'Falha no serviço local.'), { code: result.error, path: result.path });
     return result;
   } catch (error) {
     if (signal?.aborted) throw new Error('O serviço local demorou a responder. Tente novamente.');
@@ -352,6 +352,7 @@ function present(opened) {
   const record = { id, pane, tab: select, item: tab, label, badge, close, title: opened.title || 'Documento', view: {} };
   record.session = createDocumentSession({
     id, pane, api, loadEngine, theme: document.documentElement.dataset.theme,
+    confirmDiscard: title => window.confirm(`Não foi possível salvar as alterações em “${title || 'Documento'}”. Fechar e descartar as alterações pendentes? O arquivo original será preservado. Cancele para continuar editando ou tentar salvar uma cópia.`),
     onDownload: (data, format) => api(`documents/${id}/export`, { url: data?.url, format }),
     onUpdate(view) {
       record.view = view;
@@ -398,6 +399,7 @@ function renderControls() {
   element('download').disabled = !view?.ready || view.exporting || record.closing || !downloadFormats(view.fileType).length;
   element('reveal').disabled = !view?.ready || record.closing;
   element('recover').hidden = !view?.recovery;
+  element('recover').disabled = !view?.ready || view.saving || record.closing;
   element('split-off').hidden = home || workspace.visible.length !== 2;
   element('export-notice').textContent = view?.exportNotice || '';
   message(view?.message || '');
@@ -464,7 +466,7 @@ async function closeTab(id, transfer) {
   updateTab(record);
   renderControls();
   try {
-    await record.session.readyToClose();
+    await record.session.readyToClose({ allowDiscard: !transfer });
     if (transfer) {
       await transfer({
         url: `${location.origin}/?document=${id}`, title: record.label.textContent,
@@ -547,7 +549,7 @@ element('detach-tab').onclick = action(async () => {
   } else {
     const record = workspace.documents.get(menuTarget);
     if (!record) return;
-    await record.session.readyToClose();
+    await record.session.readyToClose({ allowDiscard: false });
     await api(`documents/${record.id}/desktop`, {});
   }
 });
@@ -652,7 +654,9 @@ window.onlyofficeDesktop = Object.freeze({
   async prepareToQuit() {
     if (templateBusy || choosing) throw new Error('Conclua ou cancele a operação de arquivo antes de encerrar.');
     if ([...workspace.documents.values()].some(record => record.closing)) throw new Error('Aguarde a aba terminar de fechar ou mover.');
-    for (const record of workspace.documents.values()) await record.session.readyToClose();
+    for (const record of workspace.documents.values()) {
+      if (await record.session.readyToClose()) removeTab(record);
+    }
   },
   openDocument: path => api('open', { path }),
   chooseDocument: action(choose),

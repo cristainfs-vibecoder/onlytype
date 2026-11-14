@@ -1,5 +1,6 @@
-import { mkdir, readdir, readFile, rm, rename } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, rename } from 'node:fs/promises';
 import { join, basename, extname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { atomicWrite, native, validateDocument, readJSON, formats, failure } from './files.mjs';
 
@@ -74,6 +75,8 @@ export class SessionStore {
   directory(session) { return join(this.root, session.id); }
   promoteCandidate(session, candidate) {
     session.candidate = candidate.name;
+    session.recoveryInvalid = false;
+    session.candidateHash = candidate.hash;
     session.candidateVersion = candidate.version;
     session.stage = { hash: candidate.hash, version: candidate.version, final: candidate.final };
     session.lastSequence = Math.max(session.lastSequence, candidate.sequence);
@@ -115,7 +118,7 @@ export class SessionStore {
       const snapshot = join(directory, `source.${extension}`);
       try {
         let metadata = await native('snapshot', path, snapshot);
-        await validateDocument(snapshot, extension);
+        await validateDocument(snapshot, extension, { opening: true });
         const existing = [...this.sessions.values()].find(session => session.path === metadata.path);
         if (existing) {
           const seenExpected = existing.expected, seenClosed = existing.closed;
@@ -127,7 +130,7 @@ export class SessionStore {
             // A native save may replace the original while info or the session queue is pending.
             if ((rollover && this.refreshEditors) || existing.expected !== seenExpected || existing.closed !== seenClosed) {
               metadata = await native('snapshot', path, snapshot);
-              await validateDocument(snapshot, extension);
+              await validateDocument(snapshot, extension, { opening: true });
             }
             const changed = metadata.hash !== existing.expected.hash || metadata.identity !== existing.expected.identity;
             const unresolved = this.status(existing.id).pending;
@@ -142,7 +145,7 @@ export class SessionStore {
               if (this.refreshEditors && !existing.closed) throw failure('EDITOR_FINISHING', 'Aguarde o editor concluir o salvamento antes de reabrir o documento.', 409);
               await rename(snapshot, join(this.directory(existing), `source.${extension}`));
               Object.assign(existing, { key: randomUUID(), capability: randomBytes(32).toString('hex'), expected: metadata,
-                engineRevision: this.engineRevision, version: 0, committed: 0, recovered: 0, recoveredHash: null, candidateVersion: 0, conflicted: false, stage: null, pendingCandidate: null, finalReceived: false, closed: false, activeEditors: 0, inflight: null, error: null });
+                engineRevision: this.engineRevision, version: 0, committed: 0, recovered: 0, recoveredHash: null, candidateVersion: 0, recoveryInvalid: false, conflicted: false, stage: null, pendingCandidate: null, finalReceived: false, closed: false, activeEditors: 0, inflight: null, error: null });
             }
             await this.persist(existing);
             return { ...existing };
@@ -165,7 +168,7 @@ export class SessionStore {
       recoveryVersion: session.candidateVersion || 0,
       pending: session.version > Math.max(session.committed, session.recovered || 0) || Boolean(session.stage && session.stage.version > (session.recovered || 0)),
       saving: Boolean(session.inflight), error: session.error, lastSavedAt: session.lastSavedAt,
-      recovery: Boolean(session.candidate), closed: session.closed };
+      recovery: Boolean(session.candidate), recoveryInvalid: Boolean(session.recoveryInvalid), closed: session.closed };
   }
   dirty(id) {
     return this.enqueue(id, async () => {
@@ -188,9 +191,27 @@ export class SessionStore {
       return { ...ticket };
     });
   }
-  commandFailed(id, ticket, error) {
+  discard(id, key, version) {
     return this.enqueue(id, async () => {
       const session = this.get(id);
+      if (session.key !== key || session.version !== version || session.inflight || session.pendingCandidate) {
+        throw failure('UNSAVED', 'As alterações mudaram ou estão sendo gravadas. Confira o documento antes de fechar.', 409);
+      }
+      if (session.activeEditors > 1) throw failure('EDITOR_OPEN', 'Feche as outras janelas deste documento antes de descartar alterações.', 409);
+      // Revoke the old key before accepting any delayed callback from the editor.
+      const discarded = { ...session, key: randomUUID(), capability: randomBytes(32).toString('hex'),
+        version: session.committed, recovered: 0, recoveredHash: null, stage: null,
+        candidateVersion: 0, recoveryInvalid: false, unconfirmedAfterRestart: false,
+        error: null, closed: true, activeEditors: 0 };
+      await this.persist(discarded);
+      Object.assign(session, discarded);
+      return this.status(id);
+    });
+  }
+  commandFailed(id, ticket, error, key) {
+    return this.enqueue(id, async () => {
+      const session = this.get(id);
+      if (key !== undefined && session.key !== key) return;
       if (session.inflight?.sequence === ticket.sequence) session.inflight = null;
       session.error = { code: error.code || 'SAVE_FAILED', message: error.message };
       await this.persist(session);
@@ -199,8 +220,8 @@ export class SessionStore {
   noChanges(id, ticket) {
     return this.enqueue(id, async () => {
       const session = this.get(id);
-      if (session.unconfirmedAfterRestart && ticket.version > session.committed && (session.candidateVersion || 0) < ticket.version) {
-        throw failure('NO_CONFIRMED_SNAPSHOT', 'Não foi possível confirmar a versão editada após a interrupção. Faça uma pequena alteração e tente salvar novamente; mantenha o editor aberto.');
+      if (session.recoveryInvalid || (session.unconfirmedAfterRestart && ticket.version > session.committed && (session.candidateVersion || 0) < ticket.version)) {
+        throw failure('NO_CONFIRMED_SNAPSHOT', 'O editor não gerou uma nova versão. Você pode continuar editando e tentar salvar de novo, ou fechar descartando as alterações pendentes.');
       }
       const probe = join(this.directory(session), 'check-original');
       try {
@@ -232,11 +253,28 @@ export class SessionStore {
       const session = this.get(id);
       if (typeof path !== 'string' || !path.startsWith('/') || extname(path).slice(1).toLowerCase() !== session.extension) throw failure('PATH', 'Escolha um caminho absoluto com a extensão original.');
       if ((session.candidateVersion || 0) < session.version || session.inflight) throw failure('RECOVERY_STALE', 'Aguarde a atualização da cópia com as últimas alterações.', 409);
-      const result = await native('copy', path, this.recoveryPath(id));
-      session.recovered = session.candidateVersion || 0;
-      session.recoveredHash = result.hash;
-      await this.persist(session);
-      return { ...result, state: this.status(id) };
+      const candidate = this.recoveryPath(id);
+      const directory = await mkdtemp(join(tmpdir(), 'onlyoffice-recovery-'));
+      try {
+        const snapshot = join(directory, 'recovery.' + session.extension);
+        const { hash: snapshotHash } = await native('snapshot', candidate, snapshot);
+        const expectedHash = session.candidateHash || session.stage?.hash;
+        try {
+          if (expectedHash && snapshotHash !== expectedHash) throw failure('FORMAT', 'A recuperação mudou.');
+          if (!expectedHash || session.extension === 'pdf') await validateDocument(snapshot, session.extension);
+        } catch (error) {
+          if (error.code !== 'FORMAT') throw error;
+          session.recoveryInvalid = true;
+          await this.persist(session);
+          throw failure('RECOVERY_INVALID', 'A cópia de recuperação está incompleta. É preciso gerar uma nova cópia.', 409);
+        }
+        const result = await native('copy', path, snapshot);
+        session.recoveryInvalid = false;
+        session.recovered = session.candidateVersion || 0;
+        session.recoveredHash = result.hash;
+        await this.persist(session);
+        return { ...result, state: this.status(id) };
+      } finally { await rm(directory, { recursive: true, force: true }); }
     });
   }
   async accept(id, key, payload, bytes) {
@@ -311,6 +349,7 @@ export class SessionStore {
         if (session.candidate !== candidate) await rm(candidatePath, { force: true });
         session.pendingCandidate = null;
         session.inflight = null;
+        if (error.code === 'FORMAT' && session.version > session.committed) session.unconfirmedAfterRestart = true;
         if (error.code === 'CONFLICT') session.conflicted = true;
         session.error = { code: error.code || 'SAVE_FAILED', message: error.message };
         await this.persist(session);

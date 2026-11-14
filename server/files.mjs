@@ -85,15 +85,39 @@ async function validateXMLPart(path, part) {
     throw error;
   }
 }
-export async function validateDocument(path, extension = extname(path).slice(1).toLowerCase()) {
+export async function validateDocument(path, extension = extname(path).slice(1).toLowerCase(), { opening = false } = {}) {
   if (!formats[extension]) throw failure('FORMAT', 'Use DOCX, DOTX, XLSX, PPTX ou PDF para editar o original sem conversão de formato.');
   if (extension === 'pdf') {
+    const invalid = () => failure('FORMAT', 'O resultado recebido não é um PDF válido.');
     const handle = await open(path, 'r');
     try {
       const header = Buffer.alloc(5);
       await handle.read(header, 0, 5, 0);
-      if (header.toString() !== '%PDF-') throw failure('FORMAT', 'O resultado recebido não é um PDF válido.');
+      if (header.toString() !== '%PDF-') throw invalid();
+      // Leave compatibility with existing PDFs to the editor when opening.
+      // The macOS parser also opens some truncated PDFs, so check the footer before writing.
+      if (opening) return;
+      const { size } = await handle.stat();
+      const length = Math.min(size, 4096);
+      const tail = Buffer.alloc(length);
+      const { bytesRead } = await handle.read(tail, 0, length, size - length);
+      const footer = /(?:^|[\r\n])startxref[\x00\t\n\f\r ]+(\d+)[\x00\t\n\f\r ]+%%EOF[\x00\t\n\f\r ]*$/.exec(tail.toString('latin1', 0, bytesRead));
+      if (!footer) throw invalid();
+      const offset = Number(footer[1]);
+      if (!Number.isSafeInteger(offset) || offset < header.length || offset >= size - length + footer.index) throw invalid();
+      const target = Buffer.alloc(Math.min(size - offset, 65536));
+      const reference = await handle.read(target, 0, target.length, offset);
+      const xref = target.toString('latin1', 0, reference.bytesRead);
+      if (xref.startsWith('xref')) {
+        if (!/^xref[\r\n]+\d+[\t ]+\d+[\r\n]+\d{10} \d{5} [nf]/.test(xref)) throw invalid();
+      } else {
+        const dictionary = /^\d+[\x00\t\n\f\r ]+\d+[\x00\t\n\f\r ]+obj[\x00\t\n\f\r ]*<<(.*?)>>[\x00\t\n\f\r ]*stream\b/s.exec(xref)?.[1];
+        const names = dictionary?.replace(/\/[^\x00\t\n\f\r ()<>\[\]{}/%]+/g, name =>
+          name.replace(/#([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))));
+        if (!names || !/\/Type[\x00\t\n\f\r ]*\/XRef(?=$|[\x00\t\n\f\r ()<>\[\]{}/%])/.test(names)) throw invalid();
+      }
     } finally { await handle.close(); }
+    await native('validate-pdf', path);
     return;
   }
   try {

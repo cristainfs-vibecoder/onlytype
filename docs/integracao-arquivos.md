@@ -40,6 +40,10 @@ O estado das sessões e as cópias de recuperação ficam em data/, local e priv
 
 O status da barra externa representa a gravação no arquivo original. O status interno do ONLYOFFICE representa seu cache. A ponte solicita forcesave após o editor confirmar o envio das alterações; Salvar original aguarda essa confirmação. Callbacks são serializados por documento, respostas de pedidos antigos não limpam alterações posteriores, e o salvamento final encerra a chave de edição.
 
+Antes de publicar um PDF salvo ou exportado, a ponte verifica a referência de objetos, o fim do arquivo e a estrutura básica pelo CoreGraphics do macOS. Em novas recuperações, o journal associa o hash à versão. Para copiar a recuperação, a ponte confere e usa o mesmo snapshot temporário. Sessões antigas sem hash mantêm a validação de formato.
+
+Se os bytes recebidos forem inválidos, a interface solicita mais uma tentativa pelo comando nativo. Se uma cópia de recuperação for danificada, pede novos bytes e conserva o destino escolhido. Uma resposta sem alterações mantém a edição pendente quando faltam bytes confirmados. Ao fechar após falha, o usuário pode cancelar para continuar ou confirmar o descarte da edição pendente. O descarte exige a mesma chave e versão, com a gravação parada, e invalida a chave anterior para que callbacks atrasados não substituam o original. Mover uma aba entre janelas continua exigindo a gravação.
+
 ## Execução
 
 - [x] Auxiliar nativo: testes reais de leitura, substituição, conflito, remoção, permissões e nomes Unicode; implementar e compilar.
