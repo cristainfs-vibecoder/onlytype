@@ -8,6 +8,8 @@ function applyWordPreferences() {
   // Word 10.0.0-169 reads these native preferences during startup.
   const values = {
     'de-settings-unit': '1',
+    'de-hidden-leftmenu': '1',
+    'de-hidden-rulers': '1',
     'de-quick-access-save': '0',
     'de-quick-access-print': '0',
     'de-quick-access-quick-print': '0',

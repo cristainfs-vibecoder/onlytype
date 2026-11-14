@@ -1200,3 +1200,7 @@ O configurador nativo do Docs 10.0.0-169 edita as ações cadastradas no SDK. A 
 Os atalhos de abas ficam em Janela → Selecionar aba. ⌘1 a ⌘9 selecionam as posições correspondentes da barra, com ⌥⌘8 para a oitava posição porque ⌘8 exibe as marcas. A operação usa a seleção de abas existente, inclusive com foco no documento. O build do bundle compila `native/Desktop.swift` e usa `public/app.mjs` na interface.
 
 Verificado na instância de testes com nove DOCX fictícios. Foram conferidos o campo de substituição, a abertura e o fechamento de Cabeçalhos, os estados da grade visual, das marcas e das linhas da tabela e a seleção das nove posições, inclusive a partir do editor. Os arquivos da amostra permaneceram idênticos. A candidata fica na instância de testes para o fluxo normal de revisão.
+
+### Réguas e painel esquerdo na abertura
+
+O editor de documentos abre com **Réguas** e **Painel esquerdo** desmarcados. A configuração de inicialização existente grava as duas chaves nativas do Docs 10.0.0-169 antes de carregar o editor. A opção pública `hideRulers` tem precedência inferior à preferência já gravada, e o controle público do painel esquerdo exige a licença Developer. As opções continuam disponíveis durante a edição. A grade personalizada conserva seu próprio estado, e ⌘H continua abrindo Cabeçalhos.
