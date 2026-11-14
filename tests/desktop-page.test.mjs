@@ -7,7 +7,7 @@ import { DocumentWorkspace, downloadFormats } from '../public/document-workspace
 async function page({ dirty = false, pending = false, busy = false, cacheDirty = false, saving = false, connected = true, ready = true, editorReady = true, error = false, recoveredCopy = false, failSave = false, failOpen = false } = {}) {
   const elements = new Map();
   const node = () => ({ hidden: true, classList: { toggle() {}, add() {} }, dataset: {}, style: {},
-    setAttribute() {}, addEventListener() {}, append() {}, remove() {}, scrollIntoView() {},
+    setAttribute() {}, addEventListener() {}, append() {}, remove() {}, scrollIntoView() {}, focus() {},
   });
   const element = id => {
     if (!elements.has(id)) elements.set(id, node());
@@ -54,6 +54,21 @@ async function page({ dirty = false, pending = false, busy = false, cacheDirty =
 test('the native readiness event is sent only after the file-opening bridge exists', async () => {
   const f = await page();
   assert.equal(f.notifiedReady, true);
+});
+
+test('native numbered shortcuts select tabs in bar order and ignore positions without a tab', async () => {
+  const f = await page({ dirty: true });
+  const desktop = f.window.onlyofficeDesktop;
+  const second = '22345678-1234-1234-1234-123456789abc';
+  const third = '32345678-1234-1234-1234-123456789abc';
+  for (const id of [second, third]) desktop.present({ url: new URL('?document=' + id, f.initial).href, title: id });
+  await desktop.selectTabAtPosition(2);
+  assert.equal(new URL(f.location.href).searchParams.get('document'), second);
+  await desktop.selectTabAtPosition(9);
+  assert.equal(new URL(f.location.href).searchParams.get('document'), second);
+  await desktop.selectTabAtPosition(1);
+  assert.equal(f.location.href, f.initial);
+  assert.equal(f.saves(), 0);
 });
 
 test('desktop quit waits for unregistered edits to be saved before allowing unload', async () => {
