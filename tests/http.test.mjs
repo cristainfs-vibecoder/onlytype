@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { docx } from './helpers.mjs';
+import { docx, pdf } from './helpers.mjs';
 import { sign } from '../server/security.mjs';
 import { FontSync } from '../server/fonts.mjs';
 const { createApp } = await import('../server/app.mjs').catch(() => ({}));
@@ -59,9 +59,10 @@ test('the download route saves the native PDF beside the original without replac
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-export-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const original = await docx(root, 'original.docx', 'Documento fictício');
-  const bytes = Buffer.from('%PDF-1.7\nNative export result\n');
+  const bytes = pdf();
+  let output = Buffer.from('%PDF-1.4\n');
   let requests = 0;
-  const engine = createServer((request, response) => { requests++; response.end(bytes); });
+  const engine = createServer((request, response) => { requests++; response.end(output); });
   await new Promise(resolve => engine.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => engine.close(resolve)));
   const engineOrigin = `http://127.0.0.1:${engine.address().port}`;
@@ -81,6 +82,11 @@ test('the download route saves the native PDF beside the original without replac
   assert.equal((await exportFile(file.replace(key, 'different'))).status, 400);
   assert.equal((await exportFile('https://example.com/other.pdf')).status, 400);
   assert.equal(requests, 0);
+  const invalid = await exportFile(file);
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).error, 'FORMAT');
+  await assert.rejects(readFile(join(root, 'original (1).pdf')), { code: 'ENOENT' });
+  output = bytes;
   const result = await exportFile(file);
   assert.equal(result.status, 200);
   const { filename, path } = await result.json();
@@ -89,7 +95,7 @@ test('the download route saves the native PDF beside the original without replac
   assert.deepEqual(await readFile(path), bytes);
   assert.equal(await readFile(join(root, 'original.pdf'), 'utf8'), 'preserve existing export');
   assert.deepEqual(await readFile(original), before);
-  assert.equal(requests, 1);
+  assert.equal(requests, 2);
 });
 
 test('HTTP integration authenticates callbacks and saves bytes in the chosen original', async context => {

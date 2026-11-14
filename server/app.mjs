@@ -13,7 +13,7 @@ import { FontFeatureCatalog } from './font-features.mjs';
 import { AgentService } from './agent.mjs';
 import { operations, MAX_RESPONSE } from '../shared/agent-contract.mjs';
 import { sign, sameSecret, authenticateCallback, authorizeBrowser } from './security.mjs';
-import { atomicWrite, readJSON, native, formats, failure } from './files.mjs';
+import { atomicWrite, readJSON, native, formats, failure, validateDocument } from './files.mjs';
 
 const publicAssets = new Map([
   ['/app.mjs', 'text/javascript'],
@@ -101,14 +101,15 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
     const operation = (async () => {
       const ticket = await store.beginSave(id);
       if (ticket.reused) return;
+      const { key } = store.get(id);
       try {
-        const result = await engine.forceSave(store.get(id).key, ticket);
+        const result = await engine.forceSave(key, ticket);
         if (result.error === 4) {
           await store.noChanges(id, ticket);
           await agent.confirmCommitted(id).catch(error => console.error(`Registro da API não confirmado (${error.code || 'JOURNAL_FAILED'}); salvamento original preservado.`));
         }
       } catch (error) {
-        await store.commandFailed(id, ticket, error);
+        await store.commandFailed(id, ticket, error, key);
         throw error;
       }
     })();
@@ -154,7 +155,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
             await agent.confirmCommitted(id).catch(error => console.error(`Registro da API não confirmado (${error.code || 'JOURNAL_FAILED'}); salvamento original preservado.`));
             json(response, { error: 0 });
           } catch (error) {
-            await store.commandFailed(id, session.inflight || { sequence: -1 }, error);
+            await store.commandFailed(id, session.inflight || { sequence: -1 }, error, key);
             json(response, { error: 1 });
           }
           return;
@@ -385,6 +386,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         const source = join(directory, 'export.' + format);
         try {
           await atomicWrite(source, await engine.download(generated.href));
+          await validateDocument(source, format);
           for (let index = 0; index < 100; index++) {
             const filename = title + (index ? ` (${index})` : '') + '.' + format;
             const destination = join(folder, filename);
@@ -443,6 +445,11 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         return;
       }
       if (action === 'dirty' && request.method === 'POST') { json(response, await store.dirty(id)); return; }
+      if (action === 'discard' && request.method === 'POST' && parts.length === 4) {
+        const { key, version } = await bodyJSON(request);
+        json(response, await store.discard(id, key, version));
+        return;
+      }
       if (action === 'save' && request.method === 'POST') { await save(id); json(response, store.status(id)); return; }
       if (action === 'recover' && request.method === 'POST') {
         const session = store.get(id);
@@ -450,8 +457,13 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         const requested = await bodyJSON(request);
         const chosen = requested.path ? { path: requested.path } : await native('choose-copy', `Recuperação - ${basename(session.path)}`);
         if (!chosen.path) { json(response, { cancelled: true }); return; }
-        const result = await store.copyRecovery(id, chosen.path);
-        json(response, { path: result.path, state: result.state });
+        try {
+          const result = await store.copyRecovery(id, chosen.path);
+          json(response, { path: result.path, state: result.state });
+        } catch (error) {
+          if (error.code !== 'RECOVERY_INVALID') throw error;
+          json(response, { error: error.code, message: error.message, path: chosen.path }, error.status);
+        }
         return;
       }
       throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);

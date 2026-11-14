@@ -1,6 +1,9 @@
-export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEngine, theme, onDownload, onFocus }) {
+const closeWithPending = new Set(['FORMAT', 'NO_CONFIRMED_SNAPSHOT', 'RECOVERY_INVALID', 'CONFLICT', 'CLOSED', 'EDITOR_SAVE_ERROR', 'SAVE_TIMEOUT']);
+
+export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEngine, theme, onDownload, onFocus, confirmDiscard }) {
   const view = { title: '', status: '', kind: 'idle', message: '' };
   let fileType;
+  let documentKey;
   let automation;
   let stateTimer;
   let checkingState = false;
@@ -8,6 +11,8 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   let closing = false;
   let exportRequest;
   let exportTimer;
+  let exportRetried = false;
+  let exportReceiving = false;
   let exportError = '';
   let editorSource;
   let resolveReady, rejectReady;
@@ -19,6 +24,8 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   let cacheDirty = false;
   let changes = Promise.resolve();
   let saving;
+  let recovering;
+  let regenerating = '';
   let saveTimer;
   let connectionError = false;
   let unregisteredChanges = false;
@@ -30,7 +37,7 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
 
   function updateStateCheck() {
     const needed = !pane.hidden || cacheDirty || unregisteredChanges || !state?.error && (state?.pending || state?.saving);
-    if (destroyed || !editor || !needed || saving) {
+    if (destroyed || !editor || !needed || saving || recovering) {
       clearTimeout(stateTimer);
       stateTimer = undefined;
     } else if (!checkingState && stateTimer === undefined) {
@@ -44,13 +51,13 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
     const previous = state;
     try {
       const next = await api(`documents/${id}/state`);
-      if (destroyed || state !== previous || saving) return;
+      if (destroyed || state !== previous || saving || recovering) return;
       connectionError = false;
       render(next);
       if (unregisteredChanges && !cacheDirty) registerChanges();
       if (state.pending && !state.error && !cacheDirty && !state.saving) scheduleSave();
     } catch {
-      if (destroyed || state !== previous || saving) return;
+      if (destroyed || state !== previous || saving || recovering) return;
       connectionError = true;
       status('Sem confirmação do serviço local', 'error');
       message('Sem confirmação do serviço local. Mantenha o editor aberto e reinicie a ponte antes de sair.');
@@ -68,7 +75,7 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   function publish() {
     if (destroyed) return;
     updateStateCheck();
-    const current = { ...view, saving: Boolean(saving), ready: documentReady, fileType,
+    const current = { ...view, saving: Boolean(saving || recovering), ready: documentReady, fileType,
       recovery: Boolean(state?.error && state.recovery), exporting: Boolean(exportRequest || pdfExportStatus === 'waiting') };
     if (!published || Object.keys(current).some(key => current[key] !== published[key])) {
       published = current;
@@ -80,9 +87,12 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   function render(next) {
     state = next;
     if (state.title) view.title = state.title;
-    if (state.error) {
+    if (regenerating) {
+      view.message = '';
+      status(regenerating, 'pending');
+    } else if (state.error) {
       status('Original não gravado', 'error');
-      message(`${state.error.message}${state.recovery ? '\nA versão editada está preservada neste Mac. Use Salvar cópia de recuperação.' : ''}`);
+      message(`${state.error.message}${state.recovery && !state.recoveryInvalid && state.recoveryVersion >= state.version ? '\nA versão editada está preservada neste Mac. Use Salvar cópia de recuperação.' : ''}`);
     } else {
       if (!connectionError) view.message = reopenError || revealError || exportError ||
         (pdfExportStatus === 'failed' ? 'Não foi possível preparar o PDF. Tente exportar novamente.' : '');
@@ -104,16 +114,28 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   }
   async function saveOriginal() {
     if (saving) return saving;
+    if (recovering) throw new Error('Aguarde a cópia de recuperação terminar.');
     saving = (async () => {
       const deadline = Date.now() + 60000;
-      do {
+      let retried = false;
+      attempt: do {
         while (cacheDirty && Date.now() < deadline) await delay(150);
         if (cacheDirty) throw new Error('O editor ainda não confirmou o envio das últimas alterações. Mantenha o documento aberto e tente novamente.');
         if (unregisteredChanges) registerChanges();
         await changes;
         render(await api(`documents/${id}/save`, {}));
         do {
-          if (state.error) throw new Error(state.error.message);
+          if (state.error) {
+            if (state.error.code === 'FORMAT' && !retried && documentReady && !destroyed && Date.now() < deadline) {
+              retried = true;
+              regenerating = 'Tentando salvar novamente…';
+              render(state);
+              continue attempt;
+            }
+            throw new Error(retried
+              ? 'Não foi possível gerar um arquivo válido. O original foi preservado. Mantenha o editor aberto para preservar a edição.'
+              : state.error.message);
+          }
           if (!state.saving) {
             if (!state.pending && !cacheDirty && !unregisteredChanges) return;
             break;
@@ -125,12 +147,16 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
       throw new Error('A gravação ainda não foi confirmada. Mantenha o documento aberto; suas alterações não foram descartadas.');
     })();
     publish();
-    try { await saving; } finally { saving = null; publish(); }
+    try { await saving; } finally {
+      saving = null;
+      if (regenerating) { regenerating = ''; render(state); }
+      else publish();
+    }
   }
   function scheduleSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      if (cacheDirty || unregisteredChanges || state?.pending || state?.saving) {
+      if (!closing && !recovering && (cacheDirty || unregisteredChanges || state?.pending || state?.saving)) {
         return saveOriginal().catch(error => message(error.message));
       }
     }, 2000);
@@ -140,8 +166,12 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
     return Boolean(documentReady || recoveryCopied || reopenError);
   }
   async function prepareToLeave() {
+    if (recovering) throw new Error('Aguarde a cópia de recuperação antes de fechar.');
     if (exportRequest || pdfExportStatus === 'waiting') throw new Error('Aguarde a exportação antes de fechar.');
     if (!closeReady()) throw new Error('Aguarde o documento terminar de abrir antes de encerrar.');
+    if (state?.pending && closeWithPending.has(state.error?.code) && !cacheDirty && !unregisteredChanges && !saving && !state.saving) {
+      throw new Error(state.error.message);
+    }
     if (cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving) await saveOriginal();
     if (state?.error && !recoveryCopied) throw new Error(state.error.message);
     if (state?.pending || state?.saving || cacheDirty || unregisteredChanges) throw new Error('Há alterações pendentes. Salve o original ou uma cópia de recuperação antes de sair.');
@@ -152,41 +182,81 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
     catch (error) { revealError = error.message; message(revealError); throw error; }
   }
   async function recover() {
+    if (recovering) return recovering;
+    if (saving) throw new Error('Aguarde a gravação em andamento antes de salvar a recuperação.');
+    clearTimeout(saveTimer);
+    recovering = copyRecovery();
+    publish();
+    try { return await recovering; } finally {
+      recovering = null;
+      if (regenerating) { regenerating = ''; render(state); }
+      else publish();
+    }
+  }
+  async function copyRecovery() {
     const deadline = Date.now() + 60000;
     while (cacheDirty && Date.now() < deadline) await delay(150);
     if (cacheDirty) throw new Error('Aguarde o editor enviar as últimas alterações antes de salvar a recuperação.');
     if (unregisteredChanges) registerChanges();
     await changes;
     await refresh();
-    if (state.recoveryVersion < state.version || state.saving) await api(`documents/${id}/save`, {});
-    do {
+    const hasCopy = () => !state.recoveryInvalid && state.recoveryVersion >= state.version && !state.saving;
+    async function ensureCopy() {
+      if (hasCopy()) return;
+      try { await api(`documents/${id}/save`, {}); }
+      catch (error) {
+        if (error.code !== 'NO_CONFIRMED_SNAPSHOT') throw error;
+        throw new Error('O editor não gerou uma nova cópia. Você pode continuar editando e tentar de novo ou fechar descartando as alterações pendentes.');
+      }
+      do {
+        await refresh();
+        if (!state.pending && !state.saving && !state.error && !cacheDirty && !unregisteredChanges) return;
+        if (hasCopy() || !state.saving) break;
+        await delay(500);
+      } while (Date.now() < deadline && !destroyed);
+      if (!hasCopy()) throw new Error('Não foi possível gerar uma cópia com todas as alterações. Mantenha o editor aberto para preservar a edição.');
+    }
+    await ensureCopy();
+    if (!state.pending && !state.error) return;
+    let copied;
+    try { copied = await api(`documents/${id}/recover`, {}); }
+    catch (error) {
+      if (error.code !== 'RECOVERY_INVALID' || !error.path || !documentReady || destroyed || Date.now() >= deadline) throw error;
+      regenerating = 'Solicitando nova cópia de recuperação…';
+      render(state);
       await refresh();
-      if (state.recoveryVersion >= state.version && !state.saving) break;
-      await delay(500);
-    } while (Date.now() < deadline);
-    if (state.recoveryVersion < state.version || state.saving) throw new Error('Ainda não foi possível obter todas as alterações. Mantenha o editor aberto e tente novamente.');
-    const copied = await api(`documents/${id}/recover`, {});
+      await ensureCopy();
+      if (!state.pending && !state.error) return;
+      copied = await api(`documents/${id}/recover`, { path: error.path });
+    }
     if (copied.path) {
       if (!cacheDirty && !unregisteredChanges && copied.state?.version >= state.version) {
         recoveryCopied = true;
         render(copied.state);
       }
+      regenerating = '';
+      render(state);
       message(`Cópia de recuperação salva em:\n${copied.path}\nO original foi preservado.`);
     }
   }
   function finishExport(error = '') {
     clearTimeout(exportTimer);
     exportRequest = undefined;
+    exportReceiving = false;
     exportError = error;
     if (state) render(state);
   }
   function download(format) {
     if (!documentReady || closing || !editor || exportRequest || pdfExportStatus === 'waiting') return;
     exportRequest = format;
+    exportRetried = false;
     exportError = '';
     view.exportNotice = '';
     if (pdfExportStatus === 'failed') pdfExportStatus = undefined;
     publish();
+    requestDownload(format);
+  }
+  function requestDownload(format) {
     exportTimer = setTimeout(() => finishExport('O editor não retornou o arquivo para baixar. Tente novamente.'), 180000);
     try { editor.downloadAs(format); }
     catch (error) { finishExport(error.message); }
@@ -206,7 +276,7 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
     return {
       ready: closeReady(),
       pending: Boolean(cacheDirty || unregisteredChanges || saving || state?.pending || state?.saving || state?.error && !recoveryCopied),
-      busy: Boolean(exportRequest || pdfExportStatus === 'waiting'),
+      busy: Boolean(recovering || exportRequest || pdfExportStatus === 'waiting'),
     };
   }
   function destroy() {
@@ -220,10 +290,21 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
     editor?.destroyEditor();
     pane.remove();
   }
-  async function readyToClose() {
+  async function readyToClose({ allowDiscard = true } = {}) {
     if (closing) throw new Error('Aguarde o fechamento deste documento.');
     closing = true;
-    try { await prepareToLeave(); }
+    try {
+      await prepareToLeave();
+      return false;
+    } catch (error) {
+      if (!allowDiscard || !state?.pending || state.saving || exportRequest || recovering || pdfExportStatus === 'waiting' ||
+          !closeWithPending.has(state.error?.code ?? error.code)) throw error;
+      if (!await confirmDiscard?.(view.title)) throw error;
+      await changes.catch(() => {});
+      if (unregisteredChanges) throw new Error('Há alterações ainda não registradas. Confira o documento antes de fechar.');
+      await api(`documents/${id}/discard`, { key: documentKey, version: state.version });
+      return true;
+    }
     finally { closing = false; }
   }
   window.addEventListener('message', receiveEditorMessage);
@@ -241,6 +322,7 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
         !state.pending && !state.saving && !state.error;
       const initializeEditor = async ({ config, engineOrigin, automation: bootstrap }) => {
         editorOrigin = new URL(engineOrigin).origin;
+        documentKey = config.document?.key;
         fileType = config.document?.fileType;
         let refreshing = false;
         if (bootstrap) {
@@ -289,14 +371,22 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
             resolveReady?.();
           },
           onDownloadAs: async event => {
-            if (!exportRequest) return;
+            if (!exportRequest || exportReceiving || destroyed) return;
+            const format = exportRequest;
+            exportReceiving = true;
             try {
               clearTimeout(exportTimer);
-              const result = await onDownload(event.data, exportRequest);
+              const result = await onDownload(event.data, format);
               view.exportNotice = `Cópia salva na pasta do documento: ${result.filename}`;
               finishExport();
             }
-            catch (error) { finishExport(error.message); }
+            catch (error) {
+              if (error.code === 'FORMAT' && !exportRetried && !destroyed && exportRequest === format) {
+                exportRetried = true;
+                exportReceiving = false;
+                requestDownload(format);
+              } else finishExport(error.message);
+            }
           },
           onRequestClose: () => onClose().catch(error => message(error.message)),
           onRequestRefreshFile: () => refreshVersion().catch(error => {
