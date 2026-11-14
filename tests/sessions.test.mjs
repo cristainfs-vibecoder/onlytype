@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { docx } from './helpers.mjs';
+import { docx, pdf } from './helpers.mjs';
 import { watch } from 'node:fs';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -93,11 +93,118 @@ test('HTML and a wrong output format cannot replace an office document', async c
   assert.deepEqual(await readFile(files.original), before);
 });
 
+test('save rejects truncated PDFs and invalid cross-reference pointers before replacing the original', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-pdf-save-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const original = join(root, 'original.pdf');
+  const baseline = pdf();
+  const edited = pdf(250);
+  await writeFile(original, baseline);
+  const store = new SessionStore({ root: join(root, 'data') });
+  await store.init();
+  const { id, key } = await store.open(original);
+  await store.dirty(id);
+  const save = async bytes => {
+    const ticket = await store.beginSave(id);
+    return store.accept(id, key, { key, status: 6, filetype: 'pdf', userdata: JSON.stringify(ticket) }, bytes);
+  };
+  for (const invalid of [
+    Buffer.from('%PDF-1.4\n'),
+    edited.subarray(0, -6),
+    Buffer.from(edited.toString().replace('/Pages 2 0 R', '/Pages 7 0 R')),
+    Buffer.from(edited.toString().replace(/startxref\n\d+/, 'startxref\n0')),
+    Buffer.from(edited.toString().replace(/startxref\n\d+/, 'startxref\n9')),
+    Buffer.from(edited.toString().replace(/\nxref\n[^]*?trailer/, '\nxref\ntrailer')),
+  ]) {
+    await assert.rejects(save(invalid), { code: 'FORMAT' });
+    assert.deepEqual(await readFile(original), baseline);
+    assert.equal(store.status(id).pending, true);
+  }
+  const retry = await store.beginSave(id);
+  await assert.rejects(store.noChanges(id, retry), { code: 'NO_CONFIRMED_SNAPSHOT' });
+  assert.equal(store.status(id).pending, true);
+  await store.commandFailed(id, retry, new Error('Fixture: retry produced no bytes'));
+  const spaced = Buffer.from(edited.toString()
+    .replace('startxref\n', 'startxref \n').replace(/(\d+)\n%%EOF/, '$1 \n%%EOF'));
+  await save(spaced);
+  assert.deepEqual(await readFile(original), spaced);
+  assert.equal(store.status(id).pending, false);
+});
+
+test('after restart, recovery rejects truncated bytes and a different valid document', async t => {
+  const files = await fixture(t);
+  const { id } = files.session;
+  const externalPath = await docx(files.root, 'external.docx', 'Edição externa');
+  const external = await readFile(externalPath);
+  const edited = await readFile(files.edited);
+  await files.store.dirty(id);
+  const ticket = await files.store.beginSave(id);
+  await writeFile(files.original, external);
+  await assert.rejects(saved(files, ticket), { code: 'CONFLICT' });
+  const restarted = new SessionStore({ root: join(files.root, 'data') });
+  await restarted.init();
+  const recovery = restarted.recoveryPath(id);
+  const destination = join(files.root, 'recovered.docx');
+  for (const altered of [edited.subarray(0, 24), external]) {
+    await writeFile(recovery, altered);
+    await assert.rejects(restarted.copyRecovery(id, destination), { code: 'RECOVERY_INVALID' });
+    await assert.rejects(readFile(destination), { code: 'ENOENT' });
+    assert.equal(restarted.status(id).pending, true);
+    assert.equal(restarted.status(id).recoveryInvalid, true);
+    assert.deepEqual(await readFile(files.original), external);
+  }
+  await writeFile(recovery, edited);
+  await restarted.copyRecovery(id, destination);
+  assert.deepEqual(await readFile(destination), edited);
+  assert.equal(restarted.status(id).pending, false);
+  assert.equal(restarted.status(id).recoveryInvalid, false);
+});
+
 test('callbacks from a different editing key are rejected', async context => {
   const files = await fixture(context);
   await assert.rejects(files.store.accept(files.session.id, 'wrong-key', {
     key: 'wrong-key', status: 2, filetype: 'docx',
   }, await readFile(files.edited)), { code: 'STALE_SESSION' });
+});
+
+test('discard refuses stale consent and other editors, preserves the original and prevents stale callbacks', async t => {
+  const files = await fixture(t);
+  const { id, key } = files.session;
+  const original = await readFile(files.original);
+  await files.store.dirty(id);
+  await assert.rejects(files.store.discard(id, key, 0), { code: 'UNSAVED' });
+  await assert.rejects(files.store.discard(id, 'previous-key', 1), { code: 'UNSAVED' });
+  await files.store.accept(id, key, { key, status: 1, users: ['one', 'two'] });
+  await assert.rejects(files.store.discard(id, key, 1), { code: 'EDITOR_OPEN' });
+  await files.store.accept(id, key, { key, status: 1, users: ['one'] });
+  const discarded = await files.store.discard(id, key, 1);
+  assert.equal(discarded.pending, false);
+  assert.equal(discarded.closed, true);
+  await assert.rejects(saved(files, undefined, 2), { code: 'STALE_SESSION' });
+  await files.store.commandFailed(id, { sequence: -1 }, new Error('late callback'), key);
+  assert.equal(files.store.status(id).error, null);
+  assert.deepEqual(await readFile(files.original), original);
+  const restarted = new SessionStore({ root: join(files.root, 'data') });
+  await restarted.init();
+  assert.notEqual((await restarted.open(files.original)).key, key);
+});
+
+test('a save that never gets a callback expires and can be explicitly discarded', async t => {
+  const files = await fixture(t);
+  const { id, key } = files.session;
+  const original = await readFile(files.original);
+  await files.store.dirty(id);
+  const ticket = await files.store.beginSave(id);
+  assert.equal(files.store.status(id).saving, true);
+  await assert.rejects(files.store.discard(id, key, 1), { code: 'UNSAVED' });
+  files.store.get(id).inflight.startedAt -= 60_000;
+  const expired = files.store.status(id);
+  assert.equal(expired.pending, true);
+  assert.equal(expired.saving, false);
+  assert.equal(expired.error.code, 'SAVE_TIMEOUT');
+  assert.equal((await files.store.discard(id, key, 1)).saving, false);
+  await assert.rejects(saved(files, ticket), { code: 'STALE_SESSION' });
+  assert.deepEqual(await readFile(files.original), original);
 });
 
 test('a conflict can preserve newer edits and a recovery copy resolves pending changes', async context => {

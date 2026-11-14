@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createContext, runInContext } from 'node:vm';
 
-async function page({ respond, openEditor = false, hidden = false, failEngineScript = false, engineScriptStalls = false, bridgeSignal = AbortSignal } = {}) {
+async function page({ respond, downloadResult, confirmDiscard, openEditor = false, hidden = false, failEngineScript = false, engineScriptStalls = false, bridgeSignal = AbortSignal } = {}) {
   const source = (await readFile(new URL('../public/document-session.mjs', import.meta.url), 'utf8'))
     .replace('export function', 'function')
     .replace('return { start,', 'return { start, refresh, scheduleSave, setState: values => { if (values.state) state = values.state; if (values.ready) documentReady = true; if (values.unregistered) unregisteredChanges = true; }, noteChanges: () => { registerChanges(); scheduleSave(); },');
@@ -18,7 +18,7 @@ async function page({ respond, openEditor = false, hidden = false, failEngineScr
     DocsAPI: { DocEditor: class {
       constructor(_id, config) { this.config = config; editors.push(this); }
       destroyEditor() { this.destroyed = true; }
-      downloadAs(format) { this.requestedFormat = format; }
+      downloadAs(format) { this.requestedFormat = format; this.downloadAttempts = (this.downloadAttempts || 0) + 1; }
     } },
     Date: class extends Date { static now() { return clock; } },
     setTimeout: (callback, milliseconds) => {
@@ -28,10 +28,10 @@ async function page({ respond, openEditor = false, hidden = false, failEngineScr
     },
     clearTimeout(id) { timers.delete(id); polls.delete(id); },
     options: {
-      id: 'fixture', pane,
+      id: 'fixture', pane, confirmDiscard,
       onUpdate: next => { view = next; },
       onFocus: () => { focusCount++; },
-      onDownload: (...details) => { downloads.push(details); return { filename: 'Saida.pdf' }; },
+      onDownload: (...details) => { downloads.push(details); return downloadResult ? downloadResult(...details) : { filename: 'Saida.pdf' }; },
       loadEngine: () => {
         if (failEngineScript) throw Error('O motor do ONLYOFFICE não está disponível.');
         if (engineScriptStalls) return new Promise((_, reject) =>
@@ -362,4 +362,119 @@ test('a hidden edited document keeps checking for the engine save and stops once
   assert.equal(f.requests.filter(path => path.endsWith('/save')).length, 1);
   assert.equal(f.pendingPolls(), 0);
   await f.leave();
+});
+
+test('saving requests new bytes once when the editor returns an invalid document', async () => {
+  for (const recovers of [true, false]) {
+    let saves = 0;
+    const f = await page({ respond: path => {
+      assert.ok(path.endsWith('/save'));
+      saves++;
+      return saves === 2 && recovers ? { pending: false, saving: false } : {
+        pending: true, saving: false, error: { code: 'FORMAT', message: 'Arquivo inválido' },
+      };
+    } });
+    if (recovers) await f.saveOriginal();
+    else await assert.rejects(f.saveOriginal(), /original|inválido/i);
+    assert.equal(saves, 2);
+    assert.equal(f.getCloseState().pending, !recovers);
+  }
+});
+
+test('an invalid export triggers a new native export once and releases the document after failure', async () => {
+  for (const recovers of [true, false]) {
+    let received = 0;
+    const f = await page({ openEditor: true, respond: () => configured('editor-key'), downloadResult: () => {
+      if (++received === 1 || !recovers) throw Object.assign(Error('PDF inválido'), { code: 'FORMAT' });
+      return { filename: 'Saida.pdf' };
+    } });
+    const [editor] = f.editors;
+    editor.config.events.onDocumentReady();
+    f.download('pdf');
+    await editor.config.events.onDownloadAs({ data: { url: 'first' } });
+    assert.equal(editor.downloadAttempts, 2);
+    assert.equal(f.getCloseState().busy, true);
+    // The new request can produce new bytes at the same native URL.
+    await editor.config.events.onDownloadAs({ data: { url: 'first' } });
+    assert.equal(editor.downloadAttempts, 2);
+    assert.equal(f.getCloseState().busy, false);
+    if (recovers) assert.match(f.view().exportNotice, /Saida\.pdf/);
+    else assert.match(f.view().message, /PDF|arquivo/i);
+  }
+});
+
+test('recovery regenerates a damaged copy and reuses the chosen destination', async () => {
+  const conflict = { code: 'CONFLICT', message: 'Original alterado externamente.' };
+  const pending = { pending: true, saving: false, version: 2, recoveryVersion: 2, recovery: true, error: conflict };
+  let regenerated = false;
+  let destination;
+  const f = await page({ openEditor: true, respond: (path, { body }) => {
+    if (path.endsWith('/config')) return { ...configured('old-key'), state: pending };
+    if (path.endsWith('/save')) { regenerated = true; return pending; }
+    if (path.endsWith('/recover')) {
+      if (!regenerated) {
+        assert.equal(body.path, undefined);
+        throw Object.assign(Error('Cópia incompleta'), { code: 'RECOVERY_INVALID', path: '/tmp/recovery.docx' });
+      }
+      destination = body.path;
+      return { path: destination, state: { ...pending, pending: false } };
+    }
+    return regenerated ? pending : { ...pending, recoveryInvalid: f.requests.some(p => p.endsWith('/recover')) };
+  } });
+  f.editors[0].config.events.onDocumentReady();
+  await f.recover();
+  assert.equal(destination, '/tmp/recovery.docx');
+  assert.equal(f.getCloseState().pending, false);
+});
+
+test('closing after failed generation lets the user keep editing or discard with explicit consent', async () => {
+  for (const confirm of [false, true]) {
+    let discards = 0;
+    const pending = { pending: true, saving: false, version: 2, error: { code: 'NO_CONFIRMED_SNAPSHOT', message: 'ainda pendente' } };
+    const f = await page({ openEditor: true, confirmDiscard: () => confirm, respond: (path, { body }) => {
+      if (path.endsWith('/config')) return { ...configured('old-key'), state: pending };
+      if (path.endsWith('/save')) return pending;
+      assert.ok(path.endsWith('/discard'));
+      assert.equal(body.key, 'old-key');
+      assert.equal(body.version, 2);
+      discards++;
+      return { pending: false };
+    } });
+    f.editors[0].config.events.onDocumentReady();
+    if (confirm) await f.leave();
+    else await assert.rejects(f.leave());
+    assert.equal(discards, Number(confirm));
+    assert.equal(Boolean(f.editors[0].destroyed), confirm);
+  }
+});
+
+test('closing after an expired save offers an exit without starting another wait', async () => {
+  const pending = { pending: true, saving: false, version: 2, error: { code: 'SAVE_TIMEOUT', message: 'Editor sem resposta' } };
+  const f = await page({ openEditor: true, confirmDiscard: () => true, respond: (path, { body }) => {
+    if (path.endsWith('/config')) return { ...configured('old-key'), state: pending };
+    assert.ok(path.endsWith('/discard'));
+    assert.equal(body.version, 2);
+    return { pending: false };
+  } });
+  f.editors[0].config.events.onDocumentReady();
+  await f.leave();
+  assert.equal(f.editors[0].destroyed, true);
+});
+
+test('an already scheduled autosave cannot interrupt the recovery destination picker', async () => {
+  const pending = { pending: true, saving: false, version: 2, recoveryVersion: 2, recovery: true, error: { code: 'CONFLICT' } };
+  let finish;
+  const f = await page({ openEditor: true, respond: path => {
+    if (path.endsWith('/config')) return { ...configured('old-key'), state: pending };
+    if (path.endsWith('/recover')) return new Promise(resolve => { finish = resolve; });
+    assert.ok(path.endsWith('/state'));
+    return pending;
+  } });
+  f.editors[0].config.events.onDocumentReady();
+  const recovery = f.recover();
+  await new Promise(resolve => setImmediate(resolve));
+  await f.fireTimers();
+  assert.equal(f.requests.filter(path => path.endsWith('/save')).length, 0);
+  finish({ path: '/tmp/recovery.docx', state: { ...pending, pending: false } });
+  await recovery;
 });
