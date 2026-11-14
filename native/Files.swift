@@ -3,6 +3,7 @@ import AppKit
 import CryptoKit
 import UniformTypeIdentifiers
 import CoreText
+import CoreGraphics
 
 struct FileFailure: Error {
     let code: String
@@ -111,6 +112,15 @@ func coordinate(_ url: URL, writing: Bool, _ body: (URL) throws -> [String: Any]
 
 func run(_ arguments: [String]) throws -> [String: Any] {
     guard let operation = arguments.first else { throw fail("INVALID_ARGUMENTS", "Operação ausente.") }
+    if operation == "validate-pdf" {
+        guard arguments.count == 2 else { throw fail("INVALID_ARGUMENTS", "Caminho ausente.") }
+        let url = URL(fileURLWithPath: arguments[1])
+        guard let document = CGPDFDocument(url as CFURL), document.catalog != nil,
+              document.numberOfPages > 0, !document.isUnlocked || document.page(at: 1) != nil else {
+            throw fail("FORMAT", "O resultado recebido não é um PDF válido.")
+        }
+        return ["valid": true]
+    }
     if operation == "reveal" {
         guard arguments.count == 2, (arguments[1] as NSString).isAbsolutePath, !arguments[1].contains("\0") else {
             throw fail("INVALID_ARGUMENTS", "Informe o caminho absoluto do documento.")
