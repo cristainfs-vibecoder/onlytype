@@ -8,7 +8,9 @@ const patched = assets['DocumentHolder.js'].toString('utf8');
 
 function harness(level=100) {
   const callbacks=[],calls=[],paints=[],timers=new Map();
+  const gestures=new Map();
   let timerId=0;
+  let timestamp=0;
   let props;
   const word={
     m_nZoomValue:level,bInit_word_control:true,m_bIsScroll:false,
@@ -29,20 +31,25 @@ function harness(level=100) {
     define(_deps,run){run();},DE:{Controllers:{}},
     Backbone:{Controller:{extend(x){props=x;}}},
     requestAnimationFrame:f=>callbacks.push(f),
+    window:{webkit:{messageHandlers:{desktopReady:{}}}},
     document,
+    Common:{NotificationCenter:{on() {}}},
     setTimeout:f=>{timers.set(++timerId,f);return timerId;},clearTimeout:id=>timers.delete(id),
-    _:{defer:()=>{},isUndefined:x=>x===undefined},
+    _:{defer:()=>{},isUndefined:x=>x===undefined,bind:(fn, owner)=>fn.bind(owner)},
   });
-  const controller={api};
+  const view={el:{addEventListener(name,handler){gestures.set(name,handler);}},render(){return this;}};
+  const controller={...props,api,onAfterRender(){},createView(){return view;}};
+  controller.onLaunch();
+  const gesture = (name, timeStamp) => gestures.get(name)?.({isTrusted:true,timeStamp});
   function wheel(n, opts={}) {
-    const event={ctrlKey:true,wheelDelta:n,wheelDeltaY:n,
+    const event={isTrusted:true,ctrlKey:true,deltaMode:0,wheelDelta:n,wheelDeltaY:n,
       preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},...opts};
     props.handleDocumentWheel.call(controller,event);
     return event;
   }
-  const frame=()=>{for(const f of callbacks.splice(0))f();};
+  const frame=()=>{timestamp+=16;for(const f of callbacks.splice(0))f(timestamp);};
   const settle=()=>{for(const [id,f] of [...timers]){if(timers.delete(id))f();}if(word.m_bIsScroll)word.PaintPendingScroll();};
-  return {word,api,document,wheel,frame,settle,calls,paints,timers};
+  return {word,api,document,wheel,gesture,frame,settle,calls,paints,timers,callbacks};
 }
 
 test('large zooms use the cached page during the gesture, then draw at final resolution once',()=>{
@@ -154,4 +161,95 @@ test('zoom bounds, input fallback and hidden-window cleanup',()=>{
   assert.equal(h.calls.at(-1),476);
   h.wheel(-120);h.document.hidden=true;h.frame();
   assert.equal(h.calls.length,2);
+});
+
+test('a fast trackpad pinch has more zoom per pixel than a slow pinch',()=>{
+  const slow=harness(), fast=harness(), shrinking=harness();
+  for (const editor of [slow,fast,shrinking]) editor.gesture('gesturestart',10);
+  for (let i=0;i<4;i++) {
+    slow.gesture('gesturechange',20+i*10);
+    slow.wheel(30,{deltaY:-10,timeStamp:20+i*10});
+  }
+  fast.gesture('gesturechange',20);
+  fast.wheel(120,{deltaY:-40,timeStamp:20});
+  shrinking.gesture('gesturechange',20);
+  shrinking.wheel(-120,{deltaY:40,timeStamp:20});
+  slow.frame();fast.frame();shrinking.frame();
+  assert.ok(slow.word.m_nZoomValue>=105 && slow.word.m_nZoomValue<=107);
+  assert.ok(fast.word.m_nZoomValue>=130);
+  assert.ok(shrinking.word.m_nZoomValue<=76);
+});
+
+function releasePinch(h, deltaY, end=32) {
+  h.gesture('gesturestart',0);
+  h.gesture('gesturechange',16);
+  h.wheel(-deltaY*3,{deltaY,timeStamp:16});
+  h.frame();
+  h.gesture('gestureend',end);
+  return h.word.m_nZoomValue;
+}
+
+test('a quick release continues in either direction and redraws once when settled',()=>{
+  for (const direction of [1,-1]) {
+    const h=harness(200);
+    const release=releasePinch(h,-30*direction);
+    for(let i=0;i<23;i++)h.frame();
+    const nearPreviousEnd=h.word.m_nZoomValue;
+    for(let i=0;i<17;i++)h.frame();
+    assert.ok((h.word.m_nZoomValue-nearPreviousEnd)*direction>0);
+    const tailRatio=h.word.m_nZoomValue/release;
+    const ratio=direction===1 ? tailRatio : 1/tailRatio;
+    assert.ok(ratio>=1.37 && ratio<=1.50);
+    assert.ok(h.paints.every(([,preview])=>preview));
+    h.settle();
+    assert.equal(h.paints.filter(([,preview])=>!preview).length,1);
+  }
+});
+
+test('small and stale pinches stop on release and a new gesture can brake inertia',()=>{
+  for (const [delta,end] of [[-3,32],[-30,120]]) {
+    const h=harness();
+    const release=releasePinch(h,delta,end);
+    for(let i=0;i<15;i++)h.frame();
+    assert.equal(h.word.m_nZoomValue,release);
+  }
+  const h=harness();
+  const release=releasePinch(h,-30);
+  h.gesture('gesturestart',40);
+  for(let i=0;i<15;i++)h.frame();
+  assert.equal(h.word.m_nZoomValue,release);
+});
+
+test('ending a trackpad pinch restores the ordinary wheel zoom gain',()=>{
+  const h=harness();
+  h.gesture('gesturestart',10);
+  h.gesture('gestureend',30);
+  h.wheel(120,{deltaY:-40,timeStamp:100});h.frame();
+  assert.deepEqual(h.calls,[105]);
+  assert.equal(harness().wheel(120,{ctrlKey:false,deltaY:-40,timeStamp:110}).prevented,undefined);
+});
+
+test('a pinch stops scheduling frames at either zoom limit',()=>{
+  for (const [level, delta, limit] of [[480,-30,500],[55,30,50]]) {
+    const h=harness(level);
+    assert.equal(releasePinch(h,delta),limit);
+    if (h.callbacks.length) h.frame();
+    assert.equal(h.callbacks.length,0);
+    h.settle();
+    assert.deepEqual(h.paints,[[limit,true],[limit,false]]);
+  }
+});
+
+test('an interrupted inertia preview is repainted even if the next frame never runs',()=>{
+  for (const runNextFrame of [false,true]) {
+    const h=harness(200);
+    releasePinch(h,-30);
+    h.frame();
+    const last=h.word.m_nZoomValue;
+    h.document.hidden=true;
+    if (runNextFrame) h.frame();
+    h.settle();
+    assert.deepEqual(h.paints.at(-1),[last,false]);
+    assert.equal(h.paints.filter(([,preview])=>!preview).length,1);
+  }
 });
