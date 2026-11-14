@@ -35,6 +35,10 @@ function bindTrackpadPinch(controller) {
         if (distance < 15)
             return;
         state.inertia = { at: event.timeStamp, total: Math.sign(pulse.delta) * distance, emitted: 0 };
+        if (zoomTarget(state, state.inertia.total) === state.target) {
+            state.inertia = null;
+            return;
+        }
         scheduleZoomFrame(controller, state);
     });
 }
@@ -72,17 +76,17 @@ function queueWheelZoom(controller, event) {
         at: input.timeStamp, delta, pixels: input.deltaY,
         interval: state.pinchPulse ? Math.max(8, Math.min(24, input.timeStamp - state.pinchPulse.at)) : 16,
     } : null;
-    advanceZoomTarget(state, delta);
+    state.target = zoomTarget(state, delta);
     scheduleZoomFrame(controller, state);
     return true;
 }
 
-function advanceZoomTarget(state, delta) {
+function zoomTarget(state, delta) {
     const { word } = state;
     const min = word.m_nZoomValueMin > 0 ? Math.min(50, word.m_nZoomValueMin) : 50;
     const max = Math.max(500, word.m_nZoomValueMax || 0);
     // Five percent per notch gives comparable steps at different magnifications.
-    state.target = Math.max(min, Math.min(max, state.target * Math.pow(1.05, delta / 120)));
+    return Math.max(min, Math.min(max, state.target * Math.pow(1.05, delta / 120)));
 }
 
 function scheduleZoomFrame(controller, state) {
@@ -90,12 +94,10 @@ function scheduleZoomFrame(controller, state) {
         return;
     const { api, word } = state;
 
-    const settle = () => {
-        if (state.inertia) {
+    const settle = (timestamp) => {
+        if (state.inertia)
             scheduleZoomFrame(controller, state);
-            return;
-        }
-        if (!state.needsFinalPaint)
+        if (!state.needsFinalPaint || state.finish !== null)
             return;
         state.finish = setTimeout(() => {
             state.finish = null;
@@ -103,9 +105,10 @@ function scheduleZoomFrame(controller, state) {
             if (controller._wheelZoom !== state || controller.api !== api ||
                 word.m_nZoomValue !== state.applied || word.m_nZoomType !== state.mode)
                 return;
+            state.inertia = null;
             word.m_bIsFullRepaint = true;
             word.OnScroll();
-        }, 145);
+        }, 145 + (state.inertia ? Math.max(0, state.inertia.at + 600 - timestamp) : 0));
     };
 
     state.scheduled = true;
@@ -117,24 +120,32 @@ function scheduleZoomFrame(controller, state) {
             document.hidden || word.DrawingFreeze || api.isLongAction()) {
             // If the view is temporarily unavailable, discard only the unapplied pulses.
             state.target = state.applied;
-            state.inertia = null;
+            if (state.inertia) {
+                state.inertia = null;
+                clearTimeout(state.finish);
+                state.finish = null;
+                settle(timestamp);
+            }
             return;
         }
-        // Keep the previous preview's final paint armed until this frame can advance it.
-        clearTimeout(state.finish);
-        state.finish = null;
         const inertia = state.inertia;
         if (inertia) {
             const progress = Math.max(0, Math.min(1, (timestamp - inertia.at) / 600));
             const emitted = inertia.total * (1 - Math.pow(1 - progress, 4));
-            advanceZoomTarget(state, emitted - inertia.emitted);
+            state.target = zoomTarget(state, emitted - inertia.emitted);
             inertia.emitted = emitted;
-            if (progress === 1)
+            if (progress === 1 || Math.round(zoomTarget(state, inertia.total - emitted)) === Math.round(state.target))
                 state.inertia = null;
+        }
+        // Keep a paint scheduled even if WebKit stops delivering animation frames.
+        if (!inertia || !state.inertia || !state.finishIncludesInertia) {
+            clearTimeout(state.finish);
+            state.finish = null;
+            state.finishIncludesInertia = Boolean(state.inertia);
         }
         const next = Math.round(state.target);
         if (next === state.applied) {
-            settle();
+            settle(timestamp);
             return;
         }
 
@@ -170,9 +181,12 @@ function scheduleZoomFrame(controller, state) {
         state.applied = word.m_nZoomValue;
         state.mode = word.m_nZoomType;
         state.needsFinalPaint = preview;
-        if (!preview)
+        if (!preview) {
             state.inertia = null;
-        settle();
+            clearTimeout(state.finish);
+            state.finish = null;
+        }
+        settle(timestamp);
     });
 }
 
@@ -184,7 +198,7 @@ export function patchDocumentHolder(source) {
     if ([declaration, handler, launch, wheel].some(anchor => source.split(anchor).length !== 2))
         throw new Error('Controlador de zoom incompatível.');
     return source
-        .replace(declaration, `${[bindTrackpadPinch, queueWheelZoom, advanceZoomTarget, scheduleZoomFrame].join('\n\n')}\n\n${declaration}`)
+        .replace(declaration, `${[bindTrackpadPinch, queueWheelZoom, zoomTarget, scheduleZoomFrame].join('\n\n')}\n\n${declaration}`)
         .replace(launch, `${launch}            bindTrackpadPinch(this);\n`)
         .replace(wheel, `            if (!me.api) return;
             if (!event.ctrlKey && me._wheelZoom?.inertia)
