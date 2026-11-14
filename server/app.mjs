@@ -75,6 +75,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
   const agent = new AgentService({ root: join(root, 'agent'), store });
   await agent.init();
   const previewSources = new Map();
+  const agentChannels = new Map();
   const templates = new Templates({ root: join(root, 'templates'), folder: templatesFolder, renderPreview: async source => {
     const key = randomUUID();
     const capability = randomBytes(32).toString('hex');
@@ -224,22 +225,44 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         return;
       }
       authorizeBrowser(request, { origin: app.origin, secret });
+      if (url.pathname === '/api/agent-internal/events' && request.method === 'GET') {
+        const id = request.headers['x-onlyoffice-channel'];
+        if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) throw failure('INVALID_CHANNEL', 'Canal de edição inválido.');
+        if (agentChannels.has(id)) throw failure('CHANNEL_CONNECTED', 'Este canal já está conectado.', 409);
+        const editors = new Map();
+        const send = (editorId, job) => response.write(`data: ${JSON.stringify({ editorId, job })}\n\n`);
+        agentChannels.set(id, { editors, send });
+        response.writeHead(200, { 'content-type': 'text/event-stream', 'connection': 'keep-alive' });
+        response.write(': connected\n\n');
+        const heartbeat = setInterval(() => response.write(': keepalive\n\n'), 25000);
+        heartbeat.unref();
+        response.on('close', () => {
+          clearInterval(heartbeat);
+          agentChannels.delete(id);
+          for (const disconnect of editors.values()) void disconnect();
+        });
+        return;
+      }
       if (parts[0] === 'api' && parts[1] === 'agent-internal' && parts[2] === 'executors' && parts.length === 5) {
         const editorId = parts[3], token = request.headers['x-onlyoffice-executor'];
         const executor = agent.editor(editorId, token || '');
         if (parts[4] === 'ready' && request.method === 'POST') {
           const body = await bodyJSON(request);
           if (!Array.isArray(body.capabilities) || body.capabilities.length > 100 || body.capabilities.some(name => !Object.hasOwn(operations, name))) throw failure('INVALID_ARGUMENT', 'Capacidades inválidas.');
+          const channel = agentChannels.get(request.headers['x-onlyoffice-channel']);
+          if (!channel) throw failure('CHANNEL_OFFLINE', 'O canal de edição não está conectado.', 409);
+          const disconnect = agent.connect(editorId, token, job => channel.send(editorId, job));
           executor.capabilities = body.capabilities;
+          channel.editors.set(editorId, disconnect);
           json(response, { ready: true }); return;
         }
-        if (parts[4] === 'events' && request.method === 'GET') {
-          const disconnect = agent.connect(editorId, token, value => response.write(`data: ${JSON.stringify(value)}\n\n`));
-          response.writeHead(200, { 'content-type': 'text/event-stream', 'connection': 'keep-alive', 'x-accel-buffering': 'no' });
-          response.write(': connected\n\n');
-          const heartbeat = setInterval(() => response.write(': keepalive\n\n'), 25000); heartbeat.unref();
-          response.on('close', () => { clearInterval(heartbeat); disconnect(); });
-          return;
+        if (parts[4] === 'disconnect' && request.method === 'POST') {
+          const channel = agentChannels.get(request.headers['x-onlyoffice-channel']);
+          const disconnect = channel?.editors.get(editorId);
+          if (!disconnect) throw failure('CHANNEL_OFFLINE', 'O editor não está conectado a este canal.', 409);
+          channel.editors.delete(editorId);
+          await disconnect();
+          json(response, { disconnected: true }); return;
         }
         if (parts[4] === 'results' && request.method === 'POST') { await agent.result(editorId, token, await bodyJSON(request)); json(response, { accepted: true }); return; }
         throw failure('NOT_FOUND', 'Recurso não encontrado.', 404);
