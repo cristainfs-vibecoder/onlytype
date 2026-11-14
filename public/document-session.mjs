@@ -2,7 +2,8 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   const view = { title: '', status: '', kind: 'idle', message: '' };
   let fileType;
   let automation;
-  let timer;
+  let stateTimer;
+  let checkingState = false;
   let destroyed = false;
   let closing = false;
   let exportRequest;
@@ -27,8 +28,46 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   let pdfExportStatus;
   const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
+  function updateStateCheck() {
+    const needed = !pane.hidden || cacheDirty || unregisteredChanges || !state?.error && (state?.pending || state?.saving);
+    if (destroyed || !editor || !needed || saving) {
+      clearTimeout(stateTimer);
+      stateTimer = undefined;
+    } else if (!checkingState && stateTimer === undefined) {
+      stateTimer = setTimeout(checkState, 3000);
+    }
+  }
+
+  async function checkState() {
+    stateTimer = undefined;
+    checkingState = true;
+    const previous = state;
+    try {
+      const next = await api(`documents/${id}/state`);
+      if (destroyed || state !== previous || saving) return;
+      connectionError = false;
+      render(next);
+      if (unregisteredChanges && !cacheDirty) registerChanges();
+      if (state.pending && !state.error && !cacheDirty && !state.saving) scheduleSave();
+    } catch {
+      if (destroyed || state !== previous || saving) return;
+      connectionError = true;
+      status('Sem confirmação do serviço local', 'error');
+      message('Sem confirmação do serviço local. Mantenha o editor aberto e reinicie a ponte antes de sair.');
+    } finally {
+      checkingState = false;
+      updateStateCheck();
+    }
+  }
+
+  function setVisible(visible) {
+    pane.hidden = !visible;
+    updateStateCheck();
+  }
+
   function publish() {
     if (destroyed) return;
+    updateStateCheck();
     const current = { ...view, saving: Boolean(saving), ready: documentReady, fileType,
       recovery: Boolean(state?.error && state.recovery), exporting: Boolean(exportRequest || pdfExportStatus === 'waiting') };
     if (!published || Object.keys(current).some(key => current[key] !== published[key])) {
@@ -172,7 +211,7 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
   }
   function destroy() {
     destroyed = true;
-    clearInterval(timer);
+    clearTimeout(stateTimer);
     clearTimeout(saveTimer);
     clearTimeout(exportTimer);
     automation?.dispose();
@@ -281,16 +320,7 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
       await loadEngine(configured.engineOrigin);
       if (destroyed) return;
       await initializeEditor(configured);
-      if (destroyed) return;
-      timer = setInterval(() => {
-        api(`documents/${id}/state`).then(next => {
-          if (destroyed) return;
-          connectionError = false;
-          render(next);
-          if (unregisteredChanges && !cacheDirty && !saving) registerChanges();
-          if (state.pending && !state.error && !cacheDirty && !saving && !state.saving) scheduleSave();
-        }).catch(() => { connectionError = true; status('Sem confirmação do serviço local', 'error'); message('Sem confirmação do serviço local. Mantenha o editor aberto e reinicie a ponte antes de sair.'); });
-      }, 3000);
+      updateStateCheck();
     } catch (error) {
       reopenError = error.message;
       rejectReady?.(error);
@@ -301,5 +331,5 @@ export function createDocumentSession({ id, pane, api, onUpdate, onClose, loadEn
       message(reopenError);
     }
   }
-  return { start, destroy, waitUntilReady, readyToClose, getCloseState, saveOriginal, reveal, recover, download };
+  return { start, setVisible, destroy, waitUntilReady, readyToClose, getCloseState, saveOriginal, reveal, recover, download };
 }

@@ -11,7 +11,7 @@ test('a Finder error survives healthy polling until a successful retry', async (
   const session = runInNewContext(source + '\ncreateDocumentSession(options);', {
     URL, window: { addEventListener() {} },
     DocsAPI: { DocEditor: class {} },
-    setInterval: callback => { polling = callback; }, setTimeout, clearTimeout,
+    setTimeout: callback => { polling = callback; return 1; }, clearTimeout() {},
     options: {
       id: state.id, pane: { firstElementChild: { id: 'editor' }, querySelector: () => null },
       loadEngine() {}, onUpdate: value => { view = value; },
