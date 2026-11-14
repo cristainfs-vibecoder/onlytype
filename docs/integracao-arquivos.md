@@ -1190,3 +1190,13 @@ A inércia termina ao atingir o limite ou quando o restante não pode alterar o 
 O pacote de produção usa o documento marfim sobre grafite de `native/AppIcon-production.icns`. Na preparação do próximo instalador pessoal, extraia esse arquivo da revisão integrada e copie-o para `Contents/Resources/AppIcon.icns` no bundle de produção em preparação, antes de assinar. O `Info.plist` já aponta para `AppIcon`. Atualize no manifesto do instalador o tamanho e o SHA-256 do recurso e confira esse hash no payload extraído do `.pkg`.
 
 A montagem do aplicativo de testes continua usando `native/AppIcon.icns`, o ícone azul. Inclua a substituição do recurso somente no pacote de produção para distinguir as duas instâncias no Dock.
+
+### Atalhos de documentos e seleção de abas no macOS
+
+O bundle macOS registra ⌘F para Localizar e substituir, ⌘G para a grade visual da aba Ver, ⌘8 para os caracteres não imprimíveis, ⌘T para a exibição das linhas pontilhadas de tabelas e ⌘H para abrir ou fechar o painel lateral Cabeçalhos. O menu do aplicativo mantém o comando Ocultar OnlyOffice sem atalho.
+
+O configurador nativo do Docs 10.0.0-169 edita as ações cadastradas no SDK. A busca com substituição, a navegação por títulos e as linhas da tabela são comandos da interface, e a grade pertence à extensão local. A camada WebKit do app encaminha as cinco combinações aos controles existentes, apenas no frame de documentos da origem do motor, depois que o editor está pronto. As janelas modais recebem suas próprias teclas. O motor e o formato DOCX não precisam de alterações. Em atualizações do Docs, verificar novamente os comandos da interface e o controle da grade.
+
+Os atalhos de abas ficam em Janela → Selecionar aba. ⌘1 a ⌘9 selecionam as posições correspondentes da barra, com ⌥⌘8 para a oitava posição porque ⌘8 exibe as marcas. A operação usa a seleção de abas existente, inclusive com foco no documento. O build do bundle compila `native/Desktop.swift` e usa `public/app.mjs` na interface.
+
+Verificado na instância de testes com nove DOCX fictícios. Foram conferidos o campo de substituição, a abertura e o fechamento de Cabeçalhos, os estados da grade visual, das marcas e das linhas da tabela e a seleção das nove posições, inclusive a partir do editor. Os arquivos da amostra permaneceram idênticos. A candidata fica na instância de testes para o fluxo normal de revisão.

@@ -62,6 +62,47 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         return URL(string: Bundle.main.object(forInfoDictionaryKey: "ONLYOFFICEEngineOrigin") as? String ?? "")!
     }()
 
+    // The WebKit wrapper owns the Command chords. The Docs 10.0.0-169 UI owns their actions.
+    private static func documentShortcuts(engineOrigin: URL) -> String {
+        #"""
+    (() => {
+        if (location.origin !== new URL("\#(engineOrigin.absoluteString)").origin ||
+            !location.pathname.endsWith('/web-apps/apps/documenteditor/main/index.html')) return;
+
+        addEventListener('keydown', event => {
+            if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing) return;
+            const key = event.key.toLowerCase();
+            if (!['f', 'g', '8', 't', 'h'].includes(key) ||
+                !window.DE?.getController('Main')?._isDocReady ||
+                Common.Utils.ModalWindow.isVisible()) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (event.repeat) return;
+
+            if (key === 'g') {
+                document.querySelector('.local-grid-toggle input')?.click();
+            } else if (key === '8' || key === 't') {
+                const toolbar = DE.getController('Toolbar');
+                const menu = toolbar.toolbar?.mnuNonPrinting;
+                if (!menu) return;
+                const item = menu.items[key === '8' ? 0 : 1];
+                const show = key === '8' ? toolbar.api.get_ShowParaMarks() : toolbar.api.get_ShowTableEmptyLine();
+                item.setChecked(!show, true);
+                toolbar.onMenuNonPrintingToggle(menu, item, !show);
+            } else {
+                const left = DE.getController('LeftMenu');
+                if (key === 'f') {
+                    left.onShortcut('replace', event);
+                } else if (!left.leftMenu.btnNavigation.isDisabled()) {
+                    left.onShowHideNavigation(!left.leftMenu.btnNavigation.isActive());
+                }
+            }
+        }, true);
+    })();
+    """#
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenus()
         windowDragMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
@@ -73,6 +114,8 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
 
     private func makeWindow() -> EditorWindow {
         let configuration = WKWebViewConfiguration()
+        let source = Self.documentShortcuts(engineOrigin: engineOrigin)
+        configuration.userContentController.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         configuration.userContentController.add(self, name: "desktopReady")
         configuration.userContentController.add(self, name: "desktopWorkspace")
         configuration.userContentController.add(self, name: "desktopChrome")
@@ -129,7 +172,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
     private func buildMenus() {
         let main = NSMenu()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Ocultar " + appName, action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "Ocultar " + appName, action: #selector(NSApplication.hide(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Encerrar completamente", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let appItem = NSMenuItem(); appItem.submenu = appMenu; main.addItem(appItem)
@@ -151,6 +194,16 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
         closeTab.target = self
         let closeWindow = windows.addItem(withTitle: "Fechar janela", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "W")
         closeWindow.keyEquivalentModifierMask = [.command, .shift]
+        let tabsItem = NSMenuItem(title: "Selecionar aba", action: nil, keyEquivalent: "")
+        let tabsMenu = NSMenu(title: tabsItem.title)
+        for position in 1...9 {
+            let tab = tabsMenu.addItem(withTitle: "Aba \(position)", action: #selector(selectDocumentTab(_:)), keyEquivalent: String(position))
+            tab.target = self
+            tab.tag = position
+            if position == 8 { tab.keyEquivalentModifierMask = [.command, .option] }
+        }
+        tabsItem.submenu = tabsMenu
+        windows.addItem(tabsItem)
         let reopen = windows.addItem(withTitle: "Abrir " + appName, action: #selector(showWindow(_:)), keyEquivalent: "0")
         reopen.target = self
         let recover = windows.addItem(withTitle: "Recuperar download…", action: #selector(recoverDownload(_:)), keyEquivalent: "")
@@ -201,6 +254,12 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNaviga
             do { _ = try await script("await window.onlyofficeDesktop.closeTab();", in: editor) }
             catch { alert("Não foi possível fechar a aba", javaScriptMessage(error)) }
         }
+    }
+
+    @objc private func selectDocumentTab(_ sender: NSMenuItem) {
+        guard !quitting, let editor = currentEditor, editor.ready, !editor.closing,
+              sender.tag > 0, sender.tag <= editor.documents.count else { return }
+        editor.web.evaluateJavaScript("window.onlyofficeDesktop.selectTabAtPosition(\(sender.tag));")
     }
 
     private func activate(_ editor: EditorWindow) {

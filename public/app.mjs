@@ -671,6 +671,12 @@ window.onlyofficeDesktop = Object.freeze({
     } finally { clearTimeout(deadline); record.pane.inert = false; }
   },
   showHome: action(showHome),
+  selectTabAtPosition(position) {
+    const id = [...workspace.documents.keys()][position - 1];
+    if (!id || workspace.documents.get(id).closing) return;
+    selectTab(id);
+    active().tab.focus();
+  },
   closeTab: action(() => active() && closeTab(active().id)),
   setDetached(value) { document.body.classList.toggle('detached-window', value); },
 });
