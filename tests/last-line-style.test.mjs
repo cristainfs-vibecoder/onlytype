@@ -36,3 +36,106 @@ test('honors both cutoffs and skips invalid ranges', () => {
   assert.match(lastLineError({ ...on, min: 4 }), /mínima/);
   assert.equal(lastLineError({ ...on, min: 3 }), '');
 });
+
+function noteLayout(kind, number = 7) {
+  class Reference {
+    constructor(note, mark) { this.note = note; this.mark = mark; this.Number = 1; }
+    GetCustomText() { return this.mark; }
+    IsCustomMarkFollows() { return this.mark !== undefined; }
+    IsText() { return false; }
+    IsSpace() { return false; }
+    IsParaEnd() { return false; }
+  }
+  class Endnote extends Reference {}
+  class Run {
+    constructor(content) { this.Content = content; }
+    IsMathRun() { return false; }
+    Get_CompiledPr() { return {}; }
+    RecalcMeasure() {}
+  }
+  Object.assign(context, { AscCommon: {align_Justify: 3}, AscFonts: {}, recalcresult_NextElement: 1 });
+  Object.assign(context.AscWord, { CRunFootnoteReference: Reference, ParaRun: Run, ContextualFirstLine: { applies: () => false } });
+  const originalNote = {};
+  const ref = new (kind === 'endnote' ? Endnote : Reference)(originalNote);
+  Object.assign(ref, {Number: number, NumFormat: 7});
+  const copies = [];
+  const pr = { LastLineAdjustment: encodeLastLineProfile(on), Jc: 3, Ind: {}, Spacing: {}, Copy() { return {...this}; } };
+  const doc = { StartNoHistoryMode() {}, EndNoHistoryMode() {}, IsTrackRevisions: () => false, GetDocumentSettings: () => ({ getCompatibilityMode: () => 15 }) };
+  const section = { GetColumnCount: () => 1, GetGutter: () => 0, GetPageWidth: () => 145 };
+  const p = {
+    Content: [new Run([ref])], Parent: doc, GetLogicDocument: () => doc, Get_SectPr: () => section,
+    Is_Inline: () => true, Get_SectionPr: () => undefined, IsEmpty: () => false, isAutoHyphenation: () => false,
+    IsBalanceSingleByteDoubleByteWidth: () => false, Get_CompiledPr2: () => ({ParaPr: pr}),
+    Get_CompiledPr: () => ({ParaPr: pr.Copy()}), CheckRunContent() {}, RecalcInfo: {NeedShapeText(){}},
+    Copy(_doc, _drawing, options) {
+      const note = options.CopyLayoutNoteReference(ref);
+      copies.push(note);
+      return {
+        Content: [new Run([note])], RecalcInfo: {NeedShapeText() {}}, Reset() {}, ShapeText() {},
+        HyphenateText() {}, SetIsRecalculated() {}, private_RecalculatePage: () => 1, GetTextOnLine: () => 'ca.',
+        GetLinesCount() {
+          const condensed = engine.textPr({GetParagraph: () => this, IsParaEndRun: () => false}, {Copy: () => ({})}).Spacing;
+          return condensed && note.Number < 10 ? 2 : 3;
+        },
+      };
+    },
+  };
+  return {p, ref, originalNote, copies};
+}
+
+for (const kind of ['footnote','endnote']) {
+  test(`adjusts the last line with a detached ${kind} reference`, () => {
+    const {p, ref, originalNote, copies} = noteLayout(kind);
+    engine.prepare(p);
+    assert.equal(engine.reduction(p), 1);
+    assert.equal(copies.length, 1);
+    assert.notEqual(copies[0], ref);
+    assert.equal(copies[0].constructor, ref.constructor);
+    assert.equal(copies[0].note, null);
+    assert.equal(copies[0].Number, 7);
+    assert.equal(copies[0].NumFormat, 7);
+    assert.equal(ref.note, originalNote);
+  });
+}
+
+test('rechecks a renumbered note and bounds reflow if the new break renumbers it again', () => {
+  const {p, ref, copies} = noteLayout('footnote', 10);
+  engine.prepare(p);
+  assert.equal(engine.reduction(p), 0);
+  assert.equal(engine.finish(p), false);
+  ref.Number = 9;
+  assert.equal(engine.finish(p), true);
+  assert.equal(engine.reduction(p), 1);
+  assert.equal(engine.restartPage(p, 1), true);
+  assert.equal(engine.restartPage(p, 0), false);
+  engine.prepare(p);
+  assert.equal(copies.length, 2, 'the accepted measurement survives the rewind');
+  ref.Number = 10;
+  assert.equal(engine.finish(p), true);
+  assert.equal(engine.reduction(p), 0);
+  engine.restartPage(p, 0);
+  ref.Number = 9;
+  assert.equal(engine.finish(p), false);
+  assert.equal(engine.reduction(p), 0);
+});
+
+test('native line alignment advances a detached note marker without registering a position', async () => {
+  const path = 'validation/sources/sdkjs/word/Editor/Paragraph/recalc/align-recalc-state.js';
+  const source = await readFile(new URL('../' + path, import.meta.url), 'utf8');
+  const start = source.indexOf('AlignRecalcState.prototype.handleBidiFlowRunElement = function');
+  const finish = source.indexOf('\n\tAlignRecalcState.prototype.', start + 1);
+  assert.ok(start >= 0 && finish > start);
+  const align = vm.runInNewContext('function AlignRecalcState() {}\n' + source.slice(start, finish)
+    + '\nAlignRecalcState.prototype.handleBidiFlowRunElement', {
+    para_Sym: 1, para_Text: 2, para_FootnoteReference: 3, para_FootnoteRef: 4,
+    para_EndnoteReference: 5, para_EndnoteRef: 6, para_Separator: 7, para_ContinuationSeparator: 8
+  });
+  const state = { X: 10, LettersSkip: 0, JustifyWord: 0 };
+  const run = { Get_CompiledPr: () => ({}) };
+  for (const Type of [3, 5]) {
+    const marker = { Type, GetWidth: () => 2, SetWidthVisible(width) { this.visibleWidth = width; }, GetFootnote: () => null };
+    align.call(state, [Type, marker, run]);
+    assert.equal(marker.visibleWidth, 2);
+  }
+  assert.equal(state.X, 14);
+});
