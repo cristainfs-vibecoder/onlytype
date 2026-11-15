@@ -1208,3 +1208,13 @@ Verificado na instância de testes com nove DOCX fictícios. Foram conferidos o 
 ### Réguas e painel esquerdo na abertura
 
 O editor de documentos abre com **Réguas** e **Painel esquerdo** desmarcados. A configuração de inicialização existente grava as duas chaves nativas do Docs 10.0.0-169 antes de carregar o editor. A opção pública `hideRulers` tem precedência inferior à preferência já gravada, e o controle público do painel esquerdo exige a licença Developer. As opções continuam disponíveis durante a edição. A grade personalizada conserva seu próprio estado, e ⌘H continua abrindo Cabeçalhos.
+
+### Margens espelho com hifenização — 15/11/2026
+
+Ao mudar as margens, a nova origem horizontal em uma página de continuação pode exigir outro plano para o parágrafo. A medição limpava os hifens e outras métricas temporárias de linhas já paginadas. A redistribuição de espaços voltava a essas linhas, encontrava larguras divergentes e interrompia a operação.
+
+O compositor preserva o estado de recálculo nativo dos caracteres com hifenização ou shaping temporários e a largura dos espaços já contraídos ao medir um novo plano em uma linha de continuação. Esse estado é restaurado ao sair do planejamento, inclusive nas saídas antecipadas.
+
+O DOCX fictício com hifenização e redistribuição de 10% reproduziu a exceção com margens espelho e passou com margens comuns. A página permaneceu em 145 × 180 mm. A versão corrigida passou nos dois modos e foi verificada com Desfazer, Refazer, salvar e reabrir. As margens e a hifenização foram conferidas no DOCX salvo.
+
+O bloqueio local do build vinha de uma cópia anterior do patch de rolagem vertical. A revisão registrada em `main` corresponde às fontes aplicadas do SDK 10.0.0-169. O build completo reproduziu o SDK anterior a partir dessa base e gerou o SDK corrigido `87039046edf0`, idêntico ao validado na instância de testes.
