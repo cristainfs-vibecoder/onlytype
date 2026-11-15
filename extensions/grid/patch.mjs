@@ -21,6 +21,8 @@ export const hashes = {
   sdkMacScroll: '1ba2c41d93eb9d3682bdc57a6e2b6e54ae291b7e6f812b0947e57b151bf68940',
   sdkMirrorMargins: 'c161002346d978fc18f56708772f1fc576a89f3a8327bbeb3ea290772cc59070',
   sdkLastLineFlow: '640b8907f49d81661e15352bb0c44984db9f2591b97a150df3e4edf843b13b81',
+  sdkLastLineNotes: '3c010a91a1fcc361e64d17bb9aee3f16328be8ee8615d181c16dcc01383816fb',
+  sdkLastLineNotesCombined: 'd3f1916b29d459652ec59202ffc780aad7473aea02540b0c14f2ad8d9823475b',
   sdkMinLastLineAdjustment: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
   sdkFontFeaturesPrevious: '68b55c42511b9b6c10fc55a4aec72ce4eedec0c75730d61a864a3876e170d072',
   sdkFontFeatures: '569f70364f7e6592ab6f8b5b1c9189f35a63433175a00612e36ab924b4a7a13a',

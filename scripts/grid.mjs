@@ -104,7 +104,7 @@ async function run() {
       || ([hashes.sdkFontFeatures, hashes.sdkFontFeaturesPrevious].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinFontFeatures && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
       || (actualSdk['sdk-all.js'] === hashes.sdkStyleHyphenation && actualSdk['sdk-all-min.js'] === hashes.sdkMinStyleHyphenation && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
       || (actualSdk['sdk-all.js'] === hashes.sdkContextualSpacing && actualSdk['sdk-all-min.js'] === hashes.sdkMinContextualSpacing && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''))
-      || ([hashes.sdkLastLineAdjustment, hashes.sdkLastLineTyping, hashes.sdkLastLineFlow, hashes.sdkStyleComposition, hashes.sdkViewportRender, hashes.sdkMacScroll, hashes.sdkMirrorMargins].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinLastLineAdjustment && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''));
+      || ([hashes.sdkLastLineAdjustment, hashes.sdkLastLineTyping, hashes.sdkLastLineFlow, hashes.sdkStyleComposition, hashes.sdkViewportRender, hashes.sdkMacScroll, hashes.sdkMirrorMargins, hashes.sdkLastLineNotes, hashes.sdkLastLineNotesCombined].includes(actualSdk['sdk-all.js']) && actualSdk['sdk-all-min.js'] === hashes.sdkMinLastLineAdjustment && /^[a-f0-9]{64}$/.test(nativeState?.fontFeaturesRevision || ''));
     const maintained = acceptedPair
       && nativeState?.enabled && !nativeState.installing && nativeState.version === version && Object.entries(actualSdk).every(([name, hash]) => nativeState.built[name] === hash);
     if (!stock && !maintained) throw new Error('Grade desativada: SDK incompatível.');
