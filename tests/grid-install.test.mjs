@@ -28,6 +28,8 @@ async function fixture(context) {
   for (const key of Object.keys(sources)) patch = patch.replace(hashes[key], digest(sources[key]));
   const maintainedSources = { sdkMaintained: 'sdk-maintained-main', sdkMinMaintained: 'sdk-maintained-min', sdkMaintainedPrevious: 'sdk-maintained-previous-main',
     sdkGlyphPhasePrevious: 'sdk-phase-previous', sdkGlyphPhase: 'sdk-phase-current', sdkMinGlyphPhase: 'sdk-phase-common', sdkParagraphComposer: 'sdk-composer-current', sdkMinParagraphComposer: 'sdk-composer-common', sdkContextualSpacing: 'sdk-spacing-current', sdkMinContextualSpacing: 'sdk-spacing-common', sdkFontFeatures: 'sdk-font-current', sdkFontFeaturesPrevious: 'sdk-font-previous', sdkMinFontFeatures: 'sdk-font-common' };
+  maintainedSources.sdkMirrorMargins = 'sdk-mirror-margins';
+  maintainedSources.sdkMinLastLineAdjustment = 'sdk-mirror-margins-common';
   for (const [key, source] of Object.entries(maintainedSources)) if (hashes[key]) patch = patch.replace(`${key}: '${hashes[key]}'`, `${key}: '${digest(source)}'`);
   await writeFile(join(root, 'extensions/grid/patch.mjs'), patch);
   const asset = key => join(root, 'engine', paths[key]);
@@ -307,9 +309,12 @@ test('contextual spacing SDK uses its exact pair and rejects a mixed previous co
 });
 
 
-test('paragraph composer SDK preserves the grid only for its verified exact pair', async context => {
+for (const [name, sdk, sdkMin] of [
+  ['paragraph composer', 'sdkParagraphComposer', 'sdkMinParagraphComposer'],
+  ['mirror margins', 'sdkMirrorMargins', 'sdkMinLastLineAdjustment'],
+]) test(`${name} SDK preserves the grid only for its verified exact pair`, async context => {
   const setup = await fixture(context);
-  const main=setup.maintainedSources.sdkParagraphComposer,min=setup.maintainedSources.sdkMinParagraphComposer;
+  const main=setup.maintainedSources[sdk],min=setup.maintainedSources[sdkMin];
   await writeFile(setup.asset('sdk'),main);await writeFile(setup.asset('sdkMin'),min);
   await mkdir(join(setup.root,'data/contextual-indent'),{recursive:true});
   const state={enabled:true,installing:false,version:'10.0.0-169',fontFeaturesRevision:'a'.repeat(64),built:{'sdk-all.js':digest(main),'sdk-all-min.js':digest(min)}};

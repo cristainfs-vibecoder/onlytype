@@ -544,9 +544,13 @@
             nativeRecords.delete(this);planRecords.delete(this);return originalAlign.apply(this,arguments);
         }
         if(line!==state.rows.length){nativeRecords.delete(this);return originalAlign.apply(this,arguments);}
-        var row={line:line,relativePage:page,page:this.GetAbsolutePage(page),x:0,y:this.Pages[page].Y+this.Lines[line].Y,em:12*25.4/72,last:wrap.End===true,items:[]};
+        // A later page can rebuild the plan with different optical edges.
+        // Keep the geometry supplied to native alignment for this line.
+        var edges=root.AscWord.ParagraphComposer.opticalEdges(this,line,0);
+        var geometry={left:edges.left||0,right:edges.right||0,xStart:wrap.XStart};
+        var row={line:line,relativePage:page,page:this.GetAbsolutePage(page),x:0,y:this.Pages[page].Y+this.Lines[line].Y,em:12*25.4/72,last:wrap.End===true,items:[],geometry:geometry};
         capture={paragraph:this,row:row,mode:mode,inkCache:state.inkCache,run:null,em:null};var result;
-        try{result=originalAlign.apply(this,arguments);}finally{capture=null;}
+        try{result=originalAlign.call(this,line,page,wrap,pr,fast,geometry);}finally{capture=null;}
         row.x=this.Lines[line].Ranges[0].XVisible;state.rows[line]=row;
         if(!row.last||state.rows.some(function(r){return !r;}))return result;
         var start=clock();state.result=refineCaptured(state.rows,this,percent);totals.optimizationMs+=clock()-start;totals.optimizations++;totals.paragraphs++;
@@ -560,7 +564,7 @@
             // Always replay the final row to leave native cursor state intact.
             if(i===state.rows.length-1||previous.items.some(function(t){return t.delta;})){
                 wrap.Line=i;wrap.Range=0;
-                originalAlign.call(this,i,previous.relativePage,wrap,pr,false);totals.replays++;
+                originalAlign.call(this,i,previous.relativePage,wrap,pr,false,previous.geometry);totals.replays++;
             }
             for(var j=0;j<previous.items.length;j++){
                 var t=previous.items[j];

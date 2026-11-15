@@ -260,7 +260,7 @@
     function endnoteReference(item) {
         return AscWord.CRunEndnoteReference && item instanceof AscWord.CRunEndnoteReference;
     }
-    function collect(paragraph, wrap, optical, intensity) {
+    function collect(paragraph, wrap, optical, intensity, preserved) {
         // One native paragraph end leaves exactly units.length + 1 metrics.
         // Fixed numeric storage avoids growing and copying four JS arrays.
         var capacity=0,runs=[];
@@ -300,8 +300,12 @@
                 if (endUnit || item.Type !== para_Text && item.Type !== para_Space && !reference) return null;
                 if (item.Type === para_Text) {
                     if (item.getBidiType() & AscBidi.FLAG.RTL) return null;
+                    if (preserved && (item.IsTemporary() || item.IsTemporaryHyphenAfter()))
+                        preserved.text.push([item, item.SaveRecalculateObject()]);
                     item.ResetTemporaryGrapheme(); item.ResetTemporaryHyphenAfter();
                 } else if (item.Type === para_Space) {
+                    if (preserved && item.Width !== item.WidthOrigin)
+                        preserved.spaces.push([item, item.Width]);
                     item.ResetCondensedWidth();
                     // Native condensation scales WidthOrigin, not script gaps
                     // or balanced CJK spaces. Keep those contexts unchanged.
@@ -517,144 +521,155 @@
         if (state && state.key === key && state.profile === profile && state.optical === optical) {
             documentState(doc).hits++;
         } else {
-            var model = collect(paragraph,wrap,optical.enabled,config.intensity);
-            state = {key:key, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit,originY:originY,yLimit:yLimit};
-            paragraphs.set(paragraph,state);
-            if (!model) { reason(doc,'unsupported-content'); return; }
-            var allowCondense=condensed && model.condensable;
-            if (optical.enabled) model.points.forEach(function(point) {
-                var at=point.offset;model.opticalLeft[at]=Math.min(model.opticalLeft[at],Math.max(0,(at===0?leftFirst:leftLater)+Math.min(0,model.opticalLeftInk[at])));
-                model.opticalRight[at]=Math.min(model.opticalRight[at],Math.max(0,rightLimit-Math.max(0,model.opticalRightInk[at])));
-            });
-            var exact = new Map(),exactOptical = new Map();
-            var counters=documentState(doc);
-            counters.points += model.points.length;
-            var cache=measureCache(doc),planning=cache.planning,identity=planInput(model,key+':'+allowCondense),shared=null,sharedRecord=null;
-            var bucket=identity && planning.plans.get(identity.key);
-            if (bucket) for (var b=0;b<bucket.length;++b)
-                if (equalInput(identity.values,bucket[b].values)) {shared=bucket[b].plan;sharedRecord=bucket[b].optical;break;}
-            if (shared) {
-                state.plan=copyPlan(shared);counters.planHits++;
-                if (integrated) optics.restoreRecord(paragraph,sharedRecord,state.plan);
-            }
-            else {
-            // Resolve point metrics once. The hot edge loop then uses numeric
-            // lookups instead of repeating Map probes and trimming spaces.
-            var length=model.units.length+1,endPrefix=new Float64Array(length),endSpace=new Float64Array(length);
-            var startAdjust=new Float64Array(length),endAdjust=new Float64Array(length),hyphenWidth=new Float64Array(length);
-            var endMinimum=new Float64Array(length),startLower=new Float64Array(length),isHyphen=new Uint8Array(length),endWordStart=new Uint32Array(length),minimum=Infinity;
-            var wordBoundary=0;
-            model.points.forEach(function(point){endWordStart[point.offset]=wordBoundary;if(!point.hyphen)wordBoundary=point.offset;});
-            for (var p=model.points.length-1;p>=0;--p) {
-                var offset=model.points[p].offset,trim=offset;
-                while (trim>0 && model.units[trim-1].space) --trim;
-                endPrefix[offset]=model.prefix[trim];endSpace[offset]=model.spaces[trim];
-                endWordStart[offset]=trim>0 ? Math.max(model.wordStart[trim-1],endWordStart[offset]) : 0;
-                startAdjust[offset]=model.suffixAdjust.get(offset)||0;endAdjust[offset]=model.prefixAdjust.get(offset)||0;
-                hyphenWidth[offset]=model.hyphens.get(offset)||0;isHyphen[offset]=model.hyphens.has(offset)?1:0;
-                var base=endPrefix[offset]+endAdjust[offset]+hyphenWidth[offset]-model.opticalRight[offset]-(allowCondense ? .25*endSpace[offset] : 0);
-                var error=8*Number.EPSILON*(Math.abs(endPrefix[offset])+Math.abs(endAdjust[offset])+Math.abs(hyphenWidth[offset])+1);
-                minimum=Math.min(minimum,base-error);endMinimum[offset]=minimum;
-                var shift=-model.prefix[offset]+startAdjust[offset]-model.opticalLeft[offset]+(allowCondense ? .25*model.spaces[offset] : 0);
-                startLower[offset]=shift-8*Number.EPSILON*(Math.abs(model.prefix[offset])+Math.abs(startAdjust[offset])+1);
-            }
-            // solve consumes this result immediately and stores only numbers.
-            // One scratch value avoids one short-lived object per measured edge.
-            var measuredEdge={width:0,spaceWidth:0,minimumWidth:0,naturalWidth:undefined};
-            var input = {points:model.points, width:width, firstWidth:firstWidth,
-                originX:originX,availableHeight:Number.isFinite(originY)&&Number.isFinite(yLimit)?yLimit-originY:undefined,
-                justify:pr.Jc === AscCommon.align_Justify, hyphenLimit:wrap.autoHyphenLimit,
-                measure:function(from,to) {
-                    counters.measurements++;
-                    var natural=endPrefix[to]-model.prefix[from];
-                    if (isHyphen[from] && isHyphen[to] && model.wordStart[from]===model.wordStart[to-1]) {
-                        var pair=from+':'+to;
-                        natural=exact.has(pair)?exact.get(pair):natural+startAdjust[from]+endAdjust[to];
-                    } else natural+=startAdjust[from]+endAdjust[to];
-                    var hyphen=hyphenWidth[to];
-                    if (hyphen && model.wordStart[to-1]>from) {
-                        var wordX=model.prefix[model.wordStart[to-1]]-model.prefix[from]+startAdjust[from];
-                        if (wrap.XStart+wordX>=wrap.XLimit-wrap.hyphenationZone) return null;
-                    }
-                    var left=model.opticalLeft[from];
-                    if (optical.enabled && exactOptical.size && exactOptical.has(from+':'+to)) left=exactOptical.get(from+':'+to);
-                    var measured=natural+hyphen-left-model.opticalRight[to],lower=0;
-                    if (measured>(from===0?firstWidth:width)+0.001
-                        && !(isHyphen[from] && to<model.wordEnd[from])) {
-                        // Min over all future end metrics, never monotonicity of
-                        // shaped prefixes. Unknown same-word fragments use zero.
-                        lower=endMinimum[to]+startLower[from];
-                        lower-=8*Number.EPSILON*(Math.abs(endMinimum[to])+Math.abs(startLower[from])+1);
-                    }
-                    var spaceWidth=endSpace[to]-model.spaces[from],capacity=from===0?firstWidth:width,fitWidth=measured;
-                    // Reuse Word15's existing policy at the selected endpoint.
-                    // The last native word segment controls its native limit;
-                    // this is not an unconditional 25% permission. The run
-                    // pass remains responsible for applying the contraction.
-                    if (allowCondense && measured>capacity+.001 && spaceWidth>0) {
-                        var wordFrom=Math.max(from,endWordStart[to]);
-                        var firstEnd=wordFrom+1;
-                        while(firstEnd<to && (model.units[firstEnd].item.IsLigatureContinue && model.units[firstEnd].item.IsLigatureContinue()
-                            || model.units[firstEnd].item.IsCombiningMark && model.units[firstEnd].item.IsCombiningMark())) firstEnd++;
-                        var firstGraphemeExtent=model.prefix[firstEnd]-model.prefix[from]+(startAdjust[from]||0)-left-model.opticalRight[to];
-                        var last=to;while(last>wordFrom && model.units[last-1].space) last--;
-                        // Native !Word checks the first grapheme without
-                        // trying contraction. Only subsequent text can invoke
-                        // tryCondenseSpaces; include its preceding SpaceLen.
-                        if (firstGraphemeExtent<=capacity+.001 && firstEnd<last && model.units[last-1].item.Type===para_Text) {
-                            var beforeWord=wordFrom;while(beforeWord>from && model.units[beforeWord-1].space) beforeWord--;
-                            var wordWidth=endPrefix[to]-model.prefix[beforeWord]+endAdjust[to]+hyphen+(wordFrom===from?startAdjust[from]:0);
-                            var reduction=.25*Math.min(12.5,wordWidth)/12.5*spaceWidth;
-                            if (measured-reduction<capacity-.001) fitWidth=capacity;
-                        }
-                    }
-                    measuredEdge.width=fitWidth;measuredEdge.spaceWidth=spaceWidth;measuredEdge.minimumWidth=lower;
-                    measuredEdge.naturalWidth=allowCondense ? measured : undefined;
-                    return measuredEdge;
-                }};
-            // Shape only selected same-word fragments. If a boundary interaction
-            // changes their estimate, refine that edge and solve again. Each
-            // refinement records a new exact edge, so this process is finite.
-            var refined;
-            do {
-                state.plan = profile.enabled ? solve(input) : greedy(input); documentState(doc).plans++;
-                if (state.plan && profile.enabled && integrated)
-                    state.plan=optics.select(input,model,paragraph,state.plan,solve,config.redistribution);
-                refined = false;
-                if (state.plan) state.plan.lines.forEach(function(selected) {
-                    var a=selected.from,b=selected.to,pair=a+':'+b;
-                    if (model.hyphens.has(a) && model.hyphens.has(b)
-                        && model.wordStart[a] === model.wordStart[b-1] && !exact.has(pair)) {
-                        var borders={},actual=model.shapedWidth(a,b,borders);
-                        var estimate=model.prefix[b]-model.prefix[a]+(model.suffixAdjust.get(a)||0)+(model.prefixAdjust.get(b)||0);
-                        exact.set(pair,actual);
-                        var actualLeft=optical.enabled ? Math.min(borders.left,Math.max(0,(a===0?leftFirst:leftLater)+Math.min(0,borders.inkLeft))) : 0;
-                        if (optical.enabled) exactOptical.set(pair,actualLeft);
-                        if (Math.abs(actual-estimate)>0.001 || optical.enabled && Math.abs(actualLeft-model.opticalLeft[a])>.001) refined=true;
-                    }
+            // A change of page origin can require a new plan in the middle of
+            // a paragraph. Measure unwrapped text without clearing native
+            // shaping, hyphens or space widths on the pages already laid out.
+            var preserved = wrap.Line > 0 ? {text:[], spaces:[]} : null;
+            try {
+                var model = collect(paragraph,wrap,optical.enabled,config.intensity,preserved);
+                state = {key:key, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit,originY:originY,yLimit:yLimit};
+                paragraphs.set(paragraph,state);
+                if (!model) { reason(doc,'unsupported-content'); return; }
+                var allowCondense=condensed && model.condensable;
+                if (optical.enabled) model.points.forEach(function(point) {
+                    var at=point.offset;model.opticalLeft[at]=Math.min(model.opticalLeft[at],Math.max(0,(at===0?leftFirst:leftLater)+Math.min(0,model.opticalLeftInk[at])));
+                    model.opticalRight[at]=Math.min(model.opticalRight[at],Math.max(0,rightLimit-Math.max(0,model.opticalRightInk[at])));
                 });
-            } while (refined);
-            if (state.plan && optical.enabled) state.plan.lines.forEach(function(line) {var pair=line.from+':'+line.to;line.left=exactOptical.has(pair)?exactOptical.get(pair):model.opticalLeft[line.from];line.right=model.opticalRight[line.to];});
-            if (state.plan && allowCondense) state.plan.lines.forEach(function(line){line.condense=line.width>(line.from===0?firstWidth:width)+.001;});
-            if (state.plan && identity) {
-                // Rotate the bounded numeric cache instead of retaining only
-                // the first edits for the lifetime of a long-lived document.
-                var opticalRecord=integrated ? optics.cacheRecord(paragraph) : null;
-                var payloadBytes=identity.values.byteLength+(opticalRecord ? JSON.stringify(opticalRecord).length*2 : 0);
-                if (planning.count>=256 || planning.bytes+payloadBytes>1048576) {
-                    planning.plans.clear();planning.bytes=0;planning.count=0;bucket=null;
+                var exact = new Map(),exactOptical = new Map();
+                var counters=documentState(doc);
+                counters.points += model.points.length;
+                var cache=measureCache(doc),planning=cache.planning,identity=planInput(model,key+':'+allowCondense),shared=null,sharedRecord=null;
+                var bucket=identity && planning.plans.get(identity.key);
+                if (bucket) for (var b=0;b<bucket.length;++b)
+                    if (equalInput(identity.values,bucket[b].values)) {shared=bucket[b].plan;sharedRecord=bucket[b].optical;break;}
+                if (shared) {
+                    state.plan=copyPlan(shared);counters.planHits++;
+                    if (integrated) optics.restoreRecord(paragraph,sharedRecord,state.plan);
                 }
-                if (payloadBytes<=1048576) {
-                    if (!bucket) {bucket=[];planning.plans.set(identity.key,bucket);}
-                    bucket.push({values:identity.values,plan:copyPlan(state.plan),optical:opticalRecord});
-                    planning.count++;planning.bytes+=payloadBytes;
+                else {
+                // Resolve point metrics once. The hot edge loop then uses numeric
+                // lookups instead of repeating Map probes and trimming spaces.
+                var length=model.units.length+1,endPrefix=new Float64Array(length),endSpace=new Float64Array(length);
+                var startAdjust=new Float64Array(length),endAdjust=new Float64Array(length),hyphenWidth=new Float64Array(length);
+                var endMinimum=new Float64Array(length),startLower=new Float64Array(length),isHyphen=new Uint8Array(length),endWordStart=new Uint32Array(length),minimum=Infinity;
+                var wordBoundary=0;
+                model.points.forEach(function(point){endWordStart[point.offset]=wordBoundary;if(!point.hyphen)wordBoundary=point.offset;});
+                for (var p=model.points.length-1;p>=0;--p) {
+                    var offset=model.points[p].offset,trim=offset;
+                    while (trim>0 && model.units[trim-1].space) --trim;
+                    endPrefix[offset]=model.prefix[trim];endSpace[offset]=model.spaces[trim];
+                    endWordStart[offset]=trim>0 ? Math.max(model.wordStart[trim-1],endWordStart[offset]) : 0;
+                    startAdjust[offset]=model.suffixAdjust.get(offset)||0;endAdjust[offset]=model.prefixAdjust.get(offset)||0;
+                    hyphenWidth[offset]=model.hyphens.get(offset)||0;isHyphen[offset]=model.hyphens.has(offset)?1:0;
+                    var base=endPrefix[offset]+endAdjust[offset]+hyphenWidth[offset]-model.opticalRight[offset]-(allowCondense ? .25*endSpace[offset] : 0);
+                    var error=8*Number.EPSILON*(Math.abs(endPrefix[offset])+Math.abs(endAdjust[offset])+Math.abs(hyphenWidth[offset])+1);
+                    minimum=Math.min(minimum,base-error);endMinimum[offset]=minimum;
+                    var shift=-model.prefix[offset]+startAdjust[offset]-model.opticalLeft[offset]+(allowCondense ? .25*model.spaces[offset] : 0);
+                    startLower[offset]=shift-8*Number.EPSILON*(Math.abs(model.prefix[offset])+Math.abs(startAdjust[offset])+1);
+                }
+                // solve consumes this result immediately and stores only numbers.
+                // One scratch value avoids one short-lived object per measured edge.
+                var measuredEdge={width:0,spaceWidth:0,minimumWidth:0,naturalWidth:undefined};
+                var input = {points:model.points, width:width, firstWidth:firstWidth,
+                    originX:originX,availableHeight:Number.isFinite(originY)&&Number.isFinite(yLimit)?yLimit-originY:undefined,
+                    justify:pr.Jc === AscCommon.align_Justify, hyphenLimit:wrap.autoHyphenLimit,
+                    measure:function(from,to) {
+                        counters.measurements++;
+                        var natural=endPrefix[to]-model.prefix[from];
+                        if (isHyphen[from] && isHyphen[to] && model.wordStart[from]===model.wordStart[to-1]) {
+                            var pair=from+':'+to;
+                            natural=exact.has(pair)?exact.get(pair):natural+startAdjust[from]+endAdjust[to];
+                        } else natural+=startAdjust[from]+endAdjust[to];
+                        var hyphen=hyphenWidth[to];
+                        if (hyphen && model.wordStart[to-1]>from) {
+                            var wordX=model.prefix[model.wordStart[to-1]]-model.prefix[from]+startAdjust[from];
+                            if (wrap.XStart+wordX>=wrap.XLimit-wrap.hyphenationZone) return null;
+                        }
+                        var left=model.opticalLeft[from];
+                        if (optical.enabled && exactOptical.size && exactOptical.has(from+':'+to)) left=exactOptical.get(from+':'+to);
+                        var measured=natural+hyphen-left-model.opticalRight[to],lower=0;
+                        if (measured>(from===0?firstWidth:width)+0.001
+                            && !(isHyphen[from] && to<model.wordEnd[from])) {
+                            // Min over all future end metrics, never monotonicity of
+                            // shaped prefixes. Unknown same-word fragments use zero.
+                            lower=endMinimum[to]+startLower[from];
+                            lower-=8*Number.EPSILON*(Math.abs(endMinimum[to])+Math.abs(startLower[from])+1);
+                        }
+                        var spaceWidth=endSpace[to]-model.spaces[from],capacity=from===0?firstWidth:width,fitWidth=measured;
+                        // Reuse Word15's existing policy at the selected endpoint.
+                        // The last native word segment controls its native limit;
+                        // this is not an unconditional 25% permission. The run
+                        // pass remains responsible for applying the contraction.
+                        if (allowCondense && measured>capacity+.001 && spaceWidth>0) {
+                            var wordFrom=Math.max(from,endWordStart[to]);
+                            var firstEnd=wordFrom+1;
+                            while(firstEnd<to && (model.units[firstEnd].item.IsLigatureContinue && model.units[firstEnd].item.IsLigatureContinue()
+                                || model.units[firstEnd].item.IsCombiningMark && model.units[firstEnd].item.IsCombiningMark())) firstEnd++;
+                            var firstGraphemeExtent=model.prefix[firstEnd]-model.prefix[from]+(startAdjust[from]||0)-left-model.opticalRight[to];
+                            var last=to;while(last>wordFrom && model.units[last-1].space) last--;
+                            // Native !Word checks the first grapheme without
+                            // trying contraction. Only subsequent text can invoke
+                            // tryCondenseSpaces; include its preceding SpaceLen.
+                            if (firstGraphemeExtent<=capacity+.001 && firstEnd<last && model.units[last-1].item.Type===para_Text) {
+                                var beforeWord=wordFrom;while(beforeWord>from && model.units[beforeWord-1].space) beforeWord--;
+                                var wordWidth=endPrefix[to]-model.prefix[beforeWord]+endAdjust[to]+hyphen+(wordFrom===from?startAdjust[from]:0);
+                                var reduction=.25*Math.min(12.5,wordWidth)/12.5*spaceWidth;
+                                if (measured-reduction<capacity-.001) fitWidth=capacity;
+                            }
+                        }
+                        measuredEdge.width=fitWidth;measuredEdge.spaceWidth=spaceWidth;measuredEdge.minimumWidth=lower;
+                        measuredEdge.naturalWidth=allowCondense ? measured : undefined;
+                        return measuredEdge;
+                    }};
+                // Shape only selected same-word fragments. If a boundary interaction
+                // changes their estimate, refine that edge and solve again. Each
+                // refinement records a new exact edge, so this process is finite.
+                var refined;
+                do {
+                    state.plan = profile.enabled ? solve(input) : greedy(input); documentState(doc).plans++;
+                    if (state.plan && profile.enabled && integrated)
+                        state.plan=optics.select(input,model,paragraph,state.plan,solve,config.redistribution);
+                    refined = false;
+                    if (state.plan) state.plan.lines.forEach(function(selected) {
+                        var a=selected.from,b=selected.to,pair=a+':'+b;
+                        if (model.hyphens.has(a) && model.hyphens.has(b)
+                            && model.wordStart[a] === model.wordStart[b-1] && !exact.has(pair)) {
+                            var borders={},actual=model.shapedWidth(a,b,borders);
+                            var estimate=model.prefix[b]-model.prefix[a]+(model.suffixAdjust.get(a)||0)+(model.prefixAdjust.get(b)||0);
+                            exact.set(pair,actual);
+                            var actualLeft=optical.enabled ? Math.min(borders.left,Math.max(0,(a===0?leftFirst:leftLater)+Math.min(0,borders.inkLeft))) : 0;
+                            if (optical.enabled) exactOptical.set(pair,actualLeft);
+                            if (Math.abs(actual-estimate)>0.001 || optical.enabled && Math.abs(actualLeft-model.opticalLeft[a])>.001) refined=true;
+                        }
+                    });
+                } while (refined);
+                if (state.plan && optical.enabled) state.plan.lines.forEach(function(line) {var pair=line.from+':'+line.to;line.left=exactOptical.has(pair)?exactOptical.get(pair):model.opticalLeft[line.from];line.right=model.opticalRight[line.to];});
+                if (state.plan && allowCondense) state.plan.lines.forEach(function(line){line.condense=line.width>(line.from===0?firstWidth:width)+.001;});
+                if (state.plan && identity) {
+                    // Rotate the bounded numeric cache instead of retaining only
+                    // the first edits for the lifetime of a long-lived document.
+                    var opticalRecord=integrated ? optics.cacheRecord(paragraph) : null;
+                    var payloadBytes=identity.values.byteLength+(opticalRecord ? JSON.stringify(opticalRecord).length*2 : 0);
+                    if (planning.count>=256 || planning.bytes+payloadBytes>1048576) {
+                        planning.plans.clear();planning.bytes=0;planning.count=0;bucket=null;
+                    }
+                    if (payloadBytes<=1048576) {
+                        if (!bucket) {bucket=[];planning.plans.set(identity.key,bucket);}
+                        bucket.push({values:identity.values,plan:copyPlan(state.plan),optical:opticalRecord});
+                        planning.count++;planning.bytes+=payloadBytes;
+                    }
+                }
+                }
+                // The speculative helper captures the slice cache and native items.
+                // Only immutable numeric plan data and the native model are needed now.
+                delete model.shapedWidth;
+                if (!state.plan) { reason(doc,'no-feasible-plan'); return; }
+            } finally {
+                if (preserved) {
+                    preserved.text.forEach(function(entry){entry[0].LoadRecalculateObject(entry[1]);});
+                    preserved.spaces.forEach(function(entry){entry[0].Width=entry[1];});
                 }
             }
-            }
-            // The speculative helper captures the slice cache and native items.
-            // Only immutable numeric plan data and the native model are needed now.
-            delete model.shapedWidth;
-            if (!state.plan) { reason(doc,'no-feasible-plan'); return; }
         }
         if (!state.plan || wrap.RangesCount !== 0 || wrap.Range !== 0) return;
         var line = state.plan.lines[wrap.Line];

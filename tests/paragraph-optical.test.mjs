@@ -94,7 +94,7 @@ test('hyperlink and note-reference contexts retain PR6 global plans without unsu
 });
 
 function nativeFixture(){
- const Q=16384,doc={GetRecalcId:()=>1};let reads=0,inkShift=0;
+ const Q=16384,doc={GetRecalcId:()=>1};let reads=0,inkShift=0,edges={left:0,right:0};
  class Run{Get_CompiledPr(){reads++;return {FontSize:12};}}
  const run=new Run(),lines=Array.from({length:4},()=>Array.from({length:5},(_,i)=>{
   const space=i===1||i===3,width=space?1:10;
@@ -104,14 +104,43 @@ function nativeFixture(){
  function Align(){};Align.prototype.handleBidiFlowRunElement=function(data){this.X+=data[1].GetWidthVisible();if(data[1].IsSpace())this.SpacesCounter--;};
  function Paragraph(){this.Parent=doc;this.Content=[run];this.Pages=[{Y:0}];this.Lines=lines.map((_,i)=>({Y:20+i*5,Ranges:[{XVisible:25}]}));}
  Paragraph.AlignRecalcState=Align;Paragraph.prototype.GetLogicDocument=()=>doc;Paragraph.prototype.GetAbsolutePage=()=>0;
- Paragraph.prototype.private_RecalculateLineAlign=function(line){const a=new Align();Object.assign(a,{X:25,LastW:0,Paragraph:this,SpacesSkip:0,SpacesCounter:2});for(const t of lines[line]){t.WidthVisible=t.base;a.handleBidiFlowRunElement([null,t,run],0);}return true;};
- const scale=12/576*25.4/72,cx={performance,Asc:{},AscWord:{Paragraph,ParaRun:Run,ParagraphComposer:{active:()=>true,hasPlan:()=>true,redistribution:pr=>pr.ParagraphComposer ? (pr.SpaceRedistribution ?? 21)>>1 : 0}},
+ Paragraph.prototype.private_RecalculateLineAlign=function(line,page,wrap,pr,fast,geometry){
+  const {left,right,xStart}=geometry??{...edges,xStart:wrap.XStart};
+  const x=25+page*10-left;
+  this.Lines[line].X=x-xStart;
+  this.Lines[line].Ranges[0].XVisible=x;
+  const a=new Align();Object.assign(a,{X:x,LastW:0,Paragraph:this,SpacesSkip:0,SpacesCounter:2});
+  for(const t of lines[line]){
+   t.WidthVisible=t.base+(t.IsSpace()?Math.round((left+right)*Q/2):0);
+   a.handleBidiFlowRunElement([null,t,run],0);
+  }
+  return true;
+ };
+ const scale=12/576*25.4/72,cx={performance,Asc:{},AscWord:{Paragraph,ParaRun:Run,ParagraphComposer:{active:()=>true,hasPlan:()=>true,opticalEdges:()=>edges,redistribution:pr=>pr.ParagraphComposer ? (pr.SpaceRedistribution ?? 21)>>1 : 0}},
   AscFonts:{NO_GRAPHEME:-1,GetGraphemeBBox:id=>({minX:((id===3?.1:0)+inkShift)/scale,maxX:(id===1?9.8:10)/scale})},AscCommon:{CTextMeasurer:class{Init(){}}}};cx.window=cx;
  vm.runInNewContext(fs.readFileSync('extensions/paragraph-composer/optical.js','utf8'),cx);
- const p=new Paragraph(),pr={ParagraphComposer:true,Jc:3,Bidi:false},wrap={Line:3,Range:0};
+ const p=new Paragraph(),pr={ParagraphComposer:true,Jc:3,Bidi:false},wrap={Line:3,Range:0,XStart:0};
  function pass(target=p){for(let i=0;i<4;i++){wrap.End=i===3;target.private_RecalculateLineAlign(i,0,wrap,pr,false);}}
- return {cx,p,pr,wrap,lines,pass,doc,Paragraph,getReads:()=>reads,setInkShift:value=>{inkShift=value;}};
+ return {cx,p,pr,wrap,lines,pass,doc,Paragraph,getReads:()=>reads,setInkShift:value=>{inkShift=value;},setEdges:value=>{edges=value;}};
 }
+
+test('native optical replay uses each line’s original edges and page origin',()=>{
+ const {cx,p,pr,wrap,setEdges}=nativeFixture(),api=cx.AscWord.ParagraphOptical;
+ p.Pages.push({Y:100});
+ p.GetAbsolutePage=page=>page;
+ for(let line=0;line<4;line++){
+  const page=line<2?0:1;
+  setEdges(page?{left:0,right:0}:{left:.125,right:0});
+  Object.assign(wrap,{Line:line,End:line===3,XStart:page*10});
+  p.private_RecalculateLineAlign(line,page,wrap,pr,false);
+ }
+ const snapshot=api.alignmentSnapshot(p);
+ assert.ok(snapshot.result.accepted);
+ assert.ok(snapshot.rows[0].items.some(item=>item.deltaQ),'the first page must be replayed');
+ assert.equal(p.Lines[0].X,24.875);
+ assert.equal(p.Lines[2].X,25);
+ assert.equal(wrap.XStart,10);
+});
 
 test('native adapter follows the existing composition property and keeps exact integer geometry',()=>{
  const {cx,p,pr,wrap,lines,pass,getReads}=nativeFixture();

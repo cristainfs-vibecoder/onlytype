@@ -132,7 +132,7 @@ function nativeFixture(text,hyphenEvery=0){
  class Run{constructor(){this.Content=[];}IsMathRun(){return false;}Get_CompiledPr(){return{RFonts:{Hint:0}};}Recalculate_MeasureContent(){}}
  context.AscWord.ParaRun=Run;context.AscWord.CParagraphContentPos=class{constructor(){this.Data=[];}Add(i){this.Data.push(i);}};
  const run=new Run();
- for(let i=0;i<text.length;i++){const c=text[i];run.Content.push({Type:c===' '?2:1,GetCodePoint:()=>c.codePointAt(0),GetWidth:()=>1,getBidiType:()=>0,ResetTemporaryGrapheme(){},ResetTemporaryHyphenAfter(){},ResetCondensedWidth(){},IsSpaceAfter:()=>false,IsSpaceBefore:()=>false,CanBeAtEndOfLine:()=>c!=='(',CanBeAtBeginOfLine:()=>c!==')',isHyphenAfter:()=>!!hyphenEvery&&(i+1)%hyphenEvery===0,IsLigatureContinue:()=>false});}
+ for(let i=0;i<text.length;i++){const c=text[i];run.Content.push({Type:c===' '?2:1,GetCodePoint:()=>c.codePointAt(0),GetWidth:()=>1,getBidiType:()=>0,IsTemporary:()=>false,IsTemporaryHyphenAfter:()=>false,ResetTemporaryGrapheme(){},ResetTemporaryHyphenAfter(){},ResetCondensedWidth(){},IsSpaceAfter:()=>false,IsSpaceBefore:()=>false,CanBeAtEndOfLine:()=>c!=='(',CanBeAtBeginOfLine:()=>c!==')',isHyphenAfter:()=>!!hyphenEvery&&(i+1)%hyphenEvery===0,IsLigatureContinue:()=>false});}
  run.Content.push({Type:3});let shapes=0;
  const doc={CustomProperties:{getAllProperties:()=>[{asc_getName:()=> 'ParagraphComposer',asc_getValue:()=> '{"version":1,"enabled":true}'}]},DrawingObjects:{drawingObjects:[]}};
  const pr={Jc:0,ParagraphComposer:true,Ind:{Left:0,Right:0,FirstLine:0}};
@@ -140,6 +140,33 @@ function nativeFixture(text,hyphenEvery=0){
  const wrap={XStart:0,XLimit:40,XEnd:40,X:0,Line:0,Range:0,RangesCount:0,autoHyphenation:!!hyphenEvery,autoHyphenLimit:0,hyphenationZone:0,isAutoHyphenation:()=>!!hyphenEvery,getAutoHyphenWidth:()=>1};
  return{p,pr,wrap,shapes:()=>shapes};
 }
+test('planning at a shifted continuation preserves native metrics of lines already laid out',()=>{
+ const {p,wrap,pr}=nativeFixture('aaa bbb ccc ddd eee fff ggg',4);
+ Object.assign(wrap,{XLimit:10,XEnd:10});
+ api.beginRange(p,wrap,pr);
+ assert.ok(wrap.ComposerLine);
+ const [text,,,space]=p.Content[0].Content;
+ let hyphen=true,temporary=true;
+ Object.assign(text,{
+  IsTemporary:()=>temporary,IsTemporaryHyphenAfter:()=>hyphen,
+  ResetTemporaryGrapheme(){temporary=false;},
+  ResetTemporaryHyphenAfter(){hyphen=false;},
+  SaveRecalculateObject:()=>[temporary,hyphen],
+  LoadRecalculateObject([shape,hyphenAfter]){temporary=shape;hyphen=hyphenAfter;},
+ });
+ Object.assign(space,{
+  Width:12288,WidthOrigin:16384,
+  ResetCondensedWidth(){this.Width=this.WidthOrigin;},
+  GetWidth(){return this.Width/16384;},
+ });
+ Object.assign(wrap,{Line:1,XStart:5,X:5,XLimit:15,XEnd:15});
+ api.beginRange(p,wrap,pr);
+ assert.ok(wrap.ComposerLine,'the translated page still has a composition plan');
+ assert.equal(hyphen,true,'a rendered line retains its temporary hyphen');
+ assert.equal(temporary,true,'a rendered line retains its shaped glyph');
+ assert.equal(space.Width,12288,'a rendered line retains its native space compression');
+});
+
 test('native margin edges use independent percentages with the same shaped glyphs',()=>{
  const f=nativeFixture('“A VA'),originalFonts=context.AscFonts;
  const nativeCommon=context.AscCommon;
