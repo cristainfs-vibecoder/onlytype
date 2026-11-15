@@ -32,19 +32,23 @@
         return active(pr) || !!(state && state.tenth);
     }
 
-    function runsOf(content, runs) {
+    function runsOf(content, runs, references) {
         for (var i = 0; i < content.length; ++i) {
             var node = content[i];
             if (node instanceof AscWord.ParaRun && !node.IsMathRun()) {
                 var pr = node.Get_CompiledPr(false);
                 if (pr.CS || pr.RTL) return false;
                 if (node.Content.some(function (item) {
+                    if (item instanceof AscWord.CRunFootnoteReference) {
+                        if (references && !item.IsCustomMarkFollows()) references.push([item, item.Number, item.NumFormat]);
+                        return false;
+                    }
                     return !item.IsText() && !item.IsSpace() && !item.IsParaEnd()
                         || item.IsText() && (item.getBidiType() & AscBidi.FLAG.RTL);
                 })) return false;
                 runs.push(node);
             } else if (node instanceof AscWord.ParaHyperlink) {
-                if (!runsOf(node.Content, runs)) return false;
+                if (!runsOf(node.Content, runs, references)) return false;
             } else return false;
         }
         return true;
@@ -64,10 +68,20 @@
         paragraph.RecalcInfo.NeedShapeText();
     }
 
+    function copyNoteReference(reference) {
+        // Keep the native marker and its number without copying or registering the note body.
+        var copy = new reference.constructor(null, reference.GetCustomText());
+        copy.Number = reference.Number;
+        copy.NumFormat = reference.NumFormat;
+        return copy;
+    }
+
     function tryLayout(paragraph, document, value) {
         var noHistory = document.StartNoHistoryMode();
         try {
-            var copy = paragraph.Copy(document, document.DrawingDocument, { CopyReviewPr: false });
+            var copy = paragraph.Copy(document, document.DrawingDocument, {
+                CopyReviewPr: false, CopyLayoutNoteReference: copyNoteReference
+            });
             var effective = paragraph.Get_CompiledPr();
             effective.ParaPr.KeepNext = effective.ParaPr.KeepLines = effective.ParaPr.WidowControl = effective.ParaPr.PageBreakBefore = false;
             copy.Get_CompiledPr = function () { return { TextPr: effective.TextPr, ParaPr: effective.ParaPr.Copy() }; };
@@ -120,19 +134,73 @@
         var key = use ? layoutKey(paragraph, document, pr, section) : null;
         var streams = window.AscFonts.g_fonts_streams;
         var fontCount = streams ? streams.length : 0;
+        var rewind = state && state.rewindNotes;
+        if (rewind) state.rewindNotes = false;
+        var retryExpired = use && state && state.unstableNotes && state.noteRetryRecalcId !== document.GetRecalcId();
         if (state && state.key === key && state.streams === streams && state.fontCount === fontCount && !state.dirty
-            && !paragraph.RecalcInfo.ShapeText) return;
+            && !paragraph.RecalcInfo.ShapeText && !retryExpired) {
+            if (rewind) requestMeasurement(paragraph);
+            return;
+        }
 
-        var runs = [];
-        var tenth = use && runsOf(paragraph.Content, runs)
+        var references = [];
+        var supported = use && runsOf(paragraph.Content, [], references);
+        var tenth = supported
             ? tryLayout(paragraph, document, pr.LastLineAdjustment) : 0;
         var old = state ? state.tenth : 0;
-        if (use) states.set(paragraph, { tenth: tenth, key: key, streams: streams, fontCount: fontCount, properties: new WeakMap() });
+        if (use) states.set(paragraph, {
+            tenth: tenth, key: key, streams: streams, fontCount: fontCount, properties: new WeakMap(),
+            references: supported && references.length ? references : null
+        });
         else states.delete(paragraph);
-        if (tenth !== old) {
-            paragraph.CheckRunContent(function (run) { run.RecalcMeasure(); });
-            paragraph.RecalcInfo.NeedShapeText();
+        if (rewind || tenth !== old) requestMeasurement(paragraph);
+    }
+
+    function requestMeasurement(paragraph) {
+        paragraph.CheckRunContent(function (run) { run.RecalcMeasure(); });
+        paragraph.RecalcInfo.NeedShapeText();
+    }
+
+    function finish(paragraph) {
+        var state = states.get(paragraph);
+        if (!state || !state.references) return false;
+        var document = paragraph.GetLogicDocument();
+        if (!document) return false;
+        var recalcId = document.GetRecalcId();
+        var retrying = state.noteRetryRecalcId === recalcId;
+        if (state.unstableNotes && retrying) return false;
+        // A new pagination may start on a continuation page without calling prepare.
+        var retryExpired = state.unstableNotes;
+        state.unstableNotes = false;
+        var changed = false;
+        for (var i = 0; i < state.references.length; i++) {
+            var entry = state.references[i], note = entry[0];
+            if (entry[1] === note.Number && entry[2] === note.NumFormat) continue;
+            entry[1] = note.Number;
+            entry[2] = note.NumFormat;
+            changed = true;
         }
+        if (!changed && !retryExpired) {
+            state.noteRetryRecalcId = undefined;
+            return false;
+        }
+
+        // Changing the break can move a footnote to a page with different numbering.
+        // If the first retry changes the numbering again, settle with native spacing.
+        var tenth = 0;
+        if (retrying) state.unstableNotes = true;
+        else tenth = tryLayout(paragraph, document, paragraph.Get_CompiledPr2(false).ParaPr.LastLineAdjustment);
+        if (tenth === state.tenth) return false;
+        state.tenth = tenth;
+        state.properties = new WeakMap();
+        state.noteRetryRecalcId = recalcId;
+        state.rewindNotes = true;
+        return true;
+    }
+
+    function restartPage(paragraph, page) {
+        var state = states.get(paragraph);
+        return page > 0 && !!(state && state.rewindNotes);
     }
 
     function invalidate(paragraph) {
@@ -155,6 +223,7 @@
 
     window.AscWord.LastLineAdjustment = {
         decode: decode, choose: choose, prepare: prepare, invalidate: invalidate,
+        finish: finish, restartPage: restartPage,
         isTrial: function (paragraph) { return trials.has(paragraph); },
         needsWholeParagraph: needsWholeParagraph, textPr: textPr,
         reduction: function (paragraph) { var state = states.get(paragraph); return state ? state.tenth : 0; }

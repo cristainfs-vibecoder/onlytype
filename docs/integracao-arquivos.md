@@ -1107,6 +1107,12 @@ A revisão do PR #16 reproduziu uma diferença com apenas Ajustar última linha 
 Com os três recursos ligados, a repetição comparou seis casos em Minion 3 e confirmou quebras, posições e larguras visíveis dos glifos, Desfazer e Refazer. Em edições de altura estável, as medianas sem/com atualização local foram 68,50/2,45 ms na página 1, 36,50/2,35 ms na página 10 e 4,05/1,90 ms na página 20. Quando a edição ganhou uma linha nas páginas 1 ou 10, o editor repaginou. A revisão corrigida do SDK é `be84539643c9be2d979ade22b886a1501d363ea44b7a5799cebd6cb8bbd76974`.
 
 
+### Chamadas de nota no ajuste da última linha — 15/11/2026
+
+O ajuste da última linha agora inclui parágrafos com chamadas de nota de fim e de rodapé. A cópia temporária usada na medição contém os marcadores nativos com sua numeração e seu formato. O motor registra e posiciona as notas durante a paginação real. Se a renumeração mudar a redução calculada, o motor recompõe desde o início do parágrafo. Uma nova mudança de numeração nesse retorno preserva o espaçamento original para evitar um ciclo de paginação. A proteção vale para o recálculo em curso. Um novo recálculo mede a chamada novamente, inclusive se retomar o parágrafo numa página de continuação e a numeração já estiver estável.
+
+O SDK `3c010a91a1fc`, compilado sobre `main`, eliminou uma linha em cinco parágrafos com cada tipo de chamada na amostra fictícia. Inserir, desfazer e refazer atualizou a numeração de ambos os tipos. O DOCX salvo e reaberto conservou as 48 notas, suas referências, as quebras e as 19 páginas.
+
 ## Abertura e encerramento do aplicativo — 13/11/2026
 
 Depois de confirmar o salvamento e descarregar as janelas, o encerramento nativo dá até dois segundos para as notificações de desconexão quando a ponte informa que ainda há outro editor conectado. O serviço fica disponível para a sessão ativa. As esperas de finalização de salvamento e de fontes continuam com o limite anterior. No app de testes, com outra sessão conectada no navegador, o encerramento medido passou de 20,49 s para 2,32 s.
