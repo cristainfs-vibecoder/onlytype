@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "7731f6c015f5344e102300baa6f0a8c85598cb820c8c4519f281022c67993f7d",
+  "revision": "5b7d883f28073ff6e3244753684a95a851d2ac5ab6436ed9a2c851066f19aa39",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -25,8 +25,8 @@
     "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121",
     "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3",
     "../paragraph-composer/engine.js": "2c41641c18693746b553dafaae5559e379ea26991c43024f6fc0a91138ff5a6b",
-    "../paragraph-composer/sdkjs.patch": "bc20f0fb87c5f385c7cfa209c6698699c6515f32014c2dbd84fa74de97c3f586",
-    "../paragraph-composer/optical.js": "625f8febd700faec8916cd4fcb086c5e3add1b14508549461b46783f9d2060a3",
+    "../paragraph-composer/sdkjs.patch": "6a056fdf5b315c729498479f0fa0d39e786677974048ab5cc98981c17c8dd67d",
+    "../paragraph-composer/optical.js": "d521ab9c47e91bd0662dbfc62946e17b70dba3c7b03867c8fc7a59ddd1c39f73",
     "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db",
     "../glyph-phase/phase.c": "95a0cddcdbb6ea2a83828e02bae27b7af810baedeebd644c88f564689845d816",
     "../glyph-phase/phase.wasm": "3fb2634abdd2a5bf8063078248eae25640a89e44b7fad770d8f8226441d7d16a",
@@ -53,7 +53,7 @@
     "../wheel-zoom/DocumentHolder.original.js.gz": "130a3ec94fd6be6ed746a98d4dff93163600b529234668347b25b7bbd3e51f21"
   },
   "sdk": {
-    "sdk-all.js": "87039046edf0fa1b2c191b107112d5ea5224d5ebeddffb5dcae8f03f363c867e",
+    "sdk-all.js": "c161002346d978fc18f56708772f1fc576a89f3a8327bbeb3ea290772cc59070",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }

@@ -101,11 +101,20 @@
      this.private_RecalculateLineInfo(CurLine, CurPage, PRS, ParaPr);
  
      //-------------------------------------------------------------------------------------------------------------
+@@ -1948,7 +1956,7 @@
+     return true;
+ };
+ 
+-Paragraph.prototype.private_RecalculateLineAlign       = function(CurLine, CurPage, PRS, ParaPr, Fast)
++Paragraph.prototype.private_RecalculateLineAlign       = function(CurLine, CurPage, PRS, ParaPr, Fast, LineGeometry)
+ {
+     // Здесь мы пересчитываем ширину пробелов (и в особенных случаях дополнительное
+     // расстояние между символами) с учетом прилегания параграфа.
 @@ -2001,6 +2009,8 @@
          var JustifyWord  = 0;
          var JustifySpace = 0;
          var RangeWidth   = Range.XEnd - Range.X;
-+        var opticalEdges = AscWord.ParagraphComposer.opticalEdges(this, CurLine, CurRange);
++        var opticalEdges = CurRange === 0 && LineGeometry ? LineGeometry : AscWord.ParagraphComposer.opticalEdges(this, CurLine, CurRange);
 +        RangeWidth += opticalEdges.left + opticalEdges.right;
  
          var X = 0;
@@ -116,7 +125,8 @@
  		
 +		X -= opticalEdges.left;
  		if (0 === CurRange)
- 			this.Lines[CurLine].X = X - PRSW.XStart;
+-			this.Lines[CurLine].X = X - PRSW.XStart;
++			this.Lines[CurLine].X = X - (LineGeometry ? LineGeometry.xStart : PRSW.XStart);
  		
 @@ -2287,6 +2298,7 @@
  	}

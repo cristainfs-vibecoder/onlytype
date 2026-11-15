@@ -22,6 +22,10 @@ test('native alignment expands its working width and shifts the same published g
  context.Paragraph.prototype.private_RecalculateLineAlign.call(paragraph,0,0,wrap,{Jc:3},false);
  assert.ok(Math.abs(captured.x-19.8)<1e-9);assert.ok(Math.abs(captured.space-1.5)<1e-9);
  assert.ok(Math.abs(range.XEndVisible-30.3)<1e-9);assert.equal(range.X,20);assert.equal(range.XEnd,30);
+ wrap.XStart=0;
+ context.Paragraph.prototype.private_RecalculateLineAlign.call(paragraph,0,0,wrap,{Jc:3},false,{left:.4,right:.1,xStart:20});
+ assert.ok(Math.abs(captured.x-19.6)<1e-9);assert.ok(Math.abs(captured.space-1.5)<1e-9);
+ assert.ok(Math.abs(line.X+.4)<1e-9);
  line.Info=1;context.Paragraph.prototype.private_RecalculateLineAlign.call(paragraph,0,0,wrap,{Jc:3},false);assert.equal(captured.space,0,'last line must stay unexpanded');
 });
 test('a hyphenated suffix uses its reshaped first grapheme rather than the unbroken word edge',()=>{
