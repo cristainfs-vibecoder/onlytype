@@ -60,7 +60,7 @@ function noteLayout(kind, number = 7) {
   Object.assign(ref, {Number: number, NumFormat: 7});
   const copies = [];
   const pr = { LastLineAdjustment: encodeLastLineProfile(on), Jc: 3, Ind: {}, Spacing: {}, Copy() { return {...this}; } };
-  const doc = { StartNoHistoryMode() {}, EndNoHistoryMode() {}, IsTrackRevisions: () => false, GetDocumentSettings: () => ({ getCompatibilityMode: () => 15 }) };
+  const doc = { recalcId: 1, GetRecalcId() { return this.recalcId; }, StartNoHistoryMode() {}, EndNoHistoryMode() {}, IsTrackRevisions: () => false, GetDocumentSettings: () => ({ getCompatibilityMode: () => 15 }) };
   const section = { GetColumnCount: () => 1, GetGutter: () => 0, GetPageWidth: () => 145 };
   const p = {
     Content: [new Run([ref])], Parent: doc, GetLogicDocument: () => doc, Get_SectPr: () => section,
@@ -118,6 +118,29 @@ test('rechecks a renumbered note and bounds reflow if the new break renumbers it
   assert.equal(engine.finish(p), false);
   assert.equal(engine.reduction(p), 0);
 });
+
+for (const continued of [false, true]) {
+  test(`a new layout reconsiders an unstable note on ${continued ? 'a continuation page' : 'the first page'}`, () => {
+    const {p, ref, copies} = noteLayout('footnote', 10);
+    engine.prepare(p);
+    ref.Number = 9;
+    assert.equal(engine.finish(p), true);
+    engine.prepare(p);
+    ref.Number = 8;
+    assert.equal(engine.finish(p), true);
+    engine.prepare(p);
+    assert.equal(engine.reduction(p), 0);
+    assert.equal(engine.finish(p), false);
+    assert.equal(copies.length, 2, 'the same layout must keep the fallback');
+
+    p.GetLogicDocument().recalcId++;
+    if (!continued) engine.prepare(p);
+    else assert.equal(engine.restartPage(p, 1), false);
+    assert.equal(engine.finish(p), continued, 'rewind only if the first page was already laid out');
+    assert.equal(engine.reduction(p), 1, 'the stable marker permits condensation in the new layout');
+    assert.equal(copies.length, 3, 'retest even though the number stayed at the last measured value');
+  });
+}
 
 test('native line alignment advances a detached note marker without registering a position', async () => {
   const path = 'validation/sources/sdkjs/word/Editor/Paragraph/recalc/align-recalc-state.js';

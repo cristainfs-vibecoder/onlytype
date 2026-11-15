@@ -136,8 +136,9 @@
         var fontCount = streams ? streams.length : 0;
         var rewind = state && state.rewindNotes;
         if (rewind) state.rewindNotes = false;
+        var retryExpired = use && state && state.unstableNotes && state.noteRetryRecalcId !== document.GetRecalcId();
         if (state && state.key === key && state.streams === streams && state.fontCount === fontCount && !state.dirty
-            && !paragraph.RecalcInfo.ShapeText) {
+            && !paragraph.RecalcInfo.ShapeText && !retryExpired) {
             if (rewind) requestMeasurement(paragraph);
             return;
         }
@@ -162,7 +163,15 @@
 
     function finish(paragraph) {
         var state = states.get(paragraph);
-        if (!state || !state.references || state.unstableNotes) return false;
+        if (!state || !state.references) return false;
+        var document = paragraph.GetLogicDocument();
+        if (!document) return false;
+        var recalcId = document.GetRecalcId();
+        var retrying = state.noteRetryRecalcId === recalcId;
+        if (state.unstableNotes && retrying) return false;
+        // A new pagination may start on a continuation page without calling prepare.
+        var retryExpired = state.unstableNotes;
+        state.unstableNotes = false;
         var changed = false;
         for (var i = 0; i < state.references.length; i++) {
             var entry = state.references[i], note = entry[0];
@@ -171,20 +180,21 @@
             entry[2] = note.NumFormat;
             changed = true;
         }
-        if (!changed) {
-            state.retriedNotes = false;
+        if (!changed && !retryExpired) {
+            state.noteRetryRecalcId = undefined;
             return false;
         }
 
         // Changing the break can move a footnote to a page with different numbering.
         // If the first retry changes the numbering again, settle with native spacing.
         var tenth = 0;
-        if (state.retriedNotes) state.unstableNotes = true;
-        else tenth = tryLayout(paragraph, paragraph.GetLogicDocument(), paragraph.Get_CompiledPr2(false).ParaPr.LastLineAdjustment);
+        if (retrying) state.unstableNotes = true;
+        else tenth = tryLayout(paragraph, document, paragraph.Get_CompiledPr2(false).ParaPr.LastLineAdjustment);
         if (tenth === state.tenth) return false;
         state.tenth = tenth;
         state.properties = new WeakMap();
-        state.retriedNotes = state.rewindNotes = true;
+        state.noteRetryRecalcId = recalcId;
+        state.rewindNotes = true;
         return true;
     }
 

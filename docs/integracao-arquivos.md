@@ -1109,9 +1109,9 @@ Com os três recursos ligados, a repetição comparou seis casos em Minion 3 e c
 
 ### Chamadas de nota no ajuste da última linha — 15/11/2026
 
-O ajuste da última linha agora inclui parágrafos com chamadas de nota de fim e de rodapé. A cópia temporária usada na medição contém os marcadores nativos com sua numeração e seu formato. O motor registra e posiciona as notas durante a paginação real. Se a renumeração mudar a redução calculada, o motor recompõe desde o início do parágrafo. Uma nova mudança de numeração nesse retorno preserva o espaçamento original para evitar um ciclo de paginação.
+O ajuste da última linha agora inclui parágrafos com chamadas de nota de fim e de rodapé. A cópia temporária usada na medição contém os marcadores nativos com sua numeração e seu formato. O motor registra e posiciona as notas durante a paginação real. Se a renumeração mudar a redução calculada, o motor recompõe desde o início do parágrafo. Uma nova mudança de numeração nesse retorno preserva o espaçamento original para evitar um ciclo de paginação. A proteção vale para o recálculo em curso. Um novo recálculo mede a chamada novamente, inclusive se retomar o parágrafo numa página de continuação e a numeração já estiver estável.
 
-O SDK `e84bfbdad85d`, compilado sobre `main`, eliminou uma linha em cinco parágrafos com cada tipo de chamada na amostra fictícia. Inserir, desfazer e refazer atualizou a numeração de ambos os tipos. O DOCX salvo e reaberto conservou as 48 notas, suas referências, as quebras e as 19 páginas.
+O SDK `3c010a91a1fc`, compilado sobre `main`, eliminou uma linha em cinco parágrafos com cada tipo de chamada na amostra fictícia. Inserir, desfazer e refazer atualizou a numeração de ambos os tipos. O DOCX salvo e reaberto conservou as 48 notas, suas referências, as quebras e as 19 páginas.
 
 ## Abertura e encerramento do aplicativo — 13/11/2026
 
