@@ -37,15 +37,16 @@ export function FontPicker({ label, value, options, onValueChange, disabled = fa
     }
     setFallback(true);
   }
+  const displayValue = selected?.label || placeholder || 'Escolher fonte';
   const Icon = appearance === 'search' ? SearchRegular : ChevronDownRegular;
   return <InheritanceTooltip property={property}>
-    <button ref={ref} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} disabled={disabled}
+    <button ref={ref} type="button" aria-label={label + ' · ' + displayValue} aria-haspopup="menu" aria-expanded={open} disabled={disabled}
       className={`sd-catalog-control sd-font-picker ${inherited ? 'has-inheritance' : ''}`}
       onClick={choose} onKeyDown={event => {
         if (event.key === 'ArrowDown') { event.preventDefault(); choose(); }
       }}>
       <InheritanceMark property={property} />
-      <span className="sd-catalog-input" data-placeholder={!selected || undefined}>{selected?.label || placeholder || 'Escolher fonte'}</span>
+      <span className="sd-catalog-input" data-placeholder={!selected || undefined}>{displayValue}</span>
       <span className="sd-catalog-trigger"><Icon aria-hidden="true" /></span>
     </button>
   </InheritanceTooltip>;
