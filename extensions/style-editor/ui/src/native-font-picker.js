@@ -19,6 +19,25 @@ export function fontPickerChoice(records, record) {
   return choice && !choice.disabled ? choice.value : undefined;
 }
 
+export function selectFontCandidate(combo, nativeSelect, full) {
+  nativeSelect(full);
+  const input = combo.getRawValue();
+  const query = input.trim().toLowerCase();
+  if (!query || combo.getSelectedRecord()) return false;
+
+  const match = combo.store.find(font => !font.get('disabled') && font.get('name').toLowerCase().includes(query));
+  if (!match) return false;
+
+  // Let the native control highlight and scroll to the actual record.
+  combo._input.val(match.get('name'));
+  try {
+    nativeSelect(true);
+  } finally {
+    combo._input.val(input);
+  }
+  return true;
+}
+
 export function nativeFontSource(host) {
   const { Common, DE } = host;
   const toolbar = DE?.getController?.('Toolbar')?.toolbar?.cmbFontName;
@@ -104,6 +123,19 @@ export function openNativeFontPicker({ frame, anchor, source, options, value, la
       menuStyle: 'width:' + width + 'px;max-height:' + Math.min(340, upward ? above : below) + 'px;',
       recent: 0, store: new Common.Collections.Fonts()
     });
+    const nativeSelect = combo.selectCandidate.bind(combo);
+    const nativeKeyUp = combo.onInputKeyUp.bind(combo);
+    let usedFragment = false;
+    combo.selectCandidate = full => { usedFragment = selectFontCandidate(combo, nativeSelect, full); };
+    combo.onInputKeyUp = event => {
+      usedFragment = false;
+      nativeKeyUp(event);
+      // Native autocomplete assumes the typed text is a prefix.
+      if (usedFragment) {
+        host.clearInterval(combo._timerSelection);
+        combo._timerSelection = undefined;
+      }
+    };
     combo.setElement(host.$(mount), false);
     // Use the toolbar's loaded sprite. Special rows render their actual labels.
     const previews = toolbar.spriteThumbs;
@@ -141,13 +173,13 @@ export function openNativeFontPicker({ frame, anchor, source, options, value, la
     });
 
     combo.on('hide:after', () => dispose(true));
+    // Insertion without a keyup can leave the native candidate on the previous font.
+    combo.on('changed:before', (_sender, { name }) => {
+      if (name !== combo.getSelectedRecord()?.name) combo.selectCandidate(false);
+    });
     combo.on('selected', (_sender, record) => {
       const next = fontPickerChoice(records, record);
-      if (next === undefined) {
-        combo.setValue(value, '');
-        return;
-      }
-      onValueChange(next);
+      if (next !== undefined) onValueChange(next);
       dispose(true);
     });
 
