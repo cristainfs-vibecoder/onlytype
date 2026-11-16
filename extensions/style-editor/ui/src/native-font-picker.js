@@ -20,9 +20,10 @@ export function fontPickerChoice(records, record) {
 }
 
 export function selectFontCandidate(combo, nativeSelect, full) {
-  nativeSelect(full);
   const input = combo.getRawValue();
   const query = input.trim().toLowerCase();
+  // An empty prefix matches the first row. Exact matching clears that candidate.
+  nativeSelect(full || !query);
   if (!query || combo.getSelectedRecord()) return false;
 
   const match = combo.store.find(font => !font.get('disabled') && font.get('name').toLowerCase().includes(query));
@@ -38,8 +39,9 @@ export function selectFontCandidate(combo, nativeSelect, full) {
   return true;
 }
 
-export function nativeFontSource(host) {
-  const { Common, DE } = host;
+export function nativeFontSource(view = typeof window === 'undefined' ? null : window) {
+  if (!view || new URLSearchParams(view.location.search).get('nativeFonts') !== '1') return null;
+  const { Common, DE } = view.parent;
   const toolbar = DE?.getController?.('Toolbar')?.toolbar?.cmbFontName;
   if (!Common?.UI?.ComboBoxFonts || !Common?.Collections?.Fonts || !toolbar?.store?.length || !toolbar.spriteThumbs?.getImage)
     return null;

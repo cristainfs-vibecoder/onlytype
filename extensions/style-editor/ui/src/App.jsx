@@ -1,3 +1,4 @@
+import { nativeFontSource } from './native-font-picker.js';
 import { prepareStyleOrganization } from './panel-organization-storage.js';
 import { inheritancePresentation, characterDefinitionSummary } from './inheritance-presentation.js';
 import { InheritanceScope } from './shared/components/InheritanceContext.jsx';
@@ -78,7 +79,10 @@ const scopeFor = (snapshot, draft, type) => {
 function App({ initial }) {
   const [snapshot, setSnapshot] = useState(initial);
   const [draft, setDraft] = useState(() => new URLSearchParams(location.search).get('newStyle') === '1' ? { newStyle: true, type: 'character', name: '', base: null } : {});
-  const [fontNames, setFontNames] = useState([]);
+  const [fontNames, setFontNames] = useState(() => {
+    const catalog = nativeFontSource()?.toolbar.store.toJSON() || [];
+    return catalog.filter(font => !font.cloneid).map(font => font.name);
+  });
   const [active, setActive] = useState('general');
   const [fontSection, setFontSection] = useState('basic');
   const [fontResourceTags, setFontResourceTags] = useState(null);

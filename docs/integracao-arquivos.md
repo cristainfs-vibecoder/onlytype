@@ -1234,3 +1234,5 @@ O Advanced abre um seletor `ComboBoxFonts` separado para escolher a família de 
 Nos instaladores de galeria e painel, a integração é habilitada após verificar o Docs 10.0.0-169 e os hashes de `ComboBoxFonts.js` e `ComboBox.js`, inclusive das versões comprimidas. Quando os componentes divergem, o Advanced usa seu seletor compatível. O código nativo permanece intacto.
 
 O campo fechado informa a família ou a origem herdada no nome acessível. A busca aceita um trecho do nome quando não há correspondência pelo início e usa o controle nativo para realçar a família e mostrar a prévia. Enter sem correspondência fecha o menu, devolve o foco ao campo e preserva o rascunho. O controle confere o texto também na confirmação para evitar reaproveitar a seleção anterior quando a entrada não produz eventos de teclado.
+
+A consulta vazia não seleciona a primeira opção. Nos diálogos com integração nativa verificada, a lista inicial já usa o catálogo disponível na barra enquanto a API do plugin responde. Assim, o primeiro clique oferece as famílias do editor mesmo antes dessa resposta.

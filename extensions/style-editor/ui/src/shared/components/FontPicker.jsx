@@ -4,8 +4,6 @@ import { CatalogPicker } from './CatalogPicker.jsx';
 import { InheritanceMark, InheritanceTooltip, inheritanceLabel, inheritedProperty, useInheritance, useControlInheritance } from './InheritanceContext.jsx';
 import { nativeFontSource, openNativeFontPicker } from '../../native-font-picker.js';
 
-const nativeEnabled = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('nativeFonts') === '1';
-
 export function FontPicker({ label, value, options, onValueChange, disabled = false, placeholder, appearance = 'select', inheritance }) {
   const property = useControlInheritance(inheritance, useInheritance());
   const ref = useRef(null);
@@ -18,7 +16,7 @@ export function FontPicker({ label, value, options, onValueChange, disabled = fa
   const showOrigin = inherited && ['character', 'marker', 'level'].includes(property?.presentation);
   const inherit = property && { value: '__inherit__', label: inheritanceLabel(property), disabled: property.disabled || inherited, nonFont: true };
   const selected = showOrigin ? inherit : options.find(item => item.value === value);
-  const source = !fallback && nativeEnabled() ? nativeFontSource(window.parent) : null;
+  const source = !fallback ? nativeFontSource() : null;
   if (!source) return <CatalogPicker {...{ label, value, options, onValueChange, disabled, placeholder, appearance, inheritance }}
     renderOption={option => option.nonFont ? option.label : <span className="sd-font-family-option" style={{ fontFamily: `"${option.label.replaceAll('"', '')}", serif` }}>{option.label}</span>} />;
 
