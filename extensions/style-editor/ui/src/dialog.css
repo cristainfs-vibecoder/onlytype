@@ -1038,3 +1038,10 @@
  .sd-table-appearance, .sd-table-spacing { grid-template-columns:minmax(0,1fr); }
  .sd-dialog[data-panel=table] { --sd-preview:296px; }
 }
+
+.sd-font-picker { padding: 0; text-align: left; cursor: pointer; }
+.sd-font-picker .sd-catalog-input { display: block; height: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-font-picker [data-placeholder] { color: var(--ui-text-muted); }
+.sd-font-picker .sd-catalog-trigger svg { width: 16px; height: 16px; }
+.sd-font-picker:disabled { cursor: default; }
+.sd-catalog-popup:has(.sd-font-family-option) .sd-catalog-item { content-visibility: auto; contain-intrinsic-size: auto 32px; }

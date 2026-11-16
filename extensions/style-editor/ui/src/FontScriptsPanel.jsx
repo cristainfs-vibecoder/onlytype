@@ -4,7 +4,7 @@ import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyOptions } from './shared/components/PropertyOptions.jsx';
 import { AppSelect, NumericStepper, Toggle } from './shared/components/ui.jsx';
 import { PropertyContext } from './shared/components/PropertyContext.jsx';
-import { CatalogPicker } from './shared/components/CatalogPicker.jsx';
+import { FontPicker } from './shared/components/FontPicker.jsx';
 
 const slots = [['Ascii', 'Latina básica', 'Ascii'], ['HAnsi', 'Latina estendida', 'HAnsi'], ['EastAsia', 'Asiática', 'EastAsia'], ['CS', 'Complexa', 'Bidi']];
 
@@ -18,10 +18,10 @@ export function FontScriptsPanel({ state, fonts, onChange }) {
       {slots.map(([slot, label, themeSlot]) => {
         const path = 'RFonts.' + slot, current = state.values[path];
         const options = [
-          ...['major', 'minor'].map(group => ({ value: 'theme:' + group + themeSlot, label: (group === 'major' ? 'Cabeçalhos' : 'Corpo') + ' · ' + (state.themeFonts[group + themeSlot] || 'Tema do documento') })),
+          ...['major', 'minor'].map(group => ({ value: 'theme:' + group + themeSlot, nonFont: true, label: (group === 'major' ? 'Cabeçalhos' : 'Corpo') + ' · ' + (state.themeFonts[group + themeSlot] || 'Tema do documento') })),
           ...families.map(name => ({ value: 'font:' + name, label: name })),
         ];
-        return <PropertyRow label={label} stacked key={slot}>{field(path, label, <CatalogPicker label={'Fonte ' + label.toLocaleLowerCase('pt-BR')} options={options}
+        return <PropertyRow label={label} stacked key={slot}>{field(path, label, <FontPicker label={'Fonte ' + label.toLocaleLowerCase('pt-BR')} options={options}
           value={current?.theme ? 'theme:' + current.theme : current?.name ? 'font:' + current.name : null}
           onValueChange={next => update(path, next.startsWith('theme:') ? { theme: next.slice(6) } : { name: next.slice(5) })} />)}</PropertyRow>;
       })}

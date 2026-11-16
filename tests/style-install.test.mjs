@@ -15,7 +15,7 @@ const native = '/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-style-installer-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ['scripts/style-editor.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs']) {
+  for (const file of ['scripts/style-editor.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs', 'extensions/style-editor/native-font-compat.mjs']) {
     await mkdir(dirname(join(root, file)), { recursive: true });
     await cp(new URL(`../${file}`, import.meta.url), join(root, file));
   }

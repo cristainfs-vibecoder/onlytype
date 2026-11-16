@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { patchView, patchController, hashes, version } from '../extensions/style-editor/menu-patch.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
+import { nativeFontPickerSupported } from '../extensions/style-editor/native-font-compat.mjs';
 import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
 const execute = promisify(execFile);
@@ -104,7 +105,8 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
     }
     await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: operation !== 'disable', enabled: operation === 'disable' ? false : operation === 'sync' ? state.enabled : testIndex < 0,
-      documents: operation === 'disable' ? [] : documents, version, revision, patched: patchedHashes }));
+      documents: operation === 'disable' ? [] : documents, version, revision, patched: patchedHashes,
+      nativeFontPicker: operation !== 'disable' && await nativeFontPickerSupported(docker, 'onlyoffice-local') }));
     console.log(operation === 'disable' ? 'Interface original restaurada. Reabra a aba para remover a extensão.' : 'Extensão instalada. Reabra apenas o documento autorizado para carregar a interface.');
   } catch (error) {
     for (const [kind, path] of Object.entries(paths)) {

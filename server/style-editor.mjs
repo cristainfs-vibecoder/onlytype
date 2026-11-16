@@ -20,7 +20,8 @@ export async function styleEditorPlugin(root, session, origin) {
   if (gallery || panel) {
     const revision = [gallery?.revision, panel?.revision].filter(Boolean).join('-');
     config.pluginsData.push(`${origin}/sdkjs-plugins/local-style-editor/config.json?v=${encodeURIComponent(revision)}`);
-    config.options = { [guid]: { gallery: Boolean(gallery) } };
+    config.options = { [guid]: { gallery: Boolean(gallery),
+      ...((panel || gallery).nativeFontPicker ? { nativeFontPicker: true } : {}) } };
     if (panel) config.autostart = [guid];
   }
   return config.pluginsData.length ? config : undefined;

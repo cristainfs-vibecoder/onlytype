@@ -1226,3 +1226,9 @@ O DOCX fictício com hifenização e redistribuição de 10% reproduziu a exceç
 O bloqueio local do build vinha de uma cópia anterior do patch de rolagem vertical. A revisão registrada em `main` corresponde às fontes aplicadas do SDK 10.0.0-169. O build completo reproduziu o SDK anterior a partir dessa base e gerou o SDK corrigido `87039046edf0`, idêntico ao validado na instância de testes.
 
 Com alinhamento óptico de letras e pontuação a 100%, hifenização e redistribuição de 10%, as margens espelho de 25 mm e 0 mm revelaram outra falha. Ao redistribuir os espaços de uma linha já paginada, o alinhador podia consultar as bordas ópticas do plano de outra página. A reaplicação agora usa as bordas e a origem horizontal do primeiro alinhamento de cada linha. Na instância de testes, o SDK `c161002346d9` aplicou as margens espelho e as margens comuns com os três recursos ativos. O DOCX com margens espelho manteve as 29 páginas ao refazer e ao reabrir após salvar.
+
+### Seletor nativo de fontes no Advanced
+
+O Advanced abre um seletor `ComboBoxFonts` separado para escolher a família de parágrafos, caracteres, marcadores e fontes de tabela. Ele reusa as prévias carregadas pela barra e mantém a busca, a herança e os tokens de campo e menu do plugin. A escolha atualiza o rascunho do estilo. Na numeração, o OK da janela do marcador confirma apenas o rascunho do nível. O estilo só muda com Aplicar ou OK na janela principal.
+
+Nos instaladores de galeria e painel, a integração é habilitada após verificar o Docs 10.0.0-169 e os hashes de `ComboBoxFonts.js` e `ComboBox.js`, inclusive das versões comprimidas. Quando os componentes divergem, o Advanced usa seu seletor compatível. O código nativo permanece intacto.
