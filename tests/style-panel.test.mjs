@@ -20,12 +20,17 @@ test('the panel can be restricted to a fictitious DOCX independently of the styl
   assert.deepEqual(config.pluginsData, ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=abc']);
   assert.deepEqual(config.autostart, ['asc.{719DD606-10FA-46D6-B135-547E263415B9}']);
   assert.equal(config.options[config.autostart[0]].gallery, false);
+  assert.equal(config.options[config.autostart[0]].nativeFontPicker, undefined);
   await mkdir(join(root, 'style-editor'));
   await atomicWrite(join(root, 'style-editor/state.json'), JSON.stringify({ ...state, revision: 'xyz' }));
   const combined = await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine');
   assert.deepEqual(combined.pluginsData, ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=xyz-abc']);
   assert.deepEqual(combined.autostart, config.autostart);
   assert.equal(combined.options[config.autostart[0]].gallery, true);
+  assert.equal(combined.options[config.autostart[0]].nativeFontPicker, undefined);
+  await atomicWrite(join(root, 'style-panel/state.json'), JSON.stringify({ ...state, nativeFontPicker: true }));
+  const verified = await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine');
+  assert.equal(verified.options[config.autostart[0]].nativeFontPicker, true);
   await rm(join(root, 'style-editor'), { recursive: true });
   assert.equal(await styleEditorPlugin(root, { id: 'piece', extension: 'docx' }, 'http://engine'), undefined);
   await atomicWrite(join(root, 'style-panel/state.json'), JSON.stringify({ ...state, ready: false, enabled: true }));

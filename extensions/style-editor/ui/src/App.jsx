@@ -1,3 +1,4 @@
+import { nativeFontSource } from './native-font-picker.js';
 import { prepareStyleOrganization } from './panel-organization-storage.js';
 import { inheritancePresentation, characterDefinitionSummary } from './inheritance-presentation.js';
 import { InheritanceScope } from './shared/components/InheritanceContext.jsx';
@@ -78,7 +79,10 @@ const scopeFor = (snapshot, draft, type) => {
 function App({ initial }) {
   const [snapshot, setSnapshot] = useState(initial);
   const [draft, setDraft] = useState(() => new URLSearchParams(location.search).get('newStyle') === '1' ? { newStyle: true, type: 'character', name: '', base: null } : {});
-  const [fontNames, setFontNames] = useState([]);
+  const [fontNames, setFontNames] = useState(() => {
+    const catalog = nativeFontSource()?.toolbar.store.toJSON() || [];
+    return catalog.filter(font => !font.cloneid).map(font => font.name);
+  });
   const [active, setActive] = useState('general');
   const [fontSection, setFontSection] = useState('basic');
   const [fontResourceTags, setFontResourceTags] = useState(null);
@@ -198,7 +202,12 @@ function App({ initial }) {
 
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { dialog.current?.querySelector(markerFontOpen ? '[aria-label="Família do marcador"]' : '.sd-marker-advanced-trigger')?.focus(); }, [markerFontOpen]);
+  useEffect(() => {
+    const selector = markerFontOpen
+      ? '[data-font-picker="Família do marcador"], [aria-label="Família do marcador"]'
+      : '.sd-marker-advanced-trigger';
+    dialog.current?.querySelector(selector)?.focus();
+  }, [markerFontOpen]);
   useEffect(() => labelNativePluginWindow(window.frameElement, markerFontOpen ? 'Fonte da numeração' : 'Configurações do estilo'), [creatingStyle, markerFontOpen]);
   useEffect(() => {
     let mounted = true;

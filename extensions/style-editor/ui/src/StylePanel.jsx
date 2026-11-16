@@ -268,6 +268,7 @@ function StylePanel() {
     editing.current = modal;
     modal.attachEvent('styleDialogClose', () => closeModal.current?.());
     const url = new URL(window.styleDialogUrl, location.href);
+    if (Asc.plugin.info.options?.nativeFontPicker) url.searchParams.set('nativeFonts', '1');
     if (style) url.searchParams.set('styleName', style.name);
     if (create) url.searchParams.set('newStyle', '1');
     modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1312, 784], buttons: [] });

@@ -1,6 +1,6 @@
 import { TextBoldRegular, TextItalicRegular, TextUnderlineRegular, TextSuperscriptRegular, TextSubscriptRegular } from '@fluentui/react-icons';
 import { AppSelect, NumericStepper, IconButton } from './shared/components/ui.jsx';
-import { CatalogPicker } from './shared/components/CatalogPicker.jsx';
+import { FontPicker } from './shared/components/FontPicker.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { NativeColorPicker } from './shared/components/NativeColorPicker.jsx';
 import { ShadingPicker } from './shared/components/ShadingPicker.jsx';
@@ -16,7 +16,7 @@ export function MarkerFontControls({ state, values, fonts, highlights, themeColo
   return <div className="sd-marker-font-controls">
     <Island className="sd-marker-font-family">
       <div className="sd-marker-font-family-fields">
-        <PropertyRow label="Família" stacked><CatalogPicker label="Família do marcador" value={values.fontFamily || ''} options={families} onValueChange={fontFamily => onChange({fontFamily})} /></PropertyRow>
+        <PropertyRow label="Família" stacked><FontPicker label="Família do marcador" value={values.fontFamily || ''} options={families} onValueChange={fontFamily => onChange({fontFamily})} /></PropertyRow>
         <PropertyRow label="Tamanho" stacked><NumericStepper label="Tamanho do marcador" value={state.values.FontSize} unit="pt" min={.5} max={1638} step={.5} onValueChange={next => onChange({fontSize:next*2})} /></PropertyRow>
       </div>
       <div className="sd-marker-font-effects">

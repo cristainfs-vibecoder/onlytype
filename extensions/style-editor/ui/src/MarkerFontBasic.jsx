@@ -3,7 +3,7 @@ import { IconButton, Button, NumericStepper } from './shared/components/ui.jsx';
 import { InheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyOptions } from './shared/components/PropertyOptions.jsx';
-import { CatalogPicker } from './shared/components/CatalogPicker.jsx';
+import { FontPicker } from './shared/components/FontPicker.jsx';
 import { NativeColorPicker } from './shared/components/NativeColorPicker.jsx';
 import { OriginTooltip } from './shared/components/OriginTooltip.jsx';
 import { Island } from './Island.jsx';
@@ -24,7 +24,7 @@ export function MarkerFontBasic({ state, fonts, themeColors, onChange, advanced,
   }));
   return <InheritanceScope presentation="marker"><Island title="Fonte do marcador" className="sd-marker-basic">
     <div className="sd-marker-family-row">
-      <PropertyRow label="Família" stacked><CatalogPicker inheritance={inheritanceFor('fontFamily', 'Família do marcador')} label="Família do marcador" value={values.fontFamily || ''} options={families} onValueChange={next => onChange(markerPatch({ fontFamily: next }))} /></PropertyRow>
+      <PropertyRow label="Família" stacked><FontPicker inheritance={inheritanceFor('fontFamily', 'Família do marcador')} label="Família do marcador" value={values.fontFamily || ''} options={families} onValueChange={next => onChange(markerPatch({ fontFamily: next }))} /></PropertyRow>
       <PropertyRow label="Tamanho" stacked><NumericStepper inheritance={inheritanceFor('fontSize', 'Tamanho do marcador')} label="Tamanho do marcador" value={state.values.FontSize} unit="pt" min={.5} max={1638} step={.5} onValueChange={next => onChange(markerPatch({ fontSize: next * 2 }))} /></PropertyRow>
     </div>
     <div className="sd-marker-format-row">
