@@ -4,7 +4,7 @@ import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyOptions } from './shared/components/PropertyOptions.jsx';
 import { NativeColorPicker } from './shared/components/NativeColorPicker.jsx';
 import { ShadingPicker } from './shared/components/ShadingPicker.jsx';
-import { CatalogPicker } from './shared/components/CatalogPicker.jsx';
+import { FontPicker } from './shared/components/FontPicker.jsx';
 import { Island } from './Island.jsx';
 import { MarkerResources } from './MarkerResources.jsx';
 import { useInheritanceScope } from './shared/components/InheritanceContext.jsx';
@@ -76,7 +76,7 @@ export function FontPanel({ page = 'all', values, fonts, highlights, onChange, f
   const show = name => page === 'all' || page === name || marker && page === 'numbering-font' && ['font', 'effects', 'position', 'features'].includes(name);
   return <div className={'sd-font-editor sd-editorial-font' + (marker ? ' sd-font-marker' : ' sd-font-text')}>
     {show('font') && <Island title={marker ? 'Fonte do nível' : 'Fonte'}>
-      <PropertyRow label="Família"><CatalogPicker appearance="search" inheritance={inheritanceFor('fontFamily', 'Família')} label={marker ? 'Família do marcador' : 'Família'} value={mixedFontFamilies(nativeState?.values || {}) ? null : values.fontFamily || ''} placeholder={mixedFontFamilies(nativeState?.values || {}) ? 'Fontes por escrita' : undefined} options={families.length ? families : [{ value: '', label: 'Automática', disabled: true }]} onValueChange={fontFamily => onChange({ fontFamily })} renderOption={option => <span style={{ fontFamily: `"${option.label.replaceAll('"', '')}", serif` }}>{option.label}</span>} /></PropertyRow>
+      <PropertyRow label="Família"><FontPicker appearance="search" inheritance={inheritanceFor('fontFamily', 'Família')} label={marker ? 'Família do marcador' : 'Família'} value={mixedFontFamilies(nativeState?.values || {}) ? null : values.fontFamily || ''} placeholder={mixedFontFamilies(nativeState?.values || {}) ? 'Fontes por escrita' : undefined} options={families.length ? families : [{ value: '', label: 'Automática', disabled: true, nonFont: true }]} onValueChange={fontFamily => onChange({ fontFamily })} /></PropertyRow>
       <PropertyRow label="Tamanho"><NumericStepper inheritance={inheritanceFor('fontSize', 'Tamanho da fonte')} label={marker ? 'Tamanho do marcador' : 'Tamanho da fonte'} value={values.fontSize == null ? undefined : values.fontSize / 2} unit="pt" min={.5} max={1638} step={.5} onValueChange={next => onChange({ fontSize: Math.round(next * 2) })} /></PropertyRow>
     </Island>}
     {show('effects') && <Island title={marker ? 'Formato do marcador' : 'Formato'}>

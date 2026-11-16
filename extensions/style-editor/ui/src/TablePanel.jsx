@@ -4,7 +4,7 @@ import { AppSelect, Button } from './shared/components/ui.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyOptions } from './shared/components/PropertyOptions.jsx';
 import { NativeColorPicker } from './shared/components/NativeColorPicker.jsx';
-import { CatalogPicker } from './shared/components/CatalogPicker.jsx';
+import { FontPicker } from './shared/components/FontPicker.jsx';
 import { NumberField } from './shared/components/InspectorFields.jsx';
 import { mmToPoints } from './paragraph-properties.js';
 
@@ -34,7 +34,7 @@ export function TablePanel({ state, fonts, themeColors, onChange, section = 'all
     <Island title="Área em edição"><PropertyRow label="Área"><AppSelect label="Área em edição" value={area} options={tableAreas.map(([value, label]) => ({ value, label }))} onValueChange={setArea} /></PropertyRow></Island>
     <Island title="Aparência"><div className="sd-table-appearance">
       {section === 'all' && colors}
-      <PropertyRow label="Família" stacked>{field('fontFamily', 'Família da área', <CatalogPicker appearance="search" label="Família da área" value={values.mixedFonts ? null : values.fontFamily || ''} placeholder={values.mixedFonts ? 'Fontes distintas' : 'Padrão'} options={[...new Set([...fonts, ...(values.fontFamily ? [values.fontFamily] : [])])].sort((a,b) => a.localeCompare(b)).map(name => ({ value: name, label: name }))} onValueChange={fontFamily => change({ fontFamily })} />)}</PropertyRow>
+      <PropertyRow label="Família" stacked>{field('fontFamily', 'Família da área', <FontPicker appearance="search" label="Família da área" value={values.mixedFonts ? null : values.fontFamily || ''} placeholder={values.mixedFonts ? 'Fontes distintas' : 'Padrão'} options={[...new Set([...fonts, ...(values.fontFamily ? [values.fontFamily] : [])])].sort((a,b) => a.localeCompare(b)).map(name => ({ value: name, label: name }))} onValueChange={fontFamily => change({ fontFamily })} />)}</PropertyRow>
       <PropertyRow label="Negrito" stacked>{field('bold', 'Negrito da área', <AppSelect label="Negrito da área" value={Boolean(values.bold)} options={[{ value: false, label: 'Normal' }, { value: true, label: 'Negrito' }]} onValueChange={bold => change({ bold })} />)}</PropertyRow>
     </div></Island>
     <Island title="Espaçamento e bordas"><div className="sd-table-spacing">
