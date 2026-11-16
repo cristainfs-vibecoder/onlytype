@@ -44,6 +44,10 @@ test('a font can be found by a fragment without replacing the typed search', () 
   assert.equal(selectFontCandidate(combo, native, false), false);
   assert.equal(selected, 'New Roman Alternate');
 
+  query = '';
+  assert.equal(selectFontCandidate(combo, native, false), false);
+  assert.equal(selected, undefined, 'an empty query must not select the first row');
+
   query = 'fonte inexistente';
   assert.equal(selectFontCandidate(combo, native, false), false);
   assert.equal(selected, undefined);
