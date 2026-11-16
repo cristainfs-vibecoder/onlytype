@@ -4,6 +4,7 @@ import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWrite, readJSON } from '../server/files.mjs';
+import { nativeFontPickerSupported } from '../extensions/style-editor/native-font-compat.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const path = join(root, 'data/style-panel/state.json');
@@ -43,7 +44,8 @@ else if (operation === 'disable') {
     await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, 'onlyoffice-local:/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor/');
     await docker('exec', 'onlyoffice-local', 'find', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor', '-type', 'f', '-name', '*.gz', '-delete');
     await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
-    await atomicWrite(path, JSON.stringify({ ready: true, enabled: operation === 'sync' ? previous.enabled : test < 0, documents, version, revision: match[1] }));
+    await atomicWrite(path, JSON.stringify({ ready: true, enabled: operation === 'sync' ? previous.enabled : test < 0, documents, version, revision: match[1],
+      nativeFontPicker: await nativeFontPickerSupported(docker, 'onlyoffice-local') }));
     console.log('Painel instalado sem modificar arquivos internos do motor.');
   } finally { await rm(lock, { force: true }); }
 } else { throw Error('Use enable [--test ID], disable, sync ou status.'); }
