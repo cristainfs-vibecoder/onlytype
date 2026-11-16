@@ -202,7 +202,12 @@ function App({ initial }) {
 
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { dialog.current?.querySelector(markerFontOpen ? '[aria-label="Família do marcador"]' : '.sd-marker-advanced-trigger')?.focus(); }, [markerFontOpen]);
+  useEffect(() => {
+    const selector = markerFontOpen
+      ? '[data-font-picker="Família do marcador"], [aria-label="Família do marcador"]'
+      : '.sd-marker-advanced-trigger';
+    dialog.current?.querySelector(selector)?.focus();
+  }, [markerFontOpen]);
   useEffect(() => labelNativePluginWindow(window.frameElement, markerFontOpen ? 'Fonte da numeração' : 'Configurações do estilo'), [creatingStyle, markerFontOpen]);
   useEffect(() => {
     let mounted = true;
