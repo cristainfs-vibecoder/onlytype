@@ -249,7 +249,7 @@
    streak=point.hyphen?streak+1:0;if(input.hyphenLimit&&streak>input.hyphenLimit)return Infinity;
    var natural=m.naturalWidth===undefined?m.width:m.naturalWidth,slack=m.naturalWidth===undefined?Math.max(0,cap-natural):cap-natural;
    var ratio=input.justify?(m.spaceWidth>0?slack/m.spaceWidth:10*slack/cap):2*slack/cap;
-   cost+=1+(last?0:ratio*ratio);if(previous!==null&&!last)cost+=.25*Math.pow(ratio-previous,2);
+   cost+=1+(last?0:ratio*ratio)+(m.widthPenalty||0);if(previous!==null&&!last)cost+=.25*Math.pow(ratio-previous,2);
    previous=ratio;from=line.to;
   }
   return from===input.points[input.points.length-1].offset?cost:Infinity;
@@ -317,6 +317,7 @@
    visits+=end-from;if(visits>limits.edgeVisits)throw budget;
    var m=input.measure(from,to);if(!m)return null;
    var measured={width:m.width,naturalWidth:m.naturalWidth,spaceWidth:m.spaceWidth};
+   var widthScale=m.widthScale||1;
    var cap=from===0?input.firstWidth:input.width;
    if(measured.width>cap+.001)return null;
    var n=0;for(var i=from;i<end;i++)if(units[i].space)n++;
@@ -326,15 +327,21 @@
    if(natural>cap+.001||model.hyphens.has(from)&&model.hyphens.has(to)&&model.wordStart[from]===model.wordStart[to-1])return null;
    var extra=!last&&n?(cap-natural)/n:0,items=[];
    for(var i=from;i<to;i++){
-    var t=Object.assign({},units[i]);t.mutable=!!(t.space&&i<end&&!last);t.delta=0;
+    var t=Object.assign({},units[i]);
+    if(widthScale!==1){
+     t.natural*=widthScale;t.q=Math.round(t.natural*Q);
+     if(Number.isFinite(t.inkLeft))t.inkLeft*=widthScale;
+     if(Number.isFinite(t.inkRight))t.inkRight*=widthScale;
+    }
+    t.mutable=!!(t.space&&i<end&&!last);t.delta=0;
     if(t.space)t.q=i<end?Math.max(0,Math.floor((t.natural+extra)*Q)):0;
     items.push(t);
    }
    if(items.length){
-    items[0].q+=Math.round((model.suffixAdjust.get(from)||0)*Q);
-    var tail=items[end-from-1];if(tail){tail.q+=Math.round(((model.prefixAdjust.get(to)||0)+(model.hyphens.get(to)||0))*Q);tail.hyphen=model.hyphens.has(to);}
+    items[0].q+=Math.round((model.suffixAdjust.get(from)||0)*Q*widthScale);
+    var tail=items[end-from-1];if(tail){tail.q+=Math.round(((model.prefixAdjust.get(to)||0)+(model.hyphens.get(to)||0))*Q*widthScale);tail.hyphen=model.hyphens.has(to);}
    }
-   var row={x:baseX+(from===0?input.width-input.firstWidth:0)-(model.opticalLeft[from]||0),y:0,page:0,em:em,last:last,items:items};
+   var row={x:baseX+(from===0?input.width-input.firstWidth:0)-(model.opticalLeft[from]||0)*widthScale,y:0,page:0,em:em,last:last,items:items};
    var valid=true;
    for(var i=0;i<items.length;i++){var t=items[i];if(t.space&&t.mutable){var a=i-1,b=i+1;while(a>=0&&items[a].q===0)a--;while(b<items.length&&items[b].q===0)b++;if(a<0||b>=items.length||!Number.isFinite(items[a].inkRight)||!Number.isFinite(items[b].inkLeft)){valid=false;break;}}}
    if(!valid)return null;
@@ -370,7 +377,9 @@
       var plan={lines:baseline.lines.map(function(l){return Object.assign({},l);}),cost:0};
       plan.lines[i].to=p.offset;plan.lines[i].hyphen=!!p.hyphen;plan.lines[i+1].from=p.offset;
       var one=input.measure(plan.lines[i].from,p.offset);if(!one)continue;plan.lines[i].width=one.naturalWidth===undefined?one.width:one.naturalWidth;
+      if(input.widthAdjustment)plan.lines[i].widthScale=one.widthScale;
       var two=input.measure(p.offset,plan.lines[i+1].to);if(!two)continue;plan.lines[i+1].width=two.naturalWidth===undefined?two.width:two.naturalWidth;
+      if(input.widthAdjustment)plan.lines[i+1].widthScale=two.widthScale;
       if(guarded(plan))locals.push(plan);
      }
     }
@@ -518,7 +527,12 @@
             var text=element.IsParaEnd()?'\r':cp===undefined?'':String.fromCodePoint(cp);
             capture.row.items.push({element:element,text:text,space:!!space,mutable:!!mutable,natural:element.GetWidth(),q:Math.round(element.GetWidthVisible()*Q),
                 hyphen:!!(element.IsTemporaryHyphenAfter&&element.IsTemporaryHyphenAfter()),delta:0});
-            if(capture){var ink=measure(element,capture.inkCache);if(ink)Object.assign(capture.row.items[capture.row.items.length-1],ink);}
+            var ink=measure(element,capture.inkCache);
+            if(ink){
+                var sample=capture.row.items[capture.row.items.length-1],widthScale=this.ComposerWidthScale||1;
+                Object.assign(sample,ink);
+                if(widthScale!==1){sample.inkLeft*=widthScale;sample.inkRight*=widthScale;}
+            }
             if(capture.em!==null)capture.row.em=capture.em;
         }
         return out;

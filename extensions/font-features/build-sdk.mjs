@@ -31,6 +31,7 @@ await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extens
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/hyphenation/sdkjs.patch')]);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', join(root, 'extensions/font-features/numbering.patch')]);
 const composerPatch = join(root, 'extensions/paragraph-composer/sdkjs.patch');
+const widthPatch = join(root, 'extensions/paragraph-composer/width-sdkjs.patch');
 const lastLinePatch = join(root, 'extensions/paragraph-composer/last-line-sdkjs.patch');
 const percentagesPatch = join(root, 'extensions/paragraph-composer/percentages-sdkjs.patch');
 const thumbnailsPatch = join(root, 'extensions/paragraph-composer/style-thumbnails-sdkjs.patch');
@@ -41,11 +42,12 @@ const phaseSources = ['cache.js', 'cache.test.mjs', 'manifest.json', 'prepare.py
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', viewportPatch]);
 const patchCheck = await mkdtemp(join(tmpdir(), 'onlyoffice-composer-check-'));
 try {
-  const patchText = (await Promise.all([composerPatch, lastLinePatch, percentagesPatch, thumbnailsPatch, scrollPatch, viewportPatch].map(path => readFile(path, 'utf8')))).join('');
+  const patchText = (await Promise.all([composerPatch, widthPatch, lastLinePatch, percentagesPatch, thumbnailsPatch, scrollPatch, viewportPatch].map(path => readFile(path, 'utf8')))).join('');
   for (const [, path] of patchText.matchAll(/^--- a\/(.+)$/gm)) {
     await mkdir(dirname(join(patchCheck, path)), { recursive: true });
     await copyFile(join(sdk, path), join(patchCheck, path));
   }
+  await run('git', ['apply', '--reverse', widthPatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', viewportPatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', '--check', scrollPatch], { cwd: patchCheck });
   await run('git', ['apply', '--reverse', thumbnailsPatch], { cwd: patchCheck });
@@ -58,7 +60,7 @@ try {
 // A manifest with a phase loader must correspond to the exact maintained SDK patch.
 const phaseManifest = await readFile(join(root, 'extensions/font-features/assets/manifest.json'), 'utf8').then(JSON.parse);
 if (phaseManifest.hashes['fonts.js']) {
-  await run('python3', [join(root, 'extensions/glyph-phase/prepare.py'), '--check', '--under-viewport']);
+  await run('python3', [join(root, 'extensions/glyph-phase/prepare.py'), '--check', '--under-viewport', '--under-width-adjustment']);
 }
 const composerSource = await readFile(join(root, 'extensions/paragraph-composer/engine.js'));
 const lastLineSource = await readFile(join(root, 'extensions/paragraph-composer/last-line.js'));
@@ -98,6 +100,7 @@ if (previousManifest) {
     if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Native source provenance changed: ' + name);
   }
   const sourceHashes = { ...previousManifest.sourceHashes, '../hyphenation/sdkjs.patch': digest(await readFile(join(root, 'extensions/hyphenation/sdkjs.patch'))), '../contextual-indent/spacing.patch': digest(await readFile(join(root, 'extensions/contextual-indent/spacing.patch'))), 'numbering.patch': digest(await readFile(join(root, 'extensions/font-features/numbering.patch'))), '../notes/sdkjs.patch': digest(await readFile(join(root, 'extensions/notes/sdkjs.patch'))), '../style-editor/sdkjs.patch': digest(await readFile(join(root, 'extensions/style-editor/sdkjs.patch'))), '../contextual-indent/inheritance.patch': digest(await readFile(join(root, 'extensions/contextual-indent/inheritance.patch'))) };
+  sourceHashes['../paragraph-composer/width-sdkjs.patch'] = digest(await readFile(widthPatch));
   sourceHashes['../paragraph-composer/engine.js'] = digest(composerSource);
   sourceHashes['../paragraph-composer/last-line.js'] = digest(lastLineSource);
   sourceHashes['../paragraph-composer/last-line-sdkjs.patch'] = digest(await readFile(lastLinePatch));
