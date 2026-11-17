@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "38ea77cefab3e5653146734dcc8251ba90c6860f51795063ecf9680460be246b",
+  "revision": "a80f4efb4df99b6379f235eb4b59a1b32251b16b236a6a400d62899f30f668d4",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -24,7 +24,7 @@
     "../hyphenation/sdkjs.patch": "51fa80c156dbadf79825eafda51f3b956e224a31ae4ffb00d22779d39ae589cb",
     "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121",
     "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3",
-    "../paragraph-composer/engine.js": "4391f522d8bb19029aeb6897523578075c57b313d660f0b9f0dc9a994ce1dd80",
+    "../paragraph-composer/engine.js": "b0844bc2026d3ac0e1dfbc6a2da77de7fcb9c21bce8c268790a545524df1b7d8",
     "../paragraph-composer/sdkjs.patch": "6a056fdf5b315c729498479f0fa0d39e786677974048ab5cc98981c17c8dd67d",
     "../paragraph-composer/optical.js": "d004fb401eb2ef21ac2ef20d7877c3af5590c2c0793b3759e819d23d80e7ca0e",
     "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db",
@@ -42,7 +42,7 @@
     "../glyph-phase/fixture.wasm": "8d3b359593549eeb416379b04f3c8e20fd1ff3ee4e14be17a3f09db3385a4e94",
     "../glyph-phase/FTL.TXT": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1",
     "../glyph-phase/glyph-string.js": "a06b11194d8ae507e7a604eff6756f90817ff8e5419936f17414753952a3cbf8",
-    "../paragraph-composer/last-line.js": "3221c7178d0a83dab60348a8a1a2e7834598f91d4e75a3c508751a5c41dc49e7",
+    "../paragraph-composer/last-line.js": "e092c76940554255213e1bdd53a12a9e8a6ce4ffa603101b2a7a2151cc54ca4b",
     "../paragraph-composer/last-line-sdkjs.patch": "345bd5a31322dd1769b5b9c2c4132a54b1fe32dcd883b6a4c5a5240faac54c9b",
     "../paragraph-composer/percentages-sdkjs.patch": "44cc515f369f2c02c3f10082df8a5f8e308d6ae1fc5a68a02679b5b3b0b21269",
     "../paragraph-composer/style-thumbnails-sdkjs.patch": "b4e8233824c10b6481e7e26ccd6ff9a984707cfe775b06d9ce11fa87aca10b7d",
@@ -54,7 +54,7 @@
     "../paragraph-composer/width-sdkjs.patch": "b8f7d58be18e0f285834ba594f5a27b70c072e3ca5e70f0745858690d71db95d"
   },
   "sdk": {
-    "sdk-all.js": "98e08cc1158a4561a52f9e637a8436a69ae526ef5b3e89c436f054f88c6783bb",
+    "sdk-all.js": "3b99a35ec77e092634a25158e1ad35c4f9f554e9ceb86269b841265a776ddc5f",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }

@@ -531,7 +531,8 @@
         var rightLimit=Math.max(0,pageWidth-wrap.XLimit+pr.Ind.Right);
         var condensed=!!(wrap.IsCondensedSpaces && wrap.IsCondensedSpaces()
             && !(paragraph.IsBalanceSingleByteDoubleByteWidth && paragraph.IsBalanceSingleByteDoubleByteWidth()));
-        var optics=config.redistribution ? window.AscWord.ParagraphOptical : null;
+        var countOnly = AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.isCountingLines(paragraph);
+        var optics=config.redistribution && !countOnly ? window.AscWord.ParagraphOptical : null;
         var integrated=!!optics;
         var originX=wrap.XStart+pr.Ind.Left;
         var originY=wrap.Line===0 ? wrap.Y : state && state.originY;
@@ -943,6 +944,7 @@
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
     window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return allStyleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, redistribution:redistribution, fitWidth:scaleWidthForEdge, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
         sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, canRecalculateSinglePage:canRecalculateSinglePage, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
+        plannedLineCount:function(paragraph){var state=paragraphs.get(paragraph);return state && state.plan ? state.plan.lines.length : 0;},
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,
             planCacheBytes:s.planCache ? s.planCache.bytes : 0,planCacheCount:s.planCache ? s.planCache.count : 0,reasons:Object.assign({},s.reasons)}; }};

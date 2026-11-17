@@ -89,8 +89,13 @@
             runsOf(copy.Content, runs);
             var state = { tenth: 0, properties: new WeakMap() };
             trials.set(copy, state);
-            function measure(tenth) {
+            var composer = AscWord.ParagraphComposer;
+            var composition = composer && composer.configuration(effective.ParaPr);
+            var countOnlyTrial = composition && composition.widthAdjustment && composition.redistribution
+                && AscWord.ParagraphOptical;
+            function measure(tenth, countOnly) {
                 state.tenth = tenth;
+                state.countOnly = countOnly;
                 state.properties = new WeakMap();
                 measureAgain(copy, runs);
                 copy.Reset(paragraph.X, paragraph.Y, paragraph.XLimit, paragraph.Y + 100000,
@@ -105,7 +110,16 @@
             if (lines < 2) return 0;
             var last = copy.GetTextOnLine(lines - 1);
             var words = last.match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu);
-            return choose(value, lines, words ? words.length : 0, measure);
+            return choose(value, lines, words ? words.length : 0, function (tenth) {
+                if (!countOnlyTrial) return measure(tenth);
+                // Optical ranking can move a break, but preserves the number
+                // of lines. Only the initial trial needs the last line's text.
+                var count = measure(tenth, true);
+                if (count && composer.plannedLineCount(copy) === count) return count;
+                // The native engine may have declined a planned break.
+                composer.invalidate(copy);
+                return measure(tenth);
+            });
         } finally {
             document.EndNoHistoryMode(noHistory);
         }
@@ -116,7 +130,7 @@
         var hyphenation = paragraph.isAutoHyphenation();
         return [pr.LastLineAdjustment, paragraph.X, paragraph.XLimit, pr.Jc, pr.Ind.Left, pr.Ind.Right,
             AscWord.ContextualFirstLine.applies(paragraph) ? 0 : pr.Ind.FirstLine,
-            pr.ParagraphComposer, pr.OpticalMarginAlignment, pr.OpticalIntensity, pr.SpaceRedistribution, section.GetPageWidth(), pr.SnapToGrid,
+            pr.ParagraphComposer, pr.ComposerWidthAdjustment, pr.OpticalMarginAlignment, pr.OpticalIntensity, pr.SpaceRedistribution, section.GetPageWidth(), pr.SnapToGrid,
             pr.Spacing.LineRule, pr.Spacing.Line, settings.getCompatibilityMode(),
             paragraph.IsBalanceSingleByteDoubleByteWidth(), hyphenation,
             hyphenation && settings.getConsecutiveHyphenLimit(), hyphenation && settings.getHyphenationZone(),
@@ -225,6 +239,10 @@
         decode: decode, choose: choose, prepare: prepare, invalidate: invalidate,
         finish: finish, restartPage: restartPage,
         isTrial: function (paragraph) { return trials.has(paragraph); },
+        isCountingLines: function (paragraph) {
+            var state = trials.get(paragraph);
+            return !!(state && state.countOnly);
+        },
         needsWholeParagraph: needsWholeParagraph, textPr: textPr,
         reduction: function (paragraph) { var state = states.get(paragraph); return state ? state.tenth : 0; }
     };
