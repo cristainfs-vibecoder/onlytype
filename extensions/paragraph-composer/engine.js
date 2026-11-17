@@ -8,14 +8,31 @@
     var opticalMeasurer = null;
     var zeroOptical={left:0,right:0,inkLeft:0,inkRight:0};
     var styleFields = ['ParagraphComposer','OpticalMarginAlignment'];
-    var valueFields = {LastLineAdjustment:null,OpticalIntensity:40803,SpaceRedistribution:21};
+    var valueFields = {LastLineAdjustment:null,OpticalIntensity:40803,SpaceRedistribution:21,ComposerWidthAdjustment:9};
     var allStyleFields = styleFields.concat(Object.keys(valueFields));
     function usesValue(field) { return Object.prototype.hasOwnProperty.call(valueFields,field); }
     function validStyleValue(field, value) {
+        if (field === 'ComposerWidthAdjustment') return Number.isInteger(value) && value>=2 && value<=9;
         if (field === 'LastLineAdjustment') return !!(AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.decode(value));
         return usesValue(field) ? Number.isInteger(value) && value>=0 && value<=valueFields[field] : typeof value === 'boolean';
     }
     var enabledProfile = {enabled:true}, disabledProfile = {enabled:false};
+    var widthStep = 0.005, widthCap = 0.02, widthPenalty = 0.10;
+
+    function scaleWidthForEdge(width, capacity, spaces, last, limit = widthCap) {
+        if (!(width > 0)) return 1;
+        var slack = capacity - width;
+        if (slack < -0.001)
+            return Math.max(1 - limit, 1 - widthStep * Math.ceil(-slack / (width * widthStep)));
+        if (last || !(spaces > 0) || slack < width * widthStep) return 1;
+        // Minimize the relaxation of spacing error and deformation for this
+        // edge. One width per break keeps the existing graph size.
+        var ratio = width / spaces;
+        var stiffness = widthPenalty / (widthCap * widthCap);
+        var preferred = slack / spaces * ratio / (ratio * ratio + stiffness);
+        var steps = Math.min(Math.floor(slack / (width * widthStep)), Math.round(preferred / widthStep));
+        return Math.min(1 + limit, 1 + widthStep * steps);
+    }
 
     // Document metadata transports style rules only. Layout reads compiled
     // CParaPr, so it follows the engine's existing inheritance and history.
@@ -87,9 +104,11 @@
         });
     }
     function configuration(pr) {
-        var value=opticalIntensity(pr);
+        var value=opticalIntensity(pr), width=pr.ComposerWidthAdjustment;
         return {composer:pr.ParagraphComposer===true ? enabledProfile : disabledProfile,
-            optical:value ? enabledProfile : disabledProfile,intensity:value,redistribution:redistribution(pr)};
+            optical:value ? enabledProfile : disabledProfile,intensity:value,redistribution:redistribution(pr),
+            widthAdjustment:pr.ParagraphComposer===true && pr.Jc===AscCommon.align_Justify
+                && validStyleValue('ComposerWidthAdjustment',width) && (width&1) ? (width>>1)*widthStep : 0};
     }
     // Low two bits enable punctuation and letters. The quotient stores both
     // percentages in base 101 so that zero and inheritance stay distinct.
@@ -260,7 +279,7 @@
     function endnoteReference(item) {
         return AscWord.CRunEndnoteReference && item instanceof AscWord.CRunEndnoteReference;
     }
-    function collect(paragraph, wrap, optical, intensity, preserved) {
+    function collect(paragraph, wrap, optical, intensity, preserved, adjustWidth) {
         // One native paragraph end leaves exactly units.length + 1 metrics.
         // Fixed numeric storage avoids growing and copying four JS arrays.
         var capacity=0,runs=[];
@@ -290,6 +309,10 @@
         for (var r = 0; r < runs.length; ++r) {
             var entry=runs[r],run=entry.run;
             var textPr = run.Get_CompiledPr(false);
+            // The native shaper applies last-line tracking in both the trial
+            // paragraph and the actual layout. Key cached fragments by the
+            // same style, including that temporary spacing.
+            if (adjustWidth && AscWord.LastLineAdjustment) textPr = AscWord.LastLineAdjustment.textPr(run,textPr);
             if (textPr.CS || textPr.RTL) return null;
             run.Recalculate_MeasureContent();
             var format=formatKey(run,textPr);
@@ -508,12 +531,13 @@
         var rightLimit=Math.max(0,pageWidth-wrap.XLimit+pr.Ind.Right);
         var condensed=!!(wrap.IsCondensedSpaces && wrap.IsCondensedSpaces()
             && !(paragraph.IsBalanceSingleByteDoubleByteWidth && paragraph.IsBalanceSingleByteDoubleByteWidth()));
-        var optics=config.redistribution ? window.AscWord.ParagraphOptical : null;
+        var countOnly = AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.isCountingLines(paragraph);
+        var optics=config.redistribution && !countOnly ? window.AscWord.ParagraphOptical : null;
         var integrated=!!optics;
         var originX=wrap.XStart+pr.Ind.Left;
         var originY=wrap.Line===0 ? wrap.Y : state && state.originY;
         var yLimit=wrap.Line===0 ? wrap.YLimit : state && state.yLimit;
-        var key = [width,firstWidth,pr.Jc,wrap.autoHyphenation,wrap.autoHyphenLimit,wrap.hyphenationZone,wrap.XStart,wrap.XLimit,profile.enabled,config.intensity,config.redistribution,pageWidth,condensed].join(':');
+        var key = [width,firstWidth,pr.Jc,wrap.autoHyphenation,wrap.autoHyphenLimit,wrap.hyphenationZone,wrap.XStart,wrap.XLimit,profile.enabled,config.intensity,config.redistribution,pageWidth,condensed,config.widthAdjustment].join(':');
         if (integrated) key+=':optical-v1:'+[
             pr.Spacing && pr.Spacing.LineRule,pr.Spacing && pr.Spacing.Line,
             pr.Ind.Left,pr.Ind.Right,pr.Ind.FirstLine,
@@ -526,11 +550,12 @@
             // shaping, hyphens or space widths on the pages already laid out.
             var preserved = wrap.Line > 0 ? {text:[], spaces:[]} : null;
             try {
-                var model = collect(paragraph,wrap,optical.enabled,config.intensity,preserved);
+                var model = collect(paragraph,wrap,optical.enabled,config.intensity,preserved,config.widthAdjustment);
                 state = {key:key, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit,originY:originY,yLimit:yLimit};
                 paragraphs.set(paragraph,state);
                 if (!model) { reason(doc,'unsupported-content'); return; }
                 var allowCondense=condensed && model.condensable;
+                var adjustWidth=model.references.length ? 0 : config.widthAdjustment;
                 if (optical.enabled) model.points.forEach(function(point) {
                     var at=point.offset;model.opticalLeft[at]=Math.min(model.opticalLeft[at],Math.max(0,(at===0?leftFirst:leftLater)+Math.min(0,model.opticalLeftInk[at])));
                     model.opticalRight[at]=Math.min(model.opticalRight[at],Math.max(0,rightLimit-Math.max(0,model.opticalRightInk[at])));
@@ -569,10 +594,10 @@
                 }
                 // solve consumes this result immediately and stores only numbers.
                 // One scratch value avoids one short-lived object per measured edge.
-                var measuredEdge={width:0,spaceWidth:0,minimumWidth:0,naturalWidth:undefined};
+                var measuredEdge={width:0,spaceWidth:0,minimumWidth:0,naturalWidth:undefined,widthScale:1,widthPenalty:0};
                 var input = {points:model.points, width:width, firstWidth:firstWidth,
                     originX:originX,availableHeight:Number.isFinite(originY)&&Number.isFinite(yLimit)?yLimit-originY:undefined,
-                    justify:pr.Jc === AscCommon.align_Justify, hyphenLimit:wrap.autoHyphenLimit,
+                    justify:pr.Jc === AscCommon.align_Justify, hyphenLimit:wrap.autoHyphenLimit, widthAdjustment:adjustWidth,
                     measure:function(from,to) {
                         counters.measurements++;
                         var natural=endPrefix[to]-model.prefix[from];
@@ -617,8 +642,22 @@
                                 if (measured-reduction<capacity-.001) fitWidth=capacity;
                             }
                         }
+                        var widthScale = 1, scalePenalty = 0;
+                        if (adjustWidth) {
+                            // Preserve native space condensation when it already
+                            // fits. A scaled edge always uses one consistent width.
+                            if (fitWidth === measured) {
+                                widthScale = scaleWidthForEdge(measured, capacity, spaceWidth, to===model.units.length, adjustWidth);
+                                fitWidth = measured *= widthScale;
+                                spaceWidth *= widthScale;
+                                var deformation = (widthScale - 1) / widthCap;
+                                scalePenalty = widthPenalty * deformation * deformation;
+                            }
+                            if (lower > 0) lower *= 1 - adjustWidth;
+                        }
                         measuredEdge.width=fitWidth;measuredEdge.spaceWidth=spaceWidth;measuredEdge.minimumWidth=lower;
                         measuredEdge.naturalWidth=allowCondense ? measured : undefined;
+                        measuredEdge.widthScale=widthScale;measuredEdge.widthPenalty=scalePenalty;
                         return measuredEdge;
                     }};
                 // Shape only selected same-word fragments. If a boundary interaction
@@ -643,7 +682,11 @@
                         }
                     });
                 } while (refined);
-                if (state.plan && optical.enabled) state.plan.lines.forEach(function(line) {var pair=line.from+':'+line.to;line.left=exactOptical.has(pair)?exactOptical.get(pair):model.opticalLeft[line.from];line.right=model.opticalRight[line.to];});
+                if (state.plan && optical.enabled) state.plan.lines.forEach(function(line) {
+                    var pair=line.from+':'+line.to, scale=line.widthScale||1;
+                    line.left=(exactOptical.has(pair)?exactOptical.get(pair):model.opticalLeft[line.from])*scale;
+                    line.right=model.opticalRight[line.to]*scale;
+                });
                 if (state.plan && allowCondense) state.plan.lines.forEach(function(line){line.condense=line.width>(line.from===0?firstWidth:width)+.001;});
                 if (state.plan && identity) {
                     // Rotate the bounded numeric cache instead of retaining only
@@ -735,7 +778,7 @@
         var actual = 0;
         for (var i = line.from; i < last; ++i) actual += model.units[i].item.GetWidth();
         if (line.hyphen) actual += model.hyphens.get(line.to);
-        var effective=actual-(line.left||0)-(line.right||0);
+        var effective=actual*(line.widthScale||1)-(line.left||0)-(line.right||0);
         var verified=effective;
         if (line.condense) for (var j=line.from;j<last;++j)
             if (model.units[j].space) verified+=model.prefix[j+1]-model.prefix[j]-model.units[j].item.GetWidth();
@@ -743,6 +786,8 @@
             reason(paragraph.GetLogicDocument(),'fragment-metric-mismatch');
             current.state.plan = null; wrap.ComposerLine = null; return false;
         }
+        if (line.widthScale && line.widthScale !== 1)
+            paragraph.Lines[wrap.Line].Ranges[wrap.Range].ComposerWidthScale = line.widthScale;
         documentState(paragraph.GetLogicDocument()).composed++;
         return true;
     }
@@ -824,7 +869,7 @@
                 if (!(penalty>=0) || !Number.isFinite(penalty)) throw Error('Invalid optical edge penalty');
                 // An edge-only nonnegative term changes neither the transition
                 // quadratic nor the admissibility of the freshly built suffix.
-                var own=1+(last?0:ratio*ratio)+penalty,edgeIndex=edges[start].length;
+                var own=1+(last?0:ratio*ratio)+penalty+(measurement.widthPenalty||0),edgeIndex=edges[start].length;
                 // Packed numeric edges avoid an object for every legal pair.
                 edges[start].push(end,naturalWidth,ratio,own);
                 var relaxed=own+suffix[end];
@@ -890,11 +935,16 @@
         var lines=[],cost=best.cost;
         while (best.line) {lines.push(best.line);best=best.previous;}
         lines.reverse();
+        if (input.widthAdjustment) lines.forEach(function(line) {
+            var measurement = input.measure(line.from,line.to);
+            if (measurement.widthScale !== 1) line.widthScale = measurement.widthScale;
+        });
         return {lines:lines,cost:cost};
     }
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
-    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return allStyleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, redistribution:redistribution, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
+    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return allStyleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, redistribution:redistribution, fitWidth:scaleWidthForEdge, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
         sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, canRecalculateSinglePage:canRecalculateSinglePage, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
+        plannedLineCount:function(paragraph){var state=paragraphs.get(paragraph);return state && state.plan ? state.plan.lines.length : 0;},
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,
             planCacheBytes:s.planCache ? s.planCache.bytes : 0,planCacheCount:s.planCache ? s.planCache.count : 0,reasons:Object.assign({},s.reasons)}; }};

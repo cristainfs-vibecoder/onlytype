@@ -87,6 +87,25 @@ function Redistribution({ state, update }) {
   </PropertyContext>;
 }
 
+function WidthAdjustment({ state, update }) {
+  const path = 'ComposerWidthAdjustment';
+  const label = 'Ajustar largura das letras';
+  const value = state.values[path] ?? 8;
+  const enabled = Boolean(value & 1);
+  const disabled = !state.values.ParagraphComposer || !(path in state.values);
+  const save = next => update({ [path]: next });
+  return <PropertyContext allowParagraph label={label} source={state.sources[path]}
+    inheritedSource={state.inheritedSources[path]} onInherit={() => save(null)}>
+    <div title={disabled ? 'Requer Otimizar quebras de linha.' : 'Estreita ou alarga as letras nas linhas justificadas.'}>
+      <Toggle label={label} value={enabled} disabled={disabled} onValueChange={next => save((value & ~1) | Number(next))} />
+    </div>
+    <PropertyRow label="Ajuste máximo">
+      <NumericStepper label="Ajuste máximo" value={(value >> 1) / 2} unit="%" min={0.5} max={2}
+        step={0.5} snapToStep disabled={disabled || !enabled} onValueChange={next => save(Math.round(next * 2) * 2 + 1)} />
+    </PropertyRow>
+  </PropertyContext>;
+}
+
 export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onStyleRuleChange, spacingRule, spacingRuleState, onSpacingRuleChange, lastLineDraft, onLastLineChange, section = 'all', spacingUnit = generalMeasurementUnit(typeof window === 'undefined' ? null : window.parent) }) {
   if (!state) return <p className="sd-info">As propriedades nativas de parágrafo não estão disponíveis nesta versão.</p>;
   const update = patch => onChange({ paragraphNative: patch });
@@ -127,6 +146,7 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
     {show('composition') && <>
       <Island title="Quebras e espaços">
         {composition('ParagraphComposer', 'Otimizar quebras de linha', 'Otimiza as quebras de linha do parágrafo.') }
+        <WidthAdjustment state={state} update={update} />
         <Redistribution state={state} update={update} />
       </Island>
       <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />

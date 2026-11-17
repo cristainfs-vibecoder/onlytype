@@ -1,0 +1,462 @@
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16333,6 +16333,7 @@
+ 	this.LastLineAdjustment = undefined;
+ 	this.OpticalIntensity = undefined;
+ 	this.SpaceRedistribution = undefined;
++	this.ComposerWidthAdjustment = undefined;
+ 	this.ContextualSpacing = undefined;          // Удалять ли интервал между параграфами одинакового стиля
+ 	this.Ind               = new CParaInd();     // Отступы
+ 	this.Jc                = undefined;          // Прилегание параграфа
+@@ -16385,6 +16386,7 @@
+ 	ParaPr.LastLineAdjustment = this.LastLineAdjustment;
+ 	ParaPr.OpticalIntensity = this.OpticalIntensity;
+ 	ParaPr.SpaceRedistribution = this.SpaceRedistribution;
++	ParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
+ 
+ 	if (undefined != this.Ind)
+ 		ParaPr.Ind = this.Ind.Copy();
+@@ -16519,6 +16521,8 @@
+ 		this.OpticalIntensity = ParaPr.OpticalIntensity;
+ 	if (undefined !== ParaPr.SpaceRedistribution)
+ 		this.SpaceRedistribution = ParaPr.SpaceRedistribution;
++	if (undefined !== ParaPr.ComposerWidthAdjustment)
++		this.ComposerWidthAdjustment = ParaPr.ComposerWidthAdjustment;
+ 
+ 	if (undefined != ParaPr.Ind)
+ 		this.Ind.Merge(ParaPr.Ind);
+@@ -16679,6 +16683,7 @@
+ 	this.LastLineAdjustment = 0;
+ 	this.OpticalIntensity = 40803;
+ 	this.SpaceRedistribution = 21;
++	this.ComposerWidthAdjustment = 8;
+ 	this.Ind                       = new CParaInd();
+ 	this.Ind.Left                  = 0;
+ 	this.Ind.Right                 = 0;
+@@ -16728,6 +16733,8 @@
+ 	this.OpticalIntensity = ParaPr.OpticalIntensity;
+ 	this.SpaceRedistribution = ParaPr.SpaceRedistribution;
+ 
++	this.ComposerWidthAdjustment = ParaPr.ComposerWidthAdjustment;
++
+ 	this.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind)
+ 		this.Ind.Set_FromObject(ParaPr.Ind);
+@@ -16878,6 +16885,8 @@
+ 		Result_ParaPr.OpticalIntensity = this.OpticalIntensity;
+ 	if (this.SpaceRedistribution === ParaPr.SpaceRedistribution)
+ 		Result_ParaPr.SpaceRedistribution = this.SpaceRedistribution;
++	if (this.ComposerWidthAdjustment === ParaPr.ComposerWidthAdjustment)
++		Result_ParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
+ 
+ 	Result_ParaPr.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind && undefined != this.Ind)
+@@ -17029,9 +17038,14 @@
+ 		Writer.WriteLong(this.OpticalIntensity);
+ 		Flags |= (1 << 30);
+ 	}
+-	if (undefined !== this.SpaceRedistribution)
+-	{
+-		Writer.WriteLong(this.SpaceRedistribution);
++	if (undefined !== this.SpaceRedistribution || undefined !== this.ComposerWidthAdjustment)
++	{
++		// All paragraph-history flags are occupied. The existing word uses the
++		// low five bits (0–21); reserve 31 for an unset redistribution value.
++		let value = this.SpaceRedistribution;
++		if (undefined !== this.ComposerWidthAdjustment)
++			value = (undefined === value ? 31 : value) | (this.ComposerWidthAdjustment << 5);
++		Writer.WriteLong(value);
+ 		Flags |= (1 << 31);
+ 	}
+ 
+@@ -17217,7 +17231,17 @@
+ 	if (Flags & (1 << 30))
+ 		this.OpticalIntensity = Reader.GetLong();
+ 	if (Flags & (1 << 31))
+-		this.SpaceRedistribution = Reader.GetLong();
++	{
++		let value = Reader.GetLong();
++		if (value >= 64 && value < 320)
++		{
++			this.ComposerWidthAdjustment = value >> 5;
++			let redistribution = value & 31;
++			this.SpaceRedistribution = redistribution === 31 ? undefined : redistribution;
++		}
++		else
++			this.SpaceRedistribution = value;
++	}
+ 
+ 	if (Flags & 1)
+ 		this.ContextualSpacing = Reader.GetBool();
+@@ -17379,7 +17403,8 @@
+ 			|| this.OpticalMarginAlignment !== ParaPr.OpticalMarginAlignment
+ 			|| this.LastLineAdjustment !== ParaPr.LastLineAdjustment
+ 			|| this.OpticalIntensity !== ParaPr.OpticalIntensity
+-			|| this.SpaceRedistribution !== ParaPr.SpaceRedistribution))
++			|| this.SpaceRedistribution !== ParaPr.SpaceRedistribution
++			|| this.ComposerWidthAdjustment !== ParaPr.ComposerWidthAdjustment))
+ 		|| true !== IsEqualStyleObjects(this.Ind, ParaPr.Ind)
+ 		|| this.Jc !== ParaPr.Jc
+ 		|| this.KeepLines !== ParaPr.KeepLines
+@@ -17430,6 +17455,8 @@
+ 		oResultParaPr.OpticalIntensity = this.OpticalIntensity;
+ 	if (this.SpaceRedistribution !== oParaPr.SpaceRedistribution)
+ 		oResultParaPr.SpaceRedistribution = this.SpaceRedistribution;
++	if (this.ComposerWidthAdjustment !== oParaPr.ComposerWidthAdjustment)
++		oResultParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
+ 
+ 	if (!this.Ind.IsEqual(oParaPr.Ind))
+ 		oResultParaPr.Ind = this.Ind.Copy();
+@@ -17612,6 +17639,7 @@
+ 		|| undefined !== this.LastLineAdjustment
+ 		|| undefined !== this.OpticalIntensity
+ 		|| undefined !== this.SpaceRedistribution
++		|| undefined !== this.ComposerWidthAdjustment
+ 		|| true !== (bIsSingleLvlPresetJSON || this.Ind.Is_Empty())
+ 		|| undefined !== this.Jc
+ 		|| undefined !== this.KeepLines
+@@ -17674,6 +17702,8 @@
+ 		ParaPr.OpticalIntensity = this.OpticalIntensity;
+ 	if (this.SpaceRedistribution !== PrChange.SpaceRedistribution)
+ 		ParaPr.SpaceRedistribution = this.SpaceRedistribution;
++	if (this.ComposerWidthAdjustment !== PrChange.ComposerWidthAdjustment)
++		ParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
+ 
+ 	ParaPr.Ind = this.Ind.Get_Diff(PrChange.Ind);
+ 
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -248,6 +248,7 @@
+ 	LastLineAdjustment: 53,
+ 	OpticalIntensity: 54,
+ 	SpaceRedistribution: 55,
++	ComposerWidthAdjustment: 56,
+     contextualSpacing:0,
+     Ind:1,
+     Ind_Left:2,
+@@ -2478,6 +2479,12 @@
+ 			this.memory.WriteByte(c_oSerPropLenType.Long);
+ 			this.memory.WriteLong(pPr.OpticalIntensity);
+ 		}
++		if(undefined !== pPr.ComposerWidthAdjustment)
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.ComposerWidthAdjustment);
++			this.memory.WriteByte(c_oSerPropLenType.Byte);
++			this.memory.WriteByte(pPr.ComposerWidthAdjustment);
++		}
+ 		if(undefined !== pPr.SpaceRedistribution)
+ 		{
+ 			this.memory.WriteByte(c_oSerProp_pPrType.SpaceRedistribution);
+@@ -9382,6 +9389,9 @@
+ 				break;
+ 			case c_oSerProp_pPrType.OpticalIntensity:
+ 				pPr.OpticalIntensity = this.stream.GetLong();
++				break;
++			case c_oSerProp_pPrType.ComposerWidthAdjustment:
++				pPr.ComposerWidthAdjustment = this.stream.GetUChar();
+ 				break;
+ 			case c_oSerProp_pPrType.SpaceRedistribution:
+ 				pPr.SpaceRedistribution = this.stream.GetLong();
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -16575,6 +16575,8 @@
+ 				oResult["opticalIntensity"] = this.OpticalIntensity;
+ 			if (this.SpaceRedistribution != null)
+ 				oResult["spaceRedistribution"] = this.SpaceRedistribution;
++			if (this.ComposerWidthAdjustment != null)
++				oResult["composerWidthAdjustment"] = this.ComposerWidthAdjustment;
+ 			if (this.FramePr != null)
+ 				oResult["framePr"] = WriterToJSON.prototype.SerFramePr(this.FramePr);
+ 
+@@ -16764,6 +16766,8 @@
+ 				this.OpticalIntensity = oParsedJson["opticalIntensity"];
+ 			if (oParsedJson["spaceRedistribution"] != null)
+ 				this.SpaceRedistribution = oParsedJson["spaceRedistribution"];
++			if (Number.isInteger(oParsedJson["composerWidthAdjustment"]) && oParsedJson["composerWidthAdjustment"] >= 2 && oParsedJson["composerWidthAdjustment"] <= 9)
++				this.ComposerWidthAdjustment = oParsedJson["composerWidthAdjustment"];
+ 			if (oParsedJson["framePr"] != null)
+ 				this.FramePr = ReaderFromJSON.prototype.FramePrFromJSON(oParsedJson["framePr"]);
+ 
+--- a/word/Editor/Run.js
++++ b/word/Editor/Run.js
+@@ -3744,7 +3744,17 @@
+ 
+     var X                   = PRS.X;
+     var XEnd                = this.Paragraph.IsUseXLimit() ? PRS.XEnd : MEASUREMENT_MAX_MM_VALUE * 10;
+-    if (PRS.ComposerLine) XEnd += (PRS.ComposerLine.line.left || 0) + (PRS.ComposerLine.line.right || 0);
++    var physicalComposerLimit;
++    if (PRS.ComposerLine)
++    {
++        let line = PRS.ComposerLine.line;
++        XEnd += (line.left || 0) + (line.right || 0);
++        if (line.widthScale)
++        {
++            physicalComposerLimit = PRS.XEnd;
++            XEnd = PRS.XRange + (XEnd - PRS.XRange) / line.widthScale;
++        }
++    }
+ 
+     var ParaLine            = PRS.Line;
+     var ParaRange           = PRS.Range;
+@@ -5017,7 +5027,7 @@
+     PRS.OperGapLeft     = OperGapLeft;
+ 
+     PRS.X               = X;
+-    PRS.XEnd            = XEnd;
++    PRS.XEnd            = physicalComposerLimit === undefined ? XEnd : physicalComposerLimit;
+ 
+     PRS.bInsideOper         = bInsideOper;
+     PRS.bContainCompareOper = bContainCompareOper;
+--- a/word/Editor/Paragraph_Recalculate.js
++++ b/word/Editor/Paragraph_Recalculate.js
+@@ -2019,6 +2019,8 @@
+             Item.recalculateRangeWidth(PRSC);
+         }
+         PRSC.endRange();
++        if (Range.ComposerWidthScale)
++            Range.W *= Range.ComposerWidthScale;
+ 
+ 
+         var JustifyWord  = 0;
+@@ -3193,6 +3195,7 @@
+         NewRange.StartPos    = this.StartPos;
+         NewRange.EndPos      = this.EndPos;
+         NewRange.W           = this.W;
++        NewRange.ComposerWidthScale = this.ComposerWidthScale;
+         NewRange.Spaces      = this.Spaces;
+ 		NewRange.SpacesLeft  = this.SpacesLeft;
+ 		NewRange.SpacesRight = this.SpacesRight;
+--- a/word/Editor/Paragraph/recalc/align-recalc-state.js
++++ b/word/Editor/Paragraph/recalc/align-recalc-state.js
+@@ -116,6 +116,7 @@
+ 		
+ 		this.LeftSpace = x - range.X;
+ 		
++		this.ComposerWidthScale = range.ComposerWidthScale;
+ 		this.JustifyWord   = justifyWord;
+ 		this.JustifySpace  = justifySpace;
+ 		
+@@ -199,7 +200,9 @@
+ 				else
+ 					WidthVisible = element.GetWidth() + this.JustifyWord;
+ 
+-				element.SetWidthVisible(WidthVisible, run.Get_CompiledPr(false));
++				let scale = this.ComposerWidthScale;
++				if (scale) WidthVisible *= scale;
++				element.SetWidthVisible(WidthVisible, run.Get_CompiledPr(false), scale);
+ 
+ 				if (para_FootnoteReference === type || para_EndnoteReference === type)
+ 				{
+@@ -229,6 +232,7 @@
+ 			case para_Space:
+ 			{
+ 				var WidthVisible = element.GetWidth();
++				if (this.ComposerWidthScale) WidthVisible *= this.ComposerWidthScale;
+ 
+ 				if (0 !== this.SpacesSkip)
+ 				{
+--- a/word/Editor/Paragraph/RunContent/Text.js
++++ b/word/Editor/Paragraph/RunContent/Text.js
+@@ -310,12 +310,12 @@
+ 	{
+ 		this.TempWidth = ((nWidth * (((this.Flags >> 16) & 0xFFFF) / 64)) * AscWord.TEXTWIDTH_DIVIDER) | 0;
+ 	};
+-	CRunText.prototype.SetWidthVisible = function(nWidth, textPr)
++	CRunText.prototype.SetWidthVisible = function(nWidth, textPr, widthScale)
+ 	{
+ 		if (this.Flags & FLAGS_TEMPORARY_HYPHEN_AFTER)
+ 		{
+ 			let fontInfo = textPr.GetFontInfo(AscWord.fontslot_ASCII);
+-			nWidth += AscFonts.GetGraphemeWidth(AscCommon.g_oTextMeasurer.GetGraphemeByUnicode(0x002D, fontInfo.Name, fontInfo.Style)) * (((this.Flags >> 16) & 0xFFFF) / 64);
++			nWidth += AscFonts.GetGraphemeWidth(AscCommon.g_oTextMeasurer.GetGraphemeByUnicode(0x002D, fontInfo.Name, fontInfo.Style)) * (((this.Flags >> 16) & 0xFFFF) / 64) * (widthScale || 1);
+ 		}
+ 		
+ 		let nW = (nWidth * AscWord.TEXTWIDTH_DIVIDER) | 0;
+@@ -425,7 +425,7 @@
+ 	{
+ 		let fontInfo   = textPr.GetFontInfo(AscWord.fontslot_ASCII);
+ 		let graphemeId = AscCommon.g_oTextMeasurer.GetGraphemeByUnicode(0x002D, fontInfo.Name, fontInfo.Style);
+-		let shift      = this.GetWidth();
++		let shift      = this.GetWidth() * (context.paragraphGlyphScale || 1);
+ 		AscFonts.DrawGrapheme(graphemeId, context, X + shift, Y, fontSize);
+ 	};
+ 	CRunText.prototype.Measure = function(oMeasurer, oTextPr)
+--- a/word/Editor/Paragraph/draw/content-draw-state.js
++++ b/word/Editor/Paragraph/draw/content-draw-state.js
+@@ -138,7 +138,7 @@
+ 	{
+ 		this.removeLineClip();
+ 	};
+-	ParagraphContentDrawState.prototype.beginRange = function(range, x)
++	ParagraphContentDrawState.prototype.beginRange = function(range, x, widthScale)
+ 	{
+ 		this.run = null;
+ 		
+@@ -151,11 +151,45 @@
+ 			this.handleNumbering();
+ 		
+ 		this.bidiFlow.begin(this.Paragraph.isRtlDirection());
++		if (widthScale)
++		{
++			let graphics = this.Graphics;
++			if (graphics.isPdf() && graphics.GetTransform())
++			{
++				// Export one vector transform per scaled range. Text remains
++				// selectable and layout coordinates stay in page space.
++				let original = graphics.GetTransform().CreateDublicate();
++				let transform = original.CreateDublicate();
++				let local = new AscCommon.CMatrix();
++				local.sx = widthScale;
++				local.tx = x * (1 - widthScale);
++				transform.Multiply(local, AscCommon.MATRIX_ORDER_PREPEND);
++				this.composerTransform = original;
++				this.composerAnchor = x;
++				this.composerInverse = 1 / widthScale;
++				graphics.transform3(transform);
++			}
++			else if (graphics.type === AscCommon.RendererType.Drawer)
++				graphics.paragraphGlyphScale = widthScale;
++		}
+ 	};
+ 	ParagraphContentDrawState.prototype.endRange = function()
+ 	{
+-		this.bidiFlow.end();
+-		
++		try
++		{
++			this.bidiFlow.end();
++		}
++		finally
++		{
++			if (this.composerTransform)
++			{
++				this.Graphics.transform3(this.composerTransform);
++				this.composerTransform = null;
++			}
++			if (this.Graphics.paragraphGlyphScale)
++				this.Graphics.paragraphGlyphScale = 0;
++		}
++
+ 		let isRtl = this.Paragraph.isRtlDirection();
+ 		if (this.Paragraph.Numbering.checkRange(this.Range, this.Line) && isRtl)
+ 			this.handleNumbering();
+@@ -389,10 +423,11 @@
+ 	 */
+ 	ParagraphContentDrawState.prototype.handleText = function(text, direction)
+ 	{
++		let x = this.composerTransform ? this.composerAnchor + (this.X - this.composerAnchor) * this.composerInverse : this.X;
+ 		if (AscBidi.DIRECTION.R === direction && AscBidi.isPairedBracket(text.GetCodePoint()))
+-			text.Draw(this.X, this.calcY - this.yOffset, this.Graphics, this, this.textPr, AscBidi.getPairedBracketGrapheme(text.Grapheme));
++			text.Draw(x, this.calcY - this.yOffset, this.Graphics, this, this.textPr, AscBidi.getPairedBracketGrapheme(text.Grapheme));
+ 		else
+-			text.Draw(this.X, this.calcY - this.yOffset, this.Graphics, this, this.textPr);
++			text.Draw(x, this.calcY - this.yOffset, this.Graphics, this, this.textPr);
+ 		
+ 		this.X += text.GetWidthVisible();
+ 	};
+@@ -419,7 +454,8 @@
+ 	 */
+ 	ParagraphContentDrawState.prototype.handleRegularElement = function(element)
+ 	{
+-		element.Draw(this.X, this.calcY - this.yOffset, this.Graphics, this, this.textPr);
++		let x = this.composerTransform ? this.composerAnchor + (this.X - this.composerAnchor) * this.composerInverse : this.X;
++		element.Draw(x, this.calcY - this.yOffset, this.Graphics, this, this.textPr);
+ 		this.X += element.GetWidthVisible();
+ 		
+ 		if (element.IsTab())
+--- a/word/Editor/Paragraph.js
++++ b/word/Editor/Paragraph.js
+@@ -3229,7 +3229,7 @@
+ 
+ 			var Range = Line.Ranges[CurRange];
+ 			
+-			PDSE.beginRange(CurRange, X);
++			PDSE.beginRange(CurRange, X, Range.ComposerWidthScale);
+ 			
+ 			var StartPos = Range.StartPos;
+ 			var EndPos   = Range.EndPos;
+--- a/common/libfont/grapheme.js
++++ b/common/libfont/grapheme.js
+@@ -82,9 +82,10 @@
+ 		oContext.SetFontInternal(sFontName, nFontSize, nStyle);
+ 		
+ 		let nKoef = COEF * nFontSize * coeff;
++		let nKoefX = nKoef * (oContext.paragraphGlyphScale || 1);
+ 		if (1 === oGrapheme[2])
+ 		{
+-			oContext.tg(oGrapheme[3], nX + oGrapheme[6] * nKoef, nY - oGrapheme[7] * nKoef, oGrapheme[8], oGrapheme[4] * nKoef, oGrapheme[5] * nKoef);
++			oContext.tg(oGrapheme[3], nX + oGrapheme[6] * nKoefX, nY - oGrapheme[7] * nKoef, oGrapheme[8], oGrapheme[4] * nKoefX, oGrapheme[5] * nKoef);
+ 		}
+ 		else
+ 		{
+@@ -93,13 +94,13 @@
+ 			for (let nIndex = 0, nCount = oGrapheme[2]; nIndex < nCount; ++nIndex)
+ 			{
+ 				let nGID          = oGrapheme[nPos++];
+-				let nAdvanceX     = oGrapheme[nPos++] * nKoef;
++				let nAdvanceX     = oGrapheme[nPos++] * nKoefX;
+ 				let nAdvanceY     = oGrapheme[nPos++] * nKoef;
+ 				let nOffsetX      = oGrapheme[nPos++];
+ 				let nOffsetY      = oGrapheme[nPos++];
+ 				let arrCodePoints = oGrapheme[nPos++];
+ 				
+-				oContext.tg(nGID, nX + nOffsetX * nKoef, nY - nOffsetY * nKoef, arrCodePoints, nAdvanceX, nAdvanceY);
++				oContext.tg(nGID, nX + nOffsetX * nKoefX, nY - nOffsetY * nKoef, arrCodePoints, nAdvanceX, nAdvanceY);
+ 				nX += nAdvanceX;
+ 				nY += nAdvanceY;
+ 			}
+--- a/common/libfont/file.js
++++ b/common/libfont/file.js
+@@ -506,26 +506,27 @@
+ 			}
+ 		},
+ 
+-		draw: function (context2D, x, y)
++		draw: function (context2D, x, y, width)
+ 		{
+ 			var nW = this.nWidth;
+ 			var nH = this.nHeight;
++			var targetWidth = width || nW;
+ 			if (null != this.oGlyphData.TempImage)
+ 			{
+-				context2D.drawImage(this.oGlyphData.TempImage, 0, 0, nW, nH, x, y, nW, nH);
++				context2D.drawImage(this.oGlyphData.TempImage, 0, 0, nW, nH, x, y, targetWidth, nH);
+ 				this.oGlyphData.TempImage = null;
+ 			}
+ 			else if (null != this.oGlyphData.m_oCanvas)
+ 			{
+ 				// own memory
+-				context2D.drawImage(this.oGlyphData.m_oCanvas, 0, 0, nW, nH, x, y, nW, nH);
++				context2D.drawImage(this.oGlyphData.m_oCanvas, 0, 0, nW, nH, x, y, targetWidth, nH);
+ 			}
+ 			else
+ 			{
+ 				var _raster = this.oGlyphData.RasterData;
+ 				var _x = _raster.Line.Height * _raster.Index;
+ 				var _y = _raster.Line.Y;
+-				context2D.drawImage(_raster.Chunk.CanvasImage, _x, _y, nW, nH, x, y, nW, nH);
++				context2D.drawImage(_raster.Chunk.CanvasImage, _x, _y, nW, nH, x, y, targetWidth, nH);
+ 			}
+ 		},
+ 
+--- a/word/Drawing/Graphics.js
++++ b/word/Drawing/Graphics.js
+@@ -1452,8 +1452,16 @@
+ 
+ 		pGlyph.oBitmap.oGlyphData.checkColor(this.m_oBrush.Color1.R,this.m_oBrush.Color1.G,this.m_oBrush.Color1.B,nW,nH);
+ 
+-		if (null == this.TextClipRect)
+-			pGlyph.oBitmap.draw(this.m_oContext, nX, nY, this.TextClipRect);
++		let scale = this.paragraphGlyphScale;
++		if (scale && null == this.TextClipRect)
++		{
++			// Reuse the existing glyph bitmap and subpixel-phase cache.
++			// Changing the font matrix per line would evict its glyphs.
++			nX += pGlyph.oBitmap.nX * (scale - 1);
++			pGlyph.oBitmap.draw(this.m_oContext, nX, nY, nW * scale);
++		}
++		else if (null == this.TextClipRect)
++			pGlyph.oBitmap.draw(this.m_oContext, nX, nY);
+ 		else
+ 			pGlyph.oBitmap.drawCropInRect(this.m_oContext, nX, nY, this.TextClipRect);
+ 
