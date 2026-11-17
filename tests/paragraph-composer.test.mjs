@@ -546,3 +546,42 @@ test('cached lines read compiled style flags without reading document metadata a
  f.pr.ParagraphComposer=false;api.beginRange(f.p,f.wrap,f.pr);assert.equal(f.wrap.ComposerLine,null);
  f.pr.ParagraphComposer=true;api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);
 });
+
+test('width adjustment is opt-in and only applies to optimized justified paragraphs', () => {
+ const pr = {ParagraphComposer: true, Jc: 3};
+ assert.equal(api.configuration(pr).widthAdjustment, 0);
+ assert.equal(api.configuration({...pr, ComposerWidthAdjustment: 9}).widthAdjustment, .02);
+ assert.equal(api.configuration({...pr, ComposerWidthAdjustment: 9, Jc: 0}).widthAdjustment, 0);
+ assert.equal(api.configuration({...pr, ComposerWidthAdjustment: 9, ParagraphComposer: false}).widthAdjustment, 0);
+});
+
+test('a legal break may use at most 2 percent, and a loose line uses less extra spacing', () => {
+ assert.equal(typeof api.fitWidth, 'function');
+ assert.equal(api.fitWidth(102.1, 100, 4, false), .98);
+ assert.equal(api.fitWidth(102.1, 100, 4, false) * 102.1 > 100, true, 'an impossible fit stays rejected by the planner');
+ assert.equal(api.fitWidth(101.5, 100, 4, false), .985);
+ const expansion = api.fitWidth(96, 100, 4, false);
+ assert.ok(expansion > 1 && expansion <= 1.02);
+ assert.ok(96 * expansion < 100);
+ assert.equal(api.fitWidth(96, 100, 4, true), 1);
+ assert.equal(api.fitWidth(100, 100, 4, false), 1);
+ assert.equal(api.fitWidth(102, 100, 4, false, .005), .995);
+ assert.equal(api.configuration({ParagraphComposer: true, Jc: 3, ComposerWidthAdjustment: 3}).widthAdjustment, .005);
+});
+
+test('the native planner can pull another word up using a measured width alternative', () => {
+ const point = i => ({offset:i, hyphen:false});
+ const edges = new Map([
+  ['0:1', {width:88, spaceWidth:6}],
+  ['0:2', {width:99.47, naturalWidth:99.47, spaceWidth:7, widthScale:.98, widthPenalty:.10}],
+  ['1:2', {width:14, spaceWidth:0}],
+  ['1:3', {width:89, spaceWidth:4}],
+  ['2:3', {width:75, spaceWidth:2}],
+ ]);
+ const m = {points:[0,1,2,3].map(point), width:100, firstWidth:100, justify:true, widthAdjustment:true,
+  measure:(a,b)=>edges.get(a+':'+b)};
+ const plan = api.solve(m);
+ assert.deepEqual(Array.from(plan.lines, l => l.to), [2,3]);
+ assert.equal(plan.lines[0].widthScale, .98);
+ assert.ok(Math.abs(plan.cost - (2 + .10 + (.53 / 7) ** 2)) < 1e-10);
+});
