@@ -39,7 +39,9 @@ def verify_loader(data, bridge):
         raise RuntimeError('Unrecognized phase loader')
 
 
-def prepare(check=False, under_viewport=False):
+def prepare(check=False, under_viewport=False, under_width_adjustment=False):
+    if under_width_adjustment and not under_viewport:
+        raise RuntimeError('Width adjustment follows the viewport patch')
     actual = subprocess.check_output(['git', '-C', str(SDK), 'rev-parse', 'HEAD'], text=True).strip()
     if actual != MANIFEST['sdkRevision']:
         raise RuntimeError('Unrecognized SDK source revision')
@@ -53,7 +55,11 @@ def prepare(check=False, under_viewport=False):
             for name in names:
                 (base / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(SDK / name, base / name)
-            subprocess.run(['git', 'apply', '--reverse', *['--include=' + name for name in names],
+            filters = ['--include=' + name for name in names]
+            if under_width_adjustment:
+                width_patch = ROOT / 'extensions/paragraph-composer/width-sdkjs.patch'
+                subprocess.run(['git', 'apply', '--reverse', *filters, str(width_patch)], cwd=base, check=True)
+            subprocess.run(['git', 'apply', '--reverse', *filters,
                             str(viewport_patch)], cwd=base, check=True)
             verify_sources(base, True)
     else:
@@ -111,5 +117,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--under-viewport', action='store_true')
+    parser.add_argument('--under-width-adjustment', action='store_true')
     args = parser.parse_args()
-    prepare(args.check, args.under_viewport)
+    prepare(args.check, args.under_viewport, args.under_width_adjustment)

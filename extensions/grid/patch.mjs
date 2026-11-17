@@ -23,6 +23,7 @@ export const hashes = {
   sdkLastLineFlow: '640b8907f49d81661e15352bb0c44984db9f2591b97a150df3e4edf843b13b81',
   sdkLastLineNotes: '3c010a91a1fcc361e64d17bb9aee3f16328be8ee8615d181c16dcc01383816fb',
   sdkLastLineNotesCombined: 'd3f1916b29d459652ec59202ffc780aad7473aea02540b0c14f2ad8d9823475b',
+  sdkComposerWidth: '98e08cc1158a4561a52f9e637a8436a69ae526ef5b3e89c436f054f88c6783bb',
   sdkMinLastLineAdjustment: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
   sdkFontFeaturesPrevious: '68b55c42511b9b6c10fc55a4aec72ce4eedec0c75730d61a864a3876e170d072',
   sdkFontFeatures: '569f70364f7e6592ab6f8b5b1c9189f35a63433175a00612e36ab924b4a7a13a',
