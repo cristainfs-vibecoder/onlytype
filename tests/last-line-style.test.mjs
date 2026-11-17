@@ -37,7 +37,7 @@ test('honors both cutoffs and skips invalid ranges', () => {
   assert.equal(lastLineError({ ...on, min: 3 }), '');
 });
 
-function noteLayout(kind, number = 7) {
+function noteLayout(kind, number = 7, { width, recordTrial } = {}) {
   class Reference {
     constructor(note, mark) { this.note = note; this.mark = mark; this.Number = 1; }
     GetCustomText() { return this.mark; }
@@ -59,7 +59,7 @@ function noteLayout(kind, number = 7) {
   const ref = new (kind === 'endnote' ? Endnote : Reference)(originalNote);
   Object.assign(ref, {Number: number, NumFormat: 7});
   const copies = [];
-  const pr = { LastLineAdjustment: encodeLastLineProfile(on), Jc: 3, Ind: {}, Spacing: {}, Copy() { return {...this}; } };
+  const pr = { LastLineAdjustment: encodeLastLineProfile(on), ComposerWidthAdjustment: width, Jc: 3, Ind: {}, Spacing: {}, Copy() { return {...this}; } };
   const doc = { recalcId: 1, GetRecalcId() { return this.recalcId; }, StartNoHistoryMode() {}, EndNoHistoryMode() {}, IsTrackRevisions: () => false, GetDocumentSettings: () => ({ getCompatibilityMode: () => 15 }) };
   const section = { GetColumnCount: () => 1, GetGutter: () => 0, GetPageWidth: () => 145 };
   const p = {
@@ -72,7 +72,9 @@ function noteLayout(kind, number = 7) {
       copies.push(note);
       return {
         Content: [new Run([note])], RecalcInfo: {NeedShapeText() {}}, Reset() {}, ShapeText() {},
-        HyphenateText() {}, SetIsRecalculated() {}, private_RecalculatePage: () => 1, GetTextOnLine: () => 'ca.',
+        HyphenateText() {}, SetIsRecalculated() {},
+        private_RecalculatePage() { recordTrial?.(engine.isCountingLines(this)); return 1; },
+        GetTextOnLine: () => 'ca.',
         GetLinesCount() {
           const condensed = engine.textPr({GetParagraph: () => this, IsParaEndRun: () => false}, {Copy: () => ({})}).Spacing;
           return condensed && note.Number < 10 ? 2 : 3;
@@ -82,6 +84,34 @@ function noteLayout(kind, number = 7) {
   };
   return {p, ref, originalNote, copies};
 }
+
+test('with width adjustment, only a verified line count can skip optical ranking', () => {
+  const previous = context.AscWord.ParagraphComposer;
+  try {
+    context.AscWord.ParagraphOptical = {};
+    for (const [cap, redistribution, matches, expected] of [
+      [9, 10, true, [false, true]],
+      [9, 10, false, [false, true, false]],
+      [9, 0, false, [false, false]],
+      [8, 10, false, [false, false]],
+    ]) {
+      const trials = [];
+      context.AscWord.ParagraphComposer = {
+        configuration: () => ({ widthAdjustment: cap & 1 ? .02 : 0, redistribution }),
+        plannedLineCount: () => matches ? 2 : 3,
+        invalidate() {},
+      };
+      const {p} = noteLayout('footnote', 7, { width: cap, recordTrial: mode => trials.push(mode) });
+      engine.prepare(p);
+      assert.equal(engine.reduction(p), 1);
+      assert.deepEqual(trials, expected);
+    }
+  } finally {
+    delete context.AscWord.ParagraphOptical;
+    if (previous) context.AscWord.ParagraphComposer = previous;
+    else delete context.AscWord.ParagraphComposer;
+  }
+});
 
 for (const kind of ['footnote','endnote']) {
   test(`adjusts the last line with a detached ${kind} reference`, () => {
