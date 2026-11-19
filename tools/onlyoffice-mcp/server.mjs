@@ -24,12 +24,15 @@ async function api(path,body,idempotencyKey) {
 }
 const documentId=z.string().regex(/^[a-f0-9-]{36}$/),commandId=documentId;
 const descriptions={
-  read:'Ler blocos paginados do documento aberto, com referências para edição. Use from/limit; offset permite continuar um parágrafo longo.',
-  selection:'Consultar a seleção atual da instância escolhida.',search:'Buscar texto literal e obter referências e intervalos.',
+  read:'Ler blocos paginados com referências e hiperlinks. Use from/limit; offset permite continuar um parágrafo longo.',
+  selection:'Consultar a seleção atual da instância escolhida.',search:'Buscar texto literal e obter referências, intervalos e hiperlinks que cruzam cada ocorrência.',
   styles:'Consultar estilos e suas definições; a coleção retornada autoriza a criação de um estilo.',comments:'Ler comentários e respostas com referências atualizadas.',
   notes:'Ler notas de rodapé ou de fim e seus parágrafos.',table:'Ler células e parágrafos da tabela indicada.',
   'text.replace':'Substituir apenas o intervalo indicado, herdando o formato de seu início.',
   'text.insert':'Inserir texto em um offset do parágrafo indicado.', 'text.delete':'Excluir somente o intervalo indicado.',
+  'link.insert':'Vincular o intervalo de texto indicado a uma URL HTTP ou HTTPS, preservando a formatação. screenTip é opcional.',
+  'link.update':'Alterar a URL de um hiperlink. Use o intervalo inteiro retornado na leitura.',
+  'link.delete':'Retirar o hiperlink e manter seu texto e formatação. Use o intervalo inteiro retornado na leitura.',
   'paragraph.insert':'Inserir parágrafos antes ou depois do alvo.', 'paragraph.delete':'Excluir um parágrafo sem objetos protegidos.',
   'style.apply':'Aplicar um estilo existente ao alvo.', 'style.create':'Criar um estilo com o contrato do editor de estilos. Exige a referência collection de onlyoffice_styles.',
   'style.update':'Alterar as propriedades de um estilo existente, preservando as não informadas.',

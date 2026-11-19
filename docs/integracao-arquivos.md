@@ -1041,6 +1041,16 @@ As operações abrangem texto, inserção/exclusão de parágrafos, aplicação/
 
 Offsets são índices UTF-16 do texto retornado. A conversão para `ApiRange` considera a posição adicional entre runs do SDK 10; não confundir posição nativa com índice de string. Referências incluem geração, caminho, ID quando disponível e SHA-256 de conteúdo/propriedades, conferidos no mesmo comando antes de alterar o alvo. Objetos como campos e chamadas de notas não são removidos por edição de texto simples. Tabelas mescladas, seções, cabeçalhos/rodapés, imagens e JavaScript arbitrário ficam fora do contrato. Para excluir a última linha/coluna, usar a exclusão explícita da tabela.
 
+#### Hiperlinks
+
+Use `link.insert` (`onlyoffice_link_insert`) para vincular o intervalo `start`–`end` de um parágrafo a `url`, com `screenTip` opcional. `link.update` troca o destino e mantém a dica. `link.delete` retira o vínculo preservando o texto e os formatos dos runs. Para alterar ou remover, use o intervalo inteiro do link e o `target` de uma leitura recente. As três operações usam o mesmo controle de versão, idempotência e gravação dos outros comandos. Aceitam somente URLs HTTP/HTTPS de até 2.083 unidades UTF-16, que são armazenadas literalmente.
+
+Os blocos de `read`, `notes` e `table` incluem `links` com `start`, `end`, `url`, `text` e `screenTip`. Os offsets continuam relativos ao parágrafo completo, mesmo em blocos paginados. `search` inclui os links que interceptam cada resultado. Se o SDK não permitir confirmar a posição dos vínculos no texto retornado, a leitura indica `linksComplete: false`.
+
+No SDK 10.0.0-169, `ApiParagraph.AddHyperlink` envolve o parágrafo inteiro e `ApiRange.AddHyperlink` envolve o intervalo de um único parágrafo. Ambos aplicam o estilo nativo de hiperlink, e tanto a inserção direta quanto `ApiHyperlink.SetLink` decodificam `%20`. A ponte usa a representação pública `ToJSON`/`FromJSON` e as operações de elementos de parágrafo para preservar a URL literal e os estilos. `ApiHyperlink` não oferece uma operação para retirar o vínculo mantendo o conteúdo; a exclusão usa cópias nativas dos runs e retira o elemento de hiperlink do parágrafo.
+
+A edição cobre links nativos diretamente no parágrafo, inclusive em células e notas, e recusa sobreposição de links, conteúdo rico protegido e documentos com controle de alterações ativo. Links em campos `HYPERLINK` e dentro de controles de conteúdo ficam fora do contrato de escrita. As operações de texto simples mantêm a proteção existente para parágrafos que contêm hiperlinks.
+
 #### Execução, gravação e recuperação
 
 `execution` distingue `pending`, `applied`, `partial`, `rejected` e `unknown`; `save` distingue `not_requested`, `pending`, `saved` e `failed`. Somente `saved` confirma a versão no arquivo físico. O modo de revisão do documento é mantido; não se aceitam/rejeitam revisões automaticamente. Desfazer/Refazer permanecem nativos. Uma operação parcial não é revertida por um Desfazer global que poderia atingir trabalho manual.

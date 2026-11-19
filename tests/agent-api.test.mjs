@@ -236,3 +236,20 @@ test('six editors receive separately authenticated commands on one browser event
   await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(app.agent.capabilities(session.id).editors.length, 0);
 });
+
+test('link commands validate URL bounds and preserve the original input', () => {
+  const target = {epoch:'test',path:[0],fingerprint:'a'.repeat(64)};
+  const url = 'HTTPS://Example.org/with%20space?key=A%2fb&hash=AbC+%26#part';
+  for (const type of ['link.insert','link.update']) {
+    const request = {type,target,start:0,end:2,url};
+    assert.equal(contract.validateRequest(request,'command').url,url);
+    for (const invalid of ['javascript:alert(1)','file:///tmp/doc','https:example.org',' https://example.org','https://example.org/x\n','https://[invalid]','https://example.org/\\path','https://example.org/'+'x'.repeat(2083)]) {
+      assert.throws(() => contract.validateRequest({...request,url:invalid},'command'),{code:'INVALID_ARGUMENT'});
+    }
+  }
+  for (const type of ['link.insert','link.update','link.delete']) {
+    const request = {type,target,start:1,end:1,...(type==='link.delete'?{}:{url})};
+    assert.throws(() => contract.validateRequest(request,'command'),{code:'INVALID_RANGE'});
+  }
+  assert.equal(contract.validateRequest({type:'link.delete',target,start:1,end:2},'command').type,'link.delete');
+});

@@ -12,6 +12,8 @@ const properties = { target, text: string, name: text, offset: integer, start: i
   position: { enum: ['before', 'after'] }, index: integer, row: integer, column: integer,
   rows: { type: 'integer', minimum: 1, maximum: 100 }, columns: { type: 'integer', minimum: 1, maximum: 30 },
   values: { type: 'array', maxItems: 100, items: { type: 'array', maxItems: 30, items: string } },
+  url: { ...text, maxLength: 2083, pattern: '^[Hh][Tt][Tt][Pp][Ss]?://(?![/?#])[^\\s\\x00-\\x1f\\x7f\\\\]+(?![\\s\\S])' },
+  screenTip: { ...string, maxLength: 255, pattern: '^[^\\x00-\\x1f\\x7f]*(?![\\s\\S])' },
   author: { ...text, maxLength: 128 }, resolved: { type: 'boolean' }, changes: object,
   kind: { enum: ['footnote', 'endnote'] }, style: object,
   paragraphs: { type: 'array', minItems: 1, maxItems: 100, items: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: string, style: text } } },
@@ -23,6 +25,9 @@ const definitions = [
   ['table','query',['target'],['from','limit']], ['diagnostics','query',[],[]],
   ['text.replace','command',['target','start','end','text'],[]], ['text.insert','command',['target','offset','text'],[]],
   ['text.delete','command',['target','start','end'],[]],
+  ['link.insert','command',['target','start','end','url'],['screenTip']],
+  ['link.update','command',['target','start','end','url'],[]],
+  ['link.delete','command',['target','start','end'],[]],
   ['paragraph.insert','command',['target','paragraphs'],['position']], ['paragraph.delete','command',['target'],[]],
   ['style.apply','command',['target','name'],['start','end']], ['style.create','command',['target','style'],[]],
   ['style.update','command',['target','changes'],[]],
@@ -70,6 +75,17 @@ export function validateRequest(value, mode) {
   validateSchema(value,entry.schema);
   if (value.start !== undefined && value.end !== undefined && value.end < value.start) throw Object.assign(new Error('Intervalo inválido.'), { code: 'INVALID_RANGE', status: 400 });
   if(value.type==='style.apply'&&(value.start===undefined)!==(value.end===undefined))throw Object.assign(new Error('Informe início e fim do intervalo.'),{code:'INVALID_RANGE',status:400});
+  if (value.type.startsWith('link.')) {
+    if(value.screenTip!==undefined&&!value.screenTip.isWellFormed())throw Object.assign(Error('Texto da dica inválido.'),{code:'INVALID_ARGUMENT',status:400});
+    if (value.start === value.end) throw Object.assign(Error('Informe um intervalo não vazio.'),{code:'INVALID_RANGE',status:400});
+    if (value.url !== undefined) {
+      try {
+        if (!value.url.isWellFormed()) throw Error();
+        new URL(value.url);
+      }
+      catch { throw Object.assign(Error('URL HTTP ou HTTPS inválida.'),{code:'INVALID_ARGUMENT',status:400}); }
+    }
+  }
   return value;
 }
 export function validateReceipt(value) {

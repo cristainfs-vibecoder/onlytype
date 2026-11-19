@@ -27,8 +27,8 @@ function agentContext(api, packet) {
     return object;
   };
   const snapshot=object=>kind(object)==='comment' ? JSON.stringify(commentData(object)) : object.ToJSON?.() ?? JSON.stringify(object.GetText?.() || '');
-  const signature=(object,path)=>fingerprint(JSON.stringify([path,object.GetInternalId?.() ?? object.GetId?.() ?? '',snapshot(object),object.GetStyle?.()?.ToJSON?.() ?? '']));
-  const reference=(object,path)=>({epoch:packet.epoch,path,fingerprint:signature(object,path),...(object.GetInternalId ? {nativeId:object.GetInternalId()}: {})});
+  const signature=(object,path,serialized=snapshot(object))=>fingerprint(JSON.stringify([path,object.GetInternalId?.() ?? object.GetId?.() ?? '',serialized,object.GetStyle?.()?.ToJSON?.() ?? '']));
+  const reference=(object,path,serialized)=>({epoch:packet.epoch,path,fingerprint:signature(object,path,serialized),...(object.GetInternalId ? {nativeId:object.GetInternalId()}: {})});
   const target=()=>{
     const target=request.target;
     if(!target || target.epoch!==packet.epoch)fail('STALE_TARGET','Leia o alvo novamente nesta sessão.');
@@ -41,8 +41,8 @@ function agentContext(api, packet) {
     if(kind(object)!=='paragraph')return value;
     return object.GetParentTableCell?.()?value.replace(/(?:\r\n|\t)$/,''):value.replace(/\r\n$/,'');
   };
-  const plain=object=>{
-    let value;try{value=JSON.parse(object.ToJSON());}catch{return false;}
+  const plain=(object,serialized)=>{
+    let value;try{value=JSON.parse(serialized??object.ToJSON());}catch{return false;}
     const visit=node=>{
       if(node===null||typeof node!=='object')return true;
       if(Array.isArray(node))return node.every(visit);
@@ -71,11 +71,11 @@ function agentContext(api, packet) {
     changed=true;return value;
   };
   const block=(object,path,offset=0)=>{
-    const content=text(object);
+    const content=text(object),isParagraph=kind(object)==='paragraph',serialized=isParagraph?snapshot(object):undefined;
     return {kind:kind(object),text:content.slice(offset,offset+4096),offset,totalLength:content.length,nextOffset:content.length>offset+4096 ? offset+4096:null,
-      ...(object.GetStyle ? {style:object.GetStyle()?.GetName?.()}:{}),target:reference(object,path),
+      ...(object.GetStyle ? {style:object.GetStyle()?.GetName?.()}:{}),target:reference(object,path,serialized),
       ...(kind(object)==='table'?{rows:object.GetRowsCount(),columns:object.GetColumnsCount()}:{}),
-      ...(kind(object)==='paragraph'?{protected:!plain(object)}:{})};
+      ...(isParagraph?{protected:!plain(object,serialized),...agentBlockLinks(object,serialized,content,offset,offset+4096)}:{})};
   };
   return {api,packet,request,document,fail,kind,noteList,commentData,styles,resolve,reference,target,text,plain,paragraph,range,mutate,block,
     finish:data=>({execution:'applied',changed,data}),error:error=>({execution:changed?'partial':error.uncertain?'unknown':'rejected',changed,error:{code:error.code||'NATIVE_ERROR',message:String(error.message||error).slice(0,1000)}})};
