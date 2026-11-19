@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 const read=path=>readFile(new URL(path,import.meta.url),'utf8');
 export async function nativeBundle() {
   const hash=(await read('../../shared/agent-fingerprint.mjs')).replace('export function','function');
-  const common=(await read('../../shared/agent-range.mjs')).replace('export function','function')+'\n'+await read('./native-common.js');
+  const common=(await read('../../shared/agent-range.mjs')).replace('export function','function')+'\n'+await read('./native-common.js')+'\n'+await read('./native-links.js');
   const table=(await read('../../shared/agent-table.mjs')).replace('export function','function');
   const query=await read('./native-query.js'),text=await read('./native-text.js');
   const objects=table+'\n'+await read('./native-objects.js'),styles=await read('./native-styles.js');

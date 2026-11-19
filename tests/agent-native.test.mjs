@@ -81,3 +81,27 @@ test('applying a character style changes the text properties and preserves the p
   vm.runInContext('agentText(context)',ctx);
   assert.equal(paragraph.style,'Normal');assert.equal(paragraph.characterStyle,style);
 });
+
+test('read and search report hyperlink text and paragraph-relative UTF-16 positions', async()=>{
+  const {ctx,scope}=await context();
+  const doc=ctx.Api.GetDocument();
+  const hyperlink={GetClassType:()=> 'hyperlink',GetElementsCount:()=>1,
+    GetElement:()=>({GetClassType:()=> 'run',GetText:()=> 'fonte'}),
+    GetLinkedText:()=>'',GetScreenTipText:()=> 'Dica',ToJSON:()=> '{"type":"hyperlink","anchor":"referencia"}'};
+  const paragraph={GetClassType:()=> 'paragraph',GetText:()=> '🌳: fonte',GetElementsCount:()=>2,
+    GetElement:i=>i===0?{GetClassType:()=> 'run',GetText:()=> '🌳: '}:hyperlink,
+    ToJSON:()=> '{"type":"paragraph","content":[{"type":"hyperlink"}]}'};
+  const get=doc.GetElement;doc.GetElement=i=>i===0?paragraph:get(i);
+  const first=ctx.window.agentNativeQuery().data.blocks[0];
+  const links=JSON.parse(JSON.stringify(first.links));
+  assert.deepEqual(links,[{start:4,end:9,url:'#referencia',text:'fonte',screenTip:'Dica'}]);
+  for(const [text,expected]of [['ont',links],['🌳',[]]]) {
+    scope.agentRequest.request={type:'search',text};
+    assert.deepEqual(JSON.parse(JSON.stringify(ctx.window.agentNativeQuery().data.results[0].links)),expected);
+  }
+  scope.agentRequest.request={type:'read',offset:9};
+  assert.equal(ctx.window.agentNativeQuery().data.blocks[0].links.length,0);
+  paragraph.GetText=()=> 'conteúdo opaco 🌳: fonte';
+  scope.agentRequest.request={type:'read'};
+  assert.equal(ctx.window.agentNativeQuery().data.blocks[0].linksComplete,false);
+});
