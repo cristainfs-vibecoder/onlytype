@@ -8,6 +8,7 @@ import { sign } from '../server/security.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { createApp } from '../server/app.mjs';
 import { docx } from './helpers.mjs';
 const contract = await import('../shared/agent-contract.mjs').catch(() => ({}));
@@ -252,4 +253,20 @@ test('link commands validate URL bounds and preserve the original input', () => 
     assert.throws(() => contract.validateRequest(request,'command'),{code:'INVALID_RANGE'});
   }
   assert.equal(contract.validateRequest({type:'link.delete',target,start:1,end:2},'command').type,'link.delete');
+});
+
+test('link validation works without the optional String.isWellFormed runtime method', () => {
+  const module = new URL('../shared/agent-contract.mjs',import.meta.url).href;
+  const {status,stderr} = spawnSync(process.execPath,['--input-type=module','-e',`
+    import assert from 'node:assert/strict';
+    import {validateRequest} from ${JSON.stringify(module)};
+    delete String.prototype.isWellFormed;
+    const url = 'https://Example.org/🌳?hash=A%2B%20C';
+    const request = {type:'link.insert',target:{epoch:'test',path:[0],fingerprint:'a'.repeat(64)},start:0,end:2,url,screenTip:'Ver 🌳'};
+    assert.equal(validateRequest(request,'command').url,url);
+    for (const invalid of [{url:url+String.fromCharCode(0xD800)},{screenTip:String.fromCharCode(0xDC00)}]) {
+      assert.throws(() => validateRequest({...request,...invalid},'command'),{code:'INVALID_ARGUMENT'});
+    }
+  `],{encoding:'utf8'});
+  assert.equal(status,0,stderr);
 });

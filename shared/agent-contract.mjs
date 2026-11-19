@@ -2,6 +2,8 @@ export const AGENT_GUID = 'asc.{B0630658-4F4E-4DAA-B424-2926DD310A70}';
 export const MAX_RESPONSE = 98304;
 const string = { type: 'string', maxLength: 24000 };
 const text = { ...string, minLength: 1 };
+// With the Unicode flag, a valid surrogate pair is one code point.
+const unpairedSurrogate = /[\uD800-\uDFFF]/u;
 const integer = { type: 'integer', minimum: 0, maximum: 1000000 };
 const object = { type: 'object' };
 const target = { type: 'object', additionalProperties: false, required: ['epoch', 'path', 'fingerprint'], properties: {
@@ -76,11 +78,11 @@ export function validateRequest(value, mode) {
   if (value.start !== undefined && value.end !== undefined && value.end < value.start) throw Object.assign(new Error('Intervalo inválido.'), { code: 'INVALID_RANGE', status: 400 });
   if(value.type==='style.apply'&&(value.start===undefined)!==(value.end===undefined))throw Object.assign(new Error('Informe início e fim do intervalo.'),{code:'INVALID_RANGE',status:400});
   if (value.type.startsWith('link.')) {
-    if(value.screenTip!==undefined&&!value.screenTip.isWellFormed())throw Object.assign(Error('Texto da dica inválido.'),{code:'INVALID_ARGUMENT',status:400});
+    if(value.screenTip!==undefined&&unpairedSurrogate.test(value.screenTip))throw Object.assign(Error('Texto da dica inválido.'),{code:'INVALID_ARGUMENT',status:400});
     if (value.start === value.end) throw Object.assign(Error('Informe um intervalo não vazio.'),{code:'INVALID_RANGE',status:400});
     if (value.url !== undefined) {
       try {
-        if (!value.url.isWellFormed()) throw Error();
+        if (unpairedSurrogate.test(value.url)) throw Error();
         new URL(value.url);
       }
       catch { throw Object.assign(Error('URL HTTP ou HTTPS inválida.'),{code:'INVALID_ARGUMENT',status:400}); }
