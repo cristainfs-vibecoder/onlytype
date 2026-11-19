@@ -1,5 +1,6 @@
 function agentText(c) {
   const q=c.request,object=c.target();
+  if(q.type.startsWith('link.'))return agentLink(c,c.paragraph(object));
   if(['text.replace','text.delete','text.insert'].includes(q.type)) {
     const start=q.type==='text.insert'?q.offset:q.start,end=q.type==='text.insert'?q.offset:q.end;
     const range=c.range(object,start,end),newText=q.type==='text.delete'?'':q.text;
