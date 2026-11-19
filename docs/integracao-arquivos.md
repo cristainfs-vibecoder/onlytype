@@ -1252,3 +1252,27 @@ No teste integrado original, 72 inserções aquecidas por modo no motor nativo, 
 Quando o ajuste de largura e a redistribuição estão ativos, a primeira tentativa mantém a seleção óptica completa para identificar as palavras da última linha. As tentativas seguintes só precisam da contagem de linhas. Elas pulam a seleção óptica se o motor nativo confirmar a contagem do plano e repetem a tentativa completa quando a contagem não coincide. A largura passa a integrar a chave do cálculo da última linha, para que a alteração do controle invalide o resultado anterior.
 
 Com o SDK `3b99a35ec77e`, seis exportações alternadas da amostra de 180 parágrafos com ajuste ligado tiveram medianas de 2,86 s no PR original e 2,30 s na candidata otimizada. O tempo de CPU das exportações caiu de 4,10 s para 3,40 s. Em quatro rodadas com 180 parágrafos variados, as medianas foram 2,37 s e 2,39 s. A geometria do PDF coincidiu nas duas amostras, no controle desligado, na amostra de 1% e em margens espelho. Passaram 131 testes direcionados.
+
+### Notas de fim, tipografia e organização de estilos — 19/11/2026
+
+A candidata recompilada sobre a `main` usa o Docs 10.0.0-169, SDK `1be714525bf3`, painel `76c3e94c23d84621` e diálogo `f689661d3d8ed814`. A recompilação da base reproduziu os dois arquivos do SDK byte por byte. A candidata conserva as fontes, o conversor e os demais patches da base. A grade aceita a nova combinação verificada do SDK e as anteriores.
+
+O comando Aplicar das notas adquire em conjunto os bloqueios nativos da seção, das propriedades personalizadas e dos parágrafos envolvidos. As rotinas nativas de seção integram a mesma ação de histórico. No DOCX fictício em coedição, foi possível alterar a tabulação com o cursor dentro da nota de fim. Após fechar e reabrir, as duas notas mantiveram o texto, o marcador e uma tabulação nativa de 445 twips.
+
+As gravações do Advanced bloqueiam o catálogo de estilos e incorporam as alterações já recebidas de outras sessões antes de escrever. No mesmo estilo, campos avançados distintos podem ser gravados a partir de dois rascunhos concorrentes. A edição concorrente do mesmo campo é sinalizada e o rascunho permanece disponível. Em testes integrados, as alterações simultâneas de composição e margens sobreviveram à reabertura. As duas regras de fluxo, os limites de composição e os valores próprios e herdados ficam representados nos metadados existentes do DOCX. As páginas de fluxo, composição e alinhamento óptico voltam a oferecer o menu Herdar.
+
+A organização do painel é gravada na mesma ação que altera o estilo quando a posição pode mudar. O painel usa as chaves da organização já gravada ao reconciliar uma renomeação. Com nível estrutural 1, o estilo fictício conservou o grupo Outros ao renomear, desfazer, refazer e salvar.
+
+A suíte completa local registrou 988 aprovações em 990 testes. As duas falhas também ocorrem na `main`, em simulações dos controles de fonte. A simulação compartilhada da grade e do editor voltou a executar após incluir a dependência de compatibilidade que faltava na fixture. A validação integrada e a reversão do conjunto do SDK foram realizadas na instância de testes.
+
+#### Correções após a revisão do PR #35
+
+O diálogo de notas aguarda a resposta do bloqueio nativo. Se a solicitação for recusada, mantém a janela aberta e conserva o rascunho. Quando o bloqueio é concedido, o motor incorpora alterações remotas pendentes e verifica se a seção e os parágrafos continuam cobertos antes de alterar a propriedade compartilhada. O conjunto de teste usou SDK `9f2004b5373e`, diálogo de notas `dc853b7ced682f32` e painel `eff40008b51fb3fa`.
+
+Em coedição estrita, a alteração de fim foi aceita e a de rodapé recebeu um aviso, com a pontuação ainda disponível no diálogo. Depois de carregar a versão salva, a reaplicação do rodapé conservou a tabulação de 23,26 pt nas duas notas de fim. O XML do DOCX fictício confirmou as duas tabulações nativas de 465 twips e o texto original das notas.
+
+A edição de estilos compara o catálogo anterior com o resultado previsto de renomear, trocar a base ou mudar o nível estrutural. A organização grava os grupos e ordens que precisam ser preservados nessa edição. No mesmo DOCX fictício com 1.000 estilos personalizados, a primeira renomeação preservou a primeira posição no grupo Outros ao desfazer, refazer e reabrir. A organização gravada ocupou 121.018 caracteres.
+
+A suíte local registrou 991 aprovações em 993 testes, com as mesmas duas falhas preexistentes nas simulações de fonte. A instalação e a reversão foram conferidas na instância de testes.
+
+A revisão da primeira renomeação em catálogos grandes passou a gravar os vizinhos do estilo deslocado quando esse vínculo representa a ordem anterior. No DOCX fictício com 2.000 estilos de nome longo, a organização ocupou 902 caracteres após renomear dois estilos vizinhos. Os novos nomes ficaram nas posições anteriores ao salvar e reabrir. Renomear um vizinho recompõe os deslocamentos dependentes sem gravar a lista inteira. O formato relativo usa a versão 2 para que versões anteriores tratem a propriedade como incompatível e evitem sobrescrevê-la. O tempo de espera do bloqueio de estilos é cancelado antes da escrita. Se a espera expirar, uma resposta tardia do SDK não executa o comando.

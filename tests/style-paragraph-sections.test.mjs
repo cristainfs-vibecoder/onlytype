@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const React = requireUI('react'), { renderToStaticMarkup } = requireUI('react-dom/server'), { build } = requireUI('esbuild');
-const built = await build({ entryPoints: [new URL('../extensions/style-editor/ui/src/ParagraphPanel.jsx', import.meta.url).pathname], bundle: true, write: false, platform: 'node', packages: 'external', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' } });
+const built = await build({ stdin: { contents: 'export { ParagraphPanel } from "./ParagraphPanel.jsx"; export { InheritanceScope } from "./shared/components/InheritanceContext.jsx";', resolveDir: new URL('../extensions/style-editor/ui/src/', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', packages: 'external', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' } });
 const module = { exports: {} };
 runInNewContext(built.outputFiles[0].text, { module, exports: module.exports, require: requireUI, document: { getElementById: () => null, documentElement: { lang: 'pt-BR' } }, console });
 const state = { values: { OpticalMarginAlignment: false, ParagraphComposer: true, LastLineAdjustment: 0, OpticalIntensity: 40803, SpaceRedistribution: 21, 'Spacing.After': 4.233333333333333 }, sources: {}, inheritedSources: {} };
@@ -37,4 +37,17 @@ test('optical alignment has its own pane and remains a paragraph-style property'
   assert.match(html, /aria-label="Intensidade da pontuação"[^>]*max="100"/);
   assert.match(html, /aria-label="Intensidade das letras"[^>]*max="100"/);
   assert.doesNotMatch(html, /Otimizar quebras de linha|Ajustar última linha/);
+});
+
+test('paragraph typography offers native inheritance even when the surrounding dialog has inheritance disabled', () => {
+  const { InheritanceScope, ParagraphPanel } = module.exports;
+  const source = { kind: 'self' };
+  const stateWithOverrides = { ...state, sources: { ParagraphComposer: source, LastLineAdjustment: source, OpticalMarginAlignment: source } };
+  const markup = section => renderToStaticMarkup(React.createElement(InheritanceScope, { enabled: false, presentation: 'paragraph' },
+    React.createElement(ParagraphPanel, { section, state: stateWithOverrides, onChange() {}, styleRule: false, styleRuleState: { source }, spacingRule: false, spacingRuleState: { source } })));
+  assert.match(markup('flow'), /role="group"[^>]*aria-label="Próximo parágrafo sem recuo na primeira linha: [^"]+"/);
+  assert.match(markup('flow'), /role="group"[^>]*aria-label="Ignorar espaçamento seguinte: [^"]+"/);
+  assert.match(markup('composition'), /role="group"[^>]*aria-label="Otimizar quebras de linha: [^"]+"/);
+  assert.match(markup('composition'), /role="group"[^>]*aria-label="Ajustar última linha: [^"]+"/);
+  assert.match(markup('optical'), /role="group"[^>]*aria-label="Alinhamento óptico: [^"]+"/);
 });
