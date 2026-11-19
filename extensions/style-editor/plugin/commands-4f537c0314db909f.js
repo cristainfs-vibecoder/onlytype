@@ -455,7 +455,7 @@ function writeStyle(api, scope, apply) {
       const plan = commandScope.stylePanelOrganization;
       const properties = document.GetCustomProperties();
       if (properties.Get('Scopel.StylePanel.Organization') !== plan.before) return { error: 'A organização dos estilos mudou. Reabra o diálogo para aplicar a alteração.' };
-      if (typeof plan.after !== 'string' || plan.after.length > 262144 || JSON.parse(plan.after)?.version !== 1) return { error: 'Organização de estilos inválida.' };
+      if (typeof plan.after !== 'string' || plan.after.length > 262144 || ![1, 2].includes(JSON.parse(plan.after)?.version)) return { error: 'Organização de estilos inválida.' };
       if (plan.after !== plan.before) organizationRename = plan.after;
     }
     let metadataEdits = creation ? { qFormat: null, uiPriority: null } : null;
@@ -891,10 +891,12 @@ function writeStyle(api, scope, apply) {
           const raw = organizationRename || document.GetCustomProperties().Get('Scopel.StylePanel.Organization');
           if (typeof raw === 'string' && raw.length <= 262144) {
             const organization = JSON.parse(raw);
-            if (organization.version === 1) {
+            if ([1, 2].includes(organization.version)) {
               const type = style.GetType() === 'run' ? 'character' : style.GetType();
               const oldKey = JSON.stringify([type, commandScope.styleName]), newKey = JSON.stringify([type, renamed]);
               const remap = key => key === oldKey ? newKey : key;
+              if (organization.moves) organization.moves = Object.fromEntries(Object.entries(organization.moves).map(([id, list]) =>
+                [id, list.map(move => move.map(remap))]));
               organization.orders = Object.fromEntries(Object.entries(organization.orders || {}).map(([id, keys]) => [id, keys.map(remap)]));
               organization.overrides = Object.fromEntries(Object.entries(organization.overrides || {}).map(([key, group]) => [remap(key), group]));
               const serialized = JSON.stringify(organization);

@@ -1,5 +1,5 @@
 import {panelStyles} from './panel-model.js';
-import {defaultOrganization,parseOrganization,reconcileOrganization} from './panel-organization.js';
+import {defaultOrganization,organizationLimit,parseOrganization,reconcileOrganization} from './panel-organization.js';
 
 export async function retryStyleLock(write) {
   for (let delay = 125; delay <= 4000; delay *= 2) {
@@ -19,9 +19,18 @@ export function runStyleCommand(api, command, scope, locks) {
       reject(Error('O editor não disponibilizou o bloqueio dos estilos.'));
       return;
     }
-    const timer = setTimeout(() => reject(Error('O editor não confirmou a alteração de estilos.')), 15000);
+    let expired = false;
+    const timeout = 'O editor não confirmou a alteração de estilos.';
+    const timer = setTimeout(() => {
+      expired = true;
+      reject(Error(timeout));
+    }, 15000);
     try {
-      document.RunStyleCommand(() => command(api, scope, true), result => {
+      document.RunStyleCommand(() => {
+        if (expired) return {error: timeout};
+        clearTimeout(timer);
+        return command(api, scope, true);
+      }, result => {
         clearTimeout(timer);
         if (!result || result.error) reject(Error(result?.error || 'O editor não retornou os dados.'));
         else resolve(result);
@@ -119,9 +128,9 @@ export function prepareStyleOrganization(api, name, changes = {}) {
     else updated.paragraph.outlineLvl = outline.OutlineLvl;
   }
   const after = panelStyles({ ...data, styles: data.styles.map(style => style === target ? updated : style) });
-  const next = reconcileOrganization(organization, before, after);
+  const next = reconcileOrganization(organization, before, after, target.id);
   if (raw === null && next === organization) return null;
   const serialized = JSON.stringify(next);
-  if (serialized.length > 262144) throw Error('A organização dos estilos excede o limite de gravação.');
+  if (serialized.length > organizationLimit) throw Error('A organização dos estilos excede o limite de gravação.');
   return { before: raw, after: serialized };
 }
