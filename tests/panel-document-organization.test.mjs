@@ -30,8 +30,8 @@ test('the first change of outline level prepares persisted positions for a DOCX 
   GetDefaultParaPr: () => ({ToJSON: () => '{}'}),
   GetAllStyles: () => [style],
  })};
- assert.equal(prepareStyleOrganization(api, {bold:true}), null);
- const plan = prepareStyleOrganization(api, {paragraphNative:{OutlineLvl:0}});
+ assert.equal(prepareStyleOrganization(api, 'Meu estilo', {bold:true}), null);
+ const plan = prepareStyleOrganization(api, 'Meu estilo', {paragraphNative:{OutlineLvl:0}});
  assert.equal(plan?.before, null);
  const reopened = JSON.parse(plan.after);
  const catalog = [{id:'p', type:'paragraph', name:'Meu estilo', outlineLevel:1}];
@@ -138,4 +138,23 @@ test('the SDK applies queued coedits and writes within the native lock callback'
  editor.RunStyleCommand(() => {}, () => {}, {styles:true});
  assert.equal(selection.type,13);
  assert.equal(selection.data,null);
+});
+
+test('a first rename preserves the order of a catalog with 1,000 styles without storing every group assignment', async () => {
+ const {prepareStyleOrganization} = await import('../extensions/style-editor/ui/src/panel-organization-storage.js');
+ const catalog = Array.from({length:1000},(_,index)=>({
+  id:'fixture-'+index, type:'paragraph', name:'Estilo '+String(index).padStart(4,'0')+' '+ 'a'.repeat(60),
+ }));
+ const api = {GetDocument:()=>({
+  GetCustomProperties:()=>({Get:()=>null}),
+  GetDefaultParaPr:()=>({ToJSON:()=>'{}'}),
+  GetAllStyles:()=>catalog.map(style=>({GetName:()=>style.name,GetType:()=>style.type,ToJSON:()=>JSON.stringify({styleId:style.id})})),
+ })};
+ const plan = prepareStyleOrganization(api,catalog[500].name,{name:'Zulu'});
+ const saved = JSON.parse(plan.after);
+ const renamed = catalog.map(style=>style.id==='fixture-500'?{...style,name:'Zulu'}:style);
+ const group = displayStyles(renamed,saved,'').groups.find(group=>group.id==='other');
+ assert.equal(group.styles[500].name,'Zulu');
+ assert.deepEqual(Object.keys(saved.overrides),[]);
+ assert.ok(plan.after.length<262144);
 });

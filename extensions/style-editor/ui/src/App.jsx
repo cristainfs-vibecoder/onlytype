@@ -253,7 +253,7 @@ function App({ initial }) {
     try {
       const scope = scopeFor(snapshot, pendingChanges(), editingType);
       const api = window.parent.AscBuilder.Word.Api;
-      const organization = prepareStyleOrganization(api, scope.styleChanges, creatingStyle);
+      const organization = prepareStyleOrganization(api, scope.styleName, scope.styleChanges);
       const changesOrganization = Boolean(organization && (organization.before !== organization.after || 'name' in (scope.styleChanges || {})));
       if (changesOrganization) scope.stylePanelOrganization = organization;
       const command = creatingStyle ? window.createStyle : window.writeStyle;

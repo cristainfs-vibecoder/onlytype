@@ -13,7 +13,7 @@ function fixture(){
  class Props{put_Pos(){}put_NumRestart(){}put_NumFormat(){}put_NumStart(){}}
  runInNewContext(engine,{CDocument,Asc:{CAscFootnotePr:Props},AscWord:{CRunText:Text,CRunSpace:Space,CRunTab:Tab},CParaTabs:Tabs,CParaTab:ParaTab,tab_Left:0,para_FootnoteRef:64,para_EndnoteRef:74,para_Space:2,para_Tab:21,AscCommon:{changestype_Document_SectPr:12,changestype_CustomPr:81,changestype_2_AdditionalTypes:6,changestype_2_ElementsArray_and_Type:5},AscDFH:{historydescription_Document_SetFootnotePr:1},changestype_Paragraph_Content:1,changestype_None:0,changestype_2_ElementsArray_and_Type:2});
  const section={},other={},notes=[],endnotes=[],d=new CDocument();let actions=0,locked=false;
- Object.assign(d,{CustomProperties:{getAllProperties:()=>[],AddProperty(){}},IsSelectionLocked:()=>locked,GetCurrentSectionPr:()=>section,GetLocalNoteBounds:()=>({widthMm:100,markWidthMm:2}),GetFootnotesList:()=>notes,GetEndnotesList:()=>endnotes,StartAction(){actions++;},FinalizeAction(){},Recalculate(){},private_SetFootnotePr(){},private_SetEndnotePr(){}});
+ Object.assign(d,{CustomProperties:{getAllProperties:()=>[],AddProperty(){}},IsSelectionLocked:(type,additional,fast,ignore,callback)=>callback(locked),CollaborativeEditing:{Have_OtherChanges:()=>false},GetCurrentSectionPr:()=>section,GetLocalNoteBounds:()=>({widthMm:100,markWidthMm:2}),GetFootnotesList:()=>notes,GetEndnotesList:()=>endnotes,StartAction(){actions++;},FinalizeAction(){},Recalculate(){},private_SetFootnotePr(){},private_SetEndnotePr(){}});
  function note(parts=[' ', 'Linked text'],sect=section,custom){
   const runs=parts.map(text=>({Content:Array.from(text,c=>c===' '?new Space():c==='\t'?new Tab():new Text(c.codePointAt(0))),RemoveFromContent(i,n){this.Content.splice(i,n);},AddToContent(i,v){this.Content.splice(i,0,v);}}));
   const mark=custom?Array.from(custom,c=>new Text(c.codePointAt(0))):[{Type:64,GetCodePoint:()=>0}];runs.unshift({Content:mark,RemoveFromContent(i,n){this.Content.splice(i,n);},AddToContent(i,v){this.Content.splice(i,0,v);}});
@@ -23,52 +23,52 @@ function fixture(){
  const apply=(patch={})=>d.ApplyLocalNoteSettings({footnote:{format:0,start:1,restart:0,position:0,punctuation:'',spacing:'tab',tabMm:8.4666666667,applyToAll:true,...patch}},'footnote',false);
  return{d,notes,endnotes,note,apply,other,actions:()=>actions,setLocked:v=>locked=v};
 }
-test('Apply replaces existing spaces across runs with a native tab and preserves note text runs',()=>{
+test('Apply replaces existing spaces across runs with a native tab and preserves note text runs',async()=>{
  const f=fixture(),a=f.note([' ','  ','Linked text']),text=a.runs.at(-1),items=[...text.Content];
- f.apply();assert.equal(a.text(),'#\tLinked text');assert.deepEqual(text.Content,items);assert.equal(a.runs.at(-1),text);
- assert.deepEqual(a.p.tabs.Tabs.map(t=>t.Pos),[40,8.4666666667]);f.apply();assert.equal(a.text(),'#\tLinked text');assert.equal(f.actions(),2);
+ await f.apply();assert.equal(a.text(),'#\tLinked text');assert.deepEqual(text.Content,items);assert.equal(a.runs.at(-1),text);
+ assert.deepEqual(a.p.tabs.Tabs.map(t=>t.Pos),[40,8.4666666667]);await f.apply();assert.equal(a.text(),'#\tLinked text');assert.equal(f.actions(),2);
 });
-test('current-section apply preserves notes referenced in another section and the other class',()=>{
+test('current-section apply preserves notes referenced in another section and the other class',async()=>{
  const f=fixture(),a=f.note(),b=f.note([' ','Other'],f.other);f.d.SectionsInfo={GetFirstParagraph:()=>({AddToContent(){}}),Find:()=>0};f.d.BookmarksManager={GetNewBookmarkId:()=>1};
  // Existing scoped entry avoids creating a bookmark in this content-focused test.
  f.d.CustomProperties.getAllProperties=()=>[{name:'ONLYOFFICE.LocalNoteSeparators.v1',asc_getValue:()=>JSON.stringify({version:1,footnote:{sections:[{anchor:'scope',value:{punctuation:'',spacing:'space',tabMm:7.5}}]},endnote:{sections:[]}})}];
  f.d.BookmarksManager.GetBookmarkByName=()=>[{GetParagraph:()=>({})}];f.d.SectionsInfo.GetSectPrByElement=()=>f.d.GetCurrentSectionPr();
- f.apply({applyToAll:false});assert.equal(a.text(),'#\tLinked text');assert.equal(b.text(),'# Other');
+ await f.apply({applyToAll:false});assert.equal(a.text(),'#\tLinked text');assert.equal(b.text(),'# Other');
 });
-test('custom marker remains intact; repeated punctuation changes do not duplicate the separator',()=>{
- const f=fixture(),a=f.note(['. ','Text'],'unused','†‡');f.apply({punctuation:')'});assert.equal(a.text(),'†‡)\tText');f.apply({punctuation:'-'});assert.equal(a.text(),'†‡-\tText');f.apply({punctuation:'',spacing:'none'});assert.equal(a.text(),'†‡Text');
+test('custom marker remains intact; repeated punctuation changes do not duplicate the separator',async()=>{
+ const f=fixture(),a=f.note(['. ','Text'],'unused','†‡');await f.apply({punctuation:')'});assert.equal(a.text(),'†‡)\tText');await f.apply({punctuation:'-'});assert.equal(a.text(),'†‡-\tText');await f.apply({punctuation:'',spacing:'none'});assert.equal(a.text(),'†‡Text');
 });
-test('a leading text hyphen without separating whitespace remains part of the note',()=>{
- const f=fixture(),a=f.note(['-item']);f.apply();assert.equal(a.text(),'#\t-item');
+test('a leading text hyphen without separating whitespace remains part of the note',async()=>{
+ const f=fixture(),a=f.note(['-item']);await f.apply();assert.equal(a.text(),'#\t-item');
 });
-test('imported customMarkFollows uses the literal marker after the body reference',()=>{
+test('imported customMarkFollows uses the literal marker after the body reference',async()=>{
  const f=fixture(),a=f.note([' ','Text'],undefined,'†‡'),bodyRun={Content:[{GetCodePoint:()=>8224},{GetCodePoint:()=>8225}]};
  const ref={CustomMark:true};ref.Run={GetParagraph:()=>({CheckRunContent(fn){if(!fn({Content:[ref]},0,1))fn(bodyRun,0,2);}})};a.n.GetRef=()=>ref;
- f.apply();assert.equal(a.text(),'†‡\tText');
+ await f.apply();assert.equal(a.text(),'†‡\tText');
 });
-test('locked notes cannot be changed or start a partial history action',()=>{
- const f=fixture(),a=f.note();f.setLocked(true);assert.equal(f.apply(),false);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
+test('locked notes cannot be changed or start a partial history action',async()=>{
+ const f=fixture(),a=f.note();f.setLocked(true);assert.equal(await f.apply(),false);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
 });
-test('endnote Apply leaves footnotes intact',()=>{
+test('endnote Apply leaves footnotes intact',async()=>{
  const f=fixture(),foot=f.note(),end=f.note();f.notes.pop();f.endnotes.push(end.n);end.runs[0].Content[0].Type=74;
- f.d.ApplyLocalNoteSettings({endnote:{format:0,start:1,restart:0,position:0,punctuation:'.',spacing:'tab',tabMm:9,applyToAll:true}},'endnote',false);
+ await f.d.ApplyLocalNoteSettings({endnote:{format:0,start:1,restart:0,position:0,punctuation:'.',spacing:'tab',tabMm:9,applyToAll:true}},'endnote',false);
  assert.equal(foot.text(),'# Linked text');assert.equal(end.runs[1].Content.length,0);assert.equal(end.runs[0].Content[1].GetCodePoint(),46);assert.equal(end.runs[0].Content[2].Type,21);
 });
-test('an unidentified mark aborts before touching any existing note',()=>{
+test('an unidentified mark aborts before touching any existing note',async()=>{
  const f=fixture(),a=f.note(),b=f.note();b.runs[0].Content=[];
- assert.throws(()=>f.apply(),/identificar|identificável/);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
+ await assert.rejects(f.apply(),/identificar|identificável/);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
 });
 
-test('endnote Apply acquires the section, custom property and paragraph locks together', () => {
+test('endnote Apply acquires the section, custom property and paragraph locks together', async () => {
  const f = fixture(), end = f.note();
  f.notes.pop(); f.endnotes.push(end.n); end.runs[0].Content[0].Type = 74;
  const checks = [];
- f.d.IsSelectionLocked = (type, additional) => {
+ f.d.IsSelectionLocked = (type, additional, fast, ignore, callback) => {
   checks.push({type, additional});
   // The first successful request sets the global lock pending coeditor approval.
-  return checks.length > 1;
+  callback(checks.length > 1);
  };
- const applied = f.d.ApplyLocalNoteSettings({endnote:{format:0,start:1,restart:0,position:0,punctuation:'',spacing:'tab',tabMm:9,applyToAll:true}},'endnote',false);
+ const applied = await f.d.ApplyLocalNoteSettings({endnote:{format:0,start:1,restart:0,position:0,punctuation:'',spacing:'tab',tabMm:9,applyToAll:true}},'endnote',false);
  assert.equal(applied, true);
  assert.equal(checks.length, 1);
  assert.equal(checks[0].type, 12);
@@ -78,4 +78,38 @@ test('endnote Apply acquires the section, custom property and paragraph locks to
  assert.equal(paragraphs.Type, 5);
  assert.equal(paragraphs.Elements[0], end.p);
  assert.equal(end.runs[0].Content[1].Type, 21);
+});
+
+test('a rejected server lock leaves the note and its history unchanged', async () => {
+ const f = fixture(), note = f.note();
+ let reply;
+ f.d.IsSelectionLocked = (type, additional, fast, ignore, callback) => {reply = callback; return false;};
+ const pending = f.apply();
+ assert.equal(f.actions(),0);
+ assert.equal(note.text(),'# Linked text');
+ assert.equal(typeof reply,'function');
+ reply(true);
+ assert.equal(await pending,false);
+ assert.equal(f.actions(),0);
+});
+
+test('a granted note lock uses the latest separator settings from the other editor', async () => {
+ const f = fixture();
+ const old = {version:1,footnote:{sections:[]},endnote:{sections:[]}};
+ const newer = {...old,endnote:{sections:[],document:{punctuation:')',spacing:'tab',tabMm:12}}};
+ let state = old, reply;
+ f.d.CustomProperties.getAllProperties = () => [{name:'ONLYOFFICE.LocalNoteSeparators.v1',asc_getValue:()=>JSON.stringify(state)}];
+ f.d.CustomProperties.AddProperty = (name,type,value) => {state = JSON.parse(value);};
+ f.d.CollaborativeEditing = {
+  Have_OtherChanges: () => state === old,
+  Apply_Changes: callback => {state = newer; callback();},
+ };
+ f.d.IsSelectionLocked = (type,additional,fast,ignore,callback) => {reply = callback; return false;};
+ const pending = f.apply();
+ assert.equal(f.actions(),0);
+ reply(false);
+ assert.equal(await pending,true);
+ assert.deepEqual(state.endnote,newer.endnote);
+ assert.equal(state.footnote.document.spacing,'tab');
+ assert.equal(f.actions(),1);
 });

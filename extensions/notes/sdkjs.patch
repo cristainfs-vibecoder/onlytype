@@ -172,7 +172,7 @@
  	return this.SectionsInfo.GetSectPrByElement(paragraph);
  };
  CDocument.prototype.controller_AddContentControl = function(nContentControlType)
-@@ -29531,3 +29541,183 @@
+@@ -29531,3 +29541,212 @@
  window['AscCommon'].Y_Bottom_Margin = Y_Bottom_Margin;
  window['AscCommon'].Y_Top_Margin = Y_Top_Margin;
  window['AscCommon'].selectionflag_Common = selectionflag_Common;
@@ -283,8 +283,8 @@
 +        for (var i = 0; i < string.length; i++) width += g_oTextMeasurer.Measure(string.charAt(i)).Width;
 +        return {widthMm: section.GetContentFrameWidth(), markWidthMm: width};
 +    };
-+    CDocument.prototype.ApplyLocalNoteSettings = function(settings, active, insert) {
-+        if (insert && ((this.GetDocPosType() !== docpostype_Content && this.GetDocPosType() !== (active === 'endnote' ? docpostype_Endnotes : docpostype_Footnotes)) || this.GetSelectedElementsInfo().GetMath())) return false;
++    function prepareNoteSettings(settings, active, insert) {
++        if (insert && ((this.GetDocPosType() !== docpostype_Content && this.GetDocPosType() !== (active === 'endnote' ? docpostype_Endnotes : docpostype_Footnotes)) || this.GetSelectedElementsInfo().GetMath())) return null;
 +        var section = this.GetCurrentSectionPr(), state = read(this), names = ['footnote', 'endnote'], plans = {}, entries = {};
 +        var anchorParagraph, paragraphs = [];
 +        for (var i = 0; i < names.length; i++) {
@@ -312,12 +312,42 @@
 +            }
 +        }
 +        for (var i = 0; i < names.length; i++) for (var j = 0; j < (plans[names[i]] || []).length; j++) paragraphs.push(plans[names[i]][j].paragraph);
-+        // Coediting requests all affected locks together, before one history action.
-+        var types = [AscCommon.changestype_CustomPr];
-+        if (insert) types.push(changestype_Paragraph_Content);
-+        var additional = [{Type: AscCommon.changestype_2_AdditionalTypes, Types: types}];
-+        if (paragraphs.length) additional.push({Type: AscCommon.changestype_2_ElementsArray_and_Type, Elements: paragraphs, CheckType: changestype_Paragraph_Content});
-+        if (this.IsSelectionLocked(AscCommon.changestype_Document_SectPr, additional)) return false;
++        return {section: section, state: state, names: names, plans: plans, entries: entries, anchorParagraph: anchorParagraph, paragraphs: paragraphs};
++    }
++    CDocument.prototype.ApplyLocalNoteSettings = function(settings, active, insert) {
++        var doc = this;
++        return new Promise(function(resolve, reject) {
++            var plan = prepareNoteSettings.call(doc, settings, active, insert);
++            if (!plan) { resolve(false); return; }
++            var types = [AscCommon.changestype_CustomPr];
++            if (insert) types.push(changestype_Paragraph_Content);
++            var additional = [{Type: AscCommon.changestype_2_AdditionalTypes, Types: types}];
++            if (plan.paragraphs.length) additional.push({Type: AscCommon.changestype_2_ElementsArray_and_Type, Elements: plan.paragraphs, CheckType: changestype_Paragraph_Content});
++            doc.IsSelectionLocked(AscCommon.changestype_Document_SectPr, additional, false, false, function(locked) {
++                if (locked) { resolve(false); return; }
++
++                var collaborative = doc.CollaborativeEditing;
++                function apply() {
++                    try {
++                        var current = prepareNoteSettings.call(doc, settings, active, insert);
++                        var checked = new Set(plan.paragraphs);
++                        if (!current || current.section !== plan.section || current.paragraphs.some(function(paragraph) {
++                            return !checked.has(paragraph);
++                        })) { resolve(false); return; }
++                        applyNoteSettings.call(doc, settings, active, insert, current);
++                        resolve(true);
++                    } catch (error) { reject(error); }
++                }
++                try {
++                    // Merge accepted peer changes before replacing the shared property.
++                    if (collaborative.Have_OtherChanges()) collaborative.Apply_Changes(apply);
++                    else apply();
++                } catch (error) { reject(error); }
++            });
++        });
++    };
++    function applyNoteSettings(settings, active, insert, plan) {
++        var names = plan.names, state = plan.state;
 +        this.StartAction(AscDFH.historydescription_Document_SetFootnotePr);
 +        try {
 +            for (var i = 0; i < names.length; i++) {
@@ -328,16 +358,16 @@
 +                props.put_NumRestart(value.restart);
 +                if (value.format !== 'custom') { props.put_NumFormat(value.format); props.put_NumStart(value.start); }
 +                if (name === 'endnote') this.private_SetEndnotePr(props, value.applyToAll); else this.private_SetFootnotePr(props, value.applyToAll);
-+                for (var j = 0; j < (plans[name] || []).length; j++) replaceSeparator(plans[name][j], value);
++                for (var j = 0; j < (plan.plans[name] || []).length; j++) replaceSeparator(plan.plans[name][j], value);
 +                var separator = {punctuation: value.punctuation, spacing: value.spacing, tabMm: value.tabMm};
 +                if (value.applyToAll) { state[name].document = separator; state[name].sections = []; }
 +                else {
-+                    var entry = entries[name];
++                    var entry = plan.entries[name];
 +                    if (!entry) {
 +                        var anchor = '_LocalNote_' + AscCommon.CreateGUID().replace(/[^a-zA-Z0-9]/g, '').slice(0, 28);
 +                        var id = this.BookmarksManager.GetNewBookmarkId();
-+                        anchorParagraph.AddToContent(0, new AscWord.CParagraphBookmark(false, id, anchor));
-+                        anchorParagraph.AddToContent(0, new AscWord.CParagraphBookmark(true, id, anchor));
++                        plan.anchorParagraph.AddToContent(0, new AscWord.CParagraphBookmark(false, id, anchor));
++                        plan.anchorParagraph.AddToContent(0, new AscWord.CParagraphBookmark(true, id, anchor));
 +                        entry = {anchor: anchor}; state[name].sections.push(entry);
 +                    }
 +                    entry.value = separator;
@@ -350,8 +380,7 @@
 +            }
 +            this.Recalculate();
 +        } finally { this.FinalizeAction(); }
-+        return true;
-+    };
++    }
 +    CDocument.prototype['GetLocalNotePreferences'] = CDocument.prototype.GetLocalNotePreferences;
 +    CDocument.prototype['GetLocalNoteBounds'] = CDocument.prototype.GetLocalNoteBounds;
 +    CDocument.prototype['ApplyLocalNoteSettings'] = CDocument.prototype.ApplyLocalNoteSettings;

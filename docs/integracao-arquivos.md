@@ -1264,3 +1264,13 @@ As gravações do Advanced bloqueiam o catálogo de estilos e incorporam as alte
 A organização do painel é gravada na mesma ação que altera o estilo quando a posição pode mudar. O painel usa as chaves da organização já gravada ao reconciliar uma renomeação. Com nível estrutural 1, o estilo fictício conservou o grupo Outros ao renomear, desfazer, refazer e salvar.
 
 A suíte completa local registrou 988 aprovações em 990 testes. As duas falhas também ocorrem na `main`, em simulações dos controles de fonte. A simulação compartilhada da grade e do editor voltou a executar após incluir a dependência de compatibilidade que faltava na fixture. A validação integrada e a reversão do conjunto do SDK foram realizadas na instância de testes.
+
+#### Correções após a revisão do PR #35
+
+O diálogo de notas aguarda a resposta do bloqueio nativo. Se a solicitação for recusada, mantém a janela aberta e conserva o rascunho. Quando o bloqueio é concedido, o motor incorpora alterações remotas pendentes e verifica se a seção e os parágrafos continuam cobertos antes de alterar a propriedade compartilhada. O conjunto de teste usou SDK `9f2004b5373e`, diálogo de notas `dc853b7ced682f32` e painel `eff40008b51fb3fa`.
+
+Em coedição estrita, a alteração de fim foi aceita e a de rodapé recebeu um aviso, com a pontuação ainda disponível no diálogo. Depois de carregar a versão salva, a reaplicação do rodapé conservou a tabulação de 23,26 pt nas duas notas de fim. O XML do DOCX fictício confirmou as duas tabulações nativas de 465 twips e o texto original das notas.
+
+A edição de estilos compara o catálogo anterior com o resultado previsto de renomear, trocar a base ou mudar o nível estrutural. A organização grava os grupos e ordens que precisam ser preservados nessa edição. No mesmo DOCX fictício com 1.000 estilos personalizados, a primeira renomeação preservou a primeira posição no grupo Outros ao desfazer, refazer e reabrir. A organização gravada ocupou 121.018 caracteres.
+
+A suíte local registrou 991 aprovações em 993 testes, com as mesmas duas falhas preexistentes nas simulações de fonte. A instalação e a reversão foram conferidas na instância de testes.

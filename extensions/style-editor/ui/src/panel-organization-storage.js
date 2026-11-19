@@ -1,5 +1,5 @@
 import {panelStyles} from './panel-model.js';
-import {defaultOrganization,parseOrganization,organizationForStyleEdit} from './panel-organization.js';
+import {defaultOrganization,parseOrganization,reconcileOrganization} from './panel-organization.js';
 
 export async function retryStyleLock(write) {
   for (let delay = 125; delay <= 4000; delay *= 2) {
@@ -97,17 +97,31 @@ export function createOrganizationStore({legacy,read,write,onChange=()=>{},onErr
   return {load,update,present,get message(){return message;},get value(){return value;},idle:()=>queue};
 }
 
-export function prepareStyleOrganization(api, changes = {}, creating = false) {
+export function prepareStyleOrganization(api, name, changes = {}) {
+  const outline = changes.paragraphNative;
+  if (!name || !('name' in changes || 'base' in changes || Object.hasOwn(outline || {}, 'OutlineLvl'))) return null;
   const document = api.GetDocument();
   const raw = document.GetCustomProperties().Get('Scopel.StylePanel.Organization');
-  if (raw === null && (creating || !('name' in changes || 'base' in changes || Object.hasOwn(changes.paragraphNative || {}, 'OutlineLvl')))) return null;
   let organization;
   try { organization = raw === null ? defaultOrganization() : parseOrganization(raw); } catch { return null; }
   const data = { defaults: { text: {}, paragraph: JSON.parse(document.GetDefaultParaPr().ToJSON()) }, styles: document.GetAllStyles().map(style => {
     const definition = JSON.parse(style.ToJSON());
     return { id: definition.styleId, name: style.GetName(), type: style.GetType() === 'run' ? 'character' : style.GetType(), base: definition.basedOn, hidden: definition.hidden, text: {}, paragraph: definition.pPr || {} };
   }).filter(style => !style.hidden && ['paragraph', 'character', 'numbering', 'table'].includes(style.type)) };
-  const after = JSON.stringify(organizationForStyleEdit(organization, panelStyles(data)));
-  if (after.length > 262144) throw Error('A organização dos estilos excede o limite de gravação.');
-  return { before: raw, after };
+  const target = data.styles.find(style => style.name === name);
+  if (!target) return null;
+  const before = panelStyles(data);
+  const updated = { ...target, paragraph: { ...target.paragraph } };
+  if (typeof changes.name === 'string' && changes.name.trim()) updated.name = changes.name.trim();
+  if ('base' in changes) updated.base = data.styles.find(style => style.name === changes.base)?.id;
+  if (outline && 'OutlineLvl' in outline) {
+    if (outline.OutlineLvl === null) delete updated.paragraph.outlineLvl;
+    else updated.paragraph.outlineLvl = outline.OutlineLvl;
+  }
+  const after = panelStyles({ ...data, styles: data.styles.map(style => style === target ? updated : style) });
+  const next = reconcileOrganization(organization, before, after);
+  if (raw === null && next === organization) return null;
+  const serialized = JSON.stringify(next);
+  if (serialized.length > 262144) throw Error('A organização dos estilos excede o limite de gravação.');
+  return { before: raw, after: serialized };
 }
