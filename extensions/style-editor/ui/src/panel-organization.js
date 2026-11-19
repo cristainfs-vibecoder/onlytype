@@ -86,11 +86,18 @@ export function reconcileOrganization(organization, previous, next) {
     const key = styleKey(style), renamed = byId.get(style.id);
     return [key, byKey.has(key) ? key : renamed?.type === style.type ? styleKey(renamed) : key];
   }));
+  const previousKeys = new Map([...migrated].filter(([before, after]) => before !== after).map(([before, after]) => [after, before]));
   const remap = key => migrated.get(key) || key;
-  const orders = Object.fromEntries(Object.entries(organization.orders).map(([id, keys]) => [id, keys.map(remap)]));
-  const overrides = Object.fromEntries(Object.entries(organization.overrides).map(([key, group]) => [remap(key), group]));
-  let result = { ...organization, orders, overrides };
-  const oldGroups = displayStyles(previous, { ...organization, view: 'groups' }, '').groups;
+  const remapOrganization = map => ({
+    ...organization,
+    orders: Object.fromEntries(Object.entries(organization.orders).map(([id, keys]) => [id, keys.map(map)])),
+    overrides: Object.fromEntries(Object.entries(organization.overrides).map(([key, group]) => [map(key), group])),
+  });
+  // The native rename may already have stored the new key before the catalog refresh.
+  const before = previousKeys.size ? remapOrganization(key => previousKeys.get(key) || key) : organization;
+  const result = remapOrganization(remap);
+  const { orders, overrides } = result;
+  const oldGroups = displayStyles(previous, { ...before, view: 'groups' }, '').groups;
   const nativeById = new Map(next.map(style => [style.id, style]));
   for (const group of oldGroups) for (const style of group.styles) {
     const key = remap(styleKey(style)), current = byKey.get(key);
@@ -109,7 +116,7 @@ export function reconcileOrganization(organization, previous, next) {
   };
   const newGroups = displayStyles(next, { ...result, view: 'groups' }, '').groups;
   for (const group of oldGroups) saveIfChanged(group.id, group.styles.map(styleKey), newGroups.find(item => item.id === group.id).styles.map(styleKey));
-  saveIfChanged('_original', sorted(previous, { ...organization, sort: 'original' }, '_all').map(styleKey), sorted(next, { ...result, sort: 'original' }, '_all').map(styleKey));
+  saveIfChanged('_original', sorted(previous, { ...before, sort: 'original' }, '_all').map(styleKey), sorted(next, { ...result, sort: 'original' }, '_all').map(styleKey));
   return JSON.stringify(result) === JSON.stringify(organization) ? organization : result;
 }
 
