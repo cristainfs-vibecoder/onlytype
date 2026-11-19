@@ -3,12 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { Menu, Tooltip } from '@base-ui/react';
 import { CheckmarkRegular, ChevronRightRegular, FolderAddRegular, MoreHorizontalRegular, SearchRegular, TableRegular, TextCaseTitleRegular, TextNumberListLtrRegular, TextParagraphRegular } from '@fluentui/react-icons';
 import { IconButton } from './shared/components/ui.jsx';
-import { createOrganizationStore } from './panel-organization-storage.js';
+import { createOrganizationStore, runStyleCommand } from './panel-organization-storage.js';
 import { panelStyles } from './panel-model.js';
 import { canEditStyles, styleMenuActions } from './native-style-menu.js';
 import { readStyleData } from './read-style-data.js';
 import { installPanelHeader } from './panel-header.js';
-import { createGroup, defaultOrganization, displayStyles, organizationForStyleEdit, parseOrganization, moveGroup, moveStyle, reconcileOrganization, renameGroup, styleKey } from './panel-organization.js';
+import { createGroup, defaultOrganization, displayStyles, organizationForStyleEdit, organizationLimit, parseOrganization, moveGroup, moveStyle, reconcileOrganization, renameGroup, styleKey } from './panel-organization.js';
 import './shared/lib/focus-modality.js';
 import './tokens.css';
 import './controls.css';
@@ -107,17 +107,23 @@ function StylePanel() {
       read: () => readStyleData(window.parent, window.readPanelOrganization).organization,
       write: (serialized, options) => {
         if (!canEditStyles(window.parent)) throw Error('O arquivo não permite gravar a organização neste momento.');
-        const snapshot = organizationForStyleEdit(parseOrganization(serialized), lastCatalog.current);
-        return request(window.writePanelOrganization, { panelOrganization: JSON.stringify(snapshot), panelOrganizationOnlyIfMissing: options?.onlyIfMissing === true });
+        const api = window.parent.AscBuilder?.Word?.Api;
+        const snapshot = JSON.stringify(organizationForStyleEdit(parseOrganization(serialized), lastCatalog.current));
+        return runStyleCommand(api, window.writePanelOrganization, { panelOrganization: snapshot.length <= organizationLimit ? snapshot : serialized, panelOrganizationOnlyIfMissing: options.onlyIfMissing, panelOrganizationPrevious: options.previous }, { organization: true });
       },
       onChange: next => { organizationRef.current = next; setOrganization(next); },
       onError: setMessage,
     });
   }
-  const updateOrganization = transform => {
-    organizationStore.current.update(transform);
+  const updateOrganization = transform => organizationStore.current.update(transform);
+  const toggleGroup = id => {
+    const collapse = !organizationRef.current.closed.includes(id);
+    updateOrganization(value => {
+      const closed = value.closed.filter(item => item !== id);
+      if (collapse) closed.push(id);
+      return { ...value, closed };
+    });
   };
-  const toggleGroup = id => updateOrganization(value => ({ ...value, closed: value.closed.includes(id) ? value.closed.filter(item => item !== id) : [...value.closed, id] }));
   const startPointer = (event, kind, key) => {
     if (busy || query || event.target.closest('.icon-button, .sp-group-options, input, select')) return;
     pointerDrag.current?.begin(event.nativeEvent, { kind, key, element: event.currentTarget });
@@ -139,9 +145,15 @@ function StylePanel() {
       controller.destroy(); pointerDrag.current = null;
     };
   }, []);
-  const addGroup = () => {
-    try { updateOrganization(value => createGroup(value, groupName)); setCreating(false); setGroupName(''); setMessage(''); }
-    catch (error) { setMessage(error.message); }
+  const addGroup = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (await updateOrganization(value => createGroup(value, groupName))) {
+        setCreating(false);
+        setGroupName('');
+      }
+    } finally { setBusy(false); }
   };
 
   useEffect(() => {
@@ -332,7 +344,7 @@ function StylePanel() {
   return <Tooltip.Provider delay={500}><section ref={panel} className="sp-panel" aria-label="Estilos">
     <div className="sp-search"><SearchRegular aria-hidden="true" /><input className="sd-text-input" type="search" aria-label="Buscar estilos" placeholder="Buscar estilos" value={query} onChange={event => setQuery(event.target.value)} /></div>
     <div className="sp-view"><div className="sp-segment" role="group" aria-label="Visualização"><button type="button" aria-pressed={organization.view === 'groups'} onClick={() => updateOrganization(value => ({ ...value, view: 'groups' }))}>Grupos</button><button type="button" aria-pressed={organization.view === 'list'} onClick={() => { setCreating(false); setMessage(''); updateOrganization(value => ({ ...value, view: 'list' })); }}>Lista</button></div>{organization.view === 'list' && <select aria-label="Ordenar estilos" value={organization.sort} onChange={event => updateOrganization(value => ({ ...value, sort: event.target.value }))}><option value="az">Nome A–Z</option><option value="za">Nome Z–A</option><option value="original">Ordem original</option><option value="manual">Minha ordem</option></select>}{organization.view === 'groups' && <Tooltip.Root><Tooltip.Trigger render={<IconButton label="Criar grupo" />} onClick={() => { setCreating(true); setGroupName(''); setMessage(''); }}><FolderAddRegular aria-hidden="true" /></Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner sideOffset={6} className="sp-tooltip-positioner"><Tooltip.Popup className="sp-tooltip">Criar grupo</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root>}</div>
-    {creating && organization.view === 'groups' && <section className="sp-create-form" aria-label="Criar grupo"><label>Nome do grupo<input autoFocus className="sd-text-input" maxLength={60} value={groupName} onChange={event => setGroupName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addGroup(); } if (event.key === 'Escape') { setCreating(false); setMessage(''); } }} /></label><div><button type="button" onClick={() => { setCreating(false); setMessage(''); }}>Cancelar</button><button type="button" onClick={addGroup}>Criar</button></div></section>}
+    {creating && organization.view === 'groups' && <section className="sp-create-form" aria-label="Criar grupo"><label>Nome do grupo<input autoFocus disabled={busy} className="sd-text-input" maxLength={60} value={groupName} onChange={event => setGroupName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addGroup(); } if (event.key === 'Escape') { setCreating(false); setMessage(''); } }} /></label><div><button type="button" disabled={busy} onClick={() => { setCreating(false); setMessage(''); }}>Cancelar</button><button type="button" disabled={busy} onClick={addGroup}>Criar</button></div></section>}
     {message && <p className="sp-message" role="alert">{message}</p>}
     <div ref={list} className="sp-list" role="region" aria-label="Estilos disponíveis" aria-busy={busy} data-group-id={organization.view === 'list' ? '_all' : undefined}>
       {organization.view === 'list' ? <ul className="sp-flat-list">{display.list.map(styleRow)}</ul> : display.groups.map(group => <section key={group.id} className="sp-group" data-group-id={group.id}>

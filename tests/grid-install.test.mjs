@@ -184,7 +184,7 @@ test('a verified native gzip recovers a patched JS even if its plain backup is c
 
 test('grid and style installers serialize shared cache changes across both extensions', async context => {
   const setup = await fixture(context);
-  for (const file of ['scripts/style-editor.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs']) {
+  for (const file of ['scripts/style-editor.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs', 'extensions/style-editor/native-font-compat.mjs']) {
     await mkdir(dirname(join(setup.root, file)), { recursive: true });
     await cp(new URL(`../${file}`, import.meta.url), join(setup.root, file));
   }

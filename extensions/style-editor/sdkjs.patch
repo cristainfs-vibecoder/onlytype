@@ -12,6 +12,49 @@ diff --git a/word/apiBuilder.js b/word/apiBuilder.js
  		});
  
  		return aApiStyles;
+@@ -10720,6 +10720,42 @@
+ 	 */
+ 	ApiDocument.prototype.GetCustomProperties = function () {
+ 		return new ApiCustomProperties(this.Document.CustomProperties);
++	};
++	// Coedit autosave releases an unused lock. Apply the command in the same
++	// callback that grants it, after applying any changes received from peers.
++	ApiDocument.prototype["RunStyleCommand"] = function (command, callback, locks) {
++		let doc = this.Document;
++		let collaborative = doc.CollaborativeEditing;
++		if (!collaborative.canSendChanges()) {
++			callback({locked: true});
++			return;
++		}
++		let type = locks.styles ? AscCommon.changestype_Document_Styles : AscCommon.changestype_CustomPr;
++		let additional = locks.styles && locks.organization ?
++			{Type: AscCommon.changestype_2_AdditionalTypes, Types: [AscCommon.changestype_CustomPr]} : null;
++		doc.IsSelectionLocked(type, additional, false, false, function(locked) {
++			if (locked) {
++				callback({locked: true});
++				return;
++			}
++			let run = function() {
++				let result;
++				doc.Api._runBuilderScript(function() {
++					try {
++						result = command();
++					} catch (error) {
++						result = {error: error.message};
++					}
++				});
++				doc.Api.onEndBuilderScript(function(completed) {
++					callback(completed ? result : {locked: true});
++				});
++			};
++			if (collaborative.Have_OtherChanges())
++				collaborative.Apply_Changes(run);
++			else
++				run();
++		});
+ 	};
+ 	
+ 	/**
 diff --git a/word/Editor/Styles.js b/word/Editor/Styles.js
 --- a/word/Editor/Styles.js
 +++ b/word/Editor/Styles.js
