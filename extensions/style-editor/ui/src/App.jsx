@@ -1,5 +1,5 @@
 import { nativeFontSource } from './native-font-picker.js';
-import { prepareStyleOrganization } from './panel-organization-storage.js';
+import { prepareStyleOrganization, retryStyleLock, runStyleCommand } from './panel-organization-storage.js';
 import { inheritancePresentation, characterDefinitionSummary } from './inheritance-presentation.js';
 import { InheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { inheritEditableFeatures } from './brazil-authoring.js';
@@ -53,16 +53,6 @@ const languages = options([['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Portugu�
 const highlights = options([['none', 'Nenhum'], ['yellow', 'Amarelo'], ['green', 'Verde'], ['cyan', 'Ciano'], ['magenta', 'Magenta'], ['red', 'Vermelho'], ['blue', 'Azul'], ['darkBlue', 'Azul escuro'], ['darkCyan', 'Ciano escuro'], ['darkGreen', 'Verde escuro'], ['darkMagenta', 'Magenta escuro'], ['darkRed', 'Vermelho escuro'], ['darkYellow', 'Amarelo escuro'], ['darkGray', 'Cinza escuro'], ['lightGray', 'Cinza claro'], ['white', 'Branco'], ['black', 'Preto']]);
 const alignments = [['left', 'Esquerda', TextAlignLeftRegular], ['center', 'Centro', TextAlignCenterRegular], ['right', 'Direita', TextAlignRightRegular], ['both', 'Justificado', TextAlignJustifyRegular]];
 const units = { fontSize: 2, left: 20, right: 20, firstLine: 20, before: 20, after: 20, tracking: 20, position: 2 };
-const request = (command, scope, recalculate = false) => new Promise((resolve, reject) => {
-  Object.assign(Asc.scope, { styleCreate: null, styleChanges: null, styleName: null, styleDefinition: null, stylePanelOrganization: null }, scope);
-  const timer = setTimeout(() => reject(Error('O editor não respondeu. Reabra a janela.')), 15000);
-  Asc.plugin.callCommand(command, false, recalculate, result => {
-    clearTimeout(timer);
-    if (typeof result === 'string') result = JSON.parse(result);
-    if (!result || result.error) reject(Error(result?.error || 'O editor não retornou os dados.'));
-    else resolve(result);
-  });
-});
 const close = () => Asc.plugin.windowID ? Asc.plugin.sendToPlugin('styleDialogClose', {}) : Asc.plugin.executeCommand('close', '');
 const load = name => readStyleData(window.parent, window.readStyle, { styleName: name });
 const emptyLevelForm = () => ({ position: null, pending: false, editor: { position: 36, alignment: 'Left', leader: 'None' } });
@@ -73,7 +63,12 @@ const scopeFor = (snapshot, draft, type) => {
     delete changes.name; delete changes.base;
     return { styleCreate: { name: draft.name, type, ...(!draft.newStyle ? { sourceId: snapshot.id, sourceDefinition: snapshot.definition } : {}), base: draft.base ?? null, changes } };
   }
-  return { styleName: snapshot.name, styleDefinition: snapshot.definition, styleChanges: changes };
+  const styleTypography = snapshot.nativeParagraph && {
+    paragraph: snapshot.nativeParagraph.own,
+    noIndentAfter: snapshot.noIndentAfterState?.own,
+    noSpacingAfter: snapshot.noSpacingAfterState?.own,
+  };
+  return { styleName: snapshot.name, styleDefinition: snapshot.definition, styleChanges: changes, styleTypography };
 };
 
 function App({ initial }) {
@@ -112,7 +107,7 @@ function App({ initial }) {
   const editingType = draft.type || snapshot.type;
   const paragraph = editingType === 'paragraph';
   const lastLineValue = draft.paragraphNative?.LastLineAdjustment;
-  const lastLineDraft = lastLineValue === undefined ? undefined : lastLineProfile(lastLineValue);
+  const lastLineDraft = lastLineValue == null ? undefined : lastLineProfile(lastLineValue);
   const lastLineValidation = lastLineDraft ? lastLineError(lastLineDraft) : '';
   const previewChanges = changes => {
     if (!lastLineValidation) return changes;
@@ -257,10 +252,13 @@ function App({ initial }) {
     setBusy(true);
     try {
       const scope = scopeFor(snapshot, pendingChanges(), editingType);
-      scope.stylePanelOrganization = prepareStyleOrganization(window.parent.AscBuilder.Word.Api);
+      const api = window.parent.AscBuilder.Word.Api;
+      const organization = prepareStyleOrganization(api, scope.styleChanges, creatingStyle);
+      const changesOrganization = Boolean(organization && (organization.before !== organization.after || 'name' in (scope.styleChanges || {})));
+      if (changesOrganization) scope.stylePanelOrganization = organization;
       const command = creatingStyle ? window.createStyle : window.writeStyle;
       readStyleData(window.parent, command, scope);
-      const applied = await request(command, scope, true);
+      const applied = await retryStyleLock(() => runStyleCommand(api, command, scope, { styles: true, organization: changesOrganization }));
       if (finish) { close(); return; }
       setSnapshot(await load(applied.name || snapshot.name)); setDraft({}); setTabPending(false); setTabPosition(null); setLevelForm(emptyLevelForm());
       setMessage('Estilo aplicado');

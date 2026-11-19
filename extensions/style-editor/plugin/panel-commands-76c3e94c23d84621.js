@@ -89,15 +89,17 @@ function readPanelOrganization(api) {
 
 function writePanelOrganization(api,scope) {
   try {
-    const raw=(scope||Asc.scope).panelOrganization;
+    const input = scope || Asc.scope;
+    const raw = input.panelOrganization;
     if(typeof raw!=='string'||raw.length>262144)throw Error('Organização inválida ou muito grande.');
     const parsed=JSON.parse(raw);
     if(parsed?.version!==1||!Array.isArray(parsed.groups)||!parsed.groups.length||parsed.groups.length>30)throw Error('Versão de organização inválida.');
     const properties=(api||Api).GetDocument().GetCustomProperties();
     const previous=properties.Get('Scopel.StylePanel.Organization');
-    if((scope||Asc.scope).panelOrganizationOnlyIfMissing===true&&previous!==null)return {saved:true,unchanged:true};
+    if(input.panelOrganizationOnlyIfMissing===true&&previous!==null)return {saved:true,unchanged:true};
     if(previous!==null&&(typeof previous!=='string'||JSON.parse(previous)?.version!==1))throw Error('O arquivo contém uma organização incompatível; ela foi preservada.');
     if(previous===raw)return {saved:true,unchanged:true};
+    if(previous!==input.panelOrganizationPrevious)return {conflict:true,current:previous};
     if(properties.Add('Scopel.StylePanel.Organization',raw)!==true)throw Error('O editor recusou a propriedade do documento.');
     return {saved:true};
   }catch(error){return {error:'Não foi possível gravar a organização: '+error.message};}

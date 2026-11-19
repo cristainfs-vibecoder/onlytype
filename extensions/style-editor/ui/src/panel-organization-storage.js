@@ -1,15 +1,47 @@
 import {panelStyles} from './panel-model.js';
 import {defaultOrganization,parseOrganization,organizationForStyleEdit} from './panel-organization.js';
 
+export async function retryStyleLock(write) {
+  for (let delay = 125; delay <= 4000; delay *= 2) {
+    const result = await write();
+    if (!result?.locked) return result;
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  const result = await write();
+  if (result?.locked) throw Error('Os estilos estão em uso em outra janela. Tente aplicar novamente.');
+  return result;
+}
+
+export function runStyleCommand(api, command, scope, locks) {
+  return new Promise((resolve, reject) => {
+    const document = api?.GetDocument();
+    if (typeof document?.RunStyleCommand !== 'function') {
+      reject(Error('O editor não disponibilizou o bloqueio dos estilos.'));
+      return;
+    }
+    const timer = setTimeout(() => reject(Error('O editor não confirmou a alteração de estilos.')), 15000);
+    try {
+      document.RunStyleCommand(() => command(api, scope, true), result => {
+        clearTimeout(timer);
+        if (!result || result.error) reject(Error(result?.error || 'O editor não retornou os dados.'));
+        else resolve(result);
+      }, locks);
+    } catch (error) {
+      clearTimeout(timer);
+      reject(error);
+    }
+  });
+}
+
 // The native custom property is authoritative. Local preferences are read only
 // as a migration source; selection/catalog reads never write organization data.
 export function createOrganizationStore({legacy,read,write,onChange=()=>{},onError=()=>{}}) {
   let value=defaultOrganization(), initialized=false, lastRaw, blocked=false, message='';
   const report=text=>{message=text;onError(text);};
-  const pending=new Set();
+  let queue = Promise.resolve(), pending = 0;
   const present=next=>{value=next;onChange(next);return next;};
   const load=(force=false)=>{
-    if(pending.size)return value;
+    if(pending && !force)return value;
     try {
       const raw=read();
       const first=!initialized;initialized=true;
@@ -29,34 +61,48 @@ export function createOrganizationStore({legacy,read,write,onChange=()=>{},onErr
   const update=(transform,force=false)=>{
     if(!initialized)load();
     if(blocked){report('Não foi possível alterar a organização gravada neste arquivo.');return Promise.resolve(false);}
-    let next,raw;
-    try {
-      next=transform(value);
-      if(!force&&next===value)return Promise.resolve(true);
-      raw=JSON.stringify(next);
-      next=parseOrganization(raw);
-      raw=JSON.stringify(next);
-      if(!force&&raw===JSON.stringify(value))return Promise.resolve(true);
-    }catch(error){report(error.message);return Promise.resolve(false);}
-    present(next);
-    const operation=Promise.resolve().then(()=>write(raw,{onlyIfMissing:force})).then(()=>({ok:true}),error=>({ok:false,error})).then(result=>{
-      pending.delete(operation);
-      if(!pending.size){load(true);if(result.ok&&!blocked)report('');}
-      if(!result.ok)report('Não foi possível gravar a organização: '+result.error.message);
-      return result.ok;
+    pending++;
+    const operation = queue.then(async () => {
+      let previous = lastRaw;
+      let current = value;
+      try {
+        let conflicts = 0;
+        while (conflicts < 3) {
+          const next = parseOrganization(JSON.stringify(transform(current)));
+          const raw = JSON.stringify(next);
+          if (!force && raw === JSON.stringify(current)) return true;
+          const result = await retryStyleLock(() => write(raw, {onlyIfMissing:force, previous}));
+          if (!result?.conflict) {
+            load(true);
+            if (!blocked) report('');
+            return true;
+          }
+          conflicts++;
+          // Reapply the requested operation to the document's newer state.
+          previous = result.current;
+          current = previous === null ? defaultOrganization() : parseOrganization(previous);
+        }
+        throw Error('A organização mudou em outra janela. Tente novamente.');
+      } catch (error) {
+        load(true);
+        report('Não foi possível gravar a organização: ' + error.message);
+        return false;
+      } finally {
+        pending--;
+      }
     });
-    pending.add(operation);
+    queue = operation;
     return operation;
   };
-  return {load,update,present,get message(){return message;},get value(){return value;},async idle(){while(pending.size)await Promise.all(pending);}};
+  return {load,update,present,get message(){return message;},get value(){return value;},idle:()=>queue};
 }
 
-export function prepareStyleOrganization(api) {
+export function prepareStyleOrganization(api, changes = {}, creating = false) {
   const document = api.GetDocument();
   const raw = document.GetCustomProperties().Get('Scopel.StylePanel.Organization');
-  if (raw === null) return null;
+  if (raw === null && (creating || !('name' in changes || 'base' in changes || Object.hasOwn(changes.paragraphNative || {}, 'OutlineLvl')))) return null;
   let organization;
-  try { organization = parseOrganization(raw); } catch { return null; }
+  try { organization = raw === null ? defaultOrganization() : parseOrganization(raw); } catch { return null; }
   const data = { defaults: { text: {}, paragraph: JSON.parse(document.GetDefaultParaPr().ToJSON()) }, styles: document.GetAllStyles().map(style => {
     const definition = JSON.parse(style.ToJSON());
     return { id: definition.styleId, name: style.GetName(), type: style.GetType() === 'run' ? 'character' : style.GetType(), base: definition.basedOn, hidden: definition.hidden, text: {}, paragraph: definition.pPr || {} };

@@ -298,7 +298,7 @@ function readStyle(api, scope) {
   } catch (error) { return { error: 'Não foi possível ler o estilo: ' + error.message }; }
 }
 
-function writeStyle(api, scope) {
+function writeStyle(api, scope, apply) {
   try {
     const builder = api || Api;
     const document = builder.GetDocument();
@@ -428,7 +428,26 @@ function writeStyle(api, scope) {
         typeof value.name === 'string' && value.name.trim().length > 0 && value.name.length <= 128 || fontThemes.includes(value.theme)
       )
     );
-    if (!creation && commandScope.styleDefinition && commandScope.styleDefinition !== definition) return { error: 'O estilo mudou. Reabra a janela antes de aplicar.' };
+    const advancedFields = ['ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment'];
+    if (!creation && commandScope.styleDefinition) {
+      const baseline = commandScope.styleTypography;
+      const fields = Object.keys(changes.paragraphNative || {});
+      const typographyOnly = baseline && style.GetType() === 'paragraph' &&
+        Object.keys(changes).every(key => ['paragraphNative', 'noIndentAfter', 'noSpacingAfter'].includes(key)) &&
+        fields.every(field => advancedFields.includes(field));
+      let stale = commandScope.styleDefinition !== definition;
+      if (typographyOnly) {
+        // Only merge changes whose authored values are still as seen in the dialog.
+        const original = JSON.parse(commandScope.styleDefinition);
+        const current = JSON.parse(definition);
+        const paragraph = style.GetParaPr().ParaPr;
+        stale = original.styleId !== current.styleId || original.basedOn !== current.basedOn ||
+          fields.some(field => paragraph[field] !== baseline.paragraph[field]) ||
+          ('noIndentAfter' in changes && style.Style?.NoIndentAfter !== baseline.noIndentAfter) ||
+          ('noSpacingAfter' in changes && style.Style?.NoSpacingAfter !== baseline.noSpacingAfter);
+      }
+      if (stale) return { error: 'O estilo mudou. Reabra a janela antes de aplicar.' };
+    }
     let baseStyle;
     let numberingEdit;
     let renamed, organizationRename;
@@ -552,7 +571,7 @@ function writeStyle(api, scope) {
         if (key === 'paragraphNative' && ['run', 'character'].includes(owner.type)) throw Error('Este é um estilo de caractere.');
         const native = key === 'textNative' ? owner.text().TextPr : owner.paragraph().ParaPr;
         if (typeof native?.Copy !== 'function') throw Error('Cópia nativa das propriedades indisponível.');
-        if (key === 'paragraphNative') for (const field of ['ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment']) {
+        if (key === 'paragraphNative') for (const field of advancedFields) {
           if (!(field in value)) continue;
           const nativeWord = typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null;
           if (owner.type !== 'paragraph' || !(field in native) || !nativeWord?.ParagraphComposer?.compatible(document.Document, field)) throw Error('Configuração de composição indisponível ou incompatível para este estilo.');
@@ -984,7 +1003,7 @@ function writeStyle(api, scope) {
       if (!['auto', 'exact', 'atLeast'].includes(changes.lineRule) || !Number.isFinite(changes.lineValue) || changes.lineValue <= 0 || changes.lineValue > 31680) return { error: 'Entrelinha inválida.' };
     }
     if (['run', 'character'].includes(style.GetType()) && Object.keys(changes).some(key => ['lineValue', 'lineRule', 'fill', 'tabs', 'borders'].includes(key))) return { error: 'Este é um estilo de caractere.' };
-    if (api && !preview) return { validated: true }; // UI preflight: validation only, no native action.
+    if (api && !preview && !apply) return { validated: true }; // UI preflight: validation only, no native action.
     if (!preview && !creation && Object.keys(changes).length === 1 && 'noIndentAfter' in changes) {
       if (style.SetNoIndentAfter(changes.noIndentAfter) !== true) return { error: 'O editor recusou a regra de recuo.' };
       return { saved: true, name: commandScope.styleName };

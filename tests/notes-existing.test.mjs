@@ -11,9 +11,9 @@ function fixture(){
  class Tabs{constructor(){this.Tabs=[];}Add(tab){this.Tabs.push(tab);}}
  class ParaTab{constructor(value,pos){this.Value=value;this.Pos=pos;}}
  class Props{put_Pos(){}put_NumRestart(){}put_NumFormat(){}put_NumStart(){}}
- runInNewContext(engine,{CDocument,Asc:{CAscFootnotePr:Props},AscWord:{CRunText:Text,CRunSpace:Space,CRunTab:Tab},CParaTabs:Tabs,CParaTab:ParaTab,tab_Left:0,para_FootnoteRef:64,para_EndnoteRef:74,para_Space:2,para_Tab:21,AscCommon:{},AscDFH:{historydescription_Document_SetFootnotePr:1},changestype_Paragraph_Content:1,changestype_None:0,changestype_2_ElementsArray_and_Type:2});
+ runInNewContext(engine,{CDocument,Asc:{CAscFootnotePr:Props},AscWord:{CRunText:Text,CRunSpace:Space,CRunTab:Tab},CParaTabs:Tabs,CParaTab:ParaTab,tab_Left:0,para_FootnoteRef:64,para_EndnoteRef:74,para_Space:2,para_Tab:21,AscCommon:{changestype_Document_SectPr:12,changestype_CustomPr:81,changestype_2_AdditionalTypes:6,changestype_2_ElementsArray_and_Type:5},AscDFH:{historydescription_Document_SetFootnotePr:1},changestype_Paragraph_Content:1,changestype_None:0,changestype_2_ElementsArray_and_Type:2});
  const section={},other={},notes=[],endnotes=[],d=new CDocument();let actions=0,locked=false;
- Object.assign(d,{CustomProperties:{getAllProperties:()=>[],AddProperty(){}},IsSelectionLocked:()=>locked,GetCurrentSectionPr:()=>section,GetLocalNoteBounds:()=>({widthMm:100,markWidthMm:2}),GetFootnotesList:()=>notes,GetEndnotesList:()=>endnotes,StartAction(){actions++;},FinalizeAction(){},Recalculate(){},SetFootnotePr(){},SetEndnotePr(){}});
+ Object.assign(d,{CustomProperties:{getAllProperties:()=>[],AddProperty(){}},IsSelectionLocked:()=>locked,GetCurrentSectionPr:()=>section,GetLocalNoteBounds:()=>({widthMm:100,markWidthMm:2}),GetFootnotesList:()=>notes,GetEndnotesList:()=>endnotes,StartAction(){actions++;},FinalizeAction(){},Recalculate(){},private_SetFootnotePr(){},private_SetEndnotePr(){}});
  function note(parts=[' ', 'Linked text'],sect=section,custom){
   const runs=parts.map(text=>({Content:Array.from(text,c=>c===' '?new Space():c==='\t'?new Tab():new Text(c.codePointAt(0))),RemoveFromContent(i,n){this.Content.splice(i,n);},AddToContent(i,v){this.Content.splice(i,0,v);}}));
   const mark=custom?Array.from(custom,c=>new Text(c.codePointAt(0))):[{Type:64,GetCodePoint:()=>0}];runs.unshift({Content:mark,RemoveFromContent(i,n){this.Content.splice(i,n);},AddToContent(i,v){this.Content.splice(i,0,v);}});
@@ -57,4 +57,25 @@ test('endnote Apply leaves footnotes intact',()=>{
 test('an unidentified mark aborts before touching any existing note',()=>{
  const f=fixture(),a=f.note(),b=f.note();b.runs[0].Content=[];
  assert.throws(()=>f.apply(),/identificar|identificável/);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
+});
+
+test('endnote Apply acquires the section, custom property and paragraph locks together', () => {
+ const f = fixture(), end = f.note();
+ f.notes.pop(); f.endnotes.push(end.n); end.runs[0].Content[0].Type = 74;
+ const checks = [];
+ f.d.IsSelectionLocked = (type, additional) => {
+  checks.push({type, additional});
+  // The first successful request sets the global lock pending coeditor approval.
+  return checks.length > 1;
+ };
+ const applied = f.d.ApplyLocalNoteSettings({endnote:{format:0,start:1,restart:0,position:0,punctuation:'',spacing:'tab',tabMm:9,applyToAll:true}},'endnote',false);
+ assert.equal(applied, true);
+ assert.equal(checks.length, 1);
+ assert.equal(checks[0].type, 12);
+ const [types, paragraphs] = checks[0].additional;
+ assert.equal(types.Type, 6);
+ assert.deepEqual(Array.from(types.Types), [81]);
+ assert.equal(paragraphs.Type, 5);
+ assert.equal(paragraphs.Elements[0], end.p);
+ assert.equal(end.runs[0].Content[1].Type, 21);
 });

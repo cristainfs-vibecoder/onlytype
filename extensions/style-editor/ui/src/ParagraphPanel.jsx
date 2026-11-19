@@ -4,6 +4,7 @@ import { AppSelect, NumericStepper, Toggle } from './shared/components/ui.jsx';
 import { NumberField } from './shared/components/InspectorFields.jsx';
 import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyContext } from './shared/components/PropertyContext.jsx';
+import { InheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { lastLineProfile, encodeLastLineProfile, lastLineError } from './last-line-profile.js';
 
 function ParagraphSpacing({ side, label, state, onChange, unit, disabled = false }) {
@@ -58,8 +59,9 @@ function OpticalPanel({ state, update }) {
   const punctuation = (value >> 2) % 101;
   const letters = Math.floor((value >> 2) / 101);
   const change = (p, l, enabled) => update({ OpticalMarginAlignment: true, OpticalIntensity: (p + 101 * l) * 4 + enabled });
+  const source = state.sources.OpticalMarginAlignment?.kind === 'self' ? state.sources.OpticalMarginAlignment : state.sources.OpticalIntensity;
   return <Island title="Ajustes nas margens">
-    <PropertyContext allowParagraph label="Alinhamento óptico" source={state.sources.OpticalIntensity}
+    <PropertyContext allowParagraph label="Alinhamento óptico" source={source} disabled={!supported}
       inheritedSource={state.inheritedSources.OpticalIntensity}
       onInherit={() => update({ OpticalMarginAlignment: null, OpticalIntensity: null })}>
       <Toggle label="Pontuação nas margens" value={Boolean(flags & 1)} disabled={!supported}
@@ -121,7 +123,8 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
       <Toggle label={label} value={value} disabled={disabled} onValueChange={next => update({ [path]: next })} />
     </div>);
   };
-  return <div className="sd-paragraph-sections">
+  const typographyInheritance = ['flow', 'composition', 'optical', 'all'].includes(section);
+  return <InheritanceScope enabled={typographyInheritance} presentation="paragraph"><div className="sd-paragraph-sections">
     {show('spacing') && <>
       <Island title="Alinhamento e entrelinha">
         {field('Jc', 'Alinhamento', <PropertyRow label="Alinhamento"><AppSelect label="Alinhamento" value={state.values.Jc ?? 1} options={[{ value: 1, label: 'Esquerda' }, { value: 2, label: 'Centro' }, { value: 0, label: 'Direita' }, { value: 3, label: 'Justificado' }]} onValueChange={Jc => update({ Jc })} /></PropertyRow>)}
@@ -149,7 +152,7 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
         <WidthAdjustment state={state} update={update} />
         <Redistribution state={state} update={update} />
       </Island>
-      <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />
+      {field('LastLineAdjustment', 'Ajustar última linha', <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />)}
     </>}
-  </div>;
+  </div></InheritanceScope>;
 }

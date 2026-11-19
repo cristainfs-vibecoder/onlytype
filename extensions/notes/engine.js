@@ -105,9 +105,9 @@
         return {widthMm: section.GetContentFrameWidth(), markWidthMm: width};
     };
     CDocument.prototype.ApplyLocalNoteSettings = function(settings, active, insert) {
-        if (this.IsSelectionLocked(AscCommon.changestype_Document_SectPr) || this.IsSelectionLocked(AscCommon.changestype_CustomPr, null) || (insert && this.IsSelectionLocked(changestype_Paragraph_Content))) return false;
         if (insert && ((this.GetDocPosType() !== docpostype_Content && this.GetDocPosType() !== (active === 'endnote' ? docpostype_Endnotes : docpostype_Footnotes)) || this.GetSelectedElementsInfo().GetMath())) return false;
-        var section = this.GetCurrentSectionPr(), state = read(this), names = ['footnote', 'endnote'], plans = {};
+        var section = this.GetCurrentSectionPr(), state = read(this), names = ['footnote', 'endnote'], plans = {}, entries = {};
+        var anchorParagraph, paragraphs = [];
         for (var i = 0; i < names.length; i++) {
             var value = settings[names[i]];
             if (!value) continue;
@@ -116,6 +116,13 @@
             if (value.format === 'custom' && (!value.mark || !value.mark.trim())) throw Error('Digite a marca personalizada.');
             var bounds = this.GetLocalNoteBounds(names[i] === 'endnote', value);
             if (value.spacing === 'tab' && (value.tabMm <= bounds.markWidthMm || value.tabMm >= bounds.widthMm)) throw Error('Tabulação fora da área válida.');
+            if (!value.applyToAll) {
+                entries[names[i]] = sectionEntry(this, state[names[i]].sections, section);
+                if (!entries[names[i]] && !anchorParagraph) {
+                    anchorParagraph = this.SectionsInfo.GetFirstParagraph(this.SectionsInfo.Find(section));
+                    paragraphs.push(anchorParagraph);
+                }
+            }
             if (!insert) {
                 var endnote = names[i] === 'endnote', notes = endnote ? this.GetEndnotesList(null, null) : this.GetFootnotesList(null, null);
                 plans[names[i]] = [];
@@ -125,9 +132,13 @@
                 }
             }
         }
-        var paragraphs = [];
         for (var i = 0; i < names.length; i++) for (var j = 0; j < (plans[names[i]] || []).length; j++) paragraphs.push(plans[names[i]][j].paragraph);
-        if (paragraphs.length && this.IsSelectionLocked(AscCommon.changestype_None, {Type: AscCommon.changestype_2_ElementsArray_and_Type, Elements: paragraphs, CheckType: changestype_Paragraph_Content})) return false;
+        // Coediting requests all affected locks together, before one history action.
+        var types = [AscCommon.changestype_CustomPr];
+        if (insert) types.push(changestype_Paragraph_Content);
+        var additional = [{Type: AscCommon.changestype_2_AdditionalTypes, Types: types}];
+        if (paragraphs.length) additional.push({Type: AscCommon.changestype_2_ElementsArray_and_Type, Elements: paragraphs, CheckType: changestype_Paragraph_Content});
+        if (this.IsSelectionLocked(AscCommon.changestype_Document_SectPr, additional)) return false;
         this.StartAction(AscDFH.historydescription_Document_SetFootnotePr);
         try {
             for (var i = 0; i < names.length; i++) {
@@ -137,18 +148,17 @@
                 props.put_Pos(value.position);
                 props.put_NumRestart(value.restart);
                 if (value.format !== 'custom') { props.put_NumFormat(value.format); props.put_NumStart(value.start); }
-                if (name === 'endnote') this.SetEndnotePr(props, value.applyToAll); else this.SetFootnotePr(props, value.applyToAll);
+                if (name === 'endnote') this.private_SetEndnotePr(props, value.applyToAll); else this.private_SetFootnotePr(props, value.applyToAll);
                 for (var j = 0; j < (plans[name] || []).length; j++) replaceSeparator(plans[name][j], value);
                 var separator = {punctuation: value.punctuation, spacing: value.spacing, tabMm: value.tabMm};
                 if (value.applyToAll) { state[name].document = separator; state[name].sections = []; }
                 else {
-                    var entry = sectionEntry(this, state[name].sections, section);
+                    var entry = entries[name];
                     if (!entry) {
-                        var paragraph = this.SectionsInfo.GetFirstParagraph(this.SectionsInfo.Find(section));
                         var anchor = '_LocalNote_' + AscCommon.CreateGUID().replace(/[^a-zA-Z0-9]/g, '').slice(0, 28);
                         var id = this.BookmarksManager.GetNewBookmarkId();
-                        paragraph.AddToContent(0, new AscWord.CParagraphBookmark(false, id, anchor));
-                        paragraph.AddToContent(0, new AscWord.CParagraphBookmark(true, id, anchor));
+                        anchorParagraph.AddToContent(0, new AscWord.CParagraphBookmark(false, id, anchor));
+                        anchorParagraph.AddToContent(0, new AscWord.CParagraphBookmark(true, id, anchor));
                         entry = {anchor: anchor}; state[name].sections.push(entry);
                     }
                     entry.value = separator;
