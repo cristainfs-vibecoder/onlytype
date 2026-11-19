@@ -2,7 +2,7 @@
   'use strict';
   let options, disposed=false;
   const replies=new Map();
-  const capabilities=['read','selection','search','styles','comments','notes','table','diagnostics','text.replace','text.insert','text.delete','paragraph.insert','paragraph.delete','style.apply','style.create','style.update','table.create','table.set_cell','table.insert_row','table.insert_column','table.delete_row','table.delete_column','table.delete','note.insert','note.update','note.delete','comment.add','comment.update','comment.reply','comment.resolve','comment.delete'];
+  const capabilities=['read','selection','search','styles','comments','notes','table','diagnostics','text.replace','text.insert','text.delete','link.insert','link.update','link.delete','paragraph.insert','paragraph.delete','style.apply','style.create','style.update','table.create','table.set_cell','table.insert_row','table.insert_column','table.delete_row','table.delete_column','table.delete','note.insert','note.update','note.delete','comment.add','comment.update','comment.reply','comment.resolve','comment.delete'];
   const send=(type,value)=>window.top.postMessage({type,nonce:options.nonce,epoch:options.epoch,...value},options.hostOrigin);
   const method=(name,args)=>new Promise(resolve=>Asc.plugin.executeMethod(name,args,resolve));
   const execute=async job=>{

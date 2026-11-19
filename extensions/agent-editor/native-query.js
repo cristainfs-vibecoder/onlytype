@@ -20,8 +20,16 @@ function agentQuery(c) {
     const visit=(element,path)=>{
       ordinal++;if(ordinal<from)return false;
       const text=c.text(element);let offset=ordinal===from?q.offset||0:0;
+      let linkData,target;
       while((offset=text.indexOf(q.text,offset))!==-1) {
-        results.push({target:c.reference(element,path),start:offset,end:offset+q.text.length,excerpt:text.slice(Math.max(0,offset-60),offset+q.text.length+60)});
+        if(!target) {
+          const serialized=element.ToJSON();
+          target=c.reference(element,path,serialized);
+          linkData=agentBlockLinks(element,serialized,text,0,text.length);
+        }
+        const end=offset+q.text.length;
+        results.push({target,start:offset,end,excerpt:text.slice(Math.max(0,offset-60),end+60),
+          ...linkData,links:linkData.links.filter(link=>link.start<end&&link.end>offset)});
         offset+=Math.max(1,q.text.length);
         if(results.length>=limit){next={from:ordinal,offset};return true;}
       }

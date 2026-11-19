@@ -24,6 +24,12 @@ test('official MCP client discovers typed tools and reads local metadata through
   const catalog=await client.listTools();
   assert.ok(catalog.tools.some(tool=>tool.name==='onlyoffice_note_insert'));
   assert.ok(catalog.tools.some(tool=>tool.name==='onlyoffice_table_insert_column'));
+  for(const action of ['insert','update','delete']) {
+    const tool=catalog.tools.find(tool=>tool.name==='onlyoffice_link_'+action);
+    assert.equal(tool.annotations.readOnlyHint,false);
+    assert.deepEqual(tool.inputSchema.required.sort(),
+      ['documentId','target','start','end','idempotencyKey',...(action==='delete'?[]:['url'])].sort());
+  }
   const listed=await client.callTool({name:'onlyoffice_documents',arguments:{}});
   assert.equal(listed.isError,undefined);
   assert.equal(listed.structuredContent.documents[0].id,session.id);
