@@ -140,21 +140,67 @@ test('the SDK applies queued coedits and writes within the native lock callback'
  assert.equal(selection.data,null);
 });
 
-test('a first rename preserves the order of a catalog with 1,000 styles without storing every group assignment', async () => {
- const {prepareStyleOrganization} = await import('../extensions/style-editor/ui/src/panel-organization-storage.js');
- const catalog = Array.from({length:1000},(_,index)=>({
-  id:'fixture-'+index, type:'paragraph', name:'Estilo '+String(index).padStart(4,'0')+' '+ 'a'.repeat(60),
- }));
- const api = {GetDocument:()=>({
-  GetCustomProperties:()=>({Get:()=>null}),
-  GetDefaultParaPr:()=>({ToJSON:()=>'{}'}),
-  GetAllStyles:()=>catalog.map(style=>({GetName:()=>style.name,GetType:()=>style.type,ToJSON:()=>JSON.stringify({styleId:style.id})})),
- })};
- const plan = prepareStyleOrganization(api,catalog[500].name,{name:'Zulu'});
- const saved = JSON.parse(plan.after);
- const renamed = catalog.map(style=>style.id==='fixture-500'?{...style,name:'Zulu'}:style);
- const group = displayStyles(renamed,saved,'').groups.find(group=>group.id==='other');
- assert.equal(group.styles[500].name,'Zulu');
- assert.deepEqual(Object.keys(saved.overrides),[]);
- assert.ok(plan.after.length<262144);
+test('a first rename preserves the order of catalogs with 1,000 or 2,000 styles and long names', async () => {
+ for (const count of [1000, 2000]) {
+  const {prepareStyleOrganization} = await import('../extensions/style-editor/ui/src/panel-organization-storage.js');
+  const catalog = Array.from({length:count},(_,index)=>({
+   id:'fixture-'+index, type:'paragraph', name:'Estilo '+String(index).padStart(4,'0')+' '+ 'a'.repeat(108),
+  }));
+  let raw = null;
+  const api = {GetDocument:()=>({
+   GetCustomProperties:()=>({Get:()=>raw}),
+   GetDefaultParaPr:()=>({ToJSON:()=>'{}'}),
+   GetAllStyles:()=>catalog.map(style=>({GetName:()=>style.name,GetType:()=>style.type,ToJSON:()=>JSON.stringify({styleId:style.id})})),
+  })};
+  const plan = prepareStyleOrganization(api,catalog[500].name,{name:'Zulu'});
+  const {parseOrganization} = await import('../extensions/style-editor/ui/src/panel-organization.js');
+  const saved = parseOrganization(plan.after);
+  assert.equal(saved.version, 2);
+  const panel = native(plan.after);
+  const view = JSON.stringify({...saved,view:'list'});
+  assert.equal(panel.write(view).saved,true);
+  assert.equal(panel.read().organization,view);
+  const renamed = catalog.map(style=>style.id==='fixture-500'?{...style,name:'Zulu'}:style);
+  const group = displayStyles(renamed,saved,'').groups.find(group=>group.id==='other');
+  assert.equal(group.styles[500].name,'Zulu');
+  assert.deepEqual(Object.keys(saved.overrides),[]);
+  assert.ok(plan.after.length < 1024);
+  const filtered = displayStyles(renamed, saved, 'Zulu');
+  assert.equal(filtered.groups.find(group=>group.id==='other').styles[0].name,'Zulu');
+  const withoutSuccessor = renamed.filter(style=>style.id!=='fixture-501');
+  assert.equal(displayStyles(withoutSuccessor,saved,'').groups.find(g=>g.id==='other').styles[500].name,'Zulu');
+  raw = plan.after;
+  const successor = catalog[501].name;
+  catalog[500].name = 'Zulu';
+  const second = prepareStyleOrganization(api,successor,{name:'Aardvark'});
+  catalog[501].name = 'Aardvark';
+  const secondGroup = displayStyles(catalog,parseOrganization(second.after),'').groups.find(g=>g.id==='other');
+  assert.deepEqual(secondGroup.styles.slice(499,503).map(s=>s.id),catalog.slice(499,503).map(s=>s.id));
+  assert.ok(second.after.length < 2048);
+ }
+});
+
+test('a style command expires only while waiting to write and cannot execute late', async () => {
+ const source = await readFile(new URL('../extensions/style-editor/ui/src/panel-organization-storage.js',import.meta.url),'utf8');
+ const declaration = source.match(/export (function runStyleCommand[\s\S]+?\n})/)?.[1];
+ assert.ok(declaration);
+ let elapsed, run, confirm, mutations = 0;
+ const runStyleCommand = vm.runInNewContext(declaration+'\nrunStyleCommand', {
+  setTimeout: callback => {elapsed=callback; return 1;},
+  clearTimeout: () => {elapsed=null;},
+ });
+ const api = {GetDocument:()=>({RunStyleCommand(command, callback){run=command; confirm=callback;}})};
+ const command = () => { mutations++; return {saved:true}; };
+ const expired = assert.rejects(runStyleCommand(api,command,{},{}), /não confirmou/);
+ elapsed();
+ await expired;
+ confirm(run());
+ assert.equal(mutations,0,'a grant that arrives after the visible error cannot mutate the document');
+
+ const pending = runStyleCommand(api,command,{},{});
+ const result = run();
+ assert.equal(elapsed,null,'the timer is cleared before writing');
+ confirm(result);
+ assert.deepEqual(await pending,{saved:true});
+ assert.equal(mutations,1);
 });

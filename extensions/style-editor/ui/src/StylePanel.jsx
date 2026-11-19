@@ -8,7 +8,7 @@ import { panelStyles } from './panel-model.js';
 import { canEditStyles, styleMenuActions } from './native-style-menu.js';
 import { readStyleData } from './read-style-data.js';
 import { installPanelHeader } from './panel-header.js';
-import { createGroup, defaultOrganization, displayStyles, organizationForStyleEdit, parseOrganization, moveGroup, moveStyle, reconcileOrganization, renameGroup, styleKey } from './panel-organization.js';
+import { createGroup, defaultOrganization, displayStyles, organizationForStyleEdit, organizationLimit, parseOrganization, moveGroup, moveStyle, reconcileOrganization, renameGroup, styleKey } from './panel-organization.js';
 import './shared/lib/focus-modality.js';
 import './tokens.css';
 import './controls.css';
@@ -108,8 +108,8 @@ function StylePanel() {
       write: (serialized, options) => {
         if (!canEditStyles(window.parent)) throw Error('O arquivo não permite gravar a organização neste momento.');
         const api = window.parent.AscBuilder?.Word?.Api;
-        const snapshot = organizationForStyleEdit(parseOrganization(serialized), lastCatalog.current);
-        return runStyleCommand(api, window.writePanelOrganization, { panelOrganization: JSON.stringify(snapshot), panelOrganizationOnlyIfMissing: options.onlyIfMissing, panelOrganizationPrevious: options.previous }, { organization: true });
+        const snapshot = JSON.stringify(organizationForStyleEdit(parseOrganization(serialized), lastCatalog.current));
+        return runStyleCommand(api, window.writePanelOrganization, { panelOrganization: snapshot.length <= organizationLimit ? snapshot : serialized, panelOrganizationOnlyIfMissing: options.onlyIfMissing, panelOrganizationPrevious: options.previous }, { organization: true });
       },
       onChange: next => { organizationRef.current = next; setOrganization(next); },
       onError: setMessage,

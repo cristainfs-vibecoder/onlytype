@@ -1,19 +1,25 @@
 const groups = [['headings', 'Títulos'], ['body', 'Textos'], ['quotes', 'Citações'], ['notes', 'Notas e elementos'], ['toc', 'Sumários'], ['characters', 'Caractere'], ['other', 'Outros']];
+export const organizationLimit = 262144;
 const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
 export const normalizeName = value => String(value).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
 // Runtime SDK ids change on reopening. Names and types also survive copies and documents created from a DOTX.
 export const styleKey = style => JSON.stringify([style.type, style.name]);
 export const defaultOrganization = () => ({ version: 1, view: 'groups', sort: 'az', groupSort: 'structure', groups: groups.map(([id, name]) => ({ id, name })), closed: ['body', 'quotes', 'notes', 'toc', 'characters', 'other'], overrides: {}, orders: {}, next: 1 });
 
+const validMoveKey = key => typeof key === 'string' && key.length > 0 && key.length < 1024;
+
 export function parseOrganization(json) {
   const fallback = defaultOrganization();
-  if (!json || json.length > 262144) throw Error('Organização de estilos inválida ou incompatível.');
+  if (!json || json.length > organizationLimit) throw Error('Organização de estilos inválida ou incompatível.');
   const data = JSON.parse(json);
-  if (data.version !== 1 || !Array.isArray(data.groups) || data.groups.length > 30) throw Error('Organização de estilos inválida ou incompatível.');
+  if (![1, 2].includes(data.version) || !Array.isArray(data.groups) || data.groups.length > 30) throw Error('Organização de estilos inválida ou incompatível.');
   const valid = data.groups.every(g => g && typeof g.id === 'string' && /^(headings|body|quotes|notes|toc|characters|other|custom-\d+)$/.test(g.id) && typeof g.name === 'string' && g.name.trim().length > 0 && g.name.length <= 60);
   const ids = new Set(data.groups.map(g => g.id));
   if (!valid || ids.size !== data.groups.length || groups.some(([id]) => !ids.has(id))) throw Error('Organização de estilos inválida ou incompatível.');
-  return { ...fallback, groups: data.groups.map(({ id, name }) => ({ id, name })),
+  const moves = Object.fromEntries(Object.entries(data.version === 2 ? data.moves || {} : {}).filter(([id, list]) =>
+    (id === '_original' || ids.has(id)) && Array.isArray(list) && list.length <= 5000 && list.every(move =>
+      Array.isArray(move) && move.length === 3 && validMoveKey(move[0]) && move.slice(1).every(key => key === null || validMoveKey(key)))));
+  return { ...fallback, version: data.version, ...(Object.keys(moves).length ? { moves } : {}), groups: data.groups.map(({ id, name }) => ({ id, name })),
     view: data.view === 'list' ? 'list' : 'groups', sort: ['az', 'za', 'original', 'manual'].includes(data.sort) ? data.sort : 'az', groupSort: data.groupSort === 'manual' ? 'manual' : 'structure',
     closed: Array.isArray(data.closed) ? data.closed.filter(id => ids.has(id)) : fallback.closed,
     overrides: Object.fromEntries(Object.entries(data.overrides || {}).filter(([key, id]) => key.length < 1024 && ids.has(id))),
@@ -51,22 +57,46 @@ function sorted(styles, organization, id) {
   const mode = id === '_all' ? organization.sort : organization.orders[id] ? 'manual' : 'structure';
   const saved = new Map((organization.orders[mode === 'original' ? '_original' : id] || []).map((key, i) => [key, i]));
   const level = style => style.outlineLevel ?? (/^heading [1-9]$/i.test(style.name) ? Number(style.name.at(-1)) : 99);
-  return styles.map((style, index) => ({ style, index })).sort((a, b) => {
+  const result = styles.map((style, index) => ({ style, index })).sort((a, b) => {
     if (mode === 'original') return (saved.get(styleKey(a.style)) ?? 10000 + a.index) - (saved.get(styleKey(b.style)) ?? 10000 + b.index);
     if (mode === 'manual') return (saved.get(styleKey(a.style)) ?? 10000 + a.index) - (saved.get(styleKey(b.style)) ?? 10000 + b.index);
     const difference = mode === 'structure' ? level(a.style) - level(b.style) : 0;
     return difference || collator.compare(a.style.name, b.style.name) * (mode === 'za' ? -1 : 1) || a.index - b.index;
   }).map(item => item.style);
+  const moves = organization.moves?.[mode === 'original' ? '_original' : id];
+  if (!moves?.length) return result;
+  const byKey = new Map(result.map(style => [styleKey(style), style]));
+  const keys = [...byKey.keys()];
+  for (const [key, before, after] of moves) moveBetween(keys, key, before, after);
+  return keys.map(key => byKey.get(key));
+}
+
+function moveBetween(keys, key, before, after) {
+  const index = keys.indexOf(key);
+  if (index < 0) return;
+  const successor = before === key ? -1 : keys.indexOf(before);
+  const predecessor = after === key ? -1 : keys.indexOf(after);
+  const destination = before === null ? keys.length : successor >= 0 ? successor : predecessor >= 0 ? predecessor + 1 : -1;
+  if (destination < 0) return;
+  keys.splice(index, 1);
+  keys.splice(destination - (destination > index ? 1 : 0), 0, key);
 }
 
 export function displayStyles(styles, organization, query) {
   const needle = normalizeName(query);
-  const visible = styles.filter(style => normalizeName(style.name).includes(needle));
-  if (organization.view === 'list') return { list: sorted(visible, organization, '_all'), groups: [] };
+  const matches = style => !needle || normalizeName(style.name).includes(needle);
+  // A relative position can depend on a style hidden by the search term.
+  const filterAfterSort = needle && Object.keys(organization.moves || {}).length > 0;
+  const visible = filterAfterSort ? styles : styles.filter(matches);
+  const displayed = (items, id) => {
+    const ordered = sorted(items, organization, id);
+    return filterAfterSort ? ordered.filter(matches) : ordered;
+  };
+  if (organization.view === 'list') return { list: displayed(visible, '_all'), groups: [] };
   const byId = new Map(styles.map(style => [style.id, style]));
   const buckets = new Map(organization.groups.map(group => [group.id, []]));
   for (const style of visible) (buckets.get(assignedGroup(style, organization, byId)) || buckets.get('other')).push(style);
-  return { list: [], groups: organization.groups.filter(group => !needle || buckets.get(group.id).length).map(group => ({ ...group, styles: sorted(buckets.get(group.id), organization, group.id) })) };
+  return { list: [], groups: organization.groups.map(group => ({ ...group, styles: displayed(buckets.get(group.id), group.id) })).filter(group => !needle || group.styles.length) };
 }
 
 function checkedName(organization, name, id) {
@@ -78,7 +108,7 @@ function checkedName(organization, name, id) {
 
 // A native style update may replace its outline/base or reorder the SDK catalog.
 // Keep existing presentation positions; classify only genuinely new styles afresh.
-export function reconcileOrganization(organization, previous, next) {
+export function reconcileOrganization(organization, previous, next, editedId) {
   if (!previous.length) return organization;
   const byKey = new Map(next.map(style => [styleKey(style), style]));
   const byId = new Map(next.map(style => [style.id, style]));
@@ -88,8 +118,12 @@ export function reconcileOrganization(organization, previous, next) {
   }));
   const previousKeys = new Map([...migrated].filter(([before, after]) => before !== after).map(([before, after]) => [after, before]));
   const remap = key => migrated.get(key) || key;
+  const edited = byId.get(editedId);
+  const movingKey = edited ? styleKey(edited) : previousKeys.size === 1 ? previousKeys.keys().next().value : undefined;
   const remapOrganization = map => ({
     ...organization,
+    ...(organization.moves ? { moves: Object.fromEntries(Object.entries(organization.moves).map(([id, list]) =>
+      [id, list.map(move => move.map(key => key === null ? null : map(key)))])) } : {}),
     orders: Object.fromEntries(Object.entries(organization.orders).map(([id, keys]) => [id, keys.map(map)])),
     overrides: Object.fromEntries(Object.entries(organization.overrides).map(([key, group]) => [map(key), group])),
   });
@@ -110,13 +144,43 @@ export function reconcileOrganization(organization, previous, next) {
     let index = 0;
     return after.map(key => slots.has(key) ? known[index++] : key);
   };
-  const saveIfChanged = (id, before, after) => {
+  const withoutMoves = { ...result, moves: undefined };
+  const saveIfChanged = (id, before, after, nativeOrder) => {
     const stable = retain(before, after);
-    if (stable.some((key, index) => key !== after[index])) orders[id] = stable;
+    if (!stable.some((key, index) => key !== after[index])) return;
+    const previousMoves = result.moves?.[id] || [];
+    const movable = new Set([movingKey, ...previousMoves.map(([key]) => key)]);
+    const candidate = previousMoves.length ? nativeOrder() : [...after];
+    const moves = [];
+    // Restore the successor first, so renaming an anchor also preserves the
+    // styles that were already positioned relative to it.
+    for (let i = stable.length - 1; i >= 0; i--) {
+      const key = stable[i], successor = stable[i + 1];
+      if (!movable.has(key) || candidate[candidate.indexOf(key) + 1] === successor) continue;
+      const move = [key, successor ?? null, stable[i - 1] ?? null];
+      moveBetween(candidate, ...move);
+      moves.push(move);
+    }
+    if (stable.every((key, index) => key === candidate[index])) {
+      (result.moves ??= {})[id] = moves;
+      result.version = 2;
+    } else {
+      orders[id] = stable;
+      if (result.moves) delete result.moves[id];
+    }
   };
   const newGroups = displayStyles(next, { ...result, view: 'groups' }, '').groups;
-  for (const group of oldGroups) saveIfChanged(group.id, group.styles.map(styleKey), newGroups.find(item => item.id === group.id).styles.map(styleKey));
-  saveIfChanged('_original', sorted(previous, { ...before, sort: 'original' }, '_all').map(styleKey), sorted(next, { ...result, sort: 'original' }, '_all').map(styleKey));
+  let nativeGroups;
+  for (const group of oldGroups) {
+    const after = newGroups.find(item => item.id === group.id).styles.map(styleKey);
+    saveIfChanged(group.id, group.styles.map(styleKey), after, () => {
+      nativeGroups ??= displayStyles(next, { ...withoutMoves, view: 'groups' }, '').groups;
+      return nativeGroups.find(item => item.id === group.id).styles.map(styleKey);
+    });
+  }
+  saveIfChanged('_original', sorted(previous, { ...before, sort: 'original' }, '_all').map(styleKey),
+    sorted(next, { ...result, sort: 'original' }, '_all').map(styleKey),
+    () => sorted(next, { ...withoutMoves, sort: 'original' }, '_all').map(styleKey));
   return JSON.stringify(result) === JSON.stringify(organization) ? organization : result;
 }
 
@@ -156,14 +220,17 @@ export function moveStyle(organization, styles, key, targetGroup, targetKey, bef
   orders[targetGroup] = destination;
   const byId = new Map(styles.map(item => [item.id, item]));
   const overrides = !flat && assignedGroup(style, organization, byId) !== targetGroup ? { ...organization.overrides, [key]: targetGroup } : organization.overrides;
-  return { ...organization, orders, overrides, ...(flat ? { sort: 'manual' } : {}), closed: organization.closed.filter(id => id !== targetGroup) };
+  const moves = { ...organization.moves };
+  delete moves[targetGroup];
+  return { ...organization, ...(organization.moves ? { moves } : {}), orders, overrides, ...(flat ? { sort: 'manual' } : {}), closed: organization.closed.filter(id => id !== targetGroup) };
 }
 
 // Preserve the visible positions inside the same native action that edits a
 // style. Reads and Undo/Redo must never create a second history action.
 export function organizationForStyleEdit(organization, styles) {
   const groups = displayStyles(styles, { ...organization, view: 'groups' }, '').groups;
-  return { ...organization,
+  const { moves: _moves, ...snapshot } = organization;
+  return { ...snapshot, version: 1,
     overrides: { ...organization.overrides, ...Object.fromEntries(groups.flatMap(group => group.styles.map(style => [styleKey(style), group.id]))) },
     orders: { ...organization.orders,
       ...Object.fromEntries(groups.filter(group => group.styles.length).map(group => [group.id, group.styles.map(styleKey)])),
