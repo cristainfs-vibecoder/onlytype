@@ -111,10 +111,7 @@ async function fixture() {
     reader.PostLoadPrepare = postLoad;
     return reader;
   };
-  const glossaryBranch = match(readerSource, /case ([\w$]+)\.Glossary:\n([\s\S]*?)\n(\s*)break;/);
-  context[glossaryBranch[1]] = tables;
-  const readGlossary = vm.runInNewContext(`(function(){switch(19){${glossaryBranch[0]}}})`, context);
-  return {context, main, emitted, calls, documents, readGlossary};
+  return {context, main, emitted, calls, documents};
 }
 async function serialize() {
   const f = await fixture();
