@@ -167,8 +167,8 @@
 @@ -1947,6 +1948,7 @@
  	this.WriteMainTableContent = function()
      {
- 		AscWord.ContextualFirstLine.prepare(this.Document);
-+		AscWord.ContextualParagraphSpacing.prepare(this.Document);
+ 		if (!docParts) AscWord.ContextualFirstLine.prepare(this.Document);
++		if (!docParts) AscWord.ContextualParagraphSpacing.prepare(this.Document);
  		var t = this;
          //Write SignatureTable
          this.WriteTable(c_oSerTableTypes.Signature, new BinarySigTableWriter(this.memory, this.Document));
