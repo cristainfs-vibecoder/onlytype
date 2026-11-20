@@ -119,7 +119,7 @@ index 9d70e92..361e3f2 100644
      }
  	this.WriteMainTableContent = function()
      {
-+		AscWord.ContextualFirstLine.prepare(this.Document);
++		if (!docParts) AscWord.ContextualFirstLine.prepare(this.Document);
  		var t = this;
          //Write SignatureTable
          this.WriteTable(c_oSerTableTypes.Signature, new BinarySigTableWriter(this.memory, this.Document));
