@@ -435,7 +435,7 @@
      }
      this.WriteMainTable = function()
      {
-+		AscWord.ParagraphComposer.prepare(this.Document);
++		if (!docParts) AscWord.ParagraphComposer.prepare(this.Document);
          this.WriteMainTableStart();
  		this.WriteMainTableContent();
  		this.WriteMainTableEnd();
