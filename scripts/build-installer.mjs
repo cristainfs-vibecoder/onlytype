@@ -1,3 +1,4 @@
+import { resolvePaths } from '../server/paths.mjs';
 import { mkdir, readdir, lstat, readFile, copyFile, writeFile, chmod, rm, mkdtemp, cp } from 'node:fs/promises';
 import { constants, createReadStream, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
@@ -63,9 +64,10 @@ export async function bundleMcp(app) {
 const xml = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export async function assembleApp({ productionRoot = workspace, outputDirectory, engineArchive,
   engineAssetsRoot = join(productionRoot, 'validation/engine-built'), releaseVersion, build, flavor = 'production' }) {
+  const identity = resolvePaths({ codeRoot: resolve(productionRoot), flavor, packaged: true });
   await run('/usr/bin/python3', [join(workspace, 'packaging/macos/audit-engine.py'), engineArchive], { timeout: 120000, maxBuffer: 65536 });
   let productionManifest = await createReleaseManifest({ productionRoot, releaseVersion, build });
-  const bundle = join(outputDirectory, flavor === 'test' ? 'OnlyOffice - Teste.app' : 'OnlyOffice.app');
+  const bundle = join(outputDirectory, identity.desktopName + '.app');
   const contents = join(bundle, 'Contents'), app = join(contents, 'Resources/app'), engine = join(contents, 'Resources/engine'), helpers = join(contents, 'Helpers');
   if (await lstat(bundle).catch(e => { if (e.code === 'ENOENT') return null; throw e; })) throw Error('Bundle destination already exists.');
   const allowlist = [];
@@ -104,18 +106,24 @@ export async function assembleApp({ productionRoot = workspace, outputDirectory,
     baseCommit: productionManifest.baseCommit, releaseVersion: productionManifest.releaseVersion, build: productionManifest.build });
   await generated('Contents/Resources/production-manifest.json', JSON.stringify(productionManifest, null, 2));
   for (const [source, target] of [['bin/onlyoffice-files', 'onlyoffice-files'], ['bin/ONLYOFFICE Files.app/Contents/MacOS/onlyoffice-files', 'ONLYOFFICE Files.app/Contents/MacOS/onlyoffice-files'], ['bin/ONLYOFFICE Files.app/Contents/Info.plist', 'ONLYOFFICE Files.app/Contents/Info.plist']]) await put(join(productionRoot, source), 'Contents/Helpers/' + target, target.endsWith('onlyoffice-files') ? 0o755 : 0o644);
+  const helperInfo = 'Contents/Helpers/ONLYOFFICE Files.app/Contents/Info.plist';
+  const helperPlist = await readFile(join(bundle, helperInfo), 'utf8');
+  const identifier = /(<key>CFBundleIdentifier<\/key><string>)local\.onlyoffice\.files(?:\.test)?(<\/string>)/;
+  if (!identifier.test(helperPlist)) throw Error('Unknown native file helper identity.');
+  // A source checkout builds a test helper; packaging selects the destination identity.
+  await writeFile(join(bundle, helperInfo), helperPlist.replace(identifier, `$1${identity.filesBundleId}$2`));
   await put(join(productionRoot, 'native/AppIcon.icns'), 'Contents/Resources/AppIcon.icns', 0o644);
   const nativePath = join(contents, 'MacOS/onlyoffice-desktop'); await mkdir(dirname(nativePath), { recursive: true });
   await run('/usr/bin/xcrun', ['swiftc', '-O', '-parse-as-library', '-warnings-as-errors', '-target', 'arm64-apple-macos27.0', '-framework', 'AppKit', '-framework', 'WebKit', join(workspace, 'native/Desktop.swift'), '-o', nativePath], { timeout: 120000, maxBuffer: 65536 });
   allowlist.push('Contents/MacOS/onlyoffice-desktop');
-  const name = flavor === 'test' ? 'OnlyOffice - Teste' : 'OnlyOffice';
+  const name = identity.desktopName;
   await generated('Contents/Info.plist', `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>local.onlyoffice.desktop${flavor === 'test' ? '.test' : ''}</string>
+<key>CFBundleIdentifier</key><string>${xml(identity.desktopBundleId)}</string>
 <key>CFBundleExecutable</key><string>onlyoffice-desktop</string><key>CFBundleName</key><string>${xml(name)}</string><key>CFBundleDisplayName</key><string>${xml(name)}</string>
 <key>CFBundlePackageType</key><string>APPL</string><key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundleVersion</key><string>${productionManifest.build}</string><key>CFBundleShortVersionString</key><string>${productionManifest.releaseVersion}</string>
 <key>LSMinimumSystemVersion</key><string>27.3</string><key>NSHighResolutionCapable</key><true/><key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 <key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeName</key><string>Documento Word</string><key>CFBundleTypeRole</key><string>Editor</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>org.openxmlformats.wordprocessingml.document</string></array></dict></array>
-<key>ONLYOFFICEFlavor</key><string>${flavor}</string><key>ONLYOFFICEOrigin</key><string>http://localhost:${flavor === 'test' ? 4351 : 4319}/</string><key>ONLYOFFICEEngineOrigin</key><string>http://localhost:${flavor === 'test' ? 8102 : 80}/</string>
+<key>ONLYOFFICEFlavor</key><string>${flavor}</string><key>ONLYOFFICEOrigin</key><string>${xml(identity.bridgeOrigin)}/</string><key>ONLYOFFICEEngineOrigin</key><string>${xml(identity.engineOrigin)}/</string>
 </dict></plist>`);
   await inspectPayload(bundle, [...new Set(allowlist)]);
   for (const target of [join(helpers, 'onlyoffice-files'), join(helpers, 'ONLYOFFICE Files.app'), bundle]) await run('/usr/bin/codesign', ['--force', '--sign', '-', target], { timeout: 60000, maxBuffer: 65536 });

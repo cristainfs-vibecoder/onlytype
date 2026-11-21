@@ -58,7 +58,7 @@ else if(args[2] === 'sh') {
 } else if(args[2]?.endsWith('flush-cache.sh')) writeFileSync(join(root, 'cache-tag'), args.at(-1));
 `, { mode: 0o700 });
   const run = (operation, environment = {}) => execute(process.execPath, [join(root, 'scripts/style-editor.mjs'), operation], {
-    env: { ...process.env, PATH: `${join(root, 'fake-bin')}:${process.env.PATH}`, STYLE_TEST_ROOT: root, ...environment }
+    env: { ...process.env, PATH: `${join(root, 'fake-bin')}:${process.env.PATH}`, ONLYOFFICE_TEST_ROOT: root, STYLE_TEST_ROOT: root, ...environment }
   });
   const state = async () => JSON.parse(await readFile(join(root, 'data/style-editor/state.json'), 'utf8'));
   return { root, sources, asset, restore, run, state };

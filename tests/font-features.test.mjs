@@ -1,3 +1,4 @@
+import { layout } from '../server/paths.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { native } from '../server/files.mjs';
@@ -60,7 +61,7 @@ test('font metadata is available to the authenticated editor while other routes 
   await app.listen(0);
   context.after(() => new Promise(resolve => app.server.close(resolve)));
   const url = `${app.origin}/api/font-features?family=Equity%20OT%20A&bold=0&italic=0`;
-  const headers = { origin: 'http://127.0.0.1', cookie: 'onlyoffice_local=test-local-secret', 'sec-fetch-site': 'same-site' };
+  const headers = { origin: layout.engineOrigin, cookie: 'onlyoffice_local=test-local-secret', 'sec-fetch-site': 'same-site' };
   assert.equal((await fetch(url, { headers: { origin: headers.origin } })).status, 401);
   const response = await fetch(url, { headers });
   assert.equal(response.status, 200);

@@ -9,7 +9,7 @@ import * as z from 'zod/v4';
 import { operations } from '../../shared/agent-contract.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const origin=new URL(process.env.ONLYOFFICE_URL||`http://127.0.0.1:${layout.bridgePort}`);
+const origin=new URL(process.env.ONLYOFFICE_URL||layout.bridgeOrigin);
 if(!['localhost','127.0.0.1'].includes(origin.hostname)||origin.protocol!=='http:'||origin.username||origin.password)throw Error('O adaptador aceita somente a ponte HTTP local.');
 const data=process.env.ONLYOFFICE_DATA||join(layout.dataRoot);
 async function api(path,body,idempotencyKey) {

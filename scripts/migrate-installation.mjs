@@ -105,8 +105,11 @@ export async function migrateInstallation({ sourceRoot, targetDataRoot, execute 
 }
 
 // Deliberately edits only an existing, matching Codex entry. No new permission or server is created.
-export async function updateMcpEntry({ configurationPath, sourceRoot, codeRoot, dataRoot, serverName = 'onlyoffice' }) {
+export async function updateMcpEntry({ configurationPath, sourceRoot, codeRoot, dataRoot, serverName = 'onlyoffice', write = atomicWrite }) {
   if (!/^[a-zA-Z0-9_-]+$/.test(serverName)) throw Error('Invalid MCP entry name.');
+  const initial = await lstat(configurationPath).catch(e => { if (e.code === 'ENOENT') return null; throw e; });
+  if (!initial) return { updated: false };
+  if (initial.isSymbolicLink() || !initial.isFile()) throw Error('Linked MCP configuration refused.');
   const original = await readFile(configurationPath, 'utf8').catch(e => { if (e.code === 'ENOENT') return null; throw e; });
   if (original === null) return { updated: false };
   const lines = original.split('\n');
@@ -120,19 +123,28 @@ export async function updateMcpEntry({ configurationPath, sourceRoot, codeRoot, 
   try { args = JSON.parse(lines[argsIndex].replace(/^\s*args\s*=\s*/, '')); }
   catch { throw Error('MCP arguments require a manual migration; configuration preserved.'); }
   const target = join(codeRoot, 'tools/onlyoffice-mcp/server.mjs');
-  if (args.length === 1 && args[0] === target) return { updated: false };
+  const alreadyMigrated = args.length === 1 && args[0] === target;
   if (args.length !== 1 || typeof args[0] !== 'string' || !args[0].endsWith('/tools/onlyoffice-mcp/server.mjs')) throw Error('Foreign MCP arguments; no change.');
   const oldRoot = resolve(dirname(args[0]), '../..');
-  if (oldRoot !== resolve(sourceRoot) && await realpath(oldRoot).catch(() => '') !== await realpath(sourceRoot)) throw Error('Foreign MCP installation; no change.');
+  if (!alreadyMigrated && oldRoot !== resolve(sourceRoot) && await realpath(oldRoot).catch(() => '') !== await realpath(sourceRoot)) throw Error('Foreign MCP installation; no change.');
   const envIndex = lines.findIndex((line, i) => i > start && i < end && line.trim() === `[mcp_servers.${serverName}.env]`);
   if (envIndex < 0) throw Error('MCP environment needs manual migration; configuration preserved.');
   const dataIndex = lines.findIndex((line, i) => i > envIndex && i < end && /^\s*ONLYOFFICE_DATA\s*=/.test(line));
   if (dataIndex < 0) throw Error('MCP data location unrecognized; configuration preserved.');
   lines[argsIndex] = 'args = ' + JSON.stringify([target]);
   lines[dataIndex] = 'ONLYOFFICE_DATA = ' + JSON.stringify(dataRoot);
+  const urlIndex = lines.findIndex((line, i) => i > envIndex && i < end && /^\s*ONLYOFFICE_URL\s*=/.test(line));
+  if (urlIndex >= 0) lines[urlIndex] = lines[urlIndex].replace(/(^\s*ONLYOFFICE_URL\s*=\s*["']http:\/\/)127\.0\.0\.1(?=[:/"'])/, '$1localhost');
+  const updated = lines.join('\n');
+  if (updated === original) return { updated: false };
   const backupPath = configurationPath + '.onlyoffice-' + randomUUID() + '.backup';
   await writeFile(backupPath, original, { flag: 'wx', mode: 0o600 });
-  if (await readFile(configurationPath, 'utf8') !== original) throw Error('MCP configuration changed concurrently; no overwrite.');
-  await atomicWrite(configurationPath, lines.join('\n'));
+  await write(configurationPath, updated, async () => {
+    const current = await lstat(configurationPath);
+    if (current.isSymbolicLink() || !current.isFile()) throw Error('Linked MCP configuration refused.');
+    if (['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].some(key => current[key] !== initial[key]) || await readFile(configurationPath, 'utf8') !== original) {
+      throw Error('MCP configuration changed concurrently; no overwrite.');
+    }
+  });
   return { updated: true, backupPath };
 }

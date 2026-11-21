@@ -78,7 +78,7 @@ else if(args[2]?.endsWith('flush-cache.sh')) {
 }
 `, { mode: 0o700 });
   const run = (operation, env = {}) => execute(process.execPath, [join(root, 'scripts/grid.mjs'), operation], {
-    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: root, ...env }
+    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, ONLYOFFICE_TEST_ROOT: root, GRID_TEST_ROOT: root, ...env }
   });
   const state = async () => JSON.parse(await readFile(join(root, 'data/grid/state.json'), 'utf8'));
   return { root, sources, maintainedSources, asset, restore, run, state };
@@ -201,7 +201,7 @@ test('grid and style installers serialize shared cache changes across both exten
   }
   await writeFile(join(setup.root, 'extensions/style-editor/menu-patch.mjs'), patch);
   const styleRun = (operation, env = {}) => execute(process.execPath, [join(setup.root, 'scripts/style-editor.mjs'), operation], {
-    env: { ...process.env, PATH: join(setup.root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: setup.root, ...env }
+    env: { ...process.env, PATH: join(setup.root, 'fake-bin') + ':' + process.env.PATH, ONLYOFFICE_TEST_ROOT: setup.root, GRID_TEST_ROOT: setup.root, ...env }
   });
   await mkdir(join(setup.root, 'data/header'), { recursive: true });
   await writeFile(join(setup.root, 'data/header/state.json'), JSON.stringify({ ready: true, revision: 'c'.repeat(16) }));

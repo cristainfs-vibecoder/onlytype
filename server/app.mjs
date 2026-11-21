@@ -50,7 +50,7 @@ function json(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-export async function createApp({ root, engineOrigin = `http://localhost:${layout.enginePort}`, jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, engineRevision = '',
+export async function createApp({ root, engineOrigin = layout.engineOrigin, jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, engineRevision = '',
   revealFile = path => native('reveal', path) } = {}) {
   await mkdir(root, { recursive: true, mode: 0o700 });
   const credentials = join(root, 'local.json');
