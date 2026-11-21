@@ -183,20 +183,11 @@ diff --git a/word/Editor/Table.js b/word/Editor/Table.js
  	this.SetApplyToAll(true);
  
  	var oParaPr = oPara.GetDirectParaPr().Copy();
-@@ -8941,6 +8942,7 @@
- 	// Здесь мы не проверяем изменился ли стиль, потому что при выставлении стиля нужно сбрасывать
- 	// прямые настройки, даже если мы выставляем тот же самый стиль.
- 
-+	var previousStyle = this.TableStyle;
- 	AscCommon.History.Add(new CChangesTableTableStyle(this, this.TableStyle, StyleId));
- 	this.TableStyle = StyleId;
- 
-@@ -8949,7 +8951,31 @@
+@@ -8949,7 +8950,22 @@
  	{
  		this.Clear_DirectFormatting(false);
  	}
-+	// A same-ID builder refresh must preserve child-style instance overrides.
-+	if (bNoClearFormatting !== true || previousStyle !== StyleId)
++	if (bNoClearFormatting !== true)
 +		this.private_InheritStyleWidth();
  	this.Recalc_CompiledPr2();
 +};
@@ -205,20 +196,12 @@ diff --git a/word/Editor/Table.js b/word/Editor/Table.js
 +	var styles = this.Get_Styles();
 +	if (!styles)
 +		return;
-+	var style = styles.Get(this.Get_TableStyle());
-+	var visited = new Set();
-+	while (style && !visited.has(style))
++	var preferred = styles.Get_Pr(this.Get_TableStyle(), styletype_Table).TablePr;
++	if (preferred.TableW && preferred.TableW.Type === tblwidth_Pct && preferred.TableW.W === 100 && preferred.TableLayout === tbllayout_AutoFit)
 +	{
-+		visited.add(style);
-+		if (undefined !== style.TablePr.TableW || undefined !== style.TableWholeTable.TablePr.TableW)
-+		{
-+			var preferred = styles.Get_Pr(this.Get_TableStyle(), styletype_Table).TablePr;
-+			this.Set_TableW(undefined);
-+			if (preferred.TableLayout === tbllayout_AutoFit && undefined !== this.Pr.TableLayout && this.Pr.TableLayout !== tbllayout_AutoFit)
-+				this.SetTableLayout(undefined);
-+			return;
-+		}
-+		style = style.BasedOn ? styles.Get(style.BasedOn) : null;
++		this.Set_TableW(undefined);
++		if (undefined !== this.Pr.TableLayout && this.Pr.TableLayout !== tbllayout_AutoFit)
++			this.SetTableLayout(undefined);
 +	}
  };
  CTable.prototype.Set_TableStyle2 = function(StyleId)

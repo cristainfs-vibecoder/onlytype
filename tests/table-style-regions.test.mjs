@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+// Load sources before registering tests: --test-force-exit can exit at a later top-level await.
 const commands=await readFile(new URL('../extensions/style-editor/plugin/commands.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js',import.meta.url),'utf8');
 const spacing=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles/para-spacing.js',import.meta.url),'utf8');
@@ -9,6 +10,16 @@ const features=await readFile(new URL('../validation/sources/sdkjs/common/FontFe
 const builderSource=await readFile(new URL('../validation/sources/sdkjs/word/apiBuilder.js',import.meta.url),'utf8');
 const tableSource=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table.js',import.meta.url),'utf8');
 const commonDefines=await readFile(new URL('../validation/sources/sdkjs/common/commonDefines.js',import.meta.url),'utf8');
+const tableChangesSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table/TableChanges.js', import.meta.url), 'utf8');
+const historySource = await readFile(new URL('../validation/sources/sdkjs/common/HistoryCommon.js', import.meta.url), 'utf8');
+const serializeSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Serialize2.js', import.meta.url), 'utf8');
+const serializationCommon = await readFile(new URL('../validation/sources/sdkjs/common/SerializeCommonWordExcel.js', import.meta.url), 'utf8');
+const documentSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Document.js', import.meta.url), 'utf8');
+const contentSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/DocumentContent.js', import.meta.url), 'utf8');
+const controllerSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/LogicDocumentController.js', import.meta.url), 'utf8');
+const elementSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/DocumentContentElementBase.js', import.meta.url), 'utf8');
+const recalcSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table/TableRecalculate.js', import.meta.url), 'utf8');
+const apiSource = await readFile(new URL('../validation/sources/sdkjs/word/api.js', import.meta.url), 'utf8');
 const nativeLineRules=Object.fromEntries([...commonDefines.matchAll(/var (linerule_(?:AtLeast|Auto|Exact))\s*=\s*(0x[0-9a-f]+)/gi)].map(([,name,value])=>[name,Number(value)]));
 const builderFunction=marker=>{
  const start=builderSource.indexOf(marker),body=builderSource.indexOf('function',start);
@@ -249,8 +260,6 @@ test('line and height writes follow commonDefines and Auto line values remain mu
  }
 });
 
-const tableChangesSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table/TableChanges.js', import.meta.url), 'utf8');
-const historySource = await readFile(new URL('../validation/sources/sdkjs/common/HistoryCommon.js', import.meta.url), 'utf8');
 function widthFixture() {
  const f=fixture(),c=f.c,history=[];
  c.AscDFH={};
@@ -305,9 +314,9 @@ test('page width preflight and preview leave direct width untouched; other width
  assert.equal(f.run(pageWidth).validated,true);assert.equal(f.run(pageWidth,true).prepared,true);assert.equal(table.Pr.TableW,width);assert.equal(f.history.length,0);
  const result=f.apply({wholeTable:{tableWidth:{type:'percent',value:75},tableLayout:'autofit'}});assert.equal(result.saved,true,result.error);assert.equal(table.Pr.TableW,width);assert.equal(f.history.length,0);
 });
-test('saving a style with inherited page width releases its own tables',()=>{
+test('saving unrelated properties of a style with inherited page width preserves its own tables',()=>{
  const f=widthFixture(),base=f.addBase();base.TablePr.TableW=f.measurement(3,100);base.TablePr.TableLayout=1;f.native.BasedOn='table-base';
- const table=f.table();const result=f.apply({firstRow:{bold:false}});assert.equal(result.saved,true,result.error);assert.equal(table.Pr.TableW,undefined);
+ const table=f.table(),width=table.Pr.TableW;const result=f.apply({firstRow:{bold:false}});assert.equal(result.saved,true,result.error);assert.equal(table.Pr.TableW,width);
 });
 test('native style application inherits declared widths and preserves same-ID builder refreshes',()=>{
  const f=widthFixture(),table=f.table();
@@ -321,11 +330,11 @@ test('native style application inherits declared widths and preserves same-ID bu
  setStyle.call(table,'table-test');assert.equal(table.Pr.TableW,undefined);assert.equal(table.Pr.TableLayout,undefined);
  table.Pr.TableW=original;table.TableStyle='unrelated';
  f.history.length=0;
- setStyle.call(table,'table-test',true);assert.equal(table.Pr.TableW,undefined,'Applying a different style through the builder follows its width');
+ setStyle.call(table,'table-test',true);assert.equal(table.Pr.TableW,original,'The no-clear path preserves width even for a different style');
  for(const change of [...f.history].reverse())change.Undo();
  assert.equal(table.TableStyle,'unrelated');assert.equal(table.Pr.TableW,original);
  for(const change of f.history)change.Redo();
- assert.equal(table.TableStyle,'table-test');assert.equal(table.Pr.TableW,undefined);
+ assert.equal(table.TableStyle,'table-test');assert.equal(table.Pr.TableW,original);
  table.Pr.TableW=original;f.native.TablePr.TableW=undefined;
  setStyle.call(table,'table-test');assert.equal(table.Pr.TableW,original,'Styles with no declared width retain native behavior');
 });
@@ -339,8 +348,6 @@ test('native insertion follows the default table style without clearing grid or 
  assert.equal(table.Pr.TableW,undefined);assert.equal(table.Pr.TableLayout,undefined);assert.deepEqual(table.TableGrid,[23,57]);
 });
 
-const serializeSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Serialize2.js', import.meta.url), 'utf8');
-const serializationCommon = await readFile(new URL('../validation/sources/sdkjs/common/SerializeCommonWordExcel.js', import.meta.url), 'utf8');
 test('native table save/read keeps pct 5000 in the style and omits the normalized instance width',()=>{
  const f=widthFixture(),table=f.table();assert.equal(f.apply(pageWidth).saved,true);
  const c=f.c;
@@ -372,12 +379,6 @@ test('native table save/read keeps pct 5000 in the style and omits the normalize
  const instance=new c.CTablePr();assert.equal(instance.TableW,undefined);
 });
 
-const documentSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Document.js', import.meta.url), 'utf8');
-const contentSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/DocumentContent.js', import.meta.url), 'utf8');
-const controllerSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/LogicDocumentController.js', import.meta.url), 'utf8');
-const elementSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/DocumentContentElementBase.js', import.meta.url), 'utf8');
-const recalcSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table/TableRecalculate.js', import.meta.url), 'utf8');
-const apiSource = await readFile(new URL('../validation/sources/sdkjs/word/api.js', import.meta.url), 'utf8');
 function nativeFunction(text, marker, context, constructor=false) {
  const start=text.indexOf(marker);assert.notEqual(start,-1,marker);
  const body=text.indexOf('function',start),end=text.indexOf(constructor?'\n}':'\n};',body);
@@ -460,4 +461,55 @@ test('regional effective borders use native table edge fallbacks without inventi
  const own=new f.c.CDocumentBorder();own.Value=-1;own.Size=2;f.native.TableFirstRow.TableCellPr.TableCellBorders.Bottom=own;
  assert.equal(f.read().regions.firstRow.values['border.Bottom'].Value,-1,'Explicit no border takes precedence');
  assert.equal(f.read().regions.firstRow.own['border.Bottom'].Value,-1);
+});
+
+test('PR39 unrelated page-style edits preserve deliberate direct widths throughout the chain',()=>{
+ for(const inherited of [false,true]){
+  const f=widthFixture(),owner=inherited?f.addBase():f.native;
+  if(inherited)f.native.BasedOn='table-base';
+  owner.TablePr.TableW=f.measurement(3,100);owner.TablePr.TableLayout=1;
+  f.child('derived','table-test');const tables=[f.table(),f.table('derived')],widths=tables.map(t=>t.Pr.TableW);
+  const result=f.apply({wholeTable:{textColor:{hex:'#123456'}}});assert.equal(result.saved,true,result.error);
+  tables.forEach((t,i)=>{assert.equal(t.Pr.TableW,widths[i]);assert.equal(t.Pr.TableLayout,0);});assert.equal(f.history.length,0);
+ }
+});
+
+test('PR39 comparison retains original width and layout in the rejected property revision',async()=>{
+ const f=widthFixture(),table=f.table();f.native.TablePr.TableW=f.measurement(3,100);f.native.TablePr.TableLayout=1;
+ table.TableStyle='old';table.Get_TableStyle=()=>table.TableStyle;
+ table.Set_TableStyle=nativeFunction(tableSource,'CTable.prototype.Set_TableStyle =',f.c);
+ table.Pr.Is_Equal=()=>false;
+ table.Get_TableLook=()=>null;table.Set_TableLook=()=>{};table.Set_Pr=pr=>{table.Pr=pr;};
+ const oldWidth=table.Pr.TableW.Copy(),oldLayout=table.Pr.TableLayout;
+ const comparison=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Comparison.js',import.meta.url),'utf8');
+ const start=comparison.indexOf('CDocumentComparison.prototype.applyChangesToTablePr ='),body=comparison.indexOf('function',start),end=comparison.indexOf('CDocumentComparison.prototype.applyChangesToTable =',body);
+ const apply=vm.runInContext('('+comparison.slice(body,end).trim()+')',f.c);
+ const revised=new f.c.CTablePr();revised.TableW=f.measurement(1,71);revised.TableLayout=1;
+ apply.call({options:{formatting:true},copyStyleById:id=>id,getReviewInfo:()=>({})},{element:table,partner:{element:{Pr:revised,TableStyle:'table-test',Get_TableLook:()=>null}}});
+ assert.equal(table.Pr.PrChange.TableW?.Type,oldWidth.Type);assert.equal(table.Pr.PrChange.TableW?.W,oldWidth.W);assert.equal(table.Pr.PrChange.TableLayout,oldLayout);
+});
+
+test('PR39 native width inheritance only releases pct 100 autofit styles',()=>{
+ for(const [type,width,layout] of [[1,71,1],[3,75,1],[0,0,1],[3,100,0],[3,100,1]]){
+  const f=widthFixture(),base=f.addBase(),table=f.table();f.native.BasedOn='table-base';base.TablePr.TableW=f.measurement(type,width);base.TablePr.TableLayout=layout;
+  const original=table.Pr.TableW;table.private_InheritStyleWidth();
+  assert.equal(table.Pr.TableW,type===3&&width===100&&layout===1?undefined:original,`${type}/${width}/${layout}`);
+ }
+});
+
+test('PR39 default cell margins reject inherited DOCX-lossy declarations before mutation',()=>{
+ for(const key of ['cellMargins','margins']){
+  const f=fixture(),base=f.addBase();f.native.BasedOn='table-base';base.TableFirstRow.TableCellPr.TableCellMar={Left:f.measurement(1,4)};
+  const result=f.apply({firstRow:{[key]:'default'}});assert.match(result.error||'',/Não é preservado ao salvar em DOCX/);assert.deepEqual(f.writes,[]);
+ }
+});
+
+test('PR39 regional partial border edits preserve the same table-edge fallback shown by the reader',()=>{
+ for(const spacing of [undefined,2])for(const area of ['firstRow','lastRow','firstColumn','lastColumn','bandedRow','bandedColumn','topLeftCell','bottomRightCell'])for(const side of ['Top','Bottom','Left','Right']){
+  const f=fixture(),base=f.addBase();f.native.BasedOn='table-base';base.TablePr.TableCellSpacing=spacing;
+  for(const [i,s] of ['Top','Bottom','Left','Right','InsideH','InsideV'].entries()){const b=new f.c.CDocumentBorder();b.Value=1;b.Size=(i+1)*.3;b.Space=3;base.TablePr.TableBorders[s]=b;}
+  const before=f.read().regions[area].values['border.'+side];
+  assert.equal(f.apply({[area]:{['border.'+side]:{paint:{hex:'#123456'}}}}).saved,true);
+  const after=f.read().regions[area].own['border.'+side];assert.equal(after.Size,before.Size,area+side);assert.equal(after.Space,before.Space);assert.equal(after.Value,before.Value);
+ }
 });

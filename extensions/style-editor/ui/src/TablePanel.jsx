@@ -63,7 +63,7 @@ export function TablePanel({ state, fonts = [], themeColors, onChange, page = 't
   let content;
   if(page==='table') content=<>
     {island('Posição',<>{select('tableAlignment','Alinhamento',values.tableAlignment,[[1,'Esquerda'],[2,'Centro'],[0,'Direita']])}{num('tableIndent','Recuo à esquerda',{min:-380.9*72/25.4,max:380.9*72/25.4})}</>)}
-    {island('Largura',<>{width('tableWidth','Largura preferencial')}{select('tableLayout','Ajuste',tableLayoutPreset(values),[['fixed','Fixo'],['content','Ao conteúdo'],['page','À página']],value=>tableLayoutChanges(value,own),tableLayoutPreset(values)==='page'?pageWidthTooltip:undefined)}</>)}
+    {island('Largura',<>{width('tableWidth','Largura preferencial')}{select('tableLayout','Ajuste',tableLayoutPreset(values),[['fixed','Fixo'],['content','Ao conteúdo'],['page','À página']],value=>tableLayoutChanges(value,own,values,inherited),tableLayoutPreset(values)==='page'?pageWidthTooltip:undefined)}</>)}
     {island('Margens padrão das células',margins(true))}
     {island('Espaçamento e faixas',<>{spacing('tableSpacing')}{fill('tableBackground','Fundo entre células',values.tableSpacing==null)}{num('rowBandSize','Linhas por faixa',{min:1,max:Number.MAX_SAFE_INTEGER,step:1,unit:'',raw:true})}{num('colBandSize','Colunas por faixa',{min:1,max:Number.MAX_SAFE_INTEGER,step:1,unit:'',raw:true})}</>)}
   </>;
@@ -83,7 +83,7 @@ export function TablePanel({ state, fonts = [], themeColors, onChange, page = 't
   }
   if(page==='table-cells') content=<>
     {island('Alinhamento',<>{select('vAlign','Vertical',values.vAlign,[[0,'Superior'],[1,'Centro'],[2,'Inferior']])}{check('noWrap','Quebrar texto na célula',{invert:true})}</>)}
-    {island('Margens internas',whole?<>{margins(true,true)}<Button onClick={()=>onNavigate?.('table')}>Editar em Estrutura</Button></>:<>{field('cellMargins','Margens internas',<><div className="sd-table-margin-mode" role="radiogroup" aria-label="Margens internas">{[['default','Usar margens padrão da tabela'],['own','Margens próprias']].map(([mode,label])=><label key={mode}><input type="radio" name={marginName} value={mode} checked={mode===(values.cellMargins?'own':'default')} onChange={()=>change({cellMargins:mode==='default'?'default':Object.fromEntries(tableSides.slice(0,4).map(([s])=>[s,mmToPoints(values.cellMargins?.[s]?.value ?? defaults['tableMargin'+s] ?? 0)]))})} />{label}</label>)}</div>{margins()}</>)}</>)}
+    {island('Margens internas',whole?<>{margins(true,true)}<Button onClick={()=>onNavigate?.('table')}>Editar em Estrutura</Button></>:<>{field('cellMargins','Margens internas',<><div className="sd-table-margin-mode" role="radiogroup" aria-label="Margens internas">{[['default','Usar margens padrão da tabela'],['own','Margens próprias']].map(([mode,label])=><label key={mode} title={mode==='default'&&tableOffBlocked('cellMargins',inherited)?docxOffTooltip:undefined}><input disabled={mode==='default'&&tableOffBlocked('cellMargins',inherited)} type="radio" name={marginName} value={mode} checked={mode===(values.cellMargins?'own':'default')} onChange={()=>change({cellMargins:mode==='default'?'default':Object.fromEntries(tableSides.slice(0,4).map(([s])=>[s,mmToPoints(values.cellMargins?.[s]?.value ?? defaults['tableMargin'+s] ?? 0)]))})} />{label}</label>)}</div>{margins()}</>)}</>)}
     {island('Fundo',fill('background','Cor de fundo'))}
     {island('Largura',width('cellWidth','Largura preferencial da célula'),true)}
   </>;

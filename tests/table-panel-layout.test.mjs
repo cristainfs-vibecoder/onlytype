@@ -195,3 +195,13 @@ test('row height select disables only automatic for inherited DOCX heights and p
   assert.match(html,/Repetir cabeçalho em cada página/);
   assert.doesNotMatch(html,/Repetir como cabeçalho/);
 });
+
+test('inherited cell margins disable the default radio with the existing DOCX tooltip',()=>{
+ const inherited={cellMargins:{Left:{type:1,value:4}}};
+ const state={regions:{wholeTable:region,firstRow:{...region,inherited}}};let radio,label;
+ walk(shallowPanel({...props('table-cells'),state}),node=>{
+  if(node.type==='input'&&node.props.value==='default')radio=node;
+  if(node.type==='label'&&node.props.title)label=node;
+ });
+ assert.equal(radio.props.disabled,true);assert.match(label.props.title,/Não é preservado ao salvar em DOCX/);
+});

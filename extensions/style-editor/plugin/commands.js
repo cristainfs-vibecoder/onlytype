@@ -857,6 +857,17 @@ function writeStyle(api, scope, apply) {
           return resolved;
         };
         const borderOwner = owner => whole?owner.TablePr.TableBorders:owner.TableCellPr.TableCellBorders;
+        const effectiveBorder = side => {
+          const resolved = effective(), cellBorder = resolved.TableCellPr.TableCellBorders[side];
+          if (whole) return resolved.TablePr.TableBorders[side];
+          if (cellBorder != null) return cellBorder;
+          // Same TableCell.Get_Border fallback used by the snapshot reader.
+          const horizontal = side === 'Top' || side === 'Bottom';
+          const outerAreas = horizontal ? ['firstColumn','lastColumn','bandedColumn','bandedColumnEven'] : ['firstRow','lastRow','bandedRow','bandedRowEven'];
+          const edgeAreas = {Top:['firstRow','topLeftCell','topRightCell'],Bottom:['lastRow','bottomLeftCell','bottomRightCell'],Left:['firstColumn','topLeftCell','bottomLeftCell'],Right:['lastColumn','topRightCell','bottomRightCell']};
+          const outerEdge = resolved.TableRowPr.TableCellSpacing == null && (outerAreas.includes(region) || edgeAreas[side]?.includes(region));
+          return resolved.TablePr.TableBorders[outerEdge ? side : horizontal ? 'InsideH' : 'InsideV'];
+        };
         const clear = (owner,key) => { if (key.startsWith('border.')) borderOwner(owner)[key.slice(7)]=undefined; else clearTableProperty(owner,key); };
         for (const [key, delta] of Object.entries(patch)) {
           const path=tablePaths[key], border=key.startsWith('border.'), side=key.slice(7);
@@ -883,7 +894,7 @@ function writeStyle(api, scope, apply) {
             const edits=border?{[side]:delta}:Object.fromEntries(sides.map(s=>[s,{type:delta}]));
             for (const [side,edit] of Object.entries(edits)) {
               if (!edit||typeof edit!=='object'||!Object.keys(edit).length||Object.keys(edit).some(k=>!['type','size','paint'].includes(k))||'type'in edit&&!['none','single'].includes(edit.type)) throw Error('Borda inválida.');
-              let b=(border?borderOwner(copy)[side]||borderOwner(effective())[side]:copy.TableCellPr.TableCellBorders[side]||effective().TableCellPr.TableCellBorders[side])?.Copy();
+              let b=(border?borderOwner(copy)[side]||effectiveBorder(side):copy.TableCellPr.TableCellBorders[side]||effective().TableCellPr.TableCellBorders[side]||(!whole?effectiveBorder(side):undefined))?.Copy();
               if (!b) {const generated=builder.CreateParaPr();generated.SetBottomBorder('single',4,0,builder.Color('auto'));b=generated.ParaPr.Brd.Bottom.Copy();}
               if ('type'in edit) b.Value=edit.type==='single'?1:-1;
               if ('size'in edit) b.Size=number(edit.size,.125,6)*mm;
@@ -891,7 +902,10 @@ function writeStyle(api, scope, apply) {
               (border?borderOwner(copy):copy.TableCellPr.TableCellBorders)[side]=b;
             }
           } else if (key==='cellMargins'||key==='margins') {
-            if (delta==='default') copy.TableCellPr.TableCellMar=null;
+            if (delta==='default') {
+              if (inherited(key).TableCellPr.TableCellMar != null) throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');
+              copy.TableCellPr.TableCellMar=null;
+            }
             else {
               const old=copy.TableCellPr.TableCellMar;
               const values=key==='margins'?Object.fromEntries(sides.map(side=>[side,['Left','Right'].includes(side)?number(delta,0,1584):old?.[side]?.W/mm||0])):delta;
@@ -1147,7 +1161,8 @@ function writeStyle(api, scope, apply) {
       if (typeof document.GetAllTables !== 'function' || typeof document.GetAllStyles !== 'function') throw Error('A atualização nativa das tabelas não está disponível.');
       const catalog = new Map(document.GetAllStyles().filter(item => item.GetType() === 'table').map(item => [item.Style.Get_Id(), item]));
       const preferred = draftEffectiveProperties(tableEdit).TablePr;
-      const fitToPage = preferred.TableW?.Type === 3 && preferred.TableW.W === 100 && preferred.TableLayout === 1;
+      const widthPatch = changes.tableChanges?.wholeTable;
+      const fitToPage = widthPatch && ('tableWidth' in widthPatch || 'tableLayout' in widthPatch) && preferred.TableW?.Type === 3 && preferred.TableW.W === 100 && preferred.TableLayout === 1;
       for (const table of document.GetAllTables()) {
         const ownId = table.Table.Get_TableStyle(), visited = new Set();
         let id = ownId, widthOverride = false, layoutOverride;
