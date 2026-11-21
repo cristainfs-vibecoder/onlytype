@@ -1,7 +1,19 @@
 import { previewCounter } from './preview-counter.js';
-import { previewSurface } from './preview-surface.js';
+
+function channelLuminance(value) {
+  const channel = value / 255;
+  return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+}
+
+// Presentation only: keep the full catalog for reconciliation and drag ordering.
+export function filterPanelStyles(styles, mode = 'all', usage = {}) {
+  const used = usage instanceof Set ? usage : new Set(usage.used || []);
+  return styles.filter(style => style.hidden !== true && (mode === 'used' ? used.has(style.id) : mode === 'document' ? style.custom === true : true));
+}
 
 export function panelStyles(data) {
+  const lightCardLuminance = channelLuminance(245);
+  const darkThemeCardLuminance = channelLuminance(224);
   const catalog = new Map(data.styles.map(style => [style.id, style]));
   const resolved = new Map();
   const resolve = (style, visited = new Set()) => {
@@ -23,14 +35,22 @@ export function panelStyles(data) {
     const text = effective.text;
     const paragraph = effective.paragraph;
     const color = text.color;
-    const rgb = color && !color.auto && [color.r, color.g, color.b].every(Number.isFinite) ? '#' + [color.r, color.g, color.b].map(value => value.toString(16).padStart(2, '0')).join('') : null;
+    let rgb = color && !color.auto && [color.r, color.g, color.b].every(Number.isFinite) ? '#' + [color.r, color.g, color.b].map(value => value.toString(16).padStart(2, '0')).join('') : null;
+    let previewSurface = 'dark';
+    if (rgb) {
+      const luminance = .2126 * channelLuminance(color.r) + .7152 * channelLuminance(color.g) + .0722 * channelLuminance(color.b);
+      const contrast = (Math.max(lightCardLuminance, luminance) + .05) / (Math.min(lightCardLuminance, luminance) + .05);
+      const darkThemeContrast = (Math.max(darkThemeCardLuminance, luminance) + .05) / (Math.min(darkThemeCardLuminance, luminance) + .05);
+      if (darkThemeContrast >= 3) previewSurface = 'light';
+      if (contrast < 3) rgb = null;
+    }
     const numbering = effective.numbering;
     const level = numbering?.levels[numbering.level];
     const marker = level ? (level.listText || '').replace(/%(\d)/g, (match, index) => {
       const source = numbering.levels[Number(index) - 1];
       return source ? previewCounter(source.listStart, source.listFormat) : '';
     }) : '';
-    return { ...style, marker, fontSizeInherited: style.type === 'character' && effective.definedText.sz == null, surface: previewSurface(rgb), outlineLevel: style.type === 'paragraph' && Number.isInteger(paragraph.outlineLvl) && paragraph.outlineLvl >= 0 && paragraph.outlineLvl <= 8 ? paragraph.outlineLvl + 1 : null, font: {
+    return { ...style, marker, previewSurface, fontSizeInherited: style.type === 'character' && effective.definedText.sz == null, outlineLevel: style.type === 'paragraph' && Number.isInteger(paragraph.outlineLvl) && paragraph.outlineLvl >= 0 && paragraph.outlineLvl <= 8 ? paragraph.outlineLvl + 1 : null, font: {
       fontFamily: text.fontFamily || (typeof text.rFonts?.ascii === 'string' ? text.rFonts.ascii : text.rFonts?.ascii?.name) || (typeof text.rFonts?.hAnsi === 'string' ? text.rFonts.hAnsi : text.rFonts?.hAnsi?.name) || 'Arial', fontSize: (text.sz || 24) / 2,
       bold: Boolean(text.b), italic: Boolean(text.i), underline: Boolean(text.u),
       strike: Boolean(text.strike || text.dstrike), doubleStrike: Boolean(text.dstrike), caps: Boolean(text.caps), smallCaps: Boolean(text.smallCaps),

@@ -34,7 +34,7 @@ test('the rendered style preview retains catalog typography, colors and numberin
       spacing: 40, position: 4, color: { r: 18, g: 52, b: 86 } }, paragraph: { jc: 'center', ind: { left: 720, right: 360, firstLine: -180 } },
     numbering: { level: 0, levels: [{ listFormat: 'decimal', listText: '%1.', listStart: 3 }] } }] });
   const html = await renderPreview(style);
-  for (const declaration of ['font-family:&quot;Minion 3&quot;', 'font-size:22px', 'font-weight:700', 'font-style:italic', 'color:#123456',
+  for (const declaration of ['font-family:&quot;Minion 3&quot;', '--sp-preview-size:22px', 'font-weight:700', 'font-style:italic', '--sp-document-color:#123456',
     'font-variant-caps:small-caps', 'text-transform:uppercase', 'letter-spacing:2pt', 'top:-2pt', 'text-decoration-line:underline line-through',
     'text-decoration-style:double']) assert.ok(html.includes(declaration), declaration);
   assert.ok(html.includes('3.\u00a0Amostra'));
@@ -48,5 +48,5 @@ test('the rendered preview honors inherited font size and explicit false without
     { id: 'child', name: 'Filho', type: 'paragraph', base: 'base', text: { b: false, i: false }, paragraph: {} },
   ] });
   const html = await renderPreview(styles[1]);
-  for (const declaration of ['font-family:&quot;Georgia&quot;', 'font-size:22px', 'font-weight:400', 'font-style:normal', 'color:var(--ui-text)']) assert.ok(html.includes(declaration), declaration);
+  for (const declaration of ['font-family:&quot;Georgia&quot;', '--sp-preview-size:22px', 'font-weight:400', 'font-style:normal', '--sp-document-color:var(--ui-text)']) assert.ok(html.includes(declaration), declaration);
 });

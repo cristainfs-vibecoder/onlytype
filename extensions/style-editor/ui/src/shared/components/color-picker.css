@@ -4,7 +4,7 @@
 .color-picker-trigger > svg { width: 10px; height: 10px; flex: 0 0 10px; margin-left: auto; }
 .color-picker-trigger .font-color-preview { border-radius: 3px; width: 14px; height: 14px; flex-basis: 14px; }
 .color-picker-trigger { gap: 5px; }
-.color-picker-trigger:disabled { opacity: .45; cursor: default; }
+.color-picker-trigger:disabled { opacity: var(--disabled-opacity); cursor: default; }
 .color-picker-positioner { z-index: 140; }
 .color-picker-popup { width: 280px; max-width: calc(100vw - 24px); max-height: var(--available-height); overflow-y: auto; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-floating, var(--ui-inspector)); box-shadow: var(--ui-shadow); color: var(--ui-text); font: 11px/1.4 var(--font-ui-text); }
 .color-picker-session { padding: 12px; }
@@ -36,7 +36,7 @@
 .color-picker-rgb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .color-picker-eyedropper { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-control); color: var(--ui-text); font: inherit; cursor: pointer; }
 .color-picker-eyedropper svg { width: 15px; height: 15px; }
-.color-picker-eyedropper[aria-disabled="true"] { opacity: .45; cursor: default; }
+.color-picker-eyedropper[aria-disabled="true"] { opacity: var(--disabled-opacity); cursor: default; }
 .color-picker-popup :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .color-picker-popup input[aria-invalid="true"] { border-color: var(--ui-danger); }
 .color-picker-error { color: var(--ui-danger); font-size: 10px; margin: 8px 0; }
