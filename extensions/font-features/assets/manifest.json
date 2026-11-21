@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "142cb74f1620968609cb6ce7be723e9d3c6b8f6105603d8af40fdabd08797801",
+  "revision": "67683dabd3a58a055f4d510457c1c8712d59feaeba480914c91835c66adf022b",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -16,7 +16,7 @@
     "native-shaper.cpp": "ff6a9508754d1cc0964087e87665f0c34809f3fb49b632299a31bef858801069",
     "shaper.cpp": "6067fab27fb3a2c029bcd353d6d057711899449df8e77cc9867a4ab7a68702f6",
     "build-shaper.py": "47f2cebbee7aee7d31b88268208ea6eb54c0242c2426519a6afc60cb9d130bfd",
-    "../style-editor/sdkjs.patch": "48191b2cdce58f4a84f58f61bd53e132af628365de36e6e8eb64c610cb02dd18",
+    "../style-editor/sdkjs.patch": "6c7e85517a553cfd483c52c0bf5e24f9c66c81b44762b84040aa6efc9a065cda",
     "../contextual-indent/inheritance.patch": "cd372f6f89cfefbc17265ae4a00bfb2f091ae26bce4a8ecefbe50cde32d18e48",
     "../notes/sdkjs.patch": "7f57159695c093daa6dbd73d55218c991056bd493de69dc7d40c4da3cc405d8b",
     "numbering.patch": "75aed7b25602a41c13db5b4aa7505aa07fa4ce43d0453e6a8843fe9c0dc9e8f0",
@@ -35,7 +35,7 @@
     "../glyph-phase/cache.js": "118b4df2598732720160cae3796474cbdb054c4d3005b751f32a398ae643e642",
     "../glyph-phase/sdkjs.patch": "d543d76bf2f749de214354e92accace1eb68e14260899c1d1c976de6a8566d88",
     "../glyph-phase/manifest.json": "bd2a7cea53948a3165c54cf8eab3c2bc3ff113e7bcd65aef2d06136a49dc8e05",
-    "../glyph-phase/install.mjs": "a36073293b9ee9b58a075c16cc76319e240506c932c12f790da517491b458181",
+    "../glyph-phase/install.mjs": "d28128c492e6b457d5cc6c48c71c2985512499f6d1fa11562b9f59252eb3e920",
     "../glyph-phase/cache.test.mjs": "8306737ec024f210236051d6d865fa7f32005974c620916e4de238daa4874709",
     "../glyph-phase/test.mjs": "6a7d6f3cce129429e9ee83a7007bf0674b5fa56b4e735842c495cf9d2bb06134",
     "../glyph-phase/test-fixture.c": "0247d83f4aaf8273dd35d55c476d551457361f839d3029a14daffb4ac4429681",
@@ -54,7 +54,7 @@
     "../paragraph-composer/width-sdkjs.patch": "b8f7d58be18e0f285834ba594f5a27b70c072e3ca5e70f0745858690d71db95d"
   },
   "sdk": {
-    "sdk-all.js": "da7cce43d09e73ed8e498256d9f8b6c071f224dff965b3c3223784cb48c96049",
+    "sdk-all.js": "c8d3753aad9774d937da354a86ffa13797428095ce830214b5fcf4722be24bcf",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }

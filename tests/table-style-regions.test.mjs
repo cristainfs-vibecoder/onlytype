@@ -513,3 +513,15 @@ test('PR39 regional partial border edits preserve the same table-edge fallback s
   const after=f.read().regions[area].own['border.'+side];assert.equal(after.Size,before.Size,area+side);assert.equal(after.Space,before.Space);assert.equal(after.Value,before.Value);
  }
 });
+test('a table style change recomputes the native table grid as reopening does',()=>{
+ const pick=name=>{const start=tableSource.indexOf('CTable.prototype.'+name+' = function');assert.ok(start>=0,name);const body=tableSource.indexOf('function',start),end=tableSource.indexOf('\n};',body);return tableSource.slice(body,end+2);};
+ const grids=[],ids=new Proxy({},{get:(_,name)=>name});
+ const context=vm.createContext({AscDFH:ids,AscCommon:{History:{Add_RecalcTableGrid:id=>grids.push(id)}}});
+ const refresh=vm.runInContext('('+pick('Refresh_RecalcData')+')',context);
+ const table={Parent:{},Content:[],RecalcInfo:{TableGrid:false,Recalc_AllCells(){},RecalcBorders(){}},Recalc_CompiledPr(){},Get_Id:()=> 'table-1',Refresh_RecalcData2(){},
+  private_UpdateTableGrid:vm.runInContext('('+pick('private_UpdateTableGrid')+')',context)};
+ // Apply, undo, redo and remote changes all reach the table through this native refresh.
+ refresh.call(table,{Type:'historyitem_Table_TableStyle'});
+ assert.equal(table.RecalcInfo.TableGrid,true,'A style width change must rebuild the grid without reopening');
+ assert.deepEqual(grids,['table-1']);
+});
