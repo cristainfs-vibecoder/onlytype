@@ -39,7 +39,7 @@ export function stylePageAllowed(id, type, { hasNumbering = true, markerFontOpen
   if (!stylePagesFor(type).some(page => page.id === id)) return false;
   if (markerFontOpen) return markerPages.has(id);
   if (id === 'general') return true;
-  if (type === 'table') return !['paragraph-category','numbering'].includes(id);
+  if (type === 'table') return !['paragraph-category','numbering','optical'].includes(id);
   if (id === 'table') return type === 'table';
   if (paragraphPages.has(id)) return type === 'paragraph';
   if (id === 'numbering' || id === 'numbering-font') return ['paragraph', 'numbering'].includes(type) && (id !== 'numbering-font' || hasNumbering);
