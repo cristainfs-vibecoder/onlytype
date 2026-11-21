@@ -3,11 +3,19 @@ export const guid = 'asc.{719DD606-10FA-46D6-B135-547E263415B9}';
 export const version = '10.0.0-169';
 export const hashes = {
   view: 'b404ca12a23d924f3f32ed515f181815470188930bcc2c403affe0a2cb8d9c84',
-  controller: '079f0c1bbb746767a43d9cd30c9f33af05da575034d2b084487e4ae0e358a120'
+  controller: '079f0c1bbb746767a43d9cd30c9f33af05da575034d2b084487e4ae0e358a120',
+  picker: 'b4e66c7879a580dc55620edf9e8d2a2551fa49cec955bf3310f086aee79cdc71'
 };
 function replaceOnce(source, anchor, replacement) {
   if (source.split(anchor).length !== 2) throw new Error('Interface nativa incompatível; nenhuma adaptação aproximada foi aplicada.');
   return source.replace(anchor, replacement);
+}
+export function patchDimensionPicker(source) {
+  return replaceOnce(source, `                var onHighLightedMouseClick = function(e){
+                    me.trigger('select', me, me.curColumns, me.curRows, e);`, `                var onHighLightedMouseClick = function(e){
+                    onMouseMove(e);
+                    if (me.curColumns <= 0 || me.curRows <= 0) return;
+                    me.trigger('select', me, me.curColumns, me.curRows, e);`);
 }
 export function patchView(source) {
   return replaceOnce(source, '                                editStyleMenuDeleteAll\n', `                                editStyleMenuDeleteAll,

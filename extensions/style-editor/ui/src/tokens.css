@@ -91,6 +91,7 @@
   --control-small: 24px;
   --control-medium: 32px;
   --control-large: 34px;
+  --editorial-select-width: 148px;
   --inspector-field-width: 96px;
   --inspector-field-height: var(--control-medium);
   --inspector-field-radius: var(--radius-field);

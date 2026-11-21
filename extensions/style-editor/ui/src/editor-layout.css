@@ -1,6 +1,6 @@
 /* Approved Figma editorial window. Layout only; document rendering stays native. */
 .sd-dialog.document-dialog.sd-editorial {
-  --sd-wide:148px; --inspector-field-width:148px; --inspector-compact-field-width:148px;
+  --sd-wide:var(--editorial-select-width); --inspector-field-width:var(--editorial-select-width); --inspector-compact-field-width:var(--editorial-select-width);
   --inspector-stepper-width:96px; --sd-nav:208px; --sd-preview-column:400px;
   display:grid; grid-template-rows:80px minmax(0,1fr) 64px; width:100%; height:100dvh;
   max-width:none; max-height:none; min-width:0; margin:0; padding:0; inset:auto;
@@ -9,7 +9,7 @@
 }
 .sd-dialog.sd-editorial .sd-dialog-header { padding:24px; min-height:0; height:80px; gap:16px; border:0; }
 .sd-dialog.sd-editorial .sd-dialog-header h2 { margin:0; font-size:15px; line-height:20px; font-weight:600; }
-.sd-dialog.sd-editorial .sd-style-switch.app-select-trigger { width:148px; min-width:148px; max-width:148px; height:32px; margin:0 0 0 auto; font-size:11px; }
+.sd-dialog.sd-editorial .sd-style-switch.app-select-trigger { width:var(--editorial-select-width); min-width:var(--editorial-select-width); max-width:var(--editorial-select-width); height:32px; margin:0 0 0 auto; font-size:11px; }
 .sd-dialog.sd-editorial .sd-marker-font-context { margin-left:auto; padding:0; font-size:11px; }
 .sd-dialog.sd-editorial>.sd-body { display:grid; grid-template-columns:var(--sd-nav) minmax(0,1fr); min-height:0; padding:0; gap:0; }
 .sd-dialog.sd-editorial .sd-navigation { display:flex; flex-direction:column; min-height:0; height:auto; overflow:auto; padding:16px 6px; border:0; background:var(--ui-control); gap:0; scrollbar-width:thin; }
@@ -26,7 +26,7 @@
 .sd-dialog.sd-editorial .sd-form-column>.sd-panel { padding:0 0 24px; overflow:auto; min-height:0; min-width:0; scrollbar-width:thin; overscroll-behavior:contain; }
 .sd-dialog.sd-editorial .sd-fieldset { display:flex; flex-direction:column; gap:16px; margin:0; padding:0; min-width:0; border:0; }
 .sd-dialog.sd-editorial .sd-fieldset:disabled { opacity:var(--disabled-opacity); }
-.sd-dialog.sd-editorial .sd-fieldset .sd-fieldset:disabled { opacity:var(--disabled-opacity); }
+.sd-dialog.sd-editorial .sd-fieldset:disabled :is(.sd-fieldset:disabled, .numeric-stepper:has(input:disabled), button:disabled, input:disabled, [data-disabled]) { opacity:1; }
 .sd-dialog.sd-editorial :is(.sd-general-groups,.sd-paragraph-sections,.sd-editorial-font,.sd-table-editor) { display:flex; flex-direction:column; gap:16px; padding:0; width:100%; min-width:0; }
 .sd-dialog.sd-editorial .sd-island { display:flex; flex-direction:column; min-width:0; min-height:0; margin:0; padding:8px 16px; border:1px solid var(--ui-border); border-radius:8px; background:transparent; box-shadow:none; }
 .sd-dialog.sd-editorial .sd-island-head { display:flex; min-height:20px; height:auto; margin:0; padding:0; gap:8px; border:0; }
@@ -38,9 +38,10 @@
 .sd-dialog.sd-editorial .sd-property-control { display:block; min-width:0; width:100%; }
 .sd-dialog.sd-editorial .sd-property-context { min-width:0; width:100%; }
 .sd-dialog.sd-editorial .property-row>.sd-property-options { width:auto; }
-.sd-dialog.sd-editorial .property-row :is(.app-select-trigger,.sd-catalog-control,.sd-native-color-trigger,.sd-text-input) { width:148px; min-width:0; max-width:148px; height:32px; flex:none; font-size:11px; }
+.sd-dialog.sd-editorial .property-row :is(.app-select-trigger,.sd-catalog-control,.sd-native-color-trigger,.sd-text-input) { width:var(--editorial-select-width); min-width:0; max-width:var(--editorial-select-width); height:32px; flex:none; font-size:11px; }
 .sd-dialog.sd-editorial .property-row .numeric-stepper { width:96px; min-width:96px; height:32px; --inspector-stepper-width:96px; }
 .sd-dialog.sd-editorial .property-row input[type=checkbox] { justify-self:start; width:16px; height:16px; accent-color:var(--ui-accent); margin:0; }
+.sd-dialog.sd-editorial :is(.app-select-trigger:disabled, input[type=checkbox]:disabled) { opacity:var(--disabled-opacity); }
 .sd-dialog.sd-editorial .toggle-row { display:grid; grid-template-columns:minmax(0,288px) minmax(0,1fr); min-height:40px; gap:16px; width:100%; margin:0; }
 .sd-dialog.sd-editorial .toggle-row>span { text-align:right; font-size:13px; line-height:18px; }
 .sd-dialog.sd-editorial .property-row .toggle-row { display:flex; width:auto; min-height:0; }
@@ -85,7 +86,7 @@
 .sd-dialog.sd-editorial .sd-level-buttons button { width:28px; height:32px; border:1px solid var(--ui-border); border-radius:6px; color:var(--ui-text); background:var(--ui-control); font:inherit; cursor:pointer; }
 .sd-dialog.sd-editorial .sd-level-buttons button[aria-pressed=true] { background:var(--ui-accent-soft); border-color:var(--ui-accent); }
 .sd-dialog.sd-editorial .sd-level-buttons button:focus-visible { outline:var(--focus-ring); }
-.sd-dialog.sd-editorial .sd-marker-advanced-trigger { width:148px; min-width:0; height:32px; }
+.sd-dialog.sd-editorial .sd-marker-advanced-trigger { width:var(--editorial-select-width); min-width:0; height:32px; }
 .sd-dialog.sd-editorial .sd-border-presets { display:flex; gap:8px; margin-top:4px; }
 .sd-dialog.sd-editorial .sd-border-details .sd-island { width:100%; }
 .sd-dialog.sd-editorial .sd-tab-columns { display:flex; flex-direction:column; gap:16px; max-width:none; width:100%; }
@@ -100,7 +101,7 @@
 @media(max-width:1200px) {
   .sd-dialog.document-dialog.sd-editorial { --sd-nav:184px; --sd-preview-column:320px; }
   .sd-dialog.sd-editorial .sd-form-column { padding-inline:24px; }
-  .sd-dialog.sd-editorial :is(.property-row,.property-row--stacked,.toggle-row) { grid-template-columns:minmax(0,1fr) minmax(148px,1fr); }
+  .sd-dialog.sd-editorial :is(.property-row,.property-row--stacked,.toggle-row) { grid-template-columns:minmax(0,1fr) minmax(var(--editorial-select-width),1fr); }
   .sd-dialog.sd-editorial .sd-preview-column { padding-inline:16px; }
 }
 @media(max-width:900px) {
@@ -108,7 +109,7 @@
   .sd-dialog.sd-editorial .sd-form-column { padding-inline:16px; }
   .sd-dialog.sd-editorial .sd-preview-column { padding-inline:12px; }
   .sd-dialog.sd-editorial .sd-navigation>button { padding-left:16px; font-size:12px; }
-  .sd-dialog.sd-editorial .sd-form-column :is(.property-row,.property-row--stacked,.toggle-row) { grid-template-columns:minmax(56px,1fr) 148px; gap:8px; }
+  .sd-dialog.sd-editorial .sd-form-column :is(.property-row,.property-row--stacked,.toggle-row) { grid-template-columns:minmax(56px,1fr) var(--editorial-select-width); gap:8px; }
   .sd-dialog.sd-editorial .property-row-label { font-size:12px; }
   .sd-dialog.sd-editorial .sd-actions { padding-inline:16px; }
   .sd-dialog.sd-editorial .sd-actions>.ui-button { width:88px; flex-basis:88px; }
