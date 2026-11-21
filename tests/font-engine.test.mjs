@@ -34,8 +34,8 @@ async function fixture(context, failure) {
   class LocalEngine extends DockerFonts {
     async command(arguments_) {
       assert.equal(arguments_[0], 'cp');
-      const source = translate(arguments_[1].replace(/^onlyoffice-local:/, ''));
-      const destination = translate(arguments_[2].replace(/^onlyoffice-local:/, ''));
+      const source = translate(arguments_[1].replace(/^onlyoffice-desktop-test:/, ''));
+      const destination = translate(arguments_[2].replace(/^onlyoffice-desktop-test:/, ''));
       await copyFile(source, destination);
       return { stdout: '' };
     }

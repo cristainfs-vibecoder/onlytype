@@ -1,3 +1,4 @@
+import { layout } from '../server/paths.mjs';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, open, stat, readFile, rm } from 'node:fs/promises';
@@ -6,17 +7,17 @@ import { resolve, join } from 'node:path';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
-const origin = 'http://127.0.0.1:4319';
+const origin = `http://localhost:${layout.bridgePort}`;
 async function health() {
   try {
     const response = await fetch(`${origin}/api/health`, { signal: AbortSignal.timeout(1000) });
-    return (await response.json()).app === 'onlyoffice-local-files';
+    return (await response.json()).app === layout.healthIdentity;
   } catch { return false; }
 }
 async function startBridge() {
   if (await health()) return;
-  await mkdir(join(root, 'data'), { recursive: true, mode: 0o700 });
-  const lock = join(root, 'data/service-start.lock');
+  await mkdir(join(layout.dataRoot), { recursive: true, mode: 0o700 });
+  const lock = join(layout.dataRoot, 'service-start.lock');
   const deadline = Date.now() + 180000;
   let locked = false;
   while (!locked && Date.now() < deadline) {
@@ -30,6 +31,11 @@ async function startBridge() {
   if (!locked) throw new Error('Outra inicialização da ponte ainda está em andamento. Tente novamente.');
   try {
   if (!await health()) {
+    if (layout.packaged) {
+      for (const helper of ['onlyoffice-files', 'ONLYOFFICE Files.app/Contents/MacOS/onlyoffice-files']) {
+        if (!(await stat(join(layout.helpersRoot, helper))).isFile()) throw Error('Helper empacotado ausente.');
+      }
+    } else {
     const binary = resolve(root, 'bin/onlyoffice-files');
     const source = resolve(root, 'native/Files.swift');
     const compiled = await stat(binary).catch(() => null);
@@ -40,8 +46,9 @@ async function startBridge() {
     if (!compiled || !bundled || !manifest || Math.min(compiled.mtimeMs, bundled.mtimeMs, manifest.mtimeMs) < revision) {
       await execute(process.execPath, [builder], { timeout: 120000 });
     }
-    await mkdir(join(root, 'data'), { recursive: true, mode: 0o700 });
-    const log = await open(join(root, 'data/server.log'), 'a', 0o600);
+    }
+    await mkdir(join(layout.dataRoot), { recursive: true, mode: 0o700 });
+    const log = await open(join(layout.dataRoot, 'server.log'), 'a', 0o600);
     const child = spawn(process.execPath, [resolve(root, 'server/main.mjs')], { cwd: root, detached: true, stdio: ['ignore', log.fd, log.fd] });
     child.unref();
     await log.close();
@@ -59,7 +66,7 @@ if (operation === 'start') {
   console.log(`${origin}/`);
 } else if (operation === 'stop') {
   if (await health()) {
-    const { secret } = JSON.parse(await readFile(join(root, 'data/local.json'), 'utf8'));
+    const { secret } = JSON.parse(await readFile(join(layout.dataRoot, 'local.json'), 'utf8'));
     const response = await fetch(`${origin}/api/shutdown`, { method: 'POST', headers: { authorization: `Bearer ${secret}` } });
     if (!response.ok) throw new Error((await response.json()).message);
   }

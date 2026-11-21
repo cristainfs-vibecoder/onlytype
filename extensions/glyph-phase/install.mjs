@@ -1,3 +1,5 @@
+import { homedir } from 'node:os';
+import { layout } from '../../server/paths.mjs';
 // Activation uses only the configured production or complete test instance.
 // Publication, locking, idle checks, journal and rollback belong to the native
 // font tuple installer; this command only selects that transaction.
@@ -12,19 +14,19 @@ export function isGlyphPhaseTestRoot(root) {
   return basename(path) === 'app' && basename(dirname(path)) === 'ONLYOFFICE-testes';
 }
 export function assertGlyphPhaseRoot(root) {
-  if (!isGlyphPhaseTestRoot(root) && resolve(root) !== '/Users/usuario/Developer/Aplicativos/ONLYOFFICE') {
+  if (!isGlyphPhaseTestRoot(root) && ![join(homedir(), 'Developer/Aplicativos/ONLYOFFICE'), '/Applications/OnlyOffice'].includes(resolve(root))) {
     throw Error('Use a instância configurada de produção ou a instância única de testes.');
   }
 }
 async function main() {
   const root = fileURLToPath(new URL('../../', import.meta.url));
-  assertGlyphPhaseRoot(root);
+
   const mode = process.argv[2] || 'verify';
   if (!['enable', 'verify', 'restore'].includes(mode)) throw Error('Use enable, verify or restore [snapshot.json]');
-  const directory = join(root, 'data/glyph-phase');
+  const directory = join(layout.dataRoot, 'glyph-phase');
   const snapshot = join(directory, 'baseline.json');
   if (mode === 'enable') {
-    const bytes = await readFile(join(root, 'data/font-features/state.json'));
+    const bytes = await readFile(join(layout.dataRoot, 'font-features/state.json'));
     const state = JSON.parse(bytes);
     if (!state.ready || !state.enabled || state.installing) throw Error('A verified font baseline is required');
     await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -35,7 +37,7 @@ async function main() {
   const { stdout } = await promisify(execFile)(process.execPath, args, { timeout: 60000, maxBuffer: 65536 });
   const result = JSON.parse(stdout);
   if (mode === 'verify') {
-    const state = JSON.parse(await readFile(join(root, 'data/font-features/state.json')));
+    const state = JSON.parse(await readFile(join(layout.dataRoot, 'font-features/state.json')));
     const manifest = JSON.parse(await readFile(new URL('manifest.json', import.meta.url)));
     result.glyphPhaseEnabled = state.current?.['fonts.js'] === manifest.phaseLoader;
   }

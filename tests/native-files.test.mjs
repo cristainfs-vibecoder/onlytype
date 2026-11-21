@@ -15,6 +15,7 @@ test('native helper diagnostics identify process/protocol failures without loggi
   context.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'bin'));
   await mkdir(join(root, 'server'));
+  await writeFile(join(root, 'server/paths.mjs'), await readFile(new URL('../server/paths.mjs', import.meta.url)));
   await writeFile(join(root, 'server/files.mjs'), await readFile(new URL('../server/files.mjs', import.meta.url)));
   const helper = join(root, 'bin/onlyoffice-files');
   const harness = `import {native} from './server/files.mjs'; try { await native('snapshot','/private/document.docx','/private/copy.docx'); } catch(e) { console.log(JSON.stringify({code:e.code,message:e.message})); }`;
@@ -37,6 +38,7 @@ test('native font discovery accepts a large catalog in one helper invocation', a
   context.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'bin'));
   await mkdir(join(root, 'server'));
+  await writeFile(join(root, 'server/paths.mjs'), await readFile(new URL('../server/paths.mjs', import.meta.url)));
   const modulePath = join(root, 'server/files.mjs');
   await writeFile(modulePath, await readFile(new URL('../server/files.mjs', import.meta.url)));
   await writeFile(join(root, 'bin/onlyoffice-files'), '#!/usr/bin/env node\nconst paths=Array.from({length:24000},(_,i)=>"/Library/Fonts/Diagnostic collection/Typeface "+i+" Regular.otf");process.stdout.write(JSON.stringify({paths}));\n', { mode: 0o700 });

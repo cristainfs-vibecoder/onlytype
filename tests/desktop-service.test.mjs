@@ -53,10 +53,10 @@ test('desktop shutdown stops only its motor and never stops the shared virtual m
     return { stdout: args.includes('ps') ? 'other-test\n' : '' };
   } });
   assert.equal(commands.length, 2);
-  assert.deepEqual(commands[0].slice(0, 7), ['docker', '--context', 'colima-onlyoffice', 'exec', 'onlyoffice-local', 'sh', '-ec']);
+  assert.deepEqual(commands[0].slice(0, 7), ['docker', '--context', 'colima-onlyoffice', 'exec', 'onlyoffice-desktop-test', 'sh', '-ec']);
   assert.match(commands[0][7], /supervisorctl shutdown/);
   assert.match(commands[0][7], /test ! -e \/var\/run\/supervisord.pid/);
-  assert.deepEqual(commands[1], ['docker', '--context', 'colima-onlyoffice', 'stop', '--timeout', '60', 'onlyoffice-local']);
+  assert.deepEqual(commands[1], ['docker', '--context', 'colima-onlyoffice', 'stop', '--timeout', '60', 'onlyoffice-desktop-test']);
 });
 
 test('desktop shutdown cannot race a new container starting in the shared VM', async t => {
@@ -68,7 +68,7 @@ test('desktop shutdown cannot race a new container starting in the shared VM', a
     return { stdout: '' };
   } });
   assert.equal(commands.length, 2, 'Somente o supervisor e o contêiner desta instalação podem ser parados');
-  assert.ok(commands.every(command => command[0] === 'docker' && command.includes('onlyoffice-local')));
+  assert.ok(commands.every(command => command[0] === 'docker' && command.includes('onlyoffice-desktop-test')));
 });
 
 test('a failed supervisor shutdown reports partial stop without forcing the container down', async t => {
@@ -98,8 +98,10 @@ test('an unexpected successful shutdown response cannot authorize stopping the m
 
 async function runStopCommand(f) {
   await mkdir(join(f.root, 'scripts'));
+  await mkdir(join(f.root, 'server'));
+  await writeFile(join(f.root, 'server/paths.mjs'), await readFile(new URL('../server/paths.mjs', import.meta.url)));
   await mkdir(join(f.root, 'bin'));
-  const source = (await readFile(new URL('../scripts/desktop-service.mjs', import.meta.url), 'utf8')).replace("origin: 'http://127.0.0.1:4319'", `origin: '${f.origin}'`);
+  const source = (await readFile(new URL('../scripts/desktop-service.mjs', import.meta.url), 'utf8')).replace("origin: `http://localhost:${layout.bridgePort}`", `origin: '${f.origin}'`);
   const script = join(f.root, 'scripts/desktop-service.mjs');
   await writeFile(script, source);
   await writeFile(join(f.root, 'bin/docker'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });

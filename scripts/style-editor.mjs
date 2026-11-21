@@ -1,3 +1,4 @@
+import { layout } from '../server/paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -13,19 +14,19 @@ import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
-const directory = join(root, 'data/style-editor');
+const directory = join(layout.dataRoot, 'style-editor');
 const statePath = join(directory, 'state.json');
 const base = '/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/main/app';
 const plugin = '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor';
 const paths = { view: `${base}/view/Toolbar.js`, controller: `${base}/controller/Toolbar.js` };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-async function docker(...args) { return execute('docker', ['--context', 'colima-onlyoffice', ...args], { maxBuffer: 2097152, encoding: 'buffer', timeout: 5000 }); }
-async function get(path) { return (await docker('exec', 'onlyoffice-local', 'cat', path)).stdout; }
+async function docker(...args) { return execute('docker', ['--context', layout.context, ...args], { maxBuffer: 2097152, encoding: 'buffer', timeout: 5000 }); }
+async function get(path) { return (await docker('exec', layout.container, 'cat', path)).stdout; }
 async function put(path, bytes, staging) {
   const local = join(staging, 'asset');
   await writeFile(local, bytes, { mode: 0o600 });
-  await docker('cp', local, `onlyoffice-local:${path}.local-style-new`);
-  await docker('exec', 'onlyoffice-local', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-style-new`, path);
+  await docker('cp', local, `${layout.container}:${path}.local-style-new`);
+  await docker('exec', layout.container, 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-style-new`, path);
 }
 async function run() {
 let state;
@@ -40,7 +41,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
   if (documents.some(id => !/^[a-f0-9-]{36}$/.test(id || ''))) throw new Error('Identificador de documento de teste inválido.');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   await atomicWrite(statePath, JSON.stringify({ ...state, ready: false, enabled: false }));
-  const currentVersion = (await docker('exec', 'onlyoffice-local', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
+  const currentVersion = (await docker('exec', layout.container, 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
   if (currentVersion !== version) {
     throw new Error(`Extensão desativada: versão ${currentVersion} diferente de ${version}.`);
   }
@@ -67,25 +68,25 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
   const patchedHashes = Object.fromEntries(Object.entries(patched).map(([key, bytes]) => [key, digest(bytes)]));
   const fontRevision = (await get('/var/www/onlyoffice/documentserver/.mac-fonts-cache-revision').catch(() => get('/var/www/onlyoffice/documentserver/.mac-fonts-revision'))).toString().trim();
   if (!/^[a-f0-9]{64}(?:_web_[a-f0-9]{16})?$/.test(fontRevision)) throw new Error('Revisão do catálogo de fontes não identificada.');
-  const gridState = await readJSON(join(root, 'data/grid/state.json')).catch(error => {
+  const gridState = await readJSON(join(layout.dataRoot, 'grid/state.json')).catch(error => {
     if (error.code !== 'ENOENT') throw error;
     return null;
   });
-  const headerState = await readJSON(join(root, 'data/header/state.json')).catch(error => {
+  const headerState = await readJSON(join(layout.dataRoot, 'header/state.json')).catch(error => {
     if (error.code !== 'ENOENT') throw error;
     return null;
   });
-  const nativeState = await readJSON(join(root, 'data/contextual-indent/state.json')).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
+  const nativeState = await readJSON(join(layout.dataRoot, 'contextual-indent/state.json')).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
   const headerTag = (headerState?.ready ? `_header_${headerState.revision}` : '') + nativeCacheTag(nativeState);
   const cacheBase = fontRevision + (gridState?.ready && /^[a-f0-9]{16}$/.test(gridState.revision) ? `_grid_${gridState.revision}` : '');
   const staging = await mkdtemp(join(tmpdir(), 'onlyoffice-style-install-'));
   try {
     await atomicWrite(statePath, JSON.stringify({ ready: false, enabled: false, installing: true, version, patched: patchedHashes, previousPatched: state?.previousPatched || state?.patched }));
     if (operation !== 'disable') {
-      await docker('exec', 'onlyoffice-local', 'mkdir', '-p', plugin);
-      await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, `onlyoffice-local:${plugin}/`);
-      await docker('exec', 'onlyoffice-local', 'find', plugin, '-type', 'f', '-name', '*.gz', '-delete');
-      await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', plugin);
+      await docker('exec', layout.container, 'mkdir', '-p', plugin);
+      await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, `${layout.container}:${plugin}/`);
+      await docker('exec', layout.container, 'find', plugin, '-type', 'f', '-name', '*.gz', '-delete');
+      await docker('exec', layout.container, 'chmod', '-R', 'a+rX', plugin);
     }
     for (const [kind, path] of Object.entries(paths)) {
       const bytes = operation === 'disable' ? originals[kind] : patched[kind];
@@ -103,17 +104,17 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       const pluginAssets = await Promise.all(files.map(file => readFile(join(source, file))));
       revision = digest(Buffer.concat([...pluginAssets, patched.view, patched.controller])).slice(0, 16);
     }
-    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
+    await docker('exec', layout.container, '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: operation !== 'disable', enabled: operation === 'disable' ? false : operation === 'sync' ? state.enabled : testIndex < 0,
       documents: operation === 'disable' ? [] : documents, version, revision, patched: patchedHashes,
-      nativeFontPicker: operation !== 'disable' && await nativeFontPickerSupported(docker, 'onlyoffice-local') }));
+      nativeFontPicker: operation !== 'disable' && await nativeFontPickerSupported(docker, layout.container) }));
     console.log(operation === 'disable' ? 'Interface original restaurada. Reabra a aba para remover a extensão.' : 'Extensão instalada. Reabra apenas o documento autorizado para carregar a interface.');
   } catch (error) {
     for (const [kind, path] of Object.entries(paths)) {
       await put(path, originals[kind], staging);
       await put(`${path}.gz`, await readFile(join(directory, `${kind}.original.js.gz`)), staging);
     }
-    await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', cacheBase + headerTag);
+    await docker('exec', layout.container, '/usr/bin/documentserver-flush-cache.sh', '--hash', cacheBase + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: false, enabled: false, documents: [], version, patched: patchedHashes }));
     throw error;
   } finally { await rm(staging, { recursive: true, force: true }); }
@@ -123,7 +124,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
 if ((process.argv[2] || 'status') === 'status') await run();
 else {
   await mkdir(directory, { recursive: true, mode: 0o700 });
-  const lock = join(root, 'data/extensions-install.lock');
+  const lock = join(layout.dataRoot, 'extensions-install.lock');
   let locked = false;
   for (let attempt = 0; attempt < 40 && !locked; attempt += 1) {
     try { await execute('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]); locked = true; }

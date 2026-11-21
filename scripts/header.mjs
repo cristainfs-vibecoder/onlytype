@@ -1,3 +1,4 @@
+import { layout } from '../server/paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -12,28 +13,28 @@ import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
-const directory = join(root, 'data/header');
+const directory = join(layout.dataRoot, 'header');
 const statePath = join(directory, 'state.json');
 const base = '/var/www/onlyoffice/documentserver';
 const editor = `${base}/web-apps/apps/documenteditor/main/index.html`;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const optionalJSON = path => readJSON(path).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
-const docker = (...args) => execute('docker', ['--context', 'colima-onlyoffice', ...args], { encoding: 'buffer', maxBuffer: 2097152, timeout: 5000 });
-const get = async path => (await docker('exec', 'onlyoffice-local', 'cat', path)).stdout;
+const docker = (...args) => execute('docker', ['--context', layout.context, ...args], { encoding: 'buffer', maxBuffer: 2097152, timeout: 5000 });
+const get = async path => (await docker('exec', layout.container, 'cat', path)).stdout;
 async function put(path, bytes, staging) {
   const file = join(staging, 'asset');
   await writeFile(file, bytes, { mode: 0o600 });
-  await docker('cp', file, `onlyoffice-local:${path}.local-header-new`);
-  await docker('exec', 'onlyoffice-local', 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-header-new`, path);
+  await docker('cp', file, `${layout.container}:${path}.local-header-new`);
+  await docker('exec', layout.container, 'sh', '-c', 'chmod 644 "$1" && mv "$1" "$2"', 'install', `${path}.local-header-new`, path);
 }
 async function flush(revision) {
   const fonts = (await get(`${base}/.mac-fonts-cache-revision`).catch(() => get(`${base}/.mac-fonts-revision`))).toString().trim();
   if (!/^[a-f0-9]{64}(?:_web_[a-f0-9]{16})?$/.test(fonts)) throw new Error('Revisão das fontes não identificada.');
-  const styles = await optionalJSON(join(root, 'data/style-editor/state.json'));
-  const grid = await optionalJSON(join(root, 'data/grid/state.json'));
-  const nativeState = await optionalJSON(join(root, 'data/contextual-indent/state.json'));
+  const styles = await optionalJSON(join(layout.dataRoot, 'style-editor/state.json'));
+  const grid = await optionalJSON(join(layout.dataRoot, 'grid/state.json'));
+  const nativeState = await optionalJSON(join(layout.dataRoot, 'contextual-indent/state.json'));
   const tag = fonts + (grid?.ready ? `_grid_${grid.revision}` : '') + (styles?.ready ? `_style_${styles.revision}` : '') + (revision ? `_header_${revision}` : '');
-  await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', tag + nativeCacheTag(nativeState));
+  await docker('exec', layout.container, '/usr/bin/documentserver-flush-cache.sh', '--hash', tag + nativeCacheTag(nativeState));
 }
 
 async function readAssets(state) {
@@ -88,9 +89,9 @@ async function run() {
   // Journal before every fallible preflight read, including reconciliation of an existing patch.
   await atomicWrite(statePath, JSON.stringify({ ...state, ready: false, installing: true }));
   try {
-    const installed = (await docker('exec', 'onlyoffice-local', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
+    const installed = (await docker('exec', layout.container, 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.toString().trim();
     if (installed !== version) throw new Error(`Cabeçalho desativado: versão incompatível (${installed}).`);
-    const hash = (await docker('exec', 'onlyoffice-local', 'sha256sum', `${base}/web-apps/apps/common/main/lib/view/Header.js`)).stdout.toString().split(/\s/)[0];
+    const hash = (await docker('exec', layout.container, 'sha256sum', `${base}/web-apps/apps/common/main/lib/view/Header.js`)).stdout.toString().split(/\s/)[0];
     if (hash !== hashes.header) throw new Error('Cabeçalho desativado: interface incompatível.');
   } catch (error) {
     if (await restoreOwned(state)) {
@@ -125,7 +126,7 @@ async function run() {
 if ((process.argv[2] || 'status') === 'status') await run();
 else {
   await mkdir(directory, { recursive: true, mode: 0o700 });
-  const lock = join(root, 'data/extensions-install.lock');
+  const lock = join(layout.dataRoot, 'extensions-install.lock');
   let locked = false;
   for (let attempt = 0; attempt < 40 && !locked; attempt += 1) {
     try { await execute('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]); locked = true; }
