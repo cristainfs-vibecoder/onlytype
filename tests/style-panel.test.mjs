@@ -214,7 +214,7 @@ test('the parent editor callback is released on pagehide and restored once after
       assert.equal(panel.listeners, 0);
       panel.pageshow();
       await panel.respond();
-      assert.equal(panel.listeners, 3);
+      assert.equal(panel.listeners, 4);
     }
   } finally { await panel.close(); }
 });

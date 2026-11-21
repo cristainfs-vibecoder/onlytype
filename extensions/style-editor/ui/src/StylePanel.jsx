@@ -23,9 +23,13 @@ function readFilterPreference() {
 
 function usageRevision(host) {
   // SDK 10.0.0-169: Builder exposes no revision; native history identity/counts detect edits in O(1), including merged typing and replaced redo branches.
-  const history = host.AscBuilder?.Word?.Api?.GetDocument().Document?.History;
+  const document = host.AscBuilder?.Word?.Api?.GetDocument().Document;
+  const history = document?.History;
   const point = history?.Points[history.Index];
-  return [history, history?.Index, history?.Points.length, point, point?.Items.length, point?.Items.at(-1)];
+  // Applied remote edits bypass local History. CoHistory.Changes is retained in the
+  // pinned SDK; identity/count/tail also detect remote undo and replacement in O(1).
+  const remote = document?.CollaborativeEditing?.CoHistory?.Changes;
+  return [history, history?.Index, history?.Points.length, point, point?.Items.length, point?.Items.at(-1), remote, remote?.length, remote?.at(-1)];
 }
 
 function preferenceStorageKey() {
@@ -207,6 +211,10 @@ function StylePanel() {
       setCurrent(previous => previous === next ? previous : next);
       if (changed) refresh.usage?.();
     };
+    // SDK 10.0.0 emits this even when already modified; unchanged revisions are O(1).
+    const documentModified = () => {
+      if (mounted && visible) refresh.usage?.();
+    };
     const load = async () => {
       const revision = styleRevision;
       try {
@@ -253,6 +261,7 @@ function StylePanel() {
       editor.asc_registerCallback('asc_onParaStyleName', selection);
       editor.asc_registerCallback('asc_onInitEditorStyles', load);
       editor.asc_registerCallback('asc_onUndoRedo', undoRedo);
+      editor.asc_registerCallback('asc_onDocumentModifiedChanged', documentModified);
       listening = true;
     };
     const unsubscribe = () => {
@@ -260,6 +269,7 @@ function StylePanel() {
       editor.asc_unregisterCallback('asc_onParaStyleName', selection);
       editor.asc_unregisterCallback('asc_onInitEditorStyles', load);
       editor.asc_unregisterCallback('asc_onUndoRedo', undoRedo);
+      editor.asc_unregisterCallback('asc_onDocumentModifiedChanged', documentModified);
       listening = false;
     };
     const resume = event => { if (event.persisted) { subscribe(); load(); } };
@@ -385,7 +395,7 @@ function StylePanel() {
       </section>)}
       {!display.list.length && !display.groups.some(group => group.styles.length) && styles.length > 0 && (filter !== 'used' || Array.isArray(usage.used)) && <div className="sp-filter-empty"><p>{filter === 'all' ? 'Nenhum estilo encontrado.' : query.trim() ? `Nenhum estilo encontrado em ${filter === 'used' ? 'Estilos em uso' : 'Estilos do documento'}.` : filter === 'used' ? 'Nenhum estilo em uso.' : 'Nenhum estilo personalizado neste documento.'}</p>{filter !== 'all' && <button type="button" onClick={() => changeFilter('all')}>{query.trim() ? 'Buscar em todos os estilos' : 'Mostrar todos os estilos'}</button>}</div>}
     </div>
-    <footer className="sp-filter"><span className="sp-filter-label">Exibir</span>
+    <footer className="sp-filter" role="group" aria-labelledby="sp-filter-label"><span id="sp-filter-label" className="sp-filter-label">Exibir</span>
     <div className="sp-view"><div className="sp-segment" role="group" aria-label="Visualização"><button type="button" aria-pressed={organization.view === 'groups'} onClick={() => updateOrganization(value => ({ ...value, view: 'groups' }))}>Grupos</button><button type="button" aria-pressed={organization.view === 'list'} onClick={() => { setCreating(false); setMessage(''); updateOrganization(value => ({ ...value, view: 'list' })); }}>Lista</button></div>{organization.view === 'list' && <AppSelect label="Ordenar estilos" className="sp-sort" side="top" popupClassName="sp-select-popup" itemClassName="sp-sort-option" value={organization.sort} onValueChange={sort => updateOrganization(value => ({ ...value, sort }))} options={[{value:'az', label:'Nome A–Z'}, {value:'za', label:'Nome Z–A'}, {value:'manual', label:'Minha ordem'}, {value:'original', label:'Ordem original'}]} />}{organization.view === 'groups' && <Tooltip.Root><Tooltip.Trigger render={<IconButton label="Criar grupo" />} onClick={() => { setCreating(true); setGroupName(''); setMessage(''); }}><FolderAddRegular aria-hidden="true" /></Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner sideOffset={6} className="sp-tooltip-positioner"><Tooltip.Popup className="sp-tooltip">Criar grupo</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root>}</div>
       <AppSelect label="Exibir estilos" className="sp-filter-select" side="top" popupClassName="sp-select-popup" value={filter} onValueChange={changeFilter} options={[{value:'used', label:'Estilos em uso'}, {value:'document', label:'Estilos do documento'}, {value:'all', label:'Todos os estilos'}]} />
     </footer>

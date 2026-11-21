@@ -5,7 +5,7 @@ export const tablePreviewRows = [['Item', 'Qtde.', 'Valor'], ['Serviço A', '2',
 export function createNativePreviewTable(host, document, styleId, width) {
   const word = host.AscWord;
   const table = new word.Table(document.GetDrawingDocument(), document, true, tablePreviewRows.length, 3, [width / 3, width / 3, width / 3], false);
-  table.Set_TableStyle(styleId, true);
+  table.Set_TableStyle(styleId);
   table.Set_TableLook(new host.AscCommon.CTableLook(true, true, true, true, true, true));
   document.Internal_Content_Add(0, table, false);
   const paragraphs = [];
@@ -34,4 +34,13 @@ export function nativeTablePreviewCells(table) {
     });
   });
   return cells;
+}
+
+// Match TableCell.Internal_Compile_Pr, including its own first-column check.
+export function nativeTablePreviewBands(table) {
+  const properties = table.Get_CompiledPr(false).TablePr, look = table.Get_TableLook();
+  const style = table.Get_Styles()?.Get(table.Get_TableStyle());
+  const first = style?.TableFirstCol;
+  const firstColumn = look.IsFirstCol() && style?.Get_Type() === 3 && first && ['TableCellPr','ParaPr','TextPr'].some(key => !first[key].Is_Empty());
+  return {rowBandSize:properties.TableStyleRowBandSize, colBandSize:properties.TableStyleColBandSize, firstRow:look.IsFirstRow(), firstColumn:Boolean(firstColumn)};
 }

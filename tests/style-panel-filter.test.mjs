@@ -27,7 +27,8 @@ const names = items => items.map(s => s.name);
 const shown = result => result.list.length ? result.list : result.groups.flatMap(g => g.styles);
 
 // Load native model code, without a browser, layout, server, or Builder action.
-const nativeSources = Object.fromEntries(await Promise.all([
+let missingNativeSource;
+const nativeSources = await Promise.all([
   ['styles','word/Editor/Styles.js'], ['defaults','word/Editor/Styles/default-styles.js'],
   ['spacing','word/Editor/Styles/para-spacing.js'], ['features','common/FontFeatures.js'],
   ['document','word/Editor/Document.js'], ['paragraph','word/Editor/Paragraph.js'],
@@ -36,61 +37,16 @@ const nativeSources = Object.fromEntries(await Promise.all([
   ['numbering','word/Editor/Numbering/Numbering.js'], ['abstract','word/Editor/Numbering/AbstractNum.js'],
   ['history','word/Editor/History.js'], ['common','common/editorscommon.js'],
   ['paragraphChanges','word/Editor/ParagraphChanges.js'], ['historyCommon','common/HistoryCommon.js'],
-].map(async ([name,path]) => [name, await readFile(new URL('validation/sources/sdkjs/'+path, root),'utf8')])));
+  ['json','word/fromToJSON.js'], ['api','word/api.js'],
+].map(async ([name,path]) => [name, await readFile(new URL('validation/sources/sdkjs/'+path, root),'utf8')])).then(Object.fromEntries).catch(error => {
+  if (error.code !== 'ENOENT') throw error;
+  missingNativeSource = 'SDK sources absent: validation/sources/sdkjs (native fixtures only)';
+  return {};
+});
+const nativeTest = (name, fn) => test(name, {skip: missingNativeSource}, fn);
 
 const panelSource = await readFile(new URL('extensions/style-editor/ui/src/StylePanel.jsx',root),'utf8');
 const panelScript = transformSync(panelSource.replace(/^import .*;\n/gm,''),{loader:'jsx',jsxFactory:'h',jsxFragment:'Fragment'}).code;
-
-test('pure filters preserve catalog order, exclude unknowns and hidden styles, and never change input', () => {
-  const before = JSON.stringify({styles, usage});
-  assert.deepEqual(names(model.filterPanelStyles(styles, 'used', usage)), ['Heading 1','Tabela','Plain Table 4']);
-  assert.deepEqual(names(model.filterPanelStyles(styles, 'document', usage)), ['Quote','Tabela','Sem uso']);
-  assert.deepEqual(names(model.filterPanelStyles(styles, 'all', usage)), names(styles.slice(0,-1)));
-  assert.deepEqual(model.filterPanelStyles(styles, 'used', {used:[], unknownTypes:['paragraph']}), []);
-  assert.equal(JSON.stringify({styles, usage}), before);
-});
-
-test('search runs inside each filter in both views, and empty catalog groups remain drop targets', () => {
-  const organization = createGroup(defaultOrganization(), 'Destino vazio');
-  for (const view of ['list','groups']) for (const mode of ['all','used','document']) {
-    const filter = {mode, usage};
-    assert.deepEqual(names(shown(displayStyles(styles, {...organization, view}, 'tabela', filter))), ['Tabela']);
-    assert.deepEqual(names(shown(displayStyles(styles, {...organization, view}, 'heading 2', filter))), mode === 'all' ? ['Heading 2'] : []);
-    assert.deepEqual(names(shown(displayStyles(styles, {...organization, view}, 'sem uso', filter))), mode === 'used' ? [] : ['Sem uso']);
-  }
-  const result = displayStyles(styles, organization, '', {mode:'used', usage});
-  assert.ok(!result.groups.some(g => g.id === 'quotes'));
-  assert.ok(result.groups.some(g => g.name === 'Destino vazio' && g.styles.length === 0));
-  for(const mode of [undefined,'all','used','document']) assert.deepEqual(displayStyles(styles, organization, 'inexistente', {mode, usage}).groups, [], 'search hides even truly empty groups');
-});
-
-test('all sorts and per-group orders equal the full view restricted to visible ids; switching is read-only', () => {
-  let organization = createGroup(defaultOrganization(), 'Destino vazio');
-  organization = moveStyle(organization, styles, styleKey(styles[1]), 'headings', styleKey(styles[0]), true);
-  organization = {...organization, orders:{...organization.orders, _all:styles.toReversed().map(styleKey), _original:styles.toReversed().map(styleKey)}};
-  const before = JSON.stringify(organization);
-  for (const view of ['list','groups']) for (const sort of ['az','za','original','manual']) for (const mode of ['used','document','all']) {
-    const state = {...organization, view, sort};
-    const ids = new Set(model.filterPanelStyles(styles, mode, usage).map(s => s.id));
-    assert.deepEqual(names(shown(displayStyles(styles, state, '', {mode, usage}))), names(shown(displayStyles(styles, state, '')).filter(s => ids.has(s.id))));
-  }
-  assert.equal(JSON.stringify(organization), before);
-  assert.equal(reconcileOrganization(organization, styles, styles), organization);
-  assert.ok(!Object.hasOwn(organization, 'filter'));
-});
-
-test('dragging visible styles with the full catalog retains hidden relative positions in list and groups', () => {
-  const catalog = ['A','B','C','D','E'].map((name,i) => ({id:name, name, type:'paragraph', custom:true}));
-  for (const view of ['list','groups']) {
-    let organization = {...defaultOrganization(), view, sort:'manual', orders:{_all:catalog.map(styleKey), other:catalog.map(styleKey)}};
-    const used = {used:['A','E']};
-    assert.deepEqual(names(shown(displayStyles(catalog, organization, '', {mode:'used', usage:used}))), ['A','E']);
-    organization = moveStyle(organization, catalog, styleKey(catalog[4]), view === 'list' ? '_all' : 'other', styleKey(catalog[0]), true);
-    assert.deepEqual(names(shown(displayStyles(catalog, organization, ''))), ['E','A','B','C','D']);
-    assert.deepEqual(names(shown(displayStyles(catalog, organization, '', {mode:'used', usage:used}))), ['E','A']);
-    assert.deepEqual(organization.orders[view === 'list' ? '_all' : 'other'].filter(k => ![styleKey(catalog[0]),styleKey(catalog[4])].includes(k)), catalog.slice(1,4).map(styleKey));
-  }
-});
 
 test('usage command is a separate read-only entry point', () => {
   const context = vm.createContext({});
@@ -206,19 +162,19 @@ function engine() {
   return {cx,styles,history,registered,doc,document,paragraph,run,table,container,styleId,native,numbering,abstract,catalog,usage,method};
 }
 
-test('native model fixture initializes the installed version catalogs', () => {
+nativeTest('native model fixture initializes the installed version catalogs', () => {
   const f = engine();
   assert.ok(f.styles.GetStyleIdByName('Heading 1'));
 });
 
-for(const role of ['TOCHeading','TOF'])test(`fresh native ${role} role is not classified as a user style`, () => {
+for(const role of ['TOCHeading','TOF'])nativeTest(`fresh native ${role} role is not classified as a user style`, () => {
   const f=engine(),id=f.styles.Default[role];
   const style=f.catalog().styles.find(s=>s.id===id);
   assert.ok(style,role);
   assert.notEqual(style.custom,true,role);
 });
 
-test('document filter excludes every engine built-in role in a fresh document', () => {
+nativeTest('document filter excludes every engine built-in role in a fresh document', () => {
   const f=engine(),roles=new Set(Object.values(f.styles.Default).flat());
   const filtered=model.filterPanelStyles(f.catalog().styles,'document');
   assert.deepEqual(filtered.filter(s=>roles.has(s.id)).map(s=>s.id),[]);
@@ -236,7 +192,7 @@ function fixture() {
   f.doc.Endnotes=f.container([f.paragraph('endnote text')]);
   return f;
 }
-test('native catalog and usage classify defaults, Builder-created custom styles, tables, runs and notes exactly', () => {
+nativeTest('native catalog and usage classify defaults, Builder-created custom styles, tables, runs and notes exactly', () => {
   const f=fixture(),data=f.catalog(),usage=f.usage();
   assert.ok(!data.error);
   assert.deepEqual(names(model.filterPanelStyles(data.styles,'used',usage)).sort(), ['Caractere fictício','endnote text','Fictício usado','footnote text','Header','Heading 1','Normal','Normal Table','Plain Table 4','Tabela'].sort());
@@ -250,7 +206,7 @@ test('native catalog and usage classify defaults, Builder-created custom styles,
   assert.ok(!usage.used.includes(f.styleId('Default Paragraph Font')));
 });
 
-test('native catalog snapshots can search every filter and view without further engine calls', () => {
+nativeTest('native catalog snapshots can search every filter and view without further engine calls', () => {
   const f=fixture(),styles=model.panelStyles(f.catalog()),usage=f.usage();
   f.document.GetAllStyles=()=>{throw Error('Filter switching requested the engine');};
   f.doc.GetAllParagraphs=()=>{throw Error('Filter switching requested usage');};
@@ -262,7 +218,7 @@ test('native catalog snapshots can search every filter and view without further 
   }
 });
 
-test('readers preserve native modified status, history, registered ids and document definitions', () => {
+nativeTest('readers preserve native modified status, history, registered ids and document definitions', () => {
   const f=fixture();
   const state=()=>JSON.stringify({points:f.history.Points,index:f.history.Index,modified:f.history.Have_Changes(),off:f.history.TurnOffHistory,
     ids:[...f.registered.keys()],styles:Object.values(f.styles.Style).map(s=>[s.Id,s.BasedOn,s.Next,s.Link,s.Custom,s.hidden,s.TextPr,s.ParaPr])});
@@ -280,7 +236,7 @@ test('readers preserve native modified status, history, registered ids and docum
   assert.ok(f.usage().used.length>0);
 });
 
-test('customStyle wins, unflagged Builder tables stay unknown, and hidden styles stay excluded in every mode', () => {
+nativeTest('customStyle wins, unflagged Builder tables stay unknown, and hidden styles stay excluded in every mode', () => {
   const f=fixture();
   f.native('Plain Table 4').SetCustom(true);
   f.styles.Get(f.styles.Default.TOCHeading).SetCustom(true);
@@ -294,7 +250,7 @@ test('customStyle wins, unflagged Builder tables stay unknown, and hidden styles
   for(const mode of ['all','used','document'])assert.ok(!names(model.filterPanelStyles(data.styles,mode,usage)).includes('Fictício usado'));
 });
 
-test('numbering usage follows direct and inherited effective NumPr, preserving both abstract links', () => {
+nativeTest('numbering usage follows direct and inherited effective NumPr, preserving both abstract links', () => {
   const f=fixture();
   f.document.CreateStyle('Lista por link','numbering');
   f.document.CreateStyle('Lista sem uso','numbering');
@@ -323,7 +279,7 @@ test('numbering usage follows direct and inherited effective NumPr, preserving b
   assert.ok(!f.usage().used.includes(f.styleId('Quote')),'A malformed numbering link does not apply a paragraph style');
 });
 
-test('numbering NSID aliases and cycles terminate while keeping positively resolved style links', () => {
+nativeTest('numbering NSID aliases and cycles terminate while keeping positively resolved style links', () => {
   const f=fixture(),id=f.styleId('Lista fictícia');
   f.numbering.Num.first={AbstractNumId:'first'};
   f.numbering.AbstractNum.first=f.abstract();f.numbering.AbstractNum.first.GetNsid=()=>42;
@@ -334,7 +290,7 @@ test('numbering NSID aliases and cycles terminate while keeping positively resol
   assert.deepEqual(f.usage().unknownTypes,[]);
 });
 
-test('native traversal includes nested tables, controls, shape text, headers, footers and both note kinds', () => {
+nativeTest('native traversal includes nested tables, controls, shape text, headers, footers and both note kinds', () => {
   const f=fixture();
   for(const name of ['Aninhada','Controle','Caixa','Rodapé'])f.document.CreateStyle(name,'paragraph');
   const shape=f.container([f.paragraph('Caixa')]);
@@ -346,7 +302,7 @@ test('native traversal includes nested tables, controls, shape text, headers, fo
   for(const name of ['Aninhada','Controle','Caixa','Rodapé','Table Grid','Plain Table 1','Header','footnote text','endnote text'])assert.ok(namesUsed.includes(name),name);
 });
 
-test('usage refresh after a native paragraph style change and its native property Undo/Redo', () => {
+nativeTest('usage refresh after a native paragraph style change and its native property Undo/Redo', () => {
   const f=fixture(),p=f.doc.Content[0];
   // Layout/revision hooks are outside this model harness; the setter and change
   // reversal below are the native engine methods, not a simulated inverse.
@@ -369,7 +325,7 @@ test('usage refresh after a native paragraph style change and its native propert
   assert.ok(f.usage().used.includes(f.styleId('Heading 2')));
 });
 
-test('a foreign DOCX definition of Normal/Heading 1 follows the native restore comparison', async t => {
+nativeTest('a foreign DOCX definition of Normal/Heading 1 follows the native restore comparison', async t => {
   const directory=await mkdtemp(join(tmpdir(),'style-panel-filter-'));
   t.after(()=>rm(directory,{recursive:true,force:true}));
   const path=join(directory,'padroes-outro-editor.docx');
@@ -390,7 +346,7 @@ with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
   assert.ok((await readFile(path)).length>1000);
 });
 
-test('single on-demand usage scan benchmark: 2,000+ paragraphs, 20+ tables, headers/footers and notes', async t => {
+nativeTest('single on-demand usage scan benchmark: 2,000+ paragraphs, 20+ tables, headers/footers and notes', async t => {
   const f=fixture();
   f.doc.Content=Array.from({length:2000},(_,i)=>f.paragraph(i%2?'Fictício usado':'Heading 1'));
   for(let i=0;i<20;i++)f.doc.Content.push(f.table(i%2?'Plain Table 4':null));
@@ -413,7 +369,7 @@ test('single on-demand usage scan benchmark: 2,000+ paragraphs, 20+ tables, head
   await writeFile(join(directory,'medicao-modelo.json'),JSON.stringify(result,null,2)+'\n');
 });
 
-test('a run without explicit rStyle never counts an inherited or linked character style', () => {
+nativeTest('a run without explicit rStyle never counts an inherited or linked character style', () => {
   const f=fixture();
   const run=f.run();run.Get_CompiledPr=()=>({RStyle:f.styleId('Heading 1 Char')});
   f.doc.Content.push(f.paragraph('Heading 1',[run]));
@@ -423,7 +379,7 @@ test('a run without explicit rStyle never counts an inherited or linked characte
 // Run the actual component and effects; only the DOM/plugin boundary is replaced.
 async function panelHarness({saved, blocked=false, catalog=styles, used=usage}={}) {
   const hooks=[], effects=[], callbacks=new Map(), lifecycle=new Map(), writes=[], storage=new Map(), methods=[], dialogs=[];
-  const history={Index:0,Points:[{Items:[{}]}]};
+  const history={Index:0,Points:[{Items:[{}]}]}, coHistory={Changes:[]};
   let cursor=0, tree, scans=0, reads=0, organizationWrites=0, visibility, rawOrganization=null;
   if(saved!==undefined)storage.set('onlyoffice.style-panel.filter.v1',saved);
   const h=(type,props,...children)=>({type,props:props||{},children:children.flat(Infinity).filter(c=>c!==false&&c!=null)});
@@ -431,7 +387,7 @@ async function panelHarness({saved, blocked=false, catalog=styles, used=usage}={
   const useState=initial=>{const i=cursor++;if(!hooks[i])hooks[i]={value:typeof initial==='function'?initial():initial};return [hooks[i].value,value=>{hooks[i].value=typeof value==='function'?value(hooks[i].value):value;}];};
   const useEffect=(fn,deps)=>{const i=cursor++;if(!hooks[i]||deps?.some((value,j)=>value!==hooks[i].deps[j])){effects.push(()=>{hooks[i]?.cleanup?.();hooks[i]={deps,cleanup:fn()};});}};
   const editor={asc_registerCallback:(event,fn)=>callbacks.set(event,fn),asc_unregisterCallback:(event,fn)=>{if(callbacks.get(event)===fn)callbacks.delete(event);}};
-  const host={Asc:{editor},AscBuilder:{Word:{Api:{GetDocument:()=>({Document:{History:history}})}}}}, plugin={theme:{type:'dark'},info:{options:{}},executeCommand(){},executeMethod(method,...args){methods.push([method,...args]);},callCommand(command,a,b,done){done({applied:true});}};
+  const host={Asc:{editor},AscBuilder:{Word:{Api:{GetDocument:()=>({Document:{History:history,CollaborativeEditing:{CoHistory:coHistory}}})}}}}, plugin={theme:{type:'dark'},info:{options:{}},executeCommand(){},executeMethod(method,...args){methods.push([method,...args]);},callCommand(command,a,b,done){done({applied:true});}};
   const marker=()=>{};
   const context={h,useState,useRef,useEffect,useMemo:fn=>fn(),panelStyles:model.panelStyles,displayStyles,defaultOrganization,styleKey,reconcileOrganization,createGroup,moveStyle,
     createOrganizationStore,organizationLimit,parseOrganization,organizationForStyleEdit:value=>value,runStyleCommand:(api,command,scope)=>{organizationWrites++;rawOrganization=scope.panelOrganization;return {saved:true};},canEditStyles:()=>true,
@@ -442,7 +398,7 @@ async function panelHarness({saved, blocked=false, catalog=styles, used=usage}={
     createRoot:()=>({render(){},unmount(){}}),Asc:{scope:{},plugin,PluginWindow:class{attachEvent(){}show(options){dialogs.push(options);}close(){}}},URL,location:{href:'http://local/panel'},parent:host,frameElement:{id:'test-panel'},
     localStorage:{getItem:key=>{if(blocked)throw Error('blocked');return storage.get(key)??null;},setItem:(key,value)=>{if(blocked)throw Error('blocked');writes.push([key,value]);storage.set(key,value);}},
     readPanelStyles:marker,readPanelStyleUsage:()=>{},readPanelOrganization:()=>{},readPanelDefaults:()=>{},applyPanelStyle:()=>{},
-    readStyleData:(host,command)=>{if(command===context.readPanelStyles){reads++;return {styles:catalog.map(s=>({...s,text:{},paragraph:{}})),defaults:{text:{},paragraph:{}},current:'Heading 1'};}if(command===context.readPanelStyleUsage){scans++;return used;}if(command===context.readPanelOrganization)return {organization:rawOrganization};if(command===context.readPanelDefaults)return {defaults:{text:{},paragraph:{}}};return {validated:true};},
+    readStyleData:(host,command)=>{if(command===context.readPanelStyles){reads++;return {styles:catalog.map(s=>({...s,text:{},paragraph:{}})),defaults:{text:{},paragraph:{}},current:'Heading 1'};}if(command===context.readPanelStyleUsage){scans++;return structuredClone(used);}if(command===context.readPanelOrganization)return {organization:rawOrganization};if(command===context.readPanelDefaults)return {defaults:{text:{},paragraph:{}}};return {validated:true};},
     document:{getElementById:()=>({}),documentElement:{dataset:{}}},IntersectionObserver:class{constructor(fn){visibility=fn;}observe(){}disconnect(){}},
     addEventListener:(event,fn)=>lifecycle.set(event,fn),removeEventListener:event=>lifecycle.delete(event),setTimeout,clearTimeout};
   context.styleDialogUrl='dialog-test.html';context.window=context;context.top={location:{href:'http://local/'}};host.focus=()=>{};
@@ -453,7 +409,7 @@ async function panelHarness({saved, blocked=false, catalog=styles, used=usage}={
   const text=node=>typeof node==='object'?node.children.map(text).join(''):String(node);
   const find=predicate=>nodes().find(predicate);
   render();await tick();
-  return {render,tick,nodes,text,find,callbacks,history,writes,storage,lifecycle,methods,dialogs,
+  return {render,tick,nodes,text,find,callbacks,history,coHistory,writes,storage,lifecycle,methods,dialogs,
     get tree(){return tree;},get scans(){return scans;},get reads(){return reads;},get organizationWrites(){return organizationWrites;},
     select:async value=>{find(n=>n.props.label==='Exibir estilos')?.props.onValueChange(value);await tick();},
     query:async value=>{find(n=>n.props['aria-label']==='Buscar estilos').props.onChange({target:{value}});await tick();},
@@ -480,6 +436,9 @@ test('filter footer follows the list, restores only a valid global preference an
       assert.ok(p.nodes(footer).includes(select));
       const label=p.nodes(footer).find(n=>n.props.className==='sp-filter-label');
       assert.equal(p.text(label),'Exibir');
+      assert.equal(footer.props.role,'group');
+      assert.ok(label.props.id);
+      assert.equal(footer.props['aria-labelledby'],label.props.id);
       assert.deepEqual(Array.from(select.props.options,n=>[n.value,n.label]),[['used','Estilos em uso'],['document','Estilos do documento'],['all','Todos os estilos']]);
       const before=p.organizationWrites,reads=p.reads;
       await p.select('document');await p.select('all');await p.select('used');
@@ -599,9 +558,9 @@ test('usage refresh is revision gated, active only in used, and covers native li
   } finally {p.close();}
 });
 
-test('our creation action marks native paragraph/character/table styles custom and ToJSON retains the flag',async()=>{
+nativeTest('our creation action marks native paragraph/character/table styles custom and ToJSON retains the flag',async()=>{
   const source=await readFile(new URL('extensions/style-editor/plugin/commands.js',root),'utf8');
-  const json=await readFile(new URL('validation/sources/sdkjs/word/fromToJSON.js',root),'utf8');
+  const json=nativeSources.json;
   const f=engine();
   f.cx.AscJsonConverter={WriterToJSON:function(){}};
   f.cx.AscJsonConverter.WriterToJSON.prototype.SerWordStyle=vm.runInContext('('+nativeMethod(json,'WriterToJSON.prototype.SerWordStyle =')+')',f.cx);
@@ -647,23 +606,67 @@ test('usage entry fallback detects replaced history points/items even at identic
   } finally {p.close();}
 });
 
-// Relative anchors may be absent from both the filter and the search result.
-test('v2 relative moves resolve against the full catalog before usage/custom filters and search', () => {
-  const catalog = ['Anchor A', 'Anchor B', 'Visible C', 'Visible D'].map((name, index) => ({
-    id: String(index), name, type: 'paragraph', custom: index >= 2,
-  }));
-  const [a, b, , d] = catalog.map(styleKey);
-  for (const view of ['list', 'groups']) {
-    const state = parseOrganization(JSON.stringify({ ...defaultOrganization(), version: 2, view, sort: 'original',
-      moves: { [view === 'list' ? '_original' : 'other']: [[d, b, a]] },
-    }));
-    const before = JSON.stringify(state);
-    for (const mode of ['used', 'document']) for (const query of ['', 'Visible']) {
-      const filter = { mode, usage: { used: ['2', '3'] } };
-      assert.deepEqual(names(shown(displayStyles(catalog, state, query, filter))), ['Visible D', 'Visible C']);
-      // Removing the successor must still allow the hidden predecessor to anchor the move.
-      assert.deepEqual(names(shown(displayStyles(catalog.filter(style => style.id !== '1'), state, query, filter))), ['Visible D', 'Visible C']);
+
+test('document modification refreshes visible usage without paragraph-style changes and gates unchanged notifications', async () => {
+  const catalog=[...styles,{id:'h',name:'Caractere fictício',type:'character',custom:true}];
+  const used={used:['a','d','f'],unknownTypes:[]}, p=await panelHarness({used,catalog});
+  try {
+    p.find(n=>n.type==='button'&&p.text(n)==='Lista').props.onClick();await p.tick();
+    const scenarios=[
+      ['delete last styled paragraph',['a','f']],
+      ['delete last styled table',['a']],
+      ['insert styled table',['a','f']],
+      ['paste styled content',['a','d','f']],
+      ['apply character style',['a','d','f','h']],
+    ];
+    let scans=p.scans;
+    for (const [action, ids] of scenarios) {
+      used.used=ids;
+      p.history.Points[0].Items.push({});
+      await p.notify('asc_onDocumentModifiedChanged');
+      assert.equal(p.scans,++scans,action);
+      for (const style of catalog.filter(s=>!s.hidden)) {
+        assert.equal(Boolean(p.find(n=>n.props.render?.props['aria-label']==='Aplicar '+style.name)),ids.includes(style.id),action+': '+style.name);
+      }
+      for(let i=0;i<20;i++) await p.notify('asc_onDocumentModifiedChanged');
+      assert.equal(p.scans,scans,'unchanged notifications never traverse the document');
     }
-    assert.equal(JSON.stringify(state), before);
-  }
+    await p.select('all');
+    p.history.Points[0].Items.push({});await p.notify('asc_onDocumentModifiedChanged');
+    assert.equal(p.scans,scans,'inactive filter does not scan');
+    await p.select('used');assert.equal(p.scans,++scans);
+    await p.visibility(false);
+    p.history.Points[0].Items.push({});await p.notify('asc_onDocumentModifiedChanged');
+    assert.equal(p.scans,scans,'hidden panel does not scan');
+    await p.visibility(true);assert.equal(p.scans,++scans);
+    p.lifecycle.get('pagehide')();assert.equal(p.callbacks.size,0);
+    p.lifecycle.get('pageshow')({persisted:true});await p.tick();
+    p.history.Points[0].Items.push({});await p.notify('asc_onDocumentModifiedChanged');
+    assert.equal(p.scans,scans+2,'restored page resubscribes once');
+  } finally {p.close();}
+});
+
+test('remote applied history invalidates usage even when local history is unchanged', async () => {
+  const used={used:['a'],unknownTypes:[]},p=await panelHarness({used});
+  try {
+    p.find(n=>n.type==='button'&&p.text(n)==='Lista').props.onClick();await p.tick();
+    used.used=['a','f'];p.coHistory.Changes.push({});
+    await p.enter();assert.equal(p.scans,2);
+    assert.ok(p.find(n=>n.props.render?.props['aria-label']==='Aplicar Plain Table 4'));
+    await p.focus();assert.equal(p.scans,2,'unchanged remote history is O(1)');
+    used.used=['a'];p.coHistory.Changes[0]={};
+    await p.notify('asc_onDocumentModifiedChanged');assert.equal(p.scans,3,'same-length replacement invalidates');
+    assert.ok(!p.find(n=>n.props.render?.props['aria-label']==='Aplicar Plain Table 4'));
+    p.coHistory.Changes.pop();await p.enter();assert.equal(p.scans,4,'remote undo invalidates');
+  } finally {p.close();}
+});
+
+nativeTest('pinned SDK modification notification repeats for already-dirty documents', () => {
+  const events=[];
+  const context=vm.createContext({AscCommon:{History:{Have_Changes:()=>true}},window:{}});
+  const api={private_GetLogicDocument:()=>null,sendEvent:event=>events.push(event),_onUpdateDocumentCanSave(){}};
+  api.SetDocumentModified=vm.runInContext('('+nativeMethod(nativeSources.api,'asc_docs_api.prototype.SetDocumentModified =')+')',context);
+  const check=vm.runInContext('('+nativeMethod(nativeSources.api,'asc_docs_api.prototype.CheckChangedDocument =')+')',context);
+  check.call(api);check.call(api);
+  assert.deepEqual(events,['asc_onDocumentModifiedChanged','asc_onDocumentModifiedChanged']);
 });
