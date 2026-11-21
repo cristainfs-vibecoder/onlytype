@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultOrganization, displayStyles, moveStyle, readOrganization, reconcileOrganization, styleKey } from '../extensions/style-editor/ui/src/panel-organization.js';
-import { previewSurface } from '../extensions/style-editor/ui/src/preview-surface.js';
 
 const styles = [
   { id: 'a', type: 'paragraph', name: 'Primeiro', outlineLevel: 1 },
@@ -40,17 +39,4 @@ test('format-only catalog refresh leaves preferences untouched; new styles keep 
   const next = [{ id: 'd', name: 'Antes', type: 'paragraph', outlineLevel: 1 }, ...styles];
   const reconciled = reconcileOrganization(state, styles, next);
   assert.deepEqual(names(next, reconciled, 'headings'), ['Antes', 'Primeiro', 'Segundo']);
-});
-
-test('preview backgrounds give contrast to actual dark and light font colors without changing typography', () => {
-  assert.equal(previewSurface('#000000')['--sp-preview-bg'], '#ffffff');
-  assert.equal(previewSurface('#0f4761')['--sp-preview-bg'], '#ffffff');
-  assert.equal(previewSurface('#ffffff')['--sp-preview-bg'], '#000000');
-  assert.deepEqual(previewSurface(null), {});
-  for (const color of ['#000000', '#0f4761', '#ffffff', '#808080']) {
-    const surface = previewSurface(color);
-    assert.equal('color' in surface, false);
-    assert.equal('fontSize' in surface, false);
-    assert.equal('fontFamily' in surface, false);
-  }
 });

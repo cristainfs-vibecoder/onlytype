@@ -9,9 +9,15 @@ function readPanelStyles(api) {
   try {
     const document = (api || Api).GetDocument();
     const defaults = { text: JSON.parse(document.GetDefaultTextPr().ToJSON()), paragraph: JSON.parse(document.GetDefaultParaPr().ToJSON()) };
+    // SDK 10.0.0-169: Builder has no default-comparison API; reach the public editor signals used by the native restore menu.
+    const editor = document.Document?.GetApi?.();
+    // SDK 10.0.0-169: the public API exposes no built-in role list; read the logic document's Styles.Default ids once.
+    const builtInIds = new Set(Object.values(document.Document?.Styles?.Default || {}).flat());
     const styles = document.GetAllStyles().filter(style => ['paragraph', 'run', 'character', 'table', 'numbering'].includes(style.GetType())).map(style => {
       const data = JSON.parse(style.ToJSON());
       const item = { id: data.styleId, name: style.GetName(), type: style.GetType() === 'run' ? 'character' : style.GetType(), base: data.basedOn, linked: Boolean(data.link), text: data.rPr || {}, paragraph: data.pPr || {} };
+      // Table defaults have no safe public reference catalog/comparison; never construct CStyles during a read.
+      item.custom = data.customStyle === true ? true : editor?.asc_IsStyleDefault && editor?.asc_IsDefaultStyleChanged ? (editor.asc_IsStyleDefault(item.name) ? editor.asc_IsDefaultStyleChanged(item.name) : item.type === 'table' || builtInIds.has(item.id) ? null : true) : null;
       const family = style.GetTextPr().GetFontFamily();
       if (family) item.text.fontFamily = family;
       const current = ['paragraph', 'numbering'].includes(style.GetType()) ? style.GetParaPr().GetNumPr() : null;
@@ -31,6 +37,43 @@ function readPanelStyles(api) {
     } catch {}
     return JSON.stringify({ styles, defaults, current });
   } catch (error) { return { error: 'Não foi possível ler os estilos: ' + error.message }; }
+}
+
+function readPanelStyleUsage(api) {
+  try {
+    // SDK 10.0.0-169 internals are indispensable: Builder omits complete document/run traversal and implicit default ids.
+    const document = (api || Api).GetDocument().Document;
+    const styles = document.GetStyles(), used = new Set(), unknownTypes = new Set();
+    const add = id => { if (id != null && styles.Get(id)) used.add(id); };
+    const numbering = document.GetNumbering(), visited = new Set();
+    const checkNumbering = id => {
+      if (visited.has(id)) return;
+      visited.add(id);
+      // GetAbstractNum follows NumStyleLink and loses the original link; inspect the native registry before resolving it.
+      const num = numbering?.GetNum(id);
+      let abstract = num && numbering.AbstractNum?.[num.AbstractNumId];
+      const nsid = abstract?.GetNsid();
+      if (nsid && numbering.AbstractNumByNsid?.[nsid]) abstract = numbering.AbstractNumByNsid[nsid];
+      if (!abstract) { unknownTypes.add('numbering'); return; }
+      for (const link of [abstract.GetStyleLink(), abstract.GetNumStyleLink()]) if (link) {
+        const style = styles.Get(link);
+        if (!style || style.Get_Type() !== 2) { unknownTypes.add('numbering'); continue; } // SDK styletype_Numbering, not a paragraph's linked character style.
+        add(link);
+        const next = style.GetParaPr().NumPr;
+        if (next?.IsValid()) checkNumbering(next.NumId);
+      }
+    };
+    // One on-demand pass per native traversal; no basedOn/link expansion or default character style.
+    for (const paragraph of document.GetAllParagraphs()) {
+      add(paragraph.GetParagraphStyle() || styles.GetDefaultParagraph());
+      const numPr = paragraph.GetNumPr(); // Effective NumPr includes numbering inherited from a paragraph style.
+      if (numPr) checkNumbering(numPr.NumId);
+    }
+    for (const table of document.GetAllTables()) add(table.GetTableStyle() || styles.Get_Default_Table());
+    // GetRStyle reads compiled properties; only the pinned native Pr.RStyle proves an explicit run application.
+    document.CheckAllRunContent(run => { add(run.Pr.RStyle); });
+    return JSON.stringify({ used: [...used], unknownTypes: [...unknownTypes] });
+  } catch (error) { return { error: 'Não foi possível ler os estilos em uso: ' + error.message }; }
 }
 
 function applyPanelStyle(api, scope) {
