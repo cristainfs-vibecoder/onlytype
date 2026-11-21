@@ -1,3 +1,4 @@
+import { layout } from './paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { tmpdir } from 'node:os';
@@ -49,7 +50,7 @@ function json(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, engineRevision = '',
+export async function createApp({ root, engineOrigin = layout.engineOrigin, jwtSecret, secret, bridgeOrigin, fonts, templatesFolder, engineRevision = '',
   revealFile = path => native('reveal', path) } = {}) {
   await mkdir(root, { recursive: true, mode: 0o700 });
   const credentials = join(root, 'local.json');
@@ -209,7 +210,7 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
         return;
       }
       if (url.pathname === '/api/health' && request.method === 'GET') {
-        json(response, { app: 'onlyoffice-local-files', ready: true, fonts: fonts?.state });
+        json(response, { app: layout.healthIdentity, ready: true, fonts: fonts?.state });
         return;
       }
       if (url.pathname === '/' && request.method === 'GET') {
@@ -474,12 +475,12 @@ export async function createApp({ root, engineOrigin = 'http://127.0.0.1', jwtSe
   });
   app.server.requestTimeout = 180000;
   app.server.on('close', () => agent.close());
-  app.listen = async (port = 4319) => {
+  app.listen = async (port = layout.bridgePort) => {
     await new Promise((resolve, reject) => {
       app.server.once('error', reject);
       app.server.listen(port, '127.0.0.1', resolve);
     });
-    app.origin = `http://127.0.0.1:${app.server.address().port}`;
+    app.origin = `http://localhost:${app.server.address().port}`;
     bridgeOrigin ||= `http://host.docker.internal:${app.server.address().port}`;
     return app.origin;
   };

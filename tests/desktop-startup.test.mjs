@@ -11,6 +11,8 @@ for (const explicitRuntime of [false, true]) test(`cold engine readiness protect
   t.after(() => rm(root, { recursive: true, force: true }));
   const commands = join(root, 'commands');
   await mkdir(commands);
+  await mkdir(join(root, 'server'));
+  await writeFile(join(root, 'server/paths.mjs'), await readFile(new URL('../server/paths.mjs', import.meta.url)));
   const source = await readFile(new URL('../onlyoffice.command', import.meta.url), 'utf8');
   await writeFile(join(root, 'onlyoffice.command'), source.replace(/export PATH=.*/, `export PATH="${commands}:/usr/bin:/bin"`), { mode: 0o700 });
   await writeFile(join(commands, 'curl'), '#!/bin/sh\necho true\n', { mode: 0o700 });
@@ -21,7 +23,7 @@ case "$*" in
 esac
 exit 0
 `, { mode: 0o700 });
-  await writeFile(join(commands, 'node'), '#!/bin/sh\nif [ -f "$FIXTURE_ROOT/checks" ]; then cat "$FIXTURE_ROOT/checks"; else echo 0; fi > "$FIXTURE_ROOT/bridge-started-at"\n', { mode: 0o700 });
+  await writeFile(join(commands, 'node'), `#!/bin/sh\nif [ \"$1\" = \"--input-type=module\" ]; then exec '${process.execPath}' \"$@\"; fi\nif [ -f "$FIXTURE_ROOT/checks" ]; then cat "$FIXTURE_ROOT/checks"; else echo 0; fi > "$FIXTURE_ROOT/bridge-started-at"\n`, { mode: 0o700 });
   let runtime;
   if (explicitRuntime) {
     const { rename } = await import('node:fs/promises');
@@ -29,7 +31,7 @@ exit 0
     await rename(join(commands, 'node'), runtime);
     await writeFile(join(commands, 'node'), '#!/bin/sh\nexit 72\n', { mode: 0o700 });
   }
-  await promisify(execFile)('/bin/zsh', [join(root, 'onlyoffice.command'), 'start'], { env: { ...process.env, FIXTURE_ROOT: root,
+  await promisify(execFile)('/bin/zsh', [join(root, 'onlyoffice.command'), 'start'], { env: { ...process.env, FIXTURE_ROOT: root, ONLYOFFICE_TEST_ROOT: root,
     ...(runtime ? { ONLYOFFICE_NODE: runtime } : {}) }, timeout: 10000 });
   assert.ok(Number(await readFile(join(root, 'bridge-started-at'), 'utf8')) >= 3);
 });

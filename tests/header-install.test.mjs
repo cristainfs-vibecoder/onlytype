@@ -14,7 +14,7 @@ const native = '/var/www/onlyoffice/documentserver/';
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-header-install-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const path of ['scripts/header.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/header/patch.mjs']) {
+  for (const path of ['scripts/header.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'server/paths.mjs', 'extensions/header/patch.mjs']) {
     await mkdir(dirname(join(root, path)), { recursive: true });
     await cp(new URL(`../${path}`, import.meta.url), join(root, path));
   }
@@ -48,7 +48,7 @@ if(args[2] === 'dpkg-query' && process.env.HEADER_TEST_ROLE) {
   }
 }
 if(args[0] === 'cp') {
-  const destination = local(args[2].replace('onlyoffice-local:', ''));
+  const destination = local(args[2].replace('onlyoffice-desktop-test:', ''));
   mkdirSync(dirname(destination), {recursive:true});
   if(args[1].endsWith('/.')) cpSync(args[1], destination, {recursive:true});
   else copyFileSync(args[1], destination);
@@ -70,7 +70,7 @@ else if(args[2]?.endsWith('flush-cache.sh')) {
 }
 `, { mode: 0o700 });
   const run = (operation, env = {}) => execute(process.execPath, [join(root, 'scripts/header.mjs'), operation], {
-    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, HEADER_TEST_ROOT: root, ...env }
+    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, ONLYOFFICE_TEST_ROOT: root, HEADER_TEST_ROOT: root, ...env }
   });
   const state = async () => JSON.parse(await readFile(join(root, 'data/header/state.json'), 'utf8'));
   return { root, sources, asset, restore, run, state };

@@ -15,7 +15,7 @@ const native = '/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-style-installer-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ['scripts/style-editor.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs', 'extensions/style-editor/native-font-compat.mjs']) {
+  for (const file of ['scripts/style-editor.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'server/paths.mjs', 'extensions/style-editor/menu-patch.mjs', 'extensions/style-editor/exclude-style.mjs', 'extensions/style-editor/native-font-compat.mjs']) {
     await mkdir(dirname(join(root, file)), { recursive: true });
     await cp(new URL(`../${file}`, import.meta.url), join(root, file));
   }
@@ -45,7 +45,7 @@ if(args[2] === 'dpkg-query' && process.env.STYLE_TEST_DELAY) {
   await new Promise(resolve => setTimeout(resolve, Number(process.env.STYLE_TEST_DELAY)));
 }
 if(args[0] === 'cp') {
-  const destination = local(args[2].replace('onlyoffice-local:', ''));
+  const destination = local(args[2].replace('onlyoffice-desktop-test:', ''));
   mkdirSync(dirname(destination), {recursive:true});
   if(args[1].endsWith('/.')) cpSync(args[1], destination, {recursive:true});
   else copyFileSync(args[1], destination);
@@ -58,7 +58,7 @@ else if(args[2] === 'sh') {
 } else if(args[2]?.endsWith('flush-cache.sh')) writeFileSync(join(root, 'cache-tag'), args.at(-1));
 `, { mode: 0o700 });
   const run = (operation, environment = {}) => execute(process.execPath, [join(root, 'scripts/style-editor.mjs'), operation], {
-    env: { ...process.env, PATH: `${join(root, 'fake-bin')}:${process.env.PATH}`, STYLE_TEST_ROOT: root, ...environment }
+    env: { ...process.env, PATH: `${join(root, 'fake-bin')}:${process.env.PATH}`, ONLYOFFICE_TEST_ROOT: root, STYLE_TEST_ROOT: root, ...environment }
   });
   const state = async () => JSON.parse(await readFile(join(root, 'data/style-editor/state.json'), 'utf8'));
   return { root, sources, asset, restore, run, state };

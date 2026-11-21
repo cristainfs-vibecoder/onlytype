@@ -1,3 +1,4 @@
+import { layout, assertEngineRoot, readEngineImage } from '../../server/paths.mjs';
 import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
@@ -8,14 +9,12 @@ import { atomicWrite } from '../../server/files.mjs';
 import { nativeCacheTag } from '../contextual-indent/cache-tag.mjs';
 import { installFontFeatures, digest } from './install-core.mjs';
 import { readRemoteIdentities } from '../contextual-indent/asset-identities.mjs';
-import { assertGlyphPhaseRoot, isGlyphPhaseTestRoot } from '../glyph-phase/install.mjs';
 import { loadWheelZoomAssets } from '../wheel-zoom/assets.mjs';
 
+assertEngineRoot();
 const run = promisify(execFile), root = fileURLToPath(new URL('../../', import.meta.url));
-const testInstance = isGlyphPhaseTestRoot(root);
-if (!testInstance && root !== '/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/') throw Error('Use the configured application instance');
-const directory = join(root, 'data/font-features'), assetRoot = join(root, 'extensions/font-features/assets');
-const container = testInstance ? 'onlyoffice-desktop-test' : 'onlyoffice-local', ds = '/var/www/onlyoffice/documentserver/';
+const directory = join(layout.dataRoot, 'font-features'), assetRoot = join(root, 'extensions/font-features/assets');
+const container = layout.container, ds = '/var/www/onlyoffice/documentserver/';
 const converter = ds + 'server/FileConverter/bin/', sdk = ds + 'sdkjs/word/';
 const documentHolder = ds + 'web-apps/apps/documenteditor/main/app/controller/DocumentHolder.js';
 const paths = Object.fromEntries([
@@ -24,11 +23,11 @@ const paths = Object.fromEntries([
   ...['fonts_native.js', 'fonts_native.js.gz', 'fonts.js', 'fonts.js.gz'].map(n => [n, ds + 'sdkjs/common/libfont/engine/' + n]),
   ['DocumentHolder.js', documentHolder],
   ['DocumentHolder.js.gz', documentHolder + '.gz'],
-  ['@contextual-state', join(root, 'data/contextual-indent/state.json')],
+  ['@contextual-state', join(layout.dataRoot, 'contextual-indent/state.json')],
 ]);
 async function optional(path) { try { return await readFile(path); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } }
 const json = async path => { const b = await optional(path); return b === null ? null : JSON.parse(b); };
-const docker = async (...args) => (await run('docker', ['--context', 'colima-onlyoffice', ...args], { encoding: 'buffer', timeout: 30000, maxBuffer: 134217728 })).stdout;
+const docker = async (...args) => (await run('docker', ['--context', layout.context, ...args], { encoding: 'buffer', timeout: 30000, maxBuffer: 134217728 })).stdout;
 async function remote(path) {
   return docker('exec', container, 'sh', '-ec', 'if [ -f "$1" ]; then cat "$1"; else exit 44; fi', 'read', path).catch(e => { if (e.code === 44) return null; throw e; });
 }
@@ -48,11 +47,11 @@ async function putAsset(n, bytes) {
   await docker('exec', container, 'sh', '-ec', 'chmod "$1" "$2"; mv "$2" "$3"', 'publish', n.startsWith('x2t') ? '755' : '644', temporary, paths[n]);
 }
 async function ensureIdle() {
-  try { if ((await run('lsof', ['-t', `-iTCP:${testInstance ? 4351 : 4319}`, '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
+  try { if ((await run('lsof', ['-t', `-iTCP:${layout.bridgePort}`, '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
   catch (e) { if (e.code !== 1) throw e; }
-  for (const entry of await readdir(join(root, 'data/sessions'), { withFileTypes: true }).catch(e => { if (e.code === 'ENOENT') return []; throw e; })) {
+  for (const entry of await readdir(join(layout.dataRoot, 'sessions'), { withFileTypes: true }).catch(e => { if (e.code === 'ENOENT') return []; throw e; })) {
     if (!entry.isDirectory() || !/^[a-f0-9-]{36}$/.test(entry.name)) continue;
-    const s = await json(join(root, 'data/sessions', entry.name, 'session.json'));
+    const s = await json(join(layout.dataRoot, 'sessions', entry.name, 'session.json'));
     if (s && (!s.closed || s.activeEditors > 0 || s.inflight || s.version > Math.max(s.committed || 0, s.recovered || 0))) throw Error('Preserve pending test documents and close editors before installation');
   }
 }
@@ -61,7 +60,7 @@ async function flush() {
   if (!/^[a-f0-9]{64}(?:_web_[a-f0-9]{16})?$/.test(fonts)) throw Error('Unknown font catalog revision');
   let tag = fonts;
   for (const [name, prefix] of [['grid', 'grid'], ['style-editor', 'style'], ['header', 'header']]) {
-    const state = await json(join(root, 'data', name, 'state.json'));
+    const state = await json(join(layout.dataRoot, name, 'state.json'));
     if (state?.ready && /^[a-f0-9]{16}$/.test(state.revision)) tag += `_${prefix}_${state.revision}`;
   }
   tag += nativeCacheTag(await json(paths['@contextual-state']));
@@ -73,7 +72,7 @@ if (!['enable', 'disable', 'verify', 'sync', 'restore'].includes(mode)) throw Er
 if (mode === 'restore' && !process.argv[3]) throw Error('Use restore <snapshot.json>');
 const snapshotPath = mode === 'restore' ? resolve(root, process.argv[3]) : undefined;
 await mkdir(directory, { recursive: true, mode: 0o700 });
-const lock = join(root, 'data/extensions-install.lock');
+const lock = join(layout.dataRoot, 'extensions-install.lock');
 let locked = false;
 for (let n = 0; n < 40 && !locked; n++) {
   try { await run('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]); locked = true; }
@@ -81,7 +80,9 @@ for (let n = 0; n < 40 && !locked; n++) {
 }
 if (!locked) throw Error('Another extension installation is running');
 try {
-  if ((await docker('inspect', '--format', '{{.Config.Image}}', container)).toString().trim() !== (await readFile(join(root, 'image.txt'), 'utf8')).trim()) throw Error('Unknown test image');
+  const acceptedImages = layout.packaged ? await json(join(layout.engineAssetsRoot, 'engine-manifest.json')) : null;
+  const actualImage = (await docker('inspect', '--format', layout.packaged ? '{{.Image}}' : '{{.Config.Image}}', container)).toString().trim();
+  if (acceptedImages ? ![acceptedImages.imageId, ...acceptedImages.legacyImageIds].includes(actualImage) : actualImage !== readEngineImage()) throw Error('Unknown engine image');
   if ((await docker('exec', container, 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).toString().trim() !== '10.0.0-169') throw Error('Unknown engine version');
   const graphics = (await docker('exec', container, 'sha256sum', converter + 'libgraphics.so')).toString().split(/\s/)[0];
   if (graphics !== '9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006') throw Error('Unknown native shaping ABI');
@@ -97,14 +98,13 @@ try {
     if (wasm !== phase.originalWasm) throw Error('Unrecognized glyph phase ABI');
   }
   if (mode === 'enable') {
-    if (manifest.hashes?.['fonts.js']) assertGlyphPhaseRoot(root);
     revision = manifest.revision; source = {};
     for (const [n, hash] of Object.entries(manifest.hashes)) {
       source[n] = await readFile(join(assetRoot, n));
       if (digest(source[n]) !== hash) throw Error('Font build hash mismatch: ' + n);
     }
     for (const [n, hash] of Object.entries(manifest.sdk)) {
-      source[n] = await readFile(join(root, 'validation/engine-built', n));
+      source[n] = await readFile(join(layout.engineAssetsRoot, n));
       if (digest(source[n]) !== hash) throw Error('SDK build hash mismatch: ' + n);
       source[n + '.gz'] = gzipSync(source[n]);
     }

@@ -11,6 +11,7 @@ async function boot(t, verdict, typography = { verified: true }) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-startup-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const path of ['server', 'scripts', 'data/contextual-indent', 'extensions/contextual-indent', 'extensions/font-features', 'extensions/notes']) await mkdir(join(root, path), { recursive: true });
+  await writeFile(join(root, 'server/paths.mjs'), await readFile(new URL('../server/paths.mjs', import.meta.url)));
   await writeFile(join(root, 'server/main.mjs'), await readFile(new URL('../server/main.mjs', import.meta.url)));
   await writeFile(join(root, 'extensions/contextual-indent/cache-tag.mjs'), await readFile(new URL('../extensions/contextual-indent/cache-tag.mjs', import.meta.url)));
   await writeFile(join(root, '.env'), 'JWT_SECRET=synthetic-test-secret\n');
