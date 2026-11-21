@@ -1,0 +1,392 @@
+﻿LCID,Tag original,Classificação,Escrita para corte,Critério,Alertas,Preservar valor existente,Linha da fonte
+0x0001,ar,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3329
+0x0002,bg,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3330
+0x0003,ca,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3331
+0x0004,zh-Hans,retirar,Hans,Escrita explícita na tag.,,sim,3332
+0x0005,cs,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3333
+0x0006,da,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3334
+0x0007,de,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3335
+0x0008,el,retirar,Grek,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3336
+0x0009,en,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3337
+0x000a,es,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3338
+0x000b,fi,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3339
+0x000c,fr,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3340
+0x000d,he,retirar,Hebr,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3341
+0x000e,hu,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3342
+0x000f,is,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3343
+0x0010,it,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3344
+0x0011,ja,retirar,Jpan,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3345
+0x0012,ko,retirar,Kore,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3346
+0x0013,nl,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3347
+0x0014,no,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3348
+0x0015,pl,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3349
+0x0016,pt,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3350
+0x0017,rm,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3351
+0x0018,ro,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3352
+0x0019,ru,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3353
+0x001a,hr,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3354
+0x001b,sk,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3355
+0x001c,sq,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3356
+0x001d,sv,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3357
+0x001e,th,retirar,Thai,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3358
+0x001f,tr,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3359
+0x0020,ur,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3360
+0x0021,id,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3361
+0x0022,uk,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3362
+0x0023,be,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3363
+0x0024,sl,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3364
+0x0025,et,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3365
+0x0026,lv,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3366
+0x0027,lt,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3367
+0x0028,tg,retirar,Cyrl|Arab,Alternativas não latinas; escrita específica não determinada.,,sim,3368
+0x0029,fa,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3369
+0x002a,vi,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3370
+0x002b,hy,retirar,Armn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3371
+0x002c,az,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3372
+0x002d,eu,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3373
+0x002e,hsb,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3374
+0x002f,mk,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3375
+0x0032,tn,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3376
+0x0034,xh,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3377
+0x0035,zu,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3378
+0x0036,af,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3379
+0x0037,ka,retirar,Geor,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3380
+0x0038,fo,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3381
+0x0039,hi,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3382
+0x003a,mt,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3383
+0x003b,se,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3384
+0x003c,ga,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3385
+0x003e,ms,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3386
+0x003f,kk,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3387
+0x0040,ky,retirar,Cyrl|Arab,Alternativas não latinas; escrita específica não determinada.,,sim,3388
+0x0041,sw,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3389
+0x0042,tk,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3390
+0x0043,uz,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3391
+0x0044,tt,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3392
+0x0045,bn,retirar,Beng,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3393
+0x0046,pa,retirar,Guru|Arab,Alternativas não latinas; escrita específica não determinada.,,sim,3394
+0x0047,gu,retirar,Gujr,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3395
+0x0048,or,retirar,Orya,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3396
+0x0049,ta,retirar,Taml,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3397
+0x004a,te,retirar,Telu,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3398
+0x004b,kn,retirar,Knda,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3399
+0x004c,ml,retirar,Mlym,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3400
+0x004d,as,retirar,Beng,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3401
+0x004e,mr,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3402
+0x004f,sa,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3403
+0x0050,mn,retirar,Cyrl|Mong,Alternativas não latinas; escrita específica não determinada.,,sim,3404
+0x0051,bo,retirar,Tibt,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3405
+0x0052,cy,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3406
+0x0053,km,retirar,Khmr,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3407
+0x0054,lo,retirar,Laoo,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3408
+0x0056,gl,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3409
+0x0057,kok,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3410
+0x005a,syr,retirar,Syrc,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3411
+0x005b,si,retirar,Sinh,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3412
+0x005d,iu,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3413
+0x005e,am,retirar,Ethi,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3414
+0x005f,tzm,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3415
+0x0061,ne,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3416
+0x0062,fy,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3417
+0x0063,ps,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3418
+0x0064,fil,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3419
+0x0065,dv,retirar,Thaa,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3420
+0x0068,ha,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3421
+0x006a,yo,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3422
+0x006b,quz,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3423
+0x006c,nso,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3424
+0x006d,ba,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3425
+0x006e,lb,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3426
+0x006f,kl,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3427
+0x0070,ig,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3428
+0x0078,ii,retirar,Yiii,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3429
+0x007a,arn,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3430
+0x007c,moh,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3431
+0x007e,br,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3432
+0x0080,ug,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3433
+0x0081,mi,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3434
+0x0082,oc,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3435
+0x0083,co,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3436
+0x0084,gsw,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3437
+0x0085,sah,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3438
+0x0086,qut,decidir,,Código legado; escrita não resolvida com segurança.,,sim,3439
+0x0087,rw,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3440
+0x0088,wo,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3441
+0x008c,prs,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3442
+0x0091,gd,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3443
+0x0401,ar-SA,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3444
+0x0402,bg-BG,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3445
+0x0403,ca-ES,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3446
+0x0404,zh-TW,retirar,Hant,Regra regional revisada.,,sim,3447
+0x0405,cs-CZ,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3448
+0x0406,da-DK,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3449
+0x0407,de-DE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3450
+0x0408,el-GR,retirar,Grek,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3451
+0x0409,en-US,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3452
+0x040a,es-ES_tradnl,decidir,,"Identificador LCID legado, rejeitado pelo Intl; idioma espanhol latino.",,sim,3453
+0x040b,fi-FI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3454
+0x040c,fr-FR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3455
+0x040d,he-IL,retirar,Hebr,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3456
+0x040e,hu-HU,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3457
+0x040f,is-IS,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3458
+0x0410,it-IT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3459
+0x0411,ja-JP,retirar,Jpan,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3460
+0x0412,ko-KR,retirar,Kore,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3461
+0x0413,nl-NL,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3462
+0x0414,nb-NO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3463
+0x0415,pl-PL,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3464
+0x0416,pt-BR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3465
+0x0417,rm-CH,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3466
+0x0418,ro-RO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3467
+0x0419,ru-RU,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3468
+0x041a,hr-HR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3469
+0x041b,sk-SK,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3470
+0x041c,sq-AL,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3471
+0x041d,sv-SE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3472
+0x041e,th-TH,retirar,Thai,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3473
+0x041f,tr-TR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3474
+0x0420,ur-PK,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3475
+0x0421,id-ID,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3476
+0x0422,uk-UA,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3477
+0x0423,be-BY,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3478
+0x0424,sl-SI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3479
+0x0425,et-EE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3480
+0x0426,lv-LV,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3481
+0x0427,lt-LT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3482
+0x0428,tg-Cyrl-TJ,retirar,Cyrl,Escrita explícita na tag.,,sim,3483
+0x0429,fa-IR,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3484
+0x042a,vi-VN,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3485
+0x042b,hy-AM,retirar,Armn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3486
+0x042c,az-Latn-AZ,manter,Latn,Escrita explícita na tag.,,sim,3487
+0x042d,eu-ES,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3488
+0x042e,wen-DE,decidir,,Código coletivo/legado; LCID corresponde a hsb-DE.,MS-LCID: hsb-DE.,sim,3489
+0x042f,mk-MK,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3490
+0x0430,st-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3491
+0x0431,ts-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3492
+0x0432,tn-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3493
+0x0433,ven-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,MS-LCID: ve-ZA.,sim,3494
+0x0434,xh-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3495
+0x0435,zu-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3496
+0x0436,af-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3497
+0x0437,ka-GE,retirar,Geor,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3498
+0x0438,fo-FO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3499
+0x0439,hi-IN,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3500
+0x043a,mt-MT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3501
+0x043b,se-NO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3502
+0x043e,ms-MY,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3503
+0x043f,kk-KZ,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3504
+0x0440,ky-KG,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3505
+0x0441,sw-KE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3506
+0x0442,tk-TM,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3507
+0x0443,uz-Latn-UZ,manter,Latn,Escrita explícita na tag.,,sim,3508
+0x0444,tt-RU,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3509
+0x0445,bn-IN,retirar,Beng,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3510
+0x0446,pa-IN,retirar,Guru,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3511
+0x0447,gu-IN,retirar,Gujr,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3512
+0x0448,or-IN,retirar,Orya,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3513
+0x0449,ta-IN,retirar,Taml,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3514
+0x044a,te-IN,retirar,Telu,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3515
+0x044b,kn-IN,retirar,Knda,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3516
+0x044c,ml-IN,retirar,Mlym,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3517
+0x044d,as-IN,retirar,Beng,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3518
+0x044e,mr-IN,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3519
+0x044f,sa-IN,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3520
+0x0450,mn-MN,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3521
+0x0451,bo-CN,retirar,Tibt,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3522
+0x0452,cy-GB,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3523
+0x0453,km-KH,retirar,Khmr,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3524
+0x0454,lo-LA,retirar,Laoo,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3525
+0x0455,my-MM,retirar,Mymr,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3526
+0x0456,gl-ES,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3527
+0x0457,kok-IN,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3528
+0x0458,mni,decidir,,Tag neutra usada para LCID regional reservado.,"MS-LCID: mni-IN, reservado. LCID reservado na referência consultada.",sim,3529
+0x0459,sd-IN,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,"MS-LCID: sd-Deva-IN, reservado. LCID reservado na referência consultada.",sim,3530
+0x045a,syr-SY,retirar,Syrc,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3531
+0x045b,si-LK,retirar,Sinh,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3532
+0x045c,chr-US,retirar,Cher,Convenção do locale para este corte; não detecção do conteúdo.,MS-LCID: chr-Cher-US.,sim,3533
+0x045d,iu-Cans-CA,retirar,Cans,Escrita explícita na tag.,,sim,3534
+0x045e,am-ET,retirar,Ethi,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3535
+0x045f,tmz,decidir,,Conflito: local Tamanaku; referência LCID tzm-Arab-MA. Não presumir Latn.,MS-LCID: tzm-Arab-MA; comentário local Tamanaku.,sim,3536
+0x0461,ne-NP,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3537
+0x0462,fy-NL,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3538
+0x0463,ps-AF,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3539
+0x0464,fil-PH,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3540
+0x0465,dv-MV,retirar,Thaa,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3541
+0x0466,bin-NG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,LCID reservado na referência consultada.,sim,3542
+0x0467,fuv-NG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,MS-LCID: ff-NG / ff-Latn-NG.,sim,3543
+0x0468,ha-Latn-NG,manter,Latn,Escrita explícita na tag.,,sim,3544
+0x0469,ibb-NG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,LCID reservado na referência consultada.,sim,3545
+0x046a,yo-NG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3546
+0x046b,quz-BO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3547
+0x046c,nso-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3548
+0x046d,ba-RU,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3549
+0x046e,lb-LU,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3550
+0x046f,kl-GL,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3551
+0x0470,ig-NG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3552
+0x0471,kr-NG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,MS-LCID: kr-Latn-NG.,sim,3553
+0x0472,gaz-ET,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,MS-LCID: om-ET.,sim,3554
+0x0473,ti-ER,retirar,Ethi,Convenção do locale para este corte; não detecção do conteúdo.,LCID 0x0473 corresponde a ti-ET na referência.,sim,3555
+0x0474,gn-PY,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3556
+0x0475,haw-US,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3557
+0x0477,so-SO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3558
+0x0478,ii-CN,retirar,Yiii,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3559
+0x0479,pap-AN,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,"Região antiga; MS-LCID pap-029, reservado. LCID reservado na referência consultada.",sim,3560
+0x047a,arn-CL,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3561
+0x047c,moh-CA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3562
+0x047e,br-FR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3563
+0x0480,ug-CN,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3564
+0x0481,mi-NZ,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3565
+0x0482,oc-FR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3566
+0x0483,co-FR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3567
+0x0484,gsw-FR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3568
+0x0485,sah-RU,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3569
+0x0486,qut-GT,decidir,,Código legado; LCID reservado.,LCID reservado na referência consultada.,sim,3570
+0x0487,rw-RW,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3571
+0x0488,wo-SN,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3572
+0x048c,prs-AF,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3573
+0x048d,plt-MG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,Tag legada/reservada; pode canonicalizar para mg-MG. LCID reservado na referência consultada.,sim,3574
+0x0491,gd-GB,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3575
+0x0801,ar-IQ,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3576
+0x0804,zh-CN,retirar,Hans,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3577
+0x0807,de-CH,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3578
+0x0809,en-GB,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3579
+0x080a,es-MX,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3580
+0x080c,fr-BE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3581
+0x0810,it-CH,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3582
+0x0813,nl-BE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3583
+0x0814,nn-NO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3584
+0x0816,pt-PT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3585
+0x0818,ro-MO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,LCID corresponde a ro-MD; não reinterpretar como Macao.,sim,3586
+0x0819,ru-MO,retirar,Cyrl,Convenção do locale para este corte; não detecção do conteúdo.,LCID corresponde a ru-MD; não reinterpretar como Macao.,sim,3587
+0x081a,sr-Latn-CS,manter,Latn,Escrita explícita na tag.,,sim,3588
+0x081d,sv-FI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3589
+0x0820,ur-IN,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3590
+0x082c,az-Cyrl-AZ,retirar,Cyrl,Escrita explícita na tag.,LCID reservado na referência consultada.,sim,3591
+0x082e,dsb-DE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3592
+0x083b,se-SE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3593
+0x083c,ga-IE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3594
+0x083e,ms-BN,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3595
+0x0843,uz-Cyrl-UZ,retirar,Cyrl,Escrita explícita na tag.,LCID reservado na referência consultada.,sim,3596
+0x0845,bn-BD,retirar,Beng,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3597
+0x0846,pa-PK,retirar,Arab,Regra regional revisada.,MS-LCID: pa-Arab-PK.,sim,3598
+0x0850,mn-Mong-CN,retirar,Mong,Escrita explícita na tag.,LCID reservado na referência consultada.,sim,3599
+0x0851,bo-BT,retirar,Tibt,Convenção do locale para este corte; não detecção do conteúdo.,Entrada reservada; não converter para dz-BT. LCID reservado na referência consultada.,sim,3600
+0x0859,sd-PK,retirar,Arab,Regra regional revisada.,MS-LCID: sd-Arab-PK.,sim,3601
+0x085d,iu-Latn-CA,manter,Latn,Escrita explícita na tag.,,sim,3602
+0x085f,tzm-Latn-DZ,manter,Latn,Escrita explícita na tag.,,sim,3603
+0x0861,ne-IN,retirar,Deva,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3604
+0x086b,quz-EC,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3605
+0x0873,ti-ET,retirar,Ethi,Convenção do locale para este corte; não detecção do conteúdo.,LCID 0x0873 corresponde a ti-ER na referência.,sim,3606
+0x0c01,ar-EG,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3607
+0x0c04,zh-HK,retirar,Hant,Regra regional revisada.,,sim,3608
+0x0c07,de-AT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3609
+0x0c09,en-AU,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3610
+0x0c0a,es-ES,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3611
+0x0c0c,fr-CA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3612
+0x0c1a,sr-Cyrl-CS,retirar,Cyrl,Escrita explícita na tag.,,sim,3613
+0x0c3b,se-FI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3614
+0x0c5f,tmz-MA,decidir,,Entrada legada/reservada; não presumir Latn nem Tfng.,Entrada reservada; diferente de tzm-Tfng-MA/0x105f. LCID reservado na referência consultada.,sim,3615
+0x0c6b,quz-PE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3616
+0x1001,ar-LY,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3617
+0x1004,zh-SG,retirar,Hans,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3618
+0x1007,de-LU,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3619
+0x1009,en-CA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3620
+0x100a,es-GT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3621
+0x100c,fr-CH,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3622
+0x101a,hr-BA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3623
+0x103b,smj-NO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3624
+0x1401,ar-DZ,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3625
+0x1404,zh-MO,retirar,Hant,Regra regional revisada.,,sim,3626
+0x1407,de-LI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3627
+0x1409,en-NZ,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3628
+0x140a,es-CR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3629
+0x140c,fr-LU,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3630
+0x141a,bs-Latn-BA,manter,Latn,Escrita explícita na tag.,,sim,3631
+0x143b,smj-SE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3632
+0x1801,ar-MA,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3633
+0x1809,en-IE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3634
+0x180a,es-PA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3635
+0x180c,fr-MC,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3636
+0x181a,sr-Latn-BA,manter,Latn,Escrita explícita na tag.,,sim,3637
+0x183b,sma-NO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3638
+0x1c01,ar-TN,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3639
+0x1c09,en-ZA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3640
+0x1c0a,es-DO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3641
+0x1c0c,fr-West,decidir,,Tag legada; West não comprova escrita; referência LCID fr-029.,MS-LCID: fr-029.,sim,3642
+0x1c1a,sr-Cyrl-BA,retirar,Cyrl,Escrita explícita na tag.,,sim,3643
+0x1c3b,sma-SE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3644
+0x2001,ar-OM,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3645
+0x2009,en-JM,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3646
+0x200a,es-VE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3647
+0x200c,fr-RE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3648
+0x201a,bs-Cyrl-BA,retirar,Cyrl,Escrita explícita na tag.,,sim,3649
+0x203b,sms-FI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3650
+0x2401,ar-YE,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3651
+0x2409,en-CB,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,"MS-LCID: en-029, reservado. LCID reservado na referência consultada.",sim,3652
+0x240a,es-CO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3653
+0x240c,fr-CG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,"LCID corresponde a fr-CD, não fr-CG.",sim,3654
+0x241a,sr-Latn-RS,manter,Latn,Escrita explícita na tag.,,sim,3655
+0x243b,smn-FI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3656
+0x2801,ar-SY,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3657
+0x2809,en-BZ,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3658
+0x280a,es-PE,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3659
+0x280c,fr-SN,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3660
+0x281a,sr-Cyrl-RS,retirar,Cyrl,Escrita explícita na tag.,,sim,3661
+0x2c01,ar-JO,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3662
+0x2c09,en-TT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3663
+0x2c0a,es-AR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3664
+0x2c0c,fr-CM,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3665
+0x2c1a,sr-Latn-ME,manter,Latn,Escrita explícita na tag.,,sim,3666
+0x3001,ar-LB,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3667
+0x3009,en-ZW,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3668
+0x300a,es-EC,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3669
+0x300c,fr-CI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3670
+0x301a,sr-Cyrl-ME,retirar,Cyrl,Escrita explícita na tag.,,sim,3671
+0x3401,ar-KW,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3672
+0x3409,en-PH,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3673
+0x340a,es-CL,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3674
+0x340c,fr-ML,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3675
+0x3801,ar-AE,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3676
+0x3809,en-ID,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,LCID reservado na referência consultada.,sim,3677
+0x380a,es-UY,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3678
+0x380c,fr-MA,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3679
+0x3c01,ar-BH,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3680
+0x3c09,en-HK,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3681
+0x3c0a,es-PY,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3682
+0x3c0c,fr-HT,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3683
+0x4001,ar-QA,retirar,Arab,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3684
+0x4009,en-IN,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3685
+0x400a,es-BO,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3686
+0x4409,en-MY,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3687
+0x440a,es-SV,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3688
+0x4809,en-SG,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3689
+0x480a,es-HN,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3690
+0x4c0a,es-NI,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3691
+0x500a,es-PR,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3692
+0x540a,es-US,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3693
+0x641a,bs-Cyrl,retirar,Cyrl,Escrita explícita na tag.,,sim,3694
+0x681a,bs-Latn,manter,Latn,Escrita explícita na tag.,,sim,3695
+0x6c1a,sr-Cyrl,retirar,Cyrl,Escrita explícita na tag.,,sim,3696
+0x701a,sr-Latn,manter,Latn,Escrita explícita na tag.,,sim,3697
+0x703b,smn,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3698
+0x742c,az-Cyrl,retirar,Cyrl,Escrita explícita na tag.,,sim,3699
+0x743b,sms,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3700
+0x7804,zh,retirar,Hans|Hant,Alternativas não latinas; escrita específica não determinada.,,sim,3701
+0x7814,nn,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3702
+0x781a,bs,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3703
+0x782c,az-Latn,manter,Latn,Escrita explícita na tag.,,sim,3704
+0x783b,sma,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3705
+0x7843,uz-Cyrl,retirar,Cyrl,Escrita explícita na tag.,,sim,3706
+0x7850,mn-Cyrl,retirar,Cyrl,Escrita explícita na tag.,,sim,3707
+0x785d,iu-Cans,retirar,Cans,Escrita explícita na tag.,,sim,3708
+0x7c04,zh-Hant,retirar,Hant,Escrita explícita na tag.,,sim,3709
+0x7c14,nb,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3710
+0x7c1a,sr,decidir,,Tag neutra multiescrita: a escrita não foi fixada.,,sim,3711
+0x7c28,tg-Cyrl,retirar,Cyrl,Escrita explícita na tag.,,sim,3712
+0x7c2e,dsb,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3713
+0x7c3b,smj,manter,Latn,Convenção do locale para este corte; não detecção do conteúdo.,,sim,3714
+0x7c43,uz-Latn,manter,Latn,Escrita explícita na tag.,,sim,3715
+0x7c50,mn-Mong,retirar,Mong,Escrita explícita na tag.,,sim,3716
+0x7c5d,iu-Latn,manter,Latn,Escrita explícita na tag.,,sim,3717
+0x7c5f,tzm-Latn,manter,Latn,Escrita explícita na tag.,,sim,3718
+0x7c68,ha-Latn,manter,Latn,Escrita explícita na tag.,,sim,3719

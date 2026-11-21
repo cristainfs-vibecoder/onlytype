@@ -1,0 +1,70 @@
+﻿Classificação,Formato nativo exato,Finalidade e recomendação
+Retirar,aiueo,Sequências japonesas kana
+Retirar,aiueoFullWidth,Sequências japonesas kana
+Retirar,iroha,Sequências japonesas kana
+Retirar,irohaFullWidth,Sequências japonesas kana
+Retirar,arabicAbjad,Sequências de letras árabes; não são os algarismos comuns 0–9
+Retirar,arabicAlpha,Sequências de letras árabes; não são os algarismos comuns 0–9
+Retirar,bahtText,Convenção tailandesa; no caminho atual de lista resulta em decimal
+Retirar,chineseCounting,Contagem e convenção financeira chinesas
+Retirar,chineseCountingThousand,Contagem e convenção financeira chinesas
+Retirar,chineseLegalSimplified,Contagem e convenção financeira chinesas
+Retirar,chosung,Sequências coreanas
+Retirar,ganada,Sequências coreanas
+Retirar,decimalFullWidth,Algarismos de largura inteira para composição CJK
+Retirar,decimalFullWidth2,Algarismos de largura inteira para composição CJK
+Retirar,hebrew1,Sequências hebraicas
+Retirar,hebrew2,Sequências hebraicas
+Retirar,hindiConsonants,Escrita e contagem hindi
+Retirar,hindiCounting,Escrita e contagem hindi
+Retirar,hindiNumbers,Escrita e contagem hindi
+Retirar,hindiVowels,Escrita e contagem hindi
+Retirar,ideographDigital,"Ideogramas, formas tradicionais e ciclos"
+Retirar,ideographEnclosedCircle,"Ideogramas, formas tradicionais e ciclos"
+Retirar,ideographLegalTraditional,"Ideogramas, formas tradicionais e ciclos"
+Retirar,ideographTraditional,"Ideogramas, formas tradicionais e ciclos"
+Retirar,ideographZodiac,"Ideogramas, formas tradicionais e ciclos"
+Retirar,ideographZodiacTraditional,"Ideogramas, formas tradicionais e ciclos"
+Retirar,japaneseCounting,Contagem japonesa
+Retirar,japaneseDigitalTenThousand,Contagem japonesa
+Retirar,japaneseLegal,Contagem japonesa
+Retirar,koreanCounting,Contagem coreana
+Retirar,koreanDigital,Contagem coreana
+Retirar,koreanDigital2,Contagem coreana
+Retirar,koreanLegal,Contagem coreana
+Retirar,russianLower,Sequências cirílicas
+Retirar,russianUpper,Sequências cirílicas
+Retirar,taiwaneseCounting,Contagem chinesa tradicional
+Retirar,taiwaneseCountingThousand,Contagem chinesa tradicional
+Retirar,taiwaneseDigital,Contagem chinesa tradicional
+Retirar,thaiCounting,"Contagem, letras e algarismos tailandeses"
+Retirar,thaiLetters,"Contagem, letras e algarismos tailandeses"
+Retirar,thaiNumbers,"Contagem, letras e algarismos tailandeses"
+Retirar,customGreece,Sequência grega; símbolos científicos no texto continuam possíveis
+Manter,decimal,"1, 2, 3 e 01, 02, 03"
+Manter,decimalZero,"1, 2, 3 e 01, 02, 03"
+Manter,lowerLetter,"Alíneas a, b, c e A, B, C"
+Manter,upperLetter,"Alíneas a, b, c e A, B, C"
+Manter,lowerRoman,Romanos minúsculos e maiúsculos
+Manter,upperRoman,Romanos minúsculos e maiúsculos
+Manter,bullet,Marcadores e ausência de número
+Manter,none,Marcadores e ausência de número
+Manter,decimalEnclosedCircle,Algarismos circulados; o nome Chinese não indica ideogramas neste formato
+Manter,decimalEnclosedCircleChinese,Algarismos circulados; o nome Chinese não indica ideogramas neste formato
+Manter,decimalEnclosedFullstop,Números com ponto ou parênteses
+Manter,decimalEnclosedParen,Números com ponto ou parênteses
+Manter,decimalHalfWidth,Algarismos comuns U+0030–U+0039
+Manter,numberInDash,Número entre hífens
+Manter,cardinalText,"Cardinais e ordinais, com tratamento local pt-BR"
+Manter,ordinal,"Cardinais e ordinais, com tratamento local pt-BR"
+Manter,ordinalText,"Cardinais e ordinais, com tratamento local pt-BR"
+Manter,customDecimalFourZero,Identificadores decimais com zeros à esquerda
+Manter,customDecimalThreeZero,Identificadores decimais com zeros à esquerda
+Manter,customDecimalTwoZero,Identificadores decimais com zeros à esquerda
+Decidir,chicago,Sequência de símbolos editoriais; recomendação: manter com nome em português
+Decidir,hex,Hexadecimal; recomendação: manter como opção avançada
+Decidir,custom,Caminho atual resulta em decimal; recomendação: retirar duplicidade sem editor próprio
+Decidir,dollarText,Convenção de valor por extenso; lista atual resulta em decimal; recomendação: retirar
+Decidir,vietnameseCounting,"Por extenso em vietnamita, uma escrita latina; recomendação: retirar por foco brasileiro"
+Decidir,customUpperTurkish,"Sequências turcas, também latinas; recomendação: retirar por foco brasileiro"
+Decidir,customLowerTurkish,"Sequências turcas, também latinas; recomendação: retirar por foco brasileiro"
