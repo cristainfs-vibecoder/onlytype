@@ -82,25 +82,55 @@ function nativeTableStyleData(document, style, reader) {
   };
   const compiled = manager.Get_Pr(native.Get_Id(),native.Get_Type());
   const inherited = native.BasedOn ? manager.Get_Pr(native.BasedOn,native.Get_Type()) : manager.Default;
-  const read = (value, own = false) => {
-    const text = reader.text(value.TextPr,true), cell = value.TableCellPr, table = value.TablePr;
-    const a = text['RFonts.Ascii'], h = text['RFonts.HAnsi'];
-    const font = slot => slot?.resolved || slot?.name || slot?.theme;
-    const margins = Object.fromEntries(['Left','Right'].map(side=>[side,(cell.TableCellMar?.[side] || table.TableCellMar?.[side])]).filter(([,v])=>v!==undefined).map(([side,v])=>[side,{value:v.W,type:v.Type}]));
-    const borders = Object.fromEntries(['Top','Bottom','Left','Right'].map(side=>[side,reader.border(cell.TableCellBorders?.[side] || table.TableBorders?.[side])]).filter(([,v])=>v!==undefined));
-    const result = { ...(cell.Shd || table.Shd ? {background:reader.shading(cell.Shd || table.Shd)} : {}), ...(text.Color ? {textColor:text.Color} : {}),
-      ...(a || h ? {fontFamily:font(a)||font(h), mixedFonts:Boolean(font(a)&&font(h)&&font(a)!==font(h))} : {}), ...(text.Bold !== undefined ? {bold:text.Bold} : {}),
-      ...(Object.keys(margins).length ? {margins} : {}), ...(Object.keys(borders).length ? {borders} : {}) };
+  const read = (value, area, effective = false) => {
+    const text = reader.text(value.TextPr,true), cell = value.TableCellPr, table = value.TablePr, para = value.ParaPr, row = value.TableRowPr;
+    const a = text['RFonts.Ascii'], h = text['RFonts.HAnsi'], font = slot => slot?.resolved || slot?.name || slot?.theme;
+    const result = {};
+    const put = (key, value) => { if (value !== undefined) result[key] = value; };
+    const measurement = v => v === null ? null : v && ({type:v.Type,value:v.W});
+    const margins = v => v === null ? null : v && Object.fromEntries(Object.entries(v).filter(([,v])=>v!==undefined).map(([side,v])=>[side,measurement(v)]));
+    if (a || h) { result.fontFamily = font(a)||font(h); result.mixedFonts = Boolean(font(a)&&font(h)&&font(a)!==font(h)); }
+    for (const [key,field] of Object.entries({bold:'Bold',italic:'Italic',underline:'Underline',fontSize:'FontSize',caps:'Caps',smallCaps:'SmallCaps'})) put(key,value.TextPr[field]);
+    put('textColor',text.Color); put('background',reader.shading(cell.Shd));
+    put('cellMargins',margins(cell.TableCellMar)); put('margins',margins(cell.TableCellMar));
+    put('cellWidth',measurement(cell.TableCellW)); put('vAlign',cell.VAlign); put('noWrap',cell.NoWrap);
+    for (const [key,path] of Object.entries({paraAlignment:'Jc',before:'Spacing.Before',after:'Spacing.After',indentLeft:'Ind.Left',indentRight:'Ind.Right',indentFirst:'Ind.FirstLine',keepNext:'KeepNext',keepLines:'KeepLines',widowControl:'WidowControl',noHyphen:'SuppressAutoHyphens'})) put(key,path.split('.').reduce((v,k)=>v?.[k],para));
+    if (para.Spacing?.Line !== undefined || para.Spacing?.LineRule !== undefined) put('line',{rule:para.Spacing.LineRule,value:para.Spacing.Line});
+    const sides = ['Top','Bottom','Left','Right',...(area==='wholeTable'?['InsideH','InsideV']:[])];
+    const borders = area==='wholeTable'?table.TableBorders:cell.TableCellBorders;
+    for (const side of sides) {
+      // Match TableCell.Get_Border: an undeclared cell edge uses the table's
+      // outer edge or inside rule at the boundary of this conditional area.
+      const horizontal = side === 'Top' || side === 'Bottom';
+      const outerAreas = horizontal ? ['firstColumn','lastColumn','bandedColumn','bandedColumnEven'] : ['firstRow','lastRow','bandedRow','bandedRowEven'];
+      const edgeAreas = {Top:['firstRow','topLeftCell','topRightCell'],Bottom:['lastRow','bottomLeftCell','bottomRightCell'],Left:['firstColumn','topLeftCell','bottomLeftCell'],Right:['lastColumn','topRightCell','bottomRightCell']};
+      const outerEdge = value.TableRowPr.TableCellSpacing == null && (outerAreas.includes(area) || edgeAreas[side]?.includes(area));
+      const tableSide = outerEdge ? side : horizontal ? 'InsideH' : 'InsideV';
+      put('border.'+side,reader.border(borders?.[side] ?? (effective && area !== 'wholeTable' ? table.TableBorders?.[tableSide] : undefined)));
+    }
+    const declaredBorders=Object.fromEntries(sides.map(side=>[side,result['border.'+side]]).filter(([,v])=>v!==undefined));
+    if(Object.keys(declaredBorders).length) put('borders',declaredBorders);
+    if (area==='wholeTable') {
+      for (const [key,field] of Object.entries({tableAlignment:'Jc',tableIndent:'TableInd',tableLayout:'TableLayout',tableSpacing:'TableCellSpacing',rowBandSize:'TableStyleRowBandSize',colBandSize:'TableStyleColBandSize'})) put(key,table[field]);
+      put('tableWidth',measurement(table.TableW)); put('tableBackground',reader.shading(table.Shd));
+      for (const side of ['Top','Bottom','Left','Right']) put('tableMargin'+side,table.TableCellMar?.[side]?.W);
+    }
+    if (['wholeTable','firstRow','lastRow','bandedRow','bandedRowEven'].includes(area)) {
+      put('rowHeight',row.Height && {rule:row.Height.HRule,value:row.Height.Value}); put('cantSplit',row.CantSplit); put('rowSpacing',row.TableCellSpacing);
+      if (['wholeTable','firstRow'].includes(area)) put('tableHeader',row.TableHeader);
+    }
     return result;
   };
   const ownWhole = compound(native); ownWhole.Merge(native.TableWholeTable);
   const regions = {};
   for (const [key,field] of Object.entries(fields)) {
     const value = compound(compiled), fallback = compound(key === 'wholeTable' ? inherited : compiled);
+    if (value.TablePr.TableCellSpacing !== undefined) value.TableRowPr.TableCellSpacing = value.TablePr.TableCellSpacing;
+    if (fallback.TablePr.TableCellSpacing !== undefined) fallback.TableRowPr.TableCellSpacing = fallback.TablePr.TableCellSpacing;
     if (key !== 'wholeTable') { value.Merge(compiled[field]); if (native.BasedOn && inherited[field]) fallback.Merge(inherited[field]); }
-    regions[key] = { own:read(key === 'wholeTable' ? ownWhole : native[field],true), values:read(value), inherited:read(fallback) };
+    regions[key] = { own:read(key === 'wholeTable' ? ownWhole : native[field],key), values:read(value,key,true), inherited:read(fallback,key,true) };
   }
-  return {regions};
+  return { regions, storage: { root:read(native,'wholeTable'), wholeTable:read(native.TableWholeTable,'wholeTable') } };
 }
 
 function readStyle(api, scope) {
@@ -764,23 +794,31 @@ function writeStyle(api, scope, apply) {
       return { entries, desired, styleChanges, removals };
     };
     const tableFields = { wholeTable:'TableWholeTable', firstRow:'TableFirstRow', lastRow:'TableLastRow', firstColumn:'TableFirstCol', lastColumn:'TableLastCol', bandedRow:'TableBand1Horz', bandedRowEven:'TableBand2Horz', bandedColumn:'TableBand1Vert', bandedColumnEven:'TableBand2Vert', topLeftCell:'TableTLCell', topRightCell:'TableTRCell', bottomLeftCell:'TableBLCell', bottomRightCell:'TableBRCell' };
+    const tablePaths = {
+      bold:['TextPr','Bold'], italic:['TextPr','Italic'], underline:['TextPr','Underline'], fontSize:['TextPr','FontSize'], caps:['TextPr','Caps'], smallCaps:['TextPr','SmallCaps'],
+      paraAlignment:['ParaPr','Jc'], before:['ParaPr','Spacing','Before'], after:['ParaPr','Spacing','After'], indentLeft:['ParaPr','Ind','Left'], indentRight:['ParaPr','Ind','Right'], indentFirst:['ParaPr','Ind','FirstLine'], keepNext:['ParaPr','KeepNext'], keepLines:['ParaPr','KeepLines'], widowControl:['ParaPr','WidowControl'], noHyphen:['ParaPr','SuppressAutoHyphens'],
+      tableAlignment:['TablePr','Jc'], tableIndent:['TablePr','TableInd'], tableWidth:['TablePr','TableW'], tableLayout:['TablePr','TableLayout'], tableSpacing:['TablePr','TableCellSpacing'], tableBackground:['TablePr','Shd'], rowBandSize:['TablePr','TableStyleRowBandSize'], colBandSize:['TablePr','TableStyleColBandSize'],
+      vAlign:['TableCellPr','VAlign'], noWrap:['TableCellPr','NoWrap'], cellMargins:['TableCellPr','TableCellMar'], cellWidth:['TableCellPr','TableCellW'], background:['TableCellPr','Shd'],
+      rowHeight:['TableRowPr','Height'], cantSplit:['TableRowPr','CantSplit'], tableHeader:['TableRowPr','TableHeader'], rowSpacing:['TableRowPr','TableCellSpacing'],
+      ...Object.fromEntries(['Top','Bottom','Left','Right'].map(side=>['tableMargin'+side,['TablePr','TableCellMar',side]])),
+    };
     const clearTableProperty = (owner, key) => {
-      const text = owner.TextPr, cell = owner.TableCellPr, table = owner.TablePr;
-      if (key === 'bold') text.Bold = undefined;
-      else if (key === 'fontFamily') for (const slot of ['Ascii','HAnsi']) { text.RFonts[slot] = undefined; text.RFonts[slot+'Theme'] = undefined; }
-      else if (key === 'textColor') { text.Color = undefined; text.Unifill = undefined; }
-      else if (key === 'background') { cell.Shd = undefined; table.Shd = undefined; }
-      else if (key === 'margins') for (const side of ['Left','Right']) { if (cell.TableCellMar) cell.TableCellMar[side] = undefined; if (table.TableCellMar) table.TableCellMar[side] = undefined; }
-      else if (key === 'borders') {
-        for (const side of ['Top','Bottom','Left','Right']) cell.TableCellBorders[side] = undefined;
-        for (const side of ['Top','Bottom','Left','Right','InsideH','InsideV']) if (table.TableBorders) table.TableBorders[side] = undefined;
+      if (key === 'fontFamily') for (const slot of ['Ascii','HAnsi']) { owner.TextPr.RFonts[slot] = undefined; owner.TextPr.RFonts[slot+'Theme'] = undefined; }
+      else if (key === 'textColor') { owner.TextPr.Color = undefined; owner.TextPr.Unifill = undefined; }
+      else if (key === 'line') { owner.ParaPr.Spacing.Line = undefined; owner.ParaPr.Spacing.LineRule = undefined; }
+      else if (key === 'margins') owner.TableCellPr.TableCellMar = undefined;
+      else if (key === 'borders') for (const side of ['Top','Bottom','Left','Right']) owner.TableCellPr.TableCellBorders[side] = undefined;
+      else {
+        const path = key.startsWith('border.') ? ['TablePr','TableBorders',key.slice(7)] : tablePaths[key];
+        const object = path?.slice(0,-1).reduce((v,k)=>v?.[k],owner);
+        if (object) object[path.at(-1)] = undefined;
+        if (['before','after'].includes(key)) { const side=key==='before'?'Before':'After'; owner.ParaPr.Spacing[side+'Lines']=undefined; owner.ParaPr.Spacing[side+'AutoSpacing']=undefined; }
       }
     };
     const prepareTableChanges = value => {
       if (style.GetType() !== 'table' || !value || typeof value !== 'object' || Array.isArray(value) || !creation && !Object.keys(value).length || Object.keys(value).length > 13) throw Error('Áreas de tabela inválidas.');
-      const native = style.Style, regions = {}, rootTextResets = [];
-      const roots = { TextPr:style.GetTextPr().TextPr.Copy(), TablePr:native?.TablePr.Copy(), TableCellPr:native?.TableCellPr.Copy() };
-      let rootTableChanged = false;
+      const native = style.Style, regions = {}, rootTextResets = [], rootParagraphResets = [], changedRoots = new Set();
+      const roots = { TextPr:style.GetTextPr().TextPr.Copy(), ParaPr:style.GetParaPr().ParaPr.Copy(), TablePr:native?.TablePr.Copy(), TableCellPr:native?.TableCellPr.Copy(), TableRowPr:native?.TableRowPr.Copy() };
       const emptyRegion = () => {
         const word = typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null;
         const result = word?.DEFAULT_TABLE_STYLE_PR?.Copy();
@@ -792,56 +830,117 @@ function writeStyle(api, scope, apply) {
       if (creation) {
         for (const field of Object.values(tableFields)) regions[field] = sourceStyle?.GetType() === 'table' ? sourceStyle.Style[field].Copy() : emptyRegion();
         const empty = sourceStyle?.GetType() === 'table' ? null : emptyRegion();
-        roots.TablePr = (empty?.TablePr || sourceStyle.Style.TablePr).Copy();
-        roots.TableCellPr = (empty?.TableCellPr || sourceStyle.Style.TableCellPr).Copy();
-        roots.TableRowPr = (empty?.TableRowPr || sourceStyle.Style.TableRowPr).Copy();
+        for (const field of ['TablePr','TableCellPr','TableRowPr']) { roots[field]=(empty?.[field] || sourceStyle.Style[field]).Copy(); changedRoots.add(field); }
       }
+      const mm = 25.4/72, sides = ['Top','Bottom','Left','Right'];
+      const number = (v,min,max,integer=false) => { if (!Number.isFinite(v) || v<min || v>max || integer&&!Number.isInteger(v)) throw Error('Medida de tabela inválida.'); return v; };
+      const measurement = () => { const generated=builder.CreateTableCellPr(); generated.SetCellMarginLeft(0); return generated.CellPr.TableCellMar.Left.Copy(); };
+      const measure = v => { if (!v || !['auto','fixed','percent'].includes(v.type) || Object.keys(v).some(k=>!['type','value'].includes(k))) throw Error('Largura inválida.'); const result=measurement(); result.Type={auto:0,fixed:1,percent:3}[v.type]; result.W=v.type==='auto'?0:number(v.value,0,v.type==='percent'?100:558.8/mm,v.type==='percent')*(v.type==='fixed'?mm:1); return result; };
       for (const [region, patch] of Object.entries(value).sort(([a],[b])=>Number(b==='wholeTable')-Number(a==='wholeTable'))) {
-        const field = tableFields[region];
-        if (!Object.prototype.hasOwnProperty.call(tableFields,region) || !patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length || Object.keys(patch).some(key => !['background','textColor','fontFamily','bold','margins','borders'].includes(key))) throw Error('Propriedade de área de tabela inválida.');
+        const field = tableFields[region], whole=region==='wholeTable', rowArea=['wholeTable','firstRow','lastRow','bandedRow','bandedRowEven'].includes(region);
+        if (!Object.prototype.hasOwnProperty.call(tableFields,region) || !patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length) throw Error('Propriedade de área de tabela inválida.');
         if (!creation && typeof native?.['Set_'+field] !== 'function') throw Error('A área nativa da tabela não pode ser alterada.');
-        const copy = native?.[field]?.Copy() || emptyRegion();
-        regions[field] = copy;
-        let compiledRegion;
+        const copy = regions[field] || native?.[field]?.Copy() || emptyRegion(); regions[field] = copy;
         const effective = () => {
-          if (compiledRegion) return compiledRegion;
-          const resolved = draftEffectiveProperties({ roots:Object.fromEntries(Object.entries(roots).filter(([key,value])=>key!=='TextPr'&&value)), regions, rootTextResets });
-          const text = resolved.TextPr.Copy(), cell = resolved.TableCellPr.Copy();
-          if (region !== 'wholeTable') { text.Merge(resolved[field].TextPr); cell.Merge(resolved[field].TableCellPr); }
-          return compiledRegion = {text,cell,table:resolved.TablePr};
+          const resolved=draftEffectiveProperties({ roots, regions, rootTextResets });
+          if (resolved.TablePr.TableCellSpacing !== undefined) resolved.TableRowPr.TableCellSpacing=resolved.TablePr.TableCellSpacing;
+          const value={}; for (const part of ['TextPr','ParaPr','TablePr','TableRowPr','TableCellPr']) { value[part]=resolved[part].Copy(); if (!whole && (part!=='TablePr') && (part!=='TableRowPr'||rowArea)) value[part].Merge(resolved[field][part]); }
+          return value;
         };
+        // Compile with just this declaration removed, including both whole-table storage locations.
+        const inherited = key => {
+          const own=copy.Copy(), rootCopies=Object.fromEntries(Object.entries(roots).map(([k,v])=>[k,v.Copy()]));
+          clear(own,key); if (whole) clear(rootCopies,key);
+          const resolved=draftEffectiveProperties({ roots:rootCopies, regions:{...regions,[field]:own}, rootTextResets });
+          if (resolved.TablePr.TableCellSpacing !== undefined) resolved.TableRowPr.TableCellSpacing=resolved.TablePr.TableCellSpacing;
+          if (!whole) for (const part of ['TextPr','ParaPr','TableCellPr',...(rowArea?['TableRowPr']:[])]) resolved[part].Merge(resolved[field][part]);
+          return resolved;
+        };
+        const borderOwner = owner => whole?owner.TablePr.TableBorders:owner.TableCellPr.TableCellBorders;
+        const effectiveBorder = side => {
+          const resolved = effective(), cellBorder = resolved.TableCellPr.TableCellBorders[side];
+          if (whole) return resolved.TablePr.TableBorders[side];
+          if (cellBorder != null) return cellBorder;
+          // Same TableCell.Get_Border fallback used by the snapshot reader.
+          const horizontal = side === 'Top' || side === 'Bottom';
+          const outerAreas = horizontal ? ['firstColumn','lastColumn','bandedColumn','bandedColumnEven'] : ['firstRow','lastRow','bandedRow','bandedRowEven'];
+          const edgeAreas = {Top:['firstRow','topLeftCell','topRightCell'],Bottom:['lastRow','bottomLeftCell','bottomRightCell'],Left:['firstColumn','topLeftCell','bottomLeftCell'],Right:['lastColumn','topRightCell','bottomRightCell']};
+          const outerEdge = resolved.TableRowPr.TableCellSpacing == null && (outerAreas.includes(region) || edgeAreas[side]?.includes(region));
+          return resolved.TablePr.TableBorders[outerEdge ? side : horizontal ? 'InsideH' : 'InsideV'];
+        };
+        const clear = (owner,key) => { if (key.startsWith('border.')) borderOwner(owner)[key.slice(7)]=undefined; else clearTableProperty(owner,key); };
         for (const [key, delta] of Object.entries(patch)) {
+          const path=tablePaths[key], border=key.startsWith('border.'), side=key.slice(7);
+          if (!path && !['fontFamily','textColor','line','margins','borders'].includes(key) && !(border&&[...sides,...(whole?['InsideH','InsideV']:[])].includes(side))) throw Error('Propriedade de área de tabela inválida.');
+          if (path?.[0]==='TablePr'&&!whole || path?.[0]==='TableRowPr'&&!rowArea || key==='tableHeader'&&!['wholeTable','firstRow'].includes(region)) throw Error('Propriedade indisponível nesta área.');
           if (delta === null) {
-            clearTableProperty(copy,key);
-            if (region === 'wholeTable') {
-              if (['bold','fontFamily','textColor'].includes(key)) rootTextResets.push(key);
-              else { if (!roots.TablePr || !roots.TableCellPr) { const empty = emptyRegion(); roots.TablePr ||= empty.TablePr; roots.TableCellPr ||= empty.TableCellPr; } clearTableProperty(roots,key); rootTableChanged = true; }
+            clear(copy,key);
+            if (whole) {
+              const owner=border?'TablePr':path?.[0] || (key==='line'?'ParaPr':key==='margins'||key==='borders'?'TableCellPr':'TextPr');
+              if (owner==='TextPr') rootTextResets.push(key); else { clear(roots,key); if(owner==='ParaPr') rootParagraphResets.push(key); else changedRoots.add(owner); }
             }
-          } else if (key === 'bold') {
-            if (typeof delta !== 'boolean') throw Error('Estado do negrito inválido.'); copy.TextPr.Bold = delta;
-          } else if (key === 'fontFamily') {
-            if (typeof delta !== 'string' || !delta.trim() || delta.length > 128) throw Error('Família de fonte inválida.');
-            assignLeaves(copy.TextPr, { 'RFonts.Ascii':{name:delta}, 'RFonts.HAnsi':{name:delta} }, textLeaves);
-          } else if (key === 'textColor') {
-            if (!validPaint(delta)) throw Error('Cor do texto inválida.'); preparePaint(copy.TextPr,'Color','Unifill',delta,copy.TextPr.Unifill || !('theme' in delta || 'tint' in delta) ? undefined : effective().text);
-          } else if (key === 'background') copy.TableCellPr.Shd = prepareShading(copy.TableCellPr, copy.TableCellPr.Shd ? undefined : effective().cell, delta);
-          else if (key === 'margins') {
-            if (!Number.isFinite(delta) || delta < 0 || delta > 1584 || !builder.CreateTableCellPr) throw Error('Margens laterais inválidas.');
-            const generated = builder.CreateTableCellPr(); generated.SetCellMarginLeft(delta*20); generated.SetCellMarginRight(delta*20);
-            copy.TableCellPr.TableCellMar ||= {};
-            for (const side of ['Left','Right']) copy.TableCellPr.TableCellMar[side] = generated.CellPr.TableCellMar[side].Copy();
-          } else if (key === 'borders') {
-            if (!['none','single'].includes(delta)) throw Error('Bordas da área inválidas.');
-            for (const side of ['Top','Bottom','Left','Right']) {
-              let border = (copy.TableCellPr.TableCellBorders[side] || effective().cell.TableCellBorders[side] || effective().table.TableBorders?.[side])?.Copy();
-              if (!border) { const generated = builder.CreateParaPr(); generated.SetBottomBorder('single',4,0,builder.Color('auto')); border = generated.ParaPr.Brd.Bottom.Copy(); }
-              border.Value = delta === 'single' ? 1 : -1; copy.TableCellPr.TableCellBorders[side] = border;
+            continue;
+          }
+          if (key==='fontFamily') {
+            if (typeof delta!=='string'||!delta.trim()||delta.length>128) throw Error('Família de fonte inválida.');
+            assignLeaves(copy.TextPr,{'RFonts.Ascii':{name:delta},'RFonts.HAnsi':{name:delta}},textLeaves);
+          } else if (key==='textColor') {
+            if (!validPaint(delta)) throw Error('Cor do texto inválida.'); preparePaint(copy.TextPr,'Color','Unifill',delta,copy.TextPr.Unifill || !('theme' in delta || 'tint' in delta)?undefined:effective().TextPr);
+          } else if (['background','tableBackground'].includes(key)) {
+            const owner=key==='background'?'TableCellPr':'TablePr';
+            if (delta?.none) { const base=inherited(key)[owner].Shd; if (base&&base.Value!==1) throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.'); clear(copy,key); if (whole) { clear(roots,key);changedRoots.add(owner); } }
+            else copy[owner].Shd=prepareShading(copy[owner],effective()[owner],delta);
+          } else if (border || key==='borders') {
+            const edits=border?{[side]:delta}:Object.fromEntries(sides.map(s=>[s,{type:delta}]));
+            for (const [side,edit] of Object.entries(edits)) {
+              if (!edit||typeof edit!=='object'||!Object.keys(edit).length||Object.keys(edit).some(k=>!['type','size','paint'].includes(k))||'type'in edit&&!['none','single'].includes(edit.type)) throw Error('Borda inválida.');
+              let b=(border?borderOwner(copy)[side]||effectiveBorder(side):copy.TableCellPr.TableCellBorders[side]||effective().TableCellPr.TableCellBorders[side]||(!whole?effectiveBorder(side):undefined))?.Copy();
+              if (!b) {const generated=builder.CreateParaPr();generated.SetBottomBorder('single',4,0,builder.Color('auto'));b=generated.ParaPr.Brd.Bottom.Copy();}
+              if ('type'in edit) b.Value=edit.type==='single'?1:-1;
+              if ('size'in edit) b.Size=number(edit.size,.125,6)*mm;
+              if ('paint'in edit) {if(!validPaint(edit.paint))throw Error('Cor inválida.');preparePaint(b,'Color','Unifill',edit.paint);}
+              (border?borderOwner(copy):copy.TableCellPr.TableCellBorders)[side]=b;
             }
+          } else if (key==='cellMargins'||key==='margins') {
+            if (delta==='default') {
+              if (inherited(key).TableCellPr.TableCellMar != null) throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');
+              copy.TableCellPr.TableCellMar=null;
+            }
+            else {
+              const old=copy.TableCellPr.TableCellMar;
+              const values=key==='margins'?Object.fromEntries(sides.map(side=>[side,['Left','Right'].includes(side)?number(delta,0,1584):old?.[side]?.W/mm||0])):delta;
+              if (!values||typeof values!=='object'||Object.keys(values).length!==4||sides.some(side=>!Object.prototype.hasOwnProperty.call(values,side))) throw Error('Informe as quatro margens.');
+              copy.TableCellPr.TableCellMar=Object.fromEntries(sides.map(side=>{const m=measurement();m.Type=1;m.W=number(values[side],0,(['Top','Bottom'].includes(side)?558.7:93.4)/mm)*mm;return[side,m];}));
+            }
+          } else if (key==='tableWidth'||key==='cellWidth') copy[path[0]][path[1]]=measure(delta);
+          else if (key==='tableLayout') {if(!['fixed','autofit'].includes(delta))throw Error('Ajuste inválido.');copy.TablePr.TableLayout=delta==='fixed'?0:1;}
+          else if (key==='rowHeight') {
+            if (!delta||!['auto','atLeast','exact'].includes(delta.rule)||Object.keys(delta).some(k=>!['rule','value'].includes(k))) throw Error('Altura inválida.');
+            if (delta.rule==='auto') {const base=inherited(key).TableRowPr.Height;if(base&&base.HRule!==1)throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');clear(copy,key);if(whole){clear(roots,key);changedRoots.add('TableRowPr');}}
+            else {const generated=builder.CreateTableRowPr(); generated.SetHeight('atLeast',number(delta.value,0,558.8/mm)*20); const h=generated.RowPr.Height;h.HRule=delta.rule==='exact'?2:0;copy.TableRowPr.Height=h;}
+          } else if (key==='line') {
+            if (!delta||!['single','multiple','atLeast','exact'].includes(delta.rule)||Object.keys(delta).some(k=>!['rule','value'].includes(k))) throw Error('Entrelinha inválida.');
+            copy.ParaPr.Spacing.LineRule={single:1,multiple:1,atLeast:0,exact:2}[delta.rule];copy.ParaPr.Spacing.Line=delta.rule==='single'?1:number(delta.value,.01,delta.rule==='multiple'?100:558.8/mm)*(delta.rule==='multiple'?1:mm);
+          } else {
+            let v=delta;
+            if (['tableSpacing','rowSpacing'].includes(key)) {
+              if (delta==='none') {const base=inherited(key)[path[0]][path[1]];if(base!=null)throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');v=undefined;if(whole){clear(roots,key);changedRoots.add(path[0]);}}
+              else v=number(delta,0,21.4/mm)*mm;
+            } else if (['bold','italic','underline','caps','smallCaps','keepNext','keepLines','widowControl','noHyphen','noWrap','cantSplit','tableHeader'].includes(key)) {
+              if (typeof delta!=='boolean') throw Error('Estado inválido.');
+              if (key==='tableHeader'&&!delta) {if(inherited(key).TableRowPr.TableHeader)throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');v=undefined;if(whole){clear(roots,key);changedRoots.add('TableRowPr');}}
+            } else if (key==='fontSize') v=number(delta,.5,1638);
+            else if (['rowBandSize','colBandSize'].includes(key)) v=number(delta,1,Number.MAX_SAFE_INTEGER,true);
+            else if (['tableAlignment','paraAlignment','vAlign'].includes(key)) v=number(delta,0,key==='paraAlignment'?3:2,true);
+            else if (key.startsWith('tableMargin')) {v=measurement();v.Type=1;v.W=number(delta,0,(['tableMarginTop','tableMarginBottom'].includes(key)?558.7:93.4)/mm)*mm;}
+            else v=number(delta,['tableIndent','indentLeft','indentRight','indentFirst'].includes(key)?-(key==='tableIndent'?380.9:558.8)/mm:0,(key==='tableIndent'?380.9:558.8)/mm)*mm;
+            let target=copy;for(const part of path.slice(0,-1)) target=target[part] ||= {};target[path.at(-1)]=v;
+            if (['before','after'].includes(key)) {const side=key==='before'?'Before':'After';copy.ParaPr.Spacing[side+'Lines']=undefined;copy.ParaPr.Spacing[side+'AutoSpacing']=false;}
           }
         }
       }
-      if (rootTableChanged && !creation && ['TablePr','TableCellPr'].some(field => typeof native?.['Set_'+field] !== 'function')) throw Error('O padrão nativo da tabela não pode ser restaurado.');
-      return { regions, roots:rootTableChanged || creation ? Object.fromEntries(['TablePr','TableCellPr',...(creation ? ['TableRowPr'] : [])].map(field=>[field,roots[field]])) : undefined, rootTextResets };
+      if (!creation && [...changedRoots].some(field=>typeof native?.['Set_'+field]!=='function')) throw Error('O padrão nativo da tabela não pode ser restaurado.');
+      return { regions, roots:changedRoots.size?Object.fromEntries([...changedRoots].map(field=>[field,roots[field]])):undefined, rootTextResets, rootParagraphResets };
     };
     let tableEdit = creation?.type === 'table' && sourceStyle?.GetType() === 'table' ? prepareTableChanges({}) : undefined;
     const propertyEdits = [];
@@ -1039,6 +1138,7 @@ function writeStyle(api, scope, apply) {
         else (rule[0] === 'text' ? text : paragraph)[rule[1]](changes[key]);
       }
     }
+    for (const key of tableEdit?.rootParagraphResets || []) clearTableProperty({ ParaPr:paragraph.ParaPr },key);
     for (const applyProperty of propertyEdits) applyProperty(text, paragraph);
     for (const key of tableEdit?.rootTextResets || []) clearTableProperty({ TextPr:text.TextPr },key);
     if ('lineValue' in changes) paragraph.SetSpacingLine(changes.lineValue, changes.lineRule);
@@ -1058,17 +1158,26 @@ function writeStyle(api, scope, apply) {
     if (!creation && style.GetType() === 'table' && Object.keys(changes).some(key => !['name', 'styleMeta'].includes(key))) {
       if (typeof document.GetAllTables !== 'function' || typeof document.GetAllStyles !== 'function') throw Error('A atualização nativa das tabelas não está disponível.');
       const catalog = new Map(document.GetAllStyles().filter(item => item.GetType() === 'table').map(item => [item.Style.Get_Id(), item]));
+      const preferred = draftEffectiveProperties(tableEdit).TablePr;
+      const widthPatch = changes.tableChanges?.wholeTable;
+      const fitToPage = widthPatch && ('tableWidth' in widthPatch || 'tableLayout' in widthPatch) && preferred.TableW?.Type === 3 && preferred.TableW.W === 100 && preferred.TableLayout === 1;
       for (const table of document.GetAllTables()) {
         const ownId = table.Table.Get_TableStyle(), visited = new Set();
-        let id = ownId;
+        let id = ownId, widthOverride = false, layoutOverride;
         while (id && !visited.has(id)) {
           if (id === styleId) {
             const ownStyle = catalog.get(ownId);
             if (!ownStyle || typeof table.SetStyle !== 'function') throw Error('A tabela não permite atualizar seu estilo.');
-            tableRefresh.push({ table, style: ownStyle });
+            const inheritWidth = fitToPage && !widthOverride;
+            const inheritLayout = inheritWidth && (layoutOverride ?? preferred.TableLayout) === 1 && table.Table.Pr?.TableLayout !== undefined && table.Table.Pr.TableLayout !== 1;
+            if (inheritWidth && typeof table.Table.Set_TableW !== 'function' || inheritLayout && typeof table.Table.SetTableLayout !== 'function') throw Error('A tabela não permite restaurar a largura herdada.');
+            tableRefresh.push({ table, style: ownStyle, inheritWidth, inheritLayout });
             break;
           }
-          visited.add(id); id = catalog.get(id)?.Style.BasedOn;
+          const child = catalog.get(id)?.Style;
+          if (child?.TableWholeTable?.TablePr.TableW !== undefined || child?.TablePr?.TableW !== undefined) widthOverride = true;
+          layoutOverride ??= child?.TableWholeTable?.TablePr.TableLayout ?? child?.TablePr?.TableLayout;
+          visited.add(id); id = child?.BasedOn;
         }
       }
     }
@@ -1077,7 +1186,7 @@ function writeStyle(api, scope, apply) {
       if (tableEdit.roots) for (const [field,value] of Object.entries(tableEdit.roots)) style.Style['Set_'+field](value);
       for (const [field,value] of Object.entries(tableEdit.regions)) style.Style['Set_'+field](value);
     }
-    if (!numberingEdit && (copyParagraph || Object.keys(changes).some(key => ['lineValue', 'fill', 'tabs', 'tabChanges', 'borders', 'borderChanges', 'paragraphNative', 'paragraphShading'].includes(key) || setters[key]?.[0] === 'paragraph'))) style.SetParaPr(paragraph);
+    if (!numberingEdit && (copyParagraph || tableEdit?.rootParagraphResets.length || Object.keys(changes).some(key => ['lineValue', 'fill', 'tabs', 'tabChanges', 'borders', 'borderChanges', 'paragraphNative', 'paragraphShading'].includes(key) || setters[key]?.[0] === 'paragraph'))) style.SetParaPr(paragraph);
     if (changes.base === null && !creation) style.Style.Set_BasedOn(undefined);
     else if (baseStyle) style.SetBasedOn(baseStyle);
     if (metadataEdits) for (const [field, value] of Object.entries(metadataEdits)) {
@@ -1192,7 +1301,13 @@ function writeStyle(api, scope, apply) {
     // ApiTable.SetStyle reuses the current ID without clearing direct formatting.
     // Its native history item invalidates table/row/cell caches on Apply and
     // Undo/Redo; changing conditional style fields alone only refreshes paragraphs.
-    for (const entry of tableRefresh) entry.table.SetStyle(entry.style);
+    for (const entry of tableRefresh) {
+      // Release only the instance properties that mask the page-width preset.
+      // Native setters record these changes in the caller's existing undo action.
+      if (entry.inheritWidth) entry.table.Table.Set_TableW(undefined);
+      if (entry.inheritLayout) entry.table.Table.SetTableLayout(undefined);
+      entry.table.SetStyle(entry.style);
+    }
     return creation ? { created: true, saved: true, name: creation.name.trim(), id: JSON.parse(style.ToJSON()).styleId, type: creation.type } : { saved: true, name: renamed || commandScope.styleName };
   } catch (error) { return { error: 'Não foi possível atualizar o estilo: ' + error.message }; }
 }

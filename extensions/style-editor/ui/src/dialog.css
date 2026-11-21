@@ -989,8 +989,6 @@
 .sd-table-appearance { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; }
 .sd-table-editor .property-row, .sd-table-editor .compact-field { margin:0; min-width:0; }
 .sd-table-editor .app-select-trigger, .sd-table-editor .sd-native-color-trigger { width:100%; min-width:0; }
-.sd-table-editor .sd-property-control { min-width:0; flex:1; }
-.sd-table-editor .sd-property-options { width:100%; }
 .sd-table-spacing { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:end; }
 .sd-table-spacing .compact-field { flex-direction:column; align-items:stretch; gap:8px; }
 .sd-table-spacing .numeric-stepper { --inspector-stepper-width:100%; width:100%; }

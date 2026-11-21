@@ -172,3 +172,37 @@ diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
 -
 +window['AscWord'].CLvlOverride = CLvlOverride;
 +
+diff --git a/word/Editor/Table.js b/word/Editor/Table.js
+--- a/word/Editor/Table.js
++++ b/word/Editor/Table.js
+@@ -7968,6 +7968,7 @@
+ };
+ CTable.prototype.SetParagraphPrOnAdd = function(oPara)
+ {
++	this.private_InheritStyleWidth();
+ 	this.SetApplyToAll(true);
+ 
+ 	var oParaPr = oPara.GetDirectParaPr().Copy();
+@@ -8949,7 +8950,22 @@
+ 	{
+ 		this.Clear_DirectFormatting(false);
+ 	}
++	if (bNoClearFormatting !== true)
++		this.private_InheritStyleWidth();
+ 	this.Recalc_CompiledPr2();
++};
++CTable.prototype.private_InheritStyleWidth = function()
++{
++	var styles = this.Get_Styles();
++	if (!styles)
++		return;
++	var preferred = styles.Get_Pr(this.Get_TableStyle(), styletype_Table).TablePr;
++	if (preferred.TableW && preferred.TableW.Type === tblwidth_Pct && preferred.TableW.W === 100 && preferred.TableLayout === tbllayout_AutoFit)
++	{
++		this.Set_TableW(undefined);
++		if (undefined !== this.Pr.TableLayout && this.Pr.TableLayout !== tbllayout_AutoFit)
++			this.SetTableLayout(undefined);
++	}
+ };
+ CTable.prototype.Set_TableStyle2 = function(StyleId)
+ {

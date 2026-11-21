@@ -26,6 +26,8 @@ export const hashes = {
   sdkComposerWidth: '3b99a35ec77e092634a25158e1ad35c4f9f554e9ceb86269b841265a776ddc5f',
   sdkCoeditingNotesAndStyles: '9f2004b5373e0d37e9a5042dd2ff47478707aa11717a21e13dd5ff7d876706d5',
   sdkGlossaryProperties: '634fac9193b71d0d8473742c45028a64f7d513177c27cce6daef8440d994675a',
+  sdkTableStyleWidth: '965cfc174faa64af321a2a528e8733447050a8b6915125a2535de7d91ca9f6ff',
+  sdkTableStylePages: 'da7cce43d09e73ed8e498256d9f8b6c071f224dff965b3c3223784cb48c96049',
   sdkMinLastLineAdjustment: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
   sdkFontFeaturesPrevious: '68b55c42511b9b6c10fc55a4aec72ce4eedec0c75730d61a864a3876e170d072',
   sdkFontFeatures: '569f70364f7e6592ab6f8b5b1c9189f35a63433175a00612e36ab924b4a7a13a',
