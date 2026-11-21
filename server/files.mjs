@@ -1,3 +1,4 @@
+import { layout } from './paths.mjs';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pipeline } from 'node:stream/promises';
@@ -8,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
 const execute = promisify(execFile);
-const helper = fileURLToPath(new URL('../bin/onlyoffice-files', import.meta.url));
-const panelApp = fileURLToPath(new URL('../bin/ONLYOFFICE Files.app', import.meta.url));
+const helper = join(layout.helpersRoot, 'onlyoffice-files');
+const panelApp = join(layout.helpersRoot, 'ONLYOFFICE Files.app');
 export const formats = { docx: 'word', dotx: 'word', xlsx: 'cell', pptx: 'slide', pdf: 'pdf' };
 export function failure(code, message, status = 400) {
   return Object.assign(new Error(message), { code, status });

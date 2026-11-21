@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { layout } from '../../server/paths.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -8,9 +9,9 @@ import * as z from 'zod/v4';
 import { operations } from '../../shared/agent-contract.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const origin=new URL(process.env.ONLYOFFICE_URL||'http://127.0.0.1:4319');
+const origin=new URL(process.env.ONLYOFFICE_URL||`http://127.0.0.1:${layout.bridgePort}`);
 if(!['localhost','127.0.0.1'].includes(origin.hostname)||origin.protocol!=='http:'||origin.username||origin.password)throw Error('O adaptador aceita somente a ponte HTTP local.');
-const data=process.env.ONLYOFFICE_DATA||join(root,'data');
+const data=process.env.ONLYOFFICE_DATA||join(layout.dataRoot);
 async function api(path,body,idempotencyKey) {
   const {secret}=JSON.parse(await readFile(join(data,'agent/credentials.json'),'utf8'));
   let response;

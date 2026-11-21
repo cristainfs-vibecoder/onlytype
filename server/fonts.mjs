@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+import { layout } from './paths.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, constants } from 'node:fs';
 import { mkdir, readFile, stat, copyFile, rm, rename, chmod } from 'node:fs/promises';
@@ -139,14 +141,14 @@ export function versionFontCatalog(source, prefix) {
 }
 
 export class DockerFonts {
-  constructor({ extensionStateRoot = new URL('../data/', import.meta.url) } = {}) {
+  constructor({ extensionStateRoot = pathToFileURL(layout.dataRoot + '/') } = {}) {
     this.extensionStateRoot = extensionStateRoot;
-    this.arguments = ['--context', 'colima-onlyoffice'];
+    this.arguments = ['--context', layout.context];
   }
   async command(arguments_, timeout = 180000) {
     return execute('docker', [...this.arguments, ...arguments_], { timeout, maxBuffer: 65536 });
   }
-  async shell(script) { return this.command(['exec', 'onlyoffice-local', 'sh', '-ec', script]); }
+  async shell(script) { return this.command(['exec', layout.container, 'sh', '-ec', script]); }
   async revision() {
     const { stdout } = await this.shell(`
       DIR=/var/www/onlyoffice/documentserver
@@ -178,7 +180,7 @@ export class DockerFonts {
     try {
       await createFontArchive(archive, directory, files);
       await this.shell(`mkdir -p '${workspace}/incoming' '${data}/custom-fonts' '${generated}/Images' '${generated}/fonts'`);
-      await this.command(['cp', archive, `onlyoffice-local:${workspace}/catalog.tar`]);
+      await this.command(['cp', archive, `${layout.container}:${workspace}/catalog.tar`]);
       await this.shell(`
         tar -xf '${workspace}/catalog.tar' -C '${workspace}/incoming'
         chmod -R a+rX '${workspace}/incoming'
@@ -190,12 +192,12 @@ export class DockerFonts {
         mv '${workspace}/incoming' '${target}'
       `);
       await this.generate(generated);
-      await this.command(['cp', `onlyoffice-local:${generated}/AllFonts.js`, catalog]);
+      await this.command(['cp', `${layout.container}:${generated}/AllFonts.js`, catalog]);
       const generatedCatalog = await readFile(catalog, 'utf8');
       const publication = digest(generatedCatalog).slice(0, 16);
       const webPrefix = `mac-${revision}-${publication}`;
       await atomicWrite(catalog, versionFontCatalog(generatedCatalog, webPrefix));
-      await this.command(['cp', catalog, `onlyoffice-local:${generated}/AllFonts.js`]);
+      await this.command(['cp', catalog, `${layout.container}:${generated}/AllFonts.js`]);
       await this.shell(`
         DIR=/var/www/onlyoffice/documentserver
         cp -p "$DIR/sdkjs/common/AllFonts.js" '${generated}/old-web.js'

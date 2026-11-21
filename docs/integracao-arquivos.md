@@ -1,5 +1,9 @@
 # Integração com arquivos originais
 
+## Fontes do pacote 2026.11.20.1 — 21/11/2026
+
+Os fontes instalados e a infraestrutura macOS de empacotamento, migração e caminhos passam a integrar o repositório para reproduzir a release a partir de main, sem depender do checkout sujo. O MCP permanece fonte: o build inclui suas dependências e licenças; o manifesto registra os bytes finais e os extras gerados. A montagem usa o checkout como origem, recebe versão/build e os assets verificados do motor (incluindo `contextual/`) por `engineAssetsRoot`, sem buscar blobs em dados do usuário. Sem `packaging-layout.json`, o resolvedor assume `test`; o pacote de produção gera explicitamente `{"flavor":"production","packaged":true}`, e o resolvedor recusa dados de produção para a identidade de testes. Essa separação é intencional; não incorpora o perfil local da instância de testes.
+
 ## Catálogo do gerenciador de plug-ins no macOS — 13/11/2026
 
 No motor 10.0.0-169, o gerenciador local carrega o catálogo oficial em um iframe e repassa os parâmetros de idioma e tema. O delegado de navegação do `WKWebView` autoriza `https://onlyoffice.github.io/store/index.html` na porta HTTPS padrão apenas para um subquadro existente, quando a solicitação vem do subquadro do gerenciador na origem configurada do motor. O caminho do gerenciador pode ter um único prefixo de versão. Respostas externas são conferidas pela URL final, pelo tipo de conteúdo e pelo cabeçalho de anexo antes de serem exibidas.

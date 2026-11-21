@@ -14,7 +14,7 @@ const native = '/var/www/onlyoffice/documentserver/';
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-grid-install-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const path of ['scripts/grid.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js',
+  for (const path of ['scripts/grid.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'server/paths.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js',
     'extensions/grid/bundle.mjs', 'extensions/grid/dialog.js', 'extensions/grid/dialog.html', 'extensions/grid/dialog.css',
     'public/components/quill/design-system.css', 'public/components/quill/components.css',
     'public/components/quill/icons.svg', 'public/components/quill/fonts/inter-latin-wght-normal.woff2']) {
@@ -56,7 +56,7 @@ if(args[2] === 'dpkg-query' && process.env.GRID_TEST_ROLE) {
   }
 }
 if(args[0] === 'cp') {
-  const destination = local(args[2].replace('onlyoffice-local:', ''));
+  const destination = local(args[2].replace('onlyoffice-desktop-test:', ''));
   mkdirSync(dirname(destination), {recursive:true});
   if(args[1].endsWith('/.')) cpSync(args[1], destination, {recursive:true});
   else copyFileSync(args[1], destination);
