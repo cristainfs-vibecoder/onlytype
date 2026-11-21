@@ -1,3 +1,4 @@
+import { layout } from './paths.mjs';
 import { readdir, mkdir, mkdtemp, readFile, writeFile, copyFile, rm, realpath, stat, lstat } from 'node:fs/promises';
 import { join, basename, dirname, extname, isAbsolute } from 'node:path';
 import { homedir } from 'node:os';
@@ -32,7 +33,7 @@ function validPreview(bytes) {
 }
 
 export class Templates {
-  constructor({ root, folder = defaultFolder, checkDestination = async () => {}, renderPreview }) {
+  constructor({ root, folder = layout.packaged ? null : defaultFolder, checkDestination = async () => {}, renderPreview }) {
     this.root = root;
     this.folder = folder;
     this.checkDestination = checkDestination;
@@ -42,8 +43,12 @@ export class Templates {
     this.settingsQueue = Promise.resolve();
   }
   async settings() {
-    try { return JSON.parse(await readFile(join(this.root, 'settings.json'), 'utf8')); }
-    catch (error) { if (error.code === 'ENOENT') return { workFolder: null }; throw error; }
+    const settings = await readFile(join(this.root, 'settings.json'), 'utf8').then(JSON.parse).catch(error => { if (error.code === 'ENOENT') return { workFolder: null }; throw error; });
+    if (!settings.templateFolder) {
+      const legacy = await readFile(join(this.root, 'legacy-default.json'), 'utf8').then(JSON.parse).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
+      if (legacy?.folder) settings.templateFolder = legacy.folder;
+    }
+    return settings;
   }
   updateSettings(patch) {
     const operation = this.settingsQueue.then(async () => {
@@ -59,6 +64,7 @@ export class Templates {
     }
     const settings = await this.settings();
     const configured = settings.templateFolder || this.folder;
+    if (!configured) return { ...settings, folder: null, directory: '', templates: [], folders: [] };
     const folder = await realpath(configured);
     if (!(await lstat(configured)).isDirectory() || settings.templateFolder && folder.normalize('NFC') !== configured.normalize('NFC')) {
       throw failure('PATH', 'A pasta de modelos mudou. Escolha a pasta novamente.');

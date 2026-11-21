@@ -1,3 +1,4 @@
+import { layout } from '../server/paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, copyFile, rename, writeFile } from 'node:fs/promises';
@@ -16,7 +17,7 @@ await rename(join(contents, 'MacOS/onlyoffice-files-next'), join(contents, 'MacO
 await writeFile(join(contents, 'Info.plist-next'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>local.onlyoffice.files</string>
+<key>CFBundleIdentifier</key><string>${layout.filesBundleId}</string>
 <key>CFBundleExecutable</key><string>onlyoffice-files</string>
 <key>CFBundleName</key><string>ONLYOFFICE Arquivos</string>
 <key>CFBundlePackageType</key><string>APPL</string>

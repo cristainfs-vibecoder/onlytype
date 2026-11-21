@@ -21,7 +21,8 @@ test('concurrent cold starts share one bridge and await plugin initialization lo
   });
   for (const folder of ['scripts', 'native', 'server', 'bin/ONLYOFFICE Files.app/Contents/MacOS']) await mkdir(join(root, folder), { recursive: true });
   const source = await readFile(new URL('../scripts/service.mjs', import.meta.url), 'utf8');
-  await writeFile(join(root, 'scripts/service.mjs'), source.replace(/http:\/\/(?:127\.0\.0\.1|localhost):\d+/, `http://127.0.0.1:${port}`));
+  await writeFile(join(root, 'scripts/service.mjs'), source.replace('`http://localhost:${layout.bridgePort}`', JSON.stringify(`http://127.0.0.1:${port}`)));
+  await writeFile(join(root, 'server/paths.mjs'), await readFile(new URL('../server/paths.mjs', import.meta.url)));
   await writeFile(join(root, 'native/Files.swift'), 'fixture');
   await writeFile(join(root, 'scripts/build-native.mjs'), 'throw Error("Unexpected rebuild")');
   const future = new Date(Date.now() + 60000);
@@ -30,7 +31,7 @@ test('concurrent cold starts share one bridge and await plugin initialization lo
   }
   await writeFile(join(root, 'server/main.mjs'), `import {createServer} from 'node:http';import {appendFileSync} from 'node:fs';
 appendFileSync(${JSON.stringify(join(root, 'started'))},String(process.pid)+'\\n');
-setTimeout(()=>createServer((q,s)=>s.end(JSON.stringify({app:'onlyoffice-local-files',ready:true}))).listen(${port},'127.0.0.1'),11000);
+setTimeout(()=>createServer((q,s)=>s.end(JSON.stringify({app:'onlyoffice-desktop-test-files',ready:true}))).listen(${port},'127.0.0.1'),11000);
 `);
   const execute = promisify(execFile);
   const results = await Promise.allSettled([1,2].map(() => execute(process.execPath, [join(root, 'scripts/service.mjs'), 'start'], { timeout: 30000 })));

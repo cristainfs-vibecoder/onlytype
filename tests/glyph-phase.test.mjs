@@ -28,8 +28,11 @@ test('the loader embeds that bridge only after the original WASM memory is ready
   assert.equal(hash(source), manifest.phaseLoader);
 });
 test('activation accepts the configured production and dedicated test instances only', () => {
-  assert.doesNotThrow(() => assertGlyphPhaseRoot('/workspace/ONLYOFFICE-testes/app'));
-  assert.doesNotThrow(() => assertGlyphPhaseRoot('/Users/usuario/Developer/Aplicativos/ONLYOFFICE/'));
+  assert.doesNotThrow(() => assertGlyphPhaseRoot('/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app'));
+  assert.throws(() => assertGlyphPhaseRoot('/workspace/ONLYOFFICE-testes/app'));
+  assert.throws(() => assertGlyphPhaseRoot('/Users/usuario/Developer/Aplicativos/ONLYOFFICE/'));
+  assert.throws(() => assertGlyphPhaseRoot('/Applications/OnlyOffice/'));
+  assert.throws(() => assertGlyphPhaseRoot('/Applications/OtherOffice/'));
   assert.throws(() => assertGlyphPhaseRoot('/workspace/ONLYOFFICE'), /instância/);
   assert.throws(() => assertGlyphPhaseRoot('/workspace/other/app'), /instância/);
 });

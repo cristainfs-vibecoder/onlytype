@@ -14,7 +14,7 @@ const native = '/var/www/onlyoffice/documentserver/';
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-grid-install-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const path of ['scripts/grid.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js',
+  for (const path of ['scripts/grid.mjs', 'extensions/contextual-indent/cache-tag.mjs', 'server/files.mjs', 'server/paths.mjs', 'extensions/grid/patch.mjs', 'extensions/grid/grid.js',
     'extensions/grid/bundle.mjs', 'extensions/grid/dialog.js', 'extensions/grid/dialog.html', 'extensions/grid/dialog.css',
     'public/components/quill/design-system.css', 'public/components/quill/components.css',
     'public/components/quill/icons.svg', 'public/components/quill/fonts/inter-latin-wght-normal.woff2']) {
@@ -56,7 +56,7 @@ if(args[2] === 'dpkg-query' && process.env.GRID_TEST_ROLE) {
   }
 }
 if(args[0] === 'cp') {
-  const destination = local(args[2].replace('onlyoffice-local:', ''));
+  const destination = local(args[2].replace('onlyoffice-desktop-test:', ''));
   mkdirSync(dirname(destination), {recursive:true});
   if(args[1].endsWith('/.')) cpSync(args[1], destination, {recursive:true});
   else copyFileSync(args[1], destination);
@@ -78,7 +78,7 @@ else if(args[2]?.endsWith('flush-cache.sh')) {
 }
 `, { mode: 0o700 });
   const run = (operation, env = {}) => execute(process.execPath, [join(root, 'scripts/grid.mjs'), operation], {
-    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: root, ...env }
+    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, ONLYOFFICE_TEST_ROOT: root, GRID_TEST_ROOT: root, ...env }
   });
   const state = async () => JSON.parse(await readFile(join(root, 'data/grid/state.json'), 'utf8'));
   return { root, sources, maintainedSources, asset, restore, run, state };
@@ -201,7 +201,7 @@ test('grid and style installers serialize shared cache changes across both exten
   }
   await writeFile(join(setup.root, 'extensions/style-editor/menu-patch.mjs'), patch);
   const styleRun = (operation, env = {}) => execute(process.execPath, [join(setup.root, 'scripts/style-editor.mjs'), operation], {
-    env: { ...process.env, PATH: join(setup.root, 'fake-bin') + ':' + process.env.PATH, GRID_TEST_ROOT: setup.root, ...env }
+    env: { ...process.env, PATH: join(setup.root, 'fake-bin') + ':' + process.env.PATH, ONLYOFFICE_TEST_ROOT: setup.root, GRID_TEST_ROOT: setup.root, ...env }
   });
   await mkdir(join(setup.root, 'data/header'), { recursive: true });
   await writeFile(join(setup.root, 'data/header/state.json'), JSON.stringify({ ready: true, revision: 'c'.repeat(16) }));

@@ -1,3 +1,4 @@
+import { layout, assertEngineRoot } from '../server/paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, readFile, rm } from 'node:fs/promises';
@@ -6,16 +7,17 @@ import { fileURLToPath } from 'node:url';
 import { atomicWrite, readJSON } from '../server/files.mjs';
 import { nativeFontPickerSupported } from '../extensions/style-editor/native-font-compat.mjs';
 
+assertEngineRoot();
 const root = fileURLToPath(new URL('../', import.meta.url));
-const path = join(root, 'data/style-panel/state.json');
+const path = join(layout.dataRoot, 'style-panel/state.json');
 const execute = promisify(execFile);
-const docker = (...args) => execute('docker', ['--context', 'colima-onlyoffice', ...args], { timeout: 15000 });
+const docker = (...args) => execute('docker', ['--context', layout.context, ...args], { timeout: 15000 });
 const operation = process.argv[2] || 'status';
 const previous = await readJSON(path).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
 if (operation === 'status') { console.log(JSON.stringify(previous || { ready: false, enabled: false })); }
 else if (operation === 'disable') {
-  await mkdir(join(root, 'data/style-panel'), { recursive: true, mode: 0o700 });
-  const lock = join(root, 'data/extensions-install.lock');
+  await mkdir(join(layout.dataRoot, 'style-panel'), { recursive: true, mode: 0o700 });
+  const lock = join(layout.dataRoot, 'extensions-install.lock');
   await execute('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]);
   try { await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false, documents: [] })); }
   finally { await rm(lock, { force: true }); }
@@ -25,11 +27,11 @@ else if (operation === 'disable') {
   const test = process.argv.indexOf('--test');
   const documents = operation === 'sync' ? previous.documents : test >= 0 ? [process.argv[test + 1]] : [];
   if (documents.some(id => !/^[a-f0-9-]{36}$/.test(id || ''))) throw Error('Identificador de teste inválido.');
-  await mkdir(join(root, 'data/style-panel'), { recursive: true, mode: 0o700 });
-  const lock = join(root, 'data/extensions-install.lock');
+  await mkdir(join(layout.dataRoot, 'style-panel'), { recursive: true, mode: 0o700 });
+  const lock = join(layout.dataRoot, 'extensions-install.lock');
   await execute('/usr/bin/shlock', ['-p', String(process.pid), '-f', lock]);
   try {
-    const version = (await docker('exec', 'onlyoffice-local', 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.trim();
+    const version = (await docker('exec', layout.container, 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).stdout.trim();
     if (version !== '10.0.0-169') {
       await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
       throw Error('Painel desativado: versão do motor não verificada.');
@@ -40,12 +42,12 @@ else if (operation === 'disable') {
     if (config.variations[0].url !== 'advanced.html' || match?.[1] !== release.revision) throw Error('Entrada do painel incompatível.');
     if (!match) throw Error('Compile o painel antes de instalar.');
     await atomicWrite(path, JSON.stringify({ ...previous, ready: false, enabled: false }));
-    await docker('exec', 'onlyoffice-local', 'mkdir', '-p', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
-    await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, 'onlyoffice-local:/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor/');
-    await docker('exec', 'onlyoffice-local', 'find', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor', '-type', 'f', '-name', '*.gz', '-delete');
-    await docker('exec', 'onlyoffice-local', 'chmod', '-R', 'a+rX', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
+    await docker('exec', layout.container, 'mkdir', '-p', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
+    await docker('cp', `${join(root, 'extensions/style-editor/plugin')}/.`, layout.container + ':/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor/');
+    await docker('exec', layout.container, 'find', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor', '-type', 'f', '-name', '*.gz', '-delete');
+    await docker('exec', layout.container, 'chmod', '-R', 'a+rX', '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor');
     await atomicWrite(path, JSON.stringify({ ready: true, enabled: operation === 'sync' ? previous.enabled : test < 0, documents, version, revision: match[1],
-      nativeFontPicker: await nativeFontPickerSupported(docker, 'onlyoffice-local') }));
+      nativeFontPicker: await nativeFontPickerSupported(docker, layout.container) }));
     console.log('Painel instalado sem modificar arquivos internos do motor.');
   } finally { await rm(lock, { force: true }); }
 } else { throw Error('Use enable [--test ID], disable, sync ou status.'); }
