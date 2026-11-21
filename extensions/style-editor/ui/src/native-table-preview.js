@@ -19,3 +19,19 @@ export function createNativePreviewTable(host, document, styleId, width) {
   document.Internal_Content_Add(1, new word.Paragraph(document, false), false);
   return paragraphs;
 }
+
+// Coordinates come from the native layout, matching TableDraw's cell background route.
+export function nativeTablePreviewCells(table) {
+  const cells = [], page = table?.Pages?.[0];
+  if (!page) return cells;
+  table.Content.forEach((row, rowIndex) => {
+    const info = table.RowsInfo?.[rowIndex], top = info?.Y?.[0], height = info?.H?.[0];
+    if (!Number.isFinite(top) || !Number.isFinite(height)) return;
+    row.Content.forEach((cell, columnIndex) => {
+      const metrics = row.Get_CellInfo(columnIndex);
+      const left = page.X + metrics.X_cell_start, right = page.X + metrics.X_cell_end;
+      if (Number.isFinite(left) && Number.isFinite(right)) cells.push({ row:rowIndex, column:columnIndex, left, top, width:right-left, height });
+    });
+  });
+  return cells;
+}

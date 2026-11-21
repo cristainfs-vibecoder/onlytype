@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { readStyleData } from './read-style-data.js';
 import { createNativePreviewScene } from './native-preview-scene.js';
+import { tableAreaContains } from './table-properties.js';
 import { updateNativePreview } from './native-preview.js';
 
-export function NativePreview({ numberingKind, markerFont = false, request, active, fontSection, snapshot, type, numberingId, selectedLevel }) {
+export function NativePreview({ numberingKind, markerFont = false, request, active, fontSection, snapshot, type, numberingId, selectedLevel, tableArea = 'wholeTable' }) {
   const canvas = useRef(null);
   const viewport = useRef(null);
   const [state, setState] = useState({});
@@ -40,6 +41,7 @@ export function NativePreview({ numberingKind, markerFont = false, request, acti
     <div className="sd-preview-head"><h3>Prévia</h3></div>
     <div ref={viewport} className="sd-native-preview-scroll" role="region" tabIndex={0} aria-label="Página de prévia" aria-busy={Boolean(state.loading)}>
       <div className="sd-native-paper"><canvas ref={canvas} role="img" aria-label={(description || 'Amostra do estilo renderizada pelo ONLYOFFICE') + (multiplePages ? '; ' + state.result.pageCount + ' páginas' : '')} />
+        {type === 'table' && state.result?.tableCells?.filter(cell => tableAreaContains(tableArea,cell.row,cell.column)).map(cell => <div key={cell.row+'-'+cell.column} aria-hidden="true" className="sd-native-table-area" style={{ left:cell.left*pixelsPerMM, top:cell.top*pixelsPerMM, width:cell.width*pixelsPerMM, height:cell.height*pixelsPerMM }} />)}
         {!markerFont && bounds && <div aria-hidden="true" className="sd-native-selected-level" style={{ top: bounds.Top * pixelsPerMM, height: Math.max(4, (bounds.Bottom - bounds.Top) * pixelsPerMM) }} />}
       </div>
     </div>

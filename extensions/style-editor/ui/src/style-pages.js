@@ -19,14 +19,27 @@ export const stylePages = [
   { id: 'table', label: 'Tabela' },
 ];
 
+export const tableStylePages = [
+  ...stylePages.slice(0,9),
+  { id:'paragraph-category', label:'Parágrafo', category:true },
+  { id:'numbering', label:'Numeração', category:true },
+  { id:'table', label:'Estrutura', title:'Tabela · Estrutura', group:'Tabela' },
+  { id:'table-text', label:'Texto', title:'Tabela · Texto' },
+  { id:'table-cells', label:'Células', title:'Tabela · Células' },
+  { id:'table-borders', label:'Bordas', title:'Tabela · Bordas' },
+  { id:'table-rows', label:'Linhas', title:'Tabela · Linhas' },
+];
+export const stylePagesFor = type => type === 'table' ? tableStylePages : stylePages;
+
 // Optical alignment is presented in Caractere and stored on the paragraph style.
 const paragraphPages = new Set(['optical', 'spacing', 'flow', 'tabs', 'borders', 'composition']);
 const markerPages = new Set(['color', 'case', 'numbering-font']);
 
 export function stylePageAllowed(id, type, { hasNumbering = true, markerFontOpen = false } = {}) {
-  if (!stylePages.some(page => page.id === id)) return false;
+  if (!stylePagesFor(type).some(page => page.id === id)) return false;
   if (markerFontOpen) return markerPages.has(id);
   if (id === 'general') return true;
+  if (type === 'table') return !['paragraph-category','numbering'].includes(id);
   if (id === 'table') return type === 'table';
   if (paragraphPages.has(id)) return type === 'paragraph';
   if (id === 'numbering' || id === 'numbering-font') return ['paragraph', 'numbering'].includes(type) && (id !== 'numbering-font' || hasNumbering);
@@ -35,7 +48,7 @@ export function stylePageAllowed(id, type, { hasNumbering = true, markerFontOpen
 }
 
 export function nextStylePage(current, key, type, context) {
-  const enabled = stylePages.filter(page => stylePageAllowed(page.id, type, context));
+  const enabled = stylePagesFor(type).filter(page => stylePageAllowed(page.id, type, context));
   if (!enabled.length) return current;
   if (key === 'Home') return enabled[0].id;
   if (key === 'End') return enabled.at(-1).id;

@@ -8,7 +8,10 @@ function mergeTableChanges(previous = {}, patch) {
   const next = { ...previous };
   for (const [area, delta] of Object.entries(patch)) {
     next[area] = { ...previous[area], ...delta };
-    if ('background' in delta) next[area].background = mergeShadingDelta(previous[area]?.background, delta.background);
+    for (const key of ['background','tableBackground']) if (key in delta) next[area][key] = mergeShadingDelta(previous[area]?.[key],delta[key]);
+    const borders=Object.fromEntries(Object.entries(delta).filter(([key])=>key.startsWith('border.')));
+    const merged=mergeBorderChanges(previous[area],borders);
+    for (const key of Object.keys(borders)) next[area][key] = merged[key];
     if ('textColor' in delta) next[area].textColor = mergePaintDelta(previous[area]?.textColor, delta.textColor);
   }
   return next;

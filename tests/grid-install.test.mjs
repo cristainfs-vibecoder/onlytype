@@ -191,10 +191,11 @@ test('grid and style installers serialize shared cache changes across both exten
   await cp(new URL('../extensions/style-editor/plugin', import.meta.url), join(setup.root, 'extensions/style-editor/plugin'), { recursive: true });
   const { hashes } = await import('../extensions/style-editor/menu-patch.mjs');
   const samples = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});\n                listStyles.fillComboView((styleRec) ? styleRec : listStyles.menuPicker.store.at(0), true);\n                Common.NotificationCenter.trigger(\'edit:complete\', this);' };
+  samples.picker = await readFile(new URL('./fixtures/native-dimension-picker.js', import.meta.url), 'utf8');
   let patch = await readFile(join(setup.root, 'extensions/style-editor/menu-patch.mjs'), 'utf8');
   for (const [kind, source] of Object.entries(samples)) {
     patch = patch.replace(hashes[kind], digest(source));
-    const file = join(setup.root, 'engine', native, 'web-apps/apps/documenteditor/main/app', kind, 'Toolbar.js');
+    const file = join(setup.root, 'engine', native, ...(kind === 'picker' ? ['web-apps/apps/common/main/lib/component/DimensionPicker.js'] : ['web-apps/apps/documenteditor/main/app', kind, 'Toolbar.js']));
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, source);
     await writeFile(file + '.gz', gzipSync(source));

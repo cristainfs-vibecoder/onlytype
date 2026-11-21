@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "16184331fe2839bd3361d23068feb7818c41b72a1a61ddf03e4dc50dbc79946b",
+  "revision": "e3395e2f95f3058ee782d71fd64692b3f47b6a3663109c77ca8748bfe0683ead",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -16,7 +16,7 @@
     "native-shaper.cpp": "ff6a9508754d1cc0964087e87665f0c34809f3fb49b632299a31bef858801069",
     "shaper.cpp": "6067fab27fb3a2c029bcd353d6d057711899449df8e77cc9867a4ab7a68702f6",
     "build-shaper.py": "47f2cebbee7aee7d31b88268208ea6eb54c0242c2426519a6afc60cb9d130bfd",
-    "../style-editor/sdkjs.patch": "d3d0eb0b4438b6f0566ce5cb8a2ad7b9a495ff12993acb680f3dcc18e2adf75e",
+    "../style-editor/sdkjs.patch": "9b3114d78fc2a0488714917d2a3cfcfdc691bf82a7f0bc372ab38487fe74fbc4",
     "../contextual-indent/inheritance.patch": "cd372f6f89cfefbc17265ae4a00bfb2f091ae26bce4a8ecefbe50cde32d18e48",
     "../notes/sdkjs.patch": "7f57159695c093daa6dbd73d55218c991056bd493de69dc7d40c4da3cc405d8b",
     "numbering.patch": "75aed7b25602a41c13db5b4aa7505aa07fa4ce43d0453e6a8843fe9c0dc9e8f0",
@@ -54,7 +54,7 @@
     "../paragraph-composer/width-sdkjs.patch": "b8f7d58be18e0f285834ba594f5a27b70c072e3ca5e70f0745858690d71db95d"
   },
   "sdk": {
-    "sdk-all.js": "634fac9193b71d0d8473742c45028a64f7d513177c27cce6daef8440d994675a",
+    "sdk-all.js": "965cfc174faa64af321a2a528e8733447050a8b6915125a2535de7d91ca9f6ff",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }

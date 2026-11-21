@@ -60,3 +60,12 @@ test('table resets discard only their property and a later edit starts a new par
   draft = mergePropertyDraft(draft, { tableChanges: { firstRow: { background: { density: 0 }, textColor: { hex: '#abcdef' } } } });
   assert.deepEqual(draft.tableChanges, { firstRow: { background: { density: 0 }, textColor: { hex: '#abcdef' }, bold: false }, lastRow: { borders: 'single' } });
 });
+
+test('table side drafts compose stroke, width and theme color without dropping earlier edits',()=>{
+ let draft=mergePropertyDraft({}, {tableChanges:{wholeTable:{'border.InsideH':{type:'single',size:1,paint:{theme:'accent2'}},tableBackground:{base:{theme:'accent1'}}}}});
+ draft=mergePropertyDraft(draft,{tableChanges:{wholeTable:{'border.InsideH':{paint:{tint:.25}},tableBackground:{base:{tint:-.5}}}}});
+ assert.deepEqual(draft.tableChanges.wholeTable['border.InsideH'],{type:'single',size:1,paint:{theme:'accent2',tint:.25}});
+ assert.deepEqual(draft.tableChanges.wholeTable.tableBackground,{base:{theme:'accent1',tint:-.5}});
+ draft=mergePropertyDraft(draft,{tableChanges:{wholeTable:{'border.InsideH':null}}});
+ assert.equal(draft.tableChanges.wholeTable['border.InsideH'],null);
+});
