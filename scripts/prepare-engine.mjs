@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { join, basename } from 'node:path';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { sha256 } from './release-manifest.mjs';
 import { atomicWrite } from '../server/files.mjs';
 import { assertIdle } from './migrate-installation.mjs';
@@ -21,6 +21,10 @@ export async function prepareEngine({ layout, manifest, execute = run, architect
   const [major, minor] = nodeVersion.split('.').map(Number);
   if (architecture !== 'arm64' || major !== 26 || minor < 7) throw Error('Use macOS Apple Silicon e Node 26.7 ou superior na série 26.');
   if (basename(manifest.archive) !== manifest.archive || !/^[a-f0-9]{64}$/.test(manifest.archiveSha256)) throw Error('Invalid engine manifest.');
+  const release = JSON.parse(await readFile(join(layout.engineAssetsRoot, '..', 'production-manifest.json'), 'utf8'));
+  if (!Array.isArray(release?.files) || release.files.some(file => !file || typeof file.path !== 'string' || !/^[a-f0-9]{64}$/.test(file.sha256))) throw Error('Invalid production manifest.');
+  const entries = release.files.filter(file => file.path.startsWith('extensions/') || ['scripts/agent-plugin.mjs', 'scripts/style-editor.mjs', 'scripts/style-panel.mjs', 'scripts/grid.mjs', 'scripts/header.mjs'].includes(file.path)).map(file => [file.path, file.sha256]);
+  const assets = createHash('sha256').update(JSON.stringify(entries)).digest('hex');
   const archive = join(layout.engineAssetsRoot, manifest.archive);
   // Check every external dependency before creating profiles, secrets or services.
   for (const [command, args] of [['docker', ['--version']], ['colima', ['version']], ['limactl', ['--version']]]) await execute(command, args, { timeout: 15000, maxBuffer: 65536 });
@@ -90,7 +94,7 @@ export async function prepareEngine({ layout, manifest, execute = run, architect
         await writeFile(envPath, environment, { flag: 'wx', mode: 0o600 });
       }
       if (!jwt) throw Error('Invalid existing credentials; no overwrite.');
-      if (!journal) { journal = { imageId: manifest.imageId, flavor: layout.flavor, completed: [], ready: false }; await atomicWrite(journalPath, JSON.stringify(journal)); }
+      if (!journal) { journal = { imageId: manifest.imageId, flavor: layout.flavor, completed: [], ready: false, assets }; await atomicWrite(journalPath, JSON.stringify(journal)); }
       await docker('run', '--detach', '--name', layout.container, '--restart', 'unless-stopped', '--platform', 'linux/arm64',
         '--publish', `127.0.0.1:${layout.enginePort}:80`, '--env-file', envPath, '--env', 'JWT_ENABLED=true', '--env', 'EXAMPLE_ENABLED=false', '--env', 'GENERATE_FONTS=false',
         ...[['data', '/var/www/onlyoffice/Data'], ['lib', '/var/lib/onlyoffice'], ['db', '/var/lib/postgresql'], ['logs', '/var/log/onlyoffice']].flatMap(([suffix, target]) => ['--mount', `type=volume,source=${layout.volumePrefix}-${suffix},target=${target}`]),
@@ -120,11 +124,18 @@ export async function prepareEngine({ layout, manifest, execute = run, architect
         journal.completed.push(name); delete journal.activeStep; await atomicWrite(journalPath, JSON.stringify(journal));
       }
     }
+    if (existing && journal?.assets !== assets) {
+      // Also covers a preparation interrupted under an older release: its finished steps hold older assets.
+      await assertIdle(layout.dataRoot, { execute, bridgePort: layout.bridgePort });
+      if (JSON.parse(await script('extensions/font-features/install.mjs', 'status')).enabled === true) await script('extensions/font-features/install.mjs', 'enable');
+      for (const name of ['scripts/agent-plugin.mjs', 'scripts/style-editor.mjs', 'scripts/style-panel.mjs', 'scripts/grid.mjs', 'scripts/header.mjs', 'extensions/notes/install.mjs']) await script(name, 'sync');
+      if (!journal) journal = { imageId: manifest.imageId, flavor: layout.flavor, completed: [], ready: true };
+    }
     for (const name of ['extensions/font-features/install.mjs', 'extensions/contextual-indent/install.mjs', 'extensions/notes/install.mjs']) {
       const verified = JSON.parse(await script(name, 'verify'));
       if (!verified.verified || verified.recoveryRequired) throw Error('Engine assets require recovery.');
     }
-    if (journal) await atomicWrite(journalPath, JSON.stringify({ ...journal, ready: true }));
+    if (journal) await atomicWrite(journalPath, JSON.stringify({ ...journal, ready: true, assets }));
     return { ready: true, reused: Boolean(existing), engineRevision: manifest.engineVersion };
   } finally { await rm(lock, { force: true }); }
 }
