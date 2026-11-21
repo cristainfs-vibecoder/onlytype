@@ -1,4 +1,4 @@
-import { layout } from '../../server/paths.mjs';
+import { layout, assertEngineRoot } from '../../server/paths.mjs';
 import {Script} from 'node:vm';
 import {readFile,writeFile,mkdir,rm,readdir} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
@@ -10,6 +10,7 @@ import {join} from 'node:path';
 import {atomicWrite} from '../../server/files.mjs';
 import {patchNotesController} from './patch.mjs';
 import {nativeCacheTag} from '../contextual-indent/cache-tag.mjs';
+assertEngineRoot();
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const run=promisify(execFile), directory=join(layout.dataRoot, 'notes'), target='/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/main/app/controller/Links.js';
 const originalHash='b990e5b449b0c896ac002320550660e8c98ee78c6b5da5927184e16336474314';
@@ -27,6 +28,7 @@ async function flush(revision){
  await docker('exec',layout.container,'/usr/bin/documentserver-flush-cache.sh','--hash',tag);
 }
 const mode=process.argv[2]||'status', statePath=join(directory,'state.json');
+if(!['status','enable','disable','verify','sync'].includes(mode))throw Error('Use status, enable, disable, verify or sync');
 let state=await json(statePath);
 if(mode==='status'){console.log(JSON.stringify(state||{ready:false}));process.exit(0);}
 if(mode==='sync'&&!state?.ready&&!state?.installing)process.exit(0);

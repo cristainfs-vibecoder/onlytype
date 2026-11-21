@@ -34,7 +34,7 @@ async function initializeEngine() {
   return engineRevision;
 }
 
-const environment = await readFile(join(layout.packaged ? layout.dataRoot : layout.codeRoot, '.env'), 'utf8');
+const environment = await readFile(layout.environmentFile, 'utf8');
 const jwtSecret = environment.split('\n').find(line => line.startsWith('JWT_SECRET='))?.slice(11);
 const fonts = new FontSync({ root: join(layout.dataRoot, 'mac-fonts'), onChange: syncHeader });
 let stopping = false;

@@ -47,7 +47,7 @@ export async function native(...args) {
   if (result.error) throw failure(result.error, result.message, result.error === 'CONFLICT' ? 409 : 400);
   return result;
 }
-export async function atomicWrite(path, bytes) {
+export async function atomicWrite(path, bytes, beforeRename) {
   const temporary = `${path}.${randomUUID()}.tmp`;
   let handle;
   try {
@@ -56,6 +56,7 @@ export async function atomicWrite(path, bytes) {
     await handle.sync();
     await handle.close();
     handle = null;
+    await beforeRename?.();
     await rename(temporary, path);
     const directory = await open(dirname(path), 'r');
     try { await directory.sync(); } finally { await directory.close(); }

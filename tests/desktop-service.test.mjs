@@ -101,7 +101,7 @@ async function runStopCommand(f) {
   await mkdir(join(f.root, 'server'));
   await writeFile(join(f.root, 'server/paths.mjs'), await readFile(new URL('../server/paths.mjs', import.meta.url)));
   await mkdir(join(f.root, 'bin'));
-  const source = (await readFile(new URL('../scripts/desktop-service.mjs', import.meta.url), 'utf8')).replace("origin: `http://localhost:${layout.bridgePort}`", `origin: '${f.origin}'`);
+  const source = (await readFile(new URL('../scripts/desktop-service.mjs', import.meta.url), 'utf8')).replace("origin: layout.bridgeOrigin", `origin: '${f.origin}'`);
   const script = join(f.root, 'scripts/desktop-service.mjs');
   await writeFile(script, source);
   await writeFile(join(f.root, 'bin/docker'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });

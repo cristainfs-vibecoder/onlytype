@@ -1,4 +1,4 @@
-import { layout } from '../../server/paths.mjs';
+import { layout, assertEngineRoot, readEngineImage } from '../../server/paths.mjs';
 import {readFile,writeFile,mkdir,readdir,rm} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {installEngine,assets} from './install-core.mjs';
 import {nativeCacheTag} from './cache-tag.mjs';
 import {readRemoteIdentities} from './asset-identities.mjs';
+assertEngineRoot();
 const run=promisify(execFile),root=fileURLToPath(new URL('../../',import.meta.url)),directory=join(layout.dataRoot, 'contextual-indent');
 const container=layout.container,base='/var/www/onlyoffice/documentserver/sdkjs/word/';
 const stockHashes={'sdk-all.js':'1367619eca9d6348997ab46b67ee18d5389028af78832b12b43b656259e3d25c','sdk-all-min.js':'e47811041aa5c3470fc5c0920104ba94e93f47f9658d4547847b2fed0ed3e2a5'};
@@ -39,7 +40,7 @@ await mkdir(directory,{recursive:true,mode:0o700});const lock=join(layout.dataRo
 for(let n=0;n<40&&!locked;n++){try{await run('/usr/bin/shlock',['-p',String(process.pid),'-f',lock]);locked=true}catch(e){if(e.code!==1)throw e;await new Promise(resolve=>setTimeout(resolve,200));}}
 if(!locked)throw Error('Another extension installation is running');
 try{
-  const image=(await readFile(join(root,'image.txt'),'utf8')).trim();
+  const image=readEngineImage();
   const acceptedImages=layout.packaged?await stateAt(join(layout.engineAssetsRoot,'engine-manifest.json')):null;
   const actualImage=(await docker('inspect','--format',layout.packaged?'{{.Image}}':'{{.Config.Image}}',container)).toString().trim();
   if(acceptedImages?![acceptedImages.imageId,...acceptedImages.legacyImageIds].includes(actualImage):actualImage!==image)throw Error('Unknown image; refusing native engine changes');

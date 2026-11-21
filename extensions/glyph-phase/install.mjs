@@ -1,24 +1,18 @@
-import { homedir } from 'node:os';
-import { layout } from '../../server/paths.mjs';
+import { layout, assertEngineRoot } from '../../server/paths.mjs';
 // Activation uses only the configured production or complete test instance.
 // Publication, locking, idle checks, journal and rollback belong to the native
 // font tuple installer; this command only selects that transaction.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { basename, dirname, resolve, join } from 'node:path';
+import { resolve, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-export function isGlyphPhaseTestRoot(root) {
-  const path = resolve(root);
-  return basename(path) === 'app' && basename(dirname(path)) === 'ONLYOFFICE-testes';
-}
 export function assertGlyphPhaseRoot(root) {
-  if (!isGlyphPhaseTestRoot(root) && ![join(homedir(), 'Developer/Aplicativos/ONLYOFFICE'), '/Applications/OnlyOffice'].includes(resolve(root))) {
-    throw Error('Use a instância configurada de produção ou a instância única de testes.');
-  }
+  assertEngineRoot({ ...layout, codeRoot: root });
 }
 async function main() {
+  assertEngineRoot();
   const root = fileURLToPath(new URL('../../', import.meta.url));
 
   const mode = process.argv[2] || 'verify';

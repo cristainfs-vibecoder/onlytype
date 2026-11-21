@@ -1,4 +1,4 @@
-import { layout } from '../server/paths.mjs';
+import { layout, assertEngineRoot } from '../server/paths.mjs';
 import { readFile, mkdir, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { nativeBundle } from '../extensions/agent-editor/build.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
 import { AGENT_GUID } from '../shared/agent-contract.mjs';
+assertEngineRoot();
 const root=fileURLToPath(new URL('../',import.meta.url));
 const statePath=join(layout.dataRoot, 'agent/plugin.json'),version='10.0.0-169';
 const run=promisify(execFile),action=process.argv[2]||'status';

@@ -1,4 +1,4 @@
-import { layout } from '../server/paths.mjs';
+import { layout, assertEngineRoot } from '../server/paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, readFile, rm } from 'node:fs/promises';
@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { atomicWrite, readJSON } from '../server/files.mjs';
 import { nativeFontPickerSupported } from '../extensions/style-editor/native-font-compat.mjs';
 
+assertEngineRoot();
 const root = fileURLToPath(new URL('../', import.meta.url));
 const path = join(layout.dataRoot, 'style-panel/state.json');
 const execute = promisify(execFile);

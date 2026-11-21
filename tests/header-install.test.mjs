@@ -70,7 +70,7 @@ else if(args[2]?.endsWith('flush-cache.sh')) {
 }
 `, { mode: 0o700 });
   const run = (operation, env = {}) => execute(process.execPath, [join(root, 'scripts/header.mjs'), operation], {
-    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, HEADER_TEST_ROOT: root, ...env }
+    env: { ...process.env, PATH: join(root, 'fake-bin') + ':' + process.env.PATH, ONLYOFFICE_TEST_ROOT: root, HEADER_TEST_ROOT: root, ...env }
   });
   const state = async () => JSON.parse(await readFile(join(root, 'data/header/state.json'), 'utf8'));
   return { root, sources, asset, restore, run, state };

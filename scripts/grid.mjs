@@ -1,4 +1,4 @@
-import { layout } from '../server/paths.mjs';
+import { layout, assertEngineRoot } from '../server/paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -12,6 +12,7 @@ import { bundleRuntime } from '../extensions/grid/bundle.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
 import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
 
+assertEngineRoot();
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const directory = join(layout.dataRoot, 'grid');

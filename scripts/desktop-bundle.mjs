@@ -1,3 +1,4 @@
+import { layout } from '../server/paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, writeFile, rename, access, mkdtemp, rm, copyFile } from 'node:fs/promises';
@@ -8,10 +9,10 @@ const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const xml = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-export async function buildDesktop({ output = join(root, 'bin/OnlyOffice.app'), execute = run } = {}) {
+export async function buildDesktop({ output = join(root, 'bin', layout.desktopName + '.app'), execute = run } = {}) {
   await mkdir(dirname(output), { recursive: true });
   const staging = await mkdtemp(join(dirname(output), '.onlyoffice-desktop-build-'));
-  const bundle = join(staging, 'OnlyOffice.app');
+  const bundle = join(staging, layout.desktopName + '.app');
   const contents = join(bundle, 'Contents');
   const macOS = join(contents, 'MacOS');
   const backup = output + '.previous';
@@ -27,10 +28,10 @@ export async function buildDesktop({ output = join(root, 'bin/OnlyOffice.app'), 
     await writeFile(join(contents, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>local.onlyoffice.desktop</string>
+<key>CFBundleIdentifier</key><string>${xml(layout.desktopBundleId)}</string>
 <key>CFBundleExecutable</key><string>onlyoffice-desktop</string>
-<key>CFBundleName</key><string>OnlyOffice</string>
-<key>CFBundleDisplayName</key><string>OnlyOffice</string>
+<key>CFBundleName</key><string>${xml(layout.desktopName)}</string>
+<key>CFBundleDisplayName</key><string>${xml(layout.desktopName)}</string>
 <key>CFBundleDocumentTypes</key><array><dict>
 <key>CFBundleTypeName</key><string>Documento Word</string>
 <key>CFBundleTypeRole</key><string>Editor</string>
@@ -45,8 +46,8 @@ export async function buildDesktop({ output = join(root, 'bin/OnlyOffice.app'), 
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 <key>ONLYOFFICERoot</key><string>${xml(root)}</string>
 <key>ONLYOFFICENode</key><string>${xml(node)}</string>
-<key>ONLYOFFICEOrigin</key><string>http://127.0.0.1:4319/</string>
-<key>ONLYOFFICEEngineOrigin</key><string>http://127.0.0.1/</string>
+<key>ONLYOFFICEOrigin</key><string>${xml(layout.bridgeOrigin)}/</string>
+<key>ONLYOFFICEEngineOrigin</key><string>${xml(layout.engineOrigin)}/</string>
 </dict></plist>
 `);
     await execute('/usr/bin/codesign', ['--force', '--sign', '-', bundle], { timeout: 30000, maxBuffer: 65536 });

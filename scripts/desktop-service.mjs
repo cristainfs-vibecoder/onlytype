@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const run = promisify(execFile);
 const defaults = {
   root: fileURLToPath(new URL('../', import.meta.url)),
-  origin: `http://localhost:${layout.bridgePort}`,
+  origin: layout.bridgeOrigin,
   context: layout.context, container: layout.container,
 };
 

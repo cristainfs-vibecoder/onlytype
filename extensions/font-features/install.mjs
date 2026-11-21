@@ -1,4 +1,4 @@
-import { layout } from '../../server/paths.mjs';
+import { layout, assertEngineRoot, readEngineImage } from '../../server/paths.mjs';
 import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
@@ -11,8 +11,8 @@ import { installFontFeatures, digest } from './install-core.mjs';
 import { readRemoteIdentities } from '../contextual-indent/asset-identities.mjs';
 import { loadWheelZoomAssets } from '../wheel-zoom/assets.mjs';
 
+assertEngineRoot();
 const run = promisify(execFile), root = fileURLToPath(new URL('../../', import.meta.url));
-const testInstance = layout.flavor === 'test';
 const directory = join(layout.dataRoot, 'font-features'), assetRoot = join(root, 'extensions/font-features/assets');
 const container = layout.container, ds = '/var/www/onlyoffice/documentserver/';
 const converter = ds + 'server/FileConverter/bin/', sdk = ds + 'sdkjs/word/';
@@ -47,7 +47,7 @@ async function putAsset(n, bytes) {
   await docker('exec', container, 'sh', '-ec', 'chmod "$1" "$2"; mv "$2" "$3"', 'publish', n.startsWith('x2t') ? '755' : '644', temporary, paths[n]);
 }
 async function ensureIdle() {
-  try { if ((await run('lsof', ['-t', `-iTCP:${testInstance ? 4351 : 4319}`, '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
+  try { if ((await run('lsof', ['-t', `-iTCP:${layout.bridgePort}`, '-sTCP:LISTEN'])).stdout.trim()) throw Error('Stop the test bridge before changing its engine'); }
   catch (e) { if (e.code !== 1) throw e; }
   for (const entry of await readdir(join(layout.dataRoot, 'sessions'), { withFileTypes: true }).catch(e => { if (e.code === 'ENOENT') return []; throw e; })) {
     if (!entry.isDirectory() || !/^[a-f0-9-]{36}$/.test(entry.name)) continue;
@@ -82,7 +82,7 @@ if (!locked) throw Error('Another extension installation is running');
 try {
   const acceptedImages = layout.packaged ? await json(join(layout.engineAssetsRoot, 'engine-manifest.json')) : null;
   const actualImage = (await docker('inspect', '--format', layout.packaged ? '{{.Image}}' : '{{.Config.Image}}', container)).toString().trim();
-  if (acceptedImages ? ![acceptedImages.imageId, ...acceptedImages.legacyImageIds].includes(actualImage) : actualImage !== (await readFile(join(root, 'image.txt'), 'utf8')).trim()) throw Error('Unknown engine image');
+  if (acceptedImages ? ![acceptedImages.imageId, ...acceptedImages.legacyImageIds].includes(actualImage) : actualImage !== readEngineImage()) throw Error('Unknown engine image');
   if ((await docker('exec', container, 'dpkg-query', '-W', '-f=${Version}', 'onlyoffice-documentserver')).toString().trim() !== '10.0.0-169') throw Error('Unknown engine version');
   const graphics = (await docker('exec', container, 'sha256sum', converter + 'libgraphics.so')).toString().split(/\s/)[0];
   if (graphics !== '9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006') throw Error('Unknown native shaping ABI');
