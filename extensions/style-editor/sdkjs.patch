@@ -175,7 +175,16 @@ diff --git a/word/Editor/Numbering/Num.js b/word/Editor/Numbering/Num.js
 diff --git a/word/Editor/Table.js b/word/Editor/Table.js
 --- a/word/Editor/Table.js
 +++ b/word/Editor/Table.js
-@@ -7968,6 +7968,7 @@
+@@ -4585,6 +4585,8 @@
+ 				Row.Recalc_CompiledPr();
+ 			}
+ 			this.Recalc_CompiledPr();
++			// A style can change the preferred width; recompute the grid as on open.
++			this.private_UpdateTableGrid();
+ 			bNeedRecalc = true;
+ 			break;
+ 		}
+@@ -7968,6 +7970,7 @@
  };
  CTable.prototype.SetParagraphPrOnAdd = function(oPara)
  {
@@ -183,7 +192,7 @@ diff --git a/word/Editor/Table.js b/word/Editor/Table.js
  	this.SetApplyToAll(true);
  
  	var oParaPr = oPara.GetDirectParaPr().Copy();
-@@ -8949,7 +8950,22 @@
+@@ -8949,7 +8952,22 @@
  	{
  		this.Clear_DirectFormatting(false);
  	}
