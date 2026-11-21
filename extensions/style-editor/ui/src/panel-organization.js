@@ -1,3 +1,5 @@
+import { filterPanelStyles } from './panel-model.js';
+
 const groups = [['headings', 'Títulos'], ['body', 'Textos'], ['quotes', 'Citações'], ['notes', 'Notas e elementos'], ['toc', 'Sumários'], ['characters', 'Caractere'], ['other', 'Outros']];
 export const organizationLimit = 262144;
 const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
@@ -82,11 +84,12 @@ function moveBetween(keys, key, before, after) {
   keys.splice(destination - (destination > index ? 1 : 0), 0, key);
 }
 
-export function displayStyles(styles, organization, query) {
+export function displayStyles(styles, organization, query, filter = {}) {
   const needle = normalizeName(query);
-  const matches = style => !needle || normalizeName(style.name).includes(needle);
-  // A relative position can depend on a style hidden by the search term.
-  const filterAfterSort = needle && Object.keys(organization.moves || {}).length > 0;
+  const filtered = new Set(filterPanelStyles(styles, filter.mode, filter.usage));
+  const matches = style => filtered.has(style) && (!needle || normalizeName(style.name).includes(needle));
+  // Relative positions can depend on anchors hidden by either search or filter.
+  const filterAfterSort = Object.keys(organization.moves || {}).length > 0;
   const visible = filterAfterSort ? styles : styles.filter(matches);
   const displayed = (items, id) => {
     const ordered = sorted(items, organization, id);
@@ -95,8 +98,9 @@ export function displayStyles(styles, organization, query) {
   if (organization.view === 'list') return { list: displayed(visible, '_all'), groups: [] };
   const byId = new Map(styles.map(style => [style.id, style]));
   const buckets = new Map(organization.groups.map(group => [group.id, []]));
+  const occupied = new Set(styles.filter(style => style.hidden !== true).map(style => assignedGroup(style, organization, byId)));
   for (const style of visible) (buckets.get(assignedGroup(style, organization, byId)) || buckets.get('other')).push(style);
-  return { list: [], groups: organization.groups.map(group => ({ ...group, styles: displayed(buckets.get(group.id), group.id) })).filter(group => !needle || group.styles.length) };
+  return { list: [], groups: organization.groups.map(group => ({ ...group, styles: displayed(buckets.get(group.id), group.id) })).filter(group => (!needle && (!occupied.has(group.id) || !filter.mode || filter.mode === 'all')) || group.styles.length) };
 }
 
 function checkedName(organization, name, id) {

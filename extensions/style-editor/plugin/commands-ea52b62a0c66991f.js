@@ -1110,6 +1110,8 @@ function writeStyle(api, scope, apply) {
     if (copyParagraph) paragraph.ParaPr.NumPr = undefined;
     if (!preview) {
       if (creation) style = document.CreateStyle(creation.name.trim(), types[creation.type]);
+      // Builder omits the native UI's custom flag; set it in this same action for OOXML persistence.
+      if (creation) style.Style.SetCustom?.(true);
       if (renamed && style.SetName(renamed) !== true) return { error: 'O editor recusou a renomeação do estilo.' };
       if (organizationRename) document.GetCustomProperties().Add('Scopel.StylePanel.Organization', organizationRename);
       if ('noIndentAfter' in changes && style.SetNoIndentAfter(changes.noIndentAfter) !== true) return { error: 'O editor recusou a regra de recuo.' };

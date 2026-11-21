@@ -357,14 +357,31 @@ test('numbering styles apply their native level and reject missing links or inva
   assert.deepEqual(writes, [nativeLevel]);
 });
 
-test('automatic document color uses the panel theme while explicit RGB keeps its contrast surface', () => {
+test('panel keeps document colors with at least 3:1 contrast against the light card', () => {
   const defaults = { text: { color: { r: 0, g: 0, b: 0, auto: true } }, paragraph: {} };
-  const [automatic, explicit] = panelStyles({ defaults, styles: [
+  const [automatic, explicit, white, light, heading] = panelStyles({ defaults, styles: [
     { id: 'auto', type: 'paragraph', name: 'Normal', text: {}, paragraph: {} },
     { id: 'rgb', type: 'paragraph', name: 'Cor própria', text: { color: { r: 0, g: 0, b: 0, auto: false } }, paragraph: {} },
+    { id: 'white', type: 'paragraph', name: 'Branco', text: { color: { r: 255, g: 255, b: 255 } }, paragraph: {} },
+    { id: 'light', type: 'paragraph', name: 'Claro', text: { color: { r: 240, g: 240, b: 240 } }, paragraph: {} },
+    { id: 'heading', type: 'paragraph', name: 'Título 1', text: { color: { r: 33, g: 90, b: 112 } }, paragraph: {} },
   ] });
   assert.equal(automatic.font.color, null);
-  assert.deepEqual(automatic.surface, {});
+  assert.equal(automatic.surface, undefined);
   assert.equal(explicit.font.color, '#000000');
-  assert.equal(explicit.surface['--sp-preview-bg'], '#ffffff');
+  assert.equal(explicit.surface, undefined);
+  assert.equal(white.font.color, null);
+  assert.equal(light.font.color, null);
+  assert.equal(heading.font.color, '#215a70');
+});
+
+
+test('option C gives only explicit colors with 3:1 contrast a light surface in the dark theme', () => {
+  const defaults = { text: { color: { r: 0, g: 0, b: 0, auto: true } }, paragraph: {} };
+  const colors = [null, { r: 31, g: 78, b: 121 }, { r: 240, g: 240, b: 240 }, { r: 128, g: 128, b: 128 }];
+  const styles = panelStyles({ defaults, styles: colors.map((color, index) => ({ id: String(index), type: 'paragraph', text: color ? { color } : {}, paragraph: {} })) });
+  assert.deepEqual(styles.map(style => style.previewSurface), ['dark', 'light', 'dark', 'dark']);
+  assert.equal(styles[1].font.color, '#1f4e79');
+  assert.equal(styles[2].font.color, null);
+  assert.equal(styles[3].font.color, '#808080', 'light theme keeps its existing threshold against #f5f5f5');
 });
