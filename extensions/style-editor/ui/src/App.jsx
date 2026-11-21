@@ -41,11 +41,12 @@ import './tokens.css';
 import './controls.css';
 import './dialog.css';
 import './editor-layout.css';
+import './table.css';
 import { TablePanel } from './TablePanel.jsx';
 import { ShadingPanel } from './ShadingPanel.jsx';
 import { StyleSummary } from './StyleSummary.jsx';
 import { nativePropertyState } from './native-property-state.js';
-import { stylePages, stylePageAllowed, nextStylePage, availableStylePage } from './style-pages.js';
+import { stylePagesFor, stylePageAllowed, nextStylePage, availableStylePage } from './style-pages.js';
 import { changeSelectedTextCase, textCaseOptions } from './text-case-command.js';
 
 const options = entries => entries.map(([value, label]) => ({ value, label }));
@@ -343,7 +344,8 @@ function App({ initial }) {
   const marker = page => selectedList ? <ListEditor {...listProps} view="font" fontPage={page} /> : <Island title="Marcador do nível"><p className="sd-info">Sem numeração neste estilo.</p></Island>;
   const markerContext = markerFontOpen || active === 'numbering-font' || editingType === 'numbering';
   const previewPage = active === 'numbering' || markerContext ? 'numbering' : ['spacing', 'flow', 'composition', 'optical'].includes(active) ? 'paragraph' : ['effects', 'color', 'position', 'case', 'features'].includes(active) ? 'font' : active;
-  const currentPage = stylePages.find(page => page.id === active);
+  const pages = stylePagesFor(editingType);
+  const currentPage = pages.find(page => page.id === active);
   return <InheritanceScope enabled={editingType === 'character' && active !== 'general' && !markerFontOpen} presentation={editingType === 'character' ? 'character' : 'paragraph'} source={fallbackOrigin}><Dialog.Root open onOpenChange={(next, details) => { if (!next) { if (busy) details.cancel(); else if (markerFontOpen) { details.cancel(); finishMarkerFont(false); } else close(); } }}>
     <Dialog.Portal container={document.getElementById('root')} className="app-shell style-editor-root">
     <Dialog.Popup render={<section />} ref={attachDialog} className={'document-dialog sd-dialog sd-editorial' + (markerFontOpen ? ' sd-numbering-font' : '')} data-panel={active} data-style-context={editingType === 'character' ? 'character' : 'paragraph'} aria-labelledby="dialog-title" aria-busy={busy}
@@ -354,10 +356,10 @@ function App({ initial }) {
         if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault(); const next = nextStylePage(active, event.key, editingType, { markerFontOpen, hasNumbering: numbering ? Boolean(selectedList) : true });
         activate(next).then(changed => { if (changed) dialog.current?.querySelector('#tab-' + next)?.focus(); });
-      }}>{stylePages.map(page => <Fragment key={page.id}>{page.group && <h3 role="presentation">{page.group}</h3>}<button id={'tab-' + page.id} type="button" role="tab" className={['general', 'numbering', 'table'].includes(page.id) ? 'is-category' : ''} disabled={busy || !allowed(page.id)} title={!allowed(page.id) ? markerFontOpen ? 'Conclua ou cancele a edição da fonte da numeração.' : 'Esta aba não se aplica ao tipo de estilo selecionado.' : undefined} aria-selected={active === page.id} tabIndex={active === page.id ? 0 : -1} aria-controls={'panel-' + page.id} onClick={() => activate(page.id)}>{page.label}</button></Fragment>)}</nav>
+      }}>{pages.map(page => <Fragment key={page.id}>{page.group && <h3 role="presentation">{page.group}</h3>}<button id={'tab-' + page.id} type="button" role="tab" className={(page.category || ['general', 'numbering', ...(editingType === 'table' ? [] : ['table'])].includes(page.id)) ? 'is-category' : ''} disabled={busy || !allowed(page.id)} title={!allowed(page.id) ? markerFontOpen ? 'Conclua ou cancele a edição da fonte da numeração.' : 'Esta aba não se aplica ao tipo de estilo selecionado.' : undefined} aria-selected={active === page.id} tabIndex={active === page.id ? 0 : -1} aria-controls={'panel-' + page.id} onClick={() => activate(page.id)}>{page.label}</button></Fragment>)}</nav>
       <div className="sd-workspace">
         <div className="sd-form-column"><h2 className="sd-page-title" id="style-page-title">{currentPage?.title ?? currentPage?.label}</h2>
-          <section className="sd-panel" role="tabpanel" id={'panel-' + active} aria-labelledby={'tab-' + active}>
+          <section key={active} className="sd-panel" role="tabpanel" id={'panel-' + active} aria-labelledby={'tab-' + active}>
             {editingSnapshot.linked && ['font', 'effects', 'color', 'position', 'case', 'features', 'language'].includes(active) && !markerFontOpen && <p className="sd-info">As alterações de fonte e idioma também serão aplicadas ao estilo vinculado.</p>}
             <fieldset className="sd-fieldset" disabled={busy}>
               {active === 'general' && <GeneralPanel snapshot={editingSnapshot} draft={draft} error={renameError} creating={creatingStyle} copying={Boolean(draft.copy)} disabled={busy} onChange={updateMany} onTypeChange={changeType} onNewStyle={newStyle} onStyleChange={changeStyle} />}
@@ -366,7 +368,6 @@ function App({ initial }) {
                 <fieldset className="sd-fieldset" disabled={markerFontOpen || editingType === 'numbering'}>{font('color')}</fieldset>
                 {['paragraph', 'numbering'].includes(editingType) && marker('color')}
                 {paragraph && <fieldset className="sd-fieldset" disabled={markerFontOpen}><BorderPanel state={nativeParagraphState} themeColors={editingSnapshot.themeColors} onChange={updateMany} page="color" side={borderSide} onSideChange={setBorderSide} /><ShadingPanel state={nativeParagraphState} themeColors={editingSnapshot.themeColors} onChange={updateMany} showOrigin={false} /></fieldset>}
-                {editingType === 'table' && <TablePanel state={editingSnapshot.nativeTable} fonts={fontNames} themeColors={editingSnapshot.themeColors} onChange={updateMany} section="color" area={tableArea} onAreaChange={setTableArea} />}
               </>}
               {active === 'case' && <><fieldset className="sd-fieldset" disabled={markerFontOpen || editingType === 'numbering'}>{font('case')}</fieldset>{['paragraph', 'numbering'].includes(editingType) && marker('case')}{!markerFontOpen && <Island title="Transformar texto selecionado"><p className="sd-info">Altera os caracteres selecionados e fecha esta janela. Não é uma propriedade do estilo.</p><PropertyRow label="Transformação"><AppSelect label="Transformação do texto selecionado" value="" disabled={dirty || creatingStyle || busy} options={[{value:'',label:'Escolher transformação',disabled:true},...textCaseOptions]} onValueChange={value=>{try{changeSelectedTextCase(window.parent,value);close();}catch(error){setMessage(error.message);}}} /></PropertyRow></Island>}</>}
               {['spacing', 'flow', 'composition', 'optical'].includes(active) && <ParagraphPanel section={active} state={nativeParagraphState} onChange={updateMany} lastLineDraft={lastLineDraft} onLastLineChange={profile => updateMany({ paragraphNative: { LastLineAdjustment: encodeLastLineProfile(profile) } })} spacingRuleState={editingSnapshot.noSpacingAfterState} spacingRule={snapshot.noSpacingAfterSupported ? Boolean(value('noSpacingAfter')) : undefined} onSpacingRuleChange={next => update('noSpacingAfter', next)} styleRuleState={editingSnapshot.noIndentAfterState} styleRule={snapshot.noIndentAfterSupported ? Boolean(value('noIndentAfter')) : undefined} onStyleRuleChange={next => update('noIndentAfter', next)} />}
@@ -374,13 +375,13 @@ function App({ initial }) {
               {active === 'borders' && <BorderPanel state={nativeParagraphState} themeColors={editingSnapshot.themeColors} onChange={updateMany} page="borders" side={borderSide} onSideChange={setBorderSide} />}
               {active === 'numbering' && (numbering ? <ListEditor {...listProps} /> : <p className="sd-info">Carregando listas…</p>)}
               {active === 'numbering-font' && marker('numbering-font')}
-              {active === 'table' && <TablePanel state={editingSnapshot.nativeTable} fonts={fontNames} themeColors={editingSnapshot.themeColors} onChange={updateMany} section="table" area={tableArea} onAreaChange={setTableArea} />}
+              {['table','table-text','table-cells','table-borders','table-rows'].includes(active) && <TablePanel state={editingSnapshot.nativeTable} fonts={fontNames} themeColors={editingSnapshot.themeColors} onChange={updateMany} page={active} area={tableArea} onAreaChange={setTableArea} onNavigate={activate} />}
               {active === 'language' && <LanguagePanel state={nativeTextState} catalog={typeof window !== 'undefined' ? window.parent?.Asc?.g_oLcidIdToNameMap : {}} onChange={updateMany} />}
             </fieldset>
           </section>
-          <StyleSummary snapshot={editingSnapshot} draft={draft} type={editingType} text={character.values} marker={nativePropertyState(levelRead.snapshot?.nativeText, levelDelta?.properties?.textNative)} markerContext={markerContext} level={editingLevel} listKind={numberingKind(selectedList, draft.numbering?.levelChanges)} tableArea={tableArea} />
+          <StyleSummary snapshot={editingSnapshot} draft={draft} type={editingType} text={character.values} marker={nativePropertyState(levelRead.snapshot?.nativeText, levelDelta?.properties?.textNative)} markerContext={markerContext} level={editingLevel} listKind={numberingKind(selectedList, draft.numbering?.levelChanges)} tableArea={active === 'table' ? 'wholeTable' : tableArea} page={active} />
         </div>
-        <div className="sd-preview-column"><NativePreview numberingKind={numberingKind(selectedList,draft.numbering?.levelChanges)} markerFont={markerFontOpen || active === 'numbering-font'} fontSection={fontSection} request={previewRequest} active={previewPage} snapshot={snapshot} type={editingType} numberingId={selectedList?.id} selectedLevel={editingLevel} /></div>
+        <div className="sd-preview-column"><NativePreview tableArea={active === 'table' ? 'wholeTable' : tableArea} numberingKind={numberingKind(selectedList,draft.numbering?.levelChanges)} markerFont={markerFontOpen || active === 'numbering-font'} fontSection={fontSection} request={previewRequest} active={previewPage} snapshot={snapshot} type={editingType} numberingId={selectedList?.id} selectedLevel={editingLevel} /></div>
       </div>
     </div>
     {markerFontOpen ? <footer className="document-dialog-actions sd-actions"><span className="sd-status" role="status">{message || composition.error}</span><Button onClick={() => finishMarkerFont(false)}>Cancelar fonte</Button><Button variant="primary" disabled={busy || Boolean(composition.error)} onClick={() => finishMarkerFont(true)}>OK</Button></footer> : <footer className="document-dialog-actions sd-actions"><div className="sd-footer-leading">{active === 'features' && editingType === 'character' && <Button disabled={!inheritanceEnabled || busy || !fontResourceTags} title="Restaura os recursos oferecidos e as ligaturas herdadas." onClick={() => updateMany(inheritEditableFeatures(nativeTextState.own.FontFeatures, fontResourceTags))}><ArrowUndoRegular aria-hidden="true" />Herdar recursos</Button>}</div><span className="sd-status" role="status">{busy ? 'Aguarde…' : message || renameError || (dirty ? 'Alterações pendentes' : 'Sem alterações')}</span><Button aria-disabled={busy} onClick={() => { if (!busy) close(); }}>Cancelar</Button><Button aria-disabled={busy || !dirty || Boolean(renameError || lastLineValidation)} onClick={() => apply(false)}>Aplicar</Button><Button variant="primary" aria-disabled={busy || Boolean(renameError || lastLineValidation)} onClick={() => apply(true)}>OK</Button></footer>}

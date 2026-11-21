@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, readFile, writeFile, cp, rm } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { hashes, version } from '../extensions/style-editor/menu-patch.mjs';
 
 const execute = promisify(execFile);
@@ -21,10 +21,11 @@ async function fixture(context) {
   }
   await cp(new URL('../extensions/style-editor/plugin', import.meta.url), join(root, 'extensions/style-editor/plugin'), { recursive: true });
   const sources = { view: '                                editStyleMenuDeleteAll\n', controller: 'var menu = this.toolbar.styleMenu;\nmenu.items[1].setVisible(!isDefault);\n            var arr = [];\n            var mainController;\n                arr.push({\n                    imageUrl: style.asc_getImage(),\n});\n                listStyles.fillComboView((styleRec) ? styleRec : listStyles.menuPicker.store.at(0), true);\n                Common.NotificationCenter.trigger(\'edit:complete\', this);' };
+  sources.picker = await readFile(new URL('./fixtures/native-dimension-picker.js', import.meta.url), 'utf8');
   let patchSource = await readFile(join(root, 'extensions/style-editor/menu-patch.mjs'), 'utf8');
   for (const kind of Object.keys(sources)) patchSource = patchSource.replace(hashes[kind], digest(sources[kind]));
   await writeFile(join(root, 'extensions/style-editor/menu-patch.mjs'), patchSource);
-  const asset = kind => join(root, 'engine', `${native}/${kind}/Toolbar.js`);
+  const asset = kind => join(root, 'engine', kind === 'picker' ? '/var/www/onlyoffice/documentserver/web-apps/apps/common/main/lib/component/DimensionPicker.js' : `${native}/${kind}/Toolbar.js`);
   const restore = async () => {
     for (const kind of Object.keys(sources)) {
       await mkdir(dirname(asset(kind)), { recursive: true });
@@ -86,9 +87,15 @@ test('startup reconciles recreated assets and disable restores originals and the
   assert.equal((await setup.state()).ready, true);
   assert.equal((await setup.state()).enabled, true);
   assert.notEqual(await readFile(setup.asset('view'), 'utf8'), setup.sources.view);
+  for (const kind of Object.keys(setup.sources)) {
+    const bytes = await readFile(setup.asset(kind));
+    assert.equal(digest(bytes), (await setup.state()).patched[kind]);
+    assert.deepEqual(gunzipSync(await readFile(setup.asset(kind) + '.gz')), bytes);
+  }
   await setup.run('disable');
   assert.equal((await setup.state()).enabled, false);
   assert.equal(await readFile(join(setup.root, 'cache-tag'), 'utf8'), 'a'.repeat(64));
+  for (const kind of Object.keys(setup.sources)) assert.deepEqual(await readFile(setup.asset(kind) + '.gz'), gzipSync(setup.sources[kind]));
   for (const kind of Object.keys(setup.sources)) assert.equal(await readFile(setup.asset(kind), 'utf8'), setup.sources[kind]);
 });
 
@@ -148,4 +155,21 @@ test('toolbar code changes invalidate browser caches even when dialog assets are
   assert.notEqual(after.revision, before.revision);
   await setup.run('disable');
   for (const kind of Object.keys(setup.sources)) assert.equal(await readFile(setup.asset(kind), 'utf8'), setup.sources[kind]);
+});
+
+test('dimension picker changes invalidate caches and an unknown picker is never overwritten', async context => {
+  const setup = await fixture(context);
+  await setup.run('enable');
+  const before = await setup.state();
+  const path = join(setup.root, 'extensions/style-editor/menu-patch.mjs');
+  const source = await readFile(path, 'utf8');
+  await writeFile(path, source.replace('me.curColumns <= 0', 'me.curColumns < 1'));
+  await setup.run('sync');
+  const after = await setup.state();
+  assert.notEqual(after.patched.picker, before.patched.picker);
+  assert.notEqual(after.revision, before.revision);
+  await writeFile(setup.asset('picker'), 'unknown native picker');
+  await assert.rejects(setup.run('sync'), /desconhecida/);
+  assert.equal((await setup.state()).ready, false);
+  assert.equal(await readFile(setup.asset('picker'), 'utf8'), 'unknown native picker');
 });

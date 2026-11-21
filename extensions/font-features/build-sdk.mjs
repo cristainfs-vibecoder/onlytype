@@ -15,7 +15,7 @@ const sdk = join(root, 'validation/sources/sdkjs');
 const upstream = (await run('git', ['-C', sdk, 'rev-parse', 'HEAD'])).stdout.trim();
 if (upstream !== '3679e0375a758d7dc59d31337a45461be3525ed8') throw new Error('SDK source revision is not recognized');
 const builderSource = await readFile(join(sdk, 'word/apiBuilder.js'), 'utf8');
-await run('git', ['-C', sdk, 'apply', '--reverse', '--check', '--include=word/apiBuilder.js', join(root, 'extensions/style-editor/sdkjs.patch')]);
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', '--include=word/apiBuilder.js', '--include=word/Editor/Table.js', join(root, 'extensions/style-editor/sdkjs.patch')]);
 if (!builderSource.includes('ApiRange.prototype.GetFontFeatureContext')) throw new Error('Apply the maintained font feature patch before building');
 // The incremental patch must be present in the source tree, not merely listed in provenance.
 // spacing.patch composes inheritance + spacing on the same style transport.

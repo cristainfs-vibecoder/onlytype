@@ -1,4 +1,5 @@
 import { Menu } from '@base-ui/react/menu';
+import { Tooltip } from '@base-ui/react/tooltip';
 import { InheritanceMark, InheritanceTooltip, inheritedProperty, inheritanceLabel, useInheritance, useControlInheritance } from './InheritanceContext.jsx';
 import { inheritedStep } from '../../inheritance-controls.js';
 /* Origem: SuperDoc/src/components/ui.jsx; cópia local para o ONLYOFFICE. */
@@ -310,7 +311,10 @@ export function AppSelect({
   showChevron = true,
   renderOption,
   portalContainer,
+  side = "bottom",
+  popupClassName = "",
   preservedValueLabel,
+  triggerTooltip,
   inheritance: explicitInheritance,
 }) {
   useUILanguage();
@@ -321,6 +325,15 @@ export function AppSelect({
   inherited = property ? inheritedProperty(property) : inherited;
   const items = inheritAction ? [{ value: INHERIT_VALUE, label: property ? inheritanceLabel(property) : t("Herdar"), disabled: property?.disabled || inherited }, ...options] : options;
   const selectedValue = ['character', 'marker', 'level'].includes(property?.presentation) && inherited ? INHERIT_VALUE : value;
+
+  const trigger = <Select.Trigger
+        className={`app-select-trigger ${inherited ? "is-inherited" : ""} ${className}`.trim()}
+        aria-label={label ?? ariaLabel}
+      >
+        <InheritanceMark property={property} />
+        {['character', 'marker', 'level'].includes(property?.presentation) && inherited ? inheritanceLabel(property) : renderOption ? renderOption(options.find((option) => Object.is(option.value, value)) || { value, label: "" }, true) : <Select.Value>{selected => items.find(option => Object.is(option.value, selected))?.label ?? preservedValueLabel}</Select.Value>}
+        {showChevron ? <Select.Icon className="app-select-icon"><ChevronDownRegular /></Select.Icon> : null}
+      </Select.Trigger>;
 
   return (
     <Select.Root
@@ -334,24 +347,17 @@ export function AppSelect({
         else if (nextValue !== null) onValueChange?.(nextValue);
       }}
     >
-      <InheritanceTooltip property={property}><Select.Trigger
-        className={`app-select-trigger ${inherited ? "is-inherited" : ""} ${className}`.trim()}
-        aria-label={label ?? ariaLabel}
-      >
-        <InheritanceMark property={property} />
-        {['character', 'marker', 'level'].includes(property?.presentation) && inherited ? inheritanceLabel(property) : renderOption ? renderOption(options.find((option) => Object.is(option.value, value)) || { value, label: "" }, true) : <Select.Value>{selected => items.find(option => Object.is(option.value, selected))?.label ?? preservedValueLabel}</Select.Value>}
-        {showChevron ? <Select.Icon className="app-select-icon"><ChevronDownRegular /></Select.Icon> : null}
-      </Select.Trigger></InheritanceTooltip>
+      {triggerTooltip ? <Tooltip.Root><Tooltip.Trigger render={trigger} /><Tooltip.Portal container={document.getElementById('root')}><Tooltip.Positioner sideOffset={6}><Tooltip.Popup role="tooltip" className="sd-origin-tooltip">{triggerTooltip}</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root> : <InheritanceTooltip property={property}>{trigger}</InheritanceTooltip>}
       <Select.Portal container={portalContainer}>
         <Select.Positioner
           className="app-select-positioner"
-          side="bottom"
+          side={side}
           align="end"
           sideOffset={4}
           collisionPadding={12}
           alignItemWithTrigger={false}
         >
-          <Select.Popup className="app-select-popup">
+          <Select.Popup className={`app-select-popup ${popupClassName}`.trim()}>
             <Select.List className="app-select-list">
               {items.map((option) => (
                 <Select.Item

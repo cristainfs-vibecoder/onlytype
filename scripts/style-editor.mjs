@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { patchView, patchController, hashes, version } from '../extensions/style-editor/menu-patch.mjs';
+import { patchView, patchController, patchDimensionPicker, hashes, version } from '../extensions/style-editor/menu-patch.mjs';
 import { atomicWrite, readJSON } from '../server/files.mjs';
 import { nativeFontPickerSupported } from '../extensions/style-editor/native-font-compat.mjs';
 import { nativeCacheTag } from '../extensions/contextual-indent/cache-tag.mjs';
@@ -17,7 +17,9 @@ const directory = join(root, 'data/style-editor');
 const statePath = join(directory, 'state.json');
 const base = '/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/main/app';
 const plugin = '/var/www/onlyoffice/documentserver/sdkjs-plugins/local-style-editor';
-const paths = { view: `${base}/view/Toolbar.js`, controller: `${base}/controller/Toolbar.js` };
+const paths = { view: `${base}/view/Toolbar.js`, controller: `${base}/controller/Toolbar.js`,
+  picker: '/var/www/onlyoffice/documentserver/web-apps/apps/common/main/lib/component/DimensionPicker.js' };
+const patches = { view: patchView, controller: patchController, picker: patchDimensionPicker };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 async function docker(...args) { return execute('docker', ['--context', 'colima-onlyoffice', ...args], { maxBuffer: 2097152, encoding: 'buffer', timeout: 5000 }); }
 async function get(path) { return (await docker('exec', 'onlyoffice-local', 'cat', path)).stdout; }
@@ -53,7 +55,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
     else if (state?.patched?.[kind] === hash || state?.previousPatched?.[kind] === hash) originals[kind] = await readFile(join(directory, `${kind}.original.js`));
     else throw new Error(`Interface ${kind} desconhecida. Nenhum arquivo será sobrescrito.`);
     if (digest(originals[kind]) !== hashes[kind]) throw new Error('Backup original incompatível.');
-    patched[kind] = Buffer.from((kind === 'view' ? patchView : patchController)(originals[kind].toString()));
+    patched[kind] = Buffer.from(patches[kind](originals[kind].toString()));
   }
   for (const [kind, path] of Object.entries(paths)) {
     await writeFile(join(directory, `${kind}.original.js`), originals[kind], { mode: 0o600 });
@@ -101,7 +103,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       }
       const files = ['config.json', 'advanced.html', 'panel/current.json', release.url];
       const pluginAssets = await Promise.all(files.map(file => readFile(join(source, file))));
-      revision = digest(Buffer.concat([...pluginAssets, patched.view, patched.controller])).slice(0, 16);
+      revision = digest(Buffer.concat([...pluginAssets, patched.view, patched.controller, patched.picker])).slice(0, 16);
     }
     await docker('exec', 'onlyoffice-local', '/usr/bin/documentserver-flush-cache.sh', '--hash', (operation === 'disable' ? cacheBase : `${cacheBase}_style_${revision}`) + headerTag);
     await atomicWrite(statePath, JSON.stringify({ ready: operation !== 'disable', enabled: operation === 'disable' ? false : operation === 'sync' ? state.enabled : testIndex < 0,

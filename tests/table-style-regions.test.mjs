@@ -8,6 +8,8 @@ const spacing=await readFile(new URL('../validation/sources/sdkjs/word/Editor/St
 const features=await readFile(new URL('../validation/sources/sdkjs/common/FontFeatures.js',import.meta.url),'utf8');
 const builderSource=await readFile(new URL('../validation/sources/sdkjs/word/apiBuilder.js',import.meta.url),'utf8');
 const tableSource=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table.js',import.meta.url),'utf8');
+const commonDefines=await readFile(new URL('../validation/sources/sdkjs/common/commonDefines.js',import.meta.url),'utf8');
+const nativeLineRules=Object.fromEntries([...commonDefines.matchAll(/var (linerule_(?:AtLeast|Auto|Exact))\s*=\s*(0x[0-9a-f]+)/gi)].map(([,name,value])=>[name,Number(value)]));
 const builderFunction=marker=>{
  const start=builderSource.indexOf(marker),body=builderSource.indexOf('function',start);
  return builderSource.slice(body,builderSource.indexOf('\n\t}',body)+3);
@@ -20,6 +22,7 @@ function fixture(){
  vm.runInContext(spacing,c);
  vm.runInContext(source.slice(source.indexOf('function CParaTab('),source.indexOf('CParaPr.prototype.InitDefault =')),c);
  vm.runInContext(source.slice(source.indexOf('function CTableStylePr()'),source.indexOf('function CStyle(')),c);
+ Object.assign(c.Asc,nativeLineRules);
  Object.assign(c,{tblwidth_Auto:0,tblwidth_Mm:1,tblwidth_Nil:2,tblwidth_Pct:3});
  vm.runInContext(builderFunction('function private_Twips2MM(')+'\n'+builderFunction('function private_GetTableMeasure('),c);
  const marginSetters=Object.fromEntries(['Left','Right'].map(side=>['SetCellMargin'+side,vm.runInContext('('+builderFunction('ApiTableCellPr.prototype.SetCellMargin'+side+' =')+')',c)]));
@@ -29,8 +32,8 @@ function fixture(){
  const native=new c.CTableStylePr();native.Get_Id=()=>'table-test'; for(const f of fields)native[f]=new c.CTableStylePr();
  native.Id='table-test';native.Type=3;native.BasedOn=null;native.Get_Type=()=>3;
  native.TextPr.FontFeatures='ss02=3';native.TextPr.Bold=true;native.TableFirstRow.TextPr.Bold=true;native.TableLastRow.TextPr.Italic=true;
- const writes=[];for(const f of [...fields,'TextPr','TablePr','TableCellPr'])native['Set_'+f]=value=>{native[f]=value;writes.push(f);};
- const style={GetName:()=> 'Table',SetTextPr:value=>native.Set_TextPr(value.TextPr),Style:native,GetType:()=> 'table',ToJSON:()=>JSON.stringify({styleId:'table-test',basedOn:native.BasedOn}),GetTextPr:()=>({TextPr:native.TextPr.Copy()}),GetParaPr:()=>({ParaPr:native.ParaPr.Copy()})};
+ const writes=[];for(const f of [...fields,'TextPr','ParaPr','TablePr','TableCellPr','TableRowPr'])native['Set_'+f]=value=>{native[f]=value;writes.push(f);};
+ const style={GetName:()=> 'Table',SetTextPr:value=>native.Set_TextPr(value.TextPr),SetParaPr:value=>native.Set_ParaPr(value.ParaPr),Style:native,GetType:()=> 'table',ToJSON:()=>JSON.stringify({styleId:'table-test',basedOn:native.BasedOn}),GetTextPr:()=>({TextPr:native.TextPr.Copy()}),GetParaPr:()=>({ParaPr:native.ParaPr.Copy()})};
  const stylesByName={Table:style};
  const method=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start))).trim().replace(/^[A-Za-z_]+\s*:\s*/,'').replace(/,\s*$/,'');
  const registry={Style:{'table-test':native},Default:new c.CTableStylePr(),Get(id){return this.Style[id];},Get_Pr:vm.runInContext('('+method('    Get_Pr : function(','    Get_Next : function(')+')',c),Internal_Get_Pr:vm.runInContext('('+method('    Internal_Get_Pr : function(','    Document_Get_AllFontNames : function')+')',c)};
@@ -38,9 +41,9 @@ function fixture(){
  const fill=(role,mods=[])=>({fill:{color:{color:{id:role},Mods:{Mods:mods}}},check(){},getRGBAColor:()=>({R:79,G:129,B:189}),createDuplicate(){return fill(this.fill.color.color.id,this.fill.color.Mods.Mods.map(v=>({...v})));}});
  const wrap=text=>({TextPr:text,SetColor(value){this.TextPr.Color=value.role===undefined?new c.CDocumentColor(...value.rgb,value.auto):undefined;this.TextPr.Unifill=value.role===undefined?undefined:fill(value.role,value.tint>0?[{name:'lumMod',val:Math.round((1-value.tint)*100000)},{name:'lumOff',val:Math.round(value.tint*100000)}]:value.tint<0?[{name:'lumMod',val:Math.round((1+value.tint)*100000)}]:[]);},SetShd(){this.TextPr.Shd=new c.CDocumentShd();this.TextPr.Shd.Value=0;}});
  let created;const tables=[];
- const api={GetDocument:()=>({Document:logic,GetStyle:name=>stylesByName[name],GetAllStyles:()=>Object.values(stylesByName),GetAllTables:()=>tables,CreateStyle:()=>{const target=new c.CTableStylePr();Object.assign(target,{Id:'copy',Type:3,BasedOn:null,Get_Id:()=> 'copy',Get_Type:()=>3});registry.Style.copy=target;for(const field of [...fields,'TablePr','TableCellPr','TableRowPr'])target['Set_'+field]=value=>{target[field]=value;};created={GetName:()=>'Copy',GetType:()=>'table',ToJSON:()=>'{"styleId":"copy"}',Style:target,SetBasedOn:base=>{target.BasedOn=base.Style.Get_Id();},SetTextPr:value=>{target.TextPr=value.TextPr;},SetParaPr:value=>{target.ParaPr=value.ParaPr;}};return created;}}),CreateTextPr:()=>wrap(new c.CTextPr()),CreateParaPr:()=>({ParaPr:new c.CParaPr(),SetBottomBorder(){this.ParaPr.Brd.Bottom=new c.CDocumentBorder();this.ParaPr.Brd.Bottom.Size=.176;}}),CreateTableCellPr:()=>({CellPr:new c.CTableCellPr(),private_OnChange(){},...marginSetters}),ThemeColor:(role,tint=0)=>({role:{accent1:0,accent2:1,accent3:2}[role],tint}),Color:(...args)=>({rgb:args[0]==='auto'?[0,0,0]:args,auto:args[0]==='auto'})};
+ const api={GetDocument:()=>({Document:logic,GetStyle:name=>stylesByName[name],GetAllStyles:()=>Object.values(stylesByName),GetAllTables:()=>tables,CreateStyle:()=>{const target=new c.CTableStylePr();Object.assign(target,{Id:'copy',Type:3,BasedOn:null,Get_Id:()=> 'copy',Get_Type:()=>3});registry.Style.copy=target;for(const field of [...fields,'TablePr','TableCellPr','TableRowPr'])target['Set_'+field]=value=>{target[field]=value;};created={GetName:()=>'Copy',GetType:()=>'table',ToJSON:()=>'{"styleId":"copy"}',Style:target,SetBasedOn:base=>{target.BasedOn=base.Style.Get_Id();},SetTextPr:value=>{target.TextPr=value.TextPr;},SetParaPr:value=>{target.ParaPr=value.ParaPr;}};return created;}}),CreateTextPr:()=>wrap(new c.CTextPr()),CreateParaPr:()=>({ParaPr:new c.CParaPr(),SetBottomBorder(){this.ParaPr.Brd.Bottom=new c.CDocumentBorder();this.ParaPr.Brd.Bottom.Size=.176;}}),CreateTableRowPr:()=>({RowPr:new c.CTableRowPr(),private_OnChange(){},SetHeight:vm.runInContext('('+builderFunction('ApiTableRowPr.prototype.SetHeight =')+')',c)}),CreateTableCellPr:()=>({CellPr:new c.CTableCellPr(),private_OnChange(){},...marginSetters}),ThemeColor:(role,tint=0)=>({role:{accent1:0,accent2:1,accent3:2}[role],tint}),Color:(...args)=>({rgb:args[0]==='auto'?[0,0,0]:args,auto:args[0]==='auto'})};
  const run=(tableChanges,preview=false,changes={})=>vm.runInNewContext(commands+'\nwriteStyle(Api,Asc.scope)',{Api:api,Asc:{scope:{styleName:'Table',styleChanges:{...changes,tableChanges},stylePreview:preview}},AscWord:c.AscWord});
- const apply=tableChanges=>vm.runInNewContext(commands+'\nwriteStyle()', {Api:api,Asc:{scope:{styleName:'Table',styleChanges:{tableChanges}}}});
+ const apply=tableChanges=>vm.runInNewContext(commands+'\nwriteStyle()', {Api:api,Asc:{scope:{styleName:'Table',styleChanges:{tableChanges}}},AscWord:c.AscWord});
  const copy=(options={},preview=false)=>vm.runInNewContext(commands+(preview?'\nwriteStyle(Api,Asc.scope)':'\nwriteStyle()'), {Api:api,Asc:{scope:{styleCreate:{name:'Copy',type:'table',sourceId:'table-test',sourceDefinition:style.ToJSON(),changes:{},...options},stylePreview:preview}},AscWord:c.AscWord});
  const read=()=>{
   native.Get_Type=()=>3;
@@ -93,7 +96,7 @@ test('restoring the global bold removes only its two native owners and preserves
 });
 test('table preflight and invalid regions never write to the source style',()=>{
  const f=fixture();assert.equal(f.run({firstRow:{bold:false}}).validated,true);assert.deepEqual(f.writes,[]);
- for(const patch of [{unknown:{bold:true}},{firstRow:{bold:'false'}},{firstRow:{fontSize:12}},{firstRow:{margins:-1}}])assert.ok(f.apply(patch).error);
+ for(const patch of [{unknown:{bold:true}},{firstRow:{bold:'false'}},{firstRow:{fontSize:-1}},{firstRow:{margins:-1}}])assert.ok(f.apply(patch).error);
  assert.deepEqual(f.writes,[]);assert.equal(f.native.TableFirstRow.TextPr.Bold,true);
 });
 test('a table style copy preserves all conditional regions and hidden row and cell properties',()=>{
@@ -168,4 +171,293 @@ test('an explicit null base when copying a table removes inheritance without dro
  assert.equal(f.copy({base:null},true).basedOn,null);
  const result=f.copy({base:null});assert.equal(result.saved,true,result.error);assert.equal(f.created.Style.BasedOn,null);assert.equal(f.created.Style.TableCellPr.NoWrap,true);assert.equal(f.created.Style.TableFirstRow.TextPr.Bold,true);
  assert.equal(f.registry.Get_Pr('copy',3).TableFirstRow.TextPr.FontSizeCS,undefined);assert.equal(f.native.BasedOn,'table-base');
+});
+
+test('table structure, text, cells and rows write distinct native owners with point conversion',()=>{
+ const f=fixture(),r=f.run({wholeTable:{tableAlignment:1,tableIndent:12,tableWidth:{type:'percent',value:100},tableLayout:'autofit',tableMarginTop:2,tableSpacing:4,rowBandSize:2,colBandSize:3},firstRow:{fontSize:10,italic:true,underline:false,paraAlignment:2,before:6,line:{rule:'exact',value:12},vAlign:1,noWrap:false,cellMargins:{Top:2,Bottom:3,Left:4,Right:5},rowHeight:{rule:'exact',value:18},cantSplit:true,tableHeader:true}},true);
+ assert.equal(r.prepared,true,r.error);const whole=r.table.regions.TableWholeTable,head=r.table.regions.TableFirstRow,mm=25.4/72;
+ assert.equal(whole.TablePr.TableW.Type,3);assert.equal(whole.TablePr.TableW.W,100);assert.equal(whole.TablePr.TableLayout,1);assert.equal(whole.TablePr.TableInd,12*mm);assert.equal(whole.TablePr.TableCellSpacing,4*mm);assert.equal(whole.TablePr.TableCellMar.Top.W,2*mm);
+ assert.equal(head.TextPr.FontSize,10);assert.equal(head.ParaPr.Spacing.Before,6*mm);assert.equal(head.ParaPr.Spacing.LineRule,nativeLineRules.linerule_Exact);assert.equal(head.ParaPr.Spacing.Line,12*mm);assert.equal(head.TableRowPr.Height.HRule,nativeLineRules.linerule_Exact);assert.equal(head.TableRowPr.Height.Value,18*mm);assert.equal(head.TableCellPr.TableCellMar.Right.W,5*mm);assert.deepEqual(f.writes,[]);
+});
+test('owner guards reject dormant table and row declarations before mutation',()=>{
+ for(const area of ['firstColumn','bandedColumn','topLeftCell','bottomRightCell']) for(const key of ['cantSplit','rowHeight','rowSpacing','tableHeader']){const f=fixture();assert.ok(f.run({[area]:{[key]:key==='rowHeight'?{rule:'exact',value:10}:true}},true).error,area+key);assert.deepEqual(f.writes,[]);}
+ for(const area of ['firstRow','lastRow','firstColumn']){const f=fixture();assert.ok(f.run({[area]:{tableWidth:{type:'percent',value:100}}},true).error);}
+ assert.ok(fixture().run({lastRow:{tableHeader:true}},true).error);
+});
+test('snapshot never folds table margins, table fill or table borders into the cell owner',()=>{
+ const f=fixture();f.native.TablePr.TableCellMar={Top:f.measurement(1,9)};f.native.TablePr.Shd=new f.c.CDocumentShd();f.native.TablePr.Shd.Value=0;f.native.TablePr.TableBorders.InsideH=new f.c.CDocumentBorder();
+ const r=f.read().regions.wholeTable;assert.equal(r.own.tableMarginTop,9);assert.equal(r.own.background,undefined);assert.equal(r.own.cellMargins,undefined);assert.ok(r.own.tableBackground);assert.ok(r.own['border.InsideH']);assert.equal(r.own['border.Top'],undefined);
+});
+test('own cell margins are a complete set; default and inherit are different declarations',()=>{
+ const f=fixture();assert.ok(f.run({firstRow:{cellMargins:{Left:4}}},true).error);
+ const r=f.run({firstRow:{cellMargins:{Top:1,Bottom:2,Left:3,Right:4}}},true);assert.equal(r.prepared,true,r.error);assert.equal(Object.keys(r.table.regions.TableFirstRow.TableCellPr.TableCellMar).length,4);
+ assert.equal(f.run({firstRow:{cellMargins:'default'}},true).table.regions.TableFirstRow.TableCellPr.TableCellMar,null);
+ assert.equal(f.run({firstRow:{cellMargins:null}},true).table.regions.TableFirstRow.TableCellPr.TableCellMar,undefined);
+});
+test('border edits and restoration touch only the selected real side and owner',()=>{
+ const f=fixture();for(const side of ['Top','Bottom','InsideH','InsideV']){const b=new f.c.CDocumentBorder();b.Size=2;b.Value=1;f.native.TablePr.TableBorders[side]=b;}
+ const r=f.run({wholeTable:{'border.Top':{type:'none'},'border.Bottom':null}},true);assert.equal(r.prepared,true,r.error);assert.equal(r.table.regions.TableWholeTable.TablePr.TableBorders.Top.Size,2);assert.equal(r.table.roots.TablePr.TableBorders.Bottom,undefined);assert.equal(r.table.roots.TablePr.TableBorders.InsideH.Size,2);assert.equal(r.table.roots.TablePr.TableBorders.InsideV.Size,2);
+ assert.ok(f.run({firstRow:{'border.InsideH':{type:'single'}}},true).error);
+});
+
+test('DOCX lossy off declarations are refused over inherited values and otherwise omitted',()=>{
+ const cases=[['background',{none:true},'TableCellPr','Shd'],['tableBackground',{none:true},'TablePr','Shd'],['tableHeader',false,'TableRowPr','TableHeader'],['rowHeight',{rule:'auto'},'TableRowPr','Height'],['tableSpacing','none','TablePr','TableCellSpacing'],['rowSpacing','none','TableRowPr','TableCellSpacing']];
+ for(const [key,off,owner,field] of cases){
+  const f=fixture(),base=f.addBase();f.native.BasedOn='table-base';
+  if(field==='Shd'){base[owner][field]=new f.c.CDocumentShd();base[owner][field].Value=0;}
+  else if(field==='Height')base[owner][field]=new f.c.CTableRowHeight(5,2);
+  else base[owner][field]=field==='TableHeader'?true:3;
+  const r=f.run({wholeTable:{[key]:off}},true);assert.match(r.error,/Não é preservado ao salvar em DOCX/,key);assert.deepEqual(f.writes,[]);
+  const clean=fixture(),ok=clean.run({wholeTable:{[key]:off}},true);assert.equal(ok.prepared,true,ok.error);assert.equal(ok.table.regions.TableWholeTable[owner][field],undefined,key);
+ }
+});
+test('whole-table reset removes root and whole declaration only for its displayed property',()=>{
+ const f=fixture();f.native.Set_TableRowPr=v=>{f.native.TableRowPr=v;};f.native.Set_ParaPr=v=>{f.native.ParaPr=v;};
+ f.native.TablePr.Shd=new f.c.CDocumentShd();f.native.TablePr.Shd.Value=0;f.native.TableCellPr.Shd=new f.c.CDocumentShd();f.native.TableCellPr.Shd.Value=0;
+ const r=f.run({wholeTable:{background:null,before:null,rowHeight:null}},true);assert.equal(r.prepared,true,r.error);assert.equal(r.table.roots.TableCellPr.Shd,undefined);assert.equal(f.native.TablePr.Shd.Value,0);assert.equal(r.table.roots.TablePr,undefined);
+});
+
+test('expanded snapshots expose paragraph, row and cell declarations without inventing dormant owners',()=>{
+ const f=fixture();const result=f.apply({wholeTable:{tableWidth:{type:'percent',value:100},tableLayout:'autofit',rowBandSize:2},firstRow:{fontSize:11,italic:false,before:0,line:{rule:'multiple',value:1.2},vAlign:2,noWrap:true,rowHeight:{rule:'exact',value:18},cantSplit:false,tableHeader:true,cellMargins:{Top:1,Bottom:2,Left:3,Right:4}}});assert.equal(result.saved,true,result.error);
+ const r=f.read().regions;assert.equal(r.wholeTable.own.tableWidth.type,3);assert.equal(r.wholeTable.values.tableWidth.value,100);assert.equal(r.wholeTable.values.rowBandSize,2);
+ assert.equal(r.firstRow.own.fontSize,11);assert.equal(r.firstRow.own.italic,false);assert.equal(r.firstRow.own.before,0);assert.equal(r.firstRow.values.line.value,1.2);assert.equal(r.firstRow.own.rowHeight.rule,nativeLineRules.linerule_Exact);assert.equal(r.firstRow.own.cantSplit,false);assert.equal(r.firstRow.own.tableHeader,true);assert.equal(r.firstRow.own.vAlign,2);assert.equal(r.firstRow.own.noWrap,true);
+ assert.equal(r.firstColumn.values.rowHeight,undefined);assert.equal(r.firstRow.values.tableWidth,undefined);assert.equal(r.lastRow.own.tableHeader,undefined);
+});
+
+test('restoring whole-table paragraph and row fields commits their native roots and preserves unrelated root edits',()=>{
+ const f=fixture();f.native.ParaPr.Spacing.Before=6;f.native.ParaPr.Ind.Left=8;f.native.TableRowPr.CantSplit=true;f.native.TableRowPr.TableCellSpacing=3;f.native.TableWholeTable.ParaPr.Spacing.Before=4;
+ const r=f.apply({wholeTable:{before:null,cantSplit:null}});assert.equal(r.saved,true,r.error);
+ assert.equal(f.native.ParaPr.Spacing.Before,undefined);assert.equal(f.native.TableWholeTable.ParaPr.Spacing.Before,undefined);assert.equal(f.native.ParaPr.Ind.Left,8);assert.equal(f.native.TableRowPr.CantSplit,undefined);assert.equal(f.native.TableRowPr.TableCellSpacing,3);assert.ok(f.writes.includes('ParaPr'));assert.ok(f.writes.includes('TableRowPr'));
+});
+
+test('row spacing follows the native table-default precedence without conflating its own declaration',()=>{
+ const f=fixture();f.native.TablePr.TableCellSpacing=3;f.native.TableRowPr.TableCellSpacing=1;f.native.TableFirstRow.TableRowPr.TableCellSpacing=5;
+ const regions=f.read().regions;assert.equal(regions.wholeTable.own.rowSpacing,1);assert.equal(regions.wholeTable.values.rowSpacing,3);assert.equal(regions.firstRow.values.rowSpacing,5);assert.equal(regions.lastRow.values.rowSpacing,3);
+ assert.match(f.run({wholeTable:{rowSpacing:'none'}},true).error,/Não é preservado ao salvar em DOCX/);
+ assert.match(f.run({firstRow:{rowSpacing:'none'}},true).error,/Não é preservado ao salvar em DOCX/);
+});
+
+test('line and height writes follow commonDefines and Auto line values remain multipliers',()=>{
+ assert.deepEqual(nativeLineRules,{linerule_AtLeast:0,linerule_Auto:1,linerule_Exact:2});
+ for(const [rule,constant] of [['atLeast','linerule_AtLeast'],['exact','linerule_Exact']]){
+  const f=fixture(),r=f.run({firstRow:{line:{rule,value:12},rowHeight:{rule,value:18}}},true);assert.equal(r.prepared,true,r.error);
+  const region=r.table.regions.TableFirstRow;assert.equal(region.ParaPr.Spacing.LineRule,nativeLineRules[constant],rule);assert.equal(region.TableRowPr.Height.HRule,nativeLineRules[constant],rule);
+  assert.equal(region.ParaPr.Spacing.Line,12*25.4/72);assert.equal(region.TableRowPr.Height.Value,18*25.4/72);
+ }
+ for(const [rule,value,expected] of [['single',12,1],['multiple',1.25,1.25]]){
+  const r=fixture().run({firstRow:{line:{rule,value}}},true);assert.equal(r.prepared,true,r.error);assert.equal(r.table.regions.TableFirstRow.ParaPr.Spacing.LineRule,nativeLineRules.linerule_Auto);assert.equal(r.table.regions.TableFirstRow.ParaPr.Spacing.Line,expected);
+ }
+});
+
+const tableChangesSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table/TableChanges.js', import.meta.url), 'utf8');
+const historySource = await readFile(new URL('../validation/sources/sdkjs/common/HistoryCommon.js', import.meta.url), 'utf8');
+function widthFixture() {
+ const f=fixture(),c=f.c,history=[];
+ c.AscDFH={};
+ vm.runInContext(historySource,c);
+ c.private_TableChangesCheckLock=()=>{};
+ for(const name of ['CChangesTableTableW','CChangesTableTableLayout','CChangesTableTableStyle']) {
+  const start=tableChangesSource.indexOf('function '+name+'('),merge=tableChangesSource.indexOf(name+'.prototype.Merge',start),next=tableChangesSource.indexOf('\n/**',start),end=merge<0?next:Math.min(merge,next);
+  vm.runInContext(tableChangesSource.slice(start,end),c);
+ }
+ c.AscCommon.History={Add:change=>history.push(change)};
+ c.Asc.editor={addMacroStepData(){}};c.tbllayout_AutoFit=1;c.styletype_Table=3;
+ const methods={};
+ for(const name of ['Set_TableW','SetTableLayout','private_InheritStyleWidth']) {
+  const start=tableSource.indexOf('CTable.prototype.'+name+' = function'),body=tableSource.indexOf('function',start),end=tableSource.indexOf('\n};',body);
+  methods[name]=vm.runInContext('('+tableSource.slice(body,end+2)+')',c);
+ }
+ const table=(id='table-test',layout=0)=>{
+  const native=Object.assign({Pr:new c.CTablePr(),Content:[],Get_TableStyle:()=>id,Get_Styles:()=>f.registry,private_AddPrChange(){},Recalc_CompiledPr(){},Recalc_CompiledPr2(){},private_UpdateTableGrid(){}},methods);
+  native.Pr.TableW=f.measurement(0,0);native.Pr.TableLayout=layout;
+  native.Pr.TableInd=7;native.TableGrid=[23,57];
+  const wrapper={Table:native,SetStyle(){native.refreshed=true;}};f.tables.push(wrapper);return native;
+ };
+ const child=(id,parent,{root,whole,layout}={})=>{
+  const native=Object.assign(Object.create(f.native),{Id:id,Get_Id:()=>id,BasedOn:parent,TablePr:new c.CTablePr(),TableWholeTable:new c.CTableStylePr()});
+  native.TablePr.TableW=root;native.TablePr.TableLayout=layout;native.TableWholeTable.TablePr.TableW=whole;
+  f.registry.Style[id]=native;f.stylesByName[id]={...f.style,Style:native};return native;
+ };
+ return {...f,history,table,child};
+}
+const pageWidth={wholeTable:{tableWidth:{type:'percent',value:100},tableLayout:'autofit'}};
+test('page width releases only matching tables without a closer child width and restores native history',()=>{
+ const f=widthFixture();
+ f.child('derived','table-test');f.child('grandchild','derived');
+ f.child('own-root','table-test',{root:f.measurement(1,33)});
+ f.child('own-whole','table-test',{whole:f.measurement(3,70)});
+ f.child('under-own','own-whole');f.child('fixed-child','table-test',{layout:0});
+ const affected=[f.table(),f.table('derived'),f.table('grandchild'),f.table('fixed-child')];
+ const untouched=[f.table('own-root'),f.table('own-whole'),f.table('under-own'),f.table('unrelated')];
+ const widths=affected.map(table=>table.Pr.TableW),otherWidths=untouched.map(table=>table.Pr.TableW);
+ const result=f.apply(pageWidth);assert.equal(result.saved,true,result.error);
+ for(const table of affected){assert.equal(table.Pr.TableW,undefined);assert.equal(table.Pr.TableInd,7);assert.deepEqual(table.TableGrid,[23,57]);}
+ for(const table of affected.slice(0,3))assert.equal(table.Pr.TableLayout,undefined);
+ assert.equal(affected[3].Pr.TableLayout,0,'A child declaring fixed layout is respected');
+ untouched.forEach((table,index)=>assert.equal(table.Pr.TableW,otherWidths[index]));
+ for(const change of [...f.history].reverse())change.Undo();
+ affected.forEach((table,index)=>{assert.equal(table.Pr.TableW,widths[index]);assert.equal(table.Pr.TableLayout,0);});
+ for(const change of f.history)change.Redo();
+ for(const table of affected)assert.equal(table.Pr.TableW,undefined);
+});
+test('page width preflight and preview leave direct width untouched; other widths never normalize',()=>{
+ const f=widthFixture(),table=f.table(),width=table.Pr.TableW;
+ assert.equal(f.run(pageWidth).validated,true);assert.equal(f.run(pageWidth,true).prepared,true);assert.equal(table.Pr.TableW,width);assert.equal(f.history.length,0);
+ const result=f.apply({wholeTable:{tableWidth:{type:'percent',value:75},tableLayout:'autofit'}});assert.equal(result.saved,true,result.error);assert.equal(table.Pr.TableW,width);assert.equal(f.history.length,0);
+});
+test('saving a style with inherited page width releases its own tables',()=>{
+ const f=widthFixture(),base=f.addBase();base.TablePr.TableW=f.measurement(3,100);base.TablePr.TableLayout=1;f.native.BasedOn='table-base';
+ const table=f.table();const result=f.apply({firstRow:{bold:false}});assert.equal(result.saved,true,result.error);assert.equal(table.Pr.TableW,undefined);
+});
+test('native style application inherits declared widths and preserves same-ID builder refreshes',()=>{
+ const f=widthFixture(),table=f.table();
+ f.native.TablePr.TableW=f.measurement(3,100);f.native.TablePr.TableLayout=1;
+ const start=tableSource.indexOf('CTable.prototype.Set_TableStyle = function'),body=tableSource.indexOf('function',start),end=tableSource.indexOf('\n};',body);
+ const setStyle=vm.runInContext('('+tableSource.slice(body,end+2)+')',f.c);
+ table.Clear_DirectFormatting=flag=>assert.equal(flag,false);
+ table.TableStyle='table-test';table.Get_TableStyle=()=>table.TableStyle;
+ const original=table.Pr.TableW;
+ setStyle.call(table,'table-test',true);assert.equal(table.Pr.TableW,original);
+ setStyle.call(table,'table-test');assert.equal(table.Pr.TableW,undefined);assert.equal(table.Pr.TableLayout,undefined);
+ table.Pr.TableW=original;table.TableStyle='unrelated';
+ f.history.length=0;
+ setStyle.call(table,'table-test',true);assert.equal(table.Pr.TableW,undefined,'Applying a different style through the builder follows its width');
+ for(const change of [...f.history].reverse())change.Undo();
+ assert.equal(table.TableStyle,'unrelated');assert.equal(table.Pr.TableW,original);
+ for(const change of f.history)change.Redo();
+ assert.equal(table.TableStyle,'table-test');assert.equal(table.Pr.TableW,undefined);
+ table.Pr.TableW=original;f.native.TablePr.TableW=undefined;
+ setStyle.call(table,'table-test');assert.equal(table.Pr.TableW,original,'Styles with no declared width retain native behavior');
+});
+test('native insertion follows the default table style without clearing grid or cell widths',()=>{
+ const f=widthFixture(),table=f.table();f.native.TableWholeTable.TablePr.TableW=f.measurement(3,100);f.native.TableWholeTable.TablePr.TableLayout=1;
+ const start=tableSource.indexOf('CTable.prototype.SetParagraphPrOnAdd = function'),body=tableSource.indexOf('function',start),end=tableSource.indexOf('\n};',body);
+ const insert=vm.runInContext('('+tableSource.slice(body,end+2)+')',f.c);
+ f.c.ParaTextPr=function(){};
+ Object.assign(table,{SetApplyToAll(){},SetParagraphPr(){},AddToParagraph(){}});
+ insert.call(table,{GetDirectParaPr:()=>({Copy:()=>({})}),Get_TextPr(){}});
+ assert.equal(table.Pr.TableW,undefined);assert.equal(table.Pr.TableLayout,undefined);assert.deepEqual(table.TableGrid,[23,57]);
+});
+
+const serializeSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Serialize2.js', import.meta.url), 'utf8');
+const serializationCommon = await readFile(new URL('../validation/sources/sdkjs/common/SerializeCommonWordExcel.js', import.meta.url), 'utf8');
+test('native table save/read keeps pct 5000 in the style and omits the normalized instance width',()=>{
+ const f=widthFixture(),table=f.table();assert.equal(f.apply(pageWidth).saved,true);
+ const c=f.c;
+ for(const [text,name] of [[serializeSource,'c_oSerProp_tblPrType'],[serializeSource,'c_oSerWidthType'],[serializationCommon,'c_oSerPropLenType']]) {
+  const start=text.indexOf('var '+name+' ='),end=text.indexOf('\n};',start);
+  vm.runInContext(text.slice(start,end+3),c);
+ }
+ c.c_oSerConstants={ReadOk:0,ReadUnknown:1};c.ETblLayoutType={tbllayouttypeAutofit:0,tbllayouttypeFixed:1};c.tbllayout_Fixed=0;c.g_dKoef_twips_to_mm=25.4/1440;
+ const method=name=>{
+  const start=serializeSource.indexOf(name+': function('),body=serializeSource.indexOf('function',start),end=serializeSource.slice(body).match(/\n[\t ]*},/);
+  return vm.runInContext('('+serializeSource.slice(body,body+end.index+end[0].length-1)+')',c);
+ };
+ const writeTblPr=method('WriteTblPr'),writeW=method('WriteW'),readW=method('ReadW'),parseW=method('ParseW');
+ const save=properties=>{
+  const items=[];let bytes=[];
+  const writer={WriteW:writeW,WriteCellMar(){},memory:{WriteByte:value=>bytes.push(value),WriteLong:value=>{const b=Buffer.alloc(4);b.writeInt32LE(value);bytes.push(...b);}},bs:{WriteBorders(){},writeMmToTwips(){},WriteItem(type,callback){const previous=bytes;bytes=[];callback();items.push({type,bytes:Buffer.from(bytes)});bytes=previous;}}};
+  writeTblPr.call(writer,properties);
+  return items;
+ };
+ const styleItems=save(f.native.TableWholeTable.TablePr),instanceItems=save(table.Pr);
+ const width=styleItems.find(item=>item.type===c.c_oSerProp_tblPrType.TableW);
+ assert.ok(width);assert.equal(width.bytes.readInt32LE(5),5000);
+ assert.ok(!instanceItems.some(item=>item.type===c.c_oSerProp_tblPrType.TableW));
+ let offset=0;const reader={stream:{GetUChar:()=>width.bytes[offset++],GetULongLE:()=>{const value=width.bytes.readUInt32LE(offset);offset+=4;return value;}}};
+ const reopened={Type:null,W:null,WDocx:null};
+ while(offset<width.bytes.length){const type=width.bytes[offset++],length=width.bytes[offset++];assert.equal(readW.call(reader,type,length,reopened),0);}
+ const measurement=f.measurement(0,0);parseW(reopened,measurement);
+ assert.equal(measurement.Type,3);assert.equal(measurement.W,100);
+ const instance=new c.CTablePr();assert.equal(instance.TableW,undefined);
+});
+
+const documentSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Document.js', import.meta.url), 'utf8');
+const contentSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/DocumentContent.js', import.meta.url), 'utf8');
+const controllerSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/LogicDocumentController.js', import.meta.url), 'utf8');
+const elementSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/DocumentContentElementBase.js', import.meta.url), 'utf8');
+const recalcSource = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Table/TableRecalculate.js', import.meta.url), 'utf8');
+const apiSource = await readFile(new URL('../validation/sources/sdkjs/word/api.js', import.meta.url), 'utf8');
+function nativeFunction(text, marker, context, constructor=false) {
+ const start=text.indexOf(marker);assert.notEqual(start,-1,marker);
+ const body=text.indexOf('function',start),end=text.indexOf(constructor?'\n}':'\n};',body);
+ return vm.runInContext('('+text.slice(body,end+2)+')',context);
+}
+function insertionFixture({width=false,unpatched=false,nested=false,atStart=true}={}) {
+ const f=widthFixture(),c=f.c;
+ if(width){f.native.TablePr.TableW=f.measurement(3,100);f.native.TablePr.TableLayout=1;}
+ f.registry.Get_Default_TableGrid=()=> 'table-test';
+ Object.assign(c,{CDocumentContentElementBase:nativeFunction(elementSource,'function CDocumentContentElementBase(',c,true),
+  CTableAnchorPosition:function(){},CTablePage:function(){},ParaTextPr:function(){},
+  CTableRecalcInfo:nativeFunction(recalcSource,'function CTableRecalcInfo(',c,true),
+  c_oAscHAnchor:{Page:0},c_oAscVAnchor:{Page:0},c_oAscXAlign:{Center:0},c_oAscYAlign:{Center:0},
+  table_Selection_Text:1,table_Selection_Common:0,docpostype_DrawingObjects:3});
+ c.CTableRecalcInfo.prototype.RecalcBorders=nativeFunction(recalcSource,'CTableRecalcInfo.prototype.RecalcBorders =',c);
+ c.AscCommon.g_oIdCounter={m_bLoad:true,Get_NewId:()=> 'inserted-table'};
+ c.AscCommon.g_oTableId={Add(){}};
+ c.AscCommon.CTableLook=function(){this.SetDefault=()=>{};};
+ c.CTableRow=function(table,cols){this.cells=Array.from({length:cols},()=>({Row:this,Recalc_CompiledPr(){}}));this.Get_Cell=i=>this.cells[i];this.Get_CellsCount=()=>cols;this.Recalc_CompiledPr=()=>{};};
+ c.CTable=nativeFunction(tableSource,'function CTable(',c,true);
+ for(const name of ['Get_Styles','Get_TableStyle','Set_TableW','SetTableLayout','private_InheritStyleWidth','SetParagraphPrOnAdd','private_CopyTableGrid','private_AddPrChange','Recalc_CompiledPr','Recalc_CompiledPr2','private_UpdateTableGrid'])
+  c.CTable.prototype[name]=nativeFunction(tableSource,'CTable.prototype.'+name+' =',c);
+ if(unpatched)c.CTable.prototype.SetParagraphPrOnAdd=nativeFunction(tableSource.replace('\tthis.private_InheritStyleWidth();\n',''),'CTable.prototype.SetParagraphPrOnAdd =',c);
+ // Only rendering, row linking and paragraph formatting are outside this insertion fixture.
+ for(const name of ['private_LinkAllRows','Internal_ReIndexing','updateTrackRevisions','MoveCursorToStartPos','SetApplyToAll','SetParagraphPr','AddToParagraph'])c.CTable.prototype[name]=function(){};
+ const paragraph={IsParagraph:()=>true,IsCursorAtBegin:()=>atStart,Get_SectionPr(){},GetDirectParaPr:()=>({Copy:()=>({})}),Get_TextPr(){},Split(){}};
+ c.AscWord.Paragraph=function(){};
+ const doc={Content:[paragraph],CurPos:{ContentPos:0,Type:0},CurPage:0,Pages:[{}],Selection:{Use:false},Styles:f.registry,
+  Get_Styles:()=>f.registry,GetLogicDocument(){return this;},IsTrackRevisions:()=>false,
+  GetCompatibilityMode:()=>15,Get_PageFields:()=>({X:20,XLimit:180}),SectionsInfo:{GetSectPrByElement:()=>({GetColumnCount:()=>1})},
+  AddToContent(index,item){this.Content.splice(index,0,item);},Recalculate(){},UpdateSelection(){},UpdateInterface(){},UpdateRulers(){},
+  Document_Is_SelectionLocked:()=>false,StartAction(){},FinalizeAction(){this.finalized=true;}};
+ doc.DrawingDocument={m_oLogicDocument:doc};
+ doc.controller_AddInlineTable=nativeFunction(documentSource,'CDocument.prototype.controller_AddInlineTable =',c);
+ doc.AddInlineTable=nativeFunction(documentSource,'CDocument.prototype.AddInlineTable =',c);
+ doc.Controller={LogicDocument:doc,AddInlineTable:nativeFunction(controllerSource,'CLogicDocumentController.prototype.AddInlineTable =',c)};
+ if(nested){doc.LogicDocument=doc;doc.X=0;doc.XLimit=160;doc.IsTableCellContent=()=>false;doc.Controller.AddInlineTable=(...args)=>nativeFunction(contentSource,'CDocumentContent.prototype.AddInlineTable =',c).apply(doc,args);}
+ f.registry.GetName=()=> 'Table';
+ const start=apiSource.indexOf('asc_docs_api.prototype.put_Table '),body=apiSource.indexOf('function',start),end=apiSource.indexOf('\n\t};',body);
+ const putTable=vm.runInContext('('+apiSource.slice(body,end+3)+')',c);
+ return {...f,doc,putTable:()=>putTable.call({WordControl:{m_oLogicDocument:doc}},2,2)};
+}
+for(const width of [false,true])test('native AddInlineTable creates 2x2 with '+(width?'preferred':'no preferred')+' default width, patched and unpatched',()=>{
+ for(const unpatched of [false,true])for(const nested of [false,true])for(const atStart of [false,true]){
+  const f=insertionFixture({width,unpatched,nested,atStart}),table=f.doc.AddInlineTable(2,2);
+  assert.ok(table);assert.equal(table.Parent,f.doc);assert.equal(table.LogicDocument,f.doc);
+  assert.equal(table.Rows,2);assert.equal(table.Cols,2);assert.ok(f.doc.Content.includes(table));
+  assert.deepEqual(Array.from(table.TableGrid),[80,80]);
+  if(width&&!unpatched)assert.equal(table.Pr.TableW,undefined);else assert.equal(table.Pr.TableW.Type,0);
+  for(const change of [...f.history].reverse())change.Undo();
+  assert.equal(table.Pr.TableW.Type,0);
+  for(const change of f.history)change.Redo();
+  assert.doesNotThrow(()=>insertionFixture({width,unpatched,nested,atStart}).putTable());
+ }
+});
+test('native put_Table null dereference predates width inheritance and bypasses table construction',()=>{
+ for(const unpatched of [false,true]){
+  const f=insertionFixture({width:true,unpatched});f.doc.CurPos.ContentPos=-1;
+  assert.equal(f.doc.AddInlineTable(2,2),null);
+  assert.throws(()=>f.putTable(),/Cannot read properties of null \(reading 'Get_TableStyle'\)/);
+  assert.equal(f.history.length,0);
+ }
+});
+
+test('regional effective borders use native table edge fallbacks without inventing declarations',()=>{
+ const f=fixture(),base=f.addBase();f.native.BasedOn='table-base';
+ for(const [index,side] of ['Top','Bottom','Left','Right','InsideH','InsideV'].entries()) {
+  const b=new f.c.CDocumentBorder();b.Value=1;b.Size=(index+1)*.1;b.Color=new f.c.CDocumentColor(12,34,56);base.TablePr.TableBorders[side]=b;
+ }
+ const regions=f.read().regions;
+ for(const [area,expected] of Object.entries({firstRow:['Top','InsideH','Left','Right'],lastRow:['InsideH','Bottom','Left','Right'],firstColumn:['Top','Bottom','Left','InsideV'],lastColumn:['Top','Bottom','InsideV','Right'],topLeftCell:['Top','InsideH','Left','InsideV'],bottomRightCell:['InsideH','Bottom','InsideV','Right']})) {
+  ['Top','Bottom','Left','Right'].forEach((side,index)=>{
+   assert.equal(regions[area].own['border.'+side],undefined);
+   assert.equal(regions[area].values['border.'+side].Size,base.TablePr.TableBorders[expected[index]].Size,area+' '+side);
+   assert.equal(regions[area].inherited['border.'+side].Size,base.TablePr.TableBorders[expected[index]].Size);
+  });
+ }
+ f.native.TablePr.TableCellSpacing=2;
+ assert.equal(f.read().regions.firstRow.values['border.Top'].Size,base.TablePr.TableBorders.InsideH.Size,'Spaced cells use inside rules at the table edge, like Get_Border');
+ const own=new f.c.CDocumentBorder();own.Value=-1;own.Size=2;f.native.TableFirstRow.TableCellPr.TableCellBorders.Bottom=own;
+ assert.equal(f.read().regions.firstRow.values['border.Bottom'].Value,-1,'Explicit no border takes precedence');
+ assert.equal(f.read().regions.firstRow.own['border.Bottom'].Value,-1);
 });

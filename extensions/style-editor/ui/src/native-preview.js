@@ -1,5 +1,5 @@
 import { createNativePreviewDocument, recalculateNativePreviewDocument, disposeNativePreviewDocument } from './native-preview-document.js';
-import { createNativePreviewTable, tablePreviewRows } from './native-table-preview.js';
+import { createNativePreviewTable, tablePreviewRows, nativeTablePreviewCells } from './native-table-preview.js';
 
 // Uses the installed Word layout and text drawing classes. The fragment is
 // transient: it never enters the document catalog, selection or history.
@@ -135,7 +135,7 @@ export function renderNativePreview(host, canvas, scene) {
       const graphics = graphicsFor(context, height, height * mmPerPixel);
       for (const content of contents) content.Draw(0, graphics);
     }
-    return { width:outputWidth, height, mmPerPixel:mmPerPixel / zoom, zoom, pageCount: body ? pages : undefined, truncated, paragraphs: paragraphs.map((paragraph, index) => {
+    return { width:outputWidth, height, mmPerPixel:mmPerPixel / zoom, zoom, pageCount: body ? pages : undefined, truncated, tableCells:scene.tableStyleId ? nativeTablePreviewCells(owner.Content[0]) : undefined, paragraphs: paragraphs.map((paragraph, index) => {
       const compiled = paragraph.Get_CompiledPr();
       const first = paragraph.Pages.findIndex(page => page.EndLine >= page.StartLine);
       const page = first >= 0 ? paragraph.GetAbsolutePage(first) : undefined;
