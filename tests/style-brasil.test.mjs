@@ -7,7 +7,7 @@ import { mixedFontFamilies } from '../extensions/style-editor/ui/src/font-featur
 import { runInNewContext } from 'node:vm';
 
 test('language choices match the 228 audited LCIDs without migrating imported or ambiguous values', async () => {
-  const csv = await readFile(new URL('../../analises/idiomas-brasil-391-variantes.csv', import.meta.url), 'utf8');
+  const csv = await readFile(new URL('./fixtures/brazil-authoring/idiomas-brasil-391-variantes.csv', import.meta.url), 'utf8');
   const rows = csv.trim().split(/\r?\n/).slice(1).map(row => row.split(','));
   const catalog = Object.fromEntries(rows.map(([id, tag]) => [parseInt(id), tag]));
   const options = languageOptions(catalog);
@@ -19,7 +19,7 @@ test('language choices match the 228 audited LCIDs without migrating imported or
 });
 
 test('numbering offers precisely 22 compatible formats, and never inserts the hidden current format', async () => {
-  const csv = await readFile(new URL('../../analises/numeracao-brasil-69-formatos.csv', import.meta.url), 'utf8');
+  const csv = await readFile(new URL('./fixtures/brazil-authoring/numeracao-brasil-69-formatos.csv', import.meta.url), 'utf8');
   const rows = csv.trim().split(/\r?\n/).slice(1).map(row => row.split(','));
   const catalog = rows.map(row => ({ value: row[1], name: row[1] }));
   const options = numberingOptions(catalog);
