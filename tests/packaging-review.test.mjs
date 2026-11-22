@@ -218,3 +218,8 @@ test('PR41 identity: packaged desktop and helper identities also come from paths
   assert.equal(production.bridgeOrigin, 'http://localhost:4319');
   assert.equal(production.engineOrigin, 'http://localhost:80');
 });
+
+test('production packages use the production application icon', async () => {
+  const source = await readFile(new URL('../scripts/build-installer.mjs', import.meta.url), 'utf8');
+  assert.match(source, /flavor === 'production' \? 'native\/AppIcon-production\.icns' : 'native\/AppIcon\.icns'/);
+});

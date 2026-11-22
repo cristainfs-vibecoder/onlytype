@@ -112,7 +112,7 @@ export async function assembleApp({ productionRoot = workspace, outputDirectory,
   if (!identifier.test(helperPlist)) throw Error('Unknown native file helper identity.');
   // A source checkout builds a test helper; packaging selects the destination identity.
   await writeFile(join(bundle, helperInfo), helperPlist.replace(identifier, `$1${identity.filesBundleId}$2`));
-  await put(join(productionRoot, 'native/AppIcon.icns'), 'Contents/Resources/AppIcon.icns', 0o644);
+  await put(join(productionRoot, flavor === 'production' ? 'native/AppIcon-production.icns' : 'native/AppIcon.icns'), 'Contents/Resources/AppIcon.icns', 0o644);
   const nativePath = join(contents, 'MacOS/onlyoffice-desktop'); await mkdir(dirname(nativePath), { recursive: true });
   await run('/usr/bin/xcrun', ['swiftc', '-O', '-parse-as-library', '-warnings-as-errors', '-target', 'arm64-apple-macos27.0', '-framework', 'AppKit', '-framework', 'WebKit', join(workspace, 'native/Desktop.swift'), '-o', nativePath], { timeout: 120000, maxBuffer: 65536 });
   allowlist.push('Contents/MacOS/onlyoffice-desktop');
