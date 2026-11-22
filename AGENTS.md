@@ -1,6 +1,6 @@
 # ONLYOFFICE nativo e leve
 
-Antes de planejar, analisar, alterar, depurar, revisar ou testar código, aplique `karpathy-guidelines` e a skill `onlyoffice-nativo-e-leve` em `/Users/usuario/.codex/skills/onlyoffice-nativo-e-leve/SKILL.md`.
+Antes de planejar, analisar, alterar, depurar, revisar ou testar código, aplique `karpathy-guidelines` e a skill `onlyoffice-nativo-e-leve` em `/Users/usuario/.codex/skills/onlyoffice-nativo-e-leve/SKILL.md`. No Claude, as skills equivalentes são `onlyoffice-desenvolver`, `onlyoffice-extensao-motor` e `onlyoffice-promover-versao`.
 
 Alterações maiores devem ser implementadas e verificadas em instância separada, na raiz permanente `/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes`, e promovidas para produção somente após aprovação explícita do usuário para a candidata verificada. Respeite as cópias e threads em andamento conforme a skill.
 
@@ -10,3 +10,4 @@ Alterações maiores devem ser implementadas e verificadas em instância separad
 - Alterações internas indispensáveis devem ser mínimas, isoladas, verificadas por versão/hash e desativáveis com restauração dos originais. Nunca aplique patches aproximados após atualização.
 - Teste em DOCX fictício separado: interação, preservação da formatação não alterada, desfazer/refazer e salvar/reabrir. Proteja sessões pendentes antes de reiniciar ou recarregar.
 - Não prometa desempenho sem medição proporcional. Registre decisões duráveis em `docs/integracao-arquivos.md`, sem criar documentação paralela desnecessária.
+- Não deixe sobras no Mac. Ao fim de cada tarefa, mova para o Lixo temporários, builds intermediários, worktrees e clones temporários, cópias `*.previous` já conferidas, amostras e capturas que não sejam evidência citada no registro. Depois de validar uma versão em produção, mantenha só o instalador atual no iCloud e mova os anteriores para o Lixo.
