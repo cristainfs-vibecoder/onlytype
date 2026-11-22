@@ -127,7 +127,7 @@ test('HTTP integration authenticates callbacks and saves bytes in the chosen ori
   assert.equal(config.document.permissions.download, true, 'A exportação nativa precisa estar disponível');
   assert.equal(config.editorConfig.customization.uiTheme, 'theme-dark');
   assert.equal(config.editorConfig.customization.unit, 'pt');
-  assert.equal(config.editorConfig.customization.zoom, -1, 'O documento abre em Ajustar à página');
+  assert.equal(config.editorConfig.customization.zoom, -2, 'O documento abre em Ajustar à largura');
   assert.equal(config.editorConfig.customization.compactHeader, true);
   assert.equal(config.editorConfig.customization.toolbarHideFileName, true);
   assert.equal(config.document.permissions.print, true);
