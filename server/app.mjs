@@ -427,7 +427,7 @@ export async function createApp({ root, engineOrigin = layout.engineOrigin, jwtS
             permissions: { edit: true, download: true, print: true, review: true } },
           editorConfig: { callbackUrl: `${base}/callback${suffix}`, lang: 'pt', mode: 'edit',
             user: { id: 'local', name: 'Usuário local' },
-            customization: { uiTheme: url.searchParams.get('theme') === 'light' ? 'theme-white' : 'theme-dark', ...(formats[session.extension] === 'word' ? { unit: 'pt', zoom: -1 } : {}),
+            customization: { uiTheme: url.searchParams.get('theme') === 'light' ? 'theme-white' : 'theme-dark', ...(formats[session.extension] === 'word' ? { unit: 'pt', zoom: -2 } : {}),
               compactHeader: true, toolbarHideFileName: true, autosave: true, forcesave: false, feedback: false,
               goback: { url: app.origin, text: 'Arquivos locais', requestClose: true } } } };
         const stylePlugin = await styleEditorPlugin(root, session, engine.origin);
