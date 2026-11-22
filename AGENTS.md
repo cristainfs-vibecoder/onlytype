@@ -10,3 +10,4 @@ Alterações maiores devem ser implementadas e verificadas em instância separad
 - Alterações internas indispensáveis devem ser mínimas, isoladas, verificadas por versão/hash e desativáveis com restauração dos originais. Nunca aplique patches aproximados após atualização.
 - Teste em DOCX fictício separado: interação, preservação da formatação não alterada, desfazer/refazer e salvar/reabrir. Proteja sessões pendentes antes de reiniciar ou recarregar.
 - Não prometa desempenho sem medição proporcional. Registre decisões duráveis em `docs/integracao-arquivos.md`, sem criar documentação paralela desnecessária.
+- Antes de desenhar ou alterar a interface própria, consulte as regras no [Design System](https://claude.ai/artifact/AttSzFZN8HsrNp66F9zdiw) e as telas no [canvas de design](https://claude.ai/artifact/LU7RDBmQEFKM4F12rfQknY); o código continua sendo a fonte dos valores (ver `docs/design-system.md`).
