@@ -6,9 +6,7 @@ export function canEditStyles(host) {
   return Boolean(view?.mode.canEditStyles && !view.listStyles.isDisabled());
 }
 
-function occurrenceLabel(count) {
-  return count ? `Remover formatação direta (${count})` : 'Remover formatação direta';
-}
+const counted = (label, count) => count ? `${label} (${count})` : label;
 
 export function styleMenuActions(host, style) {
   const view = host.DE?.getController('Toolbar')?.getView('Toolbar');
@@ -23,7 +21,8 @@ export function styleMenuActions(host, style) {
   const occurrences = countStyleOccurrences(host, style.name);
   return [
     ...(style.type === 'paragraph' ? [action('update', view.textStyleMenuUpdate || 'Atualizar da seleção', 'onStyleMenuUpdate', !paragraph)] : []),
-    { id: 'clearDirect', label: occurrenceLabel(occurrences), disabled: !occurrences, run: () => { if (!clearStyleDirectFormatting(host, style.name)) throw Error('A formatação direta não pode ser removida neste momento.'); } },
+    { id: 'clearDirect', label: counted('Remover formatação direta', occurrences), disabled: !occurrences, run: () => { if (!clearStyleDirectFormatting(host, style.name)) throw Error('A formatação direta não pode ser removida neste momento.'); } },
+    { id: 'resetToStyle', label: counted('Redefinir para o estilo', occurrences), disabled: !occurrences, run: () => { if (!clearStyleDirectFormatting(host, style.name, { all: true })) throw Error('As ocorrências não podem ser redefinidas neste momento.'); } },
     { id: 'delete', label: view.textStyleMenuDelete || 'Excluir estilo', disabled: !excludeStyle(host, style.name, true), run: () => { if (!excludeStyle(host, style.name)) throw Error('O estilo não pode ser excluído neste momento.'); } },
     ...(defaults ? [action('restore', view.textStyleMenuRestore || 'Restaurar estilo padrão', 'onStyleMenuDelete', !api.asc_IsDefaultStyleChanged(style.name))]
       : []),

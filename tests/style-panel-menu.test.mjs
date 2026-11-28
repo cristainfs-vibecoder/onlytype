@@ -26,7 +26,7 @@ test('sidebar actions use the native handlers and the clicked style name', async
   const { styleMenuActions } = await import(moduleURL);
   const { host, calls } = nativeHost();
   const actions = styleMenuActions(host, { name: 'Heading 1', type: 'paragraph' });
-  assert.deepEqual(actions.map(action => action.id), ['update', 'clearDirect', 'delete', 'restore', 'restoreAll']);
+  assert.deepEqual(actions.map(action => action.id), ['update', 'clearDirect', 'resetToStyle', 'delete', 'restore', 'restoreAll']);
   assert.equal(actions.find(action => action.id === 'delete').disabled, false);
   actions.filter(action => ['update', 'restore', 'restoreAll'].includes(action.id)).forEach(action => action.run());
   assert.deepEqual(calls, [['update', 'Heading 1'], ['remove', 'Heading 1'], ['restoreAll']]);
@@ -51,26 +51,52 @@ test('native permission and selection restrictions remain and runs never use par
   const actions = styleMenuActions(nativeHost({ paragraph: false }).host, { name: 'Heading 1', type: 'paragraph' });
   assert.equal(actions.find(action => action.id === 'update').disabled, true);
   const runs = styleMenuActions(nativeHost().host, { name: 'Emphasis', type: 'character' });
-  assert.deepEqual(runs.map(action => action.id), ['clearDirect', 'delete']);
+  assert.deepEqual(runs.map(action => action.id), ['clearDirect', 'resetToStyle', 'delete']);
   assert.equal(runs.some(action => action.id === 'update'), false);
   assert.equal(runs.find(action => action.id === 'delete').disabled, false);
   assert.equal(styleMenuActions(nativeHost().host, { name: 'Normal', type: 'paragraph' }).find(action => action.id === 'delete').disabled, true);
   assert.equal(runs.some(action => ['restoreAll', 'deleteAll'].includes(action.id)), false);
   const hidden = styleMenuActions(nativeHost().host, { name: 'Outside gallery', type: 'paragraph' });
-  assert.deepEqual(hidden.map(action => action.id), ['update', 'clearDirect', 'delete']);
+  assert.deepEqual(hidden.map(action => action.id), ['update', 'clearDirect', 'resetToStyle', 'delete']);
 });
 
-test('clear direct formatting labels and availability reflect the occurrence count', async () => {
+test('both reset actions show the occurrence count and are disabled when it is zero', async () => {
   const { styleMenuActions } = await import(moduleURL);
   for (const type of ['paragraph', 'character']) {
-    for (const [count, label] of [[0, 'Remover formatação direta'], [1, 'Remover formatação direta (1)'], [3, 'Remover formatação direta (3)']]) {
+    for (const count of [0, 1, 3]) {
       const name = type === 'paragraph' ? 'Heading 1' : 'Emphasis';
       const paragraphs = Array.from({ length: count }, () => ({ Pr: { PStyle: name }, TextPr: { Value: {} },
         CheckRunContent(cb) { cb({ Pr: { RStyle: name } }); } }));
       const { host } = nativeHost({ paragraphs });
-      const action = styleMenuActions(host, { name, type }).find(action => action.id === 'clearDirect');
-      assert.equal(action.label, label);
-      assert.equal(action.disabled, count === 0);
+      const actions = styleMenuActions(host, { name, type });
+      for (const [id, label] of [['clearDirect', 'Remover formatação direta'], ['resetToStyle', 'Redefinir para o estilo']]) {
+        const action = actions.find(action => action.id === id);
+        assert.equal(action.label, count ? `${label} (${count})` : label);
+        assert.equal(action.disabled, count === 0);
+      }
     }
+  }
+});
+
+test('clearDirect runs the default mode and resetToStyle runs the all mode', async () => {
+  const { styleMenuActions } = await import(moduleURL);
+  for (const [id, all] of [['clearDirect', false], ['resetToStyle', true]]) {
+    const events = [];
+    const run = { Pr: { RStyle: 'Emphasis' },
+      Clear_TextFormatting(...args) { events.push(['clear', ...args]); this.Pr = {}; },
+      Set_RStyle(style) { events.push(['style', style]); this.Pr.RStyle = style; } };
+    const p = { Pr: { PStyle: 'Normal' }, TextPr: { Value: {} }, CheckRunContent(cb) { cb(run); } };
+    const { host } = nativeHost({ paragraphs: [p] });
+    host.AscCommon = { changestype_None: 0, changestype_2_ElementsArray_and_Type: 1, changestype_Paragraph_Properties: 2 };
+    host.AscDFH = { historydescription_Document_ClearFormatting: 3 };
+    Object.assign(host.Asc.editor.WordControl.m_oLogicDocument, {
+      Document_Is_SelectionLocked: () => false, StartAction() {}, CancelAction() {},
+      FinalizeAction: () => true, Recalculate() {}, UpdateInterface() {}
+    });
+    const action = styleMenuActions(host, { name: 'Emphasis', type: 'character' }).find(action => action.id === id);
+    assert.equal(action.disabled, false);
+    action.run();
+    assert.deepEqual(events, [['clear', null, all], ['style', 'Emphasis']]);
+    assert.deepEqual(run.Pr, { RStyle: 'Emphasis' });
   }
 });
