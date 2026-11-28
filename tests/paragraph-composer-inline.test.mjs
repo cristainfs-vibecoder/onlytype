@@ -78,20 +78,21 @@ test('several changing references finish native measurement before one paragraph
  assert.equal(f.api.stats(f.doc).plans,2,'thirty changed references require one replacement plan, not thirty');
 });
 
-function recalculateLocal(f, {sameBounds = true, editedLines = 1} = {}) {
+function recalculateLocal(f, {sameBounds = true, editedLines = 1, retry = false} = {}) {
  const source=fs.readFileSync('validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js','utf8');
  const start=source.indexOf('Paragraph.prototype.Recalculate_FastWholeParagraph = function');
  const end=source.indexOf('\nParagraph.prototype.',start+1);
- const context={AscCommon:{align_Justify:3},AscWord:{ParagraphComposer:f.api},recalcresult_NextElement:1,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
+ const context={AscCommon:{align_Justify:3},AscWord:{ParagraphComposer:f.api},recalcresult_NextElement:1,recalcresult_CurPage:4,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
  context.window=context;
  vm.runInNewContext(fs.readFileSync('extensions/paragraph-composer/last-line.js','utf8'),context);
  const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.Recalculate_FastWholeParagraph',context);
  const modes=[];
+ if(retry) context.AscWord.LastLineAdjustment.isRewinding=()=>modes.length===1;
  Object.assign(f.doc,{IsHdrFtr:()=>false,Check_AutoFit:()=>false,IsTrackRevisions:()=>false,FullRecalc:{Id:null}});
  Object.assign(f.p,{
   Pages:[{Bounds:{Compare:()=>sameBounds},StartLine:0}],Lines:[{Info:0}],
   SetIsRecalculated(){},GetEndInfo:()=>({Copy:()=>({}),IsEqual:()=>true}),
-  Recalculate_Page(page, start, isFast){modes.push(isFast);this.Lines=Array.from({length:editedLines},()=>({Info:0}));return 1;},GetAbsolutePage:()=>7
+  Recalculate_Page(page, start, isFast){modes.push(isFast);this.Lines=Array.from({length:editedLines},()=>({Info:0}));return retry&&modes.length===1?65540:1;},GetAbsolutePage:()=>7
  });
  return {pages:Array.from(fn.call(f.p)),modes};
 }
@@ -112,6 +113,11 @@ test('editing a plain composed paragraph with stable bounds only redraws its pag
 
 test('a composed paragraph that changes its bounds requires forward reflow',()=>{
  assert.deepEqual(recalculateLocal(composedFixture(),{sameBounds:false}),{pages:[],modes:[false]});
+});
+
+test('a bounded last-line search completes locally before native fast acceptance',()=>{
+ assert.deepEqual(recalculateLocal(composedFixture(),{retry:true}),{pages:[7],modes:[false,false]});
+ assert.deepEqual(recalculateLocal(composedFixture(),{retry:true,editedLines:2}),{pages:[],modes:[false,false]});
 });
 
 test('inline notes in composed paragraphs retain the document recalculation path',()=>{

@@ -1360,3 +1360,69 @@ Verificação desta revisão: os quatro achados tiveram reprodução antes da co
 **Largura de estilo de tabela ao vivo.** Ao mudar o estilo, o comando do Advanced já registrava `SetStyle` nas tabelas que usam o estilo ou seus derivados; o histórico recompilava as propriedades e chamava `Add_RecalcTableGrid`, mas `IsChangedTableGrid` recalcula a grade apenas com `RecalcInfo.TableGrid`, que só os setters de largura ligam. A grade antiga permanecia até reabrir. O hunk de `Table.js` em `extensions/style-editor/sdkjs.patch` acrescenta `private_UpdateTableGrid()` ao caso `TableStyle`/`TableLook` de `CTable.Refresh_RecalcData`, o mesmo padrão de `TableW`. Como esse caminho atende aplicação, desfazer, refazer e alterações remotas, nada mudou no plugin. SDK recompilado pelo build existente a partir das fontes do PR #39 (reprodução byte a byte de `da7cce43…` antes da mudança): `sdk-all.js` `c8d3753aad9774d937da354a86ffa13797428095ce830214b5fcf4722be24bcf`; `sdk-all-min.js` inalterado. A grade passa a aceitar esse SDK (`sdkTableStyleGrid`), como nas versões anteriores; sem isso, o `sync` da grade recusaria o motor atualizado. O manifesto também corrige o hash de proveniência de `../glyph-phase/install.mjs`, desatualizado desde `aad428d` (mudança só de caminhos), que impedia o build de regravá-lo.
 
 Verificação na instância de testes, com cópia do documento fornecido e ponte 4351: a simulação de instalação com o `prepareEngine` real implantou o SDK novo sozinha (8 s) e a segunda execução só conferiu (1,5 s); o documento abriu em Ajustar à página (47%, 59% ao ampliar a janela), mantendo a página inteira com o painel aberto; ao definir “À página” no estilo, as tabelas alargaram imediatamente; desfazer voltou à grade estreita, refazer alargou de novo; salvar e reabrir manteve o resultado, sem `tblW` direto nas tabelas.
+
+## Ajuste da última linha com qualquer conteúdo — 28/11/2026
+
+A medição usa passagens nativas do próprio parágrafo, sem cópias: a antiga lista de permissões recusava elementos válidos, `ParaField.Copy()` registrava campos mesmo sem histórico e aceitar só a contagem de linhas podia deixar um fragmento hifenizado sozinho. A redução continua aditiva ao espaçamento existente e só aceita exatamente uma linha a menos, sem criar fragmento isolado.
+
+Decisões positivas e negativas sobrevivem a recálculos não relacionados. Conteúdo, propriedades, perfil, `X`/`XLimit` das páginas com linhas e identidade/tamanho de `AscFonts.g_fonts_streams` invalidam a referência quando necessário; a geometria também é conferida durante a tentativa. A busca em andamento aceita `ShapeText` sem reiniciar se não houver mudança real de fontes. Divergências permitem até **oito novas buscas por parágrafo/recálculo**, depois espaçamento nativo até o próximo recálculo. O limite de uma busca falhou no desenho ancorado; a negociação nativa observada precisou de seis. A época não participa da validade normal da decisão.
+
+O cache numérico do compositor tem quota por **geração compartilhada do documento**: ao encontrar um plano com ajuste ativo e justificado, passa a 4 MiB/512 entradas e não encolhe quando um parágrafo OFF grava nele. Documentos somente OFF conservam 1 MiB/256; não há varredura para descobrir estilos. A regressão anterior de ≈500 ms/tecla/2.099 passagens vinha da invalidação por época, retornos globais e descarte recorrente de planos; os testes de documento misto agora cobrem a quota compartilhada.
+
+Tentativas locais conservam `Column` no documento e usam `CurPage` simples em contêineres, onde o bit significa `Footnotes`. Todas as páginas anteriores precisam estar vazias para tratar uma continuação como primeira página. Snapshots guardam apenas dados de layout, preservam invalidações/configuração atuais e solicitam nova medição se os runs restaurados forem incompatíveis. Os hooks da antiga cópia foram removidos. A limpeza reuniu o resumo da referência, retirou estado derivado/exportação sem uso, compartilhou a época de fontes e reutilizou helpers nativos; extrai texto só quando necessário e preserva propriedades/medições compatíveis. `Check_EmptyPages` não substitui a verificação de presença: o SDK considera páginas ausentes vazias. O código do hífen foi conservado porque `ParaInstrText.IsHyphen()` herda `false`. Contêineres internos que realmente têm linhas em mais de uma página permanecem excluídos: `CDocumentContent` não propaga `PrevPage`; a célula de 49 linhas comprovou esse limite. Corpo e controles em bloco no corpo usam o retorno nativo e continuam suportados entre páginas.
+
+| Conteúdo ou contexto | Resultado / limite |
+| --- | --- |
+| Texto simples; fontes/tamanhos mistos; negrito, itálico, versalete, caixa alta, sobrescrito/subscrito, espaçamento direto, destaque e cores | Suportados; propriedades preservadas e espaçamento aditivo conferido. |
+| Marcadores; listas numeradas e multinível | Suportados, com numeração nativa. |
+| `ParaHyperlink`; campo complexo `HYPERLINK` | Suportados. |
+| `ParaField`; `fldChar`/`instrText` de PAGE, NUMPAGES, DATE, REF, entrada de TOC/PAGEREF e SEQ | Suportados; sem registrar campos durante a medição. |
+| Referências de rodapé e de fim | Suportadas; identidade e quantidade das notas preservadas. |
+| Comentários, marcas/faixas; indicadores; faixas de permissão | Suportados, sem cópias das marcas. |
+| `CInlineLevelSdt`: texto simples/rico, lista, data e caixa de seleção | Suportados; controles nativos preservados. |
+| Imagens, formas e gráficos em linha | Suportados; dimensões continuam nativas. |
+| Desenhos ancorados sem contorno, com contorno na página e em outra posição | Suportados; decisão conferida após a paginação, com busca limitada à faixa configurada. |
+| Tabulações esquerda/centro/direita/decimal e preenchimentos | Suportados. |
+| Quebras de linha, página e coluna dentro do parágrafo | Suportadas; a quebra explícita é preservada. |
+| Espaço não separável; hífen não separável/opcional; símbolos, caracteres especiais e emoji | Suportados. |
+| Equação em linha (`ParaMath`) | Suportada; o motor preserva o objeto matemático. |
+| Inserções, exclusões exibidas, movimentos de revisão; modo de revisão ligado | Suportados. |
+| Parágrafo do corpo atravessando páginas | Suportado; amostra de três páginas. |
+| Recuo contextual após título; manter linhas/junto ao próximo; controle de viúvas | Suportados, sem suprimir as regras na medição. |
+| Capitular e quadro (`FramePr`) | Suportados. |
+| Célula, cabeçalho/rodapé, corpo de nota de rodapé/fim, caixa de texto/forma | Suportados com linhas em uma única página do contêiner; páginas iniciais vazias não contam. |
+| Controle de conteúdo em bloco no corpo, inclusive atravessando páginas | Suportado; retorno nativo encaminhado ao documento, amostra de três páginas. |
+| Parágrafo de outro contêiner interno atravessando páginas | Excluído pelo limite de retorno do paginador descrito acima; fica com espaçamento original. |
+| Seção com várias colunas ou medianiz; RTL e escritas complexas | Suportados. |
+| Parágrafo com quebra de seção | Suportado, incluindo o retorno `NextSection`. |
+| Parágrafo vazio/de uma linha | Admitido, sem ajuste: não há linha removível. |
+| Última linha só com fragmento hifenizado | Inicia a busca; “va.” passou de cinco para quatro linhas com 0,1 pt. Mantém o original se a faixa não permitir eliminar o fragmento. |
+
+
+Inventário confrontado com `word/Editor/Paragraph/RunContent/Types.js`; não há lista de permissões por tipo. Marcas internas permanecem no percurso nativo; tipos-base/Unknown, constantes legadas e tipos exclusivos de PDF/apresentações não são conteúdo autorável DOCX.
+
+SDK 10.0.0-169: **54797341ebb9e2e0a89e5f9a7abefc1a9c0aca745566b737dce2f9d1eff69fe1**; SDK comum inalterado `2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b`. Manifesto e única entrada da candidata na grade atualizados; build estrito e verificadores de integridade aprovados.
+
+Verificação em `localhost:4351`/8102: **189 testes focados, 44 de instaladores/grade e 67 casos reais aprovados**. Os 65 casos com solução perderam uma linha; vazio e fragmento sem solução ficaram nativos. Conferidos identidades, registros, formatação, histórico, quatro recálculos, zoom/rolagem, revisão, snapshots, edição, desfazer/refazer e salvar/reabrir (158 parágrafos preservados). Suíte completa: **1.245 aprovações e as mesmas sete falhas da base**, comparadas pelo nome; nenhuma nova. Regressões em `tests/last-line-style.test.mjs` e `tests/paragraph-composer*.test.mjs`. Produção preservada; sem commit ou promoção.
+
+**Desempenho final — 28/11/2026.** Base `ac1bebb`/SDK `c8d3753a…` contra candidata `54797341…`. Mesmos dois DOCX fictícios: 400 parágrafos justificados, Minion 3 12 pt, compositor, largura, redistribuição, óptico e hifenização ligados; ajuste de 3 palavras/0,1–0,3 pt ligado em A e desligado em B. Há 20 listas, 20 hyperlinks, 20 campos SEQ e 20 referências de notas. Elegíveis no corpo: **360 / 400**; efetivamente ajustados: **80 / 85** (base/candidata). A mantém 20 páginas; B, 22. Sete repetições novas por documento, aquecimento excluído, mesma metodologia e amostras históricas da base reutilizadas sem alteração. P90 por posto mais próximo: máximo das sete amostras; digitação é a média do tempo de recálculo nativo das oito teclas de cada repetição, nos mesmos parágrafos de 2–3 linhas.
+
+| Métrica — mediana / p90 | Base A, ligado | Candidata A, ligado | Base B, desligado | Candidata B, desligado |
+| --- | ---: | ---: | ---: | ---: |
+| Abertura até paginação completa (ms) | 2569,90 / 2880,90 | 3043,40 / 3097,80 | 2332,60 / 2800,00 | 2266,50 / 2304,50 |
+| Repaginação integral (ms) | 118,90 / 127,30 | 115,50 / 118,70 | 243,10 / 265,50 | 243,00 / 250,80 |
+| Passagens de layout por repaginação | 459 / 459 | 459 / 459 | 461 / 461 | 461 / 461 |
+| Retornos solicitados pelo ajuste | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Digitação pág. 1, altura estável (ms/tecla) | 4,85 / 5,45 | 4,53 / 4,70 | 2,05 / 2,15 | 2,10 / 2,14 |
+| Digitação pág. 10, altura estável (ms/tecla) | 4,01 / 4,10 | 3,53 / 3,60 | 2,28 / 2,54 | 2,23 / 2,46 |
+| Digitação pág. 20, altura estável (ms/tecla) | 4,19 / 5,24 | 2,58 / 2,63 | 1,64 / 1,91 | 1,62 / 1,86 |
+| Digitação pág. 1, ganha uma linha (ms/tecla) | 17,83 / 19,32 | 22,17 / 23,09 | 22,82 / 26,34 | 22,56 / 22,70 |
+| Digitação pág. 10, ganha uma linha (ms/tecla) | 12,61 / 13,11 | 14,65 / 14,76 | 9,55 / 9,74 | 9,42 / 9,59 |
+| Digitação pág. 20, ganha uma linha (ms/tecla) | 6,36 / 6,40 | 6,04 / 6,17 | 5,45 / 5,60 | 5,45 / 5,59 |
+| Long tasks na rolagem: quantidade; ms totais | 0 / 0; 0 / 0 | 0 / 0; 0 / 0 | 0 / 0; 0 / 0 | 0 / 0; 0 / 0 |
+
+ON: repaginação 0,97× da base na mediana; médias de oito teclas e seus p90 abaixo de 1,3×. A tecla isolada que cria a linha teve máximo de 1,33× na mediana. Frente à candidata anterior, repaginação 115,3 → 115,5 ms, abertura 3036,7 → 3043,4 ms e digitação estável na pág. 1 4,76 → 4,53 ms/tecla. OFF: repaginação mediana praticamente igual à base (243,0 contra 243,1 ms). Passagens idênticas; todas as edições incrementais coincidiram com o recálculo integral e o desfazer restaurou o texto.
+
+Limpeza: E1 (cache de 1 MiB/256 só para passagens estabilizadas) foi descartado: 183,3/177,4 ms de repaginação em duas repetições, com rotação de planos; o conjunto reutilizado ocupa 2,26 MiB/297 planos. E2 (sair do caminho rápido com busca pendente) ficou em ≈96 ms/tecla na pág. 1: oito teclas visitaram 401 parágrafos, contra um na versão mantida. E3 (gate apenas na página zero com preparação transferida) não concluiu a repaginação; as páginas iniciais vazias ainda precisam do shaping nativo. Nenhum experimento foi mantido.
+
+M1 Pro/8 CPUs/16 GiB, macOS 27.3, Node 26.7.0, Chromium headless 159.0.8154.6; um navegador/documento por vez, contexto novo na abertura, caches compartilhados aquecidos e contadores separados das medições de tempo. Base histórica reutilizada; sete amostras e esse layout não provam desempenho prolongado nem latência visual do WebKit. Rolagem a 100% sem tarefas ≥50 ms não mede FPS. SDK final recompilado, instalado e verificado somente na instância de testes.
