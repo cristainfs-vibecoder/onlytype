@@ -44,17 +44,6 @@ export function countStyleOccurrences(host, name) {
   return style ? collect(style).count : 0;
 }
 
-// Direct character formatting goes; character styles (runs and paragraph
-// mark), highlight and language stay, as in the native text reset.
-function clearParagraphText(paragraph) {
-  const kept = [];
-  paragraph.CheckRunContent(run => { if (run.Pr.RStyle !== undefined) kept.push([run, run.Pr.RStyle]); return false; });
-  const mark = paragraph.TextPr.Value.RStyle;
-  paragraph.Clear_TextFormatting(false);
-  for (const [run, id] of kept) run.Set_RStyle(id);
-  if (mark !== undefined) paragraph.TextPr.SetRStyle(mark);
-}
-
 function resetParagraph(paragraph, { styles, id }) {
   const numbering = paragraph.Pr.NumPr?.Copy();
   // Style_Add is the native style reset, but it keeps every direct property
@@ -70,7 +59,9 @@ function resetParagraph(paragraph, { styles, id }) {
     pr.NumPr = numbering;
     paragraph.SetDirectParaPr(pr);
   }
-  clearParagraphText(paragraph);
+  // Nothing may prevail over the style: character styles and highlight go
+  // too; only the language stays. Hyperlinks keep the native link style.
+  paragraph.Clear_TextFormatting(true);
 }
 
 export function clearStyleDirectFormatting(host, name) {
@@ -88,7 +79,7 @@ export function clearStyleDirectFormatting(host, name) {
     if (style.kind === 'paragraph') {
       for (const paragraph of found.paragraphs) resetParagraph(paragraph, style);
     } else {
-      for (const run of found.runs) { run.Clear_TextFormatting(null, false); run.Set_RStyle(style.id); }
+      for (const run of found.runs) { run.Clear_TextFormatting(null, true); run.Set_RStyle(style.id); }
       for (const paragraph of found.paragraphs) {
         if (paragraph.TextPr.Value.RStyle !== style.id) continue;
         paragraph.TextPr.Clear_Style();

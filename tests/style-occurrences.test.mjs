@@ -58,11 +58,13 @@ test('paragraph occurrences use the style id and include implicit default paragr
   assert.deepEqual(f.events, []);
 });
 
-test('paragraph reset restores direct numbering and each previous character style', () => {
+test('paragraph reset restores numbering but clears character styles and highlight without restoring them', () => {
   for (const defaultList of ['List', 'Target']) {
     const f = fixture({ defaultList });
     const first = f.run('first', 'Emphasis'), second = f.run('second', 'Strong'), plain = f.run('plain', undefined);
     const p = f.paragraph('numbered', 'Target', [first, second, plain], 'Mark emphasis');
+    first.Pr.HighLight = 'yellow';
+    p.TextPr.Value.HighLight = 'yellow';
     const next = f.paragraph('next', 'Target');
     const untouchedRun = f.run('untouched', 'Emphasis');
     const untouched = f.paragraph('other', 'Other', [untouchedRun]);
@@ -71,22 +73,22 @@ test('paragraph reset restores direct numbering and each previous character styl
     assert.equal(clearStyleDirectFormatting(f.host, 'Target'), 2);
     assert.deepEqual(p.Pr, { PStyle: 'Target', NumPr: { NumId: 17, Lvl: 2 } });
     assert.deepEqual(next.Pr, { PStyle: 'Target' });
-    assert.deepEqual(first.Pr, { RStyle: 'Emphasis' });
-    assert.deepEqual(second.Pr, { RStyle: 'Strong' });
+    assert.deepEqual(first.Pr, {});
+    assert.deepEqual(second.Pr, {});
     assert.deepEqual(plain.Pr, {});
-    assert.deepEqual(p.TextPr.Value, { RStyle: 'Mark emphasis' });
+    assert.deepEqual(p.TextPr.Value, {});
     assert.deepEqual(untouched.Pr, { PStyle: 'Other', Ind: 10 });
     assert.deepEqual(untouchedRun.Pr, { RStyle: 'Emphasis', Bold: true });
     assert.deepEqual(f.events.filter(event => event[1] === 'style'), [
       ['numbered', 'style', 'Normal'], ['numbered', 'style', 'Target', true],
-      ['first', 'style', 'Emphasis'], ['second', 'style', 'Strong'],
       ['next', 'style', 'Normal'], ['next', 'style', 'Target', true]
     ]);
     assert.deepEqual(f.events.filter(event => ['copy', 'direct'].includes(event[1])), [
       ['numbered', 'copy', true], ['numbered', 'direct', p.Pr]
     ]);
-    assert.deepEqual(f.events.filter(event => event[1] === 'clear'), [['numbered', 'clear', false], ['next', 'clear', false]]);
-    assert.deepEqual(f.events.filter(event => event[1] === 'mark style'), [['numbered', 'mark style', 'Mark emphasis']]);
+    assert.deepEqual(f.events.filter(event => event[1] === 'clear'), [['numbered', 'clear', true], ['next', 'clear', true]]);
+    assert.deepEqual(f.events.filter(event => ['first', 'second', 'plain'].includes(event[0]) && event[1] === 'style'), []);
+    assert.deepEqual(f.events.filter(event => event[1] === 'mark style'), []);
     assert.deepEqual(f.events.filter(event => ['start', 'cancel', 'recalc', 'interface', 'end'].includes(event[0])), [
       ['start', f.host.AscDFH.historydescription_Document_ClearFormatting], ['recalc'], ['interface'], ['end']
     ]);
@@ -139,11 +141,12 @@ test('character occurrences count continuous stretches and restart at paragraph 
   }
 });
 
-test('character reset clears every matching run and reapplies its style without touching other runs', () => {
+test('character reset clears matching runs including highlight and reapplies their style without touching other runs', () => {
   const f = fixture({ type: 4 });
   const first = f.run('first', 'Target'), adjacent = f.run('adjacent', 'Target');
   const other = f.run('other', 'Other'), last = f.run('last', 'Target'), plain = f.run('plain', undefined);
   const p = f.paragraph('p', 'Other', [first, adjacent, other, last, plain]);
+  first.Pr.HighLight = 'yellow';
   assert.equal(clearStyleDirectFormatting(f.host, 'Target'), 2);
   for (const run of [first, adjacent, last]) assert.deepEqual(run.Pr, { RStyle: 'Target' });
   assert.deepEqual(other.Pr, { RStyle: 'Other', Bold: true });
@@ -151,9 +154,9 @@ test('character reset clears every matching run and reapplies its style without 
   assert.deepEqual(p.Pr, { PStyle: 'Other', Ind: 10 });
   assert.deepEqual(f.events, [
     ['start', f.host.AscDFH.historydescription_Document_ClearFormatting],
-    ['first', 'clear', null, false], ['first', 'style', 'Target'],
-    ['adjacent', 'clear', null, false], ['adjacent', 'style', 'Target'],
-    ['last', 'clear', null, false], ['last', 'style', 'Target'], ['recalc'], ['interface'], ['end']
+    ['first', 'clear', null, true], ['first', 'style', 'Target'],
+    ['adjacent', 'clear', null, true], ['adjacent', 'style', 'Target'],
+    ['last', 'clear', null, true], ['last', 'style', 'Target'], ['recalc'], ['interface'], ['end']
   ]);
 });
 
@@ -186,8 +189,8 @@ test('character reset clears matching paragraph marks, including mark-only parag
   assert.deepEqual(unrelated.TextPr.Value, { RStyle: 'Other', Bold: true });
   assert.deepEqual(f.events, [
     ['start', f.host.AscDFH.historydescription_Document_ClearFormatting],
-    ['run', 'clear', null, false], ['run', 'style', 'Target'],
-    ['second run', 'clear', null, false], ['second run', 'style', 'Target'],
+    ['run', 'clear', null, true], ['run', 'style', 'Target'],
+    ['second run', 'clear', null, true], ['second run', 'style', 'Target'],
     ['run and mark', 'mark clear'], ['run and mark', 'mark style', 'Target'],
     ['mark only', 'mark clear'], ['mark only', 'mark style', 'Target'], ['recalc'], ['interface'], ['end']
   ]);
