@@ -248,7 +248,7 @@
         var state = documentState(doc);
         state.reasons[key] = (state.reasons[key] || 0) + 1;
     }
-    function eligible(paragraph, pr, profile, optical) {
+    function eligible(paragraph, pr, profile, optical, nativeLayout) {
         var doc = paragraph.GetLogicDocument();
         if (!doc || (!(profile ? profile.enabled : pr.ParagraphComposer===true) && !(optical ? optical.enabled : opticalIntensity(pr))) || paragraph.Parent !== doc
             || paragraph.GetTopDocumentContent() !== doc || paragraph.IsTableCellContent()
@@ -260,7 +260,7 @@
         // A wrapping anchor elsewhere can affect this paragraph. Until variable
         // bands are supported, retain the native layout for such documents.
         var drawings = doc.DrawingObjects && doc.DrawingObjects.drawingObjects;
-        if (drawings && drawings.some(function(d){ return d.Use_TextWrap && d.Use_TextWrap(); })) return false;
+        if (!nativeLayout && drawings && drawings.some(function(d){ return d.Use_TextWrap && d.Use_TextWrap(); })) return false;
         return true;
     }
     function invalidate(paragraph) { var had = paragraphs.has(paragraph); paragraphs.delete(paragraph); return had; }
@@ -504,7 +504,7 @@
             }
         });
     }
-    function canRecalculateSinglePage(paragraph) {
+    function canRecalculateSinglePage(paragraph, nativeLayout) {
         var doc = paragraph.Parent;
         if (paragraph.Pages.length !== 1 || paragraph.Pages[0].StartLine !== 0 || !paragraph.Lines.length
             || doc.FullRecalc.Id !== null || doc.IsTrackRevisions()) return false;
@@ -513,7 +513,10 @@
             if (path || run.GetReviewType() !== reviewtype_Common || run.HavePrChange()) return false;
             for (var i = 0; i < run.Content.length; ++i) {
                 var item = run.Content[i];
-                if (item.Type !== para_Text && item.Type !== para_Space && item.Type !== para_End) return false;
+                // Native trials support inline drawings; owned floating objects
+                // still require document-level flow negotiation.
+                if (item.Type !== para_Text && item.Type !== para_Space && item.Type !== para_End
+                    && !(nativeLayout && item.Type === para_Drawing && item.Is_Inline())) return false;
                 if (item.Type === para_Text && (item.getBidiType() & AscBidi.FLAG.RTL)) return false;
             }
         });

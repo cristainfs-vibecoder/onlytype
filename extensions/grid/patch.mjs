@@ -29,7 +29,7 @@ export const hashes = {
   sdkTableStyleWidth: '965cfc174faa64af321a2a528e8733447050a8b6915125a2535de7d91ca9f6ff',
   sdkTableStylePages: 'da7cce43d09e73ed8e498256d9f8b6c071f224dff965b3c3223784cb48c96049',
   sdkTableStyleGrid: 'c8d3753aad9774d937da354a86ffa13797428095ce830214b5fcf4722be24bcf',
-  sdkLastLineContent: '54797341ebb9e2e0a89e5f9a7abefc1a9c0aca745566b737dce2f9d1eff69fe1',
+  sdkLastLineContent: 'a68f6db05cafaee966d0dc098720873b722bde6e0eb61c859aa5a0a27b4bbb74',
   sdkMinLastLineAdjustment: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
   sdkFontFeaturesPrevious: '68b55c42511b9b6c10fc55a4aec72ce4eedec0c75730d61a864a3876e170d072',
   sdkFontFeatures: '569f70364f7e6592ab6f8b5b1c9189f35a63433175a00612e36ab924b4a7a13a',

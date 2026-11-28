@@ -135,8 +135,8 @@
 +	var composed = AscWord.ParagraphComposer.active(this);
 +	var paraPr = this.Get_CompiledPr2(false).ParaPr;
 +	var needsFullLayout = composed || AscWord.LastLineAdjustment.needsWholeParagraph(this, paraPr);
-+	if (needsFullLayout && (!composed && !AscWord.ParagraphComposer.eligible(this, paraPr, {enabled: true})
-+		|| !AscWord.ParagraphComposer.canRecalculateSinglePage(this))) return [];
++	if (needsFullLayout && (!composed && !AscWord.ParagraphComposer.eligible(this, paraPr, {enabled: true}, null, true)
++		|| !AscWord.ParagraphComposer.canRecalculateSinglePage(this, !composed))) return [];
      if (this.Pages.length <= 0 || undefined === this.Parent)
          return [];
  

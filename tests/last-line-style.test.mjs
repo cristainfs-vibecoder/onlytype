@@ -62,6 +62,7 @@ function nativeLayout({ profile = on, result, pr = {}, content = [] } = {}) {
     const tenth = engine.reduction(p);
     passes.push(tenth);
     current = result ? result(tenth) : { lines: tenth ? 2 : 3, words: 1, fragment: false };
+    p.Lines = Array.from({length: current.lines}, () => ({Ranges: current.ranges || [{X: 0, XEnd: 100}]}));
     p.RecalcInfo.ShapeText = false;
     return engine.finish(p, continuing);
   }
@@ -372,6 +373,69 @@ test('changed geometry cannot retain an unnecessary reduction against a stale ba
   widened = true; f.p.Pages[0].XLimit = 150;
   assert.equal(f.layout(), 0);
   assert.equal(engine.save(f.p).baseline.lines, 2);
+});
+
+test('a moved external wrap remeasures the baseline even when page bounds and adjusted line count stay equal', () => {
+  for (const ranges of [[{X: 20, XEnd: 100}], [{X: 0, XEnd: 80}], [{X: 0, XEnd: 40}, {X: 60, XEnd: 100}]]) {
+    let moved = false;
+    const f = nativeLayout({result: tenth => ({lines: moved || tenth ? 2 : 3, words: moved ? 4 : 1,
+      ranges: moved ? [{X: 0, XEnd: 100}] : ranges})});
+    f.p.Pages[0].X = 0; f.p.Pages[0].XLimit = 100;
+    assert.equal(f.layout(), 1);
+    assert.equal(f.pass(), false, 'unchanged ranges reuse the accepted reduction');
+    const snapshot = engine.save(f.p);
+    engine.load(f.p, snapshot);
+    moved = true;
+    assert.equal(f.layout(), 0, 'native layout now has two lines without any reduction');
+    assert.equal(engine.save(f.p).baseline.lines, 2);
+    assert.deepEqual(f.passes, [0, 1, 1, 1, 0]);
+  }
+});
+
+test('switching active header snapshots remeasures runs before replacing the measured tenth', () => {
+  let adjusted = false;
+  const f = nativeLayout({result: tenth => ({lines: adjusted && tenth === 3 ? 2 : 3, words: adjusted ? 1 : 4})});
+  f.layout();
+  const native = engine.save(f.p);
+  adjusted = true; engine.invalidate(f.p); f.layout();
+  const reduced = engine.save(f.p);
+  assert.equal(reduced.measuredTenth, 3);
+  let before = f.measurements();
+  engine.load(f.p, native);
+  assert.equal(engine.reduction(f.p), 0);
+  assert.equal(f.measurements(), before + 1);
+  before = f.measurements();
+  engine.load(f.p, reduced);
+  assert.equal(engine.reduction(f.p), 3);
+  assert.equal(f.measurements(), before + 1);
+});
+
+test('an inactive snapshot restore remeasures currently reduced runs even when the snapshot was native', () => {
+  const f = nativeLayout();
+  const native = engine.save(f.p);
+  f.layout();
+  f.properties.Jc = 0;
+  const before = f.measurements();
+  engine.load(f.p, native);
+  assert.equal(engine.reduction(f.p), 0);
+  assert.equal(f.measurements(), before + 1);
+});
+
+test('detached paragraphs never rewind without a logic document', () => {
+  for (const accepted of [false, true]) {
+    const f = nativeLayout();
+    if (accepted) f.layout(); else f.pass();
+    f.p.GetLogicDocument = () => null;
+    f.p.Parent = {GetDocumentContentForRecalcInfo: () => null};
+    assert.equal(engine.restartPage(f.p, 1), false);
+  }
+});
+
+test('finishing a detached paragraph returns false without reading the recalc id', () => {
+  const f = nativeLayout(); f.layout();
+  f.p.GetLogicDocument = () => null;
+  assert.equal(engine.finish(f.p, false), false);
+  assert.equal(engine.finish(f.p, true), false);
 });
 
 test('a width change during a candidate also requires a fresh native baseline', () => {
