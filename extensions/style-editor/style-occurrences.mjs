@@ -44,7 +44,7 @@ export function countStyleOccurrences(host, name) {
   return style ? collect(style).count : 0;
 }
 
-function resetParagraph(paragraph, { styles, id }) {
+function resetParagraph(paragraph, { styles, id }, all) {
   const numbering = paragraph.Pr.NumPr?.Copy();
   // Style_Add is the native style reset, but it keeps every direct property
   // for the default list style. Resetting through the default paragraph style
@@ -59,12 +59,24 @@ function resetParagraph(paragraph, { styles, id }) {
     pr.NumPr = numbering;
     paragraph.SetDirectParaPr(pr);
   }
-  // Nothing may prevail over the style: character styles and highlight go
-  // too; only the language stays. Hyperlinks keep the native link style.
-  paragraph.Clear_TextFormatting(true);
+  clearParagraphText(paragraph, all);
 }
 
-export function clearStyleDirectFormatting(host, name) {
+// Direct formatting goes and, as in Word, character styles (runs and the
+// paragraph mark) and highlight stay. With `all`, nothing prevails over the
+// style except the language and the native hyperlink look.
+function clearParagraphText(paragraph, all) {
+  if (all) { paragraph.Clear_TextFormatting(true); return; }
+  const kept = [];
+  paragraph.CheckRunContent(run => { if (run.Pr.RStyle !== undefined) kept.push([run, run.Pr.RStyle]); return false; });
+  const mark = paragraph.TextPr.Value.RStyle;
+  paragraph.Clear_TextFormatting(false);
+  for (const [run, id] of kept) run.Set_RStyle(id);
+  if (mark !== undefined) paragraph.TextPr.SetRStyle(mark);
+}
+
+// `all` also removes character styles and highlight applied over the style.
+export function clearStyleDirectFormatting(host, name, { all = false } = {}) {
   const style = target(host, name);
   if (!style) return 0;
   const { document } = style;
@@ -77,9 +89,9 @@ export function clearStyleDirectFormatting(host, name) {
   document.StartAction(host.AscDFH.historydescription_Document_ClearFormatting);
   try {
     if (style.kind === 'paragraph') {
-      for (const paragraph of found.paragraphs) resetParagraph(paragraph, style);
+      for (const paragraph of found.paragraphs) resetParagraph(paragraph, style, all);
     } else {
-      for (const run of found.runs) { run.Clear_TextFormatting(null, true); run.Set_RStyle(style.id); }
+      for (const run of found.runs) { run.Clear_TextFormatting(null, all); run.Set_RStyle(style.id); }
       for (const paragraph of found.paragraphs) {
         if (paragraph.TextPr.Value.RStyle !== style.id) continue;
         paragraph.TextPr.Clear_Style();

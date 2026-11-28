@@ -18,8 +18,9 @@ function fixture({ type = 1, canEdit = true, locked = false, defaultList = 'List
     AscWord: { styletype_Paragraph: 1, styletype_Character: 4 },
     AscCommon: { changestype_None: 0, changestype_2_ElementsArray_and_Type: 1, changestype_Paragraph_Properties: 2 },
     AscDFH: { historydescription_Document_ClearFormatting: 3 } };
+  const clearedTextPr = (pr, all) => all || pr.HighLight === undefined ? {} : { HighLight: pr.HighLight };
   const run = (name, style) => ({ Pr: { RStyle: style, Bold: true },
-    Clear_TextFormatting(...args) { events.push([name, 'clear', ...args]); this.Pr = {}; },
+    Clear_TextFormatting(...args) { events.push([name, 'clear', ...args]); this.Pr = clearedTextPr(this.Pr, args[1]); },
     Set_RStyle(id) { events.push([name, 'style', id]); this.Pr.RStyle = id; } });
   const paragraph = (name, style, runs = [], mark) => {
     const makePr = value => Object.defineProperty(value, 'Copy', { value(all) {
@@ -36,7 +37,7 @@ function fixture({ type = 1, canEdit = true, locked = false, defaultList = 'List
         else this.Pr = makePr({ PStyle: id });
       },
       SetDirectParaPr(pr) { events.push([name, 'direct', pr]); this.Pr = pr; },
-      Clear_TextFormatting(...args) { events.push([name, 'clear', ...args]); for (const item of runs) item.Pr = {}; this.TextPr.Value = {}; } };
+      Clear_TextFormatting(...args) { events.push([name, 'clear', ...args]); for (const item of runs) item.Pr = clearedTextPr(item.Pr, args[0]); this.TextPr.Value = clearedTextPr(this.TextPr.Value, args[0]); } };
     paragraphs.push(p);
     return p;
   };
@@ -58,64 +59,70 @@ test('paragraph occurrences use the style id and include implicit default paragr
   assert.deepEqual(f.events, []);
 });
 
-test('paragraph reset restores numbering but clears character styles and highlight without restoring them', () => {
-  for (const defaultList of ['List', 'Target']) {
-    const f = fixture({ defaultList });
-    const first = f.run('first', 'Emphasis'), second = f.run('second', 'Strong'), plain = f.run('plain', undefined);
-    const p = f.paragraph('numbered', 'Target', [first, second, plain], 'Mark emphasis');
-    first.Pr.HighLight = 'yellow';
-    p.TextPr.Value.HighLight = 'yellow';
-    const next = f.paragraph('next', 'Target');
-    const untouchedRun = f.run('untouched', 'Emphasis');
-    const untouched = f.paragraph('other', 'Other', [untouchedRun]);
-    p.Pr.NumPr = { NumId: 17, Lvl: 2, Copy() { f.events.push(['copy']); return { NumId: this.NumId, Lvl: this.Lvl }; } };
-    f.paragraphs.push(p);
-    assert.equal(clearStyleDirectFormatting(f.host, 'Target'), 2);
-    assert.deepEqual(p.Pr, { PStyle: 'Target', NumPr: { NumId: 17, Lvl: 2 } });
-    assert.deepEqual(next.Pr, { PStyle: 'Target' });
-    assert.deepEqual(first.Pr, {});
-    assert.deepEqual(second.Pr, {});
-    assert.deepEqual(plain.Pr, {});
-    assert.deepEqual(p.TextPr.Value, {});
-    assert.deepEqual(untouched.Pr, { PStyle: 'Other', Ind: 10 });
-    assert.deepEqual(untouchedRun.Pr, { RStyle: 'Emphasis', Bold: true });
-    assert.deepEqual(f.events.filter(event => event[1] === 'style'), [
-      ['numbered', 'style', 'Normal'], ['numbered', 'style', 'Target', true],
-      ['next', 'style', 'Normal'], ['next', 'style', 'Target', true]
-    ]);
-    assert.deepEqual(f.events.filter(event => ['copy', 'direct'].includes(event[1])), [
-      ['numbered', 'copy', true], ['numbered', 'direct', p.Pr]
-    ]);
-    assert.deepEqual(f.events.filter(event => event[1] === 'clear'), [['numbered', 'clear', true], ['next', 'clear', true]]);
-    assert.deepEqual(f.events.filter(event => ['first', 'second', 'plain'].includes(event[0]) && event[1] === 'style'), []);
-    assert.deepEqual(f.events.filter(event => event[1] === 'mark style'), []);
-    assert.deepEqual(f.events.filter(event => ['start', 'cancel', 'recalc', 'interface', 'end'].includes(event[0])), [
-      ['start', f.host.AscDFH.historydescription_Document_ClearFormatting], ['recalc'], ['interface'], ['end']
-    ]);
-    assert.equal(f.events[0][0], 'start');
-    assert.equal(f.events.at(-1)[0], 'end');
-  }
-});
+for (const options of [undefined, { all: false }, { all: true }]) {
+  test(`paragraph reset restores numbering and handles character styles and highlight according to the mode (${options === undefined ? 'default' : `all=${options.all}`})`, () => {
+    const all = options?.all === true;
+    for (const defaultList of ['List', 'Target']) {
+      const f = fixture({ defaultList });
+      const first = f.run('first', 'Emphasis'), second = f.run('second', 'Strong'), plain = f.run('plain', undefined);
+      const p = f.paragraph('numbered', 'Target', [first, second, plain], 'Mark emphasis');
+      first.Pr.HighLight = 'yellow';
+      p.TextPr.Value.HighLight = 'yellow';
+      const next = f.paragraph('next', 'Target');
+      const untouchedRun = f.run('untouched', 'Emphasis');
+      const untouched = f.paragraph('other', 'Other', [untouchedRun]);
+      p.Pr.NumPr = { NumId: 17, Lvl: 2, Copy() { f.events.push(['copy']); return { NumId: this.NumId, Lvl: this.Lvl }; } };
+      f.paragraphs.push(p);
+      assert.equal(clearStyleDirectFormatting(f.host, 'Target', options), 2);
+      assert.deepEqual(p.Pr, { PStyle: 'Target', NumPr: { NumId: 17, Lvl: 2 } });
+      assert.deepEqual(next.Pr, { PStyle: 'Target' });
+      assert.deepEqual(first.Pr, all ? {} : { HighLight: 'yellow', RStyle: 'Emphasis' });
+      assert.deepEqual(second.Pr, all ? {} : { RStyle: 'Strong' });
+      assert.deepEqual(plain.Pr, {});
+      assert.deepEqual(p.TextPr.Value, all ? {} : { HighLight: 'yellow', RStyle: 'Mark emphasis' });
+      assert.deepEqual(untouched.Pr, { PStyle: 'Other', Ind: 10 });
+      assert.deepEqual(untouchedRun.Pr, { RStyle: 'Emphasis', Bold: true });
+      assert.deepEqual(f.events.filter(event => event[1] === 'style'), [
+        ['numbered', 'style', 'Normal'], ['numbered', 'style', 'Target', true],
+        ...(!all ? [['first', 'style', 'Emphasis'], ['second', 'style', 'Strong']] : []),
+        ['next', 'style', 'Normal'], ['next', 'style', 'Target', true]
+      ]);
+      assert.deepEqual(f.events.filter(event => ['copy', 'direct'].includes(event[1])), [
+        ['numbered', 'copy', true], ['numbered', 'direct', p.Pr]
+      ]);
+      assert.deepEqual(f.events.filter(event => event[1] === 'clear'), [['numbered', 'clear', all], ['next', 'clear', all]]);
+      assert.deepEqual(f.events.filter(event => ['first', 'second', 'plain'].includes(event[0]) && event[1] === 'style'), all ? [] : [['first', 'style', 'Emphasis'], ['second', 'style', 'Strong']]);
+      assert.deepEqual(f.events.filter(event => event[1] === 'mark style'), all ? [] : [['numbered', 'mark style', 'Mark emphasis']]);
+      assert.deepEqual(f.events.filter(event => ['start', 'cancel', 'recalc', 'interface', 'end'].includes(event[0])), [
+        ['start', f.host.AscDFH.historydescription_Document_ClearFormatting], ['recalc'], ['interface'], ['end']
+      ]);
+      assert.equal(f.events[0][0], 'start');
+      assert.equal(f.events.at(-1)[0], 'end');
+    }
+  });
+}
 
-test('numbering restoration copies reset paragraph properties and retains a level-only override', () => {
-  for (const defaultList of ['List', 'Target']) {
-    const f = fixture({ defaultList });
-    const p = f.paragraph('level only', 'Target');
-    const numbering = { NumId: undefined, Lvl: 2 };
-    p.Pr.NumPr = { ...numbering, Copy() { f.events.push(['numbering copy']); return { ...numbering }; } };
-    const original = p.Pr;
-    assert.equal(clearStyleDirectFormatting(f.host, 'Target'), 1);
-    assert.notEqual(p.Pr, original);
-    assert.notEqual(p.Pr.NumPr, original.NumPr);
-    assert.deepEqual(p.Pr, { PStyle: 'Target', NumPr: numbering });
-    assert.deepEqual(f.events.filter(event => event[1] === 'style'), [
-      ['level only', 'style', 'Normal'], ['level only', 'style', 'Target', true]
-    ]);
-    assert.deepEqual(f.events.filter(event => ['copy', 'direct'].includes(event[1])), [
-      ['level only', 'copy', true], ['level only', 'direct', p.Pr]
-    ]);
-  }
-});
+for (const options of [undefined, { all: false }, { all: true }]) {
+  test(`numbering restoration copies reset paragraph properties and retains a level-only override (${options === undefined ? 'default' : `all=${options.all}`})`, () => {
+    for (const defaultList of ['List', 'Target']) {
+      const f = fixture({ defaultList });
+      const p = f.paragraph('level only', 'Target');
+      const numbering = { NumId: undefined, Lvl: 2 };
+      p.Pr.NumPr = { ...numbering, Copy() { f.events.push(['numbering copy']); return { ...numbering }; } };
+      const original = p.Pr;
+      assert.equal(clearStyleDirectFormatting(f.host, 'Target', options), 1);
+      assert.notEqual(p.Pr, original);
+      assert.notEqual(p.Pr.NumPr, original.NumPr);
+      assert.deepEqual(p.Pr, { PStyle: 'Target', NumPr: numbering });
+      assert.deepEqual(f.events.filter(event => event[1] === 'style'), [
+        ['level only', 'style', 'Normal'], ['level only', 'style', 'Target', true]
+      ]);
+      assert.deepEqual(f.events.filter(event => ['copy', 'direct'].includes(event[1])), [
+        ['level only', 'copy', true], ['level only', 'direct', p.Pr]
+      ]);
+    }
+  });
+}
 
 test('clearing the default paragraph style resets explicit and implicit occurrences', () => {
   const f = fixture();
@@ -141,24 +148,28 @@ test('character occurrences count continuous stretches and restart at paragraph 
   }
 });
 
-test('character reset clears matching runs including highlight and reapplies their style without touching other runs', () => {
-  const f = fixture({ type: 4 });
-  const first = f.run('first', 'Target'), adjacent = f.run('adjacent', 'Target');
-  const other = f.run('other', 'Other'), last = f.run('last', 'Target'), plain = f.run('plain', undefined);
-  const p = f.paragraph('p', 'Other', [first, adjacent, other, last, plain]);
-  first.Pr.HighLight = 'yellow';
-  assert.equal(clearStyleDirectFormatting(f.host, 'Target'), 2);
-  for (const run of [first, adjacent, last]) assert.deepEqual(run.Pr, { RStyle: 'Target' });
-  assert.deepEqual(other.Pr, { RStyle: 'Other', Bold: true });
-  assert.deepEqual(plain.Pr, { RStyle: undefined, Bold: true });
-  assert.deepEqual(p.Pr, { PStyle: 'Other', Ind: 10 });
-  assert.deepEqual(f.events, [
-    ['start', f.host.AscDFH.historydescription_Document_ClearFormatting],
-    ['first', 'clear', null, true], ['first', 'style', 'Target'],
-    ['adjacent', 'clear', null, true], ['adjacent', 'style', 'Target'],
-    ['last', 'clear', null, true], ['last', 'style', 'Target'], ['recalc'], ['interface'], ['end']
-  ]);
-});
+for (const options of [undefined, { all: false }, { all: true }]) {
+  test(`character reset handles highlight according to the mode and reapplies its style without touching other runs (${options === undefined ? 'default' : `all=${options.all}`})`, () => {
+    const all = options?.all === true;
+    const f = fixture({ type: 4 });
+    const first = f.run('first', 'Target'), adjacent = f.run('adjacent', 'Target');
+    const other = f.run('other', 'Other'), last = f.run('last', 'Target'), plain = f.run('plain', undefined);
+    const p = f.paragraph('p', 'Other', [first, adjacent, other, last, plain]);
+    first.Pr.HighLight = 'yellow';
+    assert.equal(clearStyleDirectFormatting(f.host, 'Target', options), 2);
+    assert.deepEqual(first.Pr, all ? { RStyle: 'Target' } : { HighLight: 'yellow', RStyle: 'Target' });
+    for (const run of [adjacent, last]) assert.deepEqual(run.Pr, { RStyle: 'Target' });
+    assert.deepEqual(other.Pr, { RStyle: 'Other', Bold: true });
+    assert.deepEqual(plain.Pr, { RStyle: undefined, Bold: true });
+    assert.deepEqual(p.Pr, { PStyle: 'Other', Ind: 10 });
+    assert.deepEqual(f.events, [
+      ['start', f.host.AscDFH.historydescription_Document_ClearFormatting],
+      ['first', 'clear', null, all], ['first', 'style', 'Target'],
+      ['adjacent', 'clear', null, all], ['adjacent', 'style', 'Target'],
+      ['last', 'clear', null, all], ['last', 'style', 'Target'], ['recalc'], ['interface'], ['end']
+    ]);
+  });
+}
 
 test('permissions, missing styles, unsupported types and zero occurrences create no action', () => {
   for (const [options, name] of [[{ canEdit: false }, 'Target'], [{}, 'missing'], [{ type: 2 }, 'Target'], [{ type: 3 }, 'Target'], [{}, 'Other']]) {
@@ -170,31 +181,34 @@ test('permissions, missing styles, unsupported types and zero occurrences create
   }
 });
 
-test('character reset clears matching paragraph marks, including mark-only paragraphs, without raising the count', () => {
-  const f = fixture({ type: 4 });
-  const p = f.paragraph('run and mark', 'Other', [f.run('run', 'Target')], 'Target');
-  const markOnly = f.paragraph('mark only', 'Other', [f.run('other run', 'Other')], 'Target');
-  const otherMark = f.paragraph('other mark', 'Other', [f.run('second run', 'Target')], 'Other');
-  const unrelated = f.paragraph('unrelated', 'Other', [], 'Other');
-  const locks = [];
-  f.doc.Document_Is_SelectionLocked = (...args) => { locks.push(args); return false; };
-  assert.equal(countStyleOccurrences(f.host, 'Target'), 2);
-  assert.equal(clearStyleDirectFormatting(f.host, 'Target'), 2);
-  assert.deepEqual(locks, [[f.host.AscCommon.changestype_None, {
-    Type: f.host.AscCommon.changestype_2_ElementsArray_and_Type, Elements: [p, markOnly, otherMark], CheckType: f.host.AscCommon.changestype_Paragraph_Properties
-  }]]);
-  assert.deepEqual(p.TextPr.Value, { RStyle: 'Target' });
-  assert.deepEqual(markOnly.TextPr.Value, { RStyle: 'Target' });
-  assert.deepEqual(otherMark.TextPr.Value, { RStyle: 'Other', Bold: true });
-  assert.deepEqual(unrelated.TextPr.Value, { RStyle: 'Other', Bold: true });
-  assert.deepEqual(f.events, [
-    ['start', f.host.AscDFH.historydescription_Document_ClearFormatting],
-    ['run', 'clear', null, true], ['run', 'style', 'Target'],
-    ['second run', 'clear', null, true], ['second run', 'style', 'Target'],
-    ['run and mark', 'mark clear'], ['run and mark', 'mark style', 'Target'],
-    ['mark only', 'mark clear'], ['mark only', 'mark style', 'Target'], ['recalc'], ['interface'], ['end']
-  ]);
-});
+for (const options of [undefined, { all: false }, { all: true }]) {
+  test(`character reset clears matching paragraph marks, including mark-only paragraphs, without raising the count (${options === undefined ? 'default' : `all=${options.all}`})`, () => {
+    const all = options?.all === true;
+    const f = fixture({ type: 4 });
+    const p = f.paragraph('run and mark', 'Other', [f.run('run', 'Target')], 'Target');
+    const markOnly = f.paragraph('mark only', 'Other', [f.run('other run', 'Other')], 'Target');
+    const otherMark = f.paragraph('other mark', 'Other', [f.run('second run', 'Target')], 'Other');
+    const unrelated = f.paragraph('unrelated', 'Other', [], 'Other');
+    const locks = [];
+    f.doc.Document_Is_SelectionLocked = (...args) => { locks.push(args); return false; };
+    assert.equal(countStyleOccurrences(f.host, 'Target'), 2);
+    assert.equal(clearStyleDirectFormatting(f.host, 'Target', options), 2);
+    assert.deepEqual(locks, [[f.host.AscCommon.changestype_None, {
+      Type: f.host.AscCommon.changestype_2_ElementsArray_and_Type, Elements: [p, markOnly, otherMark], CheckType: f.host.AscCommon.changestype_Paragraph_Properties
+    }]]);
+    assert.deepEqual(p.TextPr.Value, { RStyle: 'Target' });
+    assert.deepEqual(markOnly.TextPr.Value, { RStyle: 'Target' });
+    assert.deepEqual(otherMark.TextPr.Value, { RStyle: 'Other', Bold: true });
+    assert.deepEqual(unrelated.TextPr.Value, { RStyle: 'Other', Bold: true });
+    assert.deepEqual(f.events, [
+      ['start', f.host.AscDFH.historydescription_Document_ClearFormatting],
+      ['run', 'clear', null, all], ['run', 'style', 'Target'],
+      ['second run', 'clear', null, all], ['second run', 'style', 'Target'],
+      ['run and mark', 'mark clear'], ['run and mark', 'mark style', 'Target'],
+      ['mark only', 'mark clear'], ['mark only', 'mark style', 'Target'], ['recalc'], ['interface'], ['end']
+    ]);
+  });
+}
 
 test('a character style on paragraph marks alone has zero occurrences and creates no action', () => {
   const f = fixture({ type: 4 });
