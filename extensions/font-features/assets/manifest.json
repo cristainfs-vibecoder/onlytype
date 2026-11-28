@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "e14881c027c56ee0651140232fc12eb264adaa59103d4723dee456103b325046",
+  "revision": "f8560b0ab2337120b0a2368dc32326d701402c47d54d6e0c2aff5073fc60fa21",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -51,10 +51,11 @@
     "../wheel-zoom/patch.mjs": "5b5f98c53768fd97bec675e91078fd60599b0e2c49078009a3211de3832bb1f7",
     "../wheel-zoom/assets.mjs": "ee781baa2714eaf876b845d7290a335f24b50d2a254cc108c2766981767c4f5a",
     "../wheel-zoom/DocumentHolder.original.js.gz": "130a3ec94fd6be6ed746a98d4dff93163600b529234668347b25b7bbd3e51f21",
-    "../paragraph-composer/width-sdkjs.patch": "b8f7d58be18e0f285834ba594f5a27b70c072e3ca5e70f0745858690d71db95d"
+    "../paragraph-composer/width-sdkjs.patch": "b8f7d58be18e0f285834ba594f5a27b70c072e3ca5e70f0745858690d71db95d",
+    "../grid/sdkjs.patch": "71b41ed7bc5da6aa5572432741388d8621c873db28d990e4380bb937f6b45d43"
   },
   "sdk": {
-    "sdk-all.js": "4f2606e5ef4bb86f7ccd83055fcbe427c992a6944dab73cd5cc18973685f6c68",
-    "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
+    "sdk-all.js": "04ea6c45b23f5201946ef43a79bca60e4f72bb5b7a62f496763b548526642737",
+    "sdk-all-min.js": "30eecb41ce63650b5dae973500b2c38b010d4562100d48de23c7578f70f40ba2"
   }
 }
