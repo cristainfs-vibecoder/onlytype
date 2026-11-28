@@ -217,23 +217,29 @@
     // Speculative widths are scoped to a native recalculation and font streams.
     // Paragraph models release their temporary planning helper after use.
     function clearMeasures(doc) { var state=documentState(doc);state.measureCache=null;state.planCache=null; }
+    var fonts;
+    function fontEpoch() {
+        var streams=window.AscFonts && window.AscFonts.g_fonts_streams;
+        var length=streams ? streams.length : 0;
+        if (!fonts || fonts.streams!==streams || fonts.length!==length) fonts={streams:streams,length:length};
+        return fonts;
+    }
     function measureCache(doc) {
         var state=documentState(doc),epoch=doc.GetRecalcId ? doc.GetRecalcId() : null;
         // Installed Word/x2t loaders append immutable font bytes to this native
         // array. Native-stream conversion preserves those bytes. Ref + length
         // detect font completion between layout timers without a new observer.
-        var streams=window.AscFonts && window.AscFonts.g_fonts_streams;
-        var length=streams ? streams.length : 0;
+        var fonts=fontEpoch();
         // Only immutable numeric plans and format identities cross native
         // recalculations. Every lookup follows fresh native measurement and an
         // exact comparison of the complete planning input, including geometry.
         // Stable format IDs also distinguish same-width fonts whose internal
         // hyphen fragments can shape differently. Font completion expires all.
-        if (!state.planCache || state.planCache.streams!==streams || state.planCache.length!==length)
-            state.planCache={streams:streams,length:length,formats:new Map(),characters:0,plans:new Map(),bytes:0,count:0};
+        if (!state.planCache || state.planCache.fonts!==fonts)
+            state.planCache={fonts:fonts,formats:new Map(),characters:0,plans:new Map(),bytes:0,count:0};
         if (!state.measureCache || state.measureCache.epoch!==epoch
-            || state.measureCache.streams!==streams || state.measureCache.length!==length)
-            state.measureCache={epoch:epoch,streams:streams,length:length,formats:state.planCache.formats,planning:state.planCache,widths:new Map(),shapedEdges:new Map(),optical:new Map(),characters:state.planCache.characters};
+            || state.measureCache.fonts!==fonts)
+            state.measureCache={epoch:epoch,fonts:fonts,formats:state.planCache.formats,planning:state.planCache,widths:new Map(),shapedEdges:new Map(),optical:new Map(),characters:state.planCache.characters};
         return state.measureCache;
     }
     function checkMeasures(doc) { measureCache(doc); }
@@ -531,8 +537,7 @@
         var rightLimit=Math.max(0,pageWidth-wrap.XLimit+pr.Ind.Right);
         var condensed=!!(wrap.IsCondensedSpaces && wrap.IsCondensedSpaces()
             && !(paragraph.IsBalanceSingleByteDoubleByteWidth && paragraph.IsBalanceSingleByteDoubleByteWidth()));
-        var countOnly = AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.isCountingLines(paragraph);
-        var optics=config.redistribution && !countOnly ? window.AscWord.ParagraphOptical : null;
+        var optics=config.redistribution ? window.AscWord.ParagraphOptical : null;
         var integrated=!!optics;
         var originX=wrap.XStart+pr.Ind.Left;
         var originY=wrap.Line===0 ? wrap.Y : state && state.originY;
@@ -564,6 +569,9 @@
                 var counters=documentState(doc);
                 counters.points += model.points.length;
                 var cache=measureCache(doc),planning=cache.planning,identity=planInput(model,key+':'+allowCondense),shared=null,sharedRecord=null;
+                // The quota belongs to the shared cache generation. An OFF
+                // paragraph must not shrink it after active tracking promoted it.
+                if (!planning.tracking && AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.active(pr)) planning.tracking=true;
                 var bucket=identity && planning.plans.get(identity.key);
                 if (bucket) for (var b=0;b<bucket.length;++b)
                     if (equalInput(identity.values,bucket[b].values)) {shared=bucket[b].plan;sharedRecord=bucket[b].optical;break;}
@@ -693,10 +701,13 @@
                     // the first edits for the lifetime of a long-lived document.
                     var opticalRecord=integrated ? optics.cacheRecord(paragraph) : null;
                     var payloadBytes=identity.values.byteLength+(opticalRecord ? JSON.stringify(opticalRecord).length*2 : 0);
-                    if (planning.count>=256 || planning.bytes+payloadBytes>1048576) {
+                    // Active tracking adds native spacing/page-origin and edit variants.
+                    // Keep their bounded working set without rotating on every page.
+                    var budget=planning.tracking ? 4194304 : 1048576;
+                    if (planning.count>=(planning.tracking ? 512 : 256) || planning.bytes+payloadBytes>budget) {
                         planning.plans.clear();planning.bytes=0;planning.count=0;bucket=null;
                     }
-                    if (payloadBytes<=1048576) {
+                    if (payloadBytes<=budget) {
                         if (!bucket) {bucket=[];planning.plans.set(identity.key,bucket);}
                         bucket.push({values:identity.values,plan:copyPlan(state.plan),optical:opticalRecord});
                         planning.count++;planning.bytes+=payloadBytes;
@@ -942,9 +953,11 @@
         return {lines:lines,cost:cost};
     }
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
+    // The pure solve/greedy/fitWidth entry points are also unit-test hooks.
     window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return allStyleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, redistribution:redistribution, fitWidth:scaleWidthForEdge, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
         sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, canRecalculateSinglePage:canRecalculateSinglePage, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
-        plannedLineCount:function(paragraph){var state=paragraphs.get(paragraph);return state && state.plan ? state.plan.lines.length : 0;},
+        fontEpoch:fontEpoch,
+        // Read-only diagnostics for layout/performance tests.
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,
             planCacheBytes:s.planCache ? s.planCache.bytes : 0,planCacheCount:s.planCache ? s.planCache.count : 0,reasons:Object.assign({},s.reasons)}; }};

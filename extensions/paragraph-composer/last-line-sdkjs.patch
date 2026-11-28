@@ -140,7 +140,7 @@
      if (this.Pages.length <= 0 || undefined === this.Parent)
          return [];
  
-@@ -98,7 +102,10 @@
+@@ -98,7 +102,13 @@
          var OldBounds            = this.Pages[0].Bounds;
          var isPageBreakLastLine1 = this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakPage;
          var isPageBreakLastLine2 = this.Lines[this.Lines.length - 1].Info & paralineinfo_BreakRealPage;
@@ -149,6 +149,9 @@
 +        // Rebuild composition and optical glyph positions with full paragraph layout.
 +        // Only the native document-level acceptance of the local redraw is fast.
 +        var FastRecalcResult     = this.Recalculate_Page(0, true, !needsFullLayout);
++        // Complete only our bounded first-page trials before native fast acceptance.
++        while ((FastRecalcResult & recalcresult_CurPage) && AscWord.LastLineAdjustment.isRewinding(this))
++            FastRecalcResult = this.Recalculate_Page(0, true, false);
  
  		if (!this.GetEndInfo().IsEqual(oEndInfo))
  			return [];
@@ -174,55 +177,40 @@
  {
 +	if (AscWord.LastLineAdjustment.restartPage(this, CurPage))
 +		return recalcresult_PrevPage | recalcresultflags_Column;
- 	if (0 === CurPage)
+-	if (0 === CurPage)
++	if (AscWord.LastLineAdjustment.isFirstPage(this, CurPage))
  	{
 +		AscWord.LastLineAdjustment.prepare(this);
  		this.CalculatedFrame = null;
  		this.ShapeText();
  		this.HyphenateText();
-@@ -469,6 +481,9 @@
+@@ -469,6 +481,15 @@
  	
  	this.Sections[this.Sections.length - 1].endPage = CurPage;
  	
-+	if (!isFast && (RecalcResult & recalcresult_NextElement) && AscWord.LastLineAdjustment.finish(this))
-+		return (CurPage > 0 ? recalcresult_PrevPage : recalcresult_CurPage) | recalcresultflags_Column;
++	if (!isFast && (RecalcResult & (recalcresult_NextElement | recalcresult_NextSection | recalcresult_NextPage))
++		&& AscWord.LastLineAdjustment.finish(this, !!(RecalcResult & recalcresult_NextPage)))
++	{
++		var previousPage = AscWord.LastLineAdjustment.restartPage(this, CurPage);
++		var columnFlag = previousPage || this.Parent === this.GetLogicDocument() ? recalcresultflags_Column : 0;
++		var retryPage = previousPage ? recalcresult_PrevPage : recalcresult_CurPage;
++		return retryPage | columnFlag;
++	}
 +
  	return RecalcResult;
  };
  
---- a/word/Editor/Run.js
-+++ b/word/Editor/Run.js
-@@ -306,7 +306,9 @@
- 					&& ((para_FootnoteReference !== Item.Type && para_EndnoteReference !== Item.Type) || true !== oPr.SkipFootnoteReference)
- 					&& ((para_FieldChar !== Item.Type && para_InstrText !== Item.Type) || true !== oPr.SkipComplexFields))
- 				{
--					NewRun.Add_ToContent(AddedPos, Item.Copy(oPr), false);
-+					var copyItem = oPr.CopyLayoutNoteReference && Item instanceof AscWord.CRunFootnoteReference
-+						? oPr.CopyLayoutNoteReference(Item) : Item.Copy(oPr);
-+					NewRun.Add_ToContent(AddedPos, copyItem, false);
- 					AddedPos++;
- 				}
- 			}
-@@ -3869,7 +3871,8 @@
- 					{
- 						if (para_FootnoteReference === ItemType)
- 						{
--							if (this.GetLogicDocument() && !this.GetLogicDocument().RecalcTableHeader)
-+							if (this.GetLogicDocument() && !this.GetLogicDocument().RecalcTableHeader
-+								&& !AscWord.LastLineAdjustment.isTrial(this.Paragraph))
- 							{
- 								Item.UpdateNumber(PRS, this.GetLogicDocument().PrintSelection);
- 								PRS.AddFootnoteReference(Item, PRS.GetCurrentContentPos(Pos));
-@@ -3881,7 +3884,8 @@
- 						}
- 						else if (para_EndnoteReference === ItemType)
- 						{
--							if (this.GetLogicDocument() && !this.GetLogicDocument().RecalcTableHeader)
-+							if (this.GetLogicDocument() && !this.GetLogicDocument().RecalcTableHeader
-+								&& !AscWord.LastLineAdjustment.isTrial(this.Paragraph))
- 							{
- 								Item.UpdateNumber(PRS, this.GetLogicDocument().PrintSelection);
- 								PRS.AddEndnoteReference(Item, PRS.GetCurrentContentPos(Pos));
+@@ -502,4 +521,5 @@
+ 	var RecalcObj = new CParagraphRecalculateObject();
+ 	RecalcObj.Save(this);
++	RecalcObj.LastLineAdjustment = AscWord.LastLineAdjustment.save(this);
+ 	return RecalcObj;
+ };
+@@ -514,3 +534,4 @@
+ {
+     RecalcObj.Load(this);
++	AscWord.LastLineAdjustment.load(this, RecalcObj.LastLineAdjustment);
+ };
 --- a/word/Editor/Paragraph.js
 +++ b/word/Editor/Paragraph.js
 @@ -1344,4 +1344,5 @@
