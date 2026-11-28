@@ -35,12 +35,29 @@
     }
 
     function geometry(paragraph) {
-        var result = { fonts: AscWord.ParagraphComposer.fontEpoch(), pages: [] };
+        var result = { fonts: AscWord.ParagraphComposer.fontEpoch(), pages: [], ranges: [] };
         for (var i = 0; i < paragraph.Pages.length; i++) {
             var page = paragraph.Pages[i];
             if (!paragraph.IsEmptyPage(i)) result.pages.push(page.X, page.XLimit);
         }
+        for (var i = 0; i < paragraph.Lines.length; i++) {
+            var ranges = paragraph.Lines[i].Ranges;
+            result.ranges.push(ranges.length);
+            for (var j = 0; j < ranges.length; j++) result.ranges.push(ranges[j].X, ranges[j].XEnd);
+        }
         return result;
+    }
+
+    function sameRanges(paragraph, saved) {
+        if (!saved || !saved.ranges) return false;
+        var at = 0;
+        for (var i = 0; i < paragraph.Lines.length; i++) {
+            var ranges = paragraph.Lines[i].Ranges;
+            if (saved.ranges[at++] !== ranges.length) return false;
+            for (var j = 0; j < ranges.length; j++)
+                if (saved.ranges[at++] !== ranges[j].X || saved.ranges[at++] !== ranges[j].XEnd) return false;
+        }
+        return at === saved.ranges.length;
     }
 
     function sameFonts(saved) {
@@ -141,11 +158,15 @@
     }
 
     function canRewind(paragraph) {
-        return paragraph.Parent.GetDocumentContentForRecalcInfo() === paragraph.GetLogicDocument();
+        var document = paragraph.GetLogicDocument();
+        if (!document) return false;
+        return paragraph.Parent.GetDocumentContentForRecalcInfo() === document;
     }
 
     function restartSearch(paragraph, state) {
-        var id = paragraph.GetLogicDocument().GetRecalcId();
+        var document = paragraph.GetLogicDocument();
+        if (!document) return false;
+        var id = document.GetRecalcId();
         if (state.retryRecalcId !== id) { state.retryRecalcId = id; state.retries = 0; }
         // Native flow-object negotiation can need several fresh baselines (six
         // in the wrapped-anchor regression). Bound it independently of validity.
@@ -161,6 +182,8 @@
     function finish(paragraph, continuing) {
         var state = states.get(paragraph);
         if (!state || state.rewind) return false;
+        var document = paragraph.GetLogicDocument();
+        if (!document) return false;
         // Nested paginators do not propagate PrevPage. Detect a candidate that
         // overflows while still on its first page, and restore that page locally.
         var contentPages = 0;
@@ -168,10 +191,12 @@
         if ((contentPages > 1 || continuing && contentPages > 0) && reset(state, 'restore')) return true;
         if (continuing) return false;
         var lines = paragraph.GetLinesCount(), result;
-        if (state.settledRecalcId === paragraph.GetLogicDocument().GetRecalcId() && reset(state, 'restore')) return true;
+        if (state.settledRecalcId === document.GetRecalcId() && reset(state, 'restore')) return true;
         if (state.phase === 'done') {
             if (!state.tenth) result = summary(paragraph, lines);
-            if (sameGeometry(paragraph, state.geometry) && (state.tenth ? acceptable(paragraph, lines, state.baseline)
+            // External wrapped objects can change available widths without
+            // dirtying this paragraph or changing its page margins.
+            if (sameGeometry(paragraph, state.geometry) && sameRanges(paragraph, state.geometry) && (state.tenth ? acceptable(paragraph, lines, state.baseline)
                 : sameSummary(result, state.baseline))) return false;
             if (restartSearch(paragraph, state)) return true;
         }
@@ -239,15 +264,17 @@
             return;
         }
         if (!active(pr)) {
-            if (layout && layout.measuredTenth) requestMeasurement(paragraph);
+            if (state && state.measuredTenth || layout && layout.measuredTenth) requestMeasurement(paragraph);
             states.delete(paragraph);
             return;
         }
         if (!state) state = { value: pr.LastLineAdjustment, properties: new WeakMap() };
         var tenth = layout ? layout.tenth : 0;
+        var measuredTenth = layout ? layout.measuredTenth : 0;
+        if ((state.measuredTenth || 0) !== measuredTenth) requestMeasurement(paragraph);
         if (state.tenth !== tenth) state.properties = new WeakMap();
         state.tenth = tenth;
-        state.measuredTenth = layout ? layout.measuredTenth : 0;
+        state.measuredTenth = measuredTenth;
         state.baseline = layout && layout.baseline;
         state.geometry = layout ? layout.geometry : { fonts: AscWord.ParagraphComposer.fontEpoch() };
         state.phase = state.baseline ? 'done' : 'baseline';
