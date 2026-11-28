@@ -63,7 +63,7 @@ test('native permission and selection restrictions remain and runs never use par
 test('clear direct formatting labels and availability reflect the occurrence count', async () => {
   const { styleMenuActions } = await import(moduleURL);
   for (const type of ['paragraph', 'character']) {
-    for (const [count, label] of [[0, 'Remover formatação direta'], [1, 'Remover formatação direta da ocorrência'], [3, 'Remover formatação direta das 3 ocorrências']]) {
+    for (const [count, label] of [[0, 'Remover formatação direta'], [1, 'Remover formatação direta (1)'], [3, 'Remover formatação direta (3)']]) {
       const name = type === 'paragraph' ? 'Heading 1' : 'Emphasis';
       const paragraphs = Array.from({ length: count }, () => ({ Pr: { PStyle: name }, TextPr: { Value: {} },
         CheckRunContent(cb) { cb({ Pr: { RStyle: name } }); } }));

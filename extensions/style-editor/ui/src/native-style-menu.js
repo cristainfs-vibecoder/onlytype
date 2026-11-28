@@ -7,8 +7,7 @@ export function canEditStyles(host) {
 }
 
 function occurrenceLabel(count) {
-  if (!count) return 'Remover formatação direta';
-  return count === 1 ? 'Remover formatação direta da ocorrência' : `Remover formatação direta das ${count} ocorrências`;
+  return count ? `Remover formatação direta (${count})` : 'Remover formatação direta';
 }
 
 export function styleMenuActions(host, style) {
