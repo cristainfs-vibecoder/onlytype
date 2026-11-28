@@ -6,6 +6,23 @@ import { runInNewContext } from 'node:vm';
 import { bundleRuntime } from '../extensions/grid/bundle.mjs';
 import { gzipSync } from 'node:zlib';
 
+test('dialog accepts imported twip precision and Word intervals through 127', async () => {
+  const source = await readFile(new URL('../extensions/grid/dialog.js', import.meta.url), 'utf8');
+  const limits = source.slice(source.indexOf('  const decimal ='), source.indexOf('  const $ ='));
+  const parser = source.slice(source.indexOf('  function parse(key)'), source.indexOf('  function describe(key'));
+  const values = { horizontal: '12,05', vertical: '19,95', verticalEvery: '127', horizontalEvery: '101' };
+  const parse = runInNewContext(limits + parser + '\nparse', { field: key => ({ value: values[key] }) });
+  for (const [key, expected] of Object.entries({ horizontal: 12.05, vertical: 19.95, verticalEvery: 127, horizontalEvery: 101 })) {
+    assert.equal(parse(key).value, expected);
+  }
+  values.verticalEvery = '128';
+  assert.ok(parse('verticalEvery').error);
+  values.horizontal = '12,03';
+  assert.match(parse('horizontal').error, /0,05/);
+  values.horizontalEvery = '1,5';
+  assert.ok(parse('horizontalEvery').error);
+});
+
 test('grid window inherits the editor theme and releases its event when closed', async () => {
   let dark = true;
   let paintCount = 0;
