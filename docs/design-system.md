@@ -5,6 +5,15 @@
 
 Referência inicial criada em 23/10/2026 a partir da candidata em `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app`.
 
+## Referência vigente · 22/11/2026
+
+A referência visual da interface própria (editor de estilos, painel lateral e diálogos) fica em dois artefatos do Claude, cada um com um papel:
+
+- [ONLYOFFICE · Design System](https://claude.ai/artifact/AttSzFZN8HsrNp66F9zdiw): as **regras**. Tokens de cor claro/escuro, tipografia Inter, espaçamento, raios, alturas, ícones Fluent (Regular, 2.0.343), componentes e as normas de herança, estados e texto. Extraído de `tokens.css`, `dialog.css` e `controls.css` em `2802660`.
+- [ONLYOFFICE · Design](https://claude.ai/artifact/LU7RDBmQEFKM4F12rfQknY): as **telas**. Canvas com as pranchas desenhadas a partir dessas regras: Fundamentos, Componentes, Exemplos e herança, Editor de estilos, Painel lateral, Notas, Controles editoriais e Barra de janela.
+
+O **código continua sendo a fonte dos valores**. Os valores efetivos são os de `extensions/style-editor/ui/src/dialog.css`, que sobrescreve parte de `tokens.css`. Se o código e os artefatos divergirem, vale o código, e o artefato deve ser atualizado. A biblioteca no Figma abaixo é histórico e não é mais a referência.
+
 ## Biblioteca no Figma
 
 - [Fundamentos](https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg?node-id=8-2): paleta final clara/escura, escala tipográfica, espaçamentos e medidas contextuais.
