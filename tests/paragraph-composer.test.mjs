@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 const context={AscWord:{},AscCommon:{c_oVariantTypes:{vtLpwstr:31},align_Left:0,align_Justify:3},WeakMap,Map,Set,Float64Array,Uint32Array,Uint8Array,Number,Math,JSON,Object,Array,Infinity};context.window=context;
 try {vm.runInNewContext(await readFile(new URL('../extensions/paragraph-composer/engine.js',import.meta.url),'utf8'),context);}catch(e){if(e.code!=='ENOENT')throw e;}
 const api=context.AscWord.ParagraphComposer || {};
+vm.runInNewContext(await readFile(new URL('../extensions/paragraph-composer/last-line.js',import.meta.url),'utf8'),context);
 function model(widths,capacity,justify=true){
  const prefix=[0];for(const w of widths)prefix.push(prefix.at(-1)+w+1);
  return {points:widths.map((_,i)=>({offset:i,hyphen:false})).concat({offset:widths.length,hyphen:false}),width:capacity,firstWidth:capacity,justify,hyphenLimit:0,
@@ -378,6 +379,58 @@ test('oversized optical metadata does not retain empty buckets beyond the cache 
  context.AscWord.ParagraphOptical={mode:()=> 'C',select:(input,model,p,plan)=>plan,cacheRecord:()=>({oversized:'x'.repeat(1048576)}),restoreRecord(){}};
  try{const f=nativeFixture('aaa bbb ccc ddd');api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);assert.equal(api.stats(f.p.GetLogicDocument()).planCacheCount,0);assert.equal(observed.filter(e=>e.map.get(e.key)===e.value&&e.value.length===0).length,0,'uncacheable payload must not retain an empty entry');}
  finally{context.Map=OldMap;context.AscWord.ParagraphOptical=previous;}
+});
+
+test('last-line layout and edit variants fit four MiB while OFF keeps one MiB',()=>{
+ const previous=context.AscWord.ParagraphOptical;
+ context.AscWord.ParagraphOptical={select:(input,model,p,plan)=>plan,cacheRecord:()=>({geometry:'x'.repeat(300000)}),restoreRecord(){}};
+ try{
+  for(const enabled of [false,true]){
+   const f=nativeFixture('aaa bbb ccc ddd'),doc=f.p.GetLogicDocument();
+   f.pr.LastLineAdjustment=enabled?1003001003:3001003;f.pr.Jc=3;
+   const layout=line=>{api.invalidate(f.p);f.pr.Spacing={Line:line,LineRule:1};api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.wrap.ComposerLine);};
+   layout(1);layout(1.25);layout(1.5);layout(1.75);
+   const plans=api.stats(doc).plans;
+   layout(1);
+   assert.equal(api.stats(doc).plans,plans+(enabled?0:1),'unchanged numeric plans must survive the active variants');
+   for(let i=2;i<8;i++){
+    layout(i);
+    assert.ok(api.stats(doc).planCacheBytes<=(enabled?4194304:1048576));
+    assert.ok(api.stats(doc).planCacheCount<=(enabled?512:256));
+   }
+  }
+ }finally{context.AscWord.ParagraphOptical=previous;}
+});
+
+test('mixed paragraphs share the promoted document plan-cache budget',()=>{
+ const previous=context.AscWord.ParagraphOptical;
+ context.AscWord.ParagraphOptical={select:(input,model,p,plan)=>plan,cacheRecord:()=>({geometry:'x'.repeat(300000)}),restoreRecord(){}};
+ try{
+  const f=nativeFixture('aaa bbb ccc ddd'),doc=f.p.GetLogicDocument();
+  f.pr.LastLineAdjustment=1003001003;f.pr.Jc=3;
+  const layout=line=>{api.invalidate(f.p);f.pr.Spacing={Line:line,LineRule:1};api.beginRange(f.p,f.wrap,f.pr);};
+  layout(1);layout(1.25);layout(1.5);
+  const g=nativeFixture('aaa bbb ccc ddd');g.p.Parent=doc;g.p.GetLogicDocument=()=>doc;g.p.GetTopDocumentContent=()=>doc;
+  Object.assign(g.pr,{LastLineAdjustment:3001003,Jc:3,Spacing:{Line:1.75,LineRule:1}});
+  api.beginRange(g.p,g.wrap,g.pr);
+  const plans=api.stats(doc).plans;
+  layout(1);
+  assert.equal(api.stats(doc).plans,plans,'an OFF paragraph must not shrink the shared cache');
+  assert.ok(api.stats(doc).planCacheBytes>1048576);
+ }finally{context.AscWord.ParagraphOptical=previous;}
+});
+
+test('inactive last-line metadata cannot promote the shared cache',()=>{
+ const previous=context.AscWord.ParagraphOptical;
+ context.AscWord.ParagraphOptical={select:(input,model,p,plan)=>plan,cacheRecord:()=>({geometry:'x'.repeat(300000)}),restoreRecord(){}};
+ try{
+  for(const [value,jc] of [[1003001003,0],[1003003001,3]]){
+   const f=nativeFixture('aaa bbb ccc ddd'),doc=f.p.GetLogicDocument();
+   f.pr.LastLineAdjustment=value;f.pr.Jc=jc;
+   for(let i=0;i<4;i++){api.invalidate(f.p);f.pr.Spacing={Line:1+i/4,LineRule:1};api.beginRange(f.p,f.wrap,f.pr);}
+   assert.ok(api.stats(doc).planCacheBytes<=1048576);
+  }
+ }finally{context.AscWord.ParagraphOptical=previous;}
 });
 
 test('a hash collision cannot reuse a different native measurement vector',()=>{
