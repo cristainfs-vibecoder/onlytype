@@ -1,6 +1,10 @@
 // Internal adapter for the pinned ONLYOFFICE 10.0.0-169. The engine has no
 // command that resets every occurrence of a style, so this one walks the
 // engine's own paragraph list and reuses its native resets in one action.
+const reviewtype_Remove = 0x01; // Run.js, pinned engine review type.
+// Types.js: note references in the text and note numbers inside notes.
+const noteMarks = new Set([0x0039, 0x0049, 0x0040, 0x004a]);
+
 function target(host, name) {
   const api = host.Asc?.editor || host.editor;
   const document = api?.WordControl?.m_oLogicDocument;
@@ -21,7 +25,12 @@ function collect({ document, styles, id, kind }) {
   const runs = [];
   let count = 0;
   const defaultParagraph = styles.GetDefaultParagraph();
-  for (const paragraph of new Set(document.GetAllParagraphs({ All: true, DoNotAddRemoved: true }))) {
+  for (const paragraph of new Set(document.GetAllParagraphs({ All: true }))) {
+    // GetReviewType reads only the paragraph mark. A deleted mark can still
+    // follow live text; skip only when no live content (including the mark) remains.
+    const markRemoved = paragraph.GetReviewType() === reviewtype_Remove;
+    if (markRemoved && !paragraph.CheckRunContent(run =>
+      run.GetReviewType() !== reviewtype_Remove && run.Content.length > 0)) continue;
     if (kind === 'paragraph') {
       if ((paragraph.Pr.PStyle ?? defaultParagraph) === id) { paragraphs.push(paragraph); count++; }
       continue;
@@ -29,12 +38,13 @@ function collect({ document, styles, id, kind }) {
     let previous = false;
     const before = runs.length;
     paragraph.CheckRunContent(run => {
+      if (run.GetReviewType() === reviewtype_Remove) return false;
       const match = run.Pr.RStyle === id;
       if (match) { runs.push(run); if (!previous) count++; }
       previous = match;
       return false;
     });
-    if (runs.length > before || paragraph.TextPr.Value.RStyle === id) paragraphs.push(paragraph);
+    if (runs.length > before || (!markRemoved && paragraph.TextPr.Value.RStyle === id)) paragraphs.push(paragraph);
   }
   return { paragraphs, runs, count };
 }
@@ -44,8 +54,42 @@ export function countStyleOccurrences(host, name) {
   return style ? collect(style).count : 0;
 }
 
+function noteStyles(styles) {
+  return new Set([styles.GetDefaultFootnoteReference(), styles.GetDefaultEndnoteReference()].filter(id => id != null));
+}
+
+function isNoteReference(run, notes) {
+  return notes.has(run.Pr.RStyle) || run.Content.some(item => noteMarks.has(item.Type));
+}
+
+// Note references keep their explicit vertical alignment in every mode.
+function resetRun(run, hyperlink, all, id, note) {
+  const vertAlign = note ? run.Pr.VertAlign : undefined;
+  run.Clear_TextFormatting(hyperlink, all);
+  if (id != null) run.Set_RStyle(id);
+  if (vertAlign !== undefined) run.Set_VertAlign(vertAlign);
+}
+
 function resetParagraph(paragraph, { styles, id }, all) {
+  // A drop cap is layout: its frame, letter size and exact line spacing stay.
+  if (paragraph.IsDropCap()) return;
   const numbering = paragraph.Pr.NumPr?.Copy();
+  const frame = paragraph.Pr.FramePr?.Copy();
+  const { RStyle: markStyle, HighLight, HighlightColor } = paragraph.TextPr.Value;
+  const kept = [];
+  const hyperlink = styles.GetDefaultHyperlink();
+  const notes = noteStyles(styles);
+  paragraph.CheckRunContent(run => {
+    // Equations keep their formatting, as in the native paragraph reset.
+    if (run.GetReviewType() === reviewtype_Remove || run.IsMathRun()) return false;
+    const note = isNoteReference(run, notes);
+    const rstyle = (!all || note) && run.Pr.RStyle !== undefined ? run.Pr.RStyle : run.IsInHyperlink() ? hyperlink : undefined;
+    kept.push([run, rstyle, note]);
+    return false;
+  });
+  // A frame makes Style_Add clear every run, including deleted ones. Detach it
+  // through history first; text is reset explicitly below, and layout restored.
+  if (frame) paragraph.Set_FramePr2(undefined);
   // Style_Add is the native style reset, but it keeps every direct property
   // for the default list style. Resetting through the default paragraph style
   // and then setting the style without deleting covers every style alike.
@@ -59,20 +103,23 @@ function resetParagraph(paragraph, { styles, id }, all) {
     pr.NumPr = numbering;
     paragraph.SetDirectParaPr(pr);
   }
-  clearParagraphText(paragraph, all);
+  if (frame) paragraph.Set_FramePr2(frame);
+  // Direct formatting goes and, as in Word, character styles (runs and the
+  // paragraph mark) and highlight stay. With `all`, nothing prevails over the
+  // style except language, hyperlinks and note references. Reset per run because
+  // inline containers drop the native arguments and paragraph resets include deletions.
+  for (const [run, rstyle, note] of kept) resetRun(run, hyperlink, all, rstyle, note);
+  clearParagraphMark(paragraph, all, { HighLight, HighlightColor }, all ? undefined : markStyle);
 }
 
-// Direct formatting goes and, as in Word, character styles (runs and the
-// paragraph mark) and highlight stay. With `all`, nothing prevails over the
-// style except the language and the native hyperlink look.
-function clearParagraphText(paragraph, all) {
-  if (all) { paragraph.Clear_TextFormatting(true); return; }
-  const kept = [];
-  paragraph.CheckRunContent(run => { if (run.Pr.RStyle !== undefined) kept.push([run, run.Pr.RStyle]); return false; });
-  const mark = paragraph.TextPr.Value.RStyle;
-  paragraph.Clear_TextFormatting(false);
-  for (const [run, id] of kept) run.Set_RStyle(id);
-  if (mark !== undefined) paragraph.TextPr.SetRStyle(mark);
+function clearParagraphMark(paragraph, all, { HighLight, HighlightColor }, id) {
+  if (paragraph.GetReviewType() === reviewtype_Remove) return;
+  paragraph.TextPr.Clear_Style();
+  if (id !== undefined) paragraph.TextPr.SetRStyle(id);
+  if (!all) {
+    if (HighLight !== undefined) paragraph.TextPr.Set_HighLight(HighLight);
+    if (HighlightColor !== undefined) paragraph.TextPr.SetHighlightColor(HighlightColor);
+  }
 }
 
 // `all` also removes character styles and highlight applied over the style.
@@ -91,11 +138,10 @@ export function clearStyleDirectFormatting(host, name, { all = false } = {}) {
     if (style.kind === 'paragraph') {
       for (const paragraph of found.paragraphs) resetParagraph(paragraph, style, all);
     } else {
-      for (const run of found.runs) { run.Clear_TextFormatting(null, all); run.Set_RStyle(style.id); }
+      const notes = noteStyles(style.styles);
+      for (const run of found.runs) resetRun(run, null, all, style.id, isNoteReference(run, notes));
       for (const paragraph of found.paragraphs) {
-        if (paragraph.TextPr.Value.RStyle !== style.id) continue;
-        paragraph.TextPr.Clear_Style();
-        paragraph.TextPr.SetRStyle(style.id);
+        if (paragraph.TextPr.Value.RStyle === style.id) clearParagraphMark(paragraph, all, paragraph.TextPr.Value, style.id);
       }
     }
     document.Recalculate();

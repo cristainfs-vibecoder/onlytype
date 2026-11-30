@@ -9,10 +9,10 @@ function nativeHost({ defaults = ['Heading 1'], changed = ['Heading 1'], custom 
     onStyleMenuDelete: item => calls.push(['remove', item.styleTitle]),
     onStyleMenuRestoreAll: () => calls.push(['restoreAll']),
     onStyleMenuDeleteAll: () => calls.push(['deleteAll']) };
-  const nativeStyles = { GetStyleIdByName: name => name, Get: name => ({ GetHidden: () => null, GetType: () => /Emphasis|Char/.test(name) ? 4 : 1 }), GetDefaultParagraph: () => 'Normal', Get_Default_ParaList: () => 'List', GetDefaultCharacter: () => 'Default Paragraph Font' };
+  const nativeStyles = { GetStyleIdByName: name => name, Get: name => ({ GetHidden: () => null, GetType: () => /Emphasis|Char/.test(name) ? 4 : 1 }), GetDefaultParagraph: () => 'Normal', Get_Default_ParaList: () => 'List', GetDefaultCharacter: () => 'Default Paragraph Font', GetDefaultFootnoteReference: () => 'Footnote reference', GetDefaultEndnoteReference: () => 'Endnote reference' };
   const host = { AscWord: { styletype_Paragraph: 1, styletype_Character: 4 }, Asc: { editor: {
     WordControl: { m_oLogicDocument: { CanEdit: () => true, GetStyles: () => nativeStyles, GetAllParagraphs: options => {
-      assert.deepEqual(options, { All: true, DoNotAddRemoved: true }); return paragraphs;
+      assert.deepEqual(options, { All: true }); return paragraphs;
     } } },
     asc_IsStyleDefault: name => defaults.includes(name), asc_IsDefaultStyleChanged: name => changed.includes(name),
     getSelectedElements: () => paragraph ? [{ get_ObjectType: () => 7 }] : []
@@ -65,8 +65,8 @@ test('both reset actions show the occurrence count and are disabled when it is z
   for (const type of ['paragraph', 'character']) {
     for (const count of [0, 1, 3]) {
       const name = type === 'paragraph' ? 'Heading 1' : 'Emphasis';
-      const paragraphs = Array.from({ length: count }, () => ({ Pr: { PStyle: name }, TextPr: { Value: {} },
-        CheckRunContent(cb) { cb({ Pr: { RStyle: name } }); } }));
+      const paragraphs = Array.from({ length: count }, () => ({ GetReviewType: () => 0, Pr: { PStyle: name }, TextPr: { Value: {} },
+        CheckRunContent(cb) { cb({ GetReviewType: () => 0, Pr: { RStyle: name } }); } }));
       const { host } = nativeHost({ paragraphs });
       const actions = styleMenuActions(host, { name, type });
       for (const [id, label] of [['clearDirect', 'Remover formatação direta'], ['resetToStyle', 'Redefinir para o estilo']]) {
@@ -82,10 +82,10 @@ test('clearDirect runs the default mode and resetToStyle runs the all mode', asy
   const { styleMenuActions } = await import(moduleURL);
   for (const [id, all] of [['clearDirect', false], ['resetToStyle', true]]) {
     const events = [];
-    const run = { Pr: { RStyle: 'Emphasis' },
+    const run = { GetReviewType: () => 0, Content: [], Pr: { RStyle: 'Emphasis' },
       Clear_TextFormatting(...args) { events.push(['clear', ...args]); this.Pr = {}; },
       Set_RStyle(style) { events.push(['style', style]); this.Pr.RStyle = style; } };
-    const p = { Pr: { PStyle: 'Normal' }, TextPr: { Value: {} }, CheckRunContent(cb) { cb(run); } };
+    const p = { GetReviewType: () => 0, Pr: { PStyle: 'Normal' }, TextPr: { Value: {} }, CheckRunContent(cb) { cb(run); } };
     const { host } = nativeHost({ paragraphs: [p] });
     host.AscCommon = { changestype_None: 0, changestype_2_ElementsArray_and_Type: 1, changestype_Paragraph_Properties: 2 };
     host.AscDFH = { historydescription_Document_ClearFormatting: 3 };
