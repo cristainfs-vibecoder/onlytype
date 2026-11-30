@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 function fixture() {
- const cx={AscWord:{},AscCommon:{align_Left:0,align_Justify:3},AscBidi:{FLAG:{RTL:2}},para_Text:1,para_Space:2,para_End:4,reviewtype_Common:0};cx.window=cx;
+ const cx={AscWord:{},AscCommon:{align_Left:0,align_Justify:3},AscBidi:{FLAG:{RTL:2}},para_Text:1,para_Space:2,para_End:4,para_Drawing:22,reviewtype_Common:0};cx.window=cx;
  class Pos{constructor(){this.Data=[];}Add(n){this.Data.push(n);}Get(n){return this.Data[n];}IsEqual(p){return JSON.stringify(this.Data)===JSON.stringify(p.Data);}}
  class Run{constructor(text=''){this.Content=Array.from(text,c=>element(c));this.StartLine=0;this.StartRange=0;}IsMathRun(){return false;}Get_CompiledPr(){return {RFonts:{Hint:0}};}Recalculate_MeasureContent(){}protected_GetRangeEndPos(){return this.Content.length;}}
  class Link{constructor(...runs){this.Content=runs;}}
@@ -78,20 +78,21 @@ test('several changing references finish native measurement before one paragraph
  assert.equal(f.api.stats(f.doc).plans,2,'thirty changed references require one replacement plan, not thirty');
 });
 
-function recalculateLocal(f, {sameBounds = true, editedLines = 1} = {}) {
+function recalculateLocal(f, {sameBounds = true, editedLines = 1, retry = false} = {}) {
  const source=fs.readFileSync('validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js','utf8');
  const start=source.indexOf('Paragraph.prototype.Recalculate_FastWholeParagraph = function');
  const end=source.indexOf('\nParagraph.prototype.',start+1);
- const context={AscCommon:{align_Justify:3},AscWord:{ParagraphComposer:f.api},recalcresult_NextElement:1,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
+ const context={AscCommon:{align_Justify:3},AscWord:{ParagraphComposer:f.api},recalcresult_NextElement:1,recalcresult_CurPage:4,paralineinfo_BreakPage:2,paralineinfo_BreakRealPage:4};
  context.window=context;
  vm.runInNewContext(fs.readFileSync('extensions/paragraph-composer/last-line.js','utf8'),context);
  const fn=vm.runInNewContext('function Paragraph(){};'+source.slice(start,end)+';Paragraph.prototype.Recalculate_FastWholeParagraph',context);
  const modes=[];
+ if(retry) context.AscWord.LastLineAdjustment.isRewinding=()=>modes.length===1;
  Object.assign(f.doc,{IsHdrFtr:()=>false,Check_AutoFit:()=>false,IsTrackRevisions:()=>false,FullRecalc:{Id:null}});
  Object.assign(f.p,{
   Pages:[{Bounds:{Compare:()=>sameBounds},StartLine:0}],Lines:[{Info:0}],
   SetIsRecalculated(){},GetEndInfo:()=>({Copy:()=>({}),IsEqual:()=>true}),
-  Recalculate_Page(page, start, isFast){modes.push(isFast);this.Lines=Array.from({length:editedLines},()=>({Info:0}));return 1;},GetAbsolutePage:()=>7
+  Recalculate_Page(page, start, isFast){modes.push(isFast);this.Lines=Array.from({length:editedLines},()=>({Info:0}));return retry&&modes.length===1?65540:1;},GetAbsolutePage:()=>7
  });
  return {pages:Array.from(fn.call(f.p)),modes};
 }
@@ -114,6 +115,11 @@ test('a composed paragraph that changes its bounds requires forward reflow',()=>
  assert.deepEqual(recalculateLocal(composedFixture(),{sameBounds:false}),{pages:[],modes:[false]});
 });
 
+test('a bounded last-line search completes locally before native fast acceptance',()=>{
+ assert.deepEqual(recalculateLocal(composedFixture(),{retry:true}),{pages:[7],modes:[false,false]});
+ assert.deepEqual(recalculateLocal(composedFixture(),{retry:true,editedLines:2}),{pages:[],modes:[false,false]});
+});
+
 test('inline notes in composed paragraphs retain the document recalculation path',()=>{
  const f=composedFixture();
  f.p.Content[0].Content.push(new f.Endnote());
@@ -125,4 +131,29 @@ test('a last-line adjustment alone reflows after a line-count change with equal 
  f.pr.ParagraphComposer=f.pr.OpticalMarginAlignment=false;
  assert.deepEqual(recalculateLocal(f,{editedLines:2}),{pages:[],modes:[false]},
   'page-bottom clipping can leave bounds unchanged while downstream line numbers need recomputing');
+});
+
+function wrappedFixture(inline = true) {
+ const f=composedFixture();
+ f.doc.DrawingObjects.drawingObjects.push({Use_TextWrap:()=>true});
+ f.p.Content[0].Content.push({Type:22,Is_Inline:()=>inline});
+ return f;
+}
+
+test('last-line native trials stay local beside an external wrap with an inline drawing',()=>{
+ const f=wrappedFixture();
+ assert.equal(f.api.active(f.p),false,'variable widths must still exclude paragraph composition');
+ assert.deepEqual(recalculateLocal(f,{retry:true}),{pages:[7],modes:[false,false]});
+ assert.equal(f.api.active(f.p),false);
+});
+
+test('local last-line trials retain native bounds and line-count fallback beside a wrap',()=>{
+ assert.deepEqual(recalculateLocal(wrappedFixture(),{retry:true,sameBounds:false}),{pages:[],modes:[false,false]});
+ assert.deepEqual(recalculateLocal(wrappedFixture(),{retry:true,editedLines:2}),{pages:[],modes:[false,false]});
+});
+
+test('owned floating drawings and notes still require document recalculation',()=>{
+ assert.deepEqual(recalculateLocal(wrappedFixture(false)),{pages:[],modes:[]});
+ const f=wrappedFixture();f.p.Content[0].Content.push(new f.Endnote());
+ assert.deepEqual(recalculateLocal(f),{pages:[],modes:[]});
 });
