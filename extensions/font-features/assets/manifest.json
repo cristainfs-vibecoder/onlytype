@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "7c3756656d91e807f69e0cc3ee878e99db53891c387bf20383539c82428437da",
+  "revision": "280c9d1774ebf47b3f22be2fe942508e986a716a7358bc9364314c7926caeff4",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -37,10 +37,11 @@
     "../wheel-zoom/assets.mjs": "ee781baa2714eaf876b845d7290a335f24b50d2a254cc108c2766981767c4f5a",
     "../wheel-zoom/DocumentHolder.original.js.gz": "130a3ec94fd6be6ed746a98d4dff93163600b529234668347b25b7bbd3e51f21",
     "../paragraph-composer/width-sdkjs.patch": "7437c763597a992f8e692ecc4f5a782543b04d30710acc937e022a1d1722e4e1",
-    "../grid/sdkjs.patch": "71b41ed7bc5da6aa5572432741388d8621c873db28d990e4380bb937f6b45d43"
+    "../grid/sdkjs.patch": "71b41ed7bc5da6aa5572432741388d8621c873db28d990e4380bb937f6b45d43",
+    "../viewport-render/glyph-canvas-sdkjs.patch": "6649f2aa9e7bd3244db8b94a1448398075ea32f61e66c37bd1c0e5ba4da8c417"
   },
   "sdk": {
-    "sdk-all.js": "e1f950ef8deb883a398b303bc608492d1f6027d7d77241bf295c4626d07811ce",
+    "sdk-all.js": "332aee4305c2b0d419075eed84c34421420ad10ac586243e8bfbcff14516d9cf",
     "sdk-all-min.js": "30eecb41ce63650b5dae973500b2c38b010d4562100d48de23c7578f70f40ba2"
   }
 }

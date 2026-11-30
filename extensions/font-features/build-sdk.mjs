@@ -38,8 +38,11 @@ const percentagesPatch = join(root, 'extensions/paragraph-composer/percentages-s
 const thumbnailsPatch = join(root, 'extensions/paragraph-composer/style-thumbnails-sdkjs.patch');
 const scrollPatch = join(root, 'extensions/vertical-scroll/sdkjs.patch');
 const viewportPatch = join(root, 'extensions/viewport-render/sdkjs.patch');
+const glyphCanvasPatch = join(root, 'extensions/viewport-render/glyph-canvas-sdkjs.patch');
 const wheelSources = wheelSourceNames.map(name => '../wheel-zoom/' + name);
 await run('git', ['-C', sdk, 'apply', '--reverse', '--check', viewportPatch]);
+await run('git', ['-C', sdk, 'apply', '--reverse', '--check', glyphCanvasPatch]);
+if (/GlyphPhaseExperiment|FT_Phase_Translate/.test(await readFile(join(sdk, 'common/libfont/file.js'), 'utf8'))) throw Error('Remove the glyph-phase patch from the SDK source before building');
 const patchCheck = await mkdtemp(join(tmpdir(), 'onlyoffice-composer-check-'));
 try {
   const patchText = (await Promise.all([composerPatch, widthPatch, lastLinePatch, percentagesPatch, thumbnailsPatch, scrollPatch, viewportPatch].map(path => readFile(path, 'utf8')))).join('');
@@ -89,7 +92,7 @@ if (previousManifest) {
     if (digest(await readFile(join(root, 'extensions/font-features/assets', name))) !== expected) throw Error('Native build changed: ' + name);
   }
   for (const [name, expected] of Object.entries(previousManifest.sourceHashes)) {
-    if (name === '../vertical-scroll/sdkjs.patch' || name === '../viewport-render/sdkjs.patch') continue; // SDK-only sources verified above.
+    if (['../vertical-scroll/sdkjs.patch', '../viewport-render/sdkjs.patch', '../viewport-render/glyph-canvas-sdkjs.patch'].includes(name)) continue; // SDK-only sources verified above.
     if (wheelSources.includes(name)) continue; // Web controller rebuilt on installation.
     if (name === '../grid/sdkjs.patch' || name === '../hyphenation/sdkjs.patch' || name === '../contextual-indent/spacing.patch' || name === '../style-editor/sdkjs.patch' || name === '../contextual-indent/inheritance.patch' || name === '../notes/sdkjs.patch' || name === 'numbering.patch' || name.startsWith('../paragraph-composer/')) continue; // SDK-only source being rebuilt.
     if (digest(await readFile(join(root, 'extensions/font-features', name))) !== expected) throw Error('Native source provenance changed: ' + name);
@@ -106,6 +109,7 @@ if (previousManifest) {
   sourceHashes['../paragraph-composer/sdkjs.patch'] = digest(await readFile(join(root, 'extensions/paragraph-composer/sdkjs.patch')));
   sourceHashes['../vertical-scroll/sdkjs.patch'] = digest(await readFile(scrollPatch));
   sourceHashes['../viewport-render/sdkjs.patch'] = digest(await readFile(viewportPatch));
+  sourceHashes['../viewport-render/glyph-canvas-sdkjs.patch'] = digest(await readFile(glyphCanvasPatch));
   for (const name of wheelSources)
     sourceHashes[name] = digest(await readFile(join(root, 'extensions/font-features', name)));
   const revision = digest(Buffer.from(JSON.stringify({ hashes: previousManifest.hashes, sourceHashes, sdk: hashes })));
