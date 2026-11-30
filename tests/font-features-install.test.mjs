@@ -5,6 +5,32 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { installFontFeatures, digest } from '../extensions/font-features/install-core.mjs';
+import { runInNewContext } from 'node:vm';
+
+test('the installer selects the pinned original loader from backups or the image', async () => {
+  const code = await readFile(new URL('../extensions/font-features/install.mjs', import.meta.url), 'utf8');
+  const constants = code.slice(code.indexOf('const originalLoader ='), code.indexOf('const converter ='));
+  const selection = code.slice(code.indexOf('    const original = await optional('), code.indexOf("    source['sdk-all.bin']"));
+  const loader = '1842c0c31f598b8d27240dcf483bb96996a2d5a59b5e11e0227f039e6881608d';
+  for (const backedUp of [true, false]) {
+    const source = {}, reads = [];
+    await runInNewContext(`(async () => { ${constants}\n${selection} })()`, {
+      source, directory: '/fixture', join, paths: { 'fonts.js': 'loader' }, gzipSync: bytes => 'gz:' + bytes,
+      optional: async path => { reads.push(path); return backedUp ? path.split('/').at(-1) : null; },
+      remote: async path => { assert.equal(backedUp, false); assert.equal(path, 'loader'); return loader; },
+      digest: bytes => bytes,
+    });
+    assert.deepEqual(source, { 'fonts.js': loader, 'fonts.js.gz': 'gz:' + loader });
+    assert.deepEqual(reads, ['/fixture/blobs/' + loader]);
+  }
+  await assert.rejects(runInNewContext(`(async () => { ${constants}\n${selection} })()`, {
+    source: {}, directory: '/fixture', join, paths: {}, optional: async () => null, gzipSync: bytes => bytes,
+    remote: async () => 'unrecognized loader', digest: bytes => bytes,
+  }), /Missing pinned original font loader/);
+  const manifest = JSON.parse(await readFile(new URL('../extensions/font-features/assets/manifest.json', import.meta.url)));
+  assert.equal(Object.hasOwn(manifest.hashes, 'fonts.js'), false);
+});
+
 
 async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'onlyoffice-font-install-'));
@@ -162,4 +188,28 @@ test('restoring a pre-PDF snapshot uses its pinned original writer without weake
  await installFontFeatures({...options,mode:'restore',snapshotPath});assert.deepEqual(f.live,{...f.source,'libPdfFile.so':originalPdf});
  const saved=JSON.parse(await readFile(snapshotPath));delete saved.current.metadata;await writeFile(snapshotPath,JSON.stringify(saved));const writes=f.writes;
  await assert.rejects(installFontFeatures({...options,mode:'restore',snapshotPath}),/Invalid.*snapshot/);assert.equal(f.writes,writes);
+});
+
+test('an old loader tuple migrates atomically to native rendering and its snapshot remains restorable', async t => {
+  const f = await fixture(t);
+  const original = Buffer.from('original font loader'), legacy = Buffer.from('legacy font loader');
+  const originalGzip = gzipSync(original, { level: 9 }), legacyGzip = gzipSync(legacy);
+  Object.assign(f.original, { 'fonts.js': original, 'fonts.js.gz': originalGzip });
+  Object.assign(f.source, { 'fonts.js': legacy, 'fonts.js.gz': legacyGzip });
+  Object.assign(f.live, f.original);
+  const options = { ...f.options, names: Object.keys(f.original) };
+  await installFontFeatures({ ...options, mode: 'enable' });
+  const snapshotPath = join(options.directory, 'legacy.json');
+  await writeFile(snapshotPath, await readFile(join(options.directory, 'state.json')));
+  const source = { ...f.source, 'fonts.js': original, 'fonts.js.gz': originalGzip };
+  f.failFlush();
+  await assert.rejects(installFontFeatures({ ...options, source, mode: 'enable' }), /flush failed/);
+  assert.deepEqual(f.live, f.source);
+  await installFontFeatures({ ...options, source, revision: 'b'.repeat(64), mode: 'enable' });
+  assert.deepEqual(f.live, source);
+  assert.equal((await installFontFeatures({ ...options, mode: 'verify' })).verified, true);
+  await installFontFeatures({ ...options, mode: 'restore', snapshotPath });
+  assert.deepEqual(f.live, f.source);
+  await installFontFeatures({ ...options, mode: 'disable' });
+  assert.deepEqual(f.live, f.original);
 });
