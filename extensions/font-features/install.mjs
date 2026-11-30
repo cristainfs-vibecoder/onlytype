@@ -15,6 +15,9 @@ assertEngineRoot();
 const run = promisify(execFile), root = fileURLToPath(new URL('../../', import.meta.url));
 const directory = join(layout.dataRoot, 'font-features'), assetRoot = join(root, 'extensions/font-features/assets');
 const container = layout.container, ds = '/var/www/onlyoffice/documentserver/';
+const originalLoader = '1842c0c31f598b8d27240dcf483bb96996a2d5a59b5e11e0227f039e6881608d';
+const originalLoaderGzip = '8f4ba458671028e36d5260b11aa6d15786223c4ac8502e645b369ff45251cf18';
+const originalWasm = '6b27107256a1df72419ac2b4894c65f9f6f0585ac303b8f3158dc441281e4482';
 const converter = ds + 'server/FileConverter/bin/', sdk = ds + 'sdkjs/word/';
 const documentHolder = ds + 'web-apps/apps/documenteditor/main/app/controller/DocumentHolder.js';
 const paths = Object.fromEntries([
@@ -88,14 +91,13 @@ try {
   if (graphics !== '9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006') throw Error('Unknown native shaping ABI');
   let source, revision, baseline;
   const state = await json(join(directory, 'state.json'));
-  const phase = await json(join(root, 'extensions/glyph-phase/manifest.json'));
   const manifest = mode === 'enable' ? await json(join(assetRoot, 'manifest.json')) : null;
   if (mode === 'enable' && (manifest?.version !== '10.0.0-169' || manifest.graphics !== graphics || !manifest.sourceHashes))
     throw Error('Unknown font build manifest');
   const wheel = await loadWheelZoomAssets(manifest?.sourceHashes);
-  if (state?.current?.['fonts.js'] === phase.phaseLoader || mode === 'enable') {
+  if (mode === 'enable') {
     const wasm = (await docker('exec', container, 'sha256sum', ds + 'sdkjs/common/libfont/engine/fonts.wasm')).toString().split(/\s/)[0];
-    if (wasm !== phase.originalWasm) throw Error('Unrecognized glyph phase ABI');
+    if (wasm !== originalWasm) throw Error('Unrecognized font loader ABI');
   }
   if (mode === 'enable') {
     revision = manifest.revision; source = {};
@@ -109,12 +111,10 @@ try {
       source[n + '.gz'] = gzipSync(source[n]);
     }
     source['fonts_native.js.gz'] = gzipSync(source['fonts_native.js']);
-    if (!source['fonts.js']) {
-      const original = await optional(join(directory, 'blobs', phase.originalLoader)) || await remote(paths['fonts.js']);
-      if (digest(original) !== phase.originalLoader) throw Error('Missing pinned original font loader');
-      source['fonts.js'] = original;
-    }
-    source['fonts.js.gz'] = gzipSync(source['fonts.js']);
+    const original = await optional(join(directory, 'blobs', originalLoader)) || await remote(paths['fonts.js']);
+    if (digest(original) !== originalLoader) throw Error('Missing pinned original font loader');
+    source['fonts.js'] = original;
+    source['fonts.js.gz'] = gzipSync(original);
     source['sdk-all.bin'] = source['sdk-all.cache'] = null;
     Object.assign(source, wheel.patched);
     const nativeState = await json(paths['@contextual-state']);
@@ -134,7 +134,7 @@ try {
   } else revision = state?.revision;
   const result = await installFontFeatures({ directory, names: Object.keys(paths), derived: ['sdk-all.cache'], mode, source, revision, baseline,
     baselineAdditions: { 'libPdfFile.so': 'd4e62f1b4efd76a9eea6713e60e9fb1933dc421ca1c9a1e619e01abddf3df6ed',
-      'fonts.js': phase.originalLoader, 'fonts.js.gz': phase.originalLoaderGzip,
+      'fonts.js': originalLoader, 'fonts.js.gz': originalLoaderGzip,
       ...Object.fromEntries(Object.entries(wheel.original).map(([n, bytes]) => [n, digest(bytes)])) },
     baselineAssets: wheel.original,
     readAsset, readIdentities, putAsset, flush, ensureIdle, snapshotPath });

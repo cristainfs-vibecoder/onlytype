@@ -17,7 +17,7 @@ export const runtimeOverrides = [
   'server/paths.mjs', 'server/main.mjs', 'server/files.mjs', 'server/app.mjs', 'server/fonts.mjs', 'server/templates.mjs',
   'scripts/service.mjs', 'scripts/desktop-service.mjs', 'scripts/agent-plugin.mjs', 'scripts/style-editor.mjs', 'scripts/style-panel.mjs', 'scripts/grid.mjs', 'scripts/header.mjs',
   'scripts/prepare-engine.mjs', 'scripts/prepare-fonts.mjs', 'scripts/migrate-installation.mjs', 'scripts/release-manifest.mjs',
-  'extensions/font-features/install.mjs', 'extensions/contextual-indent/install.mjs', 'extensions/notes/install.mjs', 'extensions/glyph-phase/install.mjs',
+  'extensions/font-features/install.mjs', 'extensions/contextual-indent/install.mjs', 'extensions/notes/install.mjs',
 ];
 export async function inspectPayload(bundle, allowlist) {
   const allowed = new Set(allowlist), files = [];

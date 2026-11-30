@@ -27,7 +27,7 @@ async function fixture(context) {
   let patch = await readFile(join(root, 'extensions/grid/patch.mjs'), 'utf8');
   for (const key of Object.keys(sources)) patch = patch.replace(hashes[key], digest(sources[key]));
   const maintainedSources = { sdkMaintained: 'sdk-maintained-main', sdkMinMaintained: 'sdk-maintained-min', sdkMaintainedPrevious: 'sdk-maintained-previous-main',
-    sdkGlyphPhasePrevious: 'sdk-phase-previous', sdkGlyphPhase: 'sdk-phase-current', sdkMinGlyphPhase: 'sdk-phase-common', sdkParagraphComposer: 'sdk-composer-current', sdkMinParagraphComposer: 'sdk-composer-common', sdkContextualSpacing: 'sdk-spacing-current', sdkMinContextualSpacing: 'sdk-spacing-common', sdkFontFeatures: 'sdk-font-current', sdkFontFeaturesPrevious: 'sdk-font-previous', sdkMinFontFeatures: 'sdk-font-common' };
+    sdkTableStyleGrid: 'sdk-table-style-grid', sdkParagraphComposer: 'sdk-composer-current', sdkMinParagraphComposer: 'sdk-composer-common', sdkContextualSpacing: 'sdk-spacing-current', sdkMinContextualSpacing: 'sdk-spacing-common', sdkFontFeatures: 'sdk-font-current', sdkFontFeaturesPrevious: 'sdk-font-previous', sdkMinFontFeatures: 'sdk-font-common' };
   maintainedSources.sdkMirrorMargins = 'sdk-mirror-margins';
   maintainedSources.sdkLastLineContent = 'sdk-last-line-content';
   maintainedSources.sdkDrawingGrid = 'sdk-drawing-grid';
@@ -316,6 +316,7 @@ test('contextual spacing SDK uses its exact pair and rejects a mixed previous co
 for (const [name, sdk, sdkMin] of [
   ['paragraph composer', 'sdkParagraphComposer', 'sdkMinParagraphComposer'],
   ['mirror margins', 'sdkMirrorMargins', 'sdkMinLastLineAdjustment'],
+  ['previous table style grid', 'sdkTableStyleGrid', 'sdkMinLastLineAdjustment'],
   ['last-line content', 'sdkLastLineContent', 'sdkMinLastLineAdjustment'],
   ['document drawing grid', 'sdkDrawingGrid', 'sdkMinDrawingGrid'],
 ]) test(`${name} SDK preserves the grid only for its verified exact pair`, async context => {
@@ -329,18 +330,4 @@ for (const [name, sdk, sdkMin] of [
   await writeFile(setup.asset('sdkMin'),'unknown');state.built['sdk-all-min.js']=digest('unknown');
   await writeFile(join(setup.root,'data/contextual-indent/state.json'),JSON.stringify(state));
   await assert.rejects(setup.run('sync'),/SDK incompatível/);
-});
-
-test('glyph phase SDK preserves the grid only for the exact registered pair', async context => {
-  const setup = await fixture(context);
-  const main = setup.maintainedSources.sdkGlyphPhase, min = setup.maintainedSources.sdkMinGlyphPhase;
-  await writeFile(setup.asset('sdk'), main); await writeFile(setup.asset('sdkMin'), min);
-  await mkdir(join(setup.root, 'data/contextual-indent'), {recursive:true});
-  const state = {enabled:true,installing:false,version:'10.0.0-169',fontFeaturesRevision:'a'.repeat(64),built:{'sdk-all.js':digest(main),'sdk-all-min.js':digest(min)}};
-  await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify(state));
-  await setup.run('enable'); assert.equal((await setup.state()).ready, true);
-  await writeFile(setup.asset('sdkMin'), setup.maintainedSources.sdkMinParagraphComposer);
-  state.built['sdk-all-min.js'] = digest(setup.maintainedSources.sdkMinParagraphComposer);
-  await writeFile(join(setup.root, 'data/contextual-indent/state.json'), JSON.stringify(state));
-  await assert.rejects(setup.run('sync'), /SDK incompatível/);
 });
