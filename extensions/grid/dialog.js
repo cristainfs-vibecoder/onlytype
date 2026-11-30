@@ -44,19 +44,21 @@
 
   const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2, useGrouping: false });
   const fmt = (n) => decimal.format(n);
-  const range = (min, max, step, unit) => ({
-    min, max, step, unit,
-    message: unit
-      ? `Use de ${fmt(min)} a ${fmt(max)} pt, em passos de ${fmt(step)}.`
-      : `Use um número inteiro de ${min} a ${max}.`
-  });
+  const pointPrecision = 0.05;
+  const range = (min, max, step, unit) => {
+    const limit = { min, max, step, unit, precision: unit ? pointPrecision : 1 };
+    limit.message = unit
+      ? `Use de ${fmt(min)} a ${fmt(max)} pt, em passos de ${fmt(limit.precision)}.`
+      : `Use um número inteiro de ${min} a ${max}.`;
+    return limit;
+  };
   const LIMITS = {
     horizontal: range(0.5, 2000, 0.5, true),
     vertical: range(0.5, 2000, 0.5, true),
-    originX: range(0, 2000, 0.05, true),
-    originY: range(0, 2000, 0.05, true),
-    verticalEvery: range(1, 100, 1, false),
-    horizontalEvery: range(1, 100, 1, false)
+    originX: range(0, 2000, pointPrecision, true),
+    originY: range(0, 2000, pointPrecision, true),
+    verticalEvery: range(1, 127, 1, false),
+    horizontalEvery: range(1, 127, 1, false)
   };
 
   const $ = (id) => shadow.getElementById(id);
@@ -97,7 +99,7 @@
     const raw = field(key).value.trim().replace(',', '.');
     const value = raw === '' ? NaN : Number(raw);
     if (!Number.isFinite(value)) return { error: 'Informe um número.' };
-    const steps = value / limit.step;
+    const steps = value / limit.precision;
     if (value < limit.min || value > limit.max || Math.abs(steps - Math.round(steps)) > 1e-7) return { error: limit.message };
     return { value };
   }

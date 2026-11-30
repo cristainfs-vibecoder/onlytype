@@ -538,7 +538,7 @@
         return out;
     };
     PP.private_RecalculateLineAlign=function(line,page,wrap,pr,fast){
-        if(replay || root.AscWord.LastLineAdjustment?.isTrial(this))return originalAlign.apply(this,arguments);
+        if(replay)return originalAlign.apply(this,arguments);
         var doc=this.GetLogicDocument(),percent=root.AscWord.ParagraphComposer.redistribution(pr),mode='combinada';
         if(!percent){
             // The native pass already visits each paragraph. Release inactive

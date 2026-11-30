@@ -16,8 +16,8 @@
                 var origin = key === 'originX' || key === 'originY';
                 var interval = key === 'verticalEvery' || key === 'horizontalEvery';
                 if (!Number.isFinite(input) || input < (origin ? 0 : interval ? 1 : 0.5) ||
-                    input > (interval ? 100 : 2000) || (interval && !Number.isInteger(input))) {
-                    throw new Error('Valor inválido. Use espaçamentos de 0,5 a 2000 pt e intervalos inteiros de 1 a 100.');
+                    input > (interval ? 127 : 2000) || (interval && !Number.isInteger(input))) {
+                    throw new Error('Valor inválido. Use espaçamentos de 0,5 a 2000 pt e intervalos inteiros de 1 a 127.');
                 }
             }
             result[key] = input;
@@ -82,18 +82,50 @@
                 ? { Cw: page.width_mm, mz: page.height_mm, tbf: page.margin_left, vbf: page.margin_top, ubf: page.margin_right, sbf: page.margin_bottom }
                 : { Cw: page.Cw, mz: page.mz, tbf: page.tbf, vbf: page.vbf, ubf: page.ubf, sbf: page.sbf };
         }
-        var options = Object.assign({}, defaults);
-        try { options = validate(Object.assign({}, defaults, JSON.parse(window.localStorage.getItem(storageKey) || '{}'))); }
+        var prefs = Object.assign({}, defaults);
+        try { prefs = validate(Object.assign({}, defaults, JSON.parse(window.localStorage.getItem(storageKey) || '{}'))); }
         catch (_) { /* Invalid or unavailable browser storage must not affect the editor. */ }
+        var documentGrid = readDocument(), options;
+        function readDocument() {
+            return typeof api.asc_getDrawingGrid === 'function' ? api.asc_getDrawingGrid() : null;
+        }
+        function updateOptions() {
+            var value = documentGrid || {};
+            options = Object.assign({}, prefs);
+            [['hSpacing', 'horizontal'], ['vSpacing', 'vertical']].forEach(function (pair) {
+                var spacing = value[pair[0]];
+                if (Number.isFinite(spacing) && spacing >= 10 && spacing <= 40000) options[pair[1]] = spacing / 20;
+            });
+            // Word's horizontal interval controls vertical lines, and vice versa.
+            [['hEvery', 'verticalEvery', 'showVertical'], ['vEvery', 'horizontalEvery', 'showHorizontal']].forEach(function (pair) {
+                var every = value[pair[0]];
+                if (!Number.isInteger(every) || every < 0 || every > 127) return;
+                options[pair[2]] = every !== 0;
+                if (every) options[pair[1]] = every;
+            });
+        }
+        function documentValues(value) {
+            return { hSpacing: Math.round(value.horizontal * 20), vSpacing: Math.round(value.vertical * 20),
+                hEvery: value.showVertical ? value.verticalEvery : 0, vEvery: value.showHorizontal ? value.horizontalEvery : 0 };
+        }
+        updateOptions();
         function screenPainter(context, x, y, width, height, owner) {
             var result = original.apply(this, arguments);
-            if (owner === api) draw(context, maintained ? geometry(this) : this, x, y, width, height, options, maintained ? api.isDarkMode : api.pca);
+            if (owner === api) {
+                draw(context, maintained ? geometry(this) : this, x, y, width, height, options, maintained ? api.isDarkMode : api.pca);
+            }
             return result;
         }
         function paint() {
             prototype[painter] = options.enabled ? screenPainter : original;
             control[repaint]();
         }
+        function onDrawingGridChange() {
+            documentGrid = readDocument();
+            updateOptions();
+            paint();
+        }
+        if (typeof api.asc_registerCallback === 'function') api.asc_registerCallback('asc_onDrawingGridChange', onDrawingGridChange);
         paint();
         return {
             getOptions: function () { return Object.assign({}, options); },
@@ -101,11 +133,25 @@
                 return geometry(maintained ? drawing.m_arrPages[0] : drawing.cl[0]);
             },
             apply: function (value) {
-                options = validate(value);
-                try { window.localStorage.setItem(storageKey, JSON.stringify(options)); } catch (_) {}
+                var input = validate(value), previous = documentValues(options), next = documentValues(input), current = documentGrid || {};
+                // Only fields the user changed become local defaults; values shown from the document stay in it.
+                prefs = Object.assign({}, prefs);
+                Object.keys(input).forEach(function (key) { if (input[key] !== options[key]) prefs[key] = input[key]; });
+                if (typeof api.asc_setDrawingGrid === 'function' &&
+                    Object.keys(next).some(function (key) { return next[key] !== previous[key]; })) {
+                    // Phase 1 never creates or edits origins; preserve values already transported by the converter.
+                    ['hOrigin', 'vOrigin'].forEach(function (key) { if (current[key] !== undefined) next[key] = current[key]; });
+                    api.asc_setDrawingGrid(next);
+                    documentGrid = readDocument();
+                    // A read-only or locked document refuses the change: show it on screen only.
+                    if (Object.keys(next).some(function (key) { return !documentGrid || documentGrid[key] !== next[key]; })) documentGrid = next;
+                }
+                try { window.localStorage.setItem(storageKey, JSON.stringify(prefs)); } catch (_) {}
+                updateOptions();
                 paint();
             },
             destroy: function () {
+                if (typeof api.asc_unregisterCallback === 'function') api.asc_unregisterCallback('asc_onDrawingGridChange', onDrawingGridChange);
                 if (prototype[painter] === screenPainter) prototype[painter] = original;
             }
         };
