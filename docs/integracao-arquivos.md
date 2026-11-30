@@ -1390,7 +1390,8 @@ Tentativas locais conservam `Column` no documento e usam `CurPage` simples em co
 | Parágrafo do corpo atravessando páginas | Suportado; amostra de três páginas. |
 | Recuo contextual após título; manter linhas/junto ao próximo; controle de viúvas | Suportados, sem suprimir as regras na medição. |
 | Capitular e quadro (`FramePr`) | Suportados. |
-| Célula, cabeçalho/rodapé, corpo de nota de rodapé/fim, caixa de texto/forma | Suportados com linhas em uma única página do contêiner; páginas iniciais vazias não contam. |
+| Célula, corpo de nota de rodapé/fim, caixa de texto/forma | Suportados com linhas em uma única página do contêiner; páginas iniciais vazias não contam. |
+| Cabeçalho/rodapé | Excluído; fica com espaçamento original (ver revisão de 30/11/2026). |
 | Controle de conteúdo em bloco no corpo, inclusive atravessando páginas | Suportado; retorno nativo encaminhado ao documento, amostra de três páginas. |
 | Parágrafo de outro contêiner interno atravessando páginas | Excluído pelo limite de retorno do paginador descrito acima; fica com espaçamento original. |
 | Seção com várias colunas ou medianiz; RTL e escritas complexas | Suportados. |
@@ -1401,9 +1402,11 @@ Tentativas locais conservam `Column` no documento e usam `CurPage` simples em co
 
 Inventário confrontado com `word/Editor/Paragraph/RunContent/Types.js`; não há lista de permissões por tipo. Marcas internas permanecem no percurso nativo; tipos-base/Unknown, constantes legadas e tipos exclusivos de PDF/apresentações não são conteúdo autorável DOCX.
 
-SDK 10.0.0-169: **a68f6db05cafaee966d0dc098720873b722bde6e0eb61c859aa5a0a27b4bbb74**; SDK comum inalterado `2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b`. Manifesto e única entrada da candidata na grade atualizados; build estrito e verificadores de integridade aprovados.
+SDK 10.0.0-169: **4f2606e5ef4bb86f7ccd83055fcbe427c992a6944dab73cd5cc18973685f6c68**; SDK comum inalterado `2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b`. Manifesto e única entrada da candidata na grade atualizados; build estrito e verificadores de integridade aprovados.
 
 Revisão da PR #46 em 28/11/2026: a decisão estabilizada agora confere `X/XEnd` e a quantidade de intervalos por linha, refazendo a base quando um contorno externo muda; a restauração de snapshots solicita medição antes de substituir um espaçamento medido diferente, inclusive ao desativar o ajuste; os caminhos de conclusão e retorno recusam parágrafos sem documento. Cinco regressões falharam antes e passaram depois. Caso adicional no motor real: âncora quadrada do parágrafo anterior, base de quatro linhas e ajuste aceito de 0,1 pt para três; movida a âncora, o alvo não foi invalidado e as margens permaneceram iguais, mas os intervalos mudaram. A conclusão pediu uma nova base e deixou três linhas com `tenth = 0`, iguais ao layout nativo. SDK exclusivo da PR #46 acima. A primeira rodada usou `d2dbbdf9…`; a comparação OFF/base abaixo motivou a correção local posterior.
+
+Revisão da PR #46 em 30/11/2026: cabeçalhos e rodapés ficam fora do ajuste. O motor restaura o desenho salvo de cada página do cabeçalho/rodapé sem recalcular, então reduções diferentes por página (por exemplo, com campo PAGE) desenhariam o texto com larguras de outra página; na instância de testes, o rodapé já não recebia o ajuste. A restauração de snapshot com alteração pendente compara com a medição atual dos runs. O limite de 8 tentativas continua valendo por recálculo; mantê-lo entre recálculos exigiria rever o ciclo de vida do estado (snapshot, estilos e retentativas) e ficou para depois.
 
 Verificação em `localhost:4351`/8102: **197 testes focados, 69 de instaladores/grade e 67 casos reais aprovados**. Os 65 casos com solução perderam uma linha; vazio e fragmento sem solução ficaram nativos. Conferidos identidades, registros, formatação, histórico, quatro recálculos, zoom/rolagem, revisão, snapshots, edição, desfazer/refazer e salvar/reabrir (158 parágrafos preservados). Na rodada anterior, a suíte completa teve **1.250 aprovações e as mesmas sete falhas da base**, comparadas pelo nome; não foi repetida após a correção local, cuja validação focada e integrada está acima. Regressões em `tests/last-line-style.test.mjs` e `tests/paragraph-composer*.test.mjs`. Produção preservada; sem commit ou promoção.
 

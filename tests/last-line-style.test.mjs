@@ -165,6 +165,56 @@ test('disabling restores measurement and removes the derived state', () => {
   assert.equal(f.measurements(), before + 1);
 });
 
+test('header/footer paragraphs keep native spacing without derived state', () => {
+  for (const restore of [false, true]) {
+    const f = nativeLayout();
+    const base = {Spacing: 1};
+    const run = {GetParagraph: () => f.p, IsParaEndRun: () => false};
+    f.p.Parent.IsHdrFtr = checkParent => { assert.equal(checkParent, true); return {}; };
+    f.p.CheckRunContent = f.p.GetLinesCount = () => assert.fail('header/footer work');
+    if (restore) engine.load(f.p, null); else engine.prepare(f.p);
+    assert.equal(engine.save(f.p), null);
+    assert.equal(engine.finish(f.p), false);
+    assert.equal(engine.textPr(run, base), base);
+    assert.equal(engine.needsWholeParagraph(f.p, f.properties), false);
+  }
+});
+
+test('excluding an adjusted header/footer remeasures and discards even dirty state', () => {
+  for (const restore of [false, true]) for (const pending of [false, true]) {
+    const f = nativeLayout();
+    if (pending) f.pass(); else f.layout();
+    const snapshot = engine.save(f.p), before = f.measurements();
+    const base = {Spacing: 1};
+    f.p.Parent.IsHdrFtr = () => true;
+    engine.invalidate(f.p);
+    if (restore) engine.load(f.p, snapshot); else engine.prepare(f.p);
+    assert.equal(f.measurements(), before + 1);
+    assert.equal(engine.save(f.p), null);
+    assert.equal(engine.textPr({GetParagraph: () => f.p, IsParaEndRun: () => false}, base), base);
+  }
+  const f = nativeLayout();
+  f.layout();
+  const snapshot = engine.save(f.p);
+  f.p.Parent.IsHdrFtr = () => true;
+  engine.prepare(f.p);
+  const before = f.measurements();
+  engine.load(f.p, snapshot);
+  assert.equal(f.measurements(), before + 1, 'an excluded snapshot also restores native measurement without prior state');
+  assert.equal(engine.save(f.p), null);
+});
+
+test('header/footer eligibility guards missing parents and missing methods', () => {
+  for (const parent of [undefined, {}]) {
+    const f = nativeLayout();
+    f.p.Parent = parent;
+    engine.prepare(f.p);
+    assert.notEqual(engine.save(f.p), null);
+    engine.load(f.p, null);
+    assert.notEqual(engine.save(f.p), null);
+  }
+});
+
 for (const [name, text, count] of [
   ['punctuation', '“tail...”', 1], ['only punctuation', '… — !', 0],
   ['nonbreaking spaces', 'one\u00a0two', 2], ['nonbreaking hyphen', 'one\u2011two', 1],
@@ -176,6 +226,8 @@ for (const [name, text, count] of [
 
 // Eligibility deliberately has no content whitelist. The native engine lays
 // out each element/context, including revisions and non-body paragraphs.
+// Headers/footers are excluded by eligible(): their per-page snapshots are
+// restored at draw time without recalculation.
 const inventory = [
   'plain and mixed fonts/sizes/bold/italic/small caps/caps/super/subscript/spacing/highlight/colors',
   'bullets', 'numbered and multilevel lists', 'ParaHyperlink', 'HYPERLINK complex field',
@@ -187,7 +239,7 @@ const inventory = [
   'nonbreaking space/hyphen', 'optional hyphen', 'symbols/special characters/emoji', 'ParaMath',
   'insertions/deletions shown', 'track mode on', 'revision move', 'permission range',
   'paragraph spanning pages', 'contextual first-line indent', 'keep-lines', 'keep-next', 'widow control',
-  'drop cap/frame', 'table cell', 'header', 'footer', 'footnote body', 'endnote body', 'text box/shape',
+  'drop cap/frame', 'table cell', 'footnote body', 'endnote body', 'text box/shape',
   'multicolumn', 'gutter', 'RTL/complex script', 'section break',
 ];
 for (const name of inventory) test(`native eligibility: ${name}`, () => {
@@ -494,6 +546,22 @@ test('loading a header page snapshot cannot erase pending content invalidation',
   f.pass();
   assert.equal(f.passes.at(-1), 0);
   assert.deepEqual(Object.keys(snapshot).sort(), ['baseline', 'geometry', 'measuredTenth', 'tenth']);
+});
+
+test('dirty snapshot restores compare against current measured runs rather than the requested tenth', () => {
+  for (const invalidate of [f => engine.invalidate(f.p),
+    f => f.properties.LastLineAdjustment = encodeLastLineProfile({...on, max: 4})]) {
+    const f = nativeLayout(); f.layout();
+    const snapshot = engine.save(f.p);
+    engine.load(f.p, {...snapshot, measuredTenth: 0});
+    invalidate(f);
+    const before = f.measurements();
+    assert.equal(snapshot.measuredTenth, engine.reduction(f.p));
+    engine.load(f.p, snapshot);
+    assert.equal(f.measurements(), before + 1);
+    engine.load(f.p, snapshot);
+    assert.equal(f.measurements(), before + 1, 'matching measured values need no additional measurement');
+  }
 });
 
 test('an ignored snapshot remeasures native runs restored with different spacing', () => {

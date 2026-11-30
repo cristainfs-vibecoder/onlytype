@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "9369cdb8118382d2217ee7e5fa61a8f5cd3c25eb0e8cca83614258e6fa9cb171",
+  "revision": "e14881c027c56ee0651140232fc12eb264adaa59103d4723dee456103b325046",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -42,7 +42,7 @@
     "../glyph-phase/fixture.wasm": "8d3b359593549eeb416379b04f3c8e20fd1ff3ee4e14be17a3f09db3385a4e94",
     "../glyph-phase/FTL.TXT": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1",
     "../glyph-phase/glyph-string.js": "a06b11194d8ae507e7a604eff6756f90817ff8e5419936f17414753952a3cbf8",
-    "../paragraph-composer/last-line.js": "400f119da3eff3d1b99902a6e2377c592ab951635707b14cab20a759e8d2b8ec",
+    "../paragraph-composer/last-line.js": "2c15e73563b6e0a79dadb7ac28406dfd4df73b5f6bf66a3b43f73eced8f51306",
     "../paragraph-composer/last-line-sdkjs.patch": "7d3e6166024c26def576fce6562fd7e8d85f85cb9ec024233a7a5b5b009e2aae",
     "../paragraph-composer/percentages-sdkjs.patch": "44cc515f369f2c02c3f10082df8a5f8e308d6ae1fc5a68a02679b5b3b0b21269",
     "../paragraph-composer/style-thumbnails-sdkjs.patch": "b4e8233824c10b6481e7e26ccd6ff9a984707cfe775b06d9ce11fa87aca10b7d",
@@ -54,7 +54,7 @@
     "../paragraph-composer/width-sdkjs.patch": "b8f7d58be18e0f285834ba594f5a27b70c072e3ca5e70f0745858690d71db95d"
   },
   "sdk": {
-    "sdk-all.js": "a68f6db05cafaee966d0dc098720873b722bde6e0eb61c859aa5a0a27b4bbb74",
+    "sdk-all.js": "4f2606e5ef4bb86f7ccd83055fcbe427c992a6944dab73cd5cc18973685f6c68",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }
