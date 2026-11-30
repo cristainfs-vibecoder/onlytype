@@ -53,7 +53,7 @@ test('PR41 guard: only the canonical unpackaged test root can touch the engine',
 });
 
 test('PR41 guard: every engine installer invokes the central guard before work', async () => {
-  for (const file of ['extensions/contextual-indent/install.mjs', 'extensions/font-features/install.mjs', 'extensions/notes/install.mjs', 'extensions/glyph-phase/install.mjs', 'extensions/font-features/build-native.mjs', ...['style-editor', 'style-panel', 'grid', 'header', 'agent-plugin'].map(name => `scripts/${name}.mjs`)]) {
+  for (const file of ['extensions/contextual-indent/install.mjs', 'extensions/font-features/install.mjs', 'extensions/notes/install.mjs', 'extensions/font-features/build-native.mjs', ...['style-editor', 'style-panel', 'grid', 'header', 'agent-plugin'].map(name => `scripts/${name}.mjs`)]) {
     assert.match(await source(file), /assertEngineRoot\(\)/, file);
   }
 });
@@ -194,7 +194,7 @@ syncBuiltinESMExports();`);
 }
 
 test('PR41 guard: isolated installer CLIs refuse foreign roots before process execution or journals', async t => {
-  for (const entry of ['extensions/contextual-indent/install.mjs', 'extensions/font-features/install.mjs', 'extensions/notes/install.mjs', 'extensions/glyph-phase/install.mjs', 'extensions/font-features/build-native.mjs', ...['style-editor','style-panel','grid','header','agent-plugin'].map(name => `scripts/${name}.mjs`)]) {
+  for (const entry of ['extensions/contextual-indent/install.mjs', 'extensions/font-features/install.mjs', 'extensions/notes/install.mjs', 'extensions/font-features/build-native.mjs', ...['style-editor','style-panel','grid','header','agent-plugin'].map(name => `scripts/${name}.mjs`)]) {
     const { root, execute } = await installerFixture(t, entry);
     await assert.rejects(execute('enable'), /instância única de testes/);
     await assert.rejects(lstat(join(root, 'data')), { code: 'ENOENT' });

@@ -450,7 +450,7 @@
 +		let scale = this.paragraphGlyphScale;
 +		if (scale && null == this.TextClipRect)
 +		{
-+			// Reuse the existing glyph bitmap and subpixel-phase cache.
++			// Reuse the existing native glyph bitmap.
 +			// Changing the font matrix per line would evict its glyphs.
 +			nX += pGlyph.oBitmap.nX * (scale - 1);
 +			pGlyph.oBitmap.draw(this.m_oContext, nX, nY, nW * scale);

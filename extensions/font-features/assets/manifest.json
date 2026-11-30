@@ -1,14 +1,13 @@
 {
   "version": "10.0.0-169",
-  "revision": "67683dabd3a58a055f4d510457c1c8712d59feaeba480914c91835c66adf022b",
+  "revision": "62b672fdeb0c99301e2742a6649cb38b41f3f3edafa72b30126784a1f80ee7a2",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
     "x2t.font-features": "7e1434551a279daf0c7cba8e9dced376a7d71d370b554b2e042e42d1677ed632",
     "libfontfeatures.so": "c88f727f969d1486f8f55b3f72a71ac9862e92f0f702bad12a157fe5a42ece30",
     "fonts_native.js": "4198a7fabe00c0c6af9f8de00684aff64ab48fd6bc31b3444ad3281454332d72",
-    "libPdfFile.so": "8f50ce21a71bfc141e976795719d0d8d3f7fe2caeea0d0e2c83df0fe6ceaf7ae",
-    "fonts.js": "2d1e603c7ed5818d4fe03c20244e9599ac0c4eede1c06df83a9e7318b94490d3"
+    "libPdfFile.so": "8f50ce21a71bfc141e976795719d0d8d3f7fe2caeea0d0e2c83df0fe6ceaf7ae"
   },
   "sourceHashes": {
     "core.patch": "f549fce22364b24d8fc8ea5a86cf09d7da3f0dbb89ba2bbbde4b5b3e445fa433",
@@ -28,33 +27,19 @@
     "../paragraph-composer/sdkjs.patch": "babff162564e3bd831792247d852ea0c8b025770558204b6001d02aa2f8b7e25",
     "../paragraph-composer/optical.js": "d004fb401eb2ef21ac2ef20d7877c3af5590c2c0793b3759e819d23d80e7ca0e",
     "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db",
-    "../glyph-phase/phase.c": "95a0cddcdbb6ea2a83828e02bae27b7af810baedeebd644c88f564689845d816",
-    "../glyph-phase/phase.wasm": "3fb2634abdd2a5bf8063078248eae25640a89e44b7fad770d8f8226441d7d16a",
-    "../glyph-phase/build.py": "4ac8e06d9b66de512c65c22a3f15d9aa665ccaf2564bdbadbbe720bf58b1735c",
-    "../glyph-phase/prepare.py": "57b3f49d4c9edad1ac043689c715a63633a109c1c3d523dba3ab48671a81ea97",
-    "../glyph-phase/cache.js": "118b4df2598732720160cae3796474cbdb054c4d3005b751f32a398ae643e642",
-    "../glyph-phase/sdkjs.patch": "d543d76bf2f749de214354e92accace1eb68e14260899c1d1c976de6a8566d88",
-    "../glyph-phase/manifest.json": "bd2a7cea53948a3165c54cf8eab3c2bc3ff113e7bcd65aef2d06136a49dc8e05",
-    "../glyph-phase/install.mjs": "d28128c492e6b457d5cc6c48c71c2985512499f6d1fa11562b9f59252eb3e920",
-    "../glyph-phase/cache.test.mjs": "8306737ec024f210236051d6d865fa7f32005974c620916e4de238daa4874709",
-    "../glyph-phase/test.mjs": "6a7d6f3cce129429e9ee83a7007bf0674b5fa56b4e735842c495cf9d2bb06134",
-    "../glyph-phase/test-fixture.c": "0247d83f4aaf8273dd35d55c476d551457361f839d3029a14daffb4ac4429681",
-    "../glyph-phase/fixture.wasm": "8d3b359593549eeb416379b04f3c8e20fd1ff3ee4e14be17a3f09db3385a4e94",
-    "../glyph-phase/FTL.TXT": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1",
-    "../glyph-phase/glyph-string.js": "a06b11194d8ae507e7a604eff6756f90817ff8e5419936f17414753952a3cbf8",
     "../paragraph-composer/last-line.js": "e092c76940554255213e1bdd53a12a9e8a6ce4ffa603101b2a7a2151cc54ca4b",
     "../paragraph-composer/last-line-sdkjs.patch": "345bd5a31322dd1769b5b9c2c4132a54b1fe32dcd883b6a4c5a5240faac54c9b",
     "../paragraph-composer/percentages-sdkjs.patch": "44cc515f369f2c02c3f10082df8a5f8e308d6ae1fc5a68a02679b5b3b0b21269",
     "../paragraph-composer/style-thumbnails-sdkjs.patch": "b4e8233824c10b6481e7e26ccd6ff9a984707cfe775b06d9ce11fa87aca10b7d",
     "../vertical-scroll/sdkjs.patch": "0ba486246b43300982a93195ca9bd1d6aa4864143e72e5d7b11dd84bca4c1e18",
-    "../viewport-render/sdkjs.patch": "55e0fd27f03df89c3ed3127ed4d50f83dbe22a4a859cec00237d141a0e6092a4",
+    "../viewport-render/sdkjs.patch": "fdf816f0e2a7f5392866af8f3737caf7b9c03babe9429d06f038552fb3ab3efb",
     "../wheel-zoom/patch.mjs": "5b5f98c53768fd97bec675e91078fd60599b0e2c49078009a3211de3832bb1f7",
     "../wheel-zoom/assets.mjs": "ee781baa2714eaf876b845d7290a335f24b50d2a254cc108c2766981767c4f5a",
     "../wheel-zoom/DocumentHolder.original.js.gz": "130a3ec94fd6be6ed746a98d4dff93163600b529234668347b25b7bbd3e51f21",
-    "../paragraph-composer/width-sdkjs.patch": "b8f7d58be18e0f285834ba594f5a27b70c072e3ca5e70f0745858690d71db95d"
+    "../paragraph-composer/width-sdkjs.patch": "7437c763597a992f8e692ecc4f5a782543b04d30710acc937e022a1d1722e4e1"
   },
   "sdk": {
-    "sdk-all.js": "c8d3753aad9774d937da354a86ffa13797428095ce830214b5fcf4722be24bcf",
+    "sdk-all.js": "26aed3567f912dccabebe47ad62b4885651abcf4fc695c426e44356a1e347802",
     "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
   }
 }
