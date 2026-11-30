@@ -20,9 +20,14 @@
         return !!(profile && profile.enabled);
     }
 
+    function eligible(paragraph, pr) {
+        return active(pr) && !(paragraph.Parent && typeof paragraph.Parent.IsHdrFtr === 'function'
+            && paragraph.Parent.IsHdrFtr(true));
+    }
+
     function needsWholeParagraph(paragraph, pr) {
         var state = states.get(paragraph);
-        return active(pr) || !!(state && state.tenth);
+        return eligible(paragraph, pr) || !!(state && state.tenth);
     }
 
     function requestMeasurement(paragraph) {
@@ -77,7 +82,7 @@
     function prepare(paragraph) {
         var state = states.get(paragraph);
         var pr = paragraph.Get_CompiledPr2(false).ParaPr;
-        if (!active(pr)) {
+        if (!eligible(paragraph, pr)) {
             if (state && (state.tenth || state.measuredTenth || state.rewind)) requestMeasurement(paragraph);
             states.delete(paragraph);
             return;
@@ -256,16 +261,18 @@
     function load(paragraph, layout) {
         var state = states.get(paragraph);
         var pr = paragraph.Get_CompiledPr2(false).ParaPr;
-        // Header/footer page switches also restore native snapshots outside recalc.
-        // A layout snapshot must never cancel a pending content/property change.
-        if (state && (state.dirty || state.value !== pr.LastLineAdjustment)) {
-            state.measuredTenth = layout ? layout.measuredTenth : 0;
-            if (state.measuredTenth !== state.tenth) requestMeasurement(paragraph);
+        // Header/footer page snapshots restore widths outside native recalc.
+        if (!eligible(paragraph, pr)) {
+            if (state && (state.tenth || state.measuredTenth || state.rewind)
+                || layout && (layout.tenth || layout.measuredTenth)) requestMeasurement(paragraph);
+            states.delete(paragraph);
             return;
         }
-        if (!active(pr)) {
-            if (state && state.measuredTenth || layout && layout.measuredTenth) requestMeasurement(paragraph);
-            states.delete(paragraph);
+        // A layout snapshot must never cancel a pending content/property change.
+        if (state && (state.dirty || state.value !== pr.LastLineAdjustment)) {
+            var previous = state.measuredTenth || 0;
+            state.measuredTenth = layout ? layout.measuredTenth : 0;
+            if (previous !== state.measuredTenth) requestMeasurement(paragraph);
             return;
         }
         if (!state) state = { value: pr.LastLineAdjustment, properties: new WeakMap() };
