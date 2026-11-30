@@ -1,6 +1,6 @@
 {
   "version": "10.0.0-169",
-  "revision": "62b672fdeb0c99301e2742a6649cb38b41f3f3edafa72b30126784a1f80ee7a2",
+  "revision": "7c3756656d91e807f69e0cc3ee878e99db53891c387bf20383539c82428437da",
   "graphics": "9966f35d5868332edf0e456c217178f35893db10fbbdd4c8f1472e754e778006",
   "hashes": {
     "x2t": "833e75bd9b2024430961d09e2b841cc3071669570fae76ce23806798ae73a9d0",
@@ -23,12 +23,12 @@
     "../hyphenation/sdkjs.patch": "51fa80c156dbadf79825eafda51f3b956e224a31ae4ffb00d22779d39ae589cb",
     "../hyphenation/core.patch": "090d05e38838956cf081bac2a95ab809f6736acd0cc59c9523a7768c4f831121",
     "../notes/core.patch": "3c10fc12e2d2e86df53c4fc0112d7e6151ce20d7403fbda3423463612e6fd0d3",
-    "../paragraph-composer/engine.js": "b0844bc2026d3ac0e1dfbc6a2da77de7fcb9c21bce8c268790a545524df1b7d8",
+    "../paragraph-composer/engine.js": "7aa4d49b46b4f83a581817480c9378ad2b5b622debbff584790ca59ca63df317",
     "../paragraph-composer/sdkjs.patch": "babff162564e3bd831792247d852ea0c8b025770558204b6001d02aa2f8b7e25",
-    "../paragraph-composer/optical.js": "d004fb401eb2ef21ac2ef20d7877c3af5590c2c0793b3759e819d23d80e7ca0e",
+    "../paragraph-composer/optical.js": "e8bf006c29dc98ebed91e3c8e7b0c0041b83d13f3f91ac82a7c601857d7bcbe2",
     "../paragraph-composer/core.patch": "25eb67cc38d2cfb8ab64d6f4d40b5a96af07452c1c5c429a03960a936811f2db",
-    "../paragraph-composer/last-line.js": "e092c76940554255213e1bdd53a12a9e8a6ce4ffa603101b2a7a2151cc54ca4b",
-    "../paragraph-composer/last-line-sdkjs.patch": "345bd5a31322dd1769b5b9c2c4132a54b1fe32dcd883b6a4c5a5240faac54c9b",
+    "../paragraph-composer/last-line.js": "2c15e73563b6e0a79dadb7ac28406dfd4df73b5f6bf66a3b43f73eced8f51306",
+    "../paragraph-composer/last-line-sdkjs.patch": "7d3e6166024c26def576fce6562fd7e8d85f85cb9ec024233a7a5b5b009e2aae",
     "../paragraph-composer/percentages-sdkjs.patch": "44cc515f369f2c02c3f10082df8a5f8e308d6ae1fc5a68a02679b5b3b0b21269",
     "../paragraph-composer/style-thumbnails-sdkjs.patch": "b4e8233824c10b6481e7e26ccd6ff9a984707cfe775b06d9ce11fa87aca10b7d",
     "../vertical-scroll/sdkjs.patch": "0ba486246b43300982a93195ca9bd1d6aa4864143e72e5d7b11dd84bca4c1e18",
@@ -36,10 +36,11 @@
     "../wheel-zoom/patch.mjs": "5b5f98c53768fd97bec675e91078fd60599b0e2c49078009a3211de3832bb1f7",
     "../wheel-zoom/assets.mjs": "ee781baa2714eaf876b845d7290a335f24b50d2a254cc108c2766981767c4f5a",
     "../wheel-zoom/DocumentHolder.original.js.gz": "130a3ec94fd6be6ed746a98d4dff93163600b529234668347b25b7bbd3e51f21",
-    "../paragraph-composer/width-sdkjs.patch": "7437c763597a992f8e692ecc4f5a782543b04d30710acc937e022a1d1722e4e1"
+    "../paragraph-composer/width-sdkjs.patch": "7437c763597a992f8e692ecc4f5a782543b04d30710acc937e022a1d1722e4e1",
+    "../grid/sdkjs.patch": "71b41ed7bc5da6aa5572432741388d8621c873db28d990e4380bb937f6b45d43"
   },
   "sdk": {
-    "sdk-all.js": "26aed3567f912dccabebe47ad62b4885651abcf4fc695c426e44356a1e347802",
-    "sdk-all-min.js": "2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b"
+    "sdk-all.js": "e1f950ef8deb883a398b303bc608492d1f6027d7d77241bf295c4626d07811ce",
+    "sdk-all-min.js": "30eecb41ce63650b5dae973500b2c38b010d4562100d48de23c7578f70f40ba2"
   }
 }

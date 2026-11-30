@@ -1,0 +1,244 @@
+diff --git a/common/HistoryCommon.js b/common/HistoryCommon.js
+--- a/common/HistoryCommon.js
++++ b/common/HistoryCommon.js
+@@ -1282,6 +1282,9 @@
+ 				break;
+ 			case AscDFH.historydescription_Document_FillContentControlPlaceholderOnBlur:
+ 				sString = "Document_FillContentControlPlaceholderOnBlur";
++				break;
++			case AscDFH.historydescription_Document_SetDrawingGrid:
++				sString = "Document_SetDrawingGrid";
+ 				break;
+ 			case AscDFH.historydescription_Document_SetAutoHyphenation:
+ 				sString = "Document_SetAutoHyphenation";
+@@ -1944,6 +1947,7 @@
+ 	window['AscDFH'].historyitem_Document_Settings_DoNotHyphenateCaps     = window['AscDFH'].historyitem_type_Document | 14;
+ 	window['AscDFH'].historyitem_Document_Settings_HyphenationZone        = window['AscDFH'].historyitem_type_Document | 15;
+ 	window['AscDFH'].historyitem_Document_PageColor                       = window['AscDFH'].historyitem_type_Document | 16;
++	window['AscDFH'].historyitem_Document_Settings_DrawingGrid            = window['AscDFH'].historyitem_type_Document | 17;
+ 
+ 	window['AscDFH'].historyitem_Document_DisconnectEveryone              = window['AscDFH'].historyitem_type_Document | 10000;
+ 	//------------------------------------------------------------------------------------------------------------------
+@@ -4869,6 +4873,7 @@
+ 	window['AscDFH'].historydescription_Document_SetHorizontalRuleProps             = 0x0200;
+ 	window['AscDFH'].historydescription_CommonControllerConvertSvgToShapes          = 0x0201;
+ 	window['AscDFH'].historydescription_Document_SetTextSmallCapsHotKey             = 0x0202;
++	window['AscDFH'].historydescription_Document_SetDrawingGrid                     = 0x0203;
+ 
+ 	// pdf
+ 	window['AscDFH'].historydescription_Pdf_AddAnnot			= 0x29a;
+diff --git a/word/Editor/Document.js b/word/Editor/Document.js
+--- a/word/Editor/Document.js
++++ b/word/Editor/Document.js
+@@ -17612,6 +17612,18 @@
+ 
+ 	this.StartAction(AscDFH.historydescription_Document_SetAutoHyphenation, null, AscWord.ACTION_FLAGS.UPDATEALL_RECALCULATE_NOSCROLL);
+ 	this.Settings.setAutoHyphenation(isAuto);
++	this.FinalizeAction();
++};
++CDocument.prototype.setDrawingGrid = function(value)
++{
++	let current = this.Settings.drawingGrid || {};
++	let next = value || {};
++	if (AscWord.DRAWING_GRID_KEYS.every(function(key) { return current[key] === next[key]; }))
++		return;
++	if (this.IsSelectionLocked(AscCommon.changestype_Document_SectPr))
++		return;
++	this.StartAction(AscDFH.historydescription_Document_SetDrawingGrid, null, AscWord.ACTION_FLAGS.UPDATE_UNDO_REDO);
++	this.Settings.setDrawingGrid(value);
+ 	this.FinalizeAction();
+ };
+ CDocument.prototype.setConsecutiveHyphenLimit = function(limit)
+diff --git a/word/Editor/DocumentChanges.js b/word/Editor/DocumentChanges.js
+--- a/word/Editor/DocumentChanges.js
++++ b/word/Editor/DocumentChanges.js
+@@ -47,6 +47,7 @@
+ AscDFH.changesFactory[AscDFH.historyitem_Document_SpecialFormsGlobalSettings]      = CChangesDocumentSpecialFormsGlobalSettings;
+ AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_TrackRevisions]         = CChangesDocumentSettingsTrackRevisions;
+ AscDFH.changesFactory[AscDFH.historydescription_Document_DocumentProtection]       = CChangesDocumentProtection;
++AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_DrawingGrid]            = CChangesDocumentSettingsDrawingGrid;
+ AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_AutoHyphenation]        = CChangesDocumentSettingsAutoHyphenation;
+ AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_ConsecutiveHyphenLimit] = CChangesDocumentSettingsConsecutiveHyphenLimit;
+ AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_DoNotHyphenateCaps]     = CChangesDocumentSettingsDoNotHyphenateCaps;
+@@ -1067,6 +1068,57 @@
+ 
+ /**
+  * @constructor
++ * @extends {AscDFH.CChangesBaseProperty}
++ */
++function CChangesDocumentSettingsDrawingGrid(Class, Old, New, Color)
++{
++	AscDFH.CChangesBaseProperty.call(this, Class, Old, New, Color);
++}
++CChangesDocumentSettingsDrawingGrid.prototype = Object.create(AscDFH.CChangesBaseProperty.prototype);
++CChangesDocumentSettingsDrawingGrid.prototype.constructor = CChangesDocumentSettingsDrawingGrid;
++CChangesDocumentSettingsDrawingGrid.prototype.Type = AscDFH.historyitem_Document_Settings_DrawingGrid;
++CChangesDocumentSettingsDrawingGrid.prototype.private_SetValue = function(value)
++{
++	this.Class.Settings.drawingGrid = value ? Object.assign({}, value) : undefined;
++	let editor = this.Class.GetApi();
++	if (editor)
++		editor.sendEvent("asc_onDrawingGridChange");
++	this.Class.Redraw();
++};
++CChangesDocumentSettingsDrawingGrid.prototype.IsNeedRecalculate = function()
++{
++	return false;
++};
++CChangesDocumentSettingsDrawingGrid.prototype.WriteToBinary = function(writer)
++{
++	[this.New, this.Old].forEach(function(value)
++	{
++		AscWord.DRAWING_GRID_KEYS.forEach(function(key)
++		{
++			let present = !!value && undefined !== value[key];
++			writer.WriteBool(present);
++			if (present)
++				writer.WriteLong(value[key]);
++		});
++	});
++};
++CChangesDocumentSettingsDrawingGrid.prototype.ReadFromBinary = function(reader)
++{
++	let change = this;
++	["New", "Old"].forEach(function(side)
++	{
++		let value = {};
++		AscWord.DRAWING_GRID_KEYS.forEach(function(key)
++		{
++			if (reader.GetBool())
++				value[key] = reader.GetLong();
++		});
++		change[side] = Object.keys(value).length ? value : undefined;
++	});
++};
++
++/**
++ * @constructor
+  * @extends {AscDFH.CChangesBaseBoolProperty}
+  */
+ function CChangesDocumentSettingsAutoHyphenation(Class, Old, New, Color)
+diff --git a/word/Editor/DocumentSettings.js b/word/Editor/DocumentSettings.js
+--- a/word/Editor/DocumentSettings.js
++++ b/word/Editor/DocumentSettings.js
+@@ -38,6 +38,7 @@
+ (function(window)
+ {
+ 	const DEFAULT_HYPHENATION_ZONE = 360;
++	AscWord.DRAWING_GRID_KEYS = ["hSpacing", "vSpacing", "hOrigin", "vOrigin", "hEvery", "vEvery"];
+ 	
+ 	/**
+ 	 * Класс с глобальными настройками для документа
+@@ -79,6 +80,16 @@
+ 	DocumentSettings.prototype.getCompatibilityMode = function()
+ 	{
+ 		return this.CompatibilityMode;
++	};
++	DocumentSettings.prototype.setDrawingGrid = function(value)
++	{
++		let next = {};
++		AscWord.DRAWING_GRID_KEYS.forEach(function(key)
++		{
++			if (value && undefined !== value[key])
++				next[key] = value[key];
++		});
++		AscCommon.AddAndExecuteChange(new CChangesDocumentSettingsDrawingGrid(this.LogicDocument, this.drawingGrid, Object.keys(next).length ? next : undefined));
+ 	};
+ 	DocumentSettings.prototype.isAutoHyphenation = function()
+ 	{
+diff --git a/word/Editor/Serialize2.js b/word/Editor/Serialize2.js
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -763,7 +763,21 @@
+ 	AutoHyphenation: 21,
+ 	HyphenationZone: 22,
+ 	DoNotHyphenateCaps: 23,
+-	ConsecutiveHyphenLimit: 24
++	ConsecutiveHyphenLimit: 24,
++	DrawingGridHorizontalOrigin: 25,
++	DrawingGridHorizontalSpacing: 26,
++	DrawingGridVerticalOrigin: 27,
++	DrawingGridVerticalSpacing: 28,
++	DisplayHorizontalDrawingGridEvery: 29,
++	DisplayVerticalDrawingGridEvery: 30
++};
++var c_oSer_DrawingGrid = {
++	[c_oSer_SettingsType.DrawingGridHorizontalOrigin]: "hOrigin",
++	[c_oSer_SettingsType.DrawingGridHorizontalSpacing]: "hSpacing",
++	[c_oSer_SettingsType.DrawingGridVerticalOrigin]: "vOrigin",
++	[c_oSer_SettingsType.DrawingGridVerticalSpacing]: "vSpacing",
++	[c_oSer_SettingsType.DisplayHorizontalDrawingGridEvery]: "hEvery",
++	[c_oSer_SettingsType.DisplayVerticalDrawingGridEvery]: "vEvery"
+ };
+ var c_oDocProtect = {
+ 	AlgorithmName: 0,
+@@ -7353,6 +7367,15 @@
+ 			this.bs.WriteItem(c_oSer_SettingsType.DoNotHyphenateCaps, function() {oThis.memory.WriteBool(true);});
+ 		if (undefined !== settings.consecutiveHyphenLimit)
+ 			this.bs.WriteItem(c_oSer_SettingsType.ConsecutiveHyphenLimit, function() {oThis.memory.WriteLong(settings.consecutiveHyphenLimit);});
++		if (settings.drawingGrid)
++		{
++			Object.keys(c_oSer_DrawingGrid).forEach(function(type)
++			{
++				let value = settings.drawingGrid[c_oSer_DrawingGrid[type]];
++				if (undefined !== value)
++					oThis.bs.WriteItem(Number(type), function() {oThis.memory.WriteLong(value);});
++			});
++		}
+ 		
+ 		// if (oThis.Document.Settings && null != oThis.Document.Settings.PrintTwoOnOne) {
+ 		// 	this.bs.WriteItem(c_oSer_SettingsType.PrintTwoOnOne, function() {oThis.memory.WriteBool(oThis.Document.Settings.PrintTwoOnOne);});
+@@ -16732,6 +16755,12 @@
+ 		{
+ 			Settings.setConsecutiveHyphenLimit(this.stream.GetLong());
+ 		}
++		else if (c_oSer_DrawingGrid[type])
++		{
++			if (!Settings.drawingGrid)
++				Settings.drawingGrid = {};
++			Settings.drawingGrid[c_oSer_DrawingGrid[type]] = this.stream.GetLong();
++		}
+ 		else if (c_oSer_SettingsType.DoNotHyphenateCaps === type)
+ 		{
+ 			Settings.setHyphenateCaps(!this.stream.GetBool());
+diff --git a/word/api.js b/word/api.js
+--- a/word/api.js
++++ b/word/api.js
+@@ -14650,6 +14650,28 @@
+ 		return oCtx.getImageData(0, 0, oCanvas.width, oCanvas.height);
+ 	};
+ 	
++	asc_docs_api.prototype.asc_getDrawingGrid = function()
++	{
++		let logicDocument = this.private_GetLogicDocument();
++		let value = logicDocument && logicDocument.getDocumentSettings().drawingGrid;
++		if (!value)
++			return null;
++		let result = {};
++		AscWord.DRAWING_GRID_KEYS.forEach(function(key)
++		{
++			if (undefined !== value[key])
++				result[key] = value[key];
++		});
++		return result;
++	};
++	asc_docs_api.prototype.asc_setDrawingGrid = function(value)
++	{
++		let logicDocument = this.private_GetLogicDocument();
++		if (!logicDocument || this.isViewMode || !this.canEdit())
++			return;
++		logicDocument.setDrawingGrid(value);
++	};
++
+ 	// auto-hyphenation
+ 	asc_docs_api.prototype.asc_setAutoHyphenation = function(isAuto)
+ 	{
+@@ -15854,6 +15876,8 @@
+ 	asc_docs_api.prototype["asc_getPageSize"] 		= asc_docs_api.prototype.asc_getPageSize;
+ 	
+ 	// auto hyphenation
++	asc_docs_api.prototype["asc_getDrawingGrid"] = asc_docs_api.prototype.asc_getDrawingGrid;
++	asc_docs_api.prototype["asc_setDrawingGrid"] = asc_docs_api.prototype.asc_setDrawingGrid;
+ 	asc_docs_api.prototype["asc_setAutoHyphenation"]         = asc_docs_api.prototype.asc_setAutoHyphenation;
+ 	asc_docs_api.prototype["asc_isAutoHyphenation"]          = asc_docs_api.prototype.asc_isAutoHyphenation;
+ 	asc_docs_api.prototype["asc_setHyphenateCaps"]           = asc_docs_api.prototype.asc_setHyphenateCaps;
