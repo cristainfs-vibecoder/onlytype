@@ -7,10 +7,12 @@ function fixture({ type = 1, canEdit = true, locked = false, defaultList = 'List
   const makeStyle = type => ({ GetType: () => type });
   const styles = { Style: { Normal: makeStyle(1), Target: makeStyle(type), Other: makeStyle(1) },
     GetStyleIdByName: name => name in styles.Style ? name : null,
-    Get: id => styles.Style[id], GetDefaultParagraph: () => 'Normal', Get_Default_ParaList: () => defaultList };
+    Get: id => styles.Style[id], GetDefaultParagraph: () => 'Normal', Get_Default_ParaList: () => defaultList,
+    GetDefaultHyperlink: () => 'Hyperlink', GetDefaultFootnoteReference: () => 'Footnote reference', GetDefaultEndnoteReference: () => 'Endnote reference' };
   const paragraphs = [];
   const doc = { CanEdit: () => canEdit, GetStyles: () => styles, GetAllParagraphs: options => {
-    assert.deepEqual(options, { All: true, DoNotAddRemoved: true }); return paragraphs;
+    assert.equal(options.All, true);
+    return options.DoNotAddRemoved ? paragraphs.filter(p => p.GetReviewType() !== 1) : paragraphs;
   }, Document_Is_SelectionLocked: () => locked,
   StartAction: description => events.push(['start', description]), CancelAction: () => events.push(['cancel']),
   FinalizeAction: () => events.push(['end']), Recalculate: () => events.push(['recalc']), UpdateInterface: () => events.push(['interface']) };
@@ -18,26 +20,37 @@ function fixture({ type = 1, canEdit = true, locked = false, defaultList = 'List
     AscWord: { styletype_Paragraph: 1, styletype_Character: 4 },
     AscCommon: { changestype_None: 0, changestype_2_ElementsArray_and_Type: 1, changestype_Paragraph_Properties: 2 },
     AscDFH: { historydescription_Document_ClearFormatting: 3 } };
-  const clearedTextPr = (pr, all) => all || pr.HighLight === undefined ? {} : { HighLight: pr.HighLight };
-  const run = (name, style) => ({ Pr: { RStyle: style, Bold: true },
-    Clear_TextFormatting(...args) { events.push([name, 'clear', ...args]); this.Pr = clearedTextPr(this.Pr, args[1]); },
-    Set_RStyle(id) { events.push([name, 'style', id]); this.Pr.RStyle = id; } });
+  const clearedTextPr = (pr, all) => Object.fromEntries(Object.entries(pr).filter(([key]) => key === 'Lang' || (!all && ['HighLight', 'HighlightColor'].includes(key))));
+  const run = (name, style) => ({ Content: [{ Type: 1 }], ReviewType: 0,
+    GetReviewType() { return this.ReviewType; }, IsInHyperlink() { return !!this.hyperlink; }, IsMathRun() { return this.Type === 0x0031; },
+    Pr: { RStyle: style, Bold: true },
+    Clear_TextFormatting(...args) { if (name) events.push([name, 'clear', ...args]); this.Pr = clearedTextPr(this.Pr, args[1]); },
+    Set_RStyle(id) { if (name) events.push([name, 'style', id]); this.Pr.RStyle = id; },
+    Set_VertAlign(value) { this.Pr.VertAlign = value; } });
   const paragraph = (name, style, runs = [], mark) => {
     const makePr = value => Object.defineProperty(value, 'Copy', { value(all) {
       events.push([name, 'copy', all]); return makePr({ ...this });
     } });
-    const p = { Pr: makePr({ PStyle: style, Ind: 10 }),
+    const end = run(null, undefined); end.Content = [{ Type: 4 }]; end.Pr = {};
+    const p = { GetReviewType: () => end.GetReviewType(), GetParaEndRun: () => end, Pr: makePr({ PStyle: style, Ind: 10 }),
       TextPr: { Value: { RStyle: mark, Bold: true },
         SetRStyle(id) { events.push([name, 'mark style', id]); this.Value.RStyle = id; },
-        Clear_Style() { events.push([name, 'mark clear']); this.Value = {}; } },
-      CheckRunContent(cb) { for (const item of runs) { if (cb(item)) break; } },
+        Clear_Style() { events.push([name, 'mark clear']); this.Value = clearedTextPr(this.Value, true); },
+        Set_HighLight(value) { this.Value.HighLight = value; }, SetHighlightColor(value) { this.Value.HighlightColor = value; } },
+      CheckRunContent(cb) { for (const item of [...runs, end]) { if (cb(item)) return true; } return false; },
       Style_Add(id, ...args) {
         events.push([name, 'style', id, ...args]);
+        if (args[0] === true) { this.Pr.PStyle = id; return; }
+        if (this.Pr.FramePr !== undefined) { this.Set_FramePr2(undefined); this.Clear_TextFormatting(); }
         if (id === defaultList) this.Pr.PStyle = id;
         else this.Pr = makePr({ PStyle: id });
       },
+      Set_FramePr2(value) { this.Pr.FramePr = value; }, IsDropCap() { return !!this.Pr.FramePr?.DropCap; },
       SetDirectParaPr(pr) { events.push([name, 'direct', pr]); this.Pr = pr; },
-      Clear_TextFormatting(...args) { events.push([name, 'clear', ...args]); for (const item of runs) item.Pr = clearedTextPr(item.Pr, args[0]); this.TextPr.Value = clearedTextPr(this.TextPr.Value, args[0]); } };
+      Clear_TextFormatting(...args) { events.push([name, 'clear', ...args]); for (const item of [...runs, end]) {
+        item.Clear_TextFormatting(item.nested ? undefined : 'Hyperlink', item.nested ? undefined : args[0]);
+        if (item.hyperlink && !item.nested) item.Set_RStyle('Hyperlink');
+      } this.TextPr.Clear_Style(); } };
     paragraphs.push(p);
     return p;
   };
@@ -90,7 +103,9 @@ for (const options of [undefined, { all: false }, { all: true }]) {
       assert.deepEqual(f.events.filter(event => ['copy', 'direct'].includes(event[1])), [
         ['numbered', 'copy', true], ['numbered', 'direct', p.Pr]
       ]);
-      assert.deepEqual(f.events.filter(event => event[1] === 'clear'), [['numbered', 'clear', all], ['next', 'clear', all]]);
+      assert.deepEqual(f.events.filter(event => event[1] === 'clear'), [
+        ['first', 'clear', 'Hyperlink', all], ['second', 'clear', 'Hyperlink', all], ['plain', 'clear', 'Hyperlink', all]
+      ]);
       assert.deepEqual(f.events.filter(event => ['first', 'second', 'plain'].includes(event[0]) && event[1] === 'style'), all ? [] : [['first', 'style', 'Emphasis'], ['second', 'style', 'Strong']]);
       assert.deepEqual(f.events.filter(event => event[1] === 'mark style'), all ? [] : [['numbered', 'mark style', 'Mark emphasis']]);
       assert.deepEqual(f.events.filter(event => ['start', 'cancel', 'recalc', 'interface', 'end'].includes(event[0])), [
@@ -239,13 +254,148 @@ test('locked occurrences create no action for paragraph or character styles', ()
 test('a reset exception cancels then finalizes the single action and rethrows the same error', () => {
   for (const type of [1, 4]) {
     const f = fixture({ type });
-    const run = f.run('run', 'Target'), p = f.paragraph('p', 'Target', [run]);
+    const run = f.run('run', 'Target');
+    f.paragraph('p', 'Target', [run]);
     const failure = Error('injected');
-    (type === 1 ? p : run).Clear_TextFormatting = () => { throw failure; };
+    run.Clear_TextFormatting = () => { throw failure; };
     assert.throws(() => clearStyleDirectFormatting(f.host, 'Target'), error => error === failure);
     assert.deepEqual(f.events, [
       ['start', f.host.AscDFH.historydescription_Document_ClearFormatting],
       ...(type === 1 ? [['p', 'style', 'Normal'], ['p', 'style', 'Target', true]] : []), ['cancel'], ['end']
     ]);
   }
+});
+
+for (const type of [1, 4]) {
+  for (const all of [false, true]) {
+    test(`paragraph mark highlight survives only direct-formatting removal (type=${type}, all=${all})`, () => {
+      const f = fixture({ type });
+      const p = f.paragraph('p', 'Target', [f.run('run', 'Target')], 'Target');
+      p.TextPr.Value.HighLight = { r: 255, g: 255, b: 0 };
+      p.TextPr.Value.HighlightColor = { theme: 4 };
+      assert.equal(clearStyleDirectFormatting(f.host, 'Target', { all }), 1);
+      assert.deepEqual(p.TextPr.Value, {
+        ...(type === 4 || !all ? { RStyle: 'Target' } : {}),
+        ...(!all ? { HighLight: { r: 255, g: 255, b: 0 }, HighlightColor: { theme: 4 } } : {})
+      });
+    });
+  }
+}
+
+for (const all of [false, true]) {
+  test(`frames and drop caps preserve layout, drop caps keep their letter, text captured before Style_Add (all=${all})`, () => {
+    for (const layout of [{ DropCap: 1, Lines: 3 }, { W: 120, X: 15 }]) {
+      const f = fixture();
+      const run = f.run('run', 'Emphasis');
+      const p = f.paragraph('frame', 'Target', [run], 'Mark emphasis');
+      const frame = { ...layout, Copy() { return { ...layout }; } };
+      p.Pr.FramePr = frame;
+      p.TextPr.Value.HighLight = 'yellow';
+      p.TextPr.Value.HighlightColor = 'theme';
+      if (layout.DropCap) { p.Pr.Spacing = { Line: 827, LineRule: 'exact', After: 0 }; p.Pr.KeepNext = true; }
+      const runPr = { ...run.Pr }, markPr = { ...p.TextPr.Value }, paraPr = { ...p.Pr };
+      assert.equal(clearStyleDirectFormatting(f.host, 'Target', { all }), 1);
+      if (layout.DropCap) {
+        // A drop cap is layout: frame, letter size and exact line spacing stay.
+        assert.deepEqual({ ...p.Pr }, paraPr);
+        assert.equal(p.Pr.FramePr, frame);
+        assert.deepEqual(run.Pr, runPr);
+        assert.deepEqual(p.TextPr.Value, markPr);
+        continue;
+      }
+      assert.deepEqual(p.Pr, { PStyle: 'Target', FramePr: layout });
+      assert.notEqual(p.Pr.FramePr, frame);
+      assert.deepEqual(run.Pr, all ? {} : { RStyle: 'Emphasis' });
+      assert.deepEqual(p.TextPr.Value, all ? {} : { RStyle: 'Mark emphasis', HighLight: 'yellow', HighlightColor: 'theme' });
+    }
+  });
+}
+
+test('reset preserves note reference styles and explicit vertical alignment, including in frames', () => {
+  for (const framed of [false, true]) {
+    const f = fixture();
+    const foot = f.run('foot', 'Custom footnote'), end = f.run('end', 'Custom endnote');
+    foot.Content = [{ Type: 0x0039 }]; end.Content = [{ Type: 0x0049 }];
+    const footStyle = f.run('foot style', 'Footnote reference'), endStyle = f.run('end style', 'Endnote reference');
+    const ordinary = f.run('ordinary', 'Emphasis');
+    for (const run of [foot, end, footStyle, endStyle, ordinary]) run.Pr.VertAlign = 0;
+    const noAlign = f.run('no alignment', 'Footnote reference');
+    const p = f.paragraph('p', 'Target', [foot, end, footStyle, endStyle, ordinary, noAlign]);
+    if (framed) p.Pr.FramePr = { Copy: () => ({ W: 120 }) };
+    assert.equal(clearStyleDirectFormatting(f.host, 'Target', { all: true }), 1);
+    for (const [run, style] of [[foot, 'Custom footnote'], [end, 'Custom endnote'], [footStyle, 'Footnote reference'], [endStyle, 'Endnote reference']]) {
+      assert.deepEqual(run.Pr, { RStyle: style, VertAlign: 0 });
+    }
+    assert.deepEqual(noAlign.Pr, { RStyle: 'Footnote reference' });
+    assert.deepEqual(ordinary.Pr, {});
+  }
+});
+
+for (const type of [1, 4]) {
+  for (const [all, markRemoved] of [[false, false], [false, true], [true, false], [true, true]]) {
+    test(`review ignores deleted content but retains paragraphs with only a deleted mark (type=${type}, all=${all}, markRemoved=${markRemoved})`, () => {
+      const f = fixture({ type });
+      const first = f.run('first', 'Target'), deleted = f.run('deleted', 'Target'), last = f.run('last', 'Target');
+      deleted.ReviewType = 1; last.ReviewType = 2;
+      const p = f.paragraph('live', 'Target', [first, deleted, last], 'Target');
+      p.GetParaEndRun().ReviewType = markRemoved ? 1 : 0;
+      p.Pr.FramePr = { Copy: () => ({ W: 120 }) };
+      const removed = f.run('removed', 'Target'); removed.ReviewType = 1;
+      const removedParagraph = f.paragraph('removed paragraph', 'Target', [removed], 'Target');
+      removedParagraph.GetParaEndRun().ReviewType = 1;
+      const deletedPr = { ...deleted.Pr }, removedPr = { ...removed.Pr }, markPr = { ...p.TextPr.Value };
+      assert.equal(countStyleOccurrences(f.host, 'Target'), 1);
+      assert.equal(clearStyleDirectFormatting(f.host, 'Target', { all }), 1);
+      assert.deepEqual(deleted.Pr, deletedPr);
+      assert.deepEqual(removed.Pr, removedPr);
+      assert.deepEqual(removedParagraph.Pr, { PStyle: 'Target', Ind: 10 });
+      assert.deepEqual(p.TextPr.Value, markRemoved ? markPr : (type === 4 || !all ? { RStyle: 'Target' } : {}));
+      assert.equal(first.Pr.Bold, undefined);
+      assert.equal(last.Pr.Bold, undefined);
+    });
+  }
+}
+
+test('deleted character runs neither count as occurrences nor receive changes', () => {
+  const f = fixture({ type: 4 });
+  const deleted = f.run('deleted', 'Target'); deleted.ReviewType = 1;
+  f.paragraph('live paragraph', 'Other', [deleted, f.run('other', 'Other')]);
+  assert.equal(countStyleOccurrences(f.host, 'Target'), 0);
+  assert.equal(clearStyleDirectFormatting(f.host, 'Target'), 0);
+  assert.deepEqual(deleted.Pr, { RStyle: 'Target', Bold: true });
+  assert.deepEqual(f.events, []);
+});
+
+test('reset clears nested inline formatting and preserves the native hyperlink style', () => {
+  const f = fixture();
+  const link = f.run('nested hyperlink', 'Hyperlink'), text = f.run('nested text', 'Emphasis');
+  link.nested = text.nested = true; link.hyperlink = true;
+  link.Pr.HighLight = text.Pr.HighLight = 'yellow';
+  f.paragraph('inline control or field', 'Target', [link, text]);
+  assert.equal(clearStyleDirectFormatting(f.host, 'Target', { all: true }), 1);
+  assert.deepEqual(link.Pr, { RStyle: 'Hyperlink' });
+  assert.deepEqual(text.Pr, {});
+});
+
+test('character style reset preserves explicit alignment on note references', () => {
+  const f = fixture({ type: 4 });
+  const note = f.run('reference', 'Target');
+  note.Content = [{ Type: 0x0049 }]; note.Pr.VertAlign = 1;
+  f.paragraph('p', 'Other', [note]);
+  assert.equal(clearStyleDirectFormatting(f.host, 'Target', { all: true }), 1);
+  assert.deepEqual(note.Pr, { RStyle: 'Target', VertAlign: 1 });
+});
+
+test('reset keeps note numbers inside notes and leaves equation runs untouched', () => {
+  const f = fixture();
+  const footNumber = f.run('foot number', 'Footnote characters'), endNumber = f.run('end number', undefined);
+  footNumber.Content = [{ Type: 0x0040 }]; endNumber.Content = [{ Type: 0x004a }];
+  footNumber.Pr.VertAlign = 1; endNumber.Pr.VertAlign = 1;
+  const math = f.run('math', undefined); math.Type = 0x0031; math.Pr.FontSize = 14;
+  const mathPr = { ...math.Pr };
+  f.paragraph('note text', 'Target', [footNumber, endNumber, math]);
+  assert.equal(clearStyleDirectFormatting(f.host, 'Target', { all: true }), 1);
+  assert.deepEqual(footNumber.Pr, { RStyle: 'Footnote characters', VertAlign: 1 });
+  assert.deepEqual(endNumber.Pr, { VertAlign: 1 });
+  assert.deepEqual(math.Pr, mathPr);
 });
