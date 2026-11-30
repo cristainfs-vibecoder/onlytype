@@ -30,6 +30,8 @@ export const hashes = {
   sdkTableStylePages: 'da7cce43d09e73ed8e498256d9f8b6c071f224dff965b3c3223784cb48c96049',
   sdkTableStyleGrid: 'c8d3753aad9774d937da354a86ffa13797428095ce830214b5fcf4722be24bcf',
   sdkLastLineContent: '4f2606e5ef4bb86f7ccd83055fcbe427c992a6944dab73cd5cc18973685f6c68',
+  sdkDrawingGrid: '04ea6c45b23f5201946ef43a79bca60e4f72bb5b7a62f496763b548526642737',
+  sdkMinDrawingGrid: '30eecb41ce63650b5dae973500b2c38b010d4562100d48de23c7578f70f40ba2',
   sdkMinLastLineAdjustment: '2207c59e14c66099dd6d079ff38d6ae7f2589a90aa592da4b7697fa51004bd0b',
   sdkFontFeaturesPrevious: '68b55c42511b9b6c10fc55a4aec72ce4eedec0c75730d61a864a3876e170d072',
   sdkFontFeatures: '569f70364f7e6592ab6f8b5b1c9189f35a63433175a00612e36ab924b4a7a13a',
