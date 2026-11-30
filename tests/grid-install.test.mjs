@@ -31,6 +31,7 @@ async function fixture(context) {
   maintainedSources.sdkMirrorMargins = 'sdk-mirror-margins';
   maintainedSources.sdkLastLineContent = 'sdk-last-line-content';
   maintainedSources.sdkDrawingGrid = 'sdk-drawing-grid';
+  maintainedSources.sdkDrawingGridPrevious = 'sdk-drawing-grid-previous';
   maintainedSources.sdkMinDrawingGrid = 'sdk-drawing-grid-common';
   maintainedSources.sdkMinLastLineAdjustment = 'sdk-mirror-margins-common';
   for (const [key, source] of Object.entries(maintainedSources)) if (hashes[key]) patch = patch.replace(`${key}: '${hashes[key]}'`, `${key}: '${digest(source)}'`);
@@ -319,6 +320,7 @@ for (const [name, sdk, sdkMin] of [
   ['previous table style grid', 'sdkTableStyleGrid', 'sdkMinLastLineAdjustment'],
   ['last-line content', 'sdkLastLineContent', 'sdkMinLastLineAdjustment'],
   ['document drawing grid', 'sdkDrawingGrid', 'sdkMinDrawingGrid'],
+  ['previous document drawing grid', 'sdkDrawingGridPrevious', 'sdkMinDrawingGrid'],
 ]) test(`${name} SDK preserves the grid only for its verified exact pair`, async context => {
   const setup = await fixture(context);
   const main=setup.maintainedSources[sdk],min=setup.maintainedSources[sdkMin];
