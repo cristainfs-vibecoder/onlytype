@@ -1,3 +1,4 @@
+import { nativeReceipt } from './agent-receipt.mjs';
 const channels = new WeakMap();
 
 function editorChannel(host, fetchImpl) {
@@ -98,12 +99,10 @@ export function createAgentClient({ bootstrap, engineOrigin, registerChanges, sa
     }
     completed.add(job.id);
     if (completed.size > 256) completed.delete(completed.values().next().value);
-    if(result.execution==='unknown'){await receipt({id:job.id,execution:'unknown',error:result.error});return;}
-    if (!result.changed) {
-      await receipt({id:job.id,execution:'rejected',error:result.error || {code:'NO_CHANGE',message:'A operação não alterou o documento.'}}); return;
-    }
+    const translated = nativeReceipt(job,result,{noChange:'A operação não alterou o documento.'});
+    if (['unknown','rejected'].includes(translated.execution)) { await receipt(translated); return; }
     const dirty = await registerChanges();
-    await receipt({id:job.id,execution:result.execution === 'partial' ? 'partial':'applied',targetVersion:dirty.version,result:{changed:true,createdId:result.createdId},...(result.error ? {error:result.error}:{})});
+    await receipt({...translated,targetVersion:dirty.version});
     await save(job.id);
   };
   const fail = error => {
