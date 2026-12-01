@@ -1,0 +1,38 @@
+diff --git a/common/libfont/engine/opentype.js b/common/libfont/engine/opentype.js
+--- a/common/libfont/engine/opentype.js
++++ b/common/libfont/engine/opentype.js
+@@ -4,4 +4,12 @@
+   return (
+ function(moduleArg = {}) {
+   var moduleRtn;
++  moduleArg.instantiateWasm = function(imports, receive) {
++    WebAssembly.instantiate(findWasmBinary(), imports).then(function(value) {
++      receive(value.instance, value.module);
++    }, function(error) {
++      moduleArg.onAbort(error);
++    });
++    return {};
++  };
+ 
+diff --git a/common/FontFeatureShaper.js b/common/FontFeatureShaper.js
+--- a/common/FontFeatureShaper.js
++++ b/common/FontFeatureShaper.js
+@@ -3,9 +3,17 @@
+     var fonts = window.AscFonts;
+     var engine = null;
+     function getEngine() {
+-        if (!engine) engine = OnlyOfficeOpenType();
++        if (!engine) throw Error('OpenType module is not ready');
+         return engine;
+     }
++    fonts.initializeDesktopOpenType = function() {
++        return new Promise(function(resolve, reject) {
++            engine = OnlyOfficeOpenType({
++                onRuntimeInitialized: resolve,
++                onAbort: reject
++            });
++        });
++    };
+     function allocate(module, bytes) {
+         var pointer = module._malloc(bytes.length);
+         if (!pointer) throw new Error('Cannot allocate OpenType shaping data');

@@ -5,6 +5,8 @@ import { join, resolve, isAbsolute } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
+export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
 export async function sha256(path) {
   const hash = createHash('sha256');
   for await (const bytes of createReadStream(path)) hash.update(bytes);

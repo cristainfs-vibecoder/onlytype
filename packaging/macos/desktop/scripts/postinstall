@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+PATH=/usr/bin:/bin:/usr/sbin:/sbin; export PATH
+umask 022
+unset NODE_OPTIONS NODE_PATH DYLD_INSERT_LIBRARIES DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+ROOT="${DESTROOT:-${3:-/}}"
+. "$HERE/check-node.sh"
+NODE="$HERE/runtime/node"
+check_node "$NODE"
+WORK=$(/usr/bin/mktemp -d /private/tmp/onlyoffice-layer.XXXXXX)
+trap '/bin/rm -rf "$WORK"' EXIT HUP INT TERM
+/usr/bin/tar --no-same-owner -xzf "$HERE/payload.tar.gz" -C "$WORK"
+DESTROOT="$ROOT" ONLYOFFICE_LAYER_PAYLOAD="$WORK/payload" "$NODE" "$WORK/payload/code/desktop/installer.mjs" aplicar

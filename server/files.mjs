@@ -15,7 +15,8 @@ export const formats = { docx: 'word', dotx: 'word', xlsx: 'cell', pptx: 'slide'
 export function failure(code, message, status = 400) {
   return Object.assign(new Error(message), { code, status });
 }
-export async function native(...args) {
+export async function native(...args) { return nativeWithHelper(helper, args); }
+export async function nativeWithHelper(helperPath, args) {
   let temporary;
   let stdout;
   try {
@@ -28,7 +29,7 @@ export async function native(...args) {
       await execute('/usr/bin/open', ['-W', '-n', '--stdout', output, '--stderr', '/dev/null', '-a', panelApp, '--args', ...args], { timeout: 0, maxBuffer: 65536 });
       stdout = await readFile(output, 'utf8');
     } else {
-      ({ stdout } = await execute(helper, args, { timeout: 120000, maxBuffer: args[0] === 'font-catalog' ? 33554432 : 65536 }));
+      ({ stdout } = await execute(helperPath, args, { timeout: 120000, maxBuffer: args[0] === 'font-catalog' ? 33554432 : 65536 }));
     }
   } catch (error) {
     console.error('Falha no helper nativo:', JSON.stringify({ operation: args[0], code: error.code, signal: error.signal,
@@ -47,11 +48,11 @@ export async function native(...args) {
   if (result.error) throw failure(result.error, result.message, result.error === 'CONFLICT' ? 409 : 400);
   return result;
 }
-export async function atomicWrite(path, bytes, beforeRename) {
+export async function atomicWrite(path, bytes, beforeRename, { mode = 0o600 } = {}) {
   const temporary = `${path}.${randomUUID()}.tmp`;
   let handle;
   try {
-    handle = await open(temporary, 'wx', 0o600);
+    handle = await open(temporary, 'wx', mode);
     await handle.writeFile(bytes);
     await handle.sync();
     await handle.close();
