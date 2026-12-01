@@ -6,8 +6,13 @@ root_node_path() {
  while :; do
   [ ! -L "$CHECK_PATH" ] || { runtime_refused; return 1; }
   CHECK_OWNER=$(/usr/bin/stat -f '%u' "$CHECK_PATH") || return 1
-  CHECK_MODE=$(/usr/bin/stat -f '%Lp' "$CHECK_PATH") || return 1
-  [ "$CHECK_OWNER" = 0 ] && [ "$((0$CHECK_MODE & 022))" = 0 ] || { runtime_refused; return 1; }
+  CHECK_MODE=$(/usr/bin/stat -f '%OMp%OLp' "$CHECK_PATH") || return 1
+  # A root-owned sticky directory (/private/tmp, where Installer extracts the
+  # package scripts) is writable by others, but they cannot replace root's entries.
+  [ "$CHECK_OWNER" = 0 ] || { runtime_refused; return 1; }
+  if [ "$((0$CHECK_MODE & 022))" != 0 ]; then
+   [ -d "$CHECK_PATH" ] && [ "$((0$CHECK_MODE & 01000))" != 0 ] || { runtime_refused; return 1; }
+  fi
   [ "$CHECK_PATH" != / ] || break
   CHECK_PATH=$(/usr/bin/dirname "$CHECK_PATH")
  done
