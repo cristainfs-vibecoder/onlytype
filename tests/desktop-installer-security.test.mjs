@@ -45,7 +45,9 @@ test('root interpreter guard rejects user ownership, writable ancestors and link
  const helper=fileURLToPath(new URL('../packaging/macos/desktop/scripts/check-node.sh',import.meta.url));
  const check=path=>run('/bin/sh',['-c','. "$1"; root_node_path "$2"','check',helper,path]);
  await check('/usr/bin/true');
- for(const path of [node,alias,join(directory,'true'),'/private/tmp'])await assert.rejects(check(path),/runtime.*refused/i);
+ // Installer extracts package scripts under the root-owned sticky /private/tmp.
+ await check('/private/tmp');
+ for(const path of [node,alias,join(directory,'true')])await assert.rejects(check(path),/runtime.*refused/i);
 });
 test('both pkg scripts refuse a substituted regular interpreter by hash before execution',async t=>{
  const root=await fixture(t),scripts=join(root,'scripts'),marker=join(root,'executed');await cp(new URL('../packaging/macos/desktop/scripts/',import.meta.url),scripts,{recursive:true});await mkdir(join(scripts,'runtime'));
