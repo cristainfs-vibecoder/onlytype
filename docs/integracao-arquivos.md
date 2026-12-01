@@ -1476,3 +1476,102 @@ A extensão `glyph-phase` (seção de 02/11/2026) foi removida em 28/11/2026: n�
 No macOS o motor não usa o atlas de glifos (`use_map_blitting` é falso fora do Android e do IE), então cada glifo rasterizado ganha um canvas próprio (`CGlyphData.init`, `common/libfont/file.js`). O motor só pede `willReadFrequently` em GPUs Adreno; não há opção pública para outros casos. Até a remoção da `glyph-phase`, o patch dessa extensão criava esses canvas com `willReadFrequently: true` no app nativo, e a proteção saiu junto com ela no PR #49. `extensions/viewport-render/glyph-canvas-sdkjs.patch` devolve só essa linha, restrita ao WKWebView do app (o mesmo sinal `desktopReady` usado pela rolagem); Safari e Chrome seguem o caminho original. No macOS (`checkColorNormal`) esse canvas não é lido de volta: o ganho é manter as máscaras em memória comum, sem uma superfície gráfica por glifo.
 
 Medição na instância de testes (DOCX fictício de 58 páginas, rolagem do início ao fim e zoom de 50 a 300%, 3 minutos, WKWebView invisível em prioridade baixa): com a linha, a memória gráfica do processo da página teve mediana de 212 MB (pico 552); sem ela, 449 MB (pico 645), e o processo de GPU subiu de 95 para 158 MB de mediana. Nenhum erro de canvas nos dois casos, e o tempo de quadro não piorou com a linha: nenhum quadro acima de 50 ms com ela, contra 92 sem ela (pior quadro 48 contra 224 ms; números indicativos, porque a janela invisível distorce o tempo de quadro). Com o SDK final deste patch (`332aee43…`), no mesmo roteiro: memória gráfica com mediana de 192 MB (pico 754), processo de GPU com 95 MB de mediana, nenhum erro e 5 quadros acima de 50 ms (pior 83 ms). A compilação parte da fonte limpa da `main`, e o `build-sdk.mjs` aborta se a `glyph-phase` ainda estiver aplicada nela. `sdk-all.js` passa a `332aee4305c2b0d419075eed84c34421420ad10ac586243e8bfbcff14516d9cf`; `sdk-all-min.js` inalterado (`30eecb41…`). O SDK difere do anterior (`e1f950ef…`) só nesse trecho. Para desfazer, reverta o patch na fonte e recompile; a grade aceita o par novo e o anterior (`e1f950ef…`).
+
+## Desktop Editors oficial 10.0.0 · camada reaplicável
+
+A camada `desktop/` personaliza o Desktop Editors arm64 10.0.0, build 564,
+com SDK 10.0.0-169. `desktop/manifest.json` fixa origem, revisão, hashes dos
+originais, SDK e componentes nativos; `desktop/node-runtime.json` fixa Node,
+tarball oficial, binário e equipe de assinatura. Uma atualização exige novos
+pins, reconstrução e validação da candidata; nunca se aceita patch aproximado.
+O motor nativo continua responsável por documento, seleção, histórico e layout.
+Advanced reutiliza o plugin existente e as APIs; não há motor servidor paralelo.
+
+### Identidade e instalação
+A instalação pessoal mantém `asc.onlyoffice.ONLYOFFICE`; a cópia de teste usa
+`local.onlyoffice.retail-test`, com perfil e preferências separados. O instalador
+recusa `local.onlyoffice.desktop` antes de escrever: sua migração é outro fluxo.
+A área de teste deve ser explícita em `ONLYOFFICE_TEST_ROOT`; a configuração
+normal nunca aponta implicitamente para diretórios de desenvolvimento.
+
+| Conteúdo | Local relativo ao destino |
+|---|---|
+| Aplicativo | `Applications/ONLYOFFICE.app` |
+| Runtime, Builder e código | `Library/Application Support/ONLYOFFICE Camada/payload` |
+| Original e diário de instalação | `Library/Application Support/ONLYOFFICE Camada` |
+| Dados, credenciais e recuperação do usuário | `~/Library/Application Support/ONLYOFFICE Camada` |
+| Gerência / MCP | `usr/local/bin/onlyoffice-camada`, `usr/local/bin/onlyoffice-mcp-camada` |
+
+A instalação prepara um clone, verifica, assina e troca o aplicativo; o diário
+restaura aplicativo, runtime e arquivos auxiliares se houver falha. A ferramenta
+de teste conserva seus originais e diário, com uma única fronteira de rollback.
+`restore` repõe a identidade oficial: reaplique antes de abrir a cópia de teste.
+Preferências do editor são semeadas somente quando ausentes; Sparkle fica
+inativo no domínio correspondente. Nenhum comando de teste usa o perfil pessoal.
+
+### Automação e evidência de gravação
+O MCP inicia uma ponte local sob demanda. `auto` escolhe editor conectado ao
+caminho exato ou Builder para DOCX fechado; `editor` abre o aplicativo;
+`builder` exige arquivo fechado, inclusive quando há alias por hardlink.
+Não se escolhe o último documento global. Referências incluem época e identidade;
+escritas exigem chave de idempotência estável. Execução desconhecida bloqueia
+repetição automática, inclusive após reconexão na mesma vida do editor.
+
+`execution` confirma a operação; `save: saved` exige evidência física.
+No editor, a ponte registra hash/identidade antes de pedir `Api.Save()` e exige
+estado nativo não modificado e mudança compatível no arquivo original.
+O plugin nunca pode afirmar persistência sozinho. Hashes só são recalculados
+quando os metadados mudam; a leitura é cercada por verificações de identidade.
+Builder usa snapshot coordenado, valida e reabre o DOCX gerado e substitui
+atomicamente com SHA-256 e identidade conferidos no `NSFileCoordinator`.
+Falhas conservam recuperação. `retry_save` repete somente a gravação.
+Os registros de idempotência e incerteza permanecem disponíveis após reinício.
+
+### Invariantes de segurança
+A ponte aceita somente loopback, host/origem e credencial corretos; corpos,
+resultados e prazos são limitados. O plugin usa `file://`, token privado e
+long poll único. Nenhum comando arbitrário do agente vira código de documento.
+O instalador verifica versão, build, equipe e assinatura do oficial, depois
+hashes do payload e assinatura da candidata. Links em destinos graváveis,
+segredos e diários são recusados; segredos também recusam hardlinks.
+Os links internos dos frameworks são inventariados sem percorrê-los e não podem
+escapar do bundle. Arquivos especiais são recusados.
+A etapa de usuário roda sem privilégios; root não lê nem restaura seu diário.
+Node vem de tarball oficial verificado e cacheado; `ONLYOFFICE_NODE_SOURCE` é
+apenas override sujeito aos mesmos pins. Os scripts gerados verificam o binário
+antes de executá-lo e, sob root, ownership e permissões de todos os ancestrais.
+
+### Construção e atualização
+Use uma raiz local explícita (`BUILD`) e fontes previamente provisionadas.
+O SDK usa esbuild 0.25.12, revisão fixada no manifesto e a lista única
+`extensions/font-features/sdk-patches.mjs`; a reversão é verificada em cópia
+privada. `buildSdk({sdk, output, desktop})` gera os dois sabores sem publicar
+assets de servidor. O sabor servidor deve reproduzir seu manifesto byte a byte.
+
+Receita nativa: build_tools 10.0.0 e componentes `v10.0.0.169`, Python 3.14,
+CMake 3.31.10, Qt 6.8.3 qtbase e Apple CLT; configure `core builder`,
+`mac_arm64`, `--update 0 --config "release no_tests bundle_dylibs"`,
+`--sdkjs-addon sdkjs-forms --multiprocess 0`. Use SDKROOT explícito, CLT no PATH,
+`MAKEFLAGS=-j4` e `CMAKE_BUILD_PARALLEL_LEVEL=4`; prepare OpenSSL com `-j1`.
+Aplique core patches na ordem font-features, hyphenation, notes,
+paragraph-composer; compile com `OO_NO_BUILD_JS=1 python make.py`, fornecendo
+SDK e vendors já preparados. Religue x2t/Builder após alterar arquivos estáticos.
+O shaper macOS usa interposição Darwin, HarfBuzz do core e deployment target 11;
+compile a biblioteca arm64 com `-dynamiclib`, ligue com `-needed_library`,
+adicione rpath de frameworks irmãos e assine os componentes de entrega.
+O inventário congelado de dependências e os comandos completos ficam em
+`BUILD.md` e `STAGE5.md` na raiz de build; o bootstrap upstream não é determinístico.
+
+Execute `node packaging/macos/desktop/build.mjs "$BUILD"`; valide todos os
+`tests/desktop-*.test.mjs`, defina `ONLYOFFICE_STAGE6_BUILD="$BUILD"` para incluir
+Builder real, aplique/verifique a candidata encerrada e execute
+`node packaging/macos/desktop/test-scenarios.mjs "$BUILD"` sobre o pacote extraído.
+Produção só recebe a candidata após aprovação explícita; mantenha o retorno.
+
+O WASM desktop usa patch de fonte antes da minificação e aguarda o carregador
+nativo; o servidor conserva a compilação síncrona e os hashes publicados.
+Limites:
+PDF→DOCX mantém as perdas de espaços/ordenação do oficial. A assinatura local
+não é notarização, e execução neste macOS não comprova todas as versões antigas.
+JNI é opcional e não integra a entrega. Limpeza não remove registros necessários
+à idempotência nem reduz verificações entre entradas, staging e destino final.

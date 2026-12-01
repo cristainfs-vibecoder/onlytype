@@ -1,3 +1,5 @@
+import { bodyJSON } from './http.mjs';
+export { bodyJSON } from './http.mjs';
 import { layout } from './paths.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -17,6 +19,7 @@ import { sign, sameSecret, authenticateCallback, authorizeBrowser } from './secu
 import { atomicWrite, readJSON, native, formats, failure, validateDocument } from './files.mjs';
 
 const publicAssets = new Map([
+  ['/agent-receipt.mjs', 'text/javascript'],
   ['/app.mjs', 'text/javascript'],
   ['/document-session.mjs', 'text/javascript'],
   ['/document-workspace.mjs', 'text/javascript'],
@@ -30,21 +33,6 @@ const publicAssets = new Map([
   ['/components/quill/fonts/inter-latin-wght-normal.woff2', 'font/woff2'],
 ]);
 
-async function bodyJSON(request) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > 65536) throw failure('BODY_SIZE', 'Pedido muito grande.', 413);
-    chunks.push(chunk);
-  }
-  try {
-    const value = chunks.length ? JSON.parse(Buffer.concat(chunks)) : {};
-    if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid request object');
-    return value;
-  }
-  catch { throw failure('JSON', 'Pedido inválido.'); }
-}
 function json(response, data, status = 200) {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
   response.end(JSON.stringify(data));

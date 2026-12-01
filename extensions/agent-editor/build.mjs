@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 const read=path=>readFile(new URL(path,import.meta.url),'utf8');
-export async function nativeBundle() {
+let cached;
+export function nativeBundle() { return cached ??= buildNativeBundle(); }
+async function buildNativeBundle() {
   const hash=(await read('../../shared/agent-fingerprint.mjs')).replace('export function','function');
   const common=(await read('../../shared/agent-range.mjs')).replace('export function','function')+'\n'+await read('./native-common.js')+'\n'+await read('./native-links.js');
   const table=(await read('../../shared/agent-table.mjs')).replace('export function','function');
