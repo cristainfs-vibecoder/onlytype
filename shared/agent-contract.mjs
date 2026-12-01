@@ -99,3 +99,10 @@ export function validateReceipt(value) {
   if(!Object.hasOwn(value,'result')&&!value.error&&!value.execution&&!value.save)throw Object.assign(Error('Resposta vazia.'),{code:'INVALID_ARGUMENT',status:400});
   return value;
 }
+
+export const EDITOR_ONLY = ['selection', 'diagnostics'];
+export function nativeEntry(type) {
+  if (['style.create', 'style.update'].includes(type)) return 'agentNativeStyle';
+  if (['read', 'selection', 'search', 'styles', 'comments', 'notes', 'table', 'diagnostics'].includes(type)) return 'agentNativeQuery';
+  return /^(table|note|comment)\./.test(type) ? 'agentNativeObjects' : 'agentNativeText';
+}

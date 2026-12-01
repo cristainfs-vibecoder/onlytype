@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+PATH=/usr/bin:/bin:/usr/sbin:/sbin; export PATH
+umask 022
+unset NODE_OPTIONS NODE_PATH DYLD_INSERT_LIBRARIES DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+ROOT="${DESTROOT:-${3:-/}}"
+APP="${ROOT%/}/Applications/ONLYOFFICE.app"
+if [ -L "$APP" ]; then echo 'Linked application refused.' >&2; exit 1; fi
+if [ -e "$APP/Contents/Info.plist" ]; then
+ ID=$(/usr/bin/plutil -extract CFBundleIdentifier raw -o - "$APP/Contents/Info.plist")
+ if [ "$ID" = local.onlyoffice.desktop ]; then echo 'Migration required: the old OnlyOffice app must be migrated first. Nothing was changed.' >&2; exit 1; fi
+fi
+. "$HERE/check-node.sh"
+NODE="$HERE/runtime/node"
+check_node "$NODE"
+"$NODE" -e 'if(process.versions.node!=="@NODE_VERSION@"||process.platform!=="@NODE_PLATFORM@"||process.arch!=="@NODE_ARCH@")process.exit(1)'

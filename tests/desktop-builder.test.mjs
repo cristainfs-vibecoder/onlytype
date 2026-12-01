@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chooseMode, builderEpoch } from '../desktop/builder.mjs';
+test('builder mode refuses a connected file and auto prefers editor',()=>{
+ const editors=[{path:'/a.docx'}];
+ assert.equal(chooseMode('/a.docx','auto',editors),'editor');
+ assert.equal(chooseMode('/b.docx','auto',editors),'builder');
+ assert.throws(()=>chooseMode('/a.docx','builder',editors),/open/);
+ assert.throws(()=>chooseMode('/a.docx','invalid',editors),/mode/);
+});
+test('builder references change on content or file identity changes',()=>{
+ const value=builderEpoch({hash:'a',identity:'1'});
+ assert.equal(value,builderEpoch({hash:'a',identity:'1'}));
+ assert.notEqual(value,builderEpoch({hash:'b',identity:'1'}));
+ assert.notEqual(value,builderEpoch({hash:'a',identity:'2'}));
+});
+
+import { mkdtemp, mkdir, writeFile, readFile, rm, stat, readdir, realpath } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { BuilderService } from '../desktop/builder.mjs';
+import { digest } from '../desktop/files.mjs';
+async function fixture(t){
+ const root=await mkdtemp(join(await realpath(tmpdir()),'builder-regression-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const path=join(root,'document.docx');await writeFile(path,'before');const builder=join(root,'runtime');await mkdir(builder);await writeFile(join(builder,'docbuilder'),'');const helper=join(root,'helper');await writeFile(helper,'');
+ const config={data:join(root,'data'),builder,filesHelper:helper};return {root,path,config,agent:{editors:new Map()}};
+}
+async function snapshot(path){const s=await stat(path,{bigint:true});return {hash:digest(await readFile(path)),identity:`${s.dev}:${s.ino}`,size:Number(s.size),mtimeNs:String(s.mtimeNs)};}
+test('interrupted Builder writes resolve pre-write or expected bytes and otherwise require fresh open',async t=>{
+ const f=await fixture(t),first=new BuilderService(f.config,f.agent);await first.init();const doc=await first.open(f.path);
+ const before=await snapshot(f.path),job={id:'interrupted',path:f.path,documentId:doc.id,execution:'applied',save:'pending',before,expected:{hash:digest('after'),size:5}};await first.persist(job);
+ const service=new BuilderService(f.config,f.agent);await service.init();await service.command(job.id);assert.equal(service.jobs.get(job.id).execution,'rejected');assert.equal(service.jobs.get(job.id).save,'failed');
+ await first.persist(job);await writeFile(f.path,'after');const saved=new BuilderService(f.config,f.agent);await saved.init();await saved.command(job.id);assert.equal(saved.jobs.get(job.id).execution,'applied');assert.equal(saved.jobs.get(job.id).save,'saved');
+ await first.persist(job);await writeFile(f.path,'before');const touched=new BuilderService(f.config,f.agent);await touched.init();await touched.command(job.id);assert.equal(touched.jobs.get(job.id).execution,'unknown');
+ await first.persist(job);await writeFile(f.path,'external edit');const unknown=new BuilderService(f.config,f.agent);await unknown.init();await unknown.command(job.id);assert.equal(unknown.jobs.get(job.id).execution,'unknown');
+ // A handle opened before a later interruption may not authorize a new write.
+ const old=await unknown.open(f.path);old.recoverySnapshot=undefined;
+ const request={type:'text.insert',target:{epoch:'e',path:[0],fingerprint:'a'.repeat(64)},offset:0,text:'X'};
+ await assert.rejects(unknown.submit(old.id,request,'blocked-old-handle'),{code:'EXECUTION_UNKNOWN'});
+ const fresh=await unknown.open(f.path);let writes=0;
+ unknown.write=async(_id,_request,job)=>{const bytes='fresh write '+(++writes);await writeFile(f.path,bytes);job.expected={hash:digest(bytes),size:bytes.length};return {execution:'applied',save:'saved'};};
+ assert.equal((await unknown.submit(fresh.id,request,'fresh-open-allows')).save,'saved');
+ assert.equal((await unknown.submit(fresh.id,request,'fresh-second-write')).save,'saved');
+ await writeFile(f.path,'another external edit');await assert.rejects(unknown.submit(fresh.id,request,'changed-again-key'),{code:'EXECUTION_UNKNOWN'});
+});
+
+test('read-only Builder snapshots use private bridge data and leave the document directory untouched',async t=>{
+ const f=await fixture(t),service=new BuilderService(f.config,f.agent);await service.init();const doc=await service.open(f.path);const entries=await readdir(f.root);let inputPath;
+ service.helper=async(operation,path,input)=>{assert.equal(operation,'snapshot');inputPath=input;await writeFile(input,await readFile(path));return snapshot(path);};
+ service.invoke=async()=>({execution:'applied',data:{blocks:[]}});
+ assert.deepEqual(await service.query(doc.id,{type:'read'}),{mode:'builder',blocks:[]});
+ assert.ok(inputPath.startsWith(join(f.config.data,'agent/builder')+'/'));assert.equal((await stat(join(f.config.data,'agent/builder'))).mode&0o077,0);
+ assert.deepEqual(await readdir(f.root),entries);
+});
+
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+test('Builder records write evidence before replace and resolves injected lost acknowledgements',async t=>{
+ for(const point of ['before','after','external'])await t.test(point,async t=>{
+  const f=await fixture(t),service=new BuilderService(f.config,f.agent);await service.init();const doc=await service.open(f.path);
+  const parts=join(f.root,'parts');await mkdir(join(parts,'word'),{recursive:true});await writeFile(join(parts,'[Content_Types].xml'),'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>');await writeFile(join(parts,'word/document.xml'),'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body/></w:document>');
+  const output=join(f.root,'expected.docx');await promisify(execFile)('/usr/bin/zip',['-q',output,'[Content_Types].xml','word/document.xml'],{cwd:parts});
+  service.invoke=async(_input,outputPath)=>{if(outputPath)await writeFile(outputPath,await readFile(output));return {execution:'applied',data:{changed:true}};};
+  service.helper=async(operation,path,input)=>{
+   if(operation==='snapshot'){await writeFile(input,await readFile(path));return snapshot(path);}
+   assert.equal(operation,'replace');const job=[...service.jobs.values()][0],recorded=JSON.parse(await readFile(join(service.root,job.id+'.json')));
+   assert.equal(recorded.save,'pending');assert.deepEqual(recorded.before,await snapshot(path));assert.equal(recorded.expected.hash,digest(await readFile(input)));
+   if(point==='after')await writeFile(path,await readFile(input));if(point==='external')await writeFile(path,'external change');throw Error('injected lost helper acknowledgement');
+  };
+  const job=await service.submit(doc.id,{type:'text.insert',target:{epoch:'e',path:[0],fingerprint:'a'.repeat(64)},offset:0,text:'X'},'injected-builder-write');
+  assert.equal(job.execution,{before:'rejected',after:'applied',external:'unknown'}[point]);assert.equal(job.save,point==='after'?'saved':'failed');
+ });
+});
