@@ -4,6 +4,31 @@ import { mkdtemp, mkdir, readFile, writeFile, rm, chmod, stat } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applyFiles, restoreFiles, verifyFiles, digest } from '../desktop/files.mjs';
+
+test('additive layer upgrade verifies new originals and restores both generations', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'retail-additive-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const app = join(dir, 'app'), backup = join(dir, 'backup');
+  await mkdir(app);
+  await writeFile(join(app, 'old'), 'stock');
+  await writeFile(join(app, 'login'), 'stock login');
+  await applyFiles(app, backup, { old: digest('stock') }, { old: Buffer.from('old patch') });
+  const originals = { old: digest('stock'), login: digest('stock login'), ui: null };
+  const desired = { old: Buffer.from('new patch'), login: Buffer.from('patched login'), ui: Buffer.from('new ui') };
+  await writeFile(join(app, 'login'), 'unexpected');
+  await assert.rejects(applyFiles(app, backup, originals, desired, { upgrade: true }), /Unknown file/);
+  assert.equal(await readFile(join(app, 'old'), 'utf8'), 'old patch');
+  await writeFile(join(app, 'login'), 'stock login');
+  await assert.rejects(applyFiles(app, backup, originals, desired, { upgrade: true, write: async () => { throw Error('interrupted'); } }), /interrupted/);
+  await applyFiles(app, backup, originals, desired, { upgrade: true });
+  await verifyFiles(app, backup);
+  await assert.rejects(applyFiles(app, backup, { old: digest('stock') }, { old: Buffer.from('patch') }, { upgrade: true }), /another layer/);
+  await assert.rejects(applyFiles(app, backup, { ...originals, old: digest('different stock') }, desired, { upgrade: true }), /another layer/);
+  await restoreFiles(app, backup);
+  assert.equal(await readFile(join(app, 'old'), 'utf8'), 'stock');
+  assert.equal(await readFile(join(app, 'login'), 'utf8'), 'stock login');
+  await assert.rejects(readFile(join(app, 'ui')), { code: 'ENOENT' });
+});
 import { seedPreferences } from '../desktop/preferences.mjs';
 
 test('seed preferences preserves explicit choices, including empty and zero', () => {
