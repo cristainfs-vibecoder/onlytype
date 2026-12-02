@@ -1575,3 +1575,26 @@ PDF→DOCX mantém as perdas de espaços/ordenação do oficial. A assinatura lo
 não é notarização, e execução neste macOS não comprova todas as versões antigas.
 JNI é opcional e não integra a entrega. Limpeza não remove registros necessários
 à idempotência nem reduz verificações entre entradas, staging e destino final.
+
+## Tela própria de modelos no Desktop Editors 10.0 — 01/12/2026
+
+A página "Modelos" do 10.0 só mostra a galeria online, e a lista de modelos do
+usuário do desktop-sdk não aparece nela. Por isso a camada substitui só essa
+página: âncora única `function rg(){` do `login/index.html` (hash do original
+fixado no manifesto), que passa a devolver `onlyofficeMyTemplates.page(H)`
+(`H` é o onCleanup do Solid no mesmo escopo). Sem iframe nem rede.
+
+A página é uma grade de cards do mesmo tamanho para pastas e modelos, com
+escolha de pasta, atualização e caminho clicável só nas subpastas. Um
+plugin nativo do desktop-sdk (`desktop/templates-native`, protegido por token)
+lista um nível da pasta configurada em `templates-config.json`, recusa caminhos
+fora dela e gera miniaturas pelo QuickLook. Ficam ocultos arquivos ocultos,
+`~$`, atalhos simbólicos, "6. Backup" e "7. Affinity". Abrir um modelo usa o
+comando nativo `create:new` com `template.path`: nasce um documento novo sem
+título e o `.dotx` nunca é alterado. O lápis abre o original via
+`application:openFiles:` no processo browser do aplicativo, com revalidação do
+caminho nos dois processos. A escolha usa `NSOpenPanel` e grava por usuário em
+`~/Library/Application Support/<bundle id do app>/advanced-templates.json`;
+raiz ausente ou inválida usa o padrão distribuído. Token e exclusões continuam
+no `templates.json`, com exclusões sem distinguir maiúsculas. A raiz é resolvida
+a cada pedido; trocar a pasta limpa as miniaturas e volta ao início.

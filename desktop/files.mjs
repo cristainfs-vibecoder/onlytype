@@ -68,20 +68,25 @@ export async function withLayerRollback(root,backups,paths,action) {
     }
   } finally { await rm(stage,{recursive:true,force:true}); }
 }
+// An upgrade may add paths, but cannot drop a path or change its original.
+function sameOriginals(previous, files) {
+  return Object.keys(previous).every(name => files[name]?.original === previous[name].original);
+}
 export async function applyFiles(root, backup, originals, desired, { upgrade = false, write = put } = {}) {
   await cleanLayerTemps(root, Object.keys(desired));
   if (Object.keys(originals).sort().join('\n') !== Object.keys(desired).sort().join('\n')) throw Error('Manifest and payload paths differ');
   const files = Object.fromEntries(Object.entries(desired).map(([name, bytes]) => [name, { original: originals[name], patched: hash(bytes) }]));
   const previous = await stateAt(backup);
-  if (previous && (previous.root !== resolve(root) || (JSON.stringify(previous.files) !== JSON.stringify(files) && !(upgrade && Object.keys(previous.files).sort().join() === Object.keys(files).sort().join() && Object.keys(files).every(name => files[name].original === previous.files[name].original))))) throw Error('Backup belongs to another layer or target');
+  if (previous && (previous.root !== resolve(root) || (JSON.stringify(previous.files) !== JSON.stringify(files) && !(upgrade && sameOriginals(previous.files, files))))) throw Error('Backup belongs to another layer or target');
   await check(root, previous?.files || files, e => previous ? [e.original, e.previousPatched, e.patched] : [e.original]);
+  if (previous) await check(root, Object.fromEntries(Object.entries(files).filter(([name]) => !previous.files[name])), e => [e.original]);
   for(const name of Object.keys(files))await safePath(root,name);
   return withLayerRollback(root,[backup],Object.keys(files),async()=>{
     // Back up and validate all originals before publishing the write journal.
     for (const [name, entry] of Object.entries(files)) {
       if (entry.original === null) continue;
       const saved = await safePath(join(backup, 'originals'), name);
-      if (!previous) {
+      if (!previous?.files[name] && !await optional(saved)) {
         await mkdir(dirname(saved), { recursive: true });
         await writeFile(saved, await readFile(await safePath(root, name)), { flag: 'wx' });
       }
