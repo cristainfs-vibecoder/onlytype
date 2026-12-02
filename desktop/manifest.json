@@ -6,6 +6,10 @@
   "sdkCommit": "3679e0375a758d7dc59d31337a45461be3525ed8",
   "bundleId": "asc.onlyoffice.ONLYOFFICE",
   "testBundleId": "local.onlyoffice.retail-test",
+  "templateHost": {
+    "path": "Contents/Frameworks/ascdocumentscore.framework/ascdocumentscore",
+    "sha256": "abbf98f5bd126488432de6585f1bdc9161fef72959d84645529a3ea539ede01b"
+  },
   "dmg": {
     "url": "https://github.com/ONLYOFFICE/DesktopEditors/releases/download/v10.0.0/ONLYOFFICE-arm.dmg",
     "sha256": "9095cc8c46f1206237d690c7e146fada0d72dbf7f40c035cd5fd218b680c2deb"
@@ -19,6 +23,7 @@
     "{BE5CBF95-C0AD-4842-B157-AC40FEDD9841}"
   ],
   "originals": {
+    "Contents/Resources/login/index.html": "6b6ef5ee86e0ae69d31ffc79b038743c732f34074de7a26bd767f47abc6dccc2",
     "Contents/Info.plist": "44443cec008c0829fb538aa0e723d6b52d289b12b6a18f3a8f48cbfa16b1b29c",
     "Contents/Resources/editors/sdkjs/word/sdk-all.js": "a7123f20f6a09796f7b77d52c135704009764c5ddfc447de2b642aefd857f1ca",
     "Contents/Resources/editors/sdkjs/word/sdk-all-min.js": "da36c9407e6c8a4314295ccbce4ce00e156810463657c0a07779cf48b912b7f1",
