@@ -1598,3 +1598,11 @@ caminho nos dois processos. A escolha usa `NSOpenPanel` e grava por usuário em
 raiz ausente ou inválida usa o padrão distribuído. Token e exclusões continuam
 no `templates.json`, com exclusões sem distinguir maiúsculas. A raiz é resolvida
 a cada pedido; trocar a pasta limpa as miniaturas e volta ao início.
+
+## Edição de texto junto a notas e campos — 04/12/2026
+
+Offsets UTF-16 são mapeados uma única vez para fatias nativas de runs, validadas antes de inserir e excluir da última para a primeira. A inserção desloca só as fatias do mesmo run pelo crescimento nativo medido; controles não suportados são recusados. Parágrafos sem elementos mantêm a inserção pelo intervalo do parágrafo.
+
+No SDK 10.0.0-169, usa-se apenas o JSON do parágrafo e confere-se a contagem com `Run.Content.length` (leitura interna); divergências protegem o run, salvo o `instrText` sintético. Notas, campos e objetos continuam protegidos, sem reconstruir o parágrafo nem alterar o SDK.
+
+Validados no harness Builder e no aplicativo de testes: as duas edições de exemplo aplicadas, no aplicativo com `save=saved`; 73 referências de notas de fim, 31 campos REF, 10 bookmarks e texto dos demais parágrafos preservados. Atravessar uma nota foi recusado com mensagem que identifica a nota. Desfazer/refazer pela interface não foi verificado.

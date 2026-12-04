@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { fingerprint } from '../shared/agent-fingerprint.mjs';
+import { textSlices, runItemText } from '../shared/agent-range.mjs';
 const { nativeBundle } = await import('../extensions/agent-editor/build.mjs').catch(()=>({}));
 const { mergedCells } = await import('../shared/agent-table.mjs').catch(()=>({}));
 
@@ -104,4 +105,86 @@ test('read and search report hyperlink text and paragraph-relative UTF-16 positi
   paragraph.GetText=()=> 'conteúdo opaco 🌳: fonte';
   scope.agentRequest.request={type:'read'};
   assert.equal(ctx.window.agentNativeQuery().data.blocks[0].linksComplete,false);
+});
+
+test('text edits reject a mismatched paragraph layout before interpreting its offsets',async()=>{
+  const run={GetClassType:()=> 'run',ToJSON:()=> '{"content":["A"]}'};
+  const object={GetClassType:()=> 'paragraph',GetElementsCount:()=>1,GetElement:()=>run,GetText:()=> 'AB',ToJSON:()=> '{"content":[{"type":"run","content":["A"]}]}'};
+  const ctx=vm.createContext({textSlices,runItemText,object});
+  vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-common.js',import.meta.url),'utf8'),ctx);
+  assert.throws(()=>vm.runInContext("agentContext({GetDocument:()=>({})},{deadline:Date.now()+5000}).textRange(object,0,2)",ctx),
+    error=>error.code==='PROTECTED_CONTENT'&&error.message==='A estrutura do parágrafo impede localizar este intervalo com segurança.');
+});
+
+test('text layout uses paragraph JSON even if standalone run serialization fails',async()=>{
+  const elements=[{GetClassType:()=> 'run',ToJSON:()=> '{"content":["A"]}'},
+    {GetClassType:()=> 'unsupported'},
+    {GetClassType:()=> 'run',ToJSON:()=>{throw Error('opaque');},GetText:()=> 'B'},
+    {GetClassType:()=> 'hyperlink',GetElementsCount:()=>1,GetElement:()=>({GetText:()=> 'link'})}];
+  const object={GetClassType:()=> 'paragraph',GetElementsCount:()=>elements.length,GetElement:i=>elements[i],GetText:()=> 'ABlink',
+    ToJSON:()=> '{"content":[{"type":"run","content":["A"]},{"type":"run","content":["B"]},{"type":"hyperlink"}]}'};
+  const ctx=vm.createContext({textSlices,runItemText,object});
+  vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-common.js',import.meta.url),'utf8'),ctx);
+  const call=(start,end)=>vm.runInContext(`agentContext({GetDocument:()=>({})},{deadline:Date.now()+5000}).textRange(object,${start},${end})`,ctx);
+  assert.deepEqual(JSON.parse(JSON.stringify(call(0,1).slices)),[{element:0,from:0,to:1}]);
+  assert.deepEqual(JSON.parse(JSON.stringify(call(1,2).slices)),[{element:2,from:0,to:1}]);
+  assert.throws(()=>call(2,6),error=>error.code==='PROTECTED_CONTENT'&&/um hiperlink/.test(error.message));
+  elements[2].Run={Content:[{},{}]};
+  assert.throws(()=>call(1,2),error=>error.code==='PROTECTED_CONTENT'&&/um campo iniciado em outro parágrafo/.test(error.message));
+  object.ToJSON=()=>{throw Error('opaque');};
+  assert.throws(()=>call(0,1),error=>error.code==='PROTECTED_CONTENT'&&error.message==='A estrutura do parágrafo impede localizar este intervalo com segurança.');
+});
+
+test('text layout retains cross-run REF markers omitted by standalone run serialization',async()=>{
+  const content=[{type:'run',content:['A ']},{type:'run',content:[{type:'fldChar',fldCharType:'begin'},{type:'instrText',instr:'REF _Ref9 \\n \\h '}]},
+    {type:'run',content:[{type:'fldChar',fldCharType:'separate'}]},{type:'run',content:['3']},{type:'run',content:[{type:'fldChar',fldCharType:'end'}]},{type:'run',content:['.']}];
+  const elements=content.map(run=>({GetClassType:()=> 'run',ToJSON:()=>JSON.stringify({...run,content:run.content.filter(item=>typeof item==='string')})}));
+  const object={GetClassType:()=> 'paragraph',GetElementsCount:()=>elements.length,GetElement:i=>elements[i],GetText:()=> 'A 3.',ToJSON:()=>JSON.stringify({content})};
+  const ctx=vm.createContext({textSlices,runItemText,object});
+  vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-common.js',import.meta.url),'utf8'),ctx);
+  const call=(start,end)=>vm.runInContext(`agentContext({GetDocument:()=>({})},{deadline:Date.now()+5000}).textRange(object,${start},${end})`,ctx);
+  assert.throws(()=>call(2,3),error=>error.code==='PROTECTED_CONTENT'&&/o campo REF _Ref9/.test(error.message));
+  assert.deepEqual(JSON.parse(JSON.stringify(call(0,2).slices)),[{element:0,from:0,to:2}]);
+  content.pop();
+  assert.throws(()=>call(0,1),error=>error.code==='PROTECTED_CONTENT'&&/estrutura do parágrafo/.test(error.message));
+});
+
+test('text replacement validates once and shifts only host slices by native growth',async()=>{
+  const values=['A🌳B','CD'],calls=[];
+  const runs=values.map((_,i)=>({GetText:()=>values[i],GetRange:(from,to)=>({
+    AddText:(text,position)=>{assert.equal(position,'before');const chars=Array.from(values[i]);chars.splice(from,0,...Array.from(text));values[i]=chars.join('');calls.push('insert');},
+    Delete:()=>{const chars=Array.from(values[i]);chars.splice(from,to-from);values[i]=chars.join('');calls.push([i,from,to]);}
+  })}));
+  let mappings=0;
+  const context={request:{type:'text.replace',start:1,end:5,text:'🌿\t\n'},target:()=>({GetElementsCount:()=>2,GetElement:i=>runs[i]}),
+    textRange:()=>{assert.equal(calls.length,0);assert.equal(++mappings,1);return textSlices(values.map(value=>({run:true,content:[value]})),1,5);},
+    document:{},text:()=>values.join(''),mutate:fn=>fn(),finish:()=>({}),fail:(code,message)=>{throw Object.assign(Error(message),{code});}};
+  const ctx=vm.createContext({context});
+  vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-text.js',import.meta.url),'utf8'),ctx);
+  vm.runInContext('agentText(context)',ctx);
+  assert.equal(values.join(''),'A🌿\t\nD');
+  assert.deepEqual(calls,['insert',[1,0,1],[0,4,6]]);
+});
+
+test('text edits reject unsupported controls before mapping or mutating',async()=>{
+  const context={request:{type:'text.insert',offset:0},target:()=>({}),
+    textRange:()=>assert.fail('must reject before mapping'),mutate:()=>assert.fail('must not mutate'),
+    fail:(code,message)=>{throw Object.assign(Error(message),{code});}};
+  const ctx=vm.createContext({context});
+  vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-text.js',import.meta.url),'utf8'),ctx);
+  for(const text of ['\r','\0','\b','\v','\x1f','\x7f']) {
+    context.request.text=text;
+    assert.throws(()=>vm.runInContext('agentText(context)',ctx),error=>error.code==='INVALID_ARGUMENT'&&error.message==='O texto contém caracteres de controle não suportados.');
+  }
+});
+
+test('text insertion in a paragraph with no elements uses the paragraph range',async()=>{
+  let value='';const object={GetElementsCount:()=>0};
+  const context={request:{type:'text.insert',offset:0,text:'Texto'},target:()=>object,
+    range:(paragraph,start,end)=>{assert.equal(paragraph,object);assert.equal(start,0);assert.equal(end,0);return {AddText:(text,position)=>{assert.equal(position,'before');value=text;}};},
+    textRange:()=>assert.fail('no run exists'),mutate:fn=>fn(),finish:()=>({})};
+  const ctx=vm.createContext({context});
+  vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-text.js',import.meta.url),'utf8'),ctx);
+  vm.runInContext('agentText(context)',ctx);
+  assert.equal(value,'Texto');
 });
