@@ -64,6 +64,36 @@ function agentContext(api, packet) {
     if(!value)fail('INVALID_RANGE','O editor não disponibilizou este intervalo.');
     return value;
   };
+  const textRange=(object,start,end)=>{
+    paragraph(object);
+    const logical=element=>{
+      if(element?.GetElementsCount&&element.GetElement) {
+        let value='';
+        for(let i=0,count=element.GetElementsCount();i<count;i++)value+=logical(element.GetElement(i));
+        return value;
+      }
+      return text(element);
+    };
+    // Standalone run JSON omits fields spanning runs; paragraph JSON retains
+    // their markers. Its top-level runs follow the public elements' run order.
+    const unmapped=()=>fail('PROTECTED_CONTENT','A estrutura do parágrafo impede localizar este intervalo com segurança.');
+    let runs;
+    try{runs=JSON.parse(object.ToJSON()).content.filter(element=>element.type==='run');}catch{unmapped();}
+    const elements=[];
+    let runIndex=0;
+    for(let i=0,count=object.GetElementsCount();i<count;i++) {
+      const element=object.GetElement(i),type=kind(element);
+      if(type==='run') {
+        const run=runs[runIndex++];
+        elements.push({run:true,content:run?.content,itemCount:element.Run?.Content?.length});continue;
+      }
+      const label={hyperlink:'um hiperlink',inlineLvlSdt:'um controle de conteúdo',math:'uma equação'}[type]||'um objeto do parágrafo';
+      elements.push({run:false,text:logical(element),label});
+    }
+    const content=elements.map(element=>element.run?(element.content||[]).map(item=>runItemText(item)??'').join(''):element.text).join('');
+    if(runIndex!==runs.length||content!==text(object))unmapped();
+    return textSlices(elements,start,end);
+  };
   const mutate=fn=>{
     let value;
     try{value=fn();}catch(error){if(!changed)error.uncertain=true;throw error;}
@@ -77,7 +107,7 @@ function agentContext(api, packet) {
       ...(kind(object)==='table'?{rows:object.GetRowsCount(),columns:object.GetColumnsCount()}:{}),
       ...(isParagraph?{protected:!plain(object,serialized),...agentBlockLinks(object,serialized,content,offset,offset+4096)}:{})};
   };
-  return {api,packet,request,document,fail,kind,noteList,commentData,styles,resolve,reference,target,text,plain,paragraph,range,mutate,block,
+  return {api,packet,request,document,fail,kind,noteList,commentData,styles,resolve,reference,target,text,plain,paragraph,range,textRange,mutate,block,
     finish:data=>({execution:'applied',changed,data}),error:error=>({execution:changed?'partial':error.uncertain?'unknown':'rejected',changed,error:{code:error.code||'NATIVE_ERROR',message:String(error.message||error).slice(0,1000)}})};
 }
 
