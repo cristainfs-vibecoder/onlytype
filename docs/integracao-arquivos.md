@@ -1601,8 +1601,8 @@ a cada pedido; trocar a pasta limpa as miniaturas e volta ao início.
 
 ## Edição de texto junto a notas e campos — 04/12/2026
 
-Offsets UTF-16 são mapeados uma única vez para fatias nativas de runs, validadas antes de inserir e excluir da última para a primeira. A inserção desloca só as fatias do mesmo run pelo crescimento nativo medido; controles não suportados são recusados. Parágrafos sem elementos mantêm a inserção pelo intervalo do parágrafo.
+Offsets UTF-16 são mapeados para fatias nativas de runs e validados antes da edição. Após inserir o novo texto de uma substituição, o intervalo original é remapeado, pois o controle de alterações pode dividir o run. A exclusão segue da última fatia para a primeira. Controles não suportados são recusados. Parágrafos sem elementos usam o intervalo do parágrafo.
 
 No SDK 10.0.0-169, usa-se apenas o JSON do parágrafo e confere-se a contagem com `Run.Content.length` (leitura interna); divergências protegem o run, salvo o `instrText` sintético. Notas, campos e objetos continuam protegidos, sem reconstruir o parágrafo nem alterar o SDK.
 
-Validados no harness Builder e no aplicativo de testes: as duas edições de exemplo aplicadas, no aplicativo com `save=saved`; 73 referências de notas de fim, 31 campos REF, 10 bookmarks e texto dos demais parágrafos preservados. Atravessar uma nota foi recusado com mensagem que identifica a nota. Desfazer/refazer pela interface não foi verificado.
+Validados no harness Builder e no aplicativo de testes: as duas edições de exemplo aplicadas, no aplicativo com `save=saved`; 73 referências de notas de fim, 31 campos REF, 10 bookmarks e texto dos demais parágrafos preservados. Atravessar uma nota foi recusado com mensagem que identifica a nota. Em DOCX fictício, o Builder registrou a inserção e a exclusão corretas com o controle de alterações ligado. No aplicativo de testes, salvar, desfazer e refazer preservaram a nota de fim e o campo REF no DOCX.
