@@ -3,15 +3,27 @@ function agentText(c) {
   if(q.type.startsWith('link.'))return agentLink(c,c.paragraph(object));
   if(['text.replace','text.delete','text.insert'].includes(q.type)) {
     const start=q.type==='text.insert'?q.offset:q.start,end=q.type==='text.insert'?q.offset:q.end;
-    const range=c.range(object,start,end),newText=q.type==='text.delete'?'':q.text;
-    if(start===end&&!newText || c.text(object).slice(start,end)===newText)return c.finish({});
-    // Insert at the first run, then remove only the original interval. This
-    // inherits the insertion point's formatting without flattening the paragraph.
-    if(newText)c.mutate(()=>range.AddText(newText,'before'));
-    if(end>start) {
-      const original=c.range(object,start+newText.length,end+newText.length);
-      c.mutate(()=>original.Delete());
+    const newText=q.type==='text.delete'?'':q.text;
+    if(/[\u0000-\u0008\u000b-\u001f\u007f]/.test(newText))c.fail('INVALID_ARGUMENT','O texto contém caracteres de controle não suportados.');
+    if(object.GetElementsCount()===0) {
+      const range=c.range(object,start,end);
+      if(newText)c.mutate(()=>range.AddText(newText,'before'));
+      return c.finish({});
     }
+    let range=c.textRange(object,start,end);
+    if(start===end&&!newText || range.text.slice(start,end)===newText)return c.finish({});
+    const expected=range.text.slice(0,start)+newText+range.text.slice(end);
+    // Mutate inside runs so notes, fields and paragraph marks stay in place.
+    if(newText) {
+      const first=range.slices[0];
+      c.mutate(()=>object.GetElement(first.element).GetRange(first.from,first.from).AddText(newText,'before'));
+      // Track changes may split runs, so map the old text again after inserting.
+      if(end>start)range=c.textRange(object,start+newText.length,end+newText.length);
+    }
+    if(end>start) {
+      for(const slice of [...range.slices].reverse())c.mutate(()=>object.GetElement(slice.element).GetRange(slice.from,slice.to).Delete());
+    }
+    if(!c.document.IsTrackRevisions?.()&&c.text(object)!==expected)c.fail('NATIVE_REJECTED','O editor não preservou o texto esperado após a alteração.');
     return c.finish({});
   }
   if(q.type==='paragraph.delete') {
