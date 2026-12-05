@@ -149,21 +149,28 @@ test('text layout retains cross-run REF markers omitted by standalone run serial
   assert.throws(()=>call(0,1),error=>error.code==='PROTECTED_CONTENT'&&/estrutura do parágrafo/.test(error.message));
 });
 
-test('text replacement validates once and shifts only host slices by native growth',async()=>{
-  const values=['A🌳B','CD'],calls=[];
-  const runs=values.map((_,i)=>({GetText:()=>values[i],GetRange:(from,to)=>({
-    AddText:(text,position)=>{assert.equal(position,'before');const chars=Array.from(values[i]);chars.splice(from,0,...Array.from(text));values[i]=chars.join('');calls.push('insert');},
-    Delete:()=>{const chars=Array.from(values[i]);chars.splice(from,to-from);values[i]=chars.join('');calls.push([i,from,to]);}
-  })}));
-  let mappings=0;
-  const context={request:{type:'text.replace',start:1,end:5,text:'🌿\t\n'},target:()=>({GetElementsCount:()=>2,GetElement:i=>runs[i]}),
-    textRange:()=>{assert.equal(calls.length,0);assert.equal(++mappings,1);return textSlices(values.map(value=>({run:true,content:[value]})),1,5);},
-    document:{},text:()=>values.join(''),mutate:fn=>fn(),finish:()=>({}),fail:(code,message)=>{throw Object.assign(Error(message),{code});}};
-  const ctx=vm.createContext({context});
-  vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-text.js',import.meta.url),'utf8'),ctx);
-  vm.runInContext('agentText(context)',ctx);
-  assert.equal(values.join(''),'A🌿\t\nD');
-  assert.deepEqual(calls,['insert',[1,0,1],[0,4,6]]);
+test('text replacement remaps the old text after inserting, even when the run splits',async()=>{
+  for(const split of [false,true]) {
+    const values=['A🌳B','CD'],calls=[];
+    const run=i=>({GetText:()=>values[i],GetRange:(from,to)=>({
+      AddText:(text,position)=>{assert.equal(position,'before');const chars=Array.from(values[i]);
+        // Track changes splits the host run into before/inserted/after runs.
+        if(split)values.splice(i,1,chars.slice(0,from).join(''),text,chars.slice(from).join(''));
+        else{chars.splice(from,0,...Array.from(text));values[i]=chars.join('');}
+        calls.push('insert');},
+      Delete:()=>{const chars=Array.from(values[i]);chars.splice(from,to-from);values[i]=chars.join('');calls.push([i,from,to]);}
+    })});
+    let mappings=0;
+    const context={request:{type:'text.replace',start:1,end:5,text:'🌿\t\n'},target:()=>({GetElementsCount:()=>values.length,GetElement:run}),
+      textRange:(object,start,end)=>{assert.equal(calls.length,mappings);mappings++;return textSlices(values.map(value=>({run:true,content:[value]})),start,end);},
+      document:{},text:()=>values.join(''),mutate:fn=>fn(),finish:()=>({}),fail:(code,message)=>{throw Object.assign(Error(message),{code});}};
+    const ctx=vm.createContext({context});
+    vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-text.js',import.meta.url),'utf8'),ctx);
+    vm.runInContext('agentText(context)',ctx);
+    assert.equal(values.join(''),'A🌿\t\nD');
+    assert.equal(mappings,2);
+    assert.deepEqual(calls,split?['insert',[3,0,1],[2,0,2]]:['insert',[1,0,1],[0,4,6]]);
+  }
 });
 
 test('text edits reject unsupported controls before mapping or mutating',async()=>{
@@ -178,13 +185,15 @@ test('text edits reject unsupported controls before mapping or mutating',async()
   }
 });
 
-test('text insertion in a paragraph with no elements uses the paragraph range',async()=>{
+test('text edits in a paragraph with no elements use the paragraph range',async()=>{
+  for(const request of [{type:'text.insert',offset:0,text:'Texto'},{type:'text.replace',start:0,end:0,text:'Texto'},{type:'text.delete',start:0,end:0}]) {
   let value='';const object={GetElementsCount:()=>0};
-  const context={request:{type:'text.insert',offset:0,text:'Texto'},target:()=>object,
+  const context={request,target:()=>object,
     range:(paragraph,start,end)=>{assert.equal(paragraph,object);assert.equal(start,0);assert.equal(end,0);return {AddText:(text,position)=>{assert.equal(position,'before');value=text;}};},
     textRange:()=>assert.fail('no run exists'),mutate:fn=>fn(),finish:()=>({})};
   const ctx=vm.createContext({context});
   vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-text.js',import.meta.url),'utf8'),ctx);
   vm.runInContext('agentText(context)',ctx);
-  assert.equal(value,'Texto');
+  assert.equal(value,request.text||'');
+  }
 });
