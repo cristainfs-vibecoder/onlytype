@@ -117,6 +117,7 @@ export function withStyleOrganization(api, scope, prepare = prepareStyleOrganiza
 
 export function prepareStyleOrganization(api, name, changes = {}) {
   if (!name || !affectsStyleOrganization(changes)) return null;
+  const outline = changes.paragraphNative;
   const document = api.GetDocument();
   const raw = document.GetCustomProperties().Get('Scopel.StylePanel.Organization');
   let organization;

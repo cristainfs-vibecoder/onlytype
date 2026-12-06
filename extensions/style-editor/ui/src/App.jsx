@@ -390,6 +390,7 @@ function App({ initial }) {
       const command = creatingStyle ? window.createStyle : window.writeStyle;
       readStyleData(window.parent, command, scope);
       const applied = await retryStyleLock(() => runStyleCommand(api, command, scope, { styles: true, organization: changesOrganization }));
+      if (scope.styleChanges?.numbering?.id) writtenLists.current.add(scope.styleChanges.numbering.id);
       if (finish && !drafts.current.size) { closeWindow(); return; }
       setSnapshot(await load(applied.name || snapshot.name)); setNumbering(null); setDraft({}); setTabPending(false); setTabPosition(null); setLevelForm(emptyLevelForm());
       setMessage('Estilo aplicado');
