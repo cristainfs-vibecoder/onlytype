@@ -62,13 +62,13 @@ function balanceDisabled(html, label, disabled) {
   assert.equal(/(?:disabled=""|aria-disabled="true")/.test(balanceControl(html, label)), disabled, label);
 }
 
-test('balanced lines follow the last-line island and disable the whole group outside heading styles', () => {
+test('balanced lines follow the last-line island and stay available in styles without an outline level', () => {
   for (const OutlineLvl of [undefined, 9, -1, 0.5]) {
     const html = render('composition', { state: { ...state, values: { ...state.values, OutlineLvl, Jc: 1, BalanceLines: 110106 } } });
     assert.match(html, />Última linha<.*>Linhas equilibradas</);
-    assert.match(html, /Disponível em estilos com Nível estrutural \(Parágrafo → Estrutura\)\./);
-    balanceDisabled(html, 'Equilibrar linhas', true);
-    assert.match(html, /aria-label="Máximo de linhas"[^>]*disabled=""/);
+    assert.doesNotMatch(html, /Disponível em estilos|Nível estrutural/);
+    balanceDisabled(html, 'Equilibrar linhas', false);
+    assert.doesNotMatch(html, /aria-label="Máximo de linhas"[^>]*disabled=""/);
   }
 });
 
