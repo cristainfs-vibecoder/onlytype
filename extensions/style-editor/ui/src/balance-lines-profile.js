@@ -21,8 +21,6 @@ export function encodeBalanceLines(profile) {
 
 export function balanceLinesUnavailable(values) {
   if (values.Bidi) return '';
-  if (!Number.isInteger(values.OutlineLvl) || values.OutlineLvl < 0 || values.OutlineLvl > 8)
-    return 'Disponível em estilos com Nível estrutural (Parágrafo → Estrutura).';
   if (values.Jc === 3)
     return 'Indisponível no alinhamento Justificado. Use Otimizar quebras de linha.';
   return '';

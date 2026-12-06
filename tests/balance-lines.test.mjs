@@ -350,8 +350,16 @@ test('numbered balance fallback memo survives first-line and following-line reca
   }
 });
 
-test('outline removal, justified alignment, tables and wrapping drawings preserve the stored profile but deactivate balancing', () => {
-  for (const bad of [{ OutlineLvl: undefined }, { OutlineLvl: 9 }, { OutlineLvl: -1 }, { OutlineLvl: 1.5 }, { Jc: 3 }, { Jc: 4 }, { Bidi: true }]) {
+test('any left, centered or right style balances without an outline level', () => {
+  for (const [OutlineLvl, Jc] of [[undefined, 0], [undefined, 1], [undefined, 2], [9, 2]]) {
+    const f = fixture('aaa bbb ccc ddd', 11, { OutlineLvl, Jc });
+    assert.deepEqual(f.layout().map(l => l.text), ['aaa bbb', 'ccc ddd']);
+    assert.ok(f.layout().every(l => l.plan));
+  }
+});
+
+test('justified alignment, Bidi, tables and wrapping drawings preserve the stored profile but deactivate balancing', () => {
+  for (const bad of [{ Jc: 3 }, { Jc: 4 }, { Bidi: true }]) {
     const f = fixture('aaa bbb ccc ddd', 11, bad);
     assert.equal(f.api.active(f.p), false); f.api.beginRange(f.p, f.wrap, f.pr); assert.equal(f.wrap.ComposerLine, null);
     assert.equal(f.pr.BalanceLines, encodeBalanceLines(on));
@@ -492,4 +500,27 @@ test('native hyphen opportunities are ignored throughout a balanced run, includi
     f.wrap.canPlaceAutoHyphenAfter = () => assert.fail('balanced lines must suppress native automatic hyphen choices');
     assert.deepEqual(f.layout().map(l => l.text), ['aaa bbb', 'ccc ddd']);
   }
+});
+
+test('bookmark and comment marks take no width and keep balanced titles and composed text active', () => {
+  class Bookmark {} class Comment {}
+  const marked = f => {
+    f.cx.AscWord.CParagraphBookmark = Bookmark; f.cx.AscCommon.ParaComment = Comment;
+    f.p.Content = [new Bookmark(), new Comment(), f.run, new Comment(), new Bookmark()];
+    f.wrap.CurPos.Data = [2];
+    return f;
+  };
+  // Heading with the TOC's _Toc bookmark around its text.
+  const plainTitle = fixture('aaa bbb ccc ddd', 11), title = marked(fixture('aaa bbb ccc ddd', 11));
+  assert.deepEqual(title.layout().map(l => l.text), plainTitle.layout().map(l => l.text));
+  assert.deepEqual(title.layout().map(l => l.text), ['aaa bbb', 'ccc ddd']);
+  assert.ok(title.layout().every(l => l.plan), 'every line follows the balanced plan');
+  // Justified body text with a cross-reference bookmark uses the composer.
+  const text = marked(fixture('aaa bbb ccc ddd', 11, { BalanceLines: undefined, OutlineLvl: undefined, Jc: 3, ParagraphComposer: true }));
+  text.api.beginRange(text.p, text.wrap, text.pr);
+  assert.ok(text.wrap.ComposerLine, 'a marked text paragraph is planned');
+  assert.equal(text.api.active(text.p), true);
+  // Any other non-run content still keeps the native layout.
+  text.p.Content = [{}, text.run];
+  assert.equal(text.api.active(text.p), false);
 });
