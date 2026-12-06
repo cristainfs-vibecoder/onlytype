@@ -76,7 +76,7 @@ export function Toggle({ value, onValueChange, checked, onCheckedChange, disable
   );
 }
 
-export function NumericInput({ label, value, min, max, step, snapToStep = false, disabled = false, invalid, describedBy, onValueChange, onChange, onCommit, onDraftReset, onStep, placeholder, inherited = false, onInherit, onClear, emptyValue = min, inputRef, hidden, valueText, onFocus, onBlur }) {
+export function NumericInput({ label, value, min, max, step, snapToStep = false, disabled = false, invalid, describedBy, onValueChange, onChange, onCommit, onDraftReset, onStep, placeholder, inherited = false, onInherit, onClear, emptyValue = min, inputRef, hidden, onFocus, onBlur }) {
   useUILanguage();
   useDeprecatedAlias("NumericInput", "onChange", "onValueChange", onChange);
   useDeprecatedAlias("NumericInput", "onClear", "onInherit", onClear);
@@ -116,7 +116,6 @@ export function NumericInput({ label, value, min, max, step, snapToStep = false,
       type="number"
       ref={inputRef}
       hidden={hidden}
-      aria-valuetext={valueText}
       aria-label={label}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
@@ -260,9 +259,9 @@ export function NumericStepper({
         <NumericInput
           inputRef={originPresentation ? inputRef : undefined}
           hidden={originPresentation ? showOrigin : undefined}
-          valueText={showOrigin ? originLabel : undefined}
           onFocus={originPresentation ? () => setInputFocused(true) : undefined}
-          onBlur={originPresentation ? () => setInputFocused(false) : undefined}
+          // Leaving the window keeps the field visible, so focus returns to it.
+          onBlur={originPresentation ? () => { if (document.hasFocus()) setInputFocused(false); } : undefined}
           label={label}
           invalid={invalid}
           describedBy={describedBy}
