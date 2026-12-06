@@ -15,6 +15,16 @@ export function clampWindowPosition({ left, top }, { width, height }, { viewWidt
   return { left: Math.max(0, Math.min(left, Math.max(0, viewWidth - width))), top: Math.max(0, Math.min(top, Math.max(0, viewHeight - height))) };
 }
 
+export const shouldRestoreCollapsed = (saved, { creating, markerFontOpen }) => Boolean(saved?.collapsed && !creating && !markerFontOpen);
+
+export function styleNativeWindow(frame, surface) {
+  const host = frame?.closest('.plugin-dialog[role="dialog"]'), box = frame?.closest('#id-plugin-container');
+  if (!host || !box || !surface) return;
+  const style = surface.ownerDocument.defaultView.getComputedStyle(surface);
+  const borderRadius = style.getPropertyValue('--radius-medium').trim();
+  for (const part of [host, box.parentElement, box, frame].filter(Boolean)) Object.assign(part.style, { borderRadius, overflow: 'hidden', backgroundColor: style.backgroundColor });
+}
+
 const expanded = new WeakMap();
 
 // Common.UI.Window fixes the host and body heights in px (_autoSize/setHeight),

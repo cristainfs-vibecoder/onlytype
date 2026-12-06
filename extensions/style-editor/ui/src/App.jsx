@@ -33,10 +33,10 @@ import { createNativePreviewScene } from './native-preview-scene.js';
 import { readNativeSceneStyle } from './native-scene-style.js';
 import { editorThemeType } from './theme-state.js';
 import { labelNativePluginWindow } from './native-window-label.js';
-import { installNativeWindowDrag, nativeWindowHost, placeNativeWindow } from './native-window-drag.js';
-import { readWindowState, writeWindowState, setNativeWindowCollapsed } from './native-window-state.js';
+import { installNativeWindowDrag, nativeWindowHost, placeNativeWindow, restoreNativeWindowPosition } from './native-window-drag.js';
+import { readWindowState, writeWindowState, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from './native-window-state.js';
 import { switchBlocked, stashEntry, pendingStyleNames, orderForApply, applyResults } from './style-draft-set.js';
-import { writeStyleBatch } from './style-apply-batch.js';
+import { writeStyleBatch, assertStyleWritable, rebaseNumbering } from './style-apply-batch.js';
 import { readStyleData } from './read-style-data.js';
 import { nativeNumberingLevels } from './native-numbering.js';
 import { mergePropertyDraft, mergeLevelChanges, markerValues, markerSources } from './numbering-draft-state.js';
@@ -109,18 +109,6 @@ function App({ initial }) {
   const [confirmClose, setConfirmClose] = useState(false);
   const dialog = useRef(null);
   const windowDragCleanup = useRef(null);
-  const attachDialog = useCallback(node => {
-    windowDragCleanup.current?.();
-    windowDragCleanup.current = null;
-    dialog.current = node;
-    if (node) {
-      const frame = window.frameElement, { host, view } = nativeWindowHost(frame);
-      setNativeWindowCollapsed(frame, false);
-      const saved = readWindowState(windowStorage());
-      if (saved && host && view) placeNativeWindow(host, view, saved.left, saved.top);
-      windowDragCleanup.current = installNativeWindowDrag(frame, node.querySelector('.sd-dialog-header'), { onDrop: position => writeWindowState(windowStorage(), { ...position, collapsed: collapsedRef.current }) });
-    }
-  }, []);
   const collapseWindow = next => {
     collapsedRef.current = next;
     setCollapsed(next);
@@ -133,7 +121,22 @@ function App({ initial }) {
       writeWindowState(windowStorage(), { left, top, collapsed: next });
     }
   };
+  const attachDialog = useCallback(node => {
+    windowDragCleanup.current?.();
+    windowDragCleanup.current = null;
+    dialog.current = node;
+    if (node) {
+      const frame = window.frameElement, { host, view } = nativeWindowHost(frame);
+      styleNativeWindow(frame, node);
+      setNativeWindowCollapsed(frame, false);
+      const saved = readWindowState(windowStorage());
+      if (host && view) restoreNativeWindowPosition(host, view, saved);
+      if (shouldRestoreCollapsed(saved, { creating: Boolean(draft.newStyle || draft.copy), markerFontOpen })) collapseWindow(true);
+      windowDragCleanup.current = installNativeWindowDrag(frame, node.querySelector('.sd-dialog-header'), { onDrop: position => writeWindowState(windowStorage(), { ...position, collapsed: collapsedRef.current }) });
+    }
+  }, []);
   const creatingStyle = Boolean(draft.newStyle || draft.copy);
+  const headerLocked = busy || creatingStyle || markerFontOpen;
   const editingType = draft.type || snapshot.type;
   const paragraph = editingType === 'paragraph';
   const lastLineValue = draft.paragraphNative?.LastLineAdjustment;
@@ -212,8 +215,9 @@ function App({ initial }) {
     const request = () => hostRequests.current.close();
     Asc.plugin.button = request;
     Asc.plugin.attachEvent('styleDialogRequestClose', request);
+    Asc.plugin.attachEvent('styleDialogTheme', next => setTheme(editorThemeType(next)));
     Asc.plugin.attachEvent('styleDialogSwitch', data => { if (data?.name) hostRequests.current.changeStyle(data.name); });
-    return () => { Asc.plugin.button = closeWindow; Asc.plugin.attachEvent('styleDialogRequestClose', closeWindow); Asc.plugin.detachEvent('styleDialogSwitch'); };
+    return () => { Asc.plugin.button = closeWindow; Asc.plugin.attachEvent('styleDialogRequestClose', closeWindow); Asc.plugin.detachEvent('styleDialogSwitch'); Asc.plugin.detachEvent('styleDialogTheme'); };
   }, []);
   const levelChangesPending = Boolean(draft.numbering?.levelChanges?.length || levelPending);
   const withLevelChange = (current, patch) => {
@@ -246,7 +250,7 @@ function App({ initial }) {
   };
 
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => { document.documentElement.dataset.theme = theme; styleNativeWindow(window.frameElement, dialog.current); }, [theme]);
   useEffect(() => {
     const selector = markerFontOpen
       ? '[data-font-picker="Família do marcador"], [aria-label="Família do marcador"]'
@@ -303,7 +307,9 @@ function App({ initial }) {
   };
   const changeStyle = async name => {
     if (busy || name === snapshot.name) return;
-    if (switchBlocked({ creating: creatingStyle, newList: draft.numbering?.create, markerFontOpen })) { setMessage('Aplique ou descarte as alterações antes de trocar de estilo.'); return; }
+    const warn = text => { setMessage(text); if (collapsedRef.current) collapseWindow(false); }; // the footer is hidden while collapsed
+    if (switchBlocked({ creating: creatingStyle, newList: draft.numbering?.create, markerFontOpen })) { warn('Aplique ou descarte as alterações antes de trocar de estilo.'); return; }
+    if (lastLineValidation) { warn(lastLineValidation); return; }
     setBusy(true);
     try {
       const entry = dirty ? currentEntry() : null;
@@ -321,7 +327,7 @@ function App({ initial }) {
         resetDraft();
         if (!stylePageAllowed(active, next.type)) setActive('general');
       }
-    } catch (error) { setMessage(error.message); }
+    } catch (error) { warn(error.message); }
     finally { setBusy(false); }
   };
   hostRequests.current = { close, changeStyle };
@@ -334,19 +340,20 @@ function App({ initial }) {
         try { entries.push(currentEntry()); }
         catch (error) { entries.push({ snapshot, draft }); results.push({ name: snapshot.name, ok: false, error: error.message }); }
       }
+      const api = window.parent.AscBuilder.Word.Api;
       for (const entry of orderForApply(entries, snapshot.catalog)) {
         const name = entry.snapshot.name;
         if (results.some(result => result.name === name)) continue;
         try {
+          const scope = rebaseNumbering(api, scopeFor(entry.snapshot, entry.draft, entry.draft.type || entry.snapshot.type), writtenLists.current, window.readNumbering);
+          assertStyleWritable(api, scope);
           const error = name === snapshot.name ? renameError || lastLineValidation : 'name' in entry.draft ? nameError(entry.draft.name, snapshot.catalog, entry.snapshot.id) : '';
           if (error) throw Error(error);
-          const scope = scopeFor(entry.snapshot, entry.draft, entry.draft.type || entry.snapshot.type);
           readStyleData(window.parent, window.writeStyle, scope);
           batch.push({ name, scope });
         } catch (error) { results.push({ name, ok: false, error: error.message }); }
       }
       if (batch.length) {
-        const api = window.parent.AscBuilder.Word.Api;
         const organization = batch.some(({ scope }) => affectsStyleOrganization(scope.styleChanges));
         try {
           const result = await retryStyleLock(() => runStyleCommand(api, (api, scopes) => writeStyleBatch(api, scopes, window.writeStyle, undefined, window.readNumbering, writtenLists.current), batch, { styles: true, organization }));
@@ -359,7 +366,10 @@ function App({ initial }) {
       if (current) {
         resetDraft();
         setSnapshot(await load(current.appliedName));
-      } else if (outcome.applied.length) setSnapshot(await load(snapshot.name)); // refreshes the catalog after renames
+      } else if (outcome.applied.length) {
+        try { setSnapshot(await load(snapshot.name)); }
+        catch { setSnapshot({ ...snapshot, catalog: (await load(outcome.applied[0].appliedName)).catalog }); } // current style was removed
+      }
       setMessage(outcome.message || 'Estilo aplicado');
       if (outcome.message && collapsed) collapseWindow(false);
       if (finish && !outcome.remaining.length) closeWindow();
@@ -374,7 +384,9 @@ function App({ initial }) {
     setBusy(true);
     try {
       const api = window.parent.AscBuilder.Word.Api;
-      const { scope, changesOrganization } = withStyleOrganization(api, scopeFor(snapshot, pendingChanges(), editingType));
+      const pendingScope = rebaseNumbering(api, scopeFor(snapshot, pendingChanges(), editingType), writtenLists.current, window.readNumbering);
+      assertStyleWritable(api, pendingScope);
+      const { scope, changesOrganization } = withStyleOrganization(api, pendingScope);
       const command = creatingStyle ? window.createStyle : window.writeStyle;
       readStyleData(window.parent, command, scope);
       const applied = await retryStyleLock(() => runStyleCommand(api, command, scope, { styles: true, organization: changesOrganization }));
@@ -464,11 +476,11 @@ function App({ initial }) {
   const previewPage = active === 'numbering' || markerContext ? 'numbering' : ['spacing', 'flow', 'composition', 'optical'].includes(active) ? 'paragraph' : ['effects', 'color', 'position', 'case', 'features'].includes(active) ? 'font' : active;
   const pages = stylePagesFor(editingType);
   const currentPage = pages.find(page => page.id === active);
-  return <InheritanceScope enabled={editingType === 'character' && active !== 'general' && !markerFontOpen} presentation={editingType === 'character' ? 'character' : 'paragraph'} source={fallbackOrigin}><Dialog.Root open modal={false} onOpenChange={(next, details) => { if (!next) { if (!['escape-key', 'close-press'].includes(details.reason)) { details.cancel(); return; } if (busy) details.cancel(); else if (markerFontOpen) { details.cancel(); finishMarkerFont(false); } else close(); } }}>
+  return <InheritanceScope enabled={editingType === 'character' && active !== 'general' && !markerFontOpen} presentation={editingType === 'character' ? 'character' : 'paragraph'} source={fallbackOrigin}><Dialog.Root open modal={false} onOpenChange={(next, details) => { if (!next) { if (!['escape-key', 'close-press'].includes(details.reason)) { details.cancel(); return; } if (busy || details.reason === 'escape-key' && (details.event?.defaultPrevented || details.event?.target?.closest?.('[role=menu], [role=listbox], [role=combobox][aria-expanded=true]'))) details.cancel(); else if (markerFontOpen) { details.cancel(); finishMarkerFont(false); } else close(); } }}>
     <Dialog.Portal container={document.getElementById('root')} className="app-shell style-editor-root">
     <Dialog.Popup render={<section />} ref={attachDialog} className={'document-dialog sd-dialog sd-editorial' + (markerFontOpen ? ' sd-numbering-font' : '') + (collapsed ? ' is-collapsed' : '')} data-panel={active} data-style-context={editingType === 'character' ? 'character' : 'paragraph'} aria-labelledby="dialog-title" aria-busy={busy}
-      initialFocus={() => dialog.current?.querySelector('[role=tab][aria-selected=true]')} finalFocus={false}>
-    <header className="document-dialog-header sd-dialog-header"><span className="sd-drag-grip" aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <i key={index} />)}</span><h2 id="dialog-title">{markerFontOpen ? 'Fonte da numeração' : 'Configurações do estilo'}</h2>{markerFontOpen && <span className="sd-marker-font-context">Nível {editingLevel + 1} · {levelRead.snapshot?.styles.find(style => style.id === (levelDelta && 'styleId' in levelDelta ? levelDelta.styleId : draft.numbering?.create && editingLevel === selectedLevel ? snapshot.id : levelRead.snapshot?.boundStyleId))?.name || 'Sem estilo vinculado'}</span>}<AppSelect className="sd-style-switch" label="Selecionar estilo" disabled={busy || creatingStyle || markerFontOpen} value={snapshot.name} options={styleOptions} onValueChange={changeStyle} onOpenChange={open => { if (open && collapsed) collapseWindow(false); }} /><IconButton label={collapsed ? 'Expandir' : 'Recolher'} aria-expanded={!collapsed} onClick={() => collapseWindow(!collapsed)}>{collapsed ? <ChevronDownRegular aria-hidden="true" /> : <ChevronUpRegular aria-hidden="true" />}</IconButton>{collapsed && pendingNames.length > 0 && <><span className="sd-collapsed-status" role="status">{pendingLabel}</span><Button variant="primary" disabled={busy || markerFontOpen || creatingStyle} onClick={() => applyAll(false)}>Aplicar tudo</Button></>}</header>
+      initialFocus={() => dialog.current?.querySelector(collapsedRef.current ? '.sd-dialog-header button:not(:disabled)' : '[role=tab][aria-selected=true]')} finalFocus={false}>
+    <header className="document-dialog-header sd-dialog-header"><span className="sd-drag-grip" aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <i key={index} />)}</span><h2 id="dialog-title">{markerFontOpen ? 'Fonte da numeração' : 'Configurações do estilo'}</h2>{markerFontOpen && <span className="sd-marker-font-context">Nível {editingLevel + 1} · {levelRead.snapshot?.styles.find(style => style.id === (levelDelta && 'styleId' in levelDelta ? levelDelta.styleId : draft.numbering?.create && editingLevel === selectedLevel ? snapshot.id : levelRead.snapshot?.boundStyleId))?.name || 'Sem estilo vinculado'}</span>}<AppSelect className="sd-style-switch" label="Selecionar estilo" disabled={headerLocked} value={snapshot.name} options={styleOptions} onValueChange={changeStyle} onOpenChange={open => { if (open && collapsed && !busy) collapseWindow(false); }} /><IconButton label={collapsed ? 'Expandir' : 'Recolher'} aria-expanded={!collapsed} disabled={headerLocked} onClick={() => { if (!headerLocked) collapseWindow(!collapsed); }}>{collapsed ? <ChevronDownRegular aria-hidden="true" /> : <ChevronUpRegular aria-hidden="true" />}</IconButton>{collapsed && pendingNames.length > 0 && <><span className="sd-collapsed-status" role="status">{pendingLabel}</span><Button variant="primary" disabled={headerLocked} onClick={() => applyAll(false)}>Aplicar tudo</Button></>}</header>
     {!collapsed && <><div className="sd-body">
       <nav className="sd-navigation" role="tablist" aria-orientation="vertical" aria-label="Formatação do estilo" onKeyDown={event => {
         if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
