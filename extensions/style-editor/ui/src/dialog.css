@@ -1045,6 +1045,7 @@
 .sd-catalog-popup:has(.sd-font-family-option) .sd-catalog-item { content-visibility: auto; contain-intrinsic-size: auto 32px; }
 
 /* Janela flutuante: o host conserva a posição e a altura expandida. */
+.sd-dialog.sd-editorial .sd-dialog-header { align-items:center; }
 .sd-drag-grip { display:grid; grid-template-columns:repeat(2,3px); gap:3px; flex:none; align-self:center; color:var(--ui-text-muted); }
 .sd-drag-grip i { width:3px; height:3px; border-radius:50%; background:currentColor; }
 .sd-dialog-header>.icon-button { flex:none; }

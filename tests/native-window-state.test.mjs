@@ -26,15 +26,17 @@ test('position clamps all edges and oversized windows to the native viewport', (
   assert.deepEqual(clampWindowPosition({ left: 100, top: 80 }, size, { viewWidth: 200, viewHeight: 200 }), { left: 0, top: 0 });
 });
 
-test('collapse changes the content box only and restores the exact previous inline height', () => {
+test('collapse shrinks the box, body and host and restores their exact previous inline heights', () => {
   for (const height of ['784px', '', 'calc(100vh - 20px)']) {
-    const attributes = new Map();
-    const box = { style: { height }, getAttribute: key => attributes.get(key) ?? null, setAttribute: (key, value) => attributes.set(key, value), removeAttribute: key => attributes.delete(key) };
-    const frame = { closest(selector) { assert.equal(selector, '#id-plugin-container'); return box; } };
+    const host = { style: { height: '830px', minHeight: '' }, offsetHeight: 786 };
+    const body = { style: { height: '784px', minHeight: '' }, offsetHeight: 784 };
+    const box = { style: { height, minHeight: '' }, parentElement: body, offsetHeight: 784 };
+    const frame = { closest: selector => selector === '#id-plugin-container' ? box : selector === '.plugin-dialog[role="dialog"]' ? host : null };
     setNativeWindowCollapsed(frame, false); assert.equal(box.style.height, height);
-    setNativeWindowCollapsed(frame, true); assert.equal(box.style.height, '56px');
+    setNativeWindowCollapsed(frame, true);
+    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight], ['56px', '56px', '58px', '0']);
     setNativeWindowCollapsed(frame, true); setNativeWindowCollapsed(frame, false);
-    assert.equal(box.style.height, height); assert.equal(attributes.size, 0);
+    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight], [height, '784px', '830px', '']);
   }
   assert.doesNotThrow(() => setNativeWindowCollapsed(null, true));
 });

@@ -15,15 +15,21 @@ export function clampWindowPosition({ left, top }, { width, height }, { viewWidt
   return { left: Math.max(0, Math.min(left, Math.max(0, viewWidth - width))), top: Math.max(0, Math.min(top, Math.max(0, viewHeight - height))) };
 }
 
+const expanded = new WeakMap();
+
+// Common.UI.Window fixes the host and body heights in px (_autoSize/setHeight),
+// so the box alone would leave the empty window background below the header.
 export function setNativeWindowCollapsed(frame, collapsed, height = 56) {
   const box = frame?.closest('#id-plugin-container');
   if (!box) return;
-  const attribute = 'data-style-expanded-height';
+  const parts = [box, box.parentElement, frame.closest('.plugin-dialog[role="dialog"]')].filter(Boolean);
   if (collapsed) {
-    if (box.getAttribute(attribute) === null) box.setAttribute(attribute, box.style.height);
-    box.style.height = `${height}px`;
-  } else if (box.getAttribute(attribute) !== null) {
-    box.style.height = box.getAttribute(attribute);
-    box.removeAttribute(attribute);
+    if (!expanded.has(box)) expanded.set(box, parts.map(part => [part, part.style.height, part.style.minHeight]));
+    // Keep each part's own chrome (borders, hidden native header) around the new box height.
+    const extra = parts.map(part => Math.max(0, (part.offsetHeight || 0) - (box.offsetHeight || 0)));
+    parts.forEach((part, index) => { part.style.height = `${height + extra[index]}px`; part.style.minHeight = '0'; });
+  } else if (expanded.has(box)) {
+    for (const [part, value, min] of expanded.get(box)) { part.style.height = value; part.style.minHeight = min; }
+    expanded.delete(box);
   }
 }
