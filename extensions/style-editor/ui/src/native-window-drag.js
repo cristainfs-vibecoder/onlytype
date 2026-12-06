@@ -3,6 +3,8 @@ import { clampWindowPosition } from './native-window-state.js';
 export const nativeWindowHost = frame => ({ host: frame?.closest('.plugin-dialog[role="dialog"]'), view: frame?.ownerDocument?.defaultView });
 
 export function placeNativeWindow(host, view, x, y) {
+  // Window.show animates scale(0.8)->1; measure the settled box, not the transformed one.
+  host.classList?.add('notransform');
   const rect = host.getBoundingClientRect(), style = view.getComputedStyle(host);
   const { left, top } = clampWindowPosition({ left: x, top: y }, rect, { viewWidth: view.innerWidth, viewHeight: view.innerHeight });
   host.style.left = `${parseFloat(style.left) + (left - rect.left) * host.offsetWidth / rect.width}px`;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installNativeWindowDrag } from '../extensions/style-editor/ui/src/native-window-drag.js';
+import { installNativeWindowDrag, placeNativeWindow } from '../extensions/style-editor/ui/src/native-window-drag.js';
 
 class Surface {
   listeners = new Map();
@@ -123,4 +123,12 @@ test('remembered placement is re-clamped on resize even before its first gesture
   const f = fixture(), drops = [], dispose = installNativeWindowDrag(f.frame, f.handle, { onDrop: value => drops.push(value) });
   f.view.innerWidth = 420; f.view.innerHeight = 310; f.view.emit('resize');
   assert.deepEqual(f.position(), [20, 10]); assert.deepEqual(drops, []); dispose();
+});
+
+test('placement measures the settled window, not the opening scale animation', () => {
+  const f = fixture(), classes = new Set();
+  f.host.classList = { add: name => classes.add(name) };
+  placeNativeWindow(f.host, f.view, 0, 0);
+  assert.ok(classes.has('notransform'));
+  assert.deepEqual(f.position(), [0, 0]);
 });
