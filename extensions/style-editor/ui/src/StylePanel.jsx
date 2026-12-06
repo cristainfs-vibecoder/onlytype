@@ -232,7 +232,7 @@ function StylePanel() {
         }
       } catch (error) { if (mounted) setMessage(error.message); }
     };
-    const theme = next => { document.documentElement.dataset.theme = next?.type === 'light' ? 'light' : 'dark'; };
+    const theme = next => { document.documentElement.dataset.theme = next?.type === 'light' ? 'light' : 'dark'; editing.current?.command('styleDialogTheme', next); };
     // Style history emits asc_onInitEditorStyles; isolated document-default
     // history does not. Compare only those two small records before deciding
     // whether the unchanged catalog needs to be serialized again.
@@ -285,6 +285,7 @@ function StylePanel() {
     closeModal.current = closeWindow;
     Asc.plugin.button = (id, windowId) => {
       if (windowId && windowId !== window.frameElement?.id) editing.current?.command('styleDialogRequestClose', {});
+      else if (editing.current) editing.current.command('styleDialogRequestClose', {}); // the editor window confirms its drafts first
       else { root.unmount(); Asc.plugin.executeCommand('close', ''); }
     };
     load();
@@ -325,7 +326,7 @@ function StylePanel() {
   };
   function edit(style, create = false) {
     if (!canEditStyles(window.parent)) { setMessage('O documento não permite editar estilos neste momento.'); return; }
-    if (editing.current) { if (style && !create) editing.current.command('styleDialogSwitch', { name: style.name }); return; }
+    if (editing.current) { if (create) setMessage('Feche a janela do estilo antes de criar outro.'); else if (style) editing.current.command('styleDialogSwitch', { name: style.name }); return; }
     const modal = new Asc.PluginWindow();
     editing.current = modal;
     modal.attachEvent('styleDialogClose', () => closeModal.current?.());

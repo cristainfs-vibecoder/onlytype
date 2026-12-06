@@ -56,6 +56,7 @@ async function selectStyle(active, type) {
     setTabPending() {}, setLevelForm() {}, setEditingLevel() {}, setBorderSide() {}, setTableArea() {}, stylePageAllowed,
     emptyLevelForm: () => ({}), window: { parent: {}, readNumbering() {} },
     readStyleData: () => ({ lists: [], current: null }),
+    lastLineValidation: '', collapsedRef: { current: false }, collapseWindow() {},
   };
   const changeStyle = runInNewContext(`${changeStyleSource}\nchangeStyle`, context);
   await changeStyle('Destino');

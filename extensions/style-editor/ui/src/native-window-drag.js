@@ -12,6 +12,21 @@ export function placeNativeWindow(host, view, x, y) {
   return left !== rect.left || top !== rect.top;
 }
 
+export function restoreNativeWindowPosition(host, view, saved) {
+  if (saved) { placeNativeWindow(host, view, saved.left, saved.top); return; }
+  host.classList?.add('notransform');
+  const rect = host.getBoundingClientRect(), doc = host.ownerDocument;
+  // 10.0 RightMenu owns the active plugin panel; its content may extend left of the rail.
+  const panels = [doc.getElementById('right-menu'), doc.querySelector('#right-menu .plugin-panel.active')];
+  let edge = view.innerWidth;
+  for (const panel of panels) {
+    if (!panel) continue;
+    const bounds = panel.getBoundingClientRect(), style = view.getComputedStyle(panel);
+    if (bounds.width > 0 && bounds.height > 0 && bounds.right > 0 && bounds.left < view.innerWidth && style.display !== 'none' && style.visibility !== 'hidden') edge = Math.min(edge, bounds.left);
+  }
+  placeNativeWindow(host, view, edge - 12 - rect.width, rect.top);
+}
+
 // ONLYOFFICE 10.0.0-169 disables Window's drag handlers when isCustomWindow
 // hides its native header. Move that same fixed host from our own header;
 // pointer capture keeps the gesture inside this iframe without an overlay.

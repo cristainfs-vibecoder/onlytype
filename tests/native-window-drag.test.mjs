@@ -132,3 +132,27 @@ test('placement measures the settled window, not the opening scale animation', (
   assert.ok(classes.has('notransform'));
   assert.deepEqual(f.position(), [0, 0]);
 });
+
+test('first open sits left of visible native right panels; saved placement always wins', async () => {
+  const { restoreNativeWindowPosition } = await import('../extensions/style-editor/ui/src/native-window-drag.js');
+  const f = fixture();
+  let settled = false;
+  f.host.classList = { add: name => { assert.equal(name, 'notransform'); settled = true; } };
+  const panel = (left, width, visible = true) => ({
+    style: { display: visible ? 'block' : 'none', visibility: 'visible' },
+    getBoundingClientRect() { assert.equal(settled, true); return { left, right: left + width, width, height: 800 }; },
+  });
+  let right = panel(950, 50), plugin = panel(700, 250);
+  f.host.ownerDocument = { getElementById: id => { assert.equal(id, 'right-menu'); return right; }, querySelector: selector => { assert.equal(selector, '#right-menu .plugin-panel.active'); return plugin; } };
+  f.view.getComputedStyle = node => node.style;
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [288, 80]);
+  plugin = panel(700, 250, false);
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [538, 80]);
+  right = null; plugin = null;
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [588, 80]);
+  plugin = panel(300, 700);
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [0, 80]);
+  restoreNativeWindowPosition(f.host, f.view, { left: 480, top: 700 }); assert.deepEqual(f.position(), [480, 500]);
+  plugin = panel(700, 250); plugin.style.visibility = 'hidden';
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [588, 500]);
+});

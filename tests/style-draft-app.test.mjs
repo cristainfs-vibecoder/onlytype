@@ -9,16 +9,17 @@ import * as tabs from '../extensions/style-editor/ui/src/tabs-state.js';
 import * as pages from '../extensions/style-editor/ui/src/style-pages.js';
 import { mergePropertyDraft, mergeLevelChanges } from '../extensions/style-editor/ui/src/numbering-draft-state.js';
 import { nameError } from '../extensions/style-editor/ui/src/general.js';
-import { writeStyleBatch } from '../extensions/style-editor/ui/src/style-apply-batch.js';
+import { writeStyleBatch, assertStyleWritable, rebaseNumbering } from '../extensions/style-editor/ui/src/style-apply-batch.js';
 import { affectsStyleOrganization, withStyleOrganization } from '../extensions/style-editor/ui/src/panel-organization-storage.js';
-import { nativeWindowHost } from '../extensions/style-editor/ui/src/native-window-drag.js';
+import { editorThemeType } from '../extensions/style-editor/ui/src/theme-state.js';
+import * as windowDrag from '../extensions/style-editor/ui/src/native-window-drag.js';
 
 const source = await readFile(new URL('../extensions/style-editor/ui/src/App.jsx', import.meta.url), 'utf8');
 const script = transformSync(source.replace(/^import .*;\n/gm, '').replace(/^const root = [\s\S]*/m, ''), { loader: 'jsx', jsxFactory: 'h', jsxFragment: 'Fragment' }).code;
 const nativeTabs = { values: [], inherited: [], defaults: [], types: { Left: 1, Center: 2, Right: 3 }, leaders: { None: 0, Dot: 1 } };
 
 // Execute the actual component/hooks and handlers, replacing only rendering and the host.
-function harness({ invalid = [], failed = [] } = {}) {
+function harness({ invalid = [], failed = [], canEdit = true, commandWait, search = '' } = {}) {
   const hooks = [], effects = [], events = new Map(), writes = [], validations = [], closes = [];
   let cursor = 0, changed = false, tree, actions = 0;
   const catalog = ['Base', 'Filho', 'Outro'].map((name, index) => ({ id: String(index), name, type: 'paragraph', ...(index === 1 ? { base: '0' } : {}) }));
@@ -45,10 +46,10 @@ function harness({ invalid = [], failed = [] } = {}) {
   };
   const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity).filter(value => value !== false && value != null) });
   const context = { h, useRef, useState, useMemo, useEffect, useCallback: useMemoCallback, ...drafts, ...tabs, ...pages, ...windowState, mergePropertyDraft, mergeLevelChanges, nameError,
-    initial: clone(snapshots.get('Base')), URLSearchParams, location: { search: '' },
+    initial: clone(snapshots.get('Base')), URLSearchParams, location: { search },
     document: { getElementById: () => ({}), documentElement: { dataset: {} } },
     Asc: { plugin: { theme: {}, windowID: 'dialog', attachEvent: (name, fn) => events.set(name, fn), detachEvent: name => events.delete(name), executeMethod() {}, sendToPlugin: (...args) => closes.push(args) } },
-    nativeFontSource: () => null, editorThemeType: () => 'light', labelNativePluginWindow: () => () => {}, nativePropertyState: () => ({}), numberingKind: () => 'numbered',
+    nativeFontSource: () => null, editorThemeType, labelNativePluginWindow: () => () => {}, nativePropertyState: () => ({}), numberingKind: () => 'numbered',
     readStyle: () => {}, readNumbering: () => {}, readNumberingLevel: () => {},
     writeStyle: (api, scope) => {
       writes.push(scope.styleName);
@@ -57,9 +58,10 @@ function harness({ invalid = [], failed = [] } = {}) {
       if (scope.styleChanges.name) { snapshots.delete(scope.styleName); snapshot.name = scope.styleChanges.name; snapshots.set(snapshot.name, snapshot); }
       return { saved: true, name: snapshot.name };
     },
-    affectsStyleOrganization, withStyleOrganization: (api, scope) => withStyleOrganization(api, scope, () => null), nativeWindowHost,
+    affectsStyleOrganization, withStyleOrganization: (api, scope) => withStyleOrganization(api, scope, () => null), ...windowDrag,
     retryStyleLock: operation => operation(),
-    runStyleCommand: async (api, command, scopes) => { actions++; return command(api, scopes, true); },
+    runStyleCommand: async (api, command, scopes) => { actions++; if (commandWait) await commandWait; return command(api, scopes, true); },
+    assertStyleWritable, rebaseNumbering,
     writeStyleBatch: (api, scopes, write) => writeStyleBatch(api, scopes, write, () => null),
     createNativePreviewScene: (host, prepared) => prepared.snapshot,
     readNativeSceneStyle: (host, scene) => scene,
@@ -69,9 +71,9 @@ function harness({ invalid = [], failed = [] } = {}) {
   for (const match of source.matchAll(/^import \{ (.+) \} from/gm)) for (const name of match[1].split(', ')) if (!(name in context)) context[name] = name;
   for (const name of ['Dialog', 'AlertDialog', 'Menu']) context[name] = Object.fromEntries(['Root', 'Portal', 'Popup', 'Backdrop', 'Title', 'Close', 'Trigger', 'Positioner', 'Item'].map(part => [part, name + '.' + part]));
   context.window = context;
-  context.parent = { AscBuilder: { Word: { Api: { GetDocument: () => ({}) } } } };
+  context.parent = { AscBuilder: { Word: { Api: { GetDocument: () => ({ Document: { CanEdit: () => canEdit }, GetStyle: name => snapshots.has(name) ? { GetName: () => name } : null }) } } } };
   context.readStyleData = (host, command, scope) => {
-    if (command === context.readStyle) return clone(snapshots.get(scope.styleName));
+    if (command === context.readStyle) { if (!snapshots.has(scope.styleName)) throw Error('Escolha um estilo.'); return clone(snapshots.get(scope.styleName)); }
     if (command === context.readNumbering) return { lists: [{ id: 'list', definition: 'list', levels: [] }], current: { id: 'list', level: 0 } };
     if (command === context.readNumberingLevel) return { nativeTabs, styles: [] };
     if (scope.stylePreview) return { snapshot: clone(snapshots.get(scope.styleName)) };
@@ -98,7 +100,7 @@ function harness({ invalid = [], failed = [] } = {}) {
   const click = async label => { await button(label).props.onClick(); render(); };
   const activate = async page => { await find(node => node.props.id === 'tab-' + page).props.onClick(); render(); };
   render();
-  return { context, events, render, component, button, find, switchStyle, edit, click, activate, writes, validations, closes, get actions() { return actions; } };
+  return { context, events, snapshots, render, unmount: () => hooks.forEach(hook => hook?.cleanup?.()), component, button, find, switchStyle, edit, click, activate, writes, validations, closes, get actions() { return actions; } };
 }
 
 test('App stashes both pending tab forms, restores page state and marks both selector entries', async () => {
@@ -169,4 +171,115 @@ test('App collapses to its header, applies the single draft and expands for the 
   assert.ok(f.component('GeneralPanel'));
   f.edit({ italic: true }); f.context.Asc.plugin.button();
   assert.equal(f.closes.length, 1); assert.equal(f.component('AlertDialog.Root').props.open, false);
+});
+
+test('App receives forwarded theme changes while keeping the direct callback and detaches on unmount', () => {
+  const f = harness();
+  f.events.get('styleDialogTheme')({ type: 'light' }); f.render();
+  assert.equal(f.context.document.documentElement.dataset.theme, 'light');
+  f.events.get('styleDialogTheme')({ Type: 'dark' }); f.render();
+  assert.equal(f.context.document.documentElement.dataset.theme, 'dark');
+  f.context.Asc.plugin.onThemeChanged({ type: 'light' }); f.render();
+  assert.equal(f.context.document.documentElement.dataset.theme, 'light');
+  f.unmount(); assert.equal(f.events.has('styleDialogTheme'), false); assert.equal(f.events.has('styleDialogSwitch'), false); assert.equal(f.context.Asc.plugin.onThemeChanged, undefined);
+});
+
+test('App ignores selector, panel switches, discard, collapse and close while a batch is busy', async () => {
+  let resume;
+  const commandWait = new Promise(resolve => { resume = resolve; });
+  const f = harness({ commandWait }); f.edit({ bold: true }); await f.switchStyle('Filho'); f.edit({ italic: true });
+  const apply = f.button('Aplicar tudo').props.onClick(); f.render();
+  assert.equal(f.find(node => node.props.label === 'Selecionar estilo').props.disabled, true);
+  assert.equal(f.find(node => node.props.label === 'Recolher').props.disabled, true);
+  assert.equal(f.button('Aplicar tudo').props.disabled, true); assert.equal(f.button('OK').props.disabled, true);
+  for (const label of ['Descartar em Filho', 'Descartar nos 2 estilos']) { assert.equal(f.button(label).props.disabled, true); await f.click(label); }
+  f.find(node => node.props.label === 'Recolher').props.onClick(); f.render();
+  assert.ok(f.find(node => node.props.label === 'Recolher'));
+  await f.switchStyle('Outro'); f.events.get('styleDialogSwitch')({ name: 'Outro' }); f.render();
+  assert.equal(f.find(node => node.props.label === 'Selecionar estilo').props.value, 'Filho');
+  await f.click('OK'); f.context.Asc.plugin.button(); f.events.get('styleDialogRequestClose')(); f.render();
+  assert.equal(f.closes.length, 0); assert.equal(f.actions, 1);
+  resume(); await apply; f.render(); assert.deepEqual(f.writes, ['Base', 'Filho']);
+});
+
+test('removed and externally renamed drafts stay pending with named failures while other styles apply', async () => {
+  for (const missingCurrent of [false, true]) for (const renamed of [false, true]) {
+    const f = harness(); f.edit({ bold: true }); await f.switchStyle('Filho'); f.edit({ italic: true });
+    const name = missingCurrent ? 'Filho' : 'Base';
+    const old = f.snapshots.get(name); f.snapshots.delete(name);
+    if (renamed) f.snapshots.set('Renomeado', { ...old, name: 'Renomeado' });
+    await f.click('OK');
+    assert.deepEqual(f.writes, [missingCurrent ? 'Base' : 'Filho']); assert.equal(f.closes.length, 0);
+    assert.match(f.find(node => node.props.role === 'status').children.join(''), new RegExp('Estilo não encontrado: ' + name));
+    assert.equal(f.find(node => node.props.label === 'Selecionar estilo').props.options.find(item => item.value === name).badge, 'alterado');
+    if (missingCurrent) assert.equal(f.component('GeneralPanel').props.draft.italic, true);
+  }
+});
+
+test('read-only apply and apply-all retain drafts, display a message and start no native command', async () => {
+  for (const multi of [false, true]) {
+    const f = harness({ canEdit: false }); f.edit({ bold: true });
+    if (multi) { await f.switchStyle('Filho'); f.edit({ italic: true }); }
+    await f.click(multi ? 'Aplicar tudo' : 'Aplicar');
+    assert.equal(f.actions, 0); assert.deepEqual(f.writes, []); assert.equal(f.closes.length, 0);
+    assert.match(f.find(node => node.props.role === 'status').children.join(''), /não permite editar estilos/);
+    assert.equal(f.component('GeneralPanel').props.draft[multi ? 'italic' : 'bold'], true);
+  }
+});
+
+test('Escape belonging to Menu or Select only dismisses the popup, then a plain Escape confirms close', async () => {
+  const f = harness(); f.edit({ bold: true }); await f.switchStyle('Filho'); f.edit({ italic: true });
+  let cancelled = 0;
+  for (const event of [{ defaultPrevented: true }, ...['menu', 'listbox', 'combobox'].map(role => ({ target: { closest: selector => selector.includes('[role=' + role + ']') ? {} : null } }))]) {
+    f.component('Dialog.Root').props.onOpenChange(false, { reason: 'escape-key', event, cancel: () => cancelled++ }); f.render();
+    assert.equal(f.component('AlertDialog.Root').props.open, false); assert.equal(f.closes.length, 0);
+  }
+  assert.equal(cancelled, 4);
+  f.component('Dialog.Root').props.onOpenChange(false, { reason: 'escape-key', event: { target: { closest: () => null } }, cancel() {} }); f.render();
+  assert.equal(f.component('AlertDialog.Root').props.open, true);
+});
+
+test('attach restores a collapsed window through the button path, but creation always opens expanded', () => {
+  for (const search of ['', '?newStyle=1']) {
+    const f = harness({ search });
+    const saved = { left: 120, top: 90, collapsed: true }, states = [];
+    f.context.parent.localStorage = { getItem: () => JSON.stringify(saved), setItem: (key, value) => states.push(JSON.parse(value)) };
+    const host = { style: { left: '0px', top: '0px', height: '786px', minHeight: '' }, offsetWidth: 400, offsetHeight: 786,
+      classList: { add() {} }, getBoundingClientRect() { return { left: parseFloat(this.style.left), top: parseFloat(this.style.top), width: 400, height: parseFloat(this.style.height) }; } };
+    const body = { style: { height: '784px', minHeight: '' }, offsetHeight: 784 }, box = { style: { height: '784px', minHeight: '' }, offsetHeight: 784, parentElement: body };
+    const view = { innerWidth: 1000, innerHeight: 900, getComputedStyle: node => node.style, addEventListener() {}, removeEventListener() {} };
+    const frame = { style: {}, ownerDocument: { defaultView: view }, closest: selector => selector === '#id-plugin-container' ? box : host };
+    f.context.frameElement = frame;
+    const node = { ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: () => '8px', backgroundColor: 'rgb(32, 32, 32)' }) } }, querySelector: () => null };
+    f.component('Dialog.Popup').props.ref(node); f.render();
+    assert.equal(host.style.left, '120px'); assert.equal(host.style.top, '90px');
+    if (search) {
+      assert.equal(host.style.height, '786px'); assert.equal(states.length, 0);
+      assert.equal(f.find(node => node.props.label === 'Recolher').props.disabled, true);
+    } else {
+      assert.equal(box.style.height, '56px'); assert.equal(host.style.height, '58px');
+      assert.equal(f.find(node => node.props.label === 'Expandir').props['aria-expanded'], false);
+      assert.deepEqual(states.at(-1), saved);
+      f.find(node => node.props.label === 'Selecionar estilo').props.onOpenChange(true); f.render();
+      assert.equal(host.style.height, '786px'); assert.equal(box.style.height, '784px');
+      assert.equal(states.at(-1).collapsed, false);
+    }
+    f.component('Dialog.Popup').props.ref(null);
+  }
+});
+
+test('new header controls precede body and footer, with accessible collapse state and native Menu items', async () => {
+  const f = harness(); f.edit({ bold: true }); await f.switchStyle('Filho'); f.edit({ italic: true });
+  const popup = f.component('Dialog.Popup');
+  assert.equal(popup.children[0].type, 'header');
+  const content = popup.children[1].children;
+  assert.equal(content[0].props.className, 'sd-body'); assert.equal(content[1].type, 'footer');
+  assert.equal(f.find(node => node.props.className === 'sd-drag-grip').props['aria-hidden'], 'true');
+  assert.equal(f.find(node => node.props.label === 'Recolher').props['aria-expanded'], true);
+  for (const label of ['Descartar em Filho', 'Descartar nos 2 estilos']) {
+    assert.equal(f.button(label).type, 'Menu.Item'); assert.equal(f.button(label).props.disabled, false);
+    assert.equal(f.button(label).props.tabIndex, undefined); // Base UI owns roving focus and keyboard selection.
+  }
+  const css = await readFile(new URL('../extensions/style-editor/ui/src/dialog.css', import.meta.url), 'utf8');
+  assert.match(css, /\.sd-dialog-header>\.icon-button:focus-visible, \.sd-discard-menu \[role=menuitem\]:focus-visible \{ outline:var\(--focus-ring\); outline-offset:var\(--focus-offset-inset\); \}/);
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WINDOW_STATE_KEY, readWindowState, writeWindowState, clampWindowPosition, setNativeWindowCollapsed } from '../extensions/style-editor/ui/src/native-window-state.js';
+import { WINDOW_STATE_KEY, readWindowState, writeWindowState, clampWindowPosition, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from '../extensions/style-editor/ui/src/native-window-state.js';
 
 test('window state round-trips through storage and tolerates unavailable or broken storage', () => {
   const data = new Map(), storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
@@ -39,4 +39,28 @@ test('collapse shrinks the box, body and host and restores their exact previous 
     assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight], [height, '784px', '830px', '']);
   }
   assert.doesNotThrow(() => setNativeWindowCollapsed(null, true));
+});
+
+test('only a saved collapsed state without a blocking mode restores collapsed', () => {
+  for (const saved of [null, { collapsed: false }, { collapsed: true }]) {
+    for (const creating of [false, true]) for (const markerFontOpen of [false, true]) {
+      assert.equal(shouldRestoreCollapsed(saved, { creating, markerFontOpen }), Boolean(saved?.collapsed && !creating && !markerFontOpen));
+    }
+  }
+});
+
+test('the own host, body, container and iframe share the surface token and live theme background', () => {
+  const host = { style: {} }, body = { style: {} }, box = { style: {}, parentElement: body }, otherHost = { style: {} };
+  const frame = { style: {}, closest: selector => selector === '#id-plugin-container' ? box : host };
+  let backgroundColor = 'rgb(255, 255, 255)', radius = '8px';
+  const surface = { ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: key => { assert.equal(key, '--radius-medium'); return radius; }, backgroundColor }) } } };
+  for (const color of ['rgb(255, 255, 255)', 'rgb(32, 32, 32)']) {
+    backgroundColor = color; styleNativeWindow(frame, surface);
+    for (const part of [host, body, box, frame]) assert.deepEqual([part.style.borderRadius, part.style.overflow, part.style.backgroundColor], [radius, 'hidden', color]);
+    setNativeWindowCollapsed(frame, true); styleNativeWindow(frame, surface); setNativeWindowCollapsed(frame, false);
+    assert.equal(host.style.borderRadius, radius);
+  }
+  radius = '12px'; styleNativeWindow(frame, surface); assert.equal(host.style.borderRadius, radius);
+  assert.deepEqual(otherHost.style, {});
+  assert.doesNotThrow(() => styleNativeWindow(null, surface));
 });

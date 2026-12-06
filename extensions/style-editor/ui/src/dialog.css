@@ -1067,3 +1067,5 @@
 .sd-discard-confirm.ui-button { background:var(--ui-danger); color:var(--ui-panel); border-color:var(--ui-danger); }
 .app-select-item.has-badge { grid-template-columns:15px minmax(0,1fr) auto; }
 .app-select-trigger.has-badge>.app-select-value { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.sd-dialog.sd-editorial .sd-dialog-header>.icon-button:focus-visible, .sd-discard-menu [role=menuitem]:focus-visible { outline:var(--focus-ring); outline-offset:var(--focus-offset-inset); }
