@@ -51,3 +51,92 @@ test('paragraph typography offers native inheritance even when the surrounding d
   assert.match(markup('composition'), /role="group"[^>]*aria-label="Ajustar última linha: [^"]+"/);
   assert.match(markup('optical'), /role="group"[^>]*aria-label="Alinhamento óptico: [^"]+"/);
 });
+
+function balanceControl(html, label) {
+  const tags = html.match(new RegExp('<[^>]+aria-label="' + label + '"[^>]*>', 'g')) || [];
+  const tag = tags.find(tag => !tag.includes('role="group"'));
+  assert.ok(tag, label);
+  return tag;
+}
+function balanceDisabled(html, label, disabled) {
+  assert.equal(/(?:disabled=""|aria-disabled="true")/.test(balanceControl(html, label)), disabled, label);
+}
+
+test('balanced lines follow the last-line island and disable the whole group outside heading styles', () => {
+  for (const OutlineLvl of [undefined, 9, -1, 0.5]) {
+    const html = render('composition', { state: { ...state, values: { ...state.values, OutlineLvl, Jc: 1, BalanceLines: 110106 } } });
+    assert.match(html, />Última linha<.*>Linhas equilibradas</);
+    assert.match(html, /Disponível em estilos com Nível estrutural \(Parágrafo → Estrutura\)\./);
+    balanceDisabled(html, 'Equilibrar linhas', true);
+    assert.match(html, /aria-label="Máximo de linhas"[^>]*disabled=""/);
+  }
+});
+
+test('balanced lines reject justified alignment even with an effective heading level', () => {
+  const html = render('composition', { state: { ...state, values: { ...state.values, OutlineLvl: 2, Jc: 3, BalanceLines: 110106 } } });
+  assert.match(html, /Indisponível no alinhamento Justificado\. Use Otimizar quebras de linha\./);
+  balanceDisabled(html, 'Equilibrar linhas', true);
+  balanceDisabled(html, 'Evitar palavra curta no fim da linha', true);
+});
+
+test('an inherited or disabled balance profile leaves its toggle available and disables dependent controls', () => {
+  for (const BalanceLines of [undefined, 100106]) {
+    const html = render('composition', { state: { ...state, values: { ...state.values, OutlineLvl: 0, Jc: 1, BalanceLines } } });
+    balanceDisabled(html, 'Equilibrar linhas', false);
+    balanceDisabled(html, 'Forma', true);
+    balanceDisabled(html, 'Evitar palavra curta no fim da linha', true);
+    assert.match(html, /aria-label="Máximo de linhas"[^>]*min="2"[^>]*max="10"[^>]*step="1"[^>]*disabled=""[^>]*value="6"/);
+  }
+});
+
+test('effective inherited heading and alignment enable balance controls and retain property inheritance', () => {
+  for (const Jc of [0, 1, 2]) {
+    const html = render('composition', { state: { ...state, values: { ...state.values, ParagraphComposer: false, OutlineLvl: 0, Jc, BalanceLines: 110106 },
+      sources: { BalanceLines: { kind: 'self' } }, inheritedSources: { BalanceLines: { kind: 'style', name: 'Título base' } } } });
+    assert.match(html, /role="group"[^>]*aria-label="Equilibrar linhas: /);
+    for (const label of ['Equilibrar linhas', 'Forma', 'Evitar palavra curta no fim da linha', 'Máximo de linhas'])
+      balanceDisabled(html, label, false);
+    assert.doesNotMatch(html, /Disponível em estilos|Indisponível no alinhamento/);
+  }
+});
+
+test('balanced lines disable incompatible profiles, Bidi and unsupported alignments without a justified note', () => {
+  const values = { ...state.values, OutlineLvl: 0, Jc: 1, BalanceLines: 110106 };
+  const unsupported = { ...values }; delete unsupported.BalanceLines;
+  for (const next of [unsupported, { ...values, Bidi: true }, ...[undefined, null, -1, 4, 1.5, '1'].map(Jc => ({ ...values, Jc }))]) {
+    const html = render('composition', { state: { ...state, values: next } });
+    for (const label of ['Equilibrar linhas', 'Forma', 'Evitar palavra curta no fim da linha', 'Máximo de linhas'])
+      balanceDisabled(html, label, true);
+    assert.doesNotMatch(html, /Disponível em estilos|Indisponível no alinhamento/);
+  }
+});
+
+function findElement(element, predicate) {
+  for (const node of Array.isArray(element) ? element : [element]) {
+    if (!node || typeof node !== 'object') continue;
+    if (predicate(node)) return node;
+    const found = findElement(node.props?.children, predicate);
+    if (found) return found;
+  }
+}
+
+test('balanced max-lines input rounds and clamps without clearing the profile on invalid input', () => {
+  const updates = [];
+  const tree = module.exports.ParagraphPanel({ section: 'composition', state: { ...state,
+    values: { ...state.values, OutlineLvl: 0, Jc: 1, BalanceLines: 112106 } }, onChange: patch => updates.push(patch) });
+  const element = findElement(tree, node => node.type?.name === 'BalanceLinesPanel');
+  assert.ok(element);
+  const panel = element.type(element.props);
+  const maxLines = findElement(panel, node => node.props?.label === 'Máximo de linhas' && node.props.onValueChange);
+  assert.ok(maxLines);
+  for (const [input, expected] of [[2.4, 2], [6.5, 7], [9.9, 10], [-3, 2], [1, 2], [11, 10]]) {
+    maxLines.props.onValueChange(input);
+    assert.equal(updates.at(-1).paragraphNative.BalanceLines, 112100 + expected);
+  }
+  const count = updates.length;
+  maxLines.props.onValueChange(NaN);
+  findElement(panel, node => node.props?.label === 'Forma' && node.props.onValueChange).props.onValueChange(3);
+  assert.equal(updates.length, count, 'failed encoding must not clear the profile');
+  panel.props.onInherit();
+  assert.equal(updates.at(-1).paragraphNative.BalanceLines, null, 'explicit inheritance remains available');
+});
