@@ -35,7 +35,7 @@
     }
     function balanceProfile(pr) {
         var profile=decodeBalance(pr.BalanceLines);
-        return profile && profile.enabled && Number.isInteger(pr.OutlineLvl) && pr.OutlineLvl>=0 && pr.OutlineLvl<=8
+        return profile && profile.enabled
             && (pr.Jc===AscCommon.align_Left || pr.Jc===AscCommon.align_Center || pr.Jc===AscCommon.align_Right) ? profile : null;
     }
     function lineBreak(item) {
@@ -382,6 +382,12 @@
         pos.Add(unit.index);
         return pos;
     }
+    // Bookmarks (such as the TOC's _Toc anchors) and comment marks only record
+    // their position during native layout; they take no width on the line.
+    function zeroWidthMark(item) {
+        return AscWord.CParagraphBookmark && item instanceof AscWord.CParagraphBookmark
+            || AscCommon.ParaComment && item instanceof AscCommon.ParaComment;
+    }
     function visitRuns(content, callback, path) {
         for (var i=0;i<content.length;++i) {
             var item=content[i];
@@ -389,7 +395,7 @@
                 if (item.IsMathRun() || callback(item,i,path ? path.concat(i) : null)===false) return false;
             } else if (AscWord.ParaHyperlink && item instanceof AscWord.ParaHyperlink) {
                 if (!visitRuns(item.Content,callback,path ? path.concat(i) : [i])) return false;
-            } else return false;
+            } else if (!zeroWidthMark(item)) return false;
         }
         return true;
     }
