@@ -1050,7 +1050,7 @@
 .sd-drag-grip i { width:3px; height:3px; border-radius:50%; background:currentColor; }
 .sd-dialog-header>.icon-button { flex:none; margin-right:-10px; } /* chevron ink lands on the 24px inset, like the grip */
 .sd-dialog.document-dialog.sd-editorial.is-collapsed { height:56px; grid-template-rows:56px; }
-.sd-dialog.sd-editorial.is-collapsed .sd-dialog-header { height:56px; padding:12px 24px; align-items:center; gap:12px; }
+.sd-dialog.sd-editorial.is-collapsed .sd-dialog-header { height:56px; padding:12px 24px; align-items:center; }
 .sd-dialog.sd-editorial.is-collapsed .sd-dialog-header h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .sd-collapsed-status { flex:none; color:var(--ui-text-muted); font-size:12px; white-space:nowrap; }
 .sd-dialog.is-collapsed .sd-dialog-header>.ui-button { flex:none; }
