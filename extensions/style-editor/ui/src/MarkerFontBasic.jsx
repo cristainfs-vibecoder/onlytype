@@ -13,7 +13,7 @@ export function MarkerFontBasic({ state, fonts, themeColors, onChange, advanced,
   const values = markerValues(state.values), sources = markerSources(state.sources);
   const families = [...new Set([...fonts, ...(values.fontFamily ? [values.fontFamily] : [])])].sort((a, b) => a.localeCompare(b)).map(name => ({ value: name, label: name }));
   const inheritedSources = markerSources(state.inheritedSources);
-  const inheritanceFor = (key, label) => ({ label, source: sources[key], inheritedSource: inheritedSources[key], onInherit: () => onChange(markerPatch({ [key]: null })) });
+  const inheritanceFor = (key, label) => ({ label, source: sources[key], inheritedSource: inheritedSources[key], inheritedValue: key === 'fontSize' ? state.inherited?.FontSize : undefined, onInherit: () => onChange(markerPatch({ [key]: null })) });
   const effects = [['bold', 'Negrito', TextBoldRegular], ['italic', 'Itálico', TextItalicRegular], ['underline', 'Sublinhado', TextUnderlineRegular]];
   const ownFormat = effects.some(([key]) => sources[key]?.kind === 'self');
   const actions = effects.map(([key, label]) => ({

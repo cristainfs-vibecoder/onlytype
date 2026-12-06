@@ -1606,3 +1606,15 @@ Offsets UTF-16 são mapeados para fatias nativas de runs e validados antes da ed
 No SDK 10.0.0-169, usa-se apenas o JSON do parágrafo e confere-se a contagem com `Run.Content.length` (leitura interna); divergências protegem o run, salvo o `instrText` sintético. Notas, campos e objetos continuam protegidos, sem reconstruir o parágrafo nem alterar o SDK.
 
 Validados no harness Builder e no aplicativo de testes: as duas edições de exemplo aplicadas, no aplicativo com `save=saved`; 73 referências de notas de fim, 31 campos REF, 10 bookmarks e texto dos demais parágrafos preservados. Atravessar uma nota foi recusado com mensagem que identifica a nota. Em DOCX fictício, o Builder registrou a inserção e a exclusão corretas com o controle de alterações ligado. No aplicativo de testes, salvar, desfazer e refazer preservaram a nota de fim e o campo REF no DOCX.
+
+## Campo numérico com origem — 06/12/2026
+
+Nas apresentações `character`, `marker` e `level`, o NumericStepper é uma linha flex de 148 px (`--editorial-select-width`), sem peças sobrepostas: valor ou origem, unidade, incrementos e seta de herança. Herdando e sem foco, o campo mostra só a origem ("Do parágrafo") em `--ui-text-muted`; o valor efetivo vai na dica e no menu, porque "Do parágrafo · 13 pt" não cabe nos 148 px. Ao focar, aparece o número herdado, editável; ↑/↓ partem dele e criam valor próprio. A seta abre a mesma lista do AppSelect (`Select` do Base UI, `app-select-*`), com "Do parágrafo (13 pt)" marcado quando herda e habilitado quando há valor próprio. Valor herdado desconhecido mostra só a origem. Parágrafo e legacy não mudam.
+
+Nesses campos, diminuir no mínimo não volta mais a herdar; herdar é escolha explícita no menu ou esvaziando o campo. O atalho continua nos campos legacy. Sem mudanças no motor nem dependências.
+
+Espaçamento e Deslocamento "0 pt" sem origem no estilo SC Bold não são defeito: o estilo grava `spacing` e `position` 0 no próprio `rPr`.
+
+Recompilar o editor de estilos troca os nomes com hash dos arquivos do plugin; atualize `pluginSourcePins` em `desktop/manifest.json`. Na cópia de teste, `apply` recusa a atualização que remove caminhos do diário anterior: rode `restore`, descarte os diários `*.retail-*` e aplique de novo. A produção monta o diário do zero no instalador.
+
+Validação: testes de `inheritance-controls`, `style-controls`, `legacy-inheritance-render` e `table-panel-layout` aprovados; na suíte do `style-editor`, as mesmas 30 falhas preexistentes por nome. App de testes, DOCX fictício, temas claro e escuro: herdando, com foco, valor próprio, menu e volta à herança em Tamanho, Espaçamento e Deslocamento.
