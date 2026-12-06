@@ -1,6 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { InheritanceMark, InheritanceTooltip, inheritedProperty, inheritanceLabel, useInheritance, useControlInheritance } from './InheritanceContext.jsx';
+import { formatMeasure, originValueLabel } from '../../inheritance-presentation.js';
 import { inheritedStep } from '../../inheritance-controls.js';
 /* Origem: SuperDoc/src/components/ui.jsx; cópia local para o ONLYOFFICE. */
 /* Origem: Quill/src/components/ui.jsx; cópia local do SuperDoc. */
@@ -10,7 +11,7 @@ import { StyleProperty } from "./StyleProperty.jsx";
 import { useDeprecatedAlias } from "./useDeprecatedAlias.js";
 import { Select, Switch, Tabs } from "@base-ui/react";
 import { CheckmarkRegular, ChevronDownRegular, ChevronUpRegular } from "@fluentui/react-icons";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { getPointStep, getSteppedValue } from "../lib/numeric-step.js";
 
@@ -75,7 +76,7 @@ export function Toggle({ value, onValueChange, checked, onCheckedChange, disable
   );
 }
 
-export function NumericInput({ label, value, min, max, step, snapToStep = false, disabled = false, invalid, describedBy, onValueChange, onChange, onCommit, onDraftReset, onStep, placeholder, inherited = false, onInherit, onClear, emptyValue = min }) {
+export function NumericInput({ label, value, min, max, step, snapToStep = false, disabled = false, invalid, describedBy, onValueChange, onChange, onCommit, onDraftReset, onStep, placeholder, inherited = false, onInherit, onClear, emptyValue = min, inputRef, hidden, onFocus, onBlur }) {
   useUILanguage();
   useDeprecatedAlias("NumericInput", "onChange", "onValueChange", onChange);
   useDeprecatedAlias("NumericInput", "onClear", "onInherit", onClear);
@@ -113,6 +114,8 @@ export function NumericInput({ label, value, min, max, step, snapToStep = false,
   return (
     <input
       type="number"
+      ref={inputRef}
+      hidden={hidden}
       aria-label={label}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
@@ -123,7 +126,7 @@ export function NumericInput({ label, value, min, max, step, snapToStep = false,
       max={max}
       step={step}
       disabled={disabled}
-      onFocus={() => { editedRef.current = false; }}
+      onFocus={() => { editedRef.current = false; onFocus?.(); }}
       onChange={() => {}}
       onInput={(event) => {
         editedRef.current = true;
@@ -156,6 +159,7 @@ export function NumericInput({ label, value, min, max, step, snapToStep = false,
         }
       }}
       onBlur={() => {
+        onBlur?.();
         onDraftReset?.();
         if (inputValue.trim() === "" && inheritValue) { if (editedRef.current) inheritValue(); return; }
         if (inputValue.trim() === "" || !Number.isFinite(Number(inputValue))) {
@@ -197,7 +201,13 @@ export function NumericStepper({
   useUILanguage();
   const inheritedContext = useInheritance();
   const property = useControlInheritance(explicitInheritance, inheritedContext);
-  const canInherit = Boolean(property && !property.disabled);
+  const originPresentation = ['character', 'marker', 'level'].includes(property?.presentation);
+  // Origin fields re-inherit only through the menu or an empty field, never through ↓ at the minimum.
+  const canInherit = Boolean(property && !property.disabled && !originPresentation);
+  const [inputFocused, setInputFocused] = useState(false);
+  if (disabled && inputFocused) setInputFocused(false);
+  const inputRef = useRef(null);
+  useEffect(() => { if (inputFocused) inputRef.current?.focus(); }, [inputFocused]);
   inherited = property ? inheritedProperty(property) : inherited;
   useDeprecatedAlias("NumericStepper", "onChange", "onValueChange", onChange);
   const effectiveStep = Number.isFinite(step) ? Number(step) : getPointStep();
@@ -224,22 +234,34 @@ export function NumericStepper({
       min,
       max,
     });
-    if (nextValue === null) { setInputDraft(null); property.onInherit(); return; }
+    if (nextValue === null) { inheritValue(); return; }
     if (nextValue === numericValue) return;
     changeValue?.(nextValue);
     onCommit?.(nextValue, { keepFocus: false });
   };
 
+  const originLabel = originValueLabel(property, value, unit);
+  const originInherited = originPresentation && inherited;
+  const showOrigin = originInherited && !inputFocused;
+  const menuLabel = originValueLabel(property, inherited ? value : property?.inheritedValue, unit, true);
+  const inheritValue = () => { setInputDraft(null); property.onInherit(); };
+
   return (
-    <InheritanceTooltip property={property}><div
-      className={`numeric-stepper ${['character', 'marker', 'level'].includes(property?.presentation) ? 'sd-origin-field' : ''} ${property ? "has-inheritance" : ""} ${unit ? "has-unit" : "has-no-unit"} ${className}`.trim()}
+    <InheritanceTooltip property={property} value={originInherited ? formatMeasure(value, unit) : undefined}><div
+      className={`numeric-stepper ${originPresentation ? 'sd-origin-field' : ''} ${property ? "has-inheritance" : ""} ${unit ? "has-unit" : "has-no-unit"} ${className}`.trim()}
       role="group"
       aria-label={label}
+      aria-description={originInherited ? originLabel : undefined}
     >
-      {property && <Menu.Root><Menu.Trigger className="sd-stepper-inheritance" aria-label={"Herança de " + label.toLocaleLowerCase("pt-BR")} disabled={disabled || property.disabled}>{['character', 'marker', 'level'].includes(property.presentation) || !inherited ? <ChevronDownRegular aria-hidden="true" /> : <InheritanceMark property={property} />}</Menu.Trigger><Menu.Portal><Menu.Positioner className="font-menu-positioner" align={property.presentation === 'marker' ? 'end' : undefined} sideOffset={4} collisionPadding={property.presentation === 'marker' ? 8 : 12}><Menu.Popup className="font-menu-popup"><Menu.Item className="style-item-context-action" disabled={property.disabled || inherited} onClick={() => { setInputDraft(null); property.onInherit(); }}>{inheritanceLabel(property)}</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root>}
+      {property && !originPresentation && <Menu.Root><Menu.Trigger className="sd-stepper-inheritance" aria-label={"Herança de " + label.toLocaleLowerCase("pt-BR")} disabled={disabled || property.disabled}>{!inherited ? <ChevronDownRegular aria-hidden="true" /> : <InheritanceMark property={property} />}</Menu.Trigger><Menu.Portal><Menu.Positioner className="font-menu-positioner" align={property.presentation === 'marker' ? 'end' : undefined} sideOffset={4} collisionPadding={property.presentation === 'marker' ? 8 : 12}><Menu.Popup className="font-menu-popup"><Menu.Item className="style-item-context-action" disabled={property.disabled || inherited} onClick={inheritValue}>{inheritanceLabel(property)}</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root>}
       <span className="numeric-stepper-value">
-        {['character', 'marker', 'level'].includes(property?.presentation) && inherited && <span className="sd-origin-field-label">{inheritanceLabel(property)}</span>}
+        {showOrigin && <span className="sd-origin-field-label" tabIndex={disabled ? undefined : 0} onFocus={() => setInputFocused(true)} onClick={() => { if (!disabled) setInputFocused(true); }}>{inheritanceLabel(property)}</span>}
         <NumericInput
+          inputRef={originPresentation ? inputRef : undefined}
+          hidden={originPresentation ? showOrigin : undefined}
+          onFocus={originPresentation ? () => setInputFocused(true) : undefined}
+          // Leaving the window keeps the field visible, so focus returns to it.
+          onBlur={originPresentation ? () => { if (document.hasFocus()) setInputFocused(false); } : undefined}
           label={label}
           invalid={invalid}
           describedBy={describedBy}
@@ -258,7 +280,7 @@ export function NumericStepper({
           onCommit={onCommit}
           onDraftReset={() => setInputDraft(null)}
         />
-        {unit ? <span aria-hidden="true">{unit}</span> : null}
+        {unit && !showOrigin ? <span aria-hidden="true">{unit}</span> : null}
       </span>
       <span className="numeric-stepper-actions">
         <button
@@ -280,6 +302,12 @@ export function NumericStepper({
           onClick={() => changeBy(-1)}
         ><ChevronDownRegular aria-hidden="true" /></button>
       </span>
+      {originPresentation && <Select.Root items={[{ value: 'inherit', label: menuLabel }]} value={inherited ? 'inherit' : null} disabled={disabled || property.disabled} modal={false} onValueChange={next => { if (next === 'inherit' && !inherited) inheritValue(); }}>
+        <Select.Trigger className="sd-stepper-inheritance" aria-label={"Herança de " + label.toLocaleLowerCase("pt-BR")}><ChevronDownRegular aria-hidden="true" /></Select.Trigger>
+        <Select.Portal><Select.Positioner className="app-select-positioner" side="bottom" align="end" sideOffset={4} collisionPadding={12} alignItemWithTrigger={false}><Select.Popup className="app-select-popup sd-stepper-origin-popup"><Select.List className="app-select-list">
+          <Select.Item className="app-select-item" value="inherit" label={menuLabel}><Select.ItemIndicator className="app-select-item-indicator"><CheckmarkRegular /></Select.ItemIndicator><Select.ItemText className="app-select-item-text">{menuLabel}</Select.ItemText></Select.Item>
+        </Select.List></Select.Popup></Select.Positioner></Select.Portal>
+      </Select.Root>}
     </div></InheritanceTooltip>
   );
 }
