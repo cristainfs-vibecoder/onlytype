@@ -370,9 +370,9 @@
     "sdk-all-min.js": "9b1ce688e703f559bf2ab0314f3098b162d7062d30dfb43b09d120367f7af544"
   },
   "pluginSourcePins": {
-    "panel-ui-3e31d0e79fc8704d.css": "1f6ca6e5958fff476acf3dc4025499c673c66f6ffe22008fa06440ddfed7acd1",
-    "ui-bbfd9a37410f5a5d.css": "2bbde4d00e0e363ff37ee90617cb8735acac2ef558aa82c718d45a67c79cc23d",
-    "ui-bbfd9a37410f5a5d.js": "a40dcdaf614a712bbb55ee9838ee19afdf9b0746096c3437071779e2d9b92ceb"
+    "panel-ui-1a2f1a368f4a4566.css": "bf2d38f83ad4f08416cb42ad5229e6c09e09841551b44e20bce903b17a29ec82",
+    "ui-45187012c672c2b3.css": "25f270da7899864598dfe1c8b161ecb3798bc77eae32e7ca01bcf5e8ac0698b4",
+    "ui-45187012c672c2b3.js": "988894e89bf9c2079930ec75bb8bf5566a6edf6455c4a55e26eb0c7d40b50085"
   },
   "signatureOriginals": {
     "Contents/MacOS/ONLYOFFICE": "89f0ed9f978da6947aa4a032e81f6e296162c3d22301d35abae9133cc18a4d78",
