@@ -27,11 +27,16 @@ test('an unavailable or invalid release reports failure instead of loading stale
 test('native close identifies the panel frame separately from the child style dialog', async () => {
   const source = await readFile(new URL('../extensions/style-editor/ui/src/StylePanel.jsx', import.meta.url), 'utf8');
   const handler = source.slice(source.indexOf('    Asc.plugin.button = (id, windowId) =>'), source.indexOf('\n    load();', source.indexOf('    Asc.plugin.button = (id, windowId) =>')));
-  let childCloses = 0, unmounts = 0, closes = 0;
-  const context = { window: { frameElement: { id: 'iframe_panel' } }, Asc: { plugin: { executeCommand: (command, payload) => { assert.equal(command, 'close'); assert.equal(payload, ''); closes++; } } }, root: { unmount: () => unmounts++ }, closeWindow: () => childCloses++ };
+  const requests = [];
+  let unmounts = 0, closes = 0;
+  const editing = { current: { command: name => requests.push(name) } };
+  const context = { window: { frameElement: { id: 'iframe_panel' } }, Asc: { plugin: { executeCommand: (command, payload) => { assert.equal(command, 'close'); assert.equal(payload, ''); closes++; } } }, root: { unmount: () => unmounts++ }, editing };
   runInNewContext(handler, context);
+  // The style window confirms its drafts before it closes, whichever close was pressed.
   context.Asc.plugin.button(-1, 'child-dialog');
-  assert.equal(childCloses, 1); assert.equal(unmounts, 0);
   context.Asc.plugin.button(-1, 'iframe_panel');
-  assert.equal(unmounts, 1); assert.equal(closes, 1); assert.equal(childCloses, 1);
+  assert.deepEqual(requests, ['styleDialogRequestClose', 'styleDialogRequestClose']); assert.equal(unmounts, 0);
+  editing.current = null;
+  context.Asc.plugin.button(-1, 'iframe_panel');
+  assert.equal(unmounts, 1); assert.equal(closes, 1); assert.equal(requests.length, 2);
 });

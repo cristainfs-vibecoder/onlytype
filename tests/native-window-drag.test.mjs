@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installNativeWindowDrag } from '../extensions/style-editor/ui/src/native-window-drag.js';
+import { installNativeWindowDrag, placeNativeWindow } from '../extensions/style-editor/ui/src/native-window-drag.js';
 
 class Surface {
   listeners = new Map();
@@ -102,4 +102,57 @@ test('a hover with no pressed button ends a gesture whose release happened outsi
   f.send('pointermove', 240, 200, { buttons: 1 });
   assert.deepEqual(f.position(), [220, 180]);
   dispose();
+});
+
+test('onDrop persists only moved gestures; resize re-clamps without persisting', () => {
+  const f = fixture(), drops = [], dispose = installNativeWindowDrag(f.frame, f.handle, { onDrop: value => drops.push(value) });
+  f.send('pointerdown', 120, 100); f.send('pointermove', 120, 100); f.send('pointerup', 120, 100);
+  assert.deepEqual(drops, []);
+  f.send('pointerdown', 120, 100); f.send('pointermove', 220, 180);
+  assert.deepEqual(drops, []);
+  f.send('pointerup', 220, 180);
+  assert.deepEqual(drops, [{ left: 200, top: 160 }]);
+  f.send('pointerdown', 220, 180); f.send('pointerup', 220, 180);
+  assert.equal(drops.length, 1);
+  f.view.innerWidth = 450; f.view.innerHeight = 350; f.view.emit('resize');
+  assert.deepEqual(f.position(), [50, 50]);
+  dispose(); assert.equal(drops.length, 1);
+});
+
+test('remembered placement is re-clamped on resize even before its first gesture', () => {
+  const f = fixture(), drops = [], dispose = installNativeWindowDrag(f.frame, f.handle, { onDrop: value => drops.push(value) });
+  f.view.innerWidth = 420; f.view.innerHeight = 310; f.view.emit('resize');
+  assert.deepEqual(f.position(), [20, 10]); assert.deepEqual(drops, []); dispose();
+});
+
+test('placement measures the settled window, not the opening scale animation', () => {
+  const f = fixture(), classes = new Set();
+  f.host.classList = { add: name => classes.add(name) };
+  placeNativeWindow(f.host, f.view, 0, 0);
+  assert.ok(classes.has('notransform'));
+  assert.deepEqual(f.position(), [0, 0]);
+});
+
+test('first open sits left of visible native right panels; saved placement always wins', async () => {
+  const { restoreNativeWindowPosition } = await import('../extensions/style-editor/ui/src/native-window-drag.js');
+  const f = fixture();
+  let settled = false;
+  f.host.classList = { add: name => { assert.equal(name, 'notransform'); settled = true; } };
+  const panel = (left, width, visible = true) => ({
+    style: { display: visible ? 'block' : 'none', visibility: 'visible' },
+    getBoundingClientRect() { assert.equal(settled, true); return { left, right: left + width, width, height: 800 }; },
+  });
+  let right = panel(950, 50), plugin = panel(700, 250);
+  f.host.ownerDocument = { getElementById: id => { assert.equal(id, 'right-menu'); return right; }, querySelector: selector => { assert.equal(selector, '#right-menu .plugin-panel.active'); return plugin; } };
+  f.view.getComputedStyle = node => node.style;
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [288, 80]);
+  plugin = panel(700, 250, false);
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [538, 80]);
+  right = null; plugin = null;
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [588, 80]);
+  plugin = panel(300, 700);
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [0, 80]);
+  restoreNativeWindowPosition(f.host, f.view, { left: 480, top: 700 }); assert.deepEqual(f.position(), [480, 500]);
+  plugin = panel(700, 250); plugin.style.visibility = 'hidden';
+  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [588, 500]);
 });

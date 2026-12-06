@@ -1044,3 +1044,29 @@
 .sd-font-picker .sd-catalog-trigger svg { width: 16px; height: 16px; }
 .sd-font-picker:disabled { cursor: default; }
 .sd-catalog-popup:has(.sd-font-family-option) .sd-catalog-item { content-visibility: auto; contain-intrinsic-size: auto 32px; }
+
+/* Janela flutuante: o host conserva a posição e a altura expandida. */
+.sd-dialog.sd-editorial .sd-dialog-header { align-items:center; }
+.sd-drag-grip { display:grid; grid-template-columns:repeat(2,3px); gap:3px; flex:none; align-self:center; color:var(--ui-text-muted); }
+.sd-drag-grip i { width:3px; height:3px; border-radius:50%; background:currentColor; }
+.sd-dialog-header>.icon-button { flex:none; margin-right:-10px; } /* chevron ink lands on the 24px inset, like the grip */
+.sd-dialog.document-dialog.sd-editorial.is-collapsed { height:56px; grid-template-rows:56px; }
+.sd-dialog.sd-editorial.is-collapsed .sd-dialog-header { height:56px; padding:12px 24px; align-items:center; }
+.sd-dialog.sd-editorial.is-collapsed .sd-dialog-header h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sd-collapsed-status { flex:none; color:var(--ui-text-muted); font-size:12px; white-space:nowrap; }
+.sd-dialog.is-collapsed .sd-dialog-header>.ui-button { flex:none; }
+.sd-dialog.sd-editorial .sd-status.sd-pending-status { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.app-select-badge { display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding-left:12px; color:var(--ui-text-muted); font-size:11px; }
+.app-select-badge-dot { display:inline-block; width:8px; height:8px; flex:0 0 8px; border-radius:50%; background:var(--ui-accent); }
+.sd-discard-menu { min-width:200px; font:13px/18px var(--font-ui-text); }
+.sd-discard-menu [role=menuitem] { display:flex; align-items:center; min-height:32px; padding:6px 8px; border-radius:var(--radius-medium); cursor:pointer; outline:none; white-space:nowrap; }
+.sd-discard-menu [role=menuitem][data-disabled] { color:var(--ui-text-faint); cursor:default; }
+.sd-discard-backdrop { position:fixed; inset:0; z-index:20; background:var(--ui-backdrop); }
+.sd-discard-dialog { position:fixed; z-index:21; left:50%; top:50%; transform:translate(-50%,-50%); width:max-content; max-width:calc(100% - 48px); padding:24px; border:1px solid var(--ui-border); border-radius:8px; background:var(--ui-panel); color:var(--ui-text); font:13px/1.4 var(--font-ui-text); box-shadow:var(--ui-shadow); }
+.sd-discard-dialog h2 { margin:0 0 24px; font-size:15px; }
+.sd-discard-dialog>div { display:flex; justify-content:flex-end; gap:8px; }
+.sd-discard-confirm.ui-button { background:var(--ui-danger); color:var(--ui-panel); border-color:var(--ui-danger); }
+.app-select-item.has-badge { grid-template-columns:15px minmax(0,1fr) auto; }
+.app-select-trigger.has-badge>.app-select-value { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.sd-dialog.sd-editorial .sd-dialog-header>.icon-button:focus-visible, .sd-discard-menu [role=menuitem]:focus-visible { outline:var(--focus-ring); outline-offset:var(--focus-offset-inset); }
