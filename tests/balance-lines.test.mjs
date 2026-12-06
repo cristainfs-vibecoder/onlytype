@@ -2,6 +2,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { balanceLinesDefaults, balanceLinesProfile, decodeBalanceLines, encodeBalanceLines } from '../extensions/style-editor/ui/src/balance-lines-profile.js';
@@ -118,9 +119,9 @@ test('balance ignores hyphen opportunities and agrees with exhaustive fixed-coun
   }
 });
 
-// Copies only four source files into this worktree. The validation symlink is
+// Copies only four source files into a temporary folder. The validation symlink is
 // exclusively read; no build or patch operation targets the application.
-const patchRoot = fs.mkdtempSync(path.resolve('.balance-patch-'));
+const patchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'balance-patch-'));
 after(() => fs.rmSync(patchRoot, { recursive: true, force: true }));
 const names = ['word/Editor/Styles.js', 'word/Editor/Serialize2.js', 'word/fromToJSON.js', 'word/Editor/Run.js'];
 for (const name of names) {
