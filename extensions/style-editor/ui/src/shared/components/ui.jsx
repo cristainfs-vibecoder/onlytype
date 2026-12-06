@@ -298,6 +298,7 @@ const INHERIT_VALUE = { inherit: true };
 
 export function AppSelect({
   value,
+  onOpenChange,
   onValueChange,
   options,
   label,
@@ -326,12 +327,14 @@ export function AppSelect({
   const items = inheritAction ? [{ value: INHERIT_VALUE, label: property ? inheritanceLabel(property) : t("Herdar"), disabled: property?.disabled || inherited }, ...options] : options;
   const selectedValue = ['character', 'marker', 'level'].includes(property?.presentation) && inherited ? INHERIT_VALUE : value;
 
+  const hasBadge = Boolean(items.find(option => Object.is(option.value, selectedValue))?.badge);
   const trigger = <Select.Trigger
-        className={`app-select-trigger ${inherited ? "is-inherited" : ""} ${className}`.trim()}
+        className={`app-select-trigger ${hasBadge ? "has-badge" : ""} ${inherited ? "is-inherited" : ""} ${className}`.trim()}
         aria-label={label ?? ariaLabel}
       >
         <InheritanceMark property={property} />
-        {['character', 'marker', 'level'].includes(property?.presentation) && inherited ? inheritanceLabel(property) : renderOption ? renderOption(options.find((option) => Object.is(option.value, value)) || { value, label: "" }, true) : <Select.Value>{selected => items.find(option => Object.is(option.value, selected))?.label ?? preservedValueLabel}</Select.Value>}
+        {hasBadge && <span className="app-select-badge-dot" aria-hidden="true" />}
+        {['character', 'marker', 'level'].includes(property?.presentation) && inherited ? inheritanceLabel(property) : renderOption ? renderOption(options.find((option) => Object.is(option.value, value)) || { value, label: "" }, true) : <Select.Value className="app-select-value">{selected => items.find(option => Object.is(option.value, selected))?.label ?? preservedValueLabel}</Select.Value>}
         {showChevron ? <Select.Icon className="app-select-icon"><ChevronDownRegular /></Select.Icon> : null}
       </Select.Trigger>;
 
@@ -341,6 +344,7 @@ export function AppSelect({
       value={selectedValue}
       disabled={disabled}
       defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
       modal={false}
       onValueChange={(nextValue) => {
         if (nextValue === INHERIT_VALUE) inheritAction?.();
@@ -362,13 +366,14 @@ export function AppSelect({
               {items.map((option) => (
                 <Select.Item
                   key={option.value === INHERIT_VALUE ? "inherit" : `${typeof option.value}:${option.value}`}
-                  className={`app-select-item ${itemClassName}`.trim()}
+                  className={`app-select-item ${option.badge ? "has-badge" : ""} ${itemClassName}`.trim()}
                   value={option.value}
                   label={String(option.label)}
                   disabled={option.disabled}
                 >
                   <Select.ItemIndicator className="app-select-item-indicator"><CheckmarkRegular /></Select.ItemIndicator>
                   <Select.ItemText className="app-select-item-text">{renderOption && option.value !== INHERIT_VALUE ? renderOption(option, false) : option.label}</Select.ItemText>
+                  {option.badge && <span className="app-select-badge"><span className="app-select-badge-dot" aria-hidden="true" />{option.badge}</span>}
                 </Select.Item>
               ))}
             </Select.List>

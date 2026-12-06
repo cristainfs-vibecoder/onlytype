@@ -106,9 +106,17 @@ export function createOrganizationStore({legacy,read,write,onChange=()=>{},onErr
   return {load,update,present,get message(){return message;},get value(){return value;},idle:()=>queue};
 }
 
+export const affectsStyleOrganization = (changes = {}) => 'name' in changes || 'base' in changes || Object.hasOwn(changes.paragraphNative || {}, 'OutlineLvl');
+
+// Attaches the panel organization only when the write changes it.
+export function withStyleOrganization(api, scope, prepare = prepareStyleOrganization) {
+  const organization = prepare(api, scope.styleName, scope.styleChanges);
+  const changesOrganization = Boolean(organization && (organization.before !== organization.after || 'name' in (scope.styleChanges || {})));
+  return { scope: changesOrganization ? { ...scope, stylePanelOrganization: organization } : scope, changesOrganization };
+}
+
 export function prepareStyleOrganization(api, name, changes = {}) {
-  const outline = changes.paragraphNative;
-  if (!name || !('name' in changes || 'base' in changes || Object.hasOwn(outline || {}, 'OutlineLvl'))) return null;
+  if (!name || !affectsStyleOrganization(changes)) return null;
   const document = api.GetDocument();
   const raw = document.GetCustomProperties().Get('Scopel.StylePanel.Organization');
   let organization;

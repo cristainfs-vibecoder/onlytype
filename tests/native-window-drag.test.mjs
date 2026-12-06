@@ -103,3 +103,24 @@ test('a hover with no pressed button ends a gesture whose release happened outsi
   assert.deepEqual(f.position(), [220, 180]);
   dispose();
 });
+
+test('onDrop persists only moved gestures; resize re-clamps without persisting', () => {
+  const f = fixture(), drops = [], dispose = installNativeWindowDrag(f.frame, f.handle, { onDrop: value => drops.push(value) });
+  f.send('pointerdown', 120, 100); f.send('pointermove', 120, 100); f.send('pointerup', 120, 100);
+  assert.deepEqual(drops, []);
+  f.send('pointerdown', 120, 100); f.send('pointermove', 220, 180);
+  assert.deepEqual(drops, []);
+  f.send('pointerup', 220, 180);
+  assert.deepEqual(drops, [{ left: 200, top: 160 }]);
+  f.send('pointerdown', 220, 180); f.send('pointerup', 220, 180);
+  assert.equal(drops.length, 1);
+  f.view.innerWidth = 450; f.view.innerHeight = 350; f.view.emit('resize');
+  assert.deepEqual(f.position(), [50, 50]);
+  dispose(); assert.equal(drops.length, 1);
+});
+
+test('remembered placement is re-clamped on resize even before its first gesture', () => {
+  const f = fixture(), drops = [], dispose = installNativeWindowDrag(f.frame, f.handle, { onDrop: value => drops.push(value) });
+  f.view.innerWidth = 420; f.view.innerHeight = 310; f.view.emit('resize');
+  assert.deepEqual(f.position(), [20, 10]); assert.deepEqual(drops, []); dispose();
+});
