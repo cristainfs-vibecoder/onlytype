@@ -1,9 +1,20 @@
+import { clampWindowPosition } from './native-window-state.js';
+
+export const nativeWindowHost = frame => ({ host: frame?.closest('.plugin-dialog[role="dialog"]'), view: frame?.ownerDocument?.defaultView });
+
+export function placeNativeWindow(host, view, x, y) {
+  const rect = host.getBoundingClientRect(), style = view.getComputedStyle(host);
+  const { left, top } = clampWindowPosition({ left: x, top: y }, rect, { viewWidth: view.innerWidth, viewHeight: view.innerHeight });
+  host.style.left = `${parseFloat(style.left) + (left - rect.left) * host.offsetWidth / rect.width}px`;
+  host.style.top = `${parseFloat(style.top) + (top - rect.top) * host.offsetHeight / rect.height}px`;
+  return left !== rect.left || top !== rect.top;
+}
+
 // ONLYOFFICE 10.0.0-169 disables Window's drag handlers when isCustomWindow
 // hides its native header. Move that same fixed host from our own header;
 // pointer capture keeps the gesture inside this iframe without an overlay.
-export function installNativeWindowDrag(frame, handle) {
-  const host = frame?.closest('.plugin-dialog[role="dialog"]');
-  const view = frame?.ownerDocument?.defaultView;
+export function installNativeWindowDrag(frame, handle, { onDrop } = {}) {
+  const { host, view } = nativeWindowHost(frame);
   if (!host || !handle || !view) return () => {};
 
   let gesture = null;
@@ -20,19 +31,13 @@ export function installNativeWindowDrag(frame, handle) {
       y: rect.top + event.clientY * rect.height / frame.clientHeight,
     };
   };
-  const place = (x, y) => {
-    const rect = host.getBoundingClientRect();
-    const style = view.getComputedStyle(host);
-    const left = Math.max(0, Math.min(x, Math.max(0, view.innerWidth - rect.width)));
-    const top = Math.max(0, Math.min(y, Math.max(0, view.innerHeight - rect.height)));
-    host.style.left = `${parseFloat(style.left) + (left - rect.left) * host.offsetWidth / rect.width}px`;
-    host.style.top = `${parseFloat(style.top) + (top - rect.top) * host.offsetHeight / rect.height}px`;
-  };
+  const place = (x, y) => placeNativeWindow(host, view, x, y);
+  const dropped = () => { const { left, top } = host.getBoundingClientRect(); onDrop?.({ left, top }); };
   const start = event => {
     if (gesture || event.button !== 0 || event.isPrimary === false ||
       event.target.closest('button, a, input, select, textarea, [role="button"], [role="combobox"], [contenteditable="true"]')) return;
     const pointer = point(event), rect = host.getBoundingClientRect();
-    gesture = { id: event.pointerId, x: pointer.x - rect.left, y: pointer.y - rect.top };
+    gesture = { id: event.pointerId, x: pointer.x - rect.left, y: pointer.y - rect.top, moved: false };
     handle.setPointerCapture(event.pointerId);
     event.preventDefault();
   };
@@ -40,19 +45,19 @@ export function installNativeWindowDrag(frame, handle) {
     if (!gesture || gesture.id !== event.pointerId) return;
     if (event.buttons === 0) { stop(event); return; }
     const pointer = point(event);
-    place(pointer.x - gesture.x, pointer.y - gesture.y);
-    moved = true;
+    if (place(pointer.x - gesture.x, pointer.y - gesture.y)) { moved = true; gesture.moved = true; }
   };
   const stop = event => {
     if (!gesture || event?.pointerId != null && gesture.id !== event.pointerId) return;
-    const id = gesture.id;
+    const { id, moved: gestureMoved } = gesture;
     gesture = null;
     if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
+    if (gestureMoved) dropped();
   };
   const resize = () => {
-    if (!moved) return;
+    if (!moved && !onDrop) return;
     const rect = host.getBoundingClientRect();
-    place(rect.left, rect.top);
+    place(rect.left, rect.top); // clamp only: a viewport change is not the user's chosen position
   };
   const events = { pointerdown: start, pointermove: move, pointerup: stop, pointercancel: stop, lostpointercapture: stop };
   for (const [type, listener] of Object.entries(events)) handle.addEventListener(type, listener);

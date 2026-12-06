@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { stylePageAllowed } from '../extensions/style-editor/ui/src/style-pages.js';
+import { switchBlocked, stashEntry } from '../extensions/style-editor/ui/src/style-draft-set.js';
 
 const source = await readFile(new URL('../extensions/style-editor/ui/src/App.jsx', import.meta.url), 'utf8');
 const changeStyleSource = source.slice(source.indexOf('  const changeStyle = async name => {'), source.indexOf('  const apply = async finish => {'));
-const numberingEffectSource = source.slice(source.indexOf("  useEffect(() => {\n    if (!['paragraph', 'numbering'].includes(editingType))"), source.indexOf('  const activate = async id => {'));
+const numberingEffectSource = source.slice(source.indexOf("  useEffect(() => {\n    const restoring = restoringEntry.current;"), source.indexOf('  const activate = async id => {'));
 
 function numberingNavigation() {
   const context = {
-    snapshot: { id: 'style', name: 'Estilo' }, editingType: 'paragraph', creatingStyle: false,
+    snapshot: { id: 'style', name: 'Estilo' }, editingType: 'paragraph', creatingStyle: false, restoringEntry: { current: false },
     numbering: null, editingLevel: 0,
     window: { parent: {}, readNumbering() {} },
     readStyleData: () => ({ lists: [{ id: 'list' }], current: { id: 'list', level: 0 } }),
@@ -44,7 +45,10 @@ test('loading a different style starts at its bound numbering level', () => {
 async function selectStyle(active, type) {
   const state = { active, snapshot: null, numbering: null };
   const context = {
-    active, dirty: false, load: async () => ({ name: 'Destino', type, catalog: [] }),
+    active, dirty: false, busy: false, creatingStyle: false, markerFontOpen: false, draft: {}, snapshot: { name: 'Origem' },
+    drafts: { current: new Map() }, restoringEntry: { current: false }, hostRequests: { current: {} }, close() {}, switchBlocked, stashEntry,
+    currentEntry: () => ({ draft: {} }), resetDraft() { state.numbering = null; }, setNumberingView() {},
+    load: async () => ({ name: 'Destino', type, catalog: [] }),
     setActive: value => { state.active = value; },
     setSnapshot: value => { state.snapshot = value; },
     setNumbering: value => { state.numbering = value; },

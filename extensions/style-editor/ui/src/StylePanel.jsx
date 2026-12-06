@@ -284,7 +284,7 @@ function StylePanel() {
     };
     closeModal.current = closeWindow;
     Asc.plugin.button = (id, windowId) => {
-      if (windowId && windowId !== window.frameElement?.id) closeWindow();
+      if (windowId && windowId !== window.frameElement?.id) editing.current?.command('styleDialogRequestClose', {});
       else { root.unmount(); Asc.plugin.executeCommand('close', ''); }
     };
     load();
@@ -325,7 +325,7 @@ function StylePanel() {
   };
   function edit(style, create = false) {
     if (!canEditStyles(window.parent)) { setMessage('O documento não permite editar estilos neste momento.'); return; }
-    if (editing.current) return;
+    if (editing.current) { if (style && !create) editing.current.command('styleDialogSwitch', { name: style.name }); return; }
     const modal = new Asc.PluginWindow();
     editing.current = modal;
     modal.attachEvent('styleDialogClose', () => closeModal.current?.());
@@ -333,7 +333,7 @@ function StylePanel() {
     if (Asc.plugin.info.options?.nativeFontPicker) url.searchParams.set('nativeFonts', '1');
     if (style) url.searchParams.set('styleName', style.name);
     if (create) url.searchParams.set('newStyle', '1');
-    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: true, EditorsSupport: ['word'], size: [1312, 784], buttons: [] });
+    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: false, EditorsSupport: ['word'], size: [1312, 784], buttons: [] });
   }
 
   useEffect(() => {
