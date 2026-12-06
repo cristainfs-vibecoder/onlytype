@@ -9,6 +9,7 @@ import { Island } from './Island.jsx';
 import { MarkerResources } from './MarkerResources.jsx';
 import { useInheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { markerSources } from './numbering-draft-state.js';
+import { mmToPoints } from './paragraph-properties.js';
 import { changeFeature, decodeFeatures, effectiveFeatures, featureLabel, featureOptions, ligatureFlags, ligaturePreferences, changeLigature, inheritLigatures, fontQueryFace, mixedFontFamilies } from './font-features.js';
 import { editableFeature } from './brazil-authoring.js';
 
@@ -50,7 +51,9 @@ export function FontPanel({ page = 'all', values, fonts, highlights, onChange, f
   }, [catalog, onFeatureTagsChange]);
   const families = useMemo(() => [...new Set([...fonts, ...(values.fontFamily ? [values.fontFamily] : [])])].sort((a, b) => a.localeCompare(b)).map(name => ({ value: name, label: name })), [fonts, values.fontFamily]);
   const inheritedOrigins = markerSources(nativeState?.inheritedSources || {});
-  const inheritanceFor = (key, label) => inheritanceEnabled && inheritanceVisible ? { label, source: sources[key], inheritedSource: inheritedOrigins[key], onInherit: () => onInherit?.(key) } : false;
+  const inherited = nativeState?.inherited || {}, toPoints = mm => mm == null ? undefined : mmToPoints(mm);
+  const inheritedMeasures = { fontSize: inherited.FontSize, tracking: toPoints(inherited.Spacing), position: toPoints(inherited.Position) };
+  const inheritanceFor = (key, label) => inheritanceEnabled && inheritanceVisible ? { label, source: sources[key], inheritedSource: inheritedOrigins[key], inheritedValue: inheritedMeasures[key], onInherit: () => onInherit?.(key) } : false;
   const property = (keys, label, control) => <PropertyOptions key={label} hideMenu label={label} source={keys.map(key => sources[key]).find(source => source?.kind === 'self') || sources[keys[0]]} inheritedSource={inheritedOrigins[keys[0]]} onInherit={() => onChange(Object.fromEntries(keys.map(key => [key, null])))}><PropertyRow label={label}>{control}</PropertyRow></PropertyOptions>;
   const bool = (key, label) => property([key], label, <AppSelect label={label} value={Boolean(values[key])} options={binaryOptions} onValueChange={next => onChange({ [key]: next })} />);
   const ownFeatures = decodeFeatures(ownFontFeatures);

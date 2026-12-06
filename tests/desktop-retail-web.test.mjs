@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { readFile } from 'node:fs/promises';
 import { configureAdvanced, replaceOnce, bindOfflinePluginLoader, localizePluginAsset } from '../desktop/web-layer.mjs';
 import { digest } from '../desktop/files.mjs';
 import { patchHeader } from '../extensions/header/patch.mjs';
+import { walkFiles } from '../desktop/platform.mjs';
 
 test('desktop plugin config preserves other plugins and starts Advanced once', () => {
   const source = 'function load(data) { var me = this;\n            me.configPlugins.config = data.config.plugins;\n}';
@@ -63,4 +65,17 @@ test('plugin assets resolve from their own script or stylesheet directory on des
   assert.equal(context.icon('Left'), 'url(file:///app/plugin/border-glyphs/Left.svg)');
   assert.throws(() => localizePluginAsset('view.js', Buffer.from('changed'), pins), /Unknown/);
   assert.throws(() => localizePluginAsset('new.css', css, pins), /Unpinned/);
+});
+
+test('desktop plugin pins match the current bundles and cover every server URL localization', async () => {
+  const { pluginSourcePins } = JSON.parse(await readFile(new URL('../desktop/manifest.json', import.meta.url), 'utf8'));
+  const root = new URL('../extensions/style-editor/plugin/', import.meta.url);
+  for (const [name, hash] of Object.entries(pluginSourcePins))
+    assert.equal(digest(await readFile(new URL(name, root))), hash, name);
+  for await (const name of walkFiles(root.pathname)) {
+    if (!/\.(?:js|css|html)$/.test(name)) continue;
+    const bytes = await readFile(new URL(name, root));
+    const localized = localizePluginAsset(name, bytes, pluginSourcePins);
+    assert.equal(localized.includes('/sdkjs-plugins/local-style-editor/'), false, name);
+  }
 });

@@ -6,6 +6,7 @@ import { PropertyRow } from './shared/components/PropertyRow.jsx';
 import { PropertyContext } from './shared/components/PropertyContext.jsx';
 import { InheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { lastLineProfile, encodeLastLineProfile, lastLineError } from './last-line-profile.js';
+import { balanceLinesProfile, encodeBalanceLines, balanceLinesAvailable, balanceLinesUnavailable } from './balance-lines-profile.js';
 
 function ParagraphSpacing({ side, label, state, onChange, unit, disabled = false }) {
   const path = 'Spacing.' + side;
@@ -49,6 +50,29 @@ function LastLinePanel({ value, draft, onChange }) {
 function PercentField({ label, value, max, disabled, onChange }) {
   return <PropertyRow label={label}><NumericStepper label={label} value={value} unit="%" min={0} max={max}
     step={1} snapToStep disabled={disabled} onValueChange={onChange} /></PropertyRow>;
+}
+
+function BalanceLinesPanel({ state, update }) {
+  const profile = balanceLinesProfile(state.values.BalanceLines);
+  const note = balanceLinesUnavailable(state.values);
+  const disabled = !balanceLinesAvailable(state.values);
+  const change = patch => {
+    const value = encodeBalanceLines({ ...profile, ...patch });
+    if (value !== null) update({ BalanceLines: value });
+  };
+  return <PropertyContext allowParagraph label="Equilibrar linhas" source={state.sources.BalanceLines}
+    inheritedSource={state.inheritedSources.BalanceLines} disabled={disabled} onInherit={() => update({ BalanceLines: null })}>
+    <Island title="Linhas equilibradas" className="sd-last-line">
+      <Toggle label="Equilibrar linhas" value={profile.enabled} disabled={disabled} onValueChange={enabled => change({ enabled })} />
+      <PropertyRow label="Forma"><AppSelect label="Forma" value={profile.shape} disabled={disabled || !profile.enabled}
+        options={[{ value: 0, label: 'Linhas iguais' }, { value: 1, label: 'Primeira mais curta' }, { value: 2, label: 'Primeira mais longa' }]}
+        onValueChange={shape => change({ shape })} /></PropertyRow>
+      <Toggle label="Evitar palavra curta no fim da linha" value={profile.avoidShort} disabled={disabled || !profile.enabled} onValueChange={avoidShort => change({ avoidShort })} />
+      <PropertyRow label="Máximo de linhas"><NumericStepper label="Máximo de linhas" value={profile.maxLines} unit="" min={2} max={10} step={1} snapToStep
+        disabled={disabled || !profile.enabled} onValueChange={maxLines => change({ maxLines: Math.min(10, Math.max(2, Math.round(maxLines))) })} /></PropertyRow>
+      {note && <p className="sd-info">{note}</p>}
+    </Island>
+  </PropertyContext>;
 }
 
 function OpticalPanel({ state, update }) {
@@ -153,6 +177,7 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
         <Redistribution state={state} update={update} />
       </Island>
       {field('LastLineAdjustment', 'Ajustar última linha', <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />)}
+      <BalanceLinesPanel state={state} update={update} />
     </>}
   </div></InheritanceScope>;
 }
