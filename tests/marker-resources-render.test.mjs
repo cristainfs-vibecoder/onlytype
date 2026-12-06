@@ -13,14 +13,14 @@ const render=(own={},features=['liga','ss02','rlig'])=>renderToStaticMarkup(Reac
 test('the flat face catalog excludes structural features and shows automatic for inherited enabled features',()=>{
  const html=render();
  assert.equal((html.match(/role="combobox"/g)||[]).length,2);
- assert.equal((html.match(/<span>Automático<\/span>/g)||[]).length,2);
+ assert.equal((html.match(/<span class="app-select-value">Automático<\/span>/g)||[]).length,2);
  assert.doesNotMatch(html,/Categoria de recursos|Anterior|Próxima|<hr|aria-label="rlig"/);
 });
 test('authored off remains different from automatic and native ligature masks retain their own selection',()=>{
  const html=render({Ligatures:1,FontFeatures:'ss02=0'});
- assert.match(html,/<span>Ativado<\/span>/);
- assert.match(html,/<span>Desativado<\/span>/);
- assert.doesNotMatch(html,/<span>Automático<\/span>/);
+ assert.match(html,/<span class="app-select-value">Ativado<\/span>/);
+ assert.match(html,/<span class="app-select-value">Desativado<\/span>/);
+ assert.doesNotMatch(html,/<span class="app-select-value">Automático<\/span>/);
 });
 test('imported nonbinary alternates stay visible without being authored as another alternative',()=>{
  const html=render({FontFeatures:'ss02=3'},['ss02']);
