@@ -366,13 +366,13 @@
     "Contents/Resources/editors/sdkjs-plugins/{BE5CBF95-C0AD-4842-B157-AC40FEDD9841}/vendor/xml-formatter/xml-formatter.js": "76470f2044c2a80a068515c1f4fb45109d0005640dbfb655ab85eaaf1e30c331"
   },
   "desktopSdk": {
-    "sdk-all.js": "92f4c28d778eb4315499f90f56a1367ba2757cef83f2e8dbb8792d158b4b7ad6",
+    "sdk-all.js": "10e850567f530c1e87bc4828958b7c7756353222650b3bc344e79c0fed26e8d3",
     "sdk-all-min.js": "9b1ce688e703f559bf2ab0314f3098b162d7062d30dfb43b09d120367f7af544"
   },
   "pluginSourcePins": {
-    "panel-ui-a77d38e15f629ca1.css": "bf2d38f83ad4f08416cb42ad5229e6c09e09841551b44e20bce903b17a29ec82",
-    "ui-6001a2ca3b9da906.css": "25f270da7899864598dfe1c8b161ecb3798bc77eae32e7ca01bcf5e8ac0698b4",
-    "ui-6001a2ca3b9da906.js": "e3db7595548d0119678ac1e865dbb22267efdf1d1c81da1d8ca2d8abe2192421"
+    "panel-ui-abbe3879ef6e2f21.css": "bf2d38f83ad4f08416cb42ad5229e6c09e09841551b44e20bce903b17a29ec82",
+    "ui-082d05c319e264c0.css": "25f270da7899864598dfe1c8b161ecb3798bc77eae32e7ca01bcf5e8ac0698b4",
+    "ui-082d05c319e264c0.js": "fdcc25897527006497e6cd0b3ff98ebfc3586ca9a8218b7e4f460406bd55ffe7"
   },
   "signatureOriginals": {
     "Contents/MacOS/ONLYOFFICE": "89f0ed9f978da6947aa4a032e81f6e296162c3d22301d35abae9133cc18a4d78",
