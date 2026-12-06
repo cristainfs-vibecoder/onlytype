@@ -1,8 +1,7 @@
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 
-export function nativeParagraphProperties() {
- const source=readFileSync('validation/sources/sdkjs/word/Editor/Styles.js','utf8');
+export function nativeParagraphProperties(source = readFileSync('validation/sources/sdkjs/word/Editor/Styles.js','utf8')) {
  const cx={AscWord:{},AscCommon:{},align_Left:0,linerule_Auto:1,
   IsEqualStyleObjects:(a,b)=>a===b || Boolean(a?.Is_Equal?.(b)),
   // Unrelated border/shading defaults; line-composition fields use real CParaPr.
