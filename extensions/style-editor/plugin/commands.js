@@ -53,7 +53,7 @@ function nativePropertyReader(api) {
     }
     return data;
   };
-  const paragraphFields = ['Bidi', 'ContextualSpacing', 'KeepNext', 'KeepLines', 'WidowControl', 'PageBreakBefore', 'SuppressLineNumbers', 'SuppressAutoHyphens', 'ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment', 'Jc', 'OutlineLvl', 'Ind.Left', 'Ind.Right', 'Ind.FirstLine', 'Spacing.Before', 'Spacing.After', 'Spacing.BeforeLines', 'Spacing.AfterLines', 'Spacing.BeforeAutoSpacing', 'Spacing.AfterAutoSpacing', 'Spacing.Line', 'Spacing.LineRule', 'Shd', 'Brd.Top', 'Brd.Bottom', 'Brd.Left', 'Brd.Right', 'Brd.Between'];
+  const paragraphFields = ['Bidi', 'ContextualSpacing', 'KeepNext', 'KeepLines', 'WidowControl', 'PageBreakBefore', 'SuppressLineNumbers', 'SuppressAutoHyphens', 'ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment', 'BalanceLines', 'Jc', 'OutlineLvl', 'Ind.Left', 'Ind.Right', 'Ind.FirstLine', 'Spacing.Before', 'Spacing.After', 'Spacing.BeforeLines', 'Spacing.AfterLines', 'Spacing.BeforeAutoSpacing', 'Spacing.AfterAutoSpacing', 'Spacing.Line', 'Spacing.LineRule', 'Shd', 'Brd.Top', 'Brd.Bottom', 'Brd.Left', 'Brd.Right', 'Brd.Between'];
   const readParagraph = properties => Object.fromEntries(paragraphFields.map(path => [path, path === 'Shd' ? readShading(properties.Shd) : path.startsWith('Brd.') ? readBorder(properties.Brd?.[path.slice(4)]) : path.split('.').reduce((object, part) => object?.[part], properties)]).filter(([, value]) => value !== undefined));
   const themeFonts = scheme ? Object.fromEntries(['majorAscii', 'majorHAnsi', 'majorEastAsia', 'majorBidi', 'minorAscii', 'minorHAnsi', 'minorEastAsia', 'minorBidi'].map(theme => [theme, scheme.checkFont(theme)])) : {};
   const readTabs = (tabs, origins) => tabs?.Tabs.map(tab => ({ position: tab.Pos, alignment: tab.Value, leader: tab.Leader, ...(origins ? { source: origins.find(item => Math.abs(item.position - tab.Pos) < .001)?.source || { kind: 'document' } } : {}) }));
@@ -318,7 +318,7 @@ function readStyle(api, scope) {
       const compiled = manager && style.Style ? manager.Get_Pr(style.Style.Get_Id(), style.Style.Get_Type()).ParaPr : effective;
       nativeParagraphData = { values: read(compiled), inherited: read(inherited), defaults: read(nativeDefaultPara), own: read(nativePara), sources, inheritedSources: inheritedOrigins };
       const nativeWord = typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null;
-      if (nativeWord?.ParagraphComposer) for (const field of ['ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment']) {
+      if (nativeWord?.ParagraphComposer) for (const field of ['ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment', 'BalanceLines']) {
         if (!nativeWord.ParagraphComposer.compatible(document.Document, field)) delete nativeParagraphData.values[field];
       }
       nativeTabsData = { own: readTabs(nativePara.Tabs), defaults: readTabs(nativeDefaultPara.Tabs) || [], values: readTabs(compiled.Tabs, tabOrigins) || [], inherited: readTabs(inherited.Tabs, inheritedTabOrigins) || [], types: nativeAsc?.c_oAscTabType, leaders: nativeAsc?.c_oAscTabLeader };
@@ -380,7 +380,7 @@ function writeStyle(api, scope, apply) {
       'Lang.Val': ['number', 0, 65535, true], 'Lang.EastAsia': ['number', 0, 65535, true], 'Lang.Bidi': ['number', 0, 65535, true],
     };
     const paragraphLeaves = {
-      Bidi: ['boolean'], ContextualSpacing: ['boolean'], KeepNext: ['boolean'], KeepLines: ['boolean'], WidowControl: ['boolean'], PageBreakBefore: ['boolean'], SuppressLineNumbers: ['boolean'], SuppressAutoHyphens: ['boolean'], ParagraphComposer: ['boolean'], ComposerWidthAdjustment: ['number', 2, 9, true], OpticalMarginAlignment: ['boolean'], OpticalIntensity: ['number', 0, 40803, true], SpaceRedistribution: ['number', 0, 21, true], LastLineAdjustment: ['lastLine'],
+      Bidi: ['boolean'], ContextualSpacing: ['boolean'], KeepNext: ['boolean'], KeepLines: ['boolean'], WidowControl: ['boolean'], PageBreakBefore: ['boolean'], SuppressLineNumbers: ['boolean'], SuppressAutoHyphens: ['boolean'], ParagraphComposer: ['boolean'], ComposerWidthAdjustment: ['number', 2, 9, true], OpticalMarginAlignment: ['boolean'], OpticalIntensity: ['number', 0, 40803, true], SpaceRedistribution: ['number', 0, 21, true], LastLineAdjustment: ['lastLine'], BalanceLines: ['balanceLines'],
       Jc: ['number', 0, 3, true], OutlineLvl: ['number', 0, 9, true],
       'Ind.Left': ['number', -558.8, 558.8], 'Ind.Right': ['number', -558.8, 558.8], 'Ind.FirstLine': ['number', -558.8, 558.8],
       'Spacing.Before': ['number', 0, 558.8], 'Spacing.After': ['number', 0, 558.8],
@@ -450,15 +450,17 @@ function writeStyle(api, scope, apply) {
       }
       return shading;
     };
+    const nativeWord = typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null;
     const validLeaf = (value, rule) => value === null || rule && (
       rule[0] === 'boolean' ? typeof value === 'boolean' :
-      rule[0] === 'lastLine' ? Boolean((typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null)?.LastLineAdjustment?.decode(value)) :
+      rule[0] === 'balanceLines' ? Boolean(nativeWord?.BalanceLines?.decode(value)) :
+      rule[0] === 'lastLine' ? Boolean(nativeWord?.LastLineAdjustment?.decode(value)) :
       rule[0] === 'number' ? Number.isFinite(value) && value >= rule[1] && value <= rule[2] && (!rule[3] || Number.isInteger(value)) :
       rule[0] === 'font' && value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 1 && (
         typeof value.name === 'string' && value.name.trim().length > 0 && value.name.length <= 128 || fontThemes.includes(value.theme)
       )
     );
-    const advancedFields = ['ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment'];
+    const advancedFields = ['ParagraphComposer', 'ComposerWidthAdjustment', 'OpticalMarginAlignment', 'OpticalIntensity', 'SpaceRedistribution', 'LastLineAdjustment', 'BalanceLines'];
     if (!creation && commandScope.styleDefinition) {
       const baseline = commandScope.styleTypography;
       const fields = Object.keys(changes.paragraphNative || {});

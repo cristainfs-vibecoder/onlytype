@@ -1,0 +1,198 @@
+--- a/word/Editor/Styles.js
++++ b/word/Editor/Styles.js
+@@ -16334,6 +16334,7 @@
+ 	this.OpticalIntensity = undefined;
+ 	this.SpaceRedistribution = undefined;
+ 	this.ComposerWidthAdjustment = undefined;
++	this.BalanceLines = undefined;
+ 	this.ContextualSpacing = undefined;          // Удалять ли интервал между параграфами одинакового стиля
+ 	this.Ind               = new CParaInd();     // Отступы
+ 	this.Jc                = undefined;          // Прилегание параграфа
+@@ -16387,6 +16388,7 @@
+ 	ParaPr.OpticalIntensity = this.OpticalIntensity;
+ 	ParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 	ParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
++	ParaPr.BalanceLines = this.BalanceLines;
+ 
+ 	if (undefined != this.Ind)
+ 		ParaPr.Ind = this.Ind.Copy();
+@@ -16523,6 +16525,8 @@
+ 		this.SpaceRedistribution = ParaPr.SpaceRedistribution;
+ 	if (undefined !== ParaPr.ComposerWidthAdjustment)
+ 		this.ComposerWidthAdjustment = ParaPr.ComposerWidthAdjustment;
++	if (undefined !== ParaPr.BalanceLines)
++		this.BalanceLines = ParaPr.BalanceLines;
+ 
+ 	if (undefined != ParaPr.Ind)
+ 		this.Ind.Merge(ParaPr.Ind);
+@@ -16684,6 +16688,7 @@
+ 	this.OpticalIntensity = 40803;
+ 	this.SpaceRedistribution = 21;
+ 	this.ComposerWidthAdjustment = 8;
++	this.BalanceLines = 0;
+ 	this.Ind                       = new CParaInd();
+ 	this.Ind.Left                  = 0;
+ 	this.Ind.Right                 = 0;
+@@ -16734,6 +16739,7 @@
+ 	this.SpaceRedistribution = ParaPr.SpaceRedistribution;
+ 
+ 	this.ComposerWidthAdjustment = ParaPr.ComposerWidthAdjustment;
++	this.BalanceLines = ParaPr.BalanceLines;
+ 
+ 	this.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind)
+@@ -16887,6 +16893,8 @@
+ 		Result_ParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 	if (this.ComposerWidthAdjustment === ParaPr.ComposerWidthAdjustment)
+ 		Result_ParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
++	if (this.BalanceLines === ParaPr.BalanceLines)
++		Result_ParaPr.BalanceLines = this.BalanceLines;
+ 
+ 	Result_ParaPr.Ind = new CParaInd();
+ 	if (undefined != ParaPr.Ind && undefined != this.Ind)
+@@ -17038,13 +17046,15 @@
+ 		Writer.WriteLong(this.OpticalIntensity);
+ 		Flags |= (1 << 30);
+ 	}
+-	if (undefined !== this.SpaceRedistribution || undefined !== this.ComposerWidthAdjustment)
++	if (undefined !== this.SpaceRedistribution || undefined !== this.ComposerWidthAdjustment || AscWord.BalanceLines.decode(this.BalanceLines))
+ 	{
+ 		// All paragraph-history flags are occupied. The existing word uses the
+ 		// low five bits (0–21); reserve 31 for an unset redistribution value.
+ 		let value = this.SpaceRedistribution;
+ 		if (undefined !== this.ComposerWidthAdjustment)
+ 			value = (undefined === value ? 31 : value) | (this.ComposerWidthAdjustment << 5);
++		if (AscWord.BalanceLines.decode(this.BalanceLines))
++			value = (undefined === value ? 31 : value) | ((this.BalanceLines - 100000 + 1) << 9);
+ 		Writer.WriteLong(value);
+ 		Flags |= (1 << 31);
+ 	}
+@@ -17233,7 +17244,16 @@
+ 	if (Flags & (1 << 31))
+ 	{
+ 		let value = Reader.GetLong();
+-		if (value >= 64 && value < 320)
++		if (value >= 512)
++		{
++			var balance = (value >> 9) - 1 + 100000;
++			if (AscWord.BalanceLines.decode(balance)) this.BalanceLines = balance;
++			var low = value & 511;
++			if (low >= 64) this.ComposerWidthAdjustment = low >> 5;
++			var redistribution = low >= 64 ? low & 31 : low;
++			this.SpaceRedistribution = redistribution === 31 ? undefined : redistribution;
++		}
++		else if (value >= 64 && value < 320)
+ 		{
+ 			this.ComposerWidthAdjustment = value >> 5;
+ 			let redistribution = value & 31;
+@@ -17404,7 +17424,8 @@
+ 			|| this.LastLineAdjustment !== ParaPr.LastLineAdjustment
+ 			|| this.OpticalIntensity !== ParaPr.OpticalIntensity
+ 			|| this.SpaceRedistribution !== ParaPr.SpaceRedistribution
+-			|| this.ComposerWidthAdjustment !== ParaPr.ComposerWidthAdjustment))
++			|| this.ComposerWidthAdjustment !== ParaPr.ComposerWidthAdjustment
++			|| this.BalanceLines !== ParaPr.BalanceLines))
+ 		|| true !== IsEqualStyleObjects(this.Ind, ParaPr.Ind)
+ 		|| this.Jc !== ParaPr.Jc
+ 		|| this.KeepLines !== ParaPr.KeepLines
+@@ -17457,6 +17478,8 @@
+ 		oResultParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 	if (this.ComposerWidthAdjustment !== oParaPr.ComposerWidthAdjustment)
+ 		oResultParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
++	if (this.BalanceLines !== oParaPr.BalanceLines)
++		oResultParaPr.BalanceLines = this.BalanceLines;
+ 
+ 	if (!this.Ind.IsEqual(oParaPr.Ind))
+ 		oResultParaPr.Ind = this.Ind.Copy();
+@@ -17640,6 +17663,7 @@
+ 		|| undefined !== this.OpticalIntensity
+ 		|| undefined !== this.SpaceRedistribution
+ 		|| undefined !== this.ComposerWidthAdjustment
++		|| undefined !== this.BalanceLines
+ 		|| true !== (bIsSingleLvlPresetJSON || this.Ind.Is_Empty())
+ 		|| undefined !== this.Jc
+ 		|| undefined !== this.KeepLines
+@@ -17704,6 +17728,8 @@
+ 		ParaPr.SpaceRedistribution = this.SpaceRedistribution;
+ 	if (this.ComposerWidthAdjustment !== PrChange.ComposerWidthAdjustment)
+ 		ParaPr.ComposerWidthAdjustment = this.ComposerWidthAdjustment;
++	if (this.BalanceLines !== PrChange.BalanceLines)
++		ParaPr.BalanceLines = this.BalanceLines;
+ 
+ 	ParaPr.Ind = this.Ind.Get_Diff(PrChange.Ind);
+ 
+--- a/word/Editor/Serialize2.js
++++ b/word/Editor/Serialize2.js
+@@ -249,6 +249,7 @@
+ 	OpticalIntensity: 54,
+ 	SpaceRedistribution: 55,
+ 	ComposerWidthAdjustment: 56,
++	BalanceLines: 57,
+     contextualSpacing:0,
+     Ind:1,
+     Ind_Left:2,
+@@ -2499,6 +2500,12 @@
+ 			this.memory.WriteByte(c_oSerPropLenType.Byte);
+ 			this.memory.WriteByte(pPr.ComposerWidthAdjustment);
+ 		}
++		if(AscWord.BalanceLines.decode(pPr.BalanceLines))
++		{
++			this.memory.WriteByte(c_oSerProp_pPrType.BalanceLines);
++			this.memory.WriteByte(c_oSerPropLenType.Long);
++			this.memory.WriteLong(pPr.BalanceLines);
++		}
+ 		if(undefined !== pPr.SpaceRedistribution)
+ 		{
+ 			this.memory.WriteByte(c_oSerProp_pPrType.SpaceRedistribution);
+@@ -9415,6 +9422,10 @@
+ 				break;
+ 			case c_oSerProp_pPrType.ComposerWidthAdjustment:
+ 				pPr.ComposerWidthAdjustment = this.stream.GetUChar();
++				break;
++			case c_oSerProp_pPrType.BalanceLines:
++				var balance = this.stream.GetLong();
++				if (AscWord.BalanceLines.decode(balance)) pPr.BalanceLines = balance;
+ 				break;
+ 			case c_oSerProp_pPrType.SpaceRedistribution:
+ 				pPr.SpaceRedistribution = this.stream.GetLong();
+--- a/word/fromToJSON.js
++++ b/word/fromToJSON.js
+@@ -16577,6 +16577,8 @@
+ 				oResult["spaceRedistribution"] = this.SpaceRedistribution;
+ 			if (this.ComposerWidthAdjustment != null)
+ 				oResult["composerWidthAdjustment"] = this.ComposerWidthAdjustment;
++			if (AscWord.BalanceLines.decode(this.BalanceLines))
++				oResult["balanceLines"] = this.BalanceLines;
+ 			if (this.FramePr != null)
+ 				oResult["framePr"] = WriterToJSON.prototype.SerFramePr(this.FramePr);
+ 
+@@ -16768,6 +16770,8 @@
+ 				this.SpaceRedistribution = oParsedJson["spaceRedistribution"];
+ 			if (Number.isInteger(oParsedJson["composerWidthAdjustment"]) && oParsedJson["composerWidthAdjustment"] >= 2 && oParsedJson["composerWidthAdjustment"] <= 9)
+ 				this.ComposerWidthAdjustment = oParsedJson["composerWidthAdjustment"];
++			if (AscWord.BalanceLines.decode(oParsedJson["balanceLines"]))
++				this.BalanceLines = oParsedJson["balanceLines"];
+ 			if (oParsedJson["framePr"] != null)
+ 				this.FramePr = ReaderFromJSON.prototype.FramePrFromJSON(oParsedJson["framePr"]);
+ 
+--- a/word/Editor/Run.js
++++ b/word/Editor/Run.js
+@@ -3851,7 +3851,10 @@
+ 
+ 			// Проверяем, не нужно ли добавить нумерацию к данному элементу
+             if (true === this.RecalcInfo.NumberingAdd && true === Item.CanAddNumbering())
++            {
+                 X = this.private_RecalculateNumbering(PRS, Item, ParaPr, X);
++                composerLine = PRS.ComposerLine;
++            }
+ 
+             switch (ItemType)
+             {
+@@ -5454,6 +5457,7 @@
+     this.RecalcInfo.NumberingAdd  = false;
+     this.RecalcInfo.NumberingUse  = true;
+     this.RecalcInfo.NumberingItem = PRS.Paragraph.Numbering;
++    AscWord.ParagraphComposer.numbering(PRS.Paragraph, PRS, ParaPr, X - _X);
+ 
+     return X;
+ };

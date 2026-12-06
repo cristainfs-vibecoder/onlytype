@@ -8,16 +8,126 @@
     var opticalMeasurer = null;
     var zeroOptical={left:0,right:0,inkLeft:0,inkRight:0};
     var styleFields = ['ParagraphComposer','OpticalMarginAlignment'];
-    var valueFields = {LastLineAdjustment:null,OpticalIntensity:40803,SpaceRedistribution:21,ComposerWidthAdjustment:9};
+    var valueFields = {BalanceLines:null,LastLineAdjustment:null,OpticalIntensity:40803,SpaceRedistribution:21,ComposerWidthAdjustment:9};
     var allStyleFields = styleFields.concat(Object.keys(valueFields));
     function usesValue(field) { return Object.prototype.hasOwnProperty.call(valueFields,field); }
     function validStyleValue(field, value) {
+        if (field === 'BalanceLines') return !!decodeBalance(value);
         if (field === 'ComposerWidthAdjustment') return Number.isInteger(value) && value>=2 && value<=9;
         if (field === 'LastLineAdjustment') return !!(AscWord.LastLineAdjustment && AscWord.LastLineAdjustment.decode(value));
         return usesValue(field) ? Number.isInteger(value) && value>=0 && value<=valueFields[field] : typeof value === 'boolean';
     }
     var enabledProfile = {enabled:true}, disabledProfile = {enabled:false};
     var widthStep = 0.005, widthCap = 0.02, widthPenalty = 0.10;
+
+    function decodeBalance(value) {
+        if (!Number.isSafeInteger(value) || value<100000 || value>=120000) return null;
+        var enabled=Math.floor(value/10000)%10,shape=Math.floor(value/1000)%10;
+        var avoid=Math.floor(value/100)%10,maxLines=value%100;
+        if (enabled>1 || shape>2 || avoid>1 || maxLines<2 || maxLines>10) return null;
+        return {enabled:!!enabled,shape:shape,avoidShort:!!avoid,maxLines:maxLines};
+    }
+    function encodeBalance(profile) {
+        if (!profile || typeof profile.enabled!=='boolean' || typeof profile.avoidShort!=='boolean'
+            || !Number.isInteger(profile.shape) || profile.shape<0 || profile.shape>2
+            || !Number.isInteger(profile.maxLines) || profile.maxLines<2 || profile.maxLines>10) return null;
+        return 100000+Number(profile.enabled)*10000+profile.shape*1000+Number(profile.avoidShort)*100+profile.maxLines;
+    }
+    function balanceProfile(pr) {
+        var profile=decodeBalance(pr.BalanceLines);
+        return profile && profile.enabled && Number.isInteger(pr.OutlineLvl) && pr.OutlineLvl>=0 && pr.OutlineLvl<=8
+            && (pr.Jc===AscCommon.align_Left || pr.Jc===AscCommon.align_Center || pr.Jc===AscCommon.align_Right) ? profile : null;
+    }
+    function lineBreak(item) {
+        return typeof para_NewLine!=='undefined' && item.Type===para_NewLine && item.IsLineBreak && item.IsLineBreak();
+    }
+    var shortWords=new Set('a o e é as os ao à às de da do das dos em no na nos nas um uma por para com que se ou nem art. n.º nº § r$'.split(' '));
+    function shortBreak(before,after) {
+        return shortWords.has(before.toLowerCase()) || /^\d+(?:[.,]\d+)*$/.test(before) && /^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(after);
+    }
+    // Fixed-line-count DAG. All lines pay for slack, including the final one.
+    // Shape is a width target; equal-cost paths prefer a longer
+    // first line. Neither shape nor lexical penalties can add/remove a line.
+    function solveBalance(input,profile) {
+        if (!profile || !profile.enabled) return null;
+        var points=input.points.filter(function(p){return !p.hyphen;});
+        input=Object.assign({},input,{points:points,hyphenLimit:0});
+        var baseline=greedy(input),n=baseline && baseline.lines.length,count=points.length;
+        if (!n || n<2 || n>profile.maxLines || !(input.firstWidth>0) || !(input.width>0)) return null;
+        var states=Array(count),next;
+        states[0]={cost:0,first:0,previous:null,line:null};
+        for (var line=0;line<n;++line) {
+            next=Array(count);
+            var capacity=line===0 ? input.firstWidth : input.width;
+            for (var a=0;a<count-1;++a) {
+                var previous=states[a];if (!previous) continue;
+                for (var b=line===n-1 ? count-1 : a+1;b<count;++b) {
+                    var last=b===count-1;
+                    if (last !== (line===n-1) || count-1-b<n-line-1) continue;
+                    var m=input.measure(points[a].offset,points[b].offset);
+                    if (!m) continue;
+                    if (m.width>capacity+.001) {
+                        if (m.minimumWidth!==undefined && m.minimumWidth>capacity+.001) break;
+                        continue;
+                    }
+                    // Shape moves one target: a shorter first line (1) or
+                    // shorter following lines (2). Missing a target costs both ways.
+                    var target=profile.shape===1 && line===0 || profile.shape===2 && line>0 ? .82 : 1;
+                    var miss=target-m.width/capacity,cost=previous.cost+miss*miss;
+                    if (!last && profile.avoidShort && points[b].short) cost+=.15;
+                    var first=line===0 ? m.width/capacity : previous.first,old=next[b];
+                    if (!old || cost<old.cost-1e-12 || Math.abs(cost-old.cost)<=1e-12 && first>old.first) {
+                        next[b]={cost:cost,first:first,previous:previous,line:{from:points[a].offset,to:points[b].offset,width:m.width,hyphen:false,last:last}};
+                    }
+                }
+            }
+            states=next;
+        }
+        var best=states[count-1];if (!best) return null;
+        var lines=[],cost=best.cost;
+        while (best.line) {lines.push(best.line);best=best.previous;}
+        return {lines:lines.reverse(),cost:cost};
+    }
+    function balanceSegments(input,profile,model) {
+        var points=input.points,lines=[],cost=0,start=0,changed=false;
+        // Lexical information is derived once per measured paragraph, never
+        // inside the graph's edge loop. Native positions still own the text.
+        function text(a,b) {
+            var result='';for (var i=a;i<b;++i) {
+                if (!model.units[i].item.GetCodePoint) return '';
+                result+=String.fromCodePoint(model.units[i].item.GetCodePoint());
+            }
+            return result;
+        }
+        if (profile.avoidShort) points.forEach(function(point) {
+            var to=point.offset,from=to,after=to;
+            while (from>0 && model.units[from-1].space) --from;
+            var end=from;
+            while (from>0 && !model.units[from-1].space) --from;
+            while (after<model.units.length && !model.units[after].space) ++after;
+            point.short=shortBreak(text(from,end),text(to,after));
+        });
+        for (var end=1;end<points.length;++end) {
+            if (!points[end].forced && end!==points.length-1) continue;
+            var part=Object.assign({},input,{points:points.slice(start,end+1),firstWidth:start===0 ? input.firstWidth : input.width});
+            var plan=solveBalance(part,profile);
+            if (plan) changed=true;
+            else {
+                // Leave an out-of-limit segment entirely native, including its
+                // hyphenation. Its actual line count is recorded by endRange.
+                lines.push({from:points[start].offset,to:points[end].offset,native:true,manual:!!points[end].forced,last:end===points.length-1 && !points[end].forced});
+                start=end;continue;
+            }
+            plan.lines.forEach(function(line,index) {
+                line.last=end===points.length-1 && !points[end].forced && index===plan.lines.length-1;
+                if (points[end].forced && index===plan.lines.length-1) line.manual=true;
+                lines.push(line);
+            });
+            cost+=plan.cost;start=end;
+        }
+        if (points[points.length-1].forced) lines.push({from:model.units.length,to:model.units.length,width:0,hyphen:false,last:true});
+        return changed ? {lines:lines,cost:cost} : null;
+    }
 
     function scaleWidthForEdge(width, capacity, spaces, last, limit = widthCap) {
         if (!(width > 0)) return 1;
@@ -248,13 +358,14 @@
         var state = documentState(doc);
         state.reasons[key] = (state.reasons[key] || 0) + 1;
     }
-    function eligible(paragraph, pr, profile, optical, nativeLayout) {
+    function eligible(paragraph, pr, profile, optical, nativeLayout, balance) {
+        if (balance === undefined) balance = balanceProfile(pr);
         var doc = paragraph.GetLogicDocument();
-        if (!doc || (!(profile ? profile.enabled : pr.ParagraphComposer===true) && !(optical ? optical.enabled : opticalIntensity(pr))) || paragraph.Parent !== doc
+        if (!doc || (!balance && !(profile ? profile.enabled : pr.ParagraphComposer===true) && !(optical ? optical.enabled : opticalIntensity(pr))) || paragraph.Parent !== doc
             || paragraph.GetTopDocumentContent() !== doc || paragraph.IsTableCellContent()
             || !paragraph.Is_Inline() || paragraph.Get_SectionPr()
-            || pr.Bidi || (pr.Jc !== AscCommon.align_Left && pr.Jc !== AscCommon.align_Justify)
-            || pr.NumPr || paragraph.Get_FramePr && paragraph.Get_FramePr()) return false;
+            || pr.Bidi || (!balance && pr.Jc !== AscCommon.align_Left && pr.Jc !== AscCommon.align_Justify)
+            || (!balance && pr.NumPr) || paragraph.Get_FramePr && paragraph.Get_FramePr()) return false;
         var section = paragraph.Get_SectPr();
         if (!section || section.GetColumnCount() !== 1 || section.GetGutter() !== 0) return false;
         // A wrapping anchor elsewhere can affect this paragraph. Until variable
@@ -285,7 +396,7 @@
     function endnoteReference(item) {
         return AscWord.CRunEndnoteReference && item instanceof AscWord.CRunEndnoteReference;
     }
-    function collect(paragraph, wrap, optical, intensity, preserved, adjustWidth) {
+    function collect(paragraph, wrap, optical, intensity, preserved, adjustWidth, balance) {
         // One native paragraph end leaves exactly units.length + 1 metrics.
         // Fixed numeric storage avoids growing and copying four JS arrays.
         var capacity=0,runs=[];
@@ -325,8 +436,8 @@
             for (var i = 0; i < run.Content.length; ++i) {
                 var item = run.Content[i];
                 if (item.Type === para_End) { endUnit = {item:item, run:run, runIndex:entry.index, runPath:entry.path, index:i}; continue; }
-                var reference=endnoteReference(item);
-                if (endUnit || item.Type !== para_Text && item.Type !== para_Space && !reference) return null;
+                var reference=endnoteReference(item),manual=balance && lineBreak(item);
+                if (endUnit || item.Type !== para_Text && item.Type !== para_Space && !reference && !manual) return null;
                 if (item.Type === para_Text) {
                     if (item.getBidiType() & AscBidi.FLAG.RTL) return null;
                     if (preserved && (item.IsTemporary() || item.IsTemporaryHyphenAfter()))
@@ -340,13 +451,13 @@
                     // or balanced CJK spaces. Keep those contexts unchanged.
                     if (!Number.isFinite(item.WidthOrigin) || Math.abs(item.GetWidth()-item.WidthOrigin/AscWord.TEXTWIDTH_DIVIDER)>1e-9) condensable=false;
                 }
-                var unit = {item:item, run:run, runIndex:entry.index, runPath:entry.path, index:i, space:item.Type === para_Space, hint:textPr.RFonts.Hint, format:format};
+                var unit = {item:item, run:run, runIndex:entry.index, runPath:entry.path, index:i, space:item.Type === para_Space || !!manual, manual:!!manual, hint:textPr.RFonts.Hint, format:format};
                 if (reference) {unit.referenceWidth=item.GetWidth();unit.offset=units.length;references.push(unit);referenceRuns.add(run);}
                 units.push(unit);
-                if (authorText!==null) authorText=item.GetCodePoint ? authorText+String.fromCodePoint(item.GetCodePoint()) : null;
+                if (authorText!==null) authorText=manual ? authorText+'\n' : item.GetCodePoint ? authorText+String.fromCodePoint(item.GetCodePoint()) : null;
                 textOffsets[units.length]=authorText===null ? 0 : authorText.length;
-                prefix[units.length]=prefix[units.length-1]+item.GetWidth();
-                spaces[units.length]=spaces[units.length-1]+(unit.space?item.GetWidth():0);
+                prefix[units.length]=prefix[units.length-1]+(manual ? 0 : item.GetWidth());
+                spaces[units.length]=spaces[units.length-1]+(unit.space && !manual?item.GetWidth():0);
             }
         }
         if (!endUnit || !units.length) return null;
@@ -363,17 +474,18 @@
         var hyphens = new Map();
         for (var at = 1; at < units.length; ++at) {
             var left = units[at-1], right = units[at];
+            if (left.manual) { points.push({offset:at,hyphen:false,forced:true});continue; }
             if (right.space) continue;
             if (endnoteReference(right.item)) continue;
             if (right.item.IsCombiningMark && right.item.IsCombiningMark()) continue;
             var previous = at-1;
-            while (previous >= 0 && units[previous].space) --previous;
-            var ordinary = (left.space && previous >= 0 && units[previous].item.CanBeAtEndOfLine() && right.item.CanBeAtBeginOfLine())
+            while (previous >= 0 && units[previous].space && !units[previous].manual) --previous;
+            var ordinary = (left.space && previous >= 0 && !units[previous].manual && units[previous].item.CanBeAtEndOfLine() && right.item.CanBeAtBeginOfLine())
                 || (!left.space && left.item.IsSpaceAfter(left.hint) && right.item.CanBeAtBeginOfLine())
                 || (!left.space && right.item.IsSpaceBefore(right.hint)
                     && left.item.CanBeAtEndOfLine() && right.item.CanBeAtBeginOfLine());
             if (ordinary) points.push({offset:at, hyphen:false});
-            else if (wrap.isAutoHyphenation() && left.item.isHyphenAfter()
+            else if (!balance && wrap.isAutoHyphenation() && left.item.isHyphenAfter()
                 && !right.item.IsLigatureContinue() && left.item.CanBeAtEndOfLine() && right.item.CanBeAtBeginOfLine()) {
                 // Native getAutoHyphenWidth depends only on the compiled run
                 // font/size once these text/hyphen guards have succeeded.
@@ -389,7 +501,7 @@
                 points.push({offset:at, hyphen:true});
             }
         }
-        points.push({offset:units.length, hyphen:false});
+        points.push({offset:units.length, hyphen:false,forced:!!units[units.length-1].manual});
         function shapedWidth(from,to,borders) {
             if (from === to) return 0;
             var first=units[from],last=to===units.length ? endUnit : units[to],key=null;
@@ -470,15 +582,15 @@
         values[at++]=model.units.length;
         for (var i=0;i<model.units.length;++i) {
             var unit=model.units[i];
-            if (unit.format===null || !unit.item.GetCodePoint) return null;
+            if (unit.format===null || !unit.manual && !unit.item.GetCodePoint) return null;
             // Format IDs are bounded to 0..4095. Pack the two small native
             // integers and space/nested flags exactly (well below 2^53), leaving
             // more of the same one-MiB budget for the pre-edit/Undo pair.
-            values[at++]=unit.item.GetCodePoint()*16384+unit.format*4+(unit.space?2:0)+(unit.runPath?1:0);
+            values[at++]=(unit.manual ? 10 : unit.item.GetCodePoint())*16384+unit.format*4+(unit.space?2:0)+(unit.runPath?1:0);
             values[at++]=model.prefix[i+1];values[at++]=model.spaces[i+1];
         }
         values[at++]=model.points.length;
-        model.points.forEach(function(p){values[at++]=p.offset;values[at++]=p.hyphen?1:0;values[at++]=model.opticalLeft[p.offset];values[at++]=model.opticalRight[p.offset];});
+        model.points.forEach(function(p){values[at++]=p.offset;values[at++]=p.forced?2:p.hyphen?1:0;values[at++]=model.opticalLeft[p.offset];values[at++]=model.opticalRight[p.offset];});
         [model.hyphens,model.prefixAdjust,model.suffixAdjust].forEach(function(map){
             values[at++]=map.size;map.forEach(function(value,key){values[at++]=key;values[at++]=value;});
         });
@@ -497,10 +609,11 @@
     function active(paragraph) {
         var pr = paragraph.Get_CompiledPr2(false).ParaPr;
         if (!eligible(paragraph,pr)) return false;
+        var balance=balanceProfile(pr);
         return visitRuns(paragraph.Content,function(run) {
             for (var k = 0; k < run.Content.length; ++k) {
                 var type = run.Content[k].Type;
-                if (type !== para_Text && type !== para_Space && type !== para_End && !endnoteReference(run.Content[k])) return false;
+                if (type !== para_Text && type !== para_Space && type !== para_End && !endnoteReference(run.Content[k]) && !(balance && lineBreak(run.Content[k]))) return false;
             }
         });
     }
@@ -523,22 +636,38 @@
     }
     function hasPlan(paragraph) {
         var state=paragraphs.get(paragraph);
-        return !!(state && state.profile.enabled && state.plan && !state.measuringReferences);
+        return !!(state && (state.balance || state.profile.enabled) && state.plan && !state.measuringReferences);
     }
-    function beginRange(paragraph, wrap, pr) {
+    function balanceFallback(paragraph,wrap,pr,key,numberingWidth) {
+        beginRange(paragraph,wrap,pr,true);
+        var state=paragraphs.get(paragraph);
+        if (!state) {state={profile:disabledProfile,optical:disabledProfile,plan:null};paragraphs.set(paragraph,state);}
+        state.balanceFallbackKey=key;state.numberingWidth=numberingWidth;
+    }
+    function beginRange(paragraph, wrap, pr, skipBalance, numberingWidth) {
         wrap.ComposerLine = null;
         var doc=paragraph.GetLogicDocument();
         if (!doc) return;
         var config=configuration(pr),profile=config.composer,optical=config.optical;
-        if (!eligible(paragraph,pr,profile,optical)) { paragraphs.delete(paragraph); return; }
+        var balance=skipBalance ? null : balanceProfile(pr);
+        if (balance) { optical=disabledProfile;config.redistribution=0;config.widthAdjustment=0; }
+        if (!eligible(paragraph,pr,profile,optical,false,balance)) { paragraphs.delete(paragraph); return; }
         var state=paragraphs.get(paragraph);
         if (state && state.measuringReferences) return;
         var width = wrap.XLimit - wrap.XStart - pr.Ind.Left - pr.Ind.Right;
         var firstWidth = width - pr.Ind.FirstLine;
+        if (balance && pr.NumPr) {
+            // The first run supplies the freshly measured marker AND suffix.
+            // Never plan from paragraph.Numbering left over from an older pass.
+            if (wrap.Line===0 && numberingWidth===undefined) return;
+            if (numberingWidth===undefined) numberingWidth=state && state.numberingWidth;
+            if (!Number.isFinite(numberingWidth) || numberingWidth<0) return;
+            firstWidth-=numberingWidth;
+        }
         var pageWidth=optical.enabled ? paragraph.Get_SectPr().GetPageWidth() : 0;
         var leftFirst=Math.max(0,wrap.XStart+pr.Ind.Left+pr.Ind.FirstLine),leftLater=Math.max(0,wrap.XStart+pr.Ind.Left);
         var rightLimit=Math.max(0,pageWidth-wrap.XLimit+pr.Ind.Right);
-        var condensed=!!(wrap.IsCondensedSpaces && wrap.IsCondensedSpaces()
+        var condensed=!balance && !!(wrap.IsCondensedSpaces && wrap.IsCondensedSpaces()
             && !(paragraph.IsBalanceSingleByteDoubleByteWidth && paragraph.IsBalanceSingleByteDoubleByteWidth()));
         var optics=config.redistribution ? window.AscWord.ParagraphOptical : null;
         var integrated=!!optics;
@@ -546,10 +675,12 @@
         var originY=wrap.Line===0 ? wrap.Y : state && state.originY;
         var yLimit=wrap.Line===0 ? wrap.YLimit : state && state.yLimit;
         var key = [width,firstWidth,pr.Jc,wrap.autoHyphenation,wrap.autoHyphenLimit,wrap.hyphenationZone,wrap.XStart,wrap.XLimit,profile.enabled,config.intensity,config.redistribution,pageWidth,condensed,config.widthAdjustment].join(':');
+        if (balance) key+=':balance:'+pr.BalanceLines;
         if (integrated) key+=':optical-v1:'+[
             pr.Spacing && pr.Spacing.LineRule,pr.Spacing && pr.Spacing.Line,
             pr.Ind.Left,pr.Ind.Right,pr.Ind.FirstLine,
             originX,originY,yLimit].join(':');
+        if (balance && state && state.balanceFallbackKey===key) return balanceFallback(paragraph,wrap,pr,key,numberingWidth);
         if (state && state.key === key && state.profile === profile && state.optical === optical) {
             documentState(doc).hits++;
         } else {
@@ -558,8 +689,8 @@
             // shaping, hyphens or space widths on the pages already laid out.
             var preserved = wrap.Line > 0 ? {text:[], spaces:[]} : null;
             try {
-                var model = collect(paragraph,wrap,optical.enabled,config.intensity,preserved,config.widthAdjustment);
-                state = {key:key, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit,originY:originY,yLimit:yLimit};
+                var model = collect(paragraph,wrap,optical.enabled,config.intensity,preserved,config.widthAdjustment,balance);
+                state = {key:key, balance:balance, lineMap:[0], numberingWidth:numberingWidth, profile:profile, optical:optical, model:model, plan:null,leftFirst:leftFirst,leftLater:leftLater,rightLimit:rightLimit,originY:originY,yLimit:yLimit};
                 paragraphs.set(paragraph,state);
                 if (!model) { reason(doc,'unsupported-content'); return; }
                 var allowCondense=condensed && model.condensable;
@@ -612,6 +743,7 @@
                     measure:function(from,to) {
                         counters.measurements++;
                         var natural=endPrefix[to]-model.prefix[from];
+                        if (balance) natural=Math.max(0,natural);
                         if (isHyphen[from] && isHyphen[to] && model.wordStart[from]===model.wordStart[to-1]) {
                             var pair=from+':'+to;
                             natural=exact.has(pair)?exact.get(pair):natural+startAdjust[from]+endAdjust[to];
@@ -676,7 +808,8 @@
                 // refinement records a new exact edge, so this process is finite.
                 var refined;
                 do {
-                    state.plan = profile.enabled ? solve(input) : greedy(input); documentState(doc).plans++;
+                    state.plan = balance ? balanceSegments(input,balance,model) : profile.enabled ? solve(input) : greedy(input); documentState(doc).plans++;
+                    if (balance && !state.plan) return balanceFallback(paragraph,wrap,pr,key,numberingWidth);
                     if (state.plan && profile.enabled && integrated)
                         state.plan=optics.select(input,model,paragraph,state.plan,solve,config.redistribution);
                     refined = false;
@@ -729,12 +862,14 @@
             }
         }
         if (!state.plan || wrap.RangesCount !== 0 || wrap.Range !== 0) return;
-        var line = state.plan.lines[wrap.Line];
-        if (!line || Math.abs((wrap.XEnd-wrap.X)-(wrap.Line === 0 ? firstWidth : width)) > 0.02) {
+        if (balance && wrap.Line===0) state.lineMap=[0];
+        var line = state.plan.lines[balance ? state.lineMap[wrap.Line] : wrap.Line];
+        if (line && line.native) return;
+        if (!line || Math.abs((wrap.XEnd-wrap.X)-(wrap.Line === 0 ? firstWidth+(numberingWidth||0) : width)) > 0.02) {
             reason(doc,'variable-range'); return;
         }
         wrap.ComposerLine = {line:line, model:state.model, state:state,
-            endItem:line.last ? null : state.model.units[line.to].item};
+            endItem:line.last || line.manual ? null : state.model.units[line.to].item};
     }
     function restartPage(paragraph,page) {
         var state=paragraphs.get(paragraph);
@@ -748,6 +883,13 @@
         if (!current) {
             var pending=paragraphs.get(paragraph);
             if (pending && pending.measuringReferences && wrap.End) {pending.rewindReferences=true;return false;}
+            if (pending && pending.balance && pending.plan) {
+                var index=pending.lineMap[wrap.Line],native=pending.plan.lines[index];
+                if (native && native.native) {
+                    var consumed=native.manual && consumedBreak(pending.model,native,wrap);
+                    pending.lineMap[wrap.Line+1]=index+(consumed ? 1 : 0);
+                }
+            }
             return true;
         }
         var line = current.line, model = current.model;
@@ -766,7 +908,8 @@
             if (wrap.End) {current.state.rewindReferences=true;return false;}
             return true;
         }
-        var matched = line.last ? wrap.End === true : wrap.LineBreakPos.IsEqual(position(expected));
+        var matched = line.last ? wrap.End === true : !line.manual && wrap.LineBreakPos.IsEqual(position(expected));
+        if (line.manual) matched=consumedBreak(model,line,wrap);
         if (matched && line.last) {
             var run=expected.run,localLine=wrap.Line-run.StartLine;
             var localRange=localLine===0 ? wrap.Range-run.StartRange : wrap.Range;
@@ -802,8 +945,13 @@
         }
         if (line.widthScale && line.widthScale !== 1)
             paragraph.Lines[wrap.Line].Ranges[wrap.Range].ComposerWidthScale = line.widthScale;
+        if (current.state.balance) current.state.lineMap[wrap.Line+1]=current.state.lineMap[wrap.Line]+1;
         documentState(paragraph.GetLogicDocument()).composed++;
         return true;
+    }
+    function consumedBreak(model,line,wrap) {
+        var boundary=model.units[line.to-1],local=wrap.Line-boundary.run.StartLine;
+        return wrap.BreakLine===true && boundary.run.protected_GetRangeEndPos(local,local===0 ? wrap.Range-boundary.run.StartRange : wrap.Range)===boundary.index+1;
     }
     function opticalEdges(paragraph,line,range) {
         var state=paragraphs.get(paragraph),selected=state && state.optical.enabled && state.plan && range===0 && state.plan.lines[line];
@@ -955,11 +1103,14 @@
         });
         return {lines:lines,cost:cost};
     }
+    window.AscWord.BalanceLines = {decode:decodeBalance,encode:encodeBalance};
     window.AscWord.OpticalMarginAlignment = {measure:opticalMeasure};
     // The pure solve/greedy/fitWidth entry points are also unit-test hooks.
-    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return allStyleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, redistribution:redistribution, fitWidth:scaleWidthForEdge, solve:solve,greedy:greedy,opticalEdges:opticalEdges,
+    window.AscWord.ParagraphComposer = {decode:decode, prepare:prepare, restore:restore, compatible:function(doc,field){return allStyleFields.indexOf(field)>=0 && !readProfile(doc,field).unsupported;}, configuration:configuration, redistribution:redistribution, fitWidth:scaleWidthForEdge, solve:solve,greedy:greedy,solveBalance:solveBalance,opticalEdges:opticalEdges,
         sync:sync, clearMeasures:clearMeasures, checkMeasures:checkMeasures, eligible:eligible, active:active, canRecalculateSinglePage:canRecalculateSinglePage, hasPlan:hasPlan, invalidate:invalidate, beginRange:beginRange, endRange:endRange, restartPage:restartPage,
-        fontEpoch:fontEpoch,
+        fontEpoch:fontEpoch, numbering:function(paragraph,wrap,pr,width){
+            if (wrap.Line===0 && pr.NumPr && balanceProfile(pr)) beginRange(paragraph,wrap,pr,false,width);
+        },
         // Read-only diagnostics for layout/performance tests.
         stats:function(doc){ var s=documentState(doc); return {plans:s.plans,hits:s.hits,composed:s.composed,
             shapes:s.shapes,shapeChars:s.shapeChars,shapeHits:s.shapeHits,planHits:s.planHits,measurements:s.measurements,opticalMeasurements:s.opticalMeasurements,points:s.points,
