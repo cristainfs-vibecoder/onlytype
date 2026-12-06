@@ -76,7 +76,8 @@ test('origin steppers keep the value, arrows and inheritance trigger in separate
     const html = render(presentation, 12.5);
     assert.match(html, /class="sd-origin-field-label"[^>]*tabindex="0"/);
     assert.ok(html.includes(origin + ' · 12,5 pt'));
-    assert.match(html, /<input[^>]*hidden=""[^>]*aria-valuetext="[^"]+12,5 pt"[^>]*aria-label="Tamanho"/);
+    assert.match(html, /aria-description="[^"]+ · 12,5 pt"/);
+    assert.match(html, /<input[^>]*hidden=""[^>]*aria-label="Tamanho"/);
     assert.doesNotMatch(html, /<span aria-hidden="true">pt<\/span>/);
     const buttons = [...html.matchAll(/<button\b[^>]*>/g)].map(match => match[0]);
     assert.equal(buttons.length, 3);
