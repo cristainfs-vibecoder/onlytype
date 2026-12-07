@@ -371,8 +371,18 @@
         // A wrapping anchor elsewhere can affect this paragraph. Until variable
         // bands are supported, retain the native layout for such documents.
         var drawings = doc.DrawingObjects && doc.DrawingObjects.drawingObjects;
-        if (!nativeLayout && drawings && drawings.some(function(d){ return d.Use_TextWrap && d.Use_TextWrap(); })) return false;
+        if (!nativeLayout && drawings && drawings.some(function(d){ return wrapsBody(doc,d); })) return false;
         return true;
+    }
+    // A header/footer object whose wrap band stays outside the page's body
+    // frame (such as a logo above the top margin) never yields body ranges.
+    function wrapsBody(doc, drawing) {
+        if (!drawing.Use_TextWrap || !drawing.Use_TextWrap()) return false;
+        if (!drawing.isHdrFtrChild || !drawing.isHdrFtrChild(false)) return true;
+        var bounds=drawing.GraphicObj && drawing.GraphicObj.bounds,distance=drawing.Distance || {};
+        var frame=Number.isInteger(drawing.PageNum) && doc.GetPageContentFrame && doc.GetPageContentFrame(drawing.PageNum);
+        if (!bounds || !frame || ![bounds.t,bounds.b,frame.Y,frame.YLimit].every(Number.isFinite)) return true;
+        return bounds.b+(distance.B||0)>frame.Y && bounds.t-(distance.T||0)<frame.YLimit;
     }
     function invalidate(paragraph) { var had = paragraphs.has(paragraph); paragraphs.delete(paragraph); return had; }
     function position(unit) {
