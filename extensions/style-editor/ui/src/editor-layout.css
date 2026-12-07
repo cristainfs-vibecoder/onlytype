@@ -1,7 +1,7 @@
 /* Approved Figma editorial window. Layout only; document rendering stays native. */
 .sd-dialog.document-dialog.sd-editorial {
   --sd-wide:var(--editorial-select-width); --inspector-field-width:var(--editorial-select-width); --inspector-compact-field-width:var(--editorial-select-width);
-  --inspector-stepper-width:96px; --sd-nav:208px; --sd-preview-column:400px;
+  --inspector-stepper-width:96px; --sd-nav:208px; --sd-form-width:704px;
   display:grid; grid-template-rows:80px minmax(0,1fr) 64px; width:100%; height:100dvh;
   max-width:none; max-height:none; min-width:0; margin:0; padding:0; inset:auto;
   overflow:hidden; transform:none; border:0; box-shadow:inset 0 0 0 1px var(--ui-border); border-radius:var(--radius-medium);
@@ -20,7 +20,7 @@
 .sd-dialog.sd-editorial .sd-navigation>button[aria-selected=true]::after { content:''; position:absolute; right:6px; width:3px; height:14px; background:var(--ui-accent); }
 .sd-dialog.sd-editorial .sd-navigation>button:disabled { opacity:var(--disabled-opacity); cursor:default; }
 .sd-dialog.sd-editorial .sd-navigation>button:focus-visible { outline:var(--focus-ring); outline-offset:-2px; }
-.sd-dialog.sd-editorial .sd-workspace { display:grid; grid-template-columns:minmax(0,1fr) var(--sd-preview-column); min-width:0; min-height:0; }
+.sd-dialog.sd-editorial .sd-workspace { display:grid; grid-template-columns:var(--sd-form-width) minmax(0,1fr); min-width:0; min-height:0; }
 .sd-dialog.sd-editorial .sd-form-column { display:grid; grid-template-rows:32px minmax(0,1fr) 112px; min-width:0; min-height:0; padding:16px 40px; }
 .sd-dialog.sd-editorial .sd-page-title { margin:0; padding:0 16px; font-size:14px; line-height:20px; font-weight:600; }
 .sd-dialog.sd-editorial .sd-form-column>.sd-panel { padding:0 0 24px; overflow:auto; min-height:0; min-width:0; scrollbar-width:thin; overscroll-behavior:contain; }
@@ -98,16 +98,13 @@
 .sd-dialog.sd-editorial .sd-catalog-search { flex-direction:row-reverse; }
 .sd-dialog.sd-editorial .sd-catalog-search .sd-catalog-trigger { flex:0 0 28px; width:28px; }
 .sd-dialog.sd-editorial .sd-catalog-search .sd-catalog-input { min-width:0; padding-left:0; }
-@media(max-width:1200px) {
-  .sd-dialog.document-dialog.sd-editorial { --sd-nav:184px; --sd-preview-column:320px; }
-  .sd-dialog.sd-editorial .sd-form-column { padding-inline:24px; }
-  .sd-dialog.sd-editorial :is(.property-row,.property-row--stacked,.toggle-row) { grid-template-columns:minmax(0,1fr) minmax(var(--editorial-select-width),1fr); }
-  .sd-dialog.sd-editorial .sd-preview-column { padding-inline:16px; }
+@media(max-width:1191px) {
+  .sd-dialog.sd-editorial .sd-workspace { grid-template-columns:minmax(0,1fr); }
+  .sd-dialog.sd-editorial .sd-preview-column { display:none; }
 }
-@media(max-width:900px) {
-  .sd-dialog.document-dialog.sd-editorial { --sd-nav:156px; --sd-preview-column:256px; }
+@media(max-width:911px) {
+  .sd-dialog.document-dialog.sd-editorial { --sd-nav:156px; }
   .sd-dialog.sd-editorial .sd-form-column { padding-inline:16px; }
-  .sd-dialog.sd-editorial .sd-preview-column { padding-inline:12px; }
   .sd-dialog.sd-editorial .sd-navigation>button { padding-left:16px; font-size:12px; }
   .sd-dialog.sd-editorial .sd-form-column :is(.property-row,.property-row--stacked,.toggle-row) { grid-template-columns:minmax(56px,1fr) var(--editorial-select-width); gap:8px; }
   .sd-dialog.sd-editorial .property-row-label { font-size:12px; }

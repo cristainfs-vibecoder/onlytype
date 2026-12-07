@@ -1,21 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WINDOW_STATE_KEY, readWindowState, writeWindowState, clampWindowPosition, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from '../extensions/style-editor/ui/src/native-window-state.js';
+import { WINDOW_STATE_KEY, readWindowState, saveWindowState, clampWindowPosition, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from '../extensions/style-editor/ui/src/native-window-state.js';
+
+test('window state defaults and legacy positions normalize to collapsed and wide only', () => {
+  for (const [state, expected] of [
+    [{}, { collapsed: false, wide: true }],
+    [{ left: 72, top: 140, collapsed: true }, { collapsed: true, wide: true }],
+    [{ collapsed: 1, wide: 0 }, { collapsed: false, wide: true }],
+    [{ collapsed: true, wide: false }, { collapsed: true, wide: false }],
+  ]) assert.deepEqual(readWindowState({ getItem: () => JSON.stringify(state) }), expected);
+});
 
 test('window state round-trips through storage and tolerates unavailable or broken storage', () => {
   const data = new Map(), storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
-  const state = { left: 72, top: 140, collapsed: true };
+  const state = { collapsed: true, wide: false };
   assert.equal(readWindowState(storage), null);
-  writeWindowState(storage, state);
+  saveWindowState(storage, {});
+  assert.deepEqual(readWindowState(storage), { collapsed: false, wide: true });
+  saveWindowState(storage, state);
   assert.deepEqual(readWindowState(storage), state);
-  assert.ok(data.has(WINDOW_STATE_KEY));
-  for (const invalid of ['bad', 'null', '{}', '{"left":null,"top":2}', '{"left":"4","top":2}', '{"left":1e999,"top":2}', '{"left":4,"top":1e999}']) {
+  assert.deepEqual(JSON.parse(data.get(WINDOW_STATE_KEY)), state);
+  saveWindowState(storage, { collapsed: false });
+  assert.deepEqual(readWindowState(storage), { collapsed: false, wide: false });
+  saveWindowState(storage, { wide: true });
+  assert.deepEqual(readWindowState(storage), { collapsed: false, wide: true });
+  for (const invalid of ['bad', 'null', 'true', '4', '"text"']) {
     data.set(WINDOW_STATE_KEY, invalid); assert.equal(readWindowState(storage), null);
   }
   assert.equal(readWindowState(undefined), null);
   assert.equal(readWindowState({ getItem() { throw Error('Security'); } }), null);
-  assert.doesNotThrow(() => writeWindowState(null, state));
-  assert.doesNotThrow(() => writeWindowState({ setItem() { throw Error('Quota'); } }, state));
+  assert.doesNotThrow(() => saveWindowState(null, state));
+  assert.doesNotThrow(() => saveWindowState({ setItem() { throw Error('Quota'); } }, state));
 });
 
 test('position clamps all edges and oversized windows to the native viewport', () => {
@@ -28,15 +43,16 @@ test('position clamps all edges and oversized windows to the native viewport', (
 
 test('collapse shrinks the box, body and host and restores their exact previous inline heights', () => {
   for (const height of ['784px', '', 'calc(100vh - 20px)']) {
-    const host = { style: { height: '830px', minHeight: '' }, offsetHeight: 786 };
+    const border = { style: { display: '' } };
+    const host = { style: { height: '830px', minHeight: '' }, offsetHeight: 786, querySelectorAll: selector => { assert.equal(selector, ':scope > .resize-border'); return [border]; } };
     const body = { style: { height: '784px', minHeight: '' }, offsetHeight: 784 };
     const box = { style: { height, minHeight: '' }, parentElement: body, offsetHeight: 784 };
     const frame = { closest: selector => selector === '#id-plugin-container' ? box : selector === '.plugin-dialog[role="dialog"]' ? host : null };
     setNativeWindowCollapsed(frame, false); assert.equal(box.style.height, height);
     setNativeWindowCollapsed(frame, true);
-    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight], ['56px', '56px', '58px', '0']);
+    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight, border.style.display], ['56px', '56px', '58px', '0', 'none']);
     setNativeWindowCollapsed(frame, true); setNativeWindowCollapsed(frame, false);
-    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight], [height, '784px', '830px', '']);
+    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight, border.style.display], [height, '784px', '830px', '', '']);
   }
   assert.doesNotThrow(() => setNativeWindowCollapsed(null, true));
 });
@@ -50,7 +66,7 @@ test('only a saved collapsed state without a blocking mode restores collapsed', 
 });
 
 test('the own host, body, container and iframe share the surface token and live theme background', () => {
-  const host = { style: {} }, body = { style: {} }, box = { style: {}, parentElement: body }, otherHost = { style: {} };
+  const host = { style: {}, querySelectorAll: () => [] }, body = { style: {} }, box = { style: {}, parentElement: body }, otherHost = { style: {} };
   const frame = { style: {}, closest: selector => selector === '#id-plugin-container' ? box : host };
   let backgroundColor = 'rgb(255, 255, 255)', radius = '8px';
   const surface = { ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: key => { assert.equal(key, '--radius-medium'); return radius; }, backgroundColor }) } } };

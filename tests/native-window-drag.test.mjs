@@ -133,26 +133,29 @@ test('placement measures the settled window, not the opening scale animation', (
   assert.deepEqual(f.position(), [0, 0]);
 });
 
-test('first open sits left of visible native right panels; saved placement always wins', async () => {
-  const { restoreNativeWindowPosition } = await import('../extensions/style-editor/ui/src/native-window-drag.js');
+test('window opens centered over the visible document or viewport, ignores saved placement and clamps every edge', async () => {
+  const { centerNativeWindow } = await import('../extensions/style-editor/ui/src/native-window-drag.js');
   const f = fixture();
   let settled = false;
   f.host.classList = { add: name => { assert.equal(name, 'notransform'); settled = true; } };
-  const panel = (left, width, visible = true) => ({
-    style: { display: visible ? 'block' : 'none', visibility: 'visible' },
-    getBoundingClientRect() { assert.equal(settled, true); return { left, right: left + width, width, height: 800 }; },
+  const documentArea = (left, top, width, height) => ({
+    getBoundingClientRect() { assert.equal(settled, true); return { left, top, width, height }; },
   });
-  let right = panel(950, 50), plugin = panel(700, 250);
-  f.host.ownerDocument = { getElementById: id => { assert.equal(id, 'right-menu'); return right; }, querySelector: selector => { assert.equal(selector, '#right-menu .plugin-panel.active'); return plugin; } };
-  f.view.getComputedStyle = node => node.style;
-  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [288, 80]);
-  plugin = panel(700, 250, false);
-  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [538, 80]);
-  right = null; plugin = null;
-  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [588, 80]);
-  plugin = panel(300, 700);
-  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [0, 80]);
-  restoreNativeWindowPosition(f.host, f.view, { left: 480, top: 700 }); assert.deepEqual(f.position(), [480, 500]);
-  plugin = panel(700, 250); plugin.style.visibility = 'hidden';
-  restoreNativeWindowPosition(f.host, f.view, null); assert.deepEqual(f.position(), [588, 500]);
+  let editor = documentArea(80, 60, 800, 600);
+  f.host.ownerDocument = { getElementById: id => { assert.equal(id, 'editor_sdk'); return editor; } };
+  centerNativeWindow(f.host, f.view); assert.deepEqual(f.position(), [280, 210]);
+  for (const [area, expected] of [
+    [editor, [280, 210]],
+    [null, [300, 250]],
+    [documentArea(80, 60, 0, 600), [300, 250]],
+    [documentArea(80, 60, 800, 0), [300, 250]],
+    [documentArea(-300, -250, 600, 400), [0, 0]],
+    [documentArea(800, 650, 600, 400), [600, 500]],
+  ]) {
+    editor = area;
+    centerNativeWindow(f.host, f.view, { left: 480, top: 700 });
+    assert.deepEqual(f.position(), expected);
+  }
+  editor = null; f.view.innerWidth = 300; f.view.innerHeight = 200;
+  centerNativeWindow(f.host, f.view); assert.deepEqual(f.position(), [0, 0]);
 });
