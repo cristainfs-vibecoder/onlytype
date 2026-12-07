@@ -33,7 +33,7 @@ import { createNativePreviewScene } from './native-preview-scene.js';
 import { readNativeSceneStyle } from './native-scene-style.js';
 import { editorThemeType } from './theme-state.js';
 import { labelNativePluginWindow } from './native-window-label.js';
-import { installNativeWindowDrag, nativeWindowHost, placeNativeWindow, restoreNativeWindowPosition } from './native-window-drag.js';
+import { installNativeWindowDrag, nativeWindowHost, placeNativeWindow, centerNativeWindow } from './native-window-drag.js';
 import { readWindowState, writeWindowState, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from './native-window-state.js';
 import { switchBlocked, stashEntry, pendingStyleNames, orderForApply, applyResults } from './style-draft-set.js';
 import { writeStyleBatch, assertStyleWritable, rebaseNumbering } from './style-apply-batch.js';
@@ -130,7 +130,7 @@ function App({ initial }) {
       styleNativeWindow(frame, node);
       setNativeWindowCollapsed(frame, false);
       const saved = readWindowState(windowStorage());
-      if (host && view) restoreNativeWindowPosition(host, view, saved);
+      if (host && view) centerNativeWindow(host, view);
       if (shouldRestoreCollapsed(saved, { creating: Boolean(draft.newStyle || draft.copy), markerFontOpen })) collapseWindow(true);
       windowDragCleanup.current = installNativeWindowDrag(frame, node.querySelector('.sd-dialog-header'), { onDrop: position => writeWindowState(windowStorage(), { ...position, collapsed: collapsedRef.current }) });
     }

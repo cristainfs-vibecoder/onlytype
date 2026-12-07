@@ -32,14 +32,17 @@ const expanded = new WeakMap();
 export function setNativeWindowCollapsed(frame, collapsed, height = 56) {
   const box = frame?.closest('#id-plugin-container');
   if (!box) return;
-  const parts = [box, box.parentElement, frame.closest('.plugin-dialog[role="dialog"]')].filter(Boolean);
+  const host = frame.closest('.plugin-dialog[role="dialog"]'), parts = [box, box.parentElement, host].filter(Boolean);
   if (collapsed) {
     if (!expanded.has(box)) expanded.set(box, parts.map(part => [part, part.style.height, part.style.minHeight]));
     // Keep each part's own chrome (borders, hidden native header) around the new box height.
     const extra = parts.map(part => Math.max(0, (part.offsetHeight || 0) - (box.offsetHeight || 0)));
     parts.forEach((part, index) => { part.style.height = `${height + extra[index]}px`; part.style.minHeight = '0'; });
+    // ResizeWindow locks the expanded height; its native corner handles would reopen the collapsed body.
+    for (const border of host?.querySelectorAll(':scope > .resize-border') || []) border.style.display = 'none';
   } else if (expanded.has(box)) {
     for (const [part, value, min] of expanded.get(box)) { part.style.height = value; part.style.minHeight = min; }
+    for (const border of host?.querySelectorAll(':scope > .resize-border') || []) border.style.display = '';
     expanded.delete(box);
   }
 }

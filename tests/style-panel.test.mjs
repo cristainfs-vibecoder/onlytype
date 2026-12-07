@@ -132,6 +132,24 @@ test('panel and child dialog initialize against the panel manifest and reference
   }
 });
 
+test('style dialog enables native horizontal resizing from 912 to 1312 with height locked at 784', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/ui/src/StylePanel.jsx', import.meta.url), 'utf8');
+  assert.match(source, /const WINDOW_SIZE = \[1312, 784\];/);
+  assert.match(source, /const WINDOW_MIN_WIDTH = 912;/);
+  assert.match(source, /modal\.show\(\{[^\n]+size: WINDOW_SIZE[^\n]+\}\);/);
+  assert.match(source, /executeMethod\('ResizeWindow', \[modal\.id, \[width, height\], \[Math\.min\(WINDOW_MIN_WIDTH, width\), height\], \[WINDOW_SIZE\[0\], height\]\]\);/);
+});
+
+test('editorial layout keeps the form width and hides the preview at 1191px', async () => {
+  const css = await readFile(new URL('../extensions/style-editor/ui/src/editor-layout.css', import.meta.url), 'utf8');
+  assert.match(css, /--sd-form-width:704px;/);
+  assert.match(css, /\.sd-dialog\.sd-editorial \.sd-workspace \{[^}]*grid-template-columns:var\(--sd-form-width\) minmax\(0,1fr\);/);
+  assert.match(css, /@media\(max-width:1191px\) \{\s*\.sd-dialog\.sd-editorial \.sd-workspace \{ grid-template-columns:minmax\(0,1fr\); \}\s*\.sd-dialog\.sd-editorial \.sd-preview-column \{ display:none; \}/);
+  const compact = css.match(/@media\(max-width:911px\) \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(compact);
+  assert.doesNotMatch(compact, /--sd-preview-column|\.sd-preview-column/);
+});
+
 async function panelRuntime() {
   const source = await readFile(new URL('../extensions/style-editor/ui/src/StylePanel.jsx', import.meta.url), 'utf8');
   const commands = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');

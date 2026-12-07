@@ -28,15 +28,16 @@ test('position clamps all edges and oversized windows to the native viewport', (
 
 test('collapse shrinks the box, body and host and restores their exact previous inline heights', () => {
   for (const height of ['784px', '', 'calc(100vh - 20px)']) {
-    const host = { style: { height: '830px', minHeight: '' }, offsetHeight: 786 };
+    const border = { style: { display: '' } };
+    const host = { style: { height: '830px', minHeight: '' }, offsetHeight: 786, querySelectorAll: selector => { assert.equal(selector, ':scope > .resize-border'); return [border]; } };
     const body = { style: { height: '784px', minHeight: '' }, offsetHeight: 784 };
     const box = { style: { height, minHeight: '' }, parentElement: body, offsetHeight: 784 };
     const frame = { closest: selector => selector === '#id-plugin-container' ? box : selector === '.plugin-dialog[role="dialog"]' ? host : null };
     setNativeWindowCollapsed(frame, false); assert.equal(box.style.height, height);
     setNativeWindowCollapsed(frame, true);
-    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight], ['56px', '56px', '58px', '0']);
+    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight, border.style.display], ['56px', '56px', '58px', '0', 'none']);
     setNativeWindowCollapsed(frame, true); setNativeWindowCollapsed(frame, false);
-    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight], [height, '784px', '830px', '']);
+    assert.deepEqual([box.style.height, body.style.height, host.style.height, host.style.minHeight, border.style.display], [height, '784px', '830px', '', '']);
   }
   assert.doesNotThrow(() => setNativeWindowCollapsed(null, true));
 });
@@ -50,7 +51,7 @@ test('only a saved collapsed state without a blocking mode restores collapsed', 
 });
 
 test('the own host, body, container and iframe share the surface token and live theme background', () => {
-  const host = { style: {} }, body = { style: {} }, box = { style: {}, parentElement: body }, otherHost = { style: {} };
+  const host = { style: {}, querySelectorAll: () => [] }, body = { style: {} }, box = { style: {}, parentElement: body }, otherHost = { style: {} };
   const frame = { style: {}, closest: selector => selector === '#id-plugin-container' ? box : host };
   let backgroundColor = 'rgb(255, 255, 255)', radius = '8px';
   const surface = { ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: key => { assert.equal(key, '--radius-medium'); return radius; }, backgroundColor }) } } };
