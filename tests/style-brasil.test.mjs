@@ -56,8 +56,10 @@ test('the style command changes and inherits Latin font slots without calling th
     const hidden = { EastAsia: { Name: 'Imported' }, EastAsiaTheme: 'majorEastAsia', CS: { Name: 'Other' }, CSTheme: 'minorBidi', Hint: 2 };
     const text = { TextPr: { RFonts: { ...hidden, Ascii: { Name: 'Old' }, HAnsi: { Name: 'Old' }, AsciiTheme: 'majorAscii', HAnsiTheme: 'majorHAnsi' }, RTL: true, FontSizeCS: 17 }, SetFontFamily() { throw Error('Would overwrite hidden slots'); } };
     const style = { GetType: () => 'paragraph', ToJSON: () => '{}', GetTextPr: () => text, GetParaPr: () => ({}), SetTextPr: value => assert.equal(value, text) };
-    const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { fontFamily } } } });
+    const registered = [];
+    const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }), CreateTextPr: () => ({ SetFontFamily: name => registered.push(name) }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { fontFamily } } } });
     assert.equal(result.saved, true, result.error);
+    assert.deepEqual([...new Set(registered)], fontFamily ? [fontFamily] : [], 'a new family is registered through a scratch TextPr so the builder loads it before recalculating');
     for (const [key, value] of Object.entries(hidden)) assert.deepEqual(text.TextPr.RFonts[key], value);
     for (const slot of ['Ascii', 'HAnsi']) { assert.equal(text.TextPr.RFonts[slot]?.Name, fontFamily ?? undefined); assert.equal(text.TextPr.RFonts[slot + 'Theme'], undefined); }
     assert.equal(text.TextPr.RTL, true);
