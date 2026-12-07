@@ -16,6 +16,8 @@ test('rule affects only immediate paragraph in the same flow, without replacing 
  const {doc,ps,engine}=await fixture();engine.set(doc,'title',true);
  assert.equal(engine.applies(ps[1]),true);assert.equal(engine.applies(ps[2]),false);assert.equal(ps[1].style,'body');assert.equal(ps[1].Pr.Ind.FirstLine,undefined);
  const copy={Ind:{FirstLine:12.7}};engine.project(ps[1],copy);assert.equal(copy.Ind.FirstLine,0);
+ // A hanging indent (numbered headings) is not a first-line indent: keep it.
+ const hanging={Ind:{FirstLine:-12.7}};engine.project(ps[1],hanging);assert.equal(hanging.Ind.FirstLine,-12.7);
  ps[1].Parent={};assert.equal(engine.applies(ps[1]),false);
 });
 test('renaming a marked style and creating a new style with the old name never moves the rule',async()=>{

@@ -44,7 +44,7 @@ index 0000000..4c56a32
 +  function enabled(doc,id){var style=doc.GetStyles().Get(id);return Boolean(style&&style.NoIndentAfter);}
 +  function set(doc,id,value){var style=doc.GetStyles().Get(id);if(!style||style.Get_Type()!==1||typeof value!=='boolean')throw Error('Invalid paragraph style rule');style.Set_NoIndentAfter(value);return true;}
 +  function applies(p){var doc=p.GetLogicDocument(),previous=p.Get_DocumentPrev();if(!doc||!(previous instanceof AscWord.Paragraph)||previous.Parent!==p.Parent)return false;return enabled(doc,previous.Style_Get()||doc.GetStyles().Get_Default_Paragraph());}
-+  function project(p,copy){if(applies(p))copy.Ind.FirstLine=0;return copy;}
++  function project(p,copy){if(copy.Ind.FirstLine>0&&applies(p))copy.Ind.FirstLine=0;return copy;}
 +  function prepare(doc){
 +    if(!doc.CustomProperties)return;
 +    var styles=doc.GetStyles().Style,ids=Object.keys(styles).filter(function(id){return styles[id].Get_Type()===1&&styles[id].NoIndentAfter===true;}).sort();
