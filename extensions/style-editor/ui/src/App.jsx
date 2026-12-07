@@ -34,7 +34,7 @@ import { readNativeSceneStyle } from './native-scene-style.js';
 import { editorThemeType } from './theme-state.js';
 import { labelNativePluginWindow } from './native-window-label.js';
 import { installNativeWindowDrag, nativeWindowHost, placeNativeWindow, centerNativeWindow } from './native-window-drag.js';
-import { readWindowState, writeWindowState, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from './native-window-state.js';
+import { PREVIEW_MIN_WINDOW_WIDTH, readWindowState, saveWindowState, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from './native-window-state.js';
 import { switchBlocked, stashEntry, pendingStyleNames, orderForApply, applyResults } from './style-draft-set.js';
 import { writeStyleBatch, assertStyleWritable, rebaseNumbering } from './style-apply-batch.js';
 import { readStyleData } from './read-style-data.js';
@@ -117,10 +117,18 @@ function App({ initial }) {
     if (host && view) {
       const rect = host.getBoundingClientRect();
       if (!next) placeNativeWindow(host, view, rect.left, rect.top);
-      const { left, top } = host.getBoundingClientRect();
-      writeWindowState(windowStorage(), { left, top, collapsed: next });
     }
+    saveWindowState(windowStorage(), { collapsed: next });
   };
+  useEffect(() => {
+    let timer;
+    const resize = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => saveWindowState(windowStorage(), { wide: window.innerWidth >= PREVIEW_MIN_WINDOW_WIDTH }), 120);
+    };
+    window.addEventListener('resize', resize);
+    return () => { window.removeEventListener('resize', resize); clearTimeout(timer); };
+  }, []);
   const attachDialog = useCallback(node => {
     windowDragCleanup.current?.();
     windowDragCleanup.current = null;
@@ -132,7 +140,8 @@ function App({ initial }) {
       const saved = readWindowState(windowStorage());
       if (host && view) centerNativeWindow(host, view);
       if (shouldRestoreCollapsed(saved, { creating: Boolean(draft.newStyle || draft.copy), markerFontOpen })) collapseWindow(true);
-      windowDragCleanup.current = installNativeWindowDrag(frame, node.querySelector('.sd-dialog-header'), { onDrop: position => writeWindowState(windowStorage(), { ...position, collapsed: collapsedRef.current }) });
+      // Keep viewport clamping before the first drag without persisting position.
+      windowDragCleanup.current = installNativeWindowDrag(frame, node.querySelector('.sd-dialog-header'), { onDrop: () => {} });
     }
   }, []);
   const creatingStyle = Boolean(draft.newStyle || draft.copy);

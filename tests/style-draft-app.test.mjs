@@ -20,7 +20,7 @@ const nativeTabs = { values: [], inherited: [], defaults: [], types: { Left: 1, 
 
 // Execute the actual component/hooks and handlers, replacing only rendering and the host.
 function harness({ invalid = [], failed = [], canEdit = true, commandWait, search = '' } = {}) {
-  const hooks = [], effects = [], events = new Map(), writes = [], validations = [], closes = [];
+  const hooks = [], effects = [], events = new Map(), windowEvents = new Map(), timers = new Map(), writes = [], validations = [], closes = [];
   let cursor = 0, changed = false, tree, actions = 0;
   const catalog = ['Base', 'Filho', 'Outro'].map((name, index) => ({ id: String(index), name, type: 'paragraph', ...(index === 1 ? { base: '0' } : {}) }));
   const snapshots = new Map(catalog.map(item => [item.name, { ...item, catalog, definition: item.id, values: {}, nativeTabs }]));
@@ -46,6 +46,8 @@ function harness({ invalid = [], failed = [], canEdit = true, commandWait, searc
   };
   const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity).filter(value => value !== false && value != null) });
   const context = { h, useRef, useState, useMemo, useEffect, useCallback: useMemoCallback, ...drafts, ...tabs, ...pages, ...windowState, mergePropertyDraft, mergeLevelChanges, nameError,
+    addEventListener: (type, fn) => windowEvents.set(type, fn), removeEventListener: type => windowEvents.delete(type),
+    setTimeout: (fn, delay) => { assert.equal(delay, 120); const id = Symbol(); timers.set(id, fn); return id; }, clearTimeout: id => timers.delete(id),
     initial: clone(snapshots.get('Base')), URLSearchParams, location: { search },
     document: { getElementById: () => ({}), documentElement: { dataset: {} } },
     Asc: { plugin: { theme: {}, windowID: 'dialog', attachEvent: (name, fn) => events.set(name, fn), detachEvent: name => events.delete(name), executeMethod() {}, sendToPlugin: (...args) => closes.push(args) } },
@@ -100,7 +102,7 @@ function harness({ invalid = [], failed = [], canEdit = true, commandWait, searc
   const click = async label => { await button(label).props.onClick(); render(); };
   const activate = async page => { await find(node => node.props.id === 'tab-' + page).props.onClick(); render(); };
   render();
-  return { context, events, snapshots, render, unmount: () => hooks.forEach(hook => hook?.cleanup?.()), component, button, find, switchStyle, edit, click, activate, writes, validations, closes, get actions() { return actions; } };
+  return { context, events, windowEvents, timers, snapshots, render, unmount: () => hooks.forEach(hook => hook?.cleanup?.()), component, button, find, switchStyle, edit, click, activate, writes, validations, closes, get actions() { return actions; } };
 }
 
 test('App stashes both pending tab forms, restores page state and marks both selector entries', async () => {
@@ -242,7 +244,7 @@ test('Escape belonging to Menu or Select only dismisses the popup, then a plain 
 test('attach restores a collapsed window through the button path, but creation always opens expanded', () => {
   for (const search of ['', '?newStyle=1']) {
     const f = harness({ search });
-    const saved = { left: 120, top: 90, collapsed: true }, states = [];
+    const saved = { collapsed: true, wide: false }, states = [];
     f.context.parent.localStorage = { getItem: () => JSON.stringify(saved), setItem: (key, value) => states.push(JSON.parse(value)) };
     const host = { style: { left: '0px', top: '0px', height: '786px', minHeight: '' }, offsetWidth: 400, offsetHeight: 786,
       classList: { add() {} }, ownerDocument: { getElementById: () => null }, querySelectorAll: () => [], getBoundingClientRect() { return { left: parseFloat(this.style.left), top: parseFloat(this.style.top), width: 400, height: parseFloat(this.style.height) }; } };
@@ -259,13 +261,30 @@ test('attach restores a collapsed window through the button path, but creation a
     } else {
       assert.equal(box.style.height, '56px'); assert.equal(host.style.height, '58px');
       assert.equal(f.find(node => node.props.label === 'Expandir').props['aria-expanded'], false);
-      assert.deepEqual(states.at(-1), { left: 300, top: 57, collapsed: true });
+      assert.deepEqual(states.at(-1), { collapsed: true, wide: false });
       f.find(node => node.props.label === 'Selecionar estilo').props.onOpenChange(true); f.render();
       assert.equal(host.style.height, '786px'); assert.equal(box.style.height, '784px');
       assert.equal(states.at(-1).collapsed, false);
     }
     f.component('Dialog.Popup').props.ref(null);
   }
+});
+
+test('dialog resize debounces preview width persistence and cleans up on unmount', () => {
+  const f = harness(), data = new Map([[windowState.WINDOW_STATE_KEY, JSON.stringify({ collapsed: true, wide: true })]]);
+  f.context.parent.localStorage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+  const flush = () => { for (const fn of f.timers.values()) fn(); f.timers.clear(); };
+  for (const [width, wide] of [[1191, false], [1192, true], [1312, true]]) {
+    f.context.innerWidth = width;
+    f.windowEvents.get('resize')(); f.windowEvents.get('resize')();
+    assert.equal(f.timers.size, 1);
+    flush();
+    assert.deepEqual(JSON.parse(data.get(windowState.WINDOW_STATE_KEY)), { collapsed: true, wide });
+  }
+  f.context.innerWidth = 912; f.windowEvents.get('resize')();
+  f.unmount();
+  assert.equal(f.windowEvents.has('resize'), false); assert.equal(f.timers.size, 0);
+  flush(); assert.deepEqual(JSON.parse(data.get(windowState.WINDOW_STATE_KEY)), { collapsed: true, wide: true });
 });
 
 test('new header controls precede body and footer, with accessible collapse state and native Menu items', async () => {

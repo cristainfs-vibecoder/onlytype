@@ -1,21 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WINDOW_STATE_KEY, readWindowState, writeWindowState, clampWindowPosition, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from '../extensions/style-editor/ui/src/native-window-state.js';
+import { WINDOW_STATE_KEY, readWindowState, saveWindowState, clampWindowPosition, setNativeWindowCollapsed, styleNativeWindow, shouldRestoreCollapsed } from '../extensions/style-editor/ui/src/native-window-state.js';
+
+test('window state defaults and legacy positions normalize to collapsed and wide only', () => {
+  for (const [state, expected] of [
+    [{}, { collapsed: false, wide: true }],
+    [{ left: 72, top: 140, collapsed: true }, { collapsed: true, wide: true }],
+    [{ collapsed: 1, wide: 0 }, { collapsed: false, wide: true }],
+    [{ collapsed: true, wide: false }, { collapsed: true, wide: false }],
+  ]) assert.deepEqual(readWindowState({ getItem: () => JSON.stringify(state) }), expected);
+});
 
 test('window state round-trips through storage and tolerates unavailable or broken storage', () => {
   const data = new Map(), storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
-  const state = { left: 72, top: 140, collapsed: true };
+  const state = { collapsed: true, wide: false };
   assert.equal(readWindowState(storage), null);
-  writeWindowState(storage, state);
+  saveWindowState(storage, {});
+  assert.deepEqual(readWindowState(storage), { collapsed: false, wide: true });
+  saveWindowState(storage, state);
   assert.deepEqual(readWindowState(storage), state);
-  assert.ok(data.has(WINDOW_STATE_KEY));
-  for (const invalid of ['bad', 'null', '{}', '{"left":null,"top":2}', '{"left":"4","top":2}', '{"left":1e999,"top":2}', '{"left":4,"top":1e999}']) {
+  assert.deepEqual(JSON.parse(data.get(WINDOW_STATE_KEY)), state);
+  saveWindowState(storage, { collapsed: false });
+  assert.deepEqual(readWindowState(storage), { collapsed: false, wide: false });
+  saveWindowState(storage, { wide: true });
+  assert.deepEqual(readWindowState(storage), { collapsed: false, wide: true });
+  for (const invalid of ['bad', 'null', 'true', '4', '"text"']) {
     data.set(WINDOW_STATE_KEY, invalid); assert.equal(readWindowState(storage), null);
   }
   assert.equal(readWindowState(undefined), null);
   assert.equal(readWindowState({ getItem() { throw Error('Security'); } }), null);
-  assert.doesNotThrow(() => writeWindowState(null, state));
-  assert.doesNotThrow(() => writeWindowState({ setItem() { throw Error('Quota'); } }, state));
+  assert.doesNotThrow(() => saveWindowState(null, state));
+  assert.doesNotThrow(() => saveWindowState({ setItem() { throw Error('Quota'); } }, state));
 });
 
 test('position clamps all edges and oversized windows to the native viewport', () => {

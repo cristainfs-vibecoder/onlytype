@@ -14,9 +14,8 @@ import './controls.css';
 import './dialog.css';
 import { createPanelPointerDrag } from './panel-pointer-drag.js';
 import './panel.css';
+import { WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState } from './native-window-state.js';
 
-const WINDOW_SIZE = [1312, 784];
-const WINDOW_MIN_WIDTH = 912;
 const filterPreferenceKey = 'onlyoffice.style-panel.filter.v1';
 function readFilterPreference() {
   try { const value = localStorage.getItem(filterPreferenceKey); if (['used', 'document', 'all'].includes(value)) return value; } catch {}
@@ -336,9 +335,11 @@ function StylePanel() {
     if (Asc.plugin.info.options?.nativeFontPicker) url.searchParams.set('nativeFonts', '1');
     if (style) url.searchParams.set('styleName', style.name);
     if (create) url.searchParams.set('newStyle', '1');
-    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: false, EditorsSupport: ['word'], size: WINDOW_SIZE, buttons: [] });
+    let saved;
+    try { saved = readWindowState(window.parent.localStorage); } catch {}
+    const { innerWidth, innerHeight } = window.parent, height = Math.min(WINDOW_SIZE[1], innerHeight), width = Math.min(saved?.wide === false ? WINDOW_MIN_WIDTH : WINDOW_SIZE[0], innerWidth);
+    modal.show({ url: url.href, description: 'Modificar estilo', type: 'window', isCustomWindow: true, isVisual: true, isModal: false, EditorsSupport: ['word'], size: [width, height], buttons: [] });
     // Official 10.0 ResizeWindow turns on the native side borders; equal min/max heights keep it horizontal only.
-    const { innerWidth, innerHeight } = window.parent, height = Math.min(WINDOW_SIZE[1], innerHeight), width = Math.min(WINDOW_SIZE[0], innerWidth);
     Asc.plugin.executeMethod('ResizeWindow', [modal.id, [width, height], [Math.min(WINDOW_MIN_WIDTH, width), height], [WINDOW_SIZE[0], height]]);
   }
 
