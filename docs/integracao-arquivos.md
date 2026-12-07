@@ -1631,6 +1631,12 @@ Desativar: desmarcar “Equilibrar linhas” no estilo; para retirar o recurso, 
 
 Validado no app de testes (Desktop Editors 10.0.0-169) com DOCX fictício: títulos à esquerda, ao centro, à direita, numerado e com quebra manual; aviso no Justificado e no Normal; desfazer/refazer; replanejamento ao digitar; salvar, reabrir e PDF pelo conversor iguais à tela. Não houve promoção para produção.
 
+### Logos de cabeçalho com quebra de texto (07/12/2026)
+
+O compositor desligava em todo o documento quando qualquer imagem flutuante usava quebra de texto, inclusive o logo do cabeçalho com “Superior e inferior”, que fica acima da margem e nunca gera faixas no corpo. Em documentos assim, equilíbrio, composição e margens ópticas não agiam. A trava continua valendo para objetos ancorados no corpo; um objeto de cabeçalho ou rodapé só desliga o compositor quando sua faixa (limites do objeto mais distâncias superior e inferior) alcança o quadro de conteúdo da página (`GetPageContentFrame`), que já desconta a linha do cabeçalho. Página ou limites desconhecidos mantêm a trava.
+
+Validado no app de testes (Desktop Editors 10.0.0-169, SDK com o trecho aplicado e depois restaurado) com DOCX fictício: logo do cabeçalho com “Superior e inferior” acima da margem, títulos equilibrados com a primeira linha mais curta; o mesmo arquivo com o SDK de produção reproduz a quebra nativa; logo descido até o corpo mantém o fluxo nativo.
+
 ### Marcadores e estilos sem nível estrutural (06/12/2026)
 
 Os títulos ligados ao sumário levam marcadores `_Toc` (`CParagraphBookmark`) ao redor do texto, e o compositor recusava qualquer filho do parágrafo que não fosse run ou hiperlink: o equilíbrio e a composição nunca agiam nesses parágrafos. Marcadores e marcas de comentário (`ParaComment`) só registram a posição no layout nativo e não ocupam largura; `visitRuns` passa a ignorá-los. Qualquer outro conteúdo continua mantendo o layout nativo. O equilíbrio deixou de exigir nível estrutural: vale em qualquer estilo de parágrafo à esquerda, ao centro ou à direita, como Título, Subtítulo e nome da ação; continua desligado por padrão e fora do Justificado e do Bidi. Com isso o aviso no estilo Normal deixou de existir; só o Justificado mostra aviso. Estilos que já tinham o equilíbrio ligado sem nível estrutural passam a equilibrar ao abrir o documento. Num estilo de corpo de texto com o recurso ligado, cada parágrafo é medido antes do limite de linhas devolvê-lo ao fluxo nativo; por isso o recurso é indicado para títulos e linhas de capa.

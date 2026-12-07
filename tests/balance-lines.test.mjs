@@ -368,6 +368,26 @@ test('justified alignment, Bidi, tables and wrapping drawings preserve the store
   f.p.IsTableCellContent = () => false; f.doc.DrawingObjects.drawingObjects.push({ Use_TextWrap: () => true }); assert.equal(f.api.active(f.p), false);
 });
 
+test('a wrapping header or footer drawing deactivates balancing only when its band reaches the body frame', () => {
+  const header = (t, b, extra = {}) => ({ Use_TextWrap: () => true, isHdrFtrChild: () => true, PageNum: 0,
+    GraphicObj: { bounds: { t, b } }, Distance: { T: 0, B: 0 }, ...extra });
+  for (const [drawing, active] of [
+    [header(3, 27.7), true], // logo above a 30 mm top margin
+    [header(272, 290), true], // footer object below a 267 mm body limit
+    [header(3, 27.7, { Distance: { T: 0, B: 3 } }), false], // wrap distance reaches the body
+    [header(20, 40), false], // header object hanging into the body
+    [header(3, 27.7, { PageNum: undefined }), false], // unknown page stays conservative
+    [header(3, 27.7, { GraphicObj: {} }), false], // unknown bounds stay conservative
+    [header(3, 27.7, { Use_TextWrap: () => false }), true],
+    [header(3, 27.7, { isHdrFtrChild: () => false }), false], // body anchors keep the old rule
+  ]) {
+    const f = fixture('aaa bbb ccc ddd', 11);
+    f.doc.GetPageContentFrame = page => (assert.equal(page, 0), { X: 30, XLimit: 190, Y: 30, YLimit: 267 });
+    f.doc.DrawingObjects.drawingObjects.push(drawing);
+    assert.equal(f.api.active(f.p), active);
+  }
+});
+
 test('cache includes the profile, with off and ineligible-count cases falling back to the original composer plan and cost', () => {
   const f = fixture('aaa bbb ccc ddd eee', 13, { ParagraphComposer: true });
   f.api.beginRange(f.p, f.wrap, f.pr); assert.equal(f.wrap.ComposerLine.line.to, 12);
