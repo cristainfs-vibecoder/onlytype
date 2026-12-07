@@ -12,6 +12,7 @@ import { markerSources } from './numbering-draft-state.js';
 import { mmToPoints } from './paragraph-properties.js';
 import { changeFeature, decodeFeatures, effectiveFeatures, featureLabel, featureOptions, ligatureFlags, ligaturePreferences, changeLigature, inheritLigatures, fontQueryFace, mixedFontFamilies } from './font-features.js';
 import { editableFeature } from './brazil-authoring.js';
+import { desktopFontFeatures } from './desktop-font-features.js';
 
 export const caseFeatureTags = new Set(['smcp', 'c2sc', 'pcap', 'c2pc', 'case', 'cpsp', 'unic', 'titl']);
 const ligatureLabels = { liga: 'Ligaturas comuns', clig: 'Ligaturas contextuais', dlig: 'Ligaturas discricionárias', hlig: 'Ligaturas históricas' };
@@ -31,14 +32,18 @@ export function FontPanel({ page = 'all', values, fonts, highlights, onChange, f
     setCatalog(null); setFeatureMessage('Identificando os recursos da fonte…');
     (async () => {
       try {
-        const origin = new URLSearchParams(window.parent.location.search).get('parentOrigin');
-        if (!origin) throw Error('O catálogo de fontes não está disponível nesta janela.');
         if (!queryFace.family) throw Error('A família desta escrita não está disponível para consulta.');
-        const url = new URL('/api/font-features', origin);
-        url.search = new URLSearchParams({ family: queryFace.family, bold: queryFace.bold ? '1' : '0', italic: queryFace.italic ? '1' : '0' });
-        const response = await fetch(url, { credentials: 'include', signal: controller.signal });
-        const result = await response.json();
-        if (!response.ok) throw Error(result.message || 'Não foi possível identificar a fonte.');
+        let result;
+        if (window.parent.AscDesktopEditor) result = desktopFontFeatures(window.parent, queryFace.family, queryFace.bold, queryFace.italic);
+        else {
+          const origin = new URLSearchParams(window.parent.location.search).get('parentOrigin');
+          if (!origin) throw Error('O catálogo de fontes não está disponível nesta janela.');
+          const url = new URL('/api/font-features', origin);
+          url.search = new URLSearchParams({ family: queryFace.family, bold: queryFace.bold ? '1' : '0', italic: queryFace.italic ? '1' : '0' });
+          const response = await fetch(url, { credentials: 'include', signal: controller.signal });
+          result = await response.json();
+          if (!response.ok) throw Error(result.message || 'Não foi possível identificar a fonte.');
+        }
         if (controller.signal.aborted) return;
         setCatalog(result); setFeatureMessage(result.features.length ? '' : 'A fonte não informa recursos OpenType adicionais.');
       } catch (error) { if (!controller.signal.aborted) setFeatureMessage(error.message); }
