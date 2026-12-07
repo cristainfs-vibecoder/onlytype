@@ -547,6 +547,8 @@ function writeStyle(api, scope, apply) {
         const parts = path.split('.'), leaf = parts.pop();
         const target = parts.reduce((object, part) => object[part], native);
         if (leaves[path][0] === 'font') {
+          // Public SetFontFamily registers the font, so the builder loads it before recalculating (commit only).
+          if (value?.name && !preview) builder.CreateTextPr().SetFontFamily(value.name);
           target[leaf] = value?.name ? { Name: value.name, Index: -1 } : undefined;
           target[leaf + 'Theme'] = value?.theme;
         } else target[leaf] = value === null ? undefined : value;
