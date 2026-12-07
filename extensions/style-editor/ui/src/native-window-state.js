@@ -1,14 +1,19 @@
+export const WINDOW_SIZE = [1312, 784];
+export const WINDOW_MIN_WIDTH = 912;
+export const PREVIEW_MIN_WINDOW_WIDTH = 1192;
+
 export const WINDOW_STATE_KEY = 'onlyoffice-style-editor-window-v1';
 
 export function readWindowState(storage) {
   try {
     const state = JSON.parse(storage?.getItem(WINDOW_STATE_KEY));
-    return state && Number.isFinite(state.left) && Number.isFinite(state.top) ? { left: state.left, top: state.top, collapsed: state.collapsed === true } : null;
+    return state && typeof state === 'object' ? { collapsed: state.collapsed === true, wide: state.wide !== false } : null;
   } catch { return null; }
 }
 
-export function writeWindowState(storage, state) {
-  try { storage?.setItem(WINDOW_STATE_KEY, JSON.stringify(state)); } catch {}
+export function saveWindowState(storage, patch) {
+  const state = { collapsed: false, wide: true, ...readWindowState(storage), ...patch };
+  try { storage?.setItem(WINDOW_STATE_KEY, JSON.stringify({ collapsed: state.collapsed === true, wide: state.wide !== false })); } catch {}
 }
 
 export function clampWindowPosition({ left, top }, { width, height }, { viewWidth, viewHeight }) {

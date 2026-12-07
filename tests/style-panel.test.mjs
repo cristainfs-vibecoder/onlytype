@@ -8,6 +8,7 @@ import { atomicWrite } from '../server/files.mjs';
 import { styleEditorPlugin } from '../server/style-editor.mjs';
 import { panelStyles } from '../extensions/style-editor/ui/src/panel-model.js';
 import { defaultOrganization, reconcileOrganization, createGroup } from '../extensions/style-editor/ui/src/panel-organization.js';
+import { WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState } from '../extensions/style-editor/ui/src/native-window-state.js';
 import { createOrganizationStore } from '../extensions/style-editor/ui/src/panel-organization-storage.js';
 
 test('the panel can be restricted to a fictitious DOCX independently of the style menu', async context => {
@@ -132,11 +133,35 @@ test('panel and child dialog initialize against the panel manifest and reference
   }
 });
 
+test('style dialog reopens at the saved preview width with both native sizes clamped', async () => {
+  const source = await readFile(new URL('../extensions/style-editor/ui/src/StylePanel.jsx', import.meta.url), 'utf8');
+  const edit = source.slice(source.indexOf('  function edit('), source.indexOf('\n  useEffect(() => {', source.indexOf('  function edit(')));
+  for (const [saved, view, size] of [
+    [{ wide: false }, [1600, 1000], [912, 784]],
+    [{ wide: true }, [1600, 1000], [1312, 784]],
+    [{ left: 10, top: 20, collapsed: true }, [1600, 1000], [1312, 784]],
+    [null, [1000, 700], [1000, 700]],
+    [{ wide: false }, [800, 600], [800, 600]],
+    ['blocked', [1600, 1000], [1312, 784]],
+  ]) {
+    let shown, resized;
+    const parent = { innerWidth: view[0], innerHeight: view[1], get localStorage() { if (saved === 'blocked') throw Error('Security'); return { getItem: () => JSON.stringify(saved) }; } };
+    runInNewContext(edit + '\nedit({ name: "Base" });', {
+      WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState, canEditStyles: () => true,
+      editing: { current: null }, closeModal: { current: null }, URL, location: { href: 'https://example.test/' },
+      window: { parent, styleDialogUrl: 'dialog.html' },
+      Asc: { PluginWindow: function () { this.id = 'dialog'; this.attachEvent = () => {}; this.show = value => { shown = value; }; },
+        plugin: { info: {}, executeMethod: (method, args) => { assert.equal(method, 'ResizeWindow'); resized = args; } } },
+    });
+    assert.deepEqual(Array.from(shown.size), size);
+    assert.deepEqual(JSON.parse(JSON.stringify(resized)), ['dialog', size, [Math.min(912, size[0]), size[1]], [1312, size[1]]]);
+  }
+});
+
 test('style dialog enables native horizontal resizing from 912 to 1312 with height locked at 784', async () => {
   const source = await readFile(new URL('../extensions/style-editor/ui/src/StylePanel.jsx', import.meta.url), 'utf8');
-  assert.match(source, /const WINDOW_SIZE = \[1312, 784\];/);
-  assert.match(source, /const WINDOW_MIN_WIDTH = 912;/);
-  assert.match(source, /modal\.show\(\{[^\n]+size: WINDOW_SIZE[^\n]+\}\);/);
+  assert.match(source, /import \{ WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState \} from '.\/native-window-state\.js';/);
+  assert.match(source, /modal\.show\(\{[^\n]+size: \[width, height\][^\n]+\}\);/);
   assert.match(source, /executeMethod\('ResizeWindow', \[modal\.id, \[width, height\], \[Math\.min\(WINDOW_MIN_WIDTH, width\), height\], \[WINDOW_SIZE\[0\], height\]\]\);/);
 });
 
