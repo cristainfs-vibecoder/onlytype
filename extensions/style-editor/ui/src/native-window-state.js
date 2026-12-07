@@ -1,14 +1,19 @@
+export const WINDOW_SIZE = [1312, 784];
+export const WINDOW_MIN_WIDTH = 912;
+export const PREVIEW_MIN_WINDOW_WIDTH = 1192;
+
 export const WINDOW_STATE_KEY = 'onlyoffice-style-editor-window-v1';
 
 export function readWindowState(storage) {
   try {
     const state = JSON.parse(storage?.getItem(WINDOW_STATE_KEY));
-    return state && Number.isFinite(state.left) && Number.isFinite(state.top) ? { left: state.left, top: state.top, collapsed: state.collapsed === true } : null;
+    return state && typeof state === 'object' ? { collapsed: state.collapsed === true, wide: state.wide !== false } : null;
   } catch { return null; }
 }
 
-export function writeWindowState(storage, state) {
-  try { storage?.setItem(WINDOW_STATE_KEY, JSON.stringify(state)); } catch {}
+export function saveWindowState(storage, patch) {
+  const state = { collapsed: false, wide: true, ...readWindowState(storage), ...patch };
+  try { storage?.setItem(WINDOW_STATE_KEY, JSON.stringify({ collapsed: state.collapsed === true, wide: state.wide !== false })); } catch {}
 }
 
 export function clampWindowPosition({ left, top }, { width, height }, { viewWidth, viewHeight }) {
@@ -32,14 +37,17 @@ const expanded = new WeakMap();
 export function setNativeWindowCollapsed(frame, collapsed, height = 56) {
   const box = frame?.closest('#id-plugin-container');
   if (!box) return;
-  const parts = [box, box.parentElement, frame.closest('.plugin-dialog[role="dialog"]')].filter(Boolean);
+  const host = frame.closest('.plugin-dialog[role="dialog"]'), parts = [box, box.parentElement, host].filter(Boolean);
   if (collapsed) {
     if (!expanded.has(box)) expanded.set(box, parts.map(part => [part, part.style.height, part.style.minHeight]));
     // Keep each part's own chrome (borders, hidden native header) around the new box height.
     const extra = parts.map(part => Math.max(0, (part.offsetHeight || 0) - (box.offsetHeight || 0)));
     parts.forEach((part, index) => { part.style.height = `${height + extra[index]}px`; part.style.minHeight = '0'; });
+    // ResizeWindow locks the expanded height; its native corner handles would reopen the collapsed body.
+    for (const border of host?.querySelectorAll(':scope > .resize-border') || []) border.style.display = 'none';
   } else if (expanded.has(box)) {
     for (const [part, value, min] of expanded.get(box)) { part.style.height = value; part.style.minHeight = min; }
+    for (const border of host?.querySelectorAll(':scope > .resize-border') || []) border.style.display = '';
     expanded.delete(box);
   }
 }
