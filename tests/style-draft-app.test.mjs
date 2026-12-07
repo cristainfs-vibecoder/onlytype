@@ -245,21 +245,21 @@ test('attach restores a collapsed window through the button path, but creation a
     const saved = { left: 120, top: 90, collapsed: true }, states = [];
     f.context.parent.localStorage = { getItem: () => JSON.stringify(saved), setItem: (key, value) => states.push(JSON.parse(value)) };
     const host = { style: { left: '0px', top: '0px', height: '786px', minHeight: '' }, offsetWidth: 400, offsetHeight: 786,
-      classList: { add() {} }, getBoundingClientRect() { return { left: parseFloat(this.style.left), top: parseFloat(this.style.top), width: 400, height: parseFloat(this.style.height) }; } };
+      classList: { add() {} }, ownerDocument: { getElementById: () => null }, querySelectorAll: () => [], getBoundingClientRect() { return { left: parseFloat(this.style.left), top: parseFloat(this.style.top), width: 400, height: parseFloat(this.style.height) }; } };
     const body = { style: { height: '784px', minHeight: '' }, offsetHeight: 784 }, box = { style: { height: '784px', minHeight: '' }, offsetHeight: 784, parentElement: body };
     const view = { innerWidth: 1000, innerHeight: 900, getComputedStyle: node => node.style, addEventListener() {}, removeEventListener() {} };
     const frame = { style: {}, ownerDocument: { defaultView: view }, closest: selector => selector === '#id-plugin-container' ? box : host };
     f.context.frameElement = frame;
     const node = { ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: () => '8px', backgroundColor: 'rgb(32, 32, 32)' }) } }, querySelector: () => null };
     f.component('Dialog.Popup').props.ref(node); f.render();
-    assert.equal(host.style.left, '120px'); assert.equal(host.style.top, '90px');
+    assert.equal(host.style.left, '300px'); assert.equal(host.style.top, '57px'); // centered; the saved spot is not reused
     if (search) {
       assert.equal(host.style.height, '786px'); assert.equal(states.length, 0);
       assert.equal(f.find(node => node.props.label === 'Recolher').props.disabled, true);
     } else {
       assert.equal(box.style.height, '56px'); assert.equal(host.style.height, '58px');
       assert.equal(f.find(node => node.props.label === 'Expandir').props['aria-expanded'], false);
-      assert.deepEqual(states.at(-1), saved);
+      assert.deepEqual(states.at(-1), { left: 300, top: 57, collapsed: true });
       f.find(node => node.props.label === 'Selecionar estilo').props.onOpenChange(true); f.render();
       assert.equal(host.style.height, '786px'); assert.equal(box.style.height, '784px');
       assert.equal(states.at(-1).collapsed, false);

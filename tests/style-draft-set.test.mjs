@@ -53,7 +53,8 @@ test('the native style window is non-modal and keeps its custom size and editing
   assert.match(source, /isModal:\s*false/);
   assert.doesNotMatch(source, /isModal:\s*true/);
   assert.match(source, /isCustomWindow: true/);
-  assert.match(source, /size: \[1312, 784\]/);
+  assert.match(source, /const WINDOW_SIZE = \[1312, 784\];/);
+  assert.match(source, /size: WINDOW_SIZE/);
   assert.match(source, /if \(editing.current\) \{ if \(create\) setMessage\('Feche a janela do estilo antes de criar outro.'\); else if \(style\) editing.current.command\('styleDialogSwitch', \{ name: style.name \}\); return; \}/);
   assert.match(source, /editing.current\?\.command\('styleDialogRequestClose', \{\}\)/);
 });

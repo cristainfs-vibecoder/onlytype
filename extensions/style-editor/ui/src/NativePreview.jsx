@@ -8,7 +8,18 @@ export function NativePreview({ numberingKind, markerFont = false, request, acti
   const canvas = useRef(null);
   const viewport = useRef(null);
   const [state, setState] = useState({});
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    // The dialog is resizable sideways and hides this column when narrow: redraw at the settled width only.
+    let timer;
+    const measure = () => setWidth(viewport.current?.clientWidth || 0);
+    const resized = () => { clearTimeout(timer); timer = setTimeout(measure, 120); };
+    measure();
+    window.addEventListener('resize', resized);
+    return () => { clearTimeout(timer); window.removeEventListener('resize', resized); };
+  }, []);
   useEffect(() => {
+    if (!width) return;
     let current = true;
     const render = async () => {
       setState({ loading: true });
@@ -17,7 +28,7 @@ export function NativePreview({ numberingKind, markerFont = false, request, acti
         const host = window.parent;
         const prepared = request.prepared || readStyleData(host, window.writeStyle, request.scope);
         const scene = createNativePreviewScene(host, prepared, { active, numberingKind, markerFont, numberingId, selectedLevel, contextStyleId: snapshot.paragraphContext?.id });
-        if (viewport.current) { scene.marginPixels = 24; scene.width = viewport.current.clientWidth; scene.pagePixels = viewport.current.clientHeight; }
+        if (viewport.current) { scene.marginPixels = 24; scene.width = width; scene.pagePixels = viewport.current.clientHeight; }
         const result = await updateNativePreview(host, canvas.current, scene, () => current);
         if (current) setState({ result });
       } catch (error) {
@@ -26,7 +37,7 @@ export function NativePreview({ numberingKind, markerFont = false, request, acti
     };
     render();
     return () => { current = false; };
-  }, [request, active, numberingKind, markerFont, fontSection, snapshot, numberingId, selectedLevel]);
+  }, [request, active, numberingKind, markerFont, fontSection, snapshot, numberingId, selectedLevel, width]);
   const row = active === 'numbering' && state.result?.paragraphs.find(row => row.number && row.level === selectedLevel);
   const bounds = row?.bounds, pixelsPerMM = 1 / state.result?.mmPerPixel;
   useLayoutEffect(() => {
