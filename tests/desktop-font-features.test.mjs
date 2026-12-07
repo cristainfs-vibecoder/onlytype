@@ -65,3 +65,20 @@ test('usa a face que o SDK escolhe, lê o arquivo uma vez e não deixa o global 
   assert.deepEqual(first.features.map(feature => feature.tag), ['kern', 'liga', 'ss01']);
   assert.throws(() => desktopFontFeatures(editor, 'Outra', false, false), /não está instalada/);
 });
+
+test('lê o arquivo de novo quando o fluxo carregado pelo motor não serve', () => {
+  const bytes = font(), base64 = Buffer.from(bytes).toString('base64');
+  let reads = 0;
+  const editor = {
+    AscFonts: {
+      g_map_font_index: { Carregada: 0 },
+      g_font_infos: [{ GetNeedInfo: () => ({ index: 0, faceIndex: 0 }) }],
+      g_font_files: [{ Id: '/c.ttf', stream_index: 0 }],
+      g_fonts_streams: [{ data: new Uint8Array(64), size: 64 }],
+      CreateFontData4: text => ({ data: new Uint8Array(Buffer.from(text, 'base64')) }),
+    },
+    AscDesktopEditor: { LoadFontBase64(id) { reads++; editor[id] = base64; } },
+  };
+  assert.deepEqual(desktopFontFeatures(editor, 'Carregada', false, false).features.map(feature => feature.tag), ['kern', 'liga', 'ss01']);
+  assert.equal(reads, 1);
+});

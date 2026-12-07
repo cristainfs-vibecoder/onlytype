@@ -14,9 +14,14 @@ function fontFace(fonts, family, bold, italic) {
   return { file, face: faceIndex || 0 };
 }
 
-function fontBytes(editor, file) {
-  const loaded = file.stream_index >= 0 ? editor.AscFonts.g_fonts_streams[file.stream_index] : null;
-  if (loaded?.data) return loaded.data;
+// The engine's stream may already be handed to the native renderer; read the file again when it is not usable.
+function loadedBytes(editor, file) {
+  const stream = file.stream_index >= 0 ? editor.AscFonts.g_fonts_streams[file.stream_index] : null;
+  const data = stream?.data instanceof Uint8Array && stream.data.length >= 12 ? stream.data.subarray(0, stream.size || stream.data.length) : null;
+  return data && ['\0\x01\0\0', 'OTTO', 'true', 'ttcf'].includes(tag(data, 0)) ? data : null;
+}
+
+function readBytes(editor, file) {
   editor.AscDesktopEditor.LoadFontBase64(file.Id);
   try {
     if (typeof editor[file.Id] !== 'string') throw Error('O arquivo desta fonte não pôde ser lido.');
@@ -68,9 +73,15 @@ export function parseFontFeatures(data, face = 0) {
 export function desktopFontFeatures(editor, family, bold, italic) {
   const { file, face } = fontFace(editor.AscFonts, family, bold, italic), key = file.Id + '#' + face;
   if (!cache.has(key)) {
-    const data = fontBytes(editor, file);
-    try { cache.set(key, parseFontFeatures(data, face)); }
-    catch { throw Error('Não foi possível ler as tabelas OpenType desta fonte.'); }
+    const loaded = loadedBytes(editor, file);
+    let features = null;
+    if (loaded) try { features = parseFontFeatures(loaded, face); } catch {}
+    if (!features) {
+      const data = readBytes(editor, file);
+      try { features = parseFontFeatures(data, face); }
+      catch { throw Error('Não foi possível ler as tabelas OpenType desta fonte.'); }
+    }
+    cache.set(key, features);
   }
   return { family, bold, italic, features: cache.get(key) };
 }
