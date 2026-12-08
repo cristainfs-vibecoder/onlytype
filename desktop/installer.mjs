@@ -46,6 +46,11 @@ async function verifyHashes(root,files){
   }
  }
 }
+async function payloadHashes(payload){
+ const files=JSON.parse(await readFile(join(payload,'payload-hashes.json'),'utf8'));
+ if(!files||typeof files!=='object'||Array.isArray(files)||!Object.keys(files).length)throw Error('Invalid payload-hashes.json. Nothing was changed.');
+ return files;
+}
 async function verifyInstalled(p,state){if(!state)throw Error('No recorded layer state.');await verifyHashes(p.app,state.files);await signature(p.app);await verifyHashes(p.payload,state.payloadFiles);}
 export async function finishTransaction(p,{remove=rm}={}){
  for(const path of [p.previous,p.previousPayload,p.stage]){await noLinks(path);await remove(path,{recursive:true,force:true});}
@@ -116,7 +121,16 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
   if(await exists(p.transaction)){await restoreTransaction(p);infoCache.delete(p.app);}
   await clearStaleStage(p);
   stateBytes=await optional(p.state);state=stateBytes?JSON.parse(stateBytes):null;
-  if(state&&action==='aplicar'){await verifyInstalled(p,state);if(payload){const incoming=JSON.parse(await readFile(join(payload,'payload-hashes.json'),'utf8'));if(![state.sourcePayloadFiles,state.payloadFiles].some(files=>JSON.stringify(files)===JSON.stringify(incoming)))throw Error('A different layer payload is installed. Run restaurar before applying this candidate.');}return {verified:true,idempotent:true};}
+  let upgrade=false;
+  if(state&&action==='aplicar'){
+   await verifyInstalled(p,state);
+   const incoming=payload&&JSON.stringify(await payloadHashes(payload));
+   if(!incoming||[state.sourcePayloadFiles,state.payloadFiles].some(files=>JSON.stringify(files)===incoming))return {verified:true,idempotent:true};
+   // A different, verified layer is replaced in this same transaction: the
+   // candidate is rebuilt from the official backup, never from the layered app.
+   await noLinks(p.backup);if(classifyApp(await appInfo(p.backup))!=='official')throw Error('The official backup is missing or does not match this package. Nothing was changed.');
+   upgrade=true;
+  }
   classifyApp(await appInfo(p.app),Boolean(state));
   if(action==='restaurar'){if(!state)throw Error('No applied layer to restore.');await verifyInstalled(p,state);}
   const user=await userContext(root,env);
@@ -130,8 +144,8 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
    classifyApp(await appInfo(p.backup));await signature(p.backup);await clone(p.backup,candidate);
   }else{
    if(!payload)throw Error('Payload directory is required.');
-   const sourcePayloadFiles=JSON.parse(await readFile(join(payload,'payload-hashes.json'),'utf8'));await verifyHashes(payload,sourcePayloadFiles);
-   const source=txn.hadApp?p.app:await officialSource(p,env);classifyApp(await appInfo(source));await signature(source);
+   const sourcePayloadFiles=await payloadHashes(payload);await verifyHashes(payload,sourcePayloadFiles);
+   const source=upgrade?p.backup:txn.hadApp?p.app:await officialSource(p,env);classifyApp(await appInfo(source));await signature(source);
    await clone(source,candidate);
    const layer=await composeLayer({payload});
    await applyLayer({app:candidate,backup:join(p.stage,'web-journal'),nativeBackup:join(p.stage,'native-journal'),nativeRoot:join(payload,'native'),pin,layer});

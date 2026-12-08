@@ -30,7 +30,7 @@ Uma parte do projeto é um plugin comum. A outra muda o motor do editor, e é el
 
 ## Instalar
 
-Pelo pacote: baixe na página de Releases (ainda não publicada) e abra. Ele aplica a camada sobre o Desktop Editors instalado.
+Pelo pacote: baixe na página de Releases (ainda não publicada) e abra. Ele aplica a camada sobre o Desktop Editors instalado. Abrir outro pacote sobre uma camada já instalada troca a camada numa etapa só, refeita a partir do app original guardado; se algo falhar, a camada anterior volta. Isso vale para pacotes gerados a partir da versão 0.2.0, inclusive um mais antigo que a camada instalada. Pacotes anteriores a ela (como o 0.1.0) ainda pedem `onlyoffice-camada restaurar` antes.
 
 ```sh
 onlyoffice-camada status      # o que está instalado
