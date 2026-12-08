@@ -71,7 +71,10 @@ function readPanelStyleUsage(api) {
     }
     for (const table of document.GetAllTables()) add(table.GetTableStyle() || styles.Get_Default_Table());
     // GetRStyle reads compiled properties; only the pinned native Pr.RStyle proves an explicit run application.
-    document.CheckAllRunContent(run => { add(run.Pr.RStyle); });
+    document.CheckAllRunContent(run => {
+      // A run can retain its formatting after the last character is deleted.
+      if (run.GetElementsCount() > 0) add(run.Pr.RStyle);
+    });
     return JSON.stringify({ used: [...used], unknownTypes: [...unknownTypes] });
   } catch (error) { return { error: 'Não foi possível ler os estilos em uso: ' + error.message }; }
 }

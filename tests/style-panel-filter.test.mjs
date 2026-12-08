@@ -10,6 +10,7 @@ import {createOrganizationStore} from '../extensions/style-editor/ui/src/panel-o
 import * as model from '../extensions/style-editor/ui/src/panel-model.js';
 import {defaultOrganization, displayStyles, organizationLimit, parseOrganization, createGroup, moveStyle, reconcileOrganization, styleKey} from '../extensions/style-editor/ui/src/panel-organization.js';
 import {readStyleData} from '../extensions/style-editor/ui/src/read-style-data.js';
+import {WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState} from '../extensions/style-editor/ui/src/native-window-state.js';
 
 const root = new URL('../', import.meta.url);
 const commands = await readFile(new URL('extensions/style-editor/plugin/panel-commands.js', root), 'utf8');
@@ -84,7 +85,7 @@ function engine() {
   const cx = {Asc:{linerule_Auto:1,c_oAscShdClear:0,c_oAscShdNil:1,c_oAscDropCap:{None:0},c_oAscTabType:{Center:1,Right:2},c_oAscTabLeader:{None:0},LigaturesType:{None:0},c_oAscShd:{Nil:1,Clear:0},c_oAscLineRule:{Auto:1},c_oAscBorderStyles:{None:0,Single:1}}, AscWord:{}, AscFonts:{}, AscFormat:{}, AscCommonWord:{},
     AscCommon:{History:history,g_oIdCounter:{Get_NewId:() => String(++nextId)},g_oTableId:tableId,CLock:function(){},
       IsEastAsianFont:()=>false,translateManager:{getValue:s=>s},align_Left:0,vaKSize:0.65}, editor:null};
-  Object.assign(cx,{lcid_arSA:1025,lcid_enUS:1033,lcid_zhCN:2052});
+  Object.assign(cx,{lcid_arSA:1025,lcid_enUS:1033,lcid_zhCN:2052,para_Drawing:99});
   cx.window=cx;
   vm.createContext(cx);
   // Changes are not interpreted during fixture construction; install the actual
@@ -110,7 +111,7 @@ function engine() {
     GetAllParagraphs:method('content','CDocumentContent.prototype.GetAllParagraphs ='),
     GetAllTables:method('content','CDocumentContent.prototype.GetAllTables ='),
     CheckRunContent(fn){for(const item of this.Content)if(item.CheckRunContent(fn))return true;}});
-  const run = (name,Content=[]) => ({Pr:{RStyle:name?styleId(name):undefined},Content,
+  const run = (name,Content=name?[{IsDrawing:()=>false}]:[]) => ({Pr:{RStyle:name?styleId(name):undefined},Content,
     Get_RStyle:method('run','ParaRun.prototype.Get_RStyle ='), GetRStyle:method('run','ParaRun.prototype.GetRStyle ='),
     GetAllParagraphs:method('run','ParaRun.prototype.GetAllParagraphs ='),GetAllTables:method('run','ParaRun.prototype.GetAllTables ='),
     Get_CompiledPr(){return this.Pr;},GetElementsCount(){return this.Content.length;},GetElement(i){return this.Content[i];},CheckRunContent(fn){return fn(this);}});
@@ -376,8 +377,19 @@ nativeTest('a run without explicit rStyle never counts an inherited or linked ch
   assert.ok(!f.usage().used.includes(f.styleId('Heading 1 Char')));
 });
 
+nativeTest('deleting the last text inside a styled run removes its usage even if the empty run survives', () => {
+  const f=fixture(),run=f.doc.Content[1].Content[0];
+  const id=f.styleId('Caractere fictício');
+  assert.ok(f.usage().used.includes(id));
+  const value=run.Content.pop();
+  assert.equal(run.Pr.RStyle,id);
+  assert.ok(!f.usage().used.includes(id));
+  run.Content.push(value);
+  assert.ok(f.usage().used.includes(id));
+});
+
 // Run the actual component and effects; only the DOM/plugin boundary is replaced.
-async function panelHarness({saved, blocked=false, catalog=styles, used=usage}={}) {
+async function panelHarness({saved, blocked=false, catalog=styles, used=usage, readUsage=()=>structuredClone(used)}={}) {
   const hooks=[], effects=[], callbacks=new Map(), lifecycle=new Map(), writes=[], storage=new Map(), methods=[], dialogs=[];
   const history={Index:0,Points:[{Items:[{}]}]}, coHistory={Changes:[]};
   let cursor=0, tree, scans=0, reads=0, organizationWrites=0, visibility, rawOrganization=null;
@@ -387,18 +399,18 @@ async function panelHarness({saved, blocked=false, catalog=styles, used=usage}={
   const useState=initial=>{const i=cursor++;if(!hooks[i])hooks[i]={value:typeof initial==='function'?initial():initial};return [hooks[i].value,value=>{hooks[i].value=typeof value==='function'?value(hooks[i].value):value;}];};
   const useEffect=(fn,deps)=>{const i=cursor++;if(!hooks[i]||deps?.some((value,j)=>value!==hooks[i].deps[j])){effects.push(()=>{hooks[i]?.cleanup?.();hooks[i]={deps,cleanup:fn()};});}};
   const editor={asc_registerCallback:(event,fn)=>callbacks.set(event,fn),asc_unregisterCallback:(event,fn)=>{if(callbacks.get(event)===fn)callbacks.delete(event);}};
-  const host={Asc:{editor},AscBuilder:{Word:{Api:{GetDocument:()=>({Document:{History:history,CollaborativeEditing:{CoHistory:coHistory}}})}}}}, plugin={theme:{type:'dark'},info:{options:{}},executeCommand(){},executeMethod(method,...args){methods.push([method,...args]);},callCommand(command,a,b,done){done({applied:true});}};
+  const host={innerWidth:1440,innerHeight:900,Asc:{editor},AscDFH:typingHistory,AscBuilder:{Word:{Api:{GetDocument:()=>({Document:{History:history,CollaborativeEditing:{CoHistory:coHistory}}})}}}}, plugin={theme:{type:'dark'},info:{options:{}},executeCommand(){},executeMethod(method,...args){methods.push([method,...args]);},callCommand(command,a,b,done){done({applied:true});}};
   const marker=()=>{};
   const context={h,useState,useRef,useEffect,useMemo:fn=>fn(),panelStyles:model.panelStyles,displayStyles,defaultOrganization,styleKey,reconcileOrganization,createGroup,moveStyle,
     createOrganizationStore,organizationLimit,parseOrganization,organizationForStyleEdit:value=>value,runStyleCommand:(api,command,scope)=>{organizationWrites++;rawOrganization=scope.panelOrganization;return {saved:true};},canEditStyles:()=>true,
     styleMenuActions:()=>[{id:'native',label:'Ação nativa',run(){history.Points.push({Items:[{}]});history.Index++;}}],
-    createPanelPointerDrag:()=>({cancel(){},destroy(){}}),
+    createPanelPointerDrag:()=>({cancel(){},destroy(){}}),WINDOW_SIZE,WINDOW_MIN_WIDTH,readWindowState,
     CheckmarkRegular:marker,ChevronDownRegular:'chevron-down',ChevronRightRegular:marker,FolderAddRegular:marker,MoreHorizontalRegular:marker,SearchRegular:marker,TableRegular:marker,TextCaseTitleRegular:marker,TextNumberListLtrRegular:marker,TextParagraphRegular:marker,IconButton:marker,AppSelect:marker,
     Menu:{Root:marker,Trigger:marker,Portal:marker,Positioner:marker,Popup:marker,Item:marker},Tooltip:{Provider:marker,Root:marker,Trigger:marker,Portal:marker,Positioner:marker,Popup:marker},
     createRoot:()=>({render(){},unmount(){}}),Asc:{scope:{},plugin,PluginWindow:class{attachEvent(){}show(options){dialogs.push(options);}close(){}}},URL,location:{href:'http://local/panel'},parent:host,frameElement:{id:'test-panel'},
     localStorage:{getItem:key=>{if(blocked)throw Error('blocked');return storage.get(key)??null;},setItem:(key,value)=>{if(blocked)throw Error('blocked');writes.push([key,value]);storage.set(key,value);}},
     readPanelStyles:marker,readPanelStyleUsage:()=>{},readPanelOrganization:()=>{},readPanelDefaults:()=>{},applyPanelStyle:()=>{},
-    readStyleData:(host,command)=>{if(command===context.readPanelStyles){reads++;return {styles:catalog.map(s=>({...s,text:{},paragraph:{}})),defaults:{text:{},paragraph:{}},current:'Heading 1'};}if(command===context.readPanelStyleUsage){scans++;return structuredClone(used);}if(command===context.readPanelOrganization)return {organization:rawOrganization};if(command===context.readPanelDefaults)return {defaults:{text:{},paragraph:{}}};return {validated:true};},
+    readStyleData:(host,command)=>{if(command===context.readPanelStyles){reads++;return {styles:catalog.map(s=>({...s,text:{},paragraph:{}})),defaults:{text:{},paragraph:{}},current:'Heading 1'};}if(command===context.readPanelStyleUsage){scans++;return readUsage();}if(command===context.readPanelOrganization)return {organization:rawOrganization};if(command===context.readPanelDefaults)return {defaults:{text:{},paragraph:{}}};return {validated:true};},
     document:{getElementById:()=>({}),documentElement:{dataset:{}}},IntersectionObserver:class{constructor(fn){visibility=fn;}observe(){}disconnect(){}},
     addEventListener:(event,fn)=>lifecycle.set(event,fn),removeEventListener:event=>lifecycle.delete(event),setTimeout,clearTimeout};
   context.styleDialogUrl='dialog-test.html';context.window=context;context.top={location:{href:'http://local/'}};host.focus=()=>{};
@@ -418,6 +430,95 @@ async function panelHarness({saved, blocked=false, catalog=styles, used=usage}={
     focus:async()=>{find(n=>n.props.className==='sp-panel').props.onFocus?.();await tick();},
     close(){for(const hook of hooks)hook?.cleanup?.();assert.equal(callbacks.size,0);assert.equal(lifecycle.size,0);}};
 }
+
+const typingHistory = {
+  historydescription_Document_AddLetter: 11,
+  historydescription_Document_AddLetterUnion: 12,
+  historyitem_ParaRun_AddItem: 21,
+  historyitem_ParaRun_RemoveItem: 22,
+};
+
+test('unreadable typing history falls back to a full usage scan without a panel error', async () => {
+  for (const broken of ['data', 'run', 'text']) {
+    let used = usage;
+    const p = await panelHarness({readUsage: () => used});
+    try {
+      const fail = () => { throw Error('SDK history shape changed'); };
+      const item = {Class: {Pr: {}}, Data: {Type: typingHistory.historyitem_ParaRun_AddItem, Items: [{IsText: () => true}]}};
+      if (broken === 'data') Object.defineProperty(item, 'Data', {get: fail});
+      if (broken === 'run') Object.defineProperty(item.Class, 'Pr', {get: fail});
+      if (broken === 'text') item.Data.Items[0].IsText = fail;
+      used = {used: ['b'], unknownTypes: []};
+      p.history.Points[++p.history.Index] = {Description: typingHistory.historydescription_Document_AddLetter, Items: [item]};
+      await p.notify('asc_onDocumentModifiedChanged');
+      assert.equal(p.scans, 2, broken + ': native traversal must still run');
+      assert.ok(!p.text(p.tree).includes('SDK history shape changed'));
+      assert.ok(p.find(n => n.props.render?.props['aria-label'] === 'Aplicar Heading 2'));
+      assert.ok(!p.find(n => n.props.render?.props['aria-label'] === 'Aplicar Heading 1'));
+    } finally { p.close(); }
+  }
+});
+
+nativeTest('plain typing skips usage traversal, with fallback for mixed and structural changes', async t => {
+  const f=fixture(), styled=f.doc.Content[1].Content[0], plain=f.doc.Content[0].Content[0];
+  const paragraph=f.doc.Content[0],table=f.doc.Content[3];
+  f.document.CreateStyle('Lista por link','numbering');
+  f.numbering.Num.first={AbstractNumId:'first'};
+  f.numbering.AbstractNum.first=f.abstract(null,f.styleId('Lista por link'));
+  for(let i=0;i<1250;i++) f.doc.Content.push(f.paragraph('Heading 1'));
+  const p=await panelHarness({catalog:f.catalog().styles,readUsage:f.usage});
+  try {
+    const addLetter=typingHistory.historydescription_Document_AddLetter;
+    const addItem=typingHistory.historyitem_ParaRun_AddItem;
+    const removeItem=typingHistory.historyitem_ParaRun_RemoveItem;
+    const notify=()=>p.notify('asc_onDocumentModifiedChanged');
+    const push=point=>{p.history.Points[++p.history.Index]={Additional:{},...point};};
+    f.cx.AscDFH=typingHistory;
+    p.history.Points[0].Additional={};
+    p.history.Is_UserSaveMode=()=>false;p.history.SavedIndex=null;p.history.RecIndex=-1;
+    const mergeSource=nativeSources.history.match(/\tCheckUnionLastPoints : (function[\s\S]*?)\n\t},/)[1];
+    const merge=vm.runInContext('('+mergeSource+'\n})',f.cx);
+    plain.Check_HistoryUninon=f.method('run','ParaRun.prototype.Check_HistoryUninon =');
+    const isShown=name=>Boolean(p.find(n=>n.props.render?.props['aria-label']==='Aplicar '+name));
+    const compare=()=>{
+      const expected=new Set(f.usage().used);
+      for(const style of f.catalog().styles) assert.equal(isShown(style.name),expected.has(style.id),style.name);
+    };
+    p.find(n=>n.type==='button'&&p.text(n)==='Lista').props.onClick();await p.tick();
+    // The SDK replaces two recent typing points with a merged point before appending the next.
+    for(let i=0;i<60;i++) {
+      const letter={IsText:()=>true,IsDrawing:()=>false};
+      merge.call(p.history);
+      plain.Content.push(letter);
+      push({Description:addLetter,Items:[{Class:plain,Data:{Type:addItem,Items:[letter],Pos:i}}]});
+      await notify();
+    }
+    compare();
+    const typingScans=p.scans-1;
+    t.diagnostic(`Full usage traversals for 60 typed letters: ${typingScans}`);
+    assert.equal(typingScans,0);
+    const letter=styled.Content.pop();
+    push({Description:addLetter,Items:[
+      {Class:styled,Data:{Type:removeItem,Items:[letter]}},
+      {Class:plain,Data:{Type:addItem,Items:[plain.Content.at(-1)]}},
+    ]});
+    await notify();
+    assert.ok(!isShown('Caractere fictício'),'the empty native run must not keep the style visible');
+    compare();
+    styled.Content.push(letter);p.history.Index--;await p.notify('asc_onUndoRedo');
+    compare();
+    styled.Content.pop();p.history.Index++;await p.notify('asc_onUndoRedo');
+    compare();
+    paragraph.Pr.NumPr=new f.cx.CNumPr('first',0);
+    // Structural edits followed by typing before a single notification must scan.
+    push({Items:[{}]});
+    push({Description:addLetter,Items:[{Class:plain,Data:{Type:addItem,Items:[plain.Content.at(-1)]}}]});
+    await notify();
+    assert.ok(isShown('Lista por link'));compare();
+    table.TableStyle=f.styleId('Table Grid');push({Items:[{}]});await notify();
+    assert.ok(isShown('Table Grid'));assert.ok(!isShown('Plain Table 4'));compare();
+  } finally {p.close();}
+});
 
 test('filter footer follows the list, restores only a valid global preference and never writes organization',async()=>{
   for(const saved of [undefined,'invalid','used','document','all']) {
