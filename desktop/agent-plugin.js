@@ -3,7 +3,7 @@
   const config = window.desktopAgentConfig, controller = new AbortController();
   const instanceId = crypto.randomUUID();
   const localCommands = new Set(['text.delete', 'comment.add', 'comment.update', 'comment.reply', 'comment.resolve', 'comment.delete']);
-  let connection, disposed = false, retryTimer, saveListener;
+  let connection, disposed = false, retryTimer, retryResolve, retryDelay = 5000, saveListener;
   const api = () => window.parent.Asc?.editor || window.parent.editor;
   const request = async (route, body, { keepalive = false } = {}) => {
     const response = await fetch(config.origin + '/desktop/' + route, {
@@ -62,19 +62,23 @@
     while (!disposed) {
       try {
         let current = await connect();
+        retryDelay = 5000;
         while (!disposed) current = await pollOnce(current);
       } catch (error) {
         if (disposed) break;
         if (connection) await request('disconnect', { editorId: connection.editorId }).catch(() => {});
+        if (disposed) break;
         connection = null;
         console.error('Desktop agent connection:', error.message);
         // A reconnect never replays an edit; instanceId preserves uncertainty.
-        await new Promise(resolve => { retryTimer = setTimeout(resolve, 5000); });
+        await new Promise(resolve => { retryResolve = resolve; retryTimer = setTimeout(resolve, retryDelay); });
+        retryResolve = null;
+        retryDelay = Math.min(retryDelay * 2, 60000);
       }
     }
   };
   window.addEventListener('pagehide', () => {
-    disposed = true; clearTimeout(retryTimer);
+    disposed = true; clearTimeout(retryTimer); retryResolve?.();
     if (saveListener) api().asc_unregisterCallback('asc_onDocumentModifiedChanged', saveListener);
     if (connection) request('disconnect', { editorId: connection.editorId }, { keepalive: true }).catch(() => {});
     controller.abort();

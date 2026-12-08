@@ -19,6 +19,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, stat, readdir, realpath } from
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { BuilderService } from '../desktop/builder.mjs';
+import { EventEmitter } from 'node:events';
 import { digest } from '../desktop/files.mjs';
 async function fixture(t){
  const root=await mkdtemp(join(await realpath(tmpdir()),'builder-regression-'));t.after(()=>rm(root,{recursive:true,force:true}));
@@ -82,4 +83,21 @@ test('Builder records write evidence before replace and resolves injected lost a
   const job=await service.submit(doc.id,{type:'text.insert',target:{epoch:'e',path:[0],fingerprint:'a'.repeat(64)},offset:0,text:'X'},'injected-builder-write');
   assert.equal(job.execution,{before:'rejected',after:'applied',external:'unknown'}[point]);assert.equal(job.save,point==='after'?'saved':'failed');
  });
+});
+
+test('idle Builder handles expire while active use and in-flight operations retain them, without losing durable idempotency',async t=>{
+  const f=await fixture(t);let activities=0;f.agent.events=new EventEmitter();f.agent.events.on('activity',()=>activities++);
+  const service=new BuilderService(f.config,f.agent);await service.init();t.after(()=>service.close?.());
+  t.mock.timers.enable({apis:['setTimeout']});
+  const doc=await service.open(f.path),request={type:'text.insert',target:{epoch:'e',path:[0],fingerprint:'a'.repeat(64)},offset:0,text:'X'};
+  const job={id:'idle-command',documentId:doc.id,path:doc.path,idempotencyKey:'idle-command-key',argumentHash:digest(JSON.stringify(request)),execution:'applied',save:'saved'};
+  service.jobs.set(job.id,job);await service.persist(job);
+  t.mock.timers.tick(1799999);service.capabilities(doc.id);t.mock.timers.tick(1799999);assert.equal(service.documents.has(doc.id),true);
+  service.busy.add(doc.path);t.mock.timers.tick(2);assert.equal(service.documents.has(doc.id),true);
+  service.busy.delete(doc.path);t.mock.timers.tick(1800001);assert.equal(service.documents.has(doc.id),false);
+  assert.throws(()=>service.get(doc.id),error=>error.code==='HANDLE_EXPIRED'&&/fechado por inatividade.*abra de novo/.test(error.message));
+  assert.throws(()=>service.get('never-existed'),{code:'NOT_FOUND'});assert.equal(service.has(doc.id),true);assert.equal(service.has('never-existed'),false);assert.equal((await service.command(job.id)).save,'saved');
+  const next=await service.open(f.path);assert.notEqual(next.id,doc.id);service.write=()=>assert.fail('must not replay a durable edit');
+  assert.equal((await service.submit(next.id,request,'idle-command-key')).id,job.id);
+  assert.equal(activities,1);service.close();assert.equal(service.leases.size,0);assert.equal(service.documents.size,0);
 });

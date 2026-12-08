@@ -20,7 +20,7 @@ export async function createDesktopBridge(config,{openFile=path=>run('/usr/bin/o
   const builder=new BuilderService(config,agent);await builder.init();
   let pendingOpens=0,idleTimer,closing=false;
   const track=async fn=>{pendingOpens++;activity();try{return await fn();}finally{pendingOpens--;activity();}};
-  const dispatch=id=>builder.documents.has(id)?{mode:'builder',service:builder}:{mode:'editor',service:agent};
+  const dispatch=id=>builder.has(id)?{mode:'builder',service:builder}:{mode:'editor',service:agent};
   const server=createServer(async(request,response)=>{
     response.setHeader('cache-control','no-store');
     const reply=(value,status=200)=>{if(response.destroyed||response.writableEnded)return;const bytes=JSON.stringify(value);if(Buffer.byteLength(bytes)>MAX_RESPONSE)throw failure('RESULT_SIZE','Result too large.',413);response.writeHead(status,{'content-type':'application/json'});response.end(bytes);};
@@ -105,7 +105,7 @@ export async function createDesktopBridge(config,{openFile=path=>run('/usr/bin/o
     }catch(error){reply({error:error.code||'INTERNAL',message:error.message},error.status||500);}
   });
   server.on('upgrade',(_req,socket)=>socket.destroy());
-  async function close(){if(closing)return;closing=true;clearTimeout(idleTimer);await agent.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+  async function close(){if(closing)return;closing=true;clearTimeout(idleTimer);builder.close();await agent.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
   function activity(){clearTimeout(idleTimer);if(!closing&&!pendingOpens&&!builder.busy.size&&!builder.documents.size&&!agent.editors.size&&!agent.pendingJobs.size)idleTimer=setTimeout(()=>void close(),config.idle);}
   agent.events.on('activity',activity);
   return {server,agent,close,async listen(){await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(config.port,'127.0.0.1',resolve);});activity();}};
