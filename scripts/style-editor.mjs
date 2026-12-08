@@ -101,7 +101,7 @@ else if (['enable', 'disable', 'sync'].includes(operation)) {
       const source = join(root, 'extensions/style-editor/plugin');
       const release = JSON.parse(await readFile(join(source, 'panel/current.json')));
       if (!/^[a-f0-9]{16}$/.test(release.revision) || release.url !== `panel-${release.revision}.html`) {
-        throw new Error('Compile o ONLYOFFICE Advanced antes de instalar.');
+        throw new Error('Compile o OnlyType antes de instalar.');
       }
       const files = ['config.json', 'advanced.html', 'panel/current.json', release.url];
       const pluginAssets = await Promise.all(files.map(file => readFile(join(source, file))));

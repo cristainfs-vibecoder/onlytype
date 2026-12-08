@@ -1,5 +1,9 @@
 # Integração com arquivos originais
 
+## Nome do projeto — 08/12/2026
+
+O projeto passa a se chamar **OnlyType**, pois a política de marcas do ONLYOFFICE não permite o uso de sua marca em nomes de produtos. Apenas o nome exibido do plugin foi alterado; identificadores internos e registros históricos foram preservados.
+
 ## Fontes do pacote 2026.11.20.1 — 21/11/2026
 
 Os fontes instalados e a infraestrutura macOS de empacotamento, migração e caminhos passam a integrar o repositório para reproduzir a release a partir de main, sem depender do checkout sujo. O MCP permanece fonte: o build inclui suas dependências e licenças; o manifesto registra os bytes finais e os extras gerados. A montagem usa o checkout como origem, recebe versão/build e os assets verificados do motor (incluindo `contextual/`) por `engineAssetsRoot`, sem buscar blobs em dados do usuário. Sem `packaging-layout.json`, o resolvedor assume `test`; o pacote de produção gera explicitamente `{"flavor":"production","packaged":true}`, e o resolvedor recusa dados de produção para a identidade de testes. A identidade dos launchers, instaladores e bundles vem de `server/paths.mjs`: contêiner, portas, volumes, origens, nomes/IDs e diretórios. A instância de testes deixa de precisar do commit local de perfil `6cfb4e2`; `image.txt` conserva a imagem de produção, e o resolvedor seleciona a imagem de testes. Checkouts não empacotados recusam o flavor de produção e operações sobre o motor fora de `~/Developer/Aplicativos/ONLYOFFICE-testes/app` (ou da raiz explicitamente definida em `ONLYOFFICE_TEST_ROOT`). A proteção de dados de produção ignora diferenças de caixa. O MCP usa o host da ponte; sua migração normaliza URLs legadas, recusa configuração simbólica e reconfere identidade e conteúdo do arquivo depois de escrever o temporário, imediatamente antes da troca. Notas recusam modos inválidos antes de acessar o motor.
