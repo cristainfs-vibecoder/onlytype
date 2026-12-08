@@ -7,6 +7,7 @@ export function nativeParagraphProperties(source = readFileSync('validation/sour
   // Unrelated border/shading defaults; line-composition fields use real CParaPr.
   CDocumentShd:class {},CDocumentBorder:class {}};
  cx.window=cx;vm.createContext(cx);
+ vm.runInContext(readFileSync('extensions/paragraph-composer/engine.js','utf8'),cx);
  vm.runInContext(readFileSync('validation/sources/sdkjs/word/Editor/Styles/para-spacing.js','utf8'),cx);
  vm.runInContext(source.slice(source.indexOf('function IsEqualNullableFloatNumbers('),source.indexOf('function CheckUndefinedToNull(')),cx);
  vm.runInContext(source.slice(source.indexOf('function CParaTabs()'),source.indexOf('function CNumPr(')),cx);
