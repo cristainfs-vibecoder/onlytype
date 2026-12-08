@@ -13,6 +13,9 @@ test('native Builder commands, stale targets, idempotency and coordinated confli
  const query=q=>service.query(doc.id,q),read=()=>query({type:'read'});
  const command=async q=>{const result=await service.submit(doc.id,q,'native-integration-'+(++sequence));assert.equal(result.execution,'applied',JSON.stringify(result));assert.equal(result.save,'saved',JSON.stringify(result));return result;};
  const first=(await read()).blocks[0].target;
+ const catalog=await query({type:'styles',limit:1});assert.equal(catalog.styles.length,1);
+ const name=catalog.styles[0].name;
+ assert.deepEqual((await query({type:'styles',name})).style.target,catalog.styles[0].target);
  await command({type:'text.insert',target:first,offset:0,text:'Six 😀. '});
  assert.match((await read()).blocks[0].text,/^Six 😀/);
  const stale=await service.submit(doc.id,{type:'text.insert',target:first,offset:0,text:'stale'},'native-stale-001');assert.equal(stale.execution,'rejected');

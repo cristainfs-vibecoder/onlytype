@@ -53,6 +53,18 @@ test('read-only Builder snapshots use private bridge data and leave the document
  assert.deepEqual(await readdir(f.root),entries);
 });
 
+test('only structural Builder queries skip explicit layout calculation',async t=>{
+ const f=await fixture(t),service=new BuilderService(f.config,f.agent);await service.init();const doc=await service.open(f.path);
+ const target={epoch:'e',path:[0],fingerprint:'a'.repeat(64)}, calls=[];
+ service.helper=async(operation,path,input)=>{assert.equal(operation,'snapshot');await writeFile(input,await readFile(path));return snapshot(path);};
+ service.invoke=async(_input,output,request,_epoch,_dir,options)=>{
+  assert.equal(output,null);calls.push([request.type,options?.recalculate]);return {execution:'applied',data:{}};
+ };
+ for(const request of [{type:'styles'},{type:'comments'},{type:'read'},{type:'search',text:'a'},{type:'notes',kind:'footnote'},{type:'table',target}])
+  await service.query(doc.id,request);
+ assert.deepEqual(calls,[['styles',false],['comments',false],['read',true],['search',true],['notes',true],['table',true]]);
+});
+
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 test('Builder records write evidence before replace and resolves injected lost acknowledgements',async t=>{
