@@ -158,6 +158,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
   }
   await signature(candidate);
   await checkpoint('before-swap');
+  await assertAppClosed(p.app);
   if(await exists(p.app))await rename(p.app,p.previous);
   await checkpoint('after-move');
   await mkdir(dirname(p.app),{recursive:true});await rename(candidate,p.app);
