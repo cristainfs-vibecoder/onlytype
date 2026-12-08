@@ -172,7 +172,7 @@
  	return this.SectionsInfo.GetSectPrByElement(paragraph);
  };
  CDocument.prototype.controller_AddContentControl = function(nContentControlType)
-@@ -29531,3 +29541,212 @@
+@@ -29531,3 +29541,224 @@
  window['AscCommon'].Y_Bottom_Margin = Y_Bottom_Margin;
  window['AscCommon'].Y_Top_Margin = Y_Top_Margin;
  window['AscCommon'].selectionflag_Common = selectionflag_Common;
@@ -285,7 +285,7 @@
 +    };
 +    function prepareNoteSettings(settings, active, insert) {
 +        if (insert && ((this.GetDocPosType() !== docpostype_Content && this.GetDocPosType() !== (active === 'endnote' ? docpostype_Endnotes : docpostype_Footnotes)) || this.GetSelectedElementsInfo().GetMath())) return null;
-+        var section = this.GetCurrentSectionPr(), state = read(this), names = ['footnote', 'endnote'], plans = {}, entries = {};
++        var section = this.GetCurrentSectionPr(), state = read(this), names = ['footnote', 'endnote'], plans = {}, entries = {}, separatorChanges = {};
 +        var anchorParagraph, paragraphs = [];
 +        for (var i = 0; i < names.length; i++) {
 +            var value = settings[names[i]];
@@ -295,8 +295,19 @@
 +            if (value.format === 'custom' && (!value.mark || !value.mark.trim())) throw Error('Digite a marca personalizada.');
 +            var bounds = this.GetLocalNoteBounds(names[i] === 'endnote', value);
 +            if (value.spacing === 'tab' && (value.tabMm <= bounds.markWidthMm || value.tabMm >= bounds.widthMm)) throw Error('Tabulação fora da área válida.');
++            var saved = state[names[i]], bySection = new Map(), doc = this;
++            var previousFor = function(noteSection) {
++                if (!bySection.has(noteSection)) {
++                    var entry = sectionEntry(doc, saved.sections, noteSection);
++                    bySection.set(noteSection, entry ? entry.value : saved.document || {punctuation: '', spacing: 'space', tabMm: 7.5});
++                }
++                return bySection.get(noteSection);
++            };
++            var previous = previousFor(section);
++            if (previous.punctuation === value.punctuation && previous.spacing === value.spacing && previous.tabMm === value.tabMm) continue;
++            separatorChanges[names[i]] = true;
 +            if (!value.applyToAll) {
-+                entries[names[i]] = sectionEntry(this, state[names[i]].sections, section);
++                entries[names[i]] = sectionEntry(this, saved.sections, section);
 +                if (!entries[names[i]] && !anchorParagraph) {
 +                    anchorParagraph = this.SectionsInfo.GetFirstParagraph(this.SectionsInfo.Find(section));
 +                    paragraphs.push(anchorParagraph);
@@ -307,12 +318,12 @@
 +                plans[names[i]] = [];
 +                for (var j = 0; j < notes.length; j++) {
 +                    var noteSection = notes[j].GetReferenceSectPr();
-+                    if (value.applyToAll || noteSection === section) plans[names[i]].push(existingSeparator(notes[j], endnote, preference(this, endnote, noteSection)));
++                    if (value.applyToAll || noteSection === section) plans[names[i]].push(existingSeparator(notes[j], endnote, previousFor(noteSection)));
 +                }
 +            }
 +        }
 +        for (var i = 0; i < names.length; i++) for (var j = 0; j < (plans[names[i]] || []).length; j++) paragraphs.push(plans[names[i]][j].paragraph);
-+        return {section: section, state: state, names: names, plans: plans, entries: entries, anchorParagraph: anchorParagraph, paragraphs: paragraphs};
++        return {section: section, state: state, names: names, plans: plans, entries: entries, separatorChanges: separatorChanges, anchorParagraph: anchorParagraph, paragraphs: paragraphs};
 +    }
 +    CDocument.prototype.ApplyLocalNoteSettings = function(settings, active, insert) {
 +        var doc = this;
@@ -358,6 +369,7 @@
 +                props.put_NumRestart(value.restart);
 +                if (value.format !== 'custom') { props.put_NumFormat(value.format); props.put_NumStart(value.start); }
 +                if (name === 'endnote') this.private_SetEndnotePr(props, value.applyToAll); else this.private_SetFootnotePr(props, value.applyToAll);
++                if (!plan.separatorChanges[name]) continue;
 +                for (var j = 0; j < (plan.plans[name] || []).length; j++) replaceSeparator(plan.plans[name][j], value);
 +                var separator = {punctuation: value.punctuation, spacing: value.spacing, tabMm: value.tabMm};
 +                if (value.applyToAll) { state[name].document = separator; state[name].sections = []; }
@@ -373,7 +385,7 @@
 +                    entry.value = separator;
 +                }
 +            }
-+            if (settings.footnote || settings.endnote) this.CustomProperties.AddProperty(propertyName, 22, JSON.stringify(state));
++            if (Object.keys(plan.separatorChanges).length) this.CustomProperties.AddProperty(propertyName, 22, JSON.stringify(state));
 +            if (insert) {
 +                var current = settings[active], custom = current && current.format === 'custom' ? current.mark : undefined;
 +                if (active === 'endnote') this._addEndnote(custom); else this._addFootnote(custom);

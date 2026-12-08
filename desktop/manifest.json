@@ -366,7 +366,7 @@
     "Contents/Resources/editors/sdkjs-plugins/{BE5CBF95-C0AD-4842-B157-AC40FEDD9841}/vendor/xml-formatter/xml-formatter.js": "76470f2044c2a80a068515c1f4fb45109d0005640dbfb655ab85eaaf1e30c331"
   },
   "desktopSdk": {
-    "sdk-all.js": "f81f2e505b4d49b2df4d1609b72a005c73c79bb9c0ccd55b89c48b84d1946eed",
+    "sdk-all.js": "541cf93294492b96a9629b6f88924f8b453ca5961ea75add2afa488198635905",
     "sdk-all-min.js": "fba97edad97c24147811147afb86ce5e6a2bca52529d324d86887d806e72bf69"
   },
   "pluginSourcePins": {

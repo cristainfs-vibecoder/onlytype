@@ -113,3 +113,42 @@ test('a granted note lock uses the latest separator settings from the other edit
  assert.equal(state.footnote.document.spacing,'tab');
  assert.equal(f.actions(),1);
 });
+
+test('numbering-only Apply on 250 notes leaves separators untouched and uses one native action/recalculation',async()=>{
+ const f=fixture(),notes=Array.from({length:250},()=>f.note()),before=notes.map(note=>note.text());
+ const count={inspections:0,removes:0,inserts:0,catalogs:0,metadata:0,reads:0,native:0,recalc:0,finalize:0};
+ for(const note of notes){const inspect=note.p.CheckRunContent;note.p.CheckRunContent=function(...args){count.inspections++;return inspect.apply(this,args);};for(const run of note.runs)for(const [method,key] of [['RemoveFromContent','removes'],['AddToContent','inserts']]){const original=run[method];run[method]=function(...args){count[key]++;return original.apply(this,args);};}}
+ f.d.GetFootnotesList=()=>{count.catalogs++;return f.notes;};f.d.CustomProperties.getAllProperties=()=>{count.reads++;return [];};f.d.CustomProperties.AddProperty=()=>count.metadata++;
+ f.d.private_SetFootnotePr=()=>count.native++;f.d.Recalculate=()=>count.recalc++;f.d.FinalizeAction=()=>count.finalize++;
+ assert.equal(await f.apply({start:2,spacing:'space',tabMm:7.5}),true);
+ assert.deepEqual(count,{inspections:0,removes:0,inserts:0,catalogs:0,metadata:0,reads:2,native:1,recalc:1,finalize:1});
+ assert.equal(f.actions(),1);assert.deepEqual(notes.map(note=>note.text()),before);
+});
+
+test('changed punctuation, spacing and tab position still rewrite separators and preserve custom marks and note text',async()=>{
+ for(const patch of [{punctuation:'.',spacing:'space',tabMm:7.5},{spacing:'none',tabMm:7.5},{spacing:'tab',tabMm:9},{spacing:'space',tabMm:8}]){
+  const f=fixture(),note=f.note([' ','Body'],undefined,'†‡');let removes=0,writes=0;
+  for(const run of note.runs){const remove=run.RemoveFromContent;run.RemoveFromContent=function(...args){removes++;return remove.apply(this,args);};}
+  f.d.CustomProperties.AddProperty=()=>writes++;
+  assert.equal(await f.apply(patch),true);assert.equal(removes,1);assert.equal(writes,1);
+  assert.ok(note.text().startsWith('†‡'));assert.ok(note.text().endsWith('Body'));assert.equal(f.actions(),1);
+ }
+});
+
+test('a peer separator change during numbering-only lock acquisition requires new paragraph validation before any action',async()=>{
+ const f=fixture();f.note();let reply;
+ const initial={version:1,footnote:{sections:[]},endnote:{sections:[]}};let state=initial;
+ f.d.CustomProperties.getAllProperties=()=>[{name:'ONLYOFFICE.LocalNoteSeparators.v1',asc_getValue:()=>JSON.stringify(state)}];
+ f.d.IsSelectionLocked=(type,additional,fast,ignore,callback)=>{reply=callback;};
+ f.d.CollaborativeEditing={Have_OtherChanges:()=>true,Apply_Changes:callback=>{state={...initial,footnote:{sections:[],document:{punctuation:'.',spacing:'space',tabMm:7.5}}};callback();}};
+ const pending=f.apply({start:2,spacing:'space',tabMm:7.5});reply(false);
+ assert.equal(await pending,false);assert.equal(f.actions(),0);assert.equal(state.footnote.document.punctuation,'.');
+});
+
+test('numbering-only all-section Apply preserves a different section separator and custom marker',async()=>{
+ const f=fixture(),a=f.note([' ','Current']),b=f.note(['. ','Other'],f.other,'†');let writes=0;
+ const state={version:1,footnote:{sections:[{anchor:'other',value:{punctuation:'.',spacing:'space',tabMm:7.5}}]},endnote:{sections:[]}};
+ f.d.CustomProperties.getAllProperties=()=>[{name:'ONLYOFFICE.LocalNoteSeparators.v1',asc_getValue:()=>JSON.stringify(state)}];f.d.CustomProperties.AddProperty=()=>writes++;
+ f.d.BookmarksManager={GetBookmarkByName:()=>[{GetParagraph:()=>({section:f.other})}]};f.d.SectionsInfo={GetSectPrByElement:paragraph=>paragraph.section};
+ assert.equal(await f.apply({start:2,spacing:'space',tabMm:7.5}),true);assert.equal(a.text(),'# Current');assert.equal(b.text(),'†. Other');assert.equal(writes,0);
+});
