@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
+import { MAX_RESPONSE, validateRequest } from '../shared/agent-contract.mjs';
 import { fingerprint } from '../shared/agent-fingerprint.mjs';
 import { textSlices, runItemText } from '../shared/agent-range.mjs';
 const { nativeBundle } = await import('../extensions/agent-editor/build.mjs').catch(()=>({}));
@@ -196,4 +197,100 @@ test('text edits in a paragraph with no elements use the paragraph range',async(
   vm.runInContext('agentText(context)',ctx);
   assert.equal(value,request.text||'');
   }
+});
+
+test('search continuation visits each paragraph once instead of rescanning earlier pages', async t => {
+  const {ctx,paragraphs,scope}=await context();
+  paragraphs.splice(0,paragraphs.length,...Array.from({length:10000},(_,i)=>({text:'match',id:'p'+i})));
+  const doc=ctx.Api.GetDocument(),get=doc.GetElement;let visits=0,total=0,next={};
+  doc.GetElement=i=>{visits++;return get(i);};
+  do {
+    const request={type:'search',text:'match',limit:50,...next};validateRequest(request,'query');scope.agentRequest.request=request;
+    const result=ctx.window.agentNativeQuery();assert.equal(result.execution,'applied',JSON.stringify(result.error));
+    total+=result.data.results.length;next=JSON.parse(JSON.stringify(result.data.next));
+  } while(next);
+  assert.equal(total,10000);t.diagnostic('paragraph visits: '+visits);assert.ok(visits<25000,'earlier pages must not be revisited');
+});
+
+function queryTree(ctx,roots,notes={}) {
+  let id=0;
+  const content=elements=>({GetElementsCount:()=>elements.length,GetElement:i=>elements[i],ToJSON:()=>JSON.stringify(elements.map(e=>e.ToJSON()))});
+  const paragraph=text=>({GetClassType:()=> 'paragraph',GetInternalId:()=> 'tree-'+(++id),GetText:()=>text,
+    GetElementsCount:()=>0,GetElement:()=>null,ToJSON:()=>JSON.stringify({type:'paragraph',content:[{type:'run',content:[text]}]})});
+  // Native IDs are stable for each wrapper, including across continuation calls.
+  const para=text=>{const p=paragraph(text),nativeId=p.GetInternalId();p.GetInternalId=()=>nativeId;return p;};
+  const table=rows=>({GetClassType:()=> 'table',GetRowsCount:()=>rows.length,GetColumnsCount:()=>rows[0].length,
+    GetText:()=>'',ToJSON:()=>JSON.stringify(rows.map(row=>row.map(c=>c.ToJSON()))),GetCell:(r,col)=>({GetContent:()=>rows[r][col]})});
+  const document=ctx.Api.GetDocument();Object.assign(document,content(roots));
+  for(const [kind,method] of [['footnote','GetFootnotesFirstParagraphs'],['endnote','GetEndNotesFirstParagraphs']])document[method]=()=> (notes[kind]||[]).map(note=>({GetParent:()=>note}));
+  return {content,para,table};
+}
+
+test('search cursor continues through nested tables and notes and rejects changed references', async () => {
+  const {ctx,scope}=await context(),roots=[],notes={footnote:[],endnote:[]},f=queryTree(ctx,roots,notes);
+  roots.push(f.para('A A'),f.table([[f.content([f.para('A'),f.table([[f.content([f.para('A')])]])])]]),f.para('A'));
+  notes.footnote.push(f.content([f.para('A')]));notes.endnote.push(f.content([f.para('A')]));
+  const paths=[];let next={};
+  do {
+    scope.agentRequest.request={type:'search',text:'A',limit:1,...next};validateRequest(scope.agentRequest.request,'query');
+    const result=ctx.window.agentNativeQuery();assert.equal(result.execution,'applied',JSON.stringify(result.error));
+    paths.push(...JSON.parse(JSON.stringify(result.data.results.map(r=>[r.target.path,r.start]))));next=JSON.parse(JSON.stringify(result.data.next));
+  }while(next);
+  assert.deepEqual(paths,[[[0],0],[[0],2],[[1,'cell',0,0,0],0],[[1,'cell',0,0,1,'cell',0,0,0],0],[[2],0],[['footnote',0,0],0],[['endnote',0,0],0]]);
+  scope.agentRequest.request={type:'search',text:'A',limit:1};const cursor=JSON.parse(JSON.stringify(ctx.window.agentNativeQuery().data.next));
+  roots[0]=f.para('A changed');scope.agentRequest.request={type:'search',text:'A',...cursor};
+  assert.equal(ctx.window.agentNativeQuery().error?.code,'STALE_TARGET');
+  scope.agentRequest.epoch='reopened';assert.equal(ctx.window.agentNativeQuery().error?.code,'STALE_TARGET');
+});
+
+test('table pages respect UTF-8 response and cell budgets and expose every continuation', async () => {
+  const {ctx,scope}=await context(),roots=[],f=queryTree(ctx,roots),long='😀\u0001'.repeat(4096);
+  roots.push(f.table(Array.from({length:3},()=>Array.from({length:30},()=>f.content([f.para(long)])))));
+  const target=JSON.parse(JSON.stringify(ctx.window.agentNativeQuery().data.blocks[0].target));
+  const seen=[];let next={};let first;
+  do {
+    scope.agentRequest.request={type:'table',target,limit:3,...next};validateRequest(scope.agentRequest.request,'query');
+    const result=ctx.window.agentNativeQuery();assert.equal(result.execution,'applied',JSON.stringify(result.error));
+    assert.ok(Buffer.byteLength(JSON.stringify(result))<=MAX_RESPONSE-2048,'whole response must fit before transport');
+    for(const cell of result.data.cells) {
+      assert.ok(Buffer.byteLength(JSON.stringify(cell))<=8192,'per-cell byte limit');
+      assert.ok(!/[\uD800-\uDFFF]/u.test(cell.blocks[0].text),'cell fragments must not split Unicode');
+      assert.ok(cell.next,'long cells must expose read continuation');seen.push([cell.row,cell.column]);first??=cell;
+    }
+    next=result.data.next===null?null:typeof result.data.next==='number'?{from:result.data.next}:JSON.parse(JSON.stringify(result.data.next));
+  }while(next);
+  assert.equal(seen.length,90);assert.equal(new Set(seen.map(String)).size,90);
+  let restored=first.blocks[0].text,cellNext=first.next;
+  while(cellNext) {
+    scope.agentRequest.request={type:'read',target:JSON.parse(JSON.stringify(first.target)),limit:1,...JSON.parse(JSON.stringify(cellNext))};
+    validateRequest(scope.agentRequest.request,'query');const block=ctx.window.agentNativeQuery().data.blocks[0];restored+=block.text;
+    cellNext=block.nextOffset===null?null:{from:0,offset:block.nextOffset};
+  }
+  assert.equal(restored,long);
+});
+
+test('table cells expose remaining blocks and nested table targets instead of silently truncating', async () => {
+  const {ctx,scope}=await context(),roots=[],f=queryTree(ctx,roots),inner=f.table([[f.content([f.para('nested')])]]);
+  roots.push(f.table([[f.content([...Array.from({length:25},(_,i)=>f.para(String(i))),inner])]]));
+  const target=JSON.parse(JSON.stringify(ctx.window.agentNativeQuery().data.blocks[0].target));
+  scope.agentRequest.request={type:'table',target};const cell=ctx.window.agentNativeQuery().data.cells[0];
+  assert.deepEqual(JSON.parse(JSON.stringify(cell.next)),{from:20,offset:0});
+  scope.agentRequest.request={type:'read',target:JSON.parse(JSON.stringify(cell.target)),...JSON.parse(JSON.stringify(cell.next))};
+  const blocks=ctx.window.agentNativeQuery().data.blocks;assert.equal(blocks.length,6);assert.equal(blocks.at(-1).kind,'table');
+  scope.agentRequest.request={type:'table',target:JSON.parse(JSON.stringify(blocks.at(-1).target))};
+  assert.equal(ctx.window.agentNativeQuery().data.cells[0].blocks[0].text,'nested');
+});
+
+test('oversized cell hyperlink metadata is marked incomplete and remains available by block target', async () => {
+  const {ctx,scope}=await context(),roots=[],f=queryTree(ctx,roots),text='link'.repeat(3000),url='https://example.test/'+ 'a'.repeat(18000);
+  const link={GetClassType:()=> 'hyperlink',GetElementsCount:()=>1,GetElement:()=>({GetClassType:()=> 'run',GetText:()=>text}),GetLinkedText:()=>url,GetScreenTipText:()=>''};
+  const paragraph=f.para(text);paragraph.GetElementsCount=()=>1;paragraph.GetElement=()=>link;
+  paragraph.ToJSON=()=>JSON.stringify({type:'paragraph',content:[{type:'hyperlink'}]});
+  roots.push(f.table([[f.content([paragraph])]]));
+  const target=JSON.parse(JSON.stringify(ctx.window.agentNativeQuery().data.blocks[0].target));
+  scope.agentRequest.request={type:'table',target};const result=ctx.window.agentNativeQuery();
+  assert.equal(result.execution,'applied');const cell=result.data.cells[0];assert.ok(Buffer.byteLength(JSON.stringify(cell))<=8192);
+  assert.equal(cell.blocks[0].linksComplete,false);assert.equal(cell.blocks[0].links.length,0);
+  scope.agentRequest.request={type:'read',target:JSON.parse(JSON.stringify(cell.target)),limit:1};
+  assert.equal(ctx.window.agentNativeQuery().data.blocks[0].links[0].url,url);
 });
