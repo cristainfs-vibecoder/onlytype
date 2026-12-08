@@ -1,4 +1,4 @@
-# ONLYOFFICE Advanced
+# OnlyType
 
 Book-quality typography and easier style management for ONLYOFFICE Desktop Editors.
 
