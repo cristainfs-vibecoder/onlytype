@@ -13,7 +13,7 @@
     return function () { Common.NotificationCenter.off('uitheme:changed', update); };
   }
 
-  function open(connection, checkbox) {
+  function open(connection) {
     if (!document.getElementById('onlyoffice-local-grid-font')) {
       const font = document.createElement('style');
       font.id = 'onlyoffice-local-grid-font';
@@ -278,7 +278,6 @@
     }
     try {
       connection.apply(result.value);
-      checkbox.setValue(result.value.enabled, true);
       win.close();
     } catch (error) { setStatus(error.message, 'error'); }
   });
