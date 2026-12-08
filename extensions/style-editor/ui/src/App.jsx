@@ -487,7 +487,7 @@ function App({ initial }) {
     if (type === 'numbering' && (Object.keys(draft).some(key => !['name', 'type', 'base', 'newStyle', 'copy', 'styleMeta'].includes(key)) || 'next' in (draft.styleMeta || {}) || tabPending || levelPending)) { setMessage('Aplique ou descarte os ajustes de formatação antes de criar o estilo de numeração.'); return; }
     updateMany({ type, copy: !draft.newStyle, name: creatingStyle ? draft.name : '', base: null }); setNumbering(null); setLevelForm(emptyLevelForm());
   };
-  const previewRequest = useMemo(() => {
+  const previewRequest = useMemo(() => () => {
     try { return { ...(!tabPending && !levelForm.pending ? { prepared: composition.prepared } : {}), scope: { ...scopeFor(snapshot, previewChanges(pendingChanges()), editingType), stylePreview: true } }; }
     catch (error) { return { error: error.message }; }
   }, [snapshot, draft, composition, tabPending, tabPosition, tabDraft, levelForm, levelRead, selectedList?.id, selectedLevel, editingLevel]);
