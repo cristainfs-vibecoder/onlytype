@@ -30,7 +30,7 @@ Part of the project is a regular plugin. The other part changes the editor engin
 
 ## Install
 
-From a package: download it from the Releases page (not published yet) and open it. It applies the layer on top of the installed Desktop Editors.
+From a package: download it from the Releases page (not published yet) and open it. It applies the layer on top of the installed Desktop Editors. Opening another package over an installed layer (newer, or an older one to go back) replaces it in one step, rebuilt from the saved original app; if anything fails, the previous layer comes back.
 
 ```sh
 onlyoffice-camada status      # what is installed
