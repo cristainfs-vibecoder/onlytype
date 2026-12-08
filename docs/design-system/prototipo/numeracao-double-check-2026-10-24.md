@@ -28,7 +28,7 @@ A documentação de [ApiNumberingLevel](https://api.onlyoffice.com/docs/office-a
 | Efeitos | `word/Editor/Paragraph/draw/content-draw-state.js:610` e `highlight-draw-state.js:403` | Sublinhado e tachado simples são desenhados; realce e Shd são consumidos. DStrikeout, TextFill e TextOutline não são consumidos na rotina inspecionada. |
 | ParaPr do nível | `word/Editor/Paragraph.js:GetCompiledInheritedPr` | O caminho com NumPr direto não é equivalente ao herdado via estilo; requer validação documental antes de oferecer todo ParaPr como funcional. |
 
-Os caminhos de SDK são relativos a `validation/sources/sdkjs/` em `/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app`. As evidências do inventário original permanecem em cada linha do JSON; esta revisão acrescenta o rastreio de aplicação/desenho acima.
+Os caminhos de SDK são relativos a `validation/sources/sdkjs/` em `<repo>`. As evidências do inventário original permanecem em cada linha do JSON; esta revisão acrescenta o rastreio de aplicação/desenho acima.
 
 ## Pontos que impedem declarar cobertura integral
 

@@ -47,7 +47,7 @@ test('PR41 guard: only the canonical unpackaged test root can touch the engine',
   const options = { codeRoot: '/tmp/foreign/ONLYOFFICE-testes/app', flavor: 'test' };
   assert.equal(typeof paths.assertEngineRoot, 'function');
   assert.throws(() => paths.assertEngineRoot(paths.resolvePaths(options)), /instância/);
-  assert.doesNotThrow(() => paths.assertEngineRoot(paths.resolvePaths({ ...options, codeRoot: '/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app' })));
+  assert.doesNotThrow(() => paths.assertEngineRoot(paths.resolvePaths({ ...options, codeRoot: '/Users/example/Developer/onlytype' }), { testRoot: '/Users/example/Developer/onlytype' }));
   assert.doesNotThrow(() => paths.assertEngineRoot(paths.resolvePaths(options), { testRoot: options.codeRoot }));
   assert.doesNotThrow(() => paths.assertEngineRoot(paths.resolvePaths({ codeRoot: '/Applications/OnlyOffice.app/Contents/Resources/app', flavor: 'production' })));
 });

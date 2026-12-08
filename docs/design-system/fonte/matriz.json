@@ -8,8 +8,8 @@
       "label": "Negrito",
       "owner": "caractere/estilo de caractere",
       "evidence": [
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+        "<install-root>/extensions/style-editor/ui/src/FontPanel.jsx",
+        "<install-root>/extensions/style-editor/ui/src/character-inheritance.js"
       ],
       "contract": "booleano independente; remover a chave para herdar",
       "production": "existente; contrato reaproveitado",
@@ -23,8 +23,8 @@
       "label": "Itálico",
       "owner": "caractere/estilo de caractere",
       "evidence": [
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+        "<install-root>/extensions/style-editor/ui/src/FontPanel.jsx",
+        "<install-root>/extensions/style-editor/ui/src/character-inheritance.js"
       ],
       "contract": "booleano independente; remover a chave para herdar",
       "production": "existente; contrato reaproveitado",
@@ -38,8 +38,8 @@
       "label": "Sublinhado",
       "owner": "caractere/estilo de caractere",
       "evidence": [
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+        "<install-root>/extensions/style-editor/ui/src/FontPanel.jsx",
+        "<install-root>/extensions/style-editor/ui/src/character-inheritance.js"
       ],
       "contract": "booleano independente; remover a chave para herdar",
       "production": "existente; contrato reaproveitado",
@@ -53,8 +53,8 @@
       "label": "Posição",
       "owner": "caractere/estilo de caractere",
       "evidence": [
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+        "<install-root>/extensions/style-editor/ui/src/FontPanel.jsx",
+        "<install-root>/extensions/style-editor/ui/src/character-inheritance.js"
       ],
       "contract": "baseline/superscript/subscript exclusivos; remover a chave para herdar",
       "production": "existente; contrato reaproveitado",
@@ -68,8 +68,8 @@
       "label": "Espaçamento",
       "owner": "caractere/estilo de caractere",
       "evidence": [
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+        "<install-root>/extensions/style-editor/ui/src/FontPanel.jsx",
+        "<install-root>/extensions/style-editor/ui/src/character-inheritance.js"
       ],
       "contract": "pt ×20 para valor armazenado; zero é valor explícito",
       "production": "existente; contrato reaproveitado",
@@ -83,8 +83,8 @@
       "label": "Deslocamento",
       "owner": "caractere/estilo de caractere",
       "evidence": [
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/FontPanel.jsx",
-        "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/ui/src/character-inheritance.js"
+        "<install-root>/extensions/style-editor/ui/src/FontPanel.jsx",
+        "<install-root>/extensions/style-editor/ui/src/character-inheritance.js"
       ],
       "contract": "pt ×2 para valor armazenado; zero é valor explícito",
       "production": "existente; contrato reaproveitado",

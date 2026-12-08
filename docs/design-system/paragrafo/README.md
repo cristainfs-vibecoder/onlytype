@@ -20,7 +20,7 @@ Não houve alteração de código do aplicativo, dependências, bundles, motor, 
 
 ## Base conferida
 
-O [estudo](../../plano-estilos.md) é o ponto de partida, não uma fotografia atual da produção. As cinco fontes relevantes de produção e testes têm SHA-256 iguais; hashes completos na matriz. Produção: `/Users/usuario/Developer/Aplicativos/ONLYOFFICE`. Testes: `/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app`.
+O [estudo](../../plano-estilos.md) é o ponto de partida, não uma fotografia atual da produção. As cinco fontes relevantes de produção e testes têm SHA-256 iguais; hashes completos na matriz. Produção: `<install-root>`. Testes: `<repo>`.
 
 | Evidência atual | Recorte |
 | --- | --- |

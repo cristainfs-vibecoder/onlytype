@@ -13,7 +13,7 @@
       "CStyle.BasedOn"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 253,
       "symbol": "this.BasedOn"
     },
@@ -33,7 +33,7 @@
       "CStyle.Next"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 346,
       "symbol": "Set_Next"
     },
@@ -53,7 +53,7 @@
       "CStyle.Link"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 384,
       "symbol": "Set_Link"
     },
@@ -73,7 +73,7 @@
       "CStyle.qFormat"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 260,
       "symbol": "this.qFormat"
     },
@@ -93,7 +93,7 @@
       "CStyle.uiPriority"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 261,
       "symbol": "this.uiPriority"
     },
@@ -113,7 +113,7 @@
       "CStyle.hidden"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 262,
       "symbol": "this.hidden"
     },
@@ -133,7 +133,7 @@
       "CStyle.semiHidden"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 263,
       "symbol": "this.semiHidden"
     },
@@ -153,7 +153,7 @@
       "CStyle.unhideWhenUsed"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 264,
       "symbol": "this.unhideWhenUsed"
     },
@@ -171,7 +171,7 @@
     "gap": "Não representa fielmente paginação, scripts, bordas, listas e todos os efeitos do motor",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/App.jsx",
+      "path": "<repo>/extensions/style-editor/ui/src/App.jsx",
       "line": 240,
       "symbol": "Prévia aproximada"
     },
@@ -191,7 +191,7 @@
       "CTextPr.Unifill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17760,
       "symbol": "ApiTextPr.prototype.SetColor"
     },
@@ -211,7 +211,7 @@
       "CTextPr.Shd"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 18188,
       "symbol": "ApiTextPr.prototype.SetShd"
     },
@@ -231,7 +231,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 18304,
       "symbol": "ApiTextPr.prototype.SetTextFill"
     },
@@ -251,7 +251,7 @@
       "CTextPr.Unifill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 18271,
       "symbol": "ApiTextPr.prototype.SetFill"
     },
@@ -271,7 +271,7 @@
       "CTextPr.TextOutline"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 18337,
       "symbol": "ApiTextPr.prototype.SetOutLine"
     },
@@ -291,7 +291,7 @@
       "CRFonts.Ascii"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12520,
       "symbol": "this.Ascii"
     },
@@ -311,7 +311,7 @@
       "CRFonts.HAnsi"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12522,
       "symbol": "this.HAnsi"
     },
@@ -331,7 +331,7 @@
       "CRFonts.EastAsia"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12521,
       "symbol": "this.EastAsia"
     },
@@ -351,7 +351,7 @@
       "CRFonts.CS"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12523,
       "symbol": "this.CS"
     },
@@ -371,7 +371,7 @@
       "CRFonts.AsciiTheme"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12526,
       "symbol": "this.AsciiTheme"
     },
@@ -391,7 +391,7 @@
       "CRFonts.HAnsiTheme"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12528,
       "symbol": "this.HAnsiTheme"
     },
@@ -411,7 +411,7 @@
       "CRFonts.EastAsiaTheme"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12527,
       "symbol": "this.EastAsiaTheme"
     },
@@ -431,7 +431,7 @@
       "CRFonts.CSTheme"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12529,
       "symbol": "this.CSTheme"
     },
@@ -451,7 +451,7 @@
       "CRFonts.Hint"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12524,
       "symbol": "this.Hint"
     },
@@ -471,7 +471,7 @@
       "CTextPr.FontSizeCS"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 13116,
       "symbol": "this.FontSizeCS"
     },
@@ -491,7 +491,7 @@
       "CTextPr.BoldCS"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 13114,
       "symbol": "this.BoldCS"
     },
@@ -511,7 +511,7 @@
       "CTextPr.ItalicCS"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 13115,
       "symbol": "this.ItalicCS"
     },
@@ -531,7 +531,7 @@
       "CTextPr.CS"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12523,
       "symbol": "this.CS"
     },
@@ -551,7 +551,7 @@
       "CTextPr.RTL"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 13118,
       "symbol": "this.RTL"
     },
@@ -571,7 +571,7 @@
       "CTextPr.Vanish"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 13124,
       "symbol": "this.Vanish"
     },
@@ -591,7 +591,7 @@
       "CTextPr.Ligatures"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 13125,
       "symbol": "this.Ligatures"
     },
@@ -611,7 +611,7 @@
       "CTextPr.FontRef"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 13121,
       "symbol": "this.FontRef"
     },
@@ -632,7 +632,7 @@
       "CTextPr.Lang"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 7327,
       "symbol": "this.Val"
     },
@@ -652,7 +652,7 @@
       "CLang.EastAsia"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12944,
       "symbol": "function CLang"
     },
@@ -672,7 +672,7 @@
       "CLang.Bidi"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12944,
       "symbol": "function CLang"
     },
@@ -690,7 +690,7 @@
     "gap": "Abrange 15 chaves mais FontFeatures; NÃO todos os campos de CTextPr, scripts ou efeitos avançados",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "path": "<repo>/extensions/style-editor/ui/src/character-inheritance.js",
       "line": 3,
       "symbol": "inheritAllCharacters"
     },
@@ -708,7 +708,7 @@
     "gap": "Modelo de herança de caractere não cobre recuos, espaçamentos, bordas, tabulações e fluxo",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "path": "<repo>/extensions/style-editor/ui/src/character-inheritance.js",
       "line": 2,
       "symbol": "characterKeys"
     },
@@ -726,7 +726,7 @@
     "gap": "Não inferir suporte porque existe Novo estilo de tabela/numeração",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "path": "<repo>/extensions/style-editor/ui/src/character-inheritance.js",
       "line": 2,
       "symbol": "characterKeys"
     },
@@ -744,7 +744,7 @@
     "gap": "A candidata desabilita herança de caractere quando linked; falta fluxo específico",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/character-inheritance.js",
+      "path": "<repo>/extensions/style-editor/ui/src/character-inheritance.js",
       "line": 2,
       "symbol": "characterKeys"
     },
@@ -764,7 +764,7 @@
       "ParaSpacing.BeforeAutoSpacing"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 18791,
       "symbol": "ApiParaPr.prototype.SetSpacingBefore"
     },
@@ -784,7 +784,7 @@
       "ParaSpacing.AfterAutoSpacing"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 18827,
       "symbol": "ApiParaPr.prototype.SetSpacingAfter"
     },
@@ -804,7 +804,7 @@
       "CParaPr.OutlineLvl"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19396,
       "symbol": "ApiParaPr.prototype.SetOutlineLvl"
     },
@@ -824,7 +824,7 @@
       "CParaPr.Bidi"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 12946,
       "symbol": "this.Bidi"
     },
@@ -844,7 +844,7 @@
       "CParaPr.Jc"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 10961,
       "symbol": "this.Jc"
     },
@@ -864,7 +864,7 @@
       "CParaPr.SuppressLineNumbers"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 16332,
       "symbol": "this.SuppressLineNumbers"
     },
@@ -884,7 +884,7 @@
       "ParaSpacing.BeforeLines"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
       "line": 54,
       "symbol": "this.BeforeLines"
     },
@@ -904,7 +904,7 @@
       "ParaSpacing.AfterLines"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
       "line": 55,
       "symbol": "this.AfterLines"
     },
@@ -924,7 +924,7 @@
       "ParaSpacing.BeforePct"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
       "line": 49,
       "symbol": "this.BeforePct"
     },
@@ -944,7 +944,7 @@
       "ParaSpacing.AfterPct"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
       "line": 52,
       "symbol": "this.AfterPct"
     },
@@ -964,7 +964,7 @@
       "CParaTab.Value"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 36734,
       "symbol": "function private_GetTabStop"
     },
@@ -984,7 +984,7 @@
       "CParaTab.Leader"
     ],
     "evidence": {
-      "path": "/Users/usuario/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "path": "<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
       "line": 134,
       "symbol": "this._arrTabLeader"
     },
@@ -1004,7 +1004,7 @@
       "CParaTab.Leader"
     ],
     "evidence": {
-      "path": "/Users/usuario/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "path": "<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
       "line": 134,
       "symbol": "this._arrTabLeader"
     },
@@ -1024,7 +1024,7 @@
       "CParaTab.Leader"
     ],
     "evidence": {
-      "path": "/Users/usuario/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "path": "<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
       "line": 134,
       "symbol": "this._arrTabLeader"
     },
@@ -1044,7 +1044,7 @@
       "CParaTab.Leader"
     ],
     "evidence": {
-      "path": "/Users/usuario/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "path": "<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
       "line": 134,
       "symbol": "this._arrTabLeader"
     },
@@ -1064,7 +1064,7 @@
       "CParaTab.Leader"
     ],
     "evidence": {
-      "path": "/Users/usuario/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "path": "<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
       "line": 134,
       "symbol": "this._arrTabLeader"
     },
@@ -1084,7 +1084,7 @@
       "CParaPr.Tabs"
     ],
     "evidence": {
-      "path": "/Users/usuario/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
+      "path": "<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/ParagraphSettingsAdvanced.js",
       "line": 667,
       "symbol": "this.btnRemoveAll"
     },
@@ -1104,7 +1104,7 @@
       "CParaTab.Value"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
       "line": 41,
       "symbol": "tab_Decimal"
     },
@@ -1124,7 +1124,7 @@
       "CParaTab.Value"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
       "line": 38,
       "symbol": "tab_Bar"
     },
@@ -1144,7 +1144,7 @@
       "CParaTab.Value"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/RunContent/Tab.js",
       "line": 42,
       "symbol": "tab_Num"
     },
@@ -1165,7 +1165,7 @@
       "CDocumentBorder.LineRef"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 10509,
       "symbol": "function CDocumentBorder"
     },
@@ -1185,7 +1185,7 @@
       "CDocumentShd.Value"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 9793,
       "symbol": "function CDocumentShd"
     },
@@ -1205,7 +1205,7 @@
       "CDocumentShd.Value"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 9793,
       "symbol": "function CDocumentShd"
     },
@@ -1225,7 +1225,7 @@
       "CDocumentShd.Color"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 9793,
       "symbol": "function CDocumentShd"
     },
@@ -1247,7 +1247,7 @@
       "CDocumentShd.FillRef"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 9793,
       "symbol": "function CDocumentShd"
     },
@@ -1267,7 +1267,7 @@
       "CParaPr.NumPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 42,
       "symbol": "this.PStyle"
     },
@@ -1287,7 +1287,7 @@
       "CNumberingLvl.IsLgl"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 50,
       "symbol": "this.IsLgl"
     },
@@ -1307,7 +1307,7 @@
       "CNumberingLvl.Legacy"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 49,
       "symbol": "this.Legacy"
     },
@@ -1325,7 +1325,7 @@
     "gap": "Copiar somente diferenças; não confundir com AbstractNum compartilhado",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/extensions/style-editor/plugin/commands.js",
+      "path": "<repo>/extensions/style-editor/plugin/commands.js",
       "line": 349,
       "symbol": "StartOverride"
     },
@@ -1345,7 +1345,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1365,7 +1365,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1385,7 +1385,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1405,7 +1405,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1425,7 +1425,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1445,7 +1445,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1465,7 +1465,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1485,7 +1485,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1505,7 +1505,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1525,7 +1525,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1545,7 +1545,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1565,7 +1565,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1585,7 +1585,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1605,7 +1605,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1625,7 +1625,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1645,7 +1645,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1665,7 +1665,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1685,7 +1685,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1705,7 +1705,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1725,7 +1725,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1745,7 +1745,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1765,7 +1765,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1785,7 +1785,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1805,7 +1805,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1825,7 +1825,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1845,7 +1845,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1865,7 +1865,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1885,7 +1885,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1905,7 +1905,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1925,7 +1925,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1945,7 +1945,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1965,7 +1965,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -1985,7 +1985,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -2005,7 +2005,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -2025,7 +2025,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -2045,7 +2045,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -2065,7 +2065,7 @@
       "CNumberingLvl.TextPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 46,
       "symbol": "this.TextPr"
     },
@@ -2085,7 +2085,7 @@
       "CTablePr.TableStyleRowBandSize"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19763,
       "symbol": "ApiTablePr.prototype.SetStyleRowBandSize"
     },
@@ -2105,7 +2105,7 @@
       "CTablePr.TableStyleColBandSize"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19749,
       "symbol": "ApiTablePr.prototype.SetStyleColBandSize"
     },
@@ -2125,7 +2125,7 @@
       "CTablePr.Jc"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19777,
       "symbol": "ApiTablePr.prototype.SetJc"
     },
@@ -2145,7 +2145,7 @@
       "CTablePr.Shd"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19810,
       "symbol": "ApiTablePr.prototype.SetShd"
     },
@@ -2165,7 +2165,7 @@
       "CTablePr.TableCellSpacing"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20122,
       "symbol": "ApiTablePr.prototype.SetCellSpacing"
     },
@@ -2185,7 +2185,7 @@
       "CTablePr.TableInd"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20140,
       "symbol": "ApiTablePr.prototype.SetTableInd"
     },
@@ -2205,7 +2205,7 @@
       "CTablePr.TableW"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20159,
       "symbol": "ApiTablePr.prototype.SetWidth"
     },
@@ -2225,7 +2225,7 @@
       "CTablePr.TableLayout"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20173,
       "symbol": "ApiTablePr.prototype.SetTableLayout"
     },
@@ -2245,7 +2245,7 @@
       "CTablePr.TableCaption"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20191,
       "symbol": "ApiTablePr.prototype.SetTableTitle"
     },
@@ -2265,7 +2265,7 @@
       "CTablePr.TableDescription"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20222,
       "symbol": "ApiTablePr.prototype.SetTableDescription"
     },
@@ -2285,7 +2285,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19845,
       "symbol": "ApiTablePr.prototype.SetTableBorderTop"
     },
@@ -2305,7 +2305,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19845,
       "symbol": "ApiTablePr.prototype.SetTableBorderTop"
     },
@@ -2325,7 +2325,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19845,
       "symbol": "ApiTablePr.prototype.SetTableBorderTop"
     },
@@ -2345,7 +2345,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19845,
       "symbol": "ApiTablePr.prototype.SetTableBorderTop"
     },
@@ -2365,7 +2365,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19877,
       "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
     },
@@ -2385,7 +2385,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19877,
       "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
     },
@@ -2405,7 +2405,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19877,
       "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
     },
@@ -2425,7 +2425,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19877,
       "symbol": "ApiTablePr.prototype.SetTableBorderBottom"
     },
@@ -2445,7 +2445,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19909,
       "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
     },
@@ -2465,7 +2465,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19909,
       "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
     },
@@ -2485,7 +2485,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19909,
       "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
     },
@@ -2505,7 +2505,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19909,
       "symbol": "ApiTablePr.prototype.SetTableBorderLeft"
     },
@@ -2525,7 +2525,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19941,
       "symbol": "ApiTablePr.prototype.SetTableBorderRight"
     },
@@ -2545,7 +2545,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19941,
       "symbol": "ApiTablePr.prototype.SetTableBorderRight"
     },
@@ -2565,7 +2565,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19941,
       "symbol": "ApiTablePr.prototype.SetTableBorderRight"
     },
@@ -2585,7 +2585,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19941,
       "symbol": "ApiTablePr.prototype.SetTableBorderRight"
     },
@@ -2605,7 +2605,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19975,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
     },
@@ -2625,7 +2625,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19975,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
     },
@@ -2645,7 +2645,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19975,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
     },
@@ -2665,7 +2665,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 19975,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideH"
     },
@@ -2685,7 +2685,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20009,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
     },
@@ -2705,7 +2705,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20009,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
     },
@@ -2725,7 +2725,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20009,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
     },
@@ -2745,7 +2745,7 @@
       "CTablePr.TableBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20009,
       "symbol": "ApiTablePr.prototype.SetTableBorderInsideV"
     },
@@ -2765,7 +2765,7 @@
       "CTablePr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20108,
       "symbol": "ApiTablePr.prototype.SetTableCellMarginTop"
     },
@@ -2785,7 +2785,7 @@
       "CTablePr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20063,
       "symbol": "ApiTablePr.prototype.SetTableCellMarginBottom"
     },
@@ -2805,7 +2805,7 @@
       "CTablePr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20078,
       "symbol": "ApiTablePr.prototype.SetTableCellMarginLeft"
     },
@@ -2825,7 +2825,7 @@
       "CTablePr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20093,
       "symbol": "ApiTablePr.prototype.SetTableCellMarginRight"
     },
@@ -2845,7 +2845,7 @@
       "CTableRowPr.Height"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20284,
       "symbol": "ApiTableRowPr.prototype.SetHeight"
     },
@@ -2865,7 +2865,7 @@
       "CTableRowPr.TableHeader"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20307,
       "symbol": "ApiTableRowPr.prototype.SetTableHeader"
     },
@@ -2885,7 +2885,7 @@
       "CTableRowPr.CantSplit"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 11660,
       "symbol": "this.CantSplit"
     },
@@ -2905,7 +2905,7 @@
       "CTableRowPr.Jc"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 11658,
       "symbol": "function CTableRowPr"
     },
@@ -2925,7 +2925,7 @@
       "CTableRowPr.TableCellSpacing"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 11658,
       "symbol": "function CTableRowPr"
     },
@@ -2945,7 +2945,7 @@
       "CTableRowPr.WBefore"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 11667,
       "symbol": "this.WBefore"
     },
@@ -2965,7 +2965,7 @@
       "CTableRowPr.WAfter"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 11666,
       "symbol": "this.WAfter"
     },
@@ -2985,7 +2985,7 @@
       "CTableCellPr.Shd"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20365,
       "symbol": "ApiTableCellPr.prototype.SetShd"
     },
@@ -3005,7 +3005,7 @@
       "CTableCellPr.TableCellW"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20634,
       "symbol": "ApiTableCellPr.prototype.SetWidth"
     },
@@ -3025,7 +3025,7 @@
       "CTableCellPr.VAlign"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20648,
       "symbol": "ApiTableCellPr.prototype.SetVerticalAlign"
     },
@@ -3045,7 +3045,7 @@
       "CTableCellPr.TextDirection"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20672,
       "symbol": "ApiTableCellPr.prototype.SetTextDirection"
     },
@@ -3065,7 +3065,7 @@
       "CTableCellPr.NoWrap"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20697,
       "symbol": "ApiTableCellPr.prototype.SetNoWrap"
     },
@@ -3085,7 +3085,7 @@
       "CTableCellPr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20477,
       "symbol": "ApiTableCellPr.prototype.SetCellMarginTop"
     },
@@ -3105,7 +3105,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20619,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
     },
@@ -3125,7 +3125,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20619,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
     },
@@ -3145,7 +3145,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20619,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
     },
@@ -3165,7 +3165,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20619,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderTop"
     },
@@ -3185,7 +3185,7 @@
       "CTableCellPr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20385,
       "symbol": "ApiTableCellPr.prototype.SetCellMarginBottom"
     },
@@ -3205,7 +3205,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20523,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
     },
@@ -3225,7 +3225,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20523,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
     },
@@ -3245,7 +3245,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20523,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
     },
@@ -3265,7 +3265,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20523,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderBottom"
     },
@@ -3285,7 +3285,7 @@
       "CTableCellPr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20416,
       "symbol": "ApiTableCellPr.prototype.SetCellMarginLeft"
     },
@@ -3305,7 +3305,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20555,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
     },
@@ -3325,7 +3325,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20555,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
     },
@@ -3345,7 +3345,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20555,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
     },
@@ -3365,7 +3365,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20555,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderLeft"
     },
@@ -3385,7 +3385,7 @@
       "CTableCellPr.TableCellMar"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20446,
       "symbol": "ApiTableCellPr.prototype.SetCellMarginRight"
     },
@@ -3405,7 +3405,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20587,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
     },
@@ -3425,7 +3425,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20587,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
     },
@@ -3445,7 +3445,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20587,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
     },
@@ -3465,7 +3465,7 @@
       "CTableCellPr.TableCellBorders"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 20587,
       "symbol": "ApiTableCellPr.prototype.SetCellBorderRight"
     },
@@ -3485,7 +3485,7 @@
       "CStyle.TableWholeTable"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3505,7 +3505,7 @@
       "CStyle.TableFirstRow"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3525,7 +3525,7 @@
       "CStyle.TableLastRow"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3545,7 +3545,7 @@
       "CStyle.TableFirstCol"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3565,7 +3565,7 @@
       "CStyle.TableLastCol"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3585,7 +3585,7 @@
       "CStyle.TableBand1Horz"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3605,7 +3605,7 @@
       "CStyle.TableBand2Horz"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3625,7 +3625,7 @@
       "CStyle.TableBand1Vert"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3645,7 +3645,7 @@
       "CStyle.TableBand2Vert"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3665,7 +3665,7 @@
       "CStyle.TableTLCell"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3685,7 +3685,7 @@
       "CStyle.TableTRCell"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3705,7 +3705,7 @@
       "CStyle.TableBLCell"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3725,7 +3725,7 @@
       "CStyle.TableBRCell"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 17375,
       "symbol": "ApiStyle.prototype.GetConditionalTableStyle"
     },
@@ -3746,7 +3746,7 @@
       "CParaPr.FramePr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 12334,
       "symbol": "ApiDropCap.prototype.SetPosition"
     },
@@ -3766,7 +3766,7 @@
       "CFramePr.Lines"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 12377,
       "symbol": "ApiDropCap.prototype.SetLinesToDrop"
     },
@@ -3786,7 +3786,7 @@
       "CFramePr.W"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3806,7 +3806,7 @@
       "CFramePr.H"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3826,7 +3826,7 @@
       "CFramePr.HRule"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3846,7 +3846,7 @@
       "CFramePr.HAnchor"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3866,7 +3866,7 @@
       "CFramePr.VAnchor"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3886,7 +3886,7 @@
       "CFramePr.HSpace"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 12449,
       "symbol": "ApiDropCap.prototype.SetDistanceFromText"
     },
@@ -3906,7 +3906,7 @@
       "CFramePr.VSpace"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3926,7 +3926,7 @@
       "CFramePr.Wrap"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3946,7 +3946,7 @@
       "CFramePr.X"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3966,7 +3966,7 @@
       "CFramePr.XAlign"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -3986,7 +3986,7 @@
       "CFramePr.Y"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -4006,7 +4006,7 @@
       "CFramePr.YAlign"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
       "line": 15904,
       "symbol": "function CFramePr"
     },
@@ -4024,7 +4024,7 @@
     "gap": "Reutilizar a família de Fonte, sem duplicar estado; inserção é separada da edição de estilo",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 12400,
       "symbol": "ApiDropCap.prototype.SetFontFamily"
     },
@@ -4042,7 +4042,7 @@
     "gap": "Aplicar a categoria 10 à moldura; não confundir com contorno do glifo",
     "fields": [],
     "evidence": {
-      "path": "/Users/usuario/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/DropcapSettingsAdvanced.js",
+      "path": "<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/evidencias/fontes/DropcapSettingsAdvanced.js",
       "line": 154,
       "symbol": "textBorder"
     },
@@ -4062,7 +4062,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 24571,
       "symbol": "ApiFill.prototype.GetType"
     },
@@ -4082,7 +4082,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5707,
       "symbol": "Api.CreateSolidFill"
     },
@@ -4102,7 +4102,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 24625,
       "symbol": "ApiFill.prototype.SetTransparent"
     },
@@ -4122,7 +4122,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5725,
       "symbol": "Api.CreateLinearGradientFill"
     },
@@ -4142,7 +4142,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5915,
       "symbol": "Api.CreateGradientStop"
     },
@@ -4162,7 +4162,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5915,
       "symbol": "Api.CreateGradientStop"
     },
@@ -4182,7 +4182,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5915,
       "symbol": "Api.CreateGradientStop"
     },
@@ -4202,7 +4202,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5725,
       "symbol": "Api.CreateLinearGradientFill"
     },
@@ -4222,7 +4222,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5770,
       "symbol": "Api.CreatePatternFill"
     },
@@ -4242,7 +4242,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5770,
       "symbol": "Api.CreatePatternFill"
     },
@@ -4262,7 +4262,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5770,
       "symbol": "Api.CreatePatternFill"
     },
@@ -4282,7 +4282,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5791,
       "symbol": "Api.CreateBlipFill"
     },
@@ -4302,7 +4302,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5791,
       "symbol": "Api.CreateBlipFill"
     },
@@ -4322,7 +4322,7 @@
       "CTextPr.TextFill"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5803,
       "symbol": "Api.CreateNoFill"
     },
@@ -4342,7 +4342,7 @@
       "CTextPr.TextOutline"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5820,
       "symbol": "Api.CreateStroke"
     },
@@ -4362,7 +4362,7 @@
       "CTextPr.TextOutline"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5820,
       "symbol": "Api.CreateStroke"
     },
@@ -4382,7 +4382,7 @@
       "CTextPr.TextOutline"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 5820,
       "symbol": "Api.CreateStroke"
     },
@@ -4402,7 +4402,7 @@
       "CTextPr.TextOutline"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 24930,
       "symbol": "ApiStroke.prototype.SetCapType"
     },
@@ -4422,7 +4422,7 @@
       "CTextPr.TextOutline"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+      "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
       "line": 24982,
       "symbol": "ApiStroke.prototype.SetJoinType"
     },
@@ -4442,7 +4442,7 @@
       "CNumberingLvl.Restart"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 44,
       "symbol": "this.Restart"
     },
@@ -4462,7 +4462,7 @@
       "CNumberingLvl.ParaPr"
     ],
     "evidence": {
-      "path": "/Users/usuario/Developer/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+      "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
       "line": 47,
       "symbol": "this.ParaPr"
     },

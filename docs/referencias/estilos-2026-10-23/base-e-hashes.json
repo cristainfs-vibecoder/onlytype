@@ -1,26 +1,26 @@
 {
   "extensions/style-editor/ui/src/App.jsx": {
-    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE": "7ef371831f242ef36a8b435e2ff1bd893b2b7b934e7a315aa098f71dae5c8633",
-    "/Users/usuario/Developer/ONLYOFFICE-testes/app": "a68a868e63068ebd0b8d724af332ac5d973903c720727644e767b03a417f347d"
+    "<install-root>": "7ef371831f242ef36a8b435e2ff1bd893b2b7b934e7a315aa098f71dae5c8633",
+    "<repo>": "a68a868e63068ebd0b8d724af332ac5d973903c720727644e767b03a417f347d"
   },
   "extensions/style-editor/ui/src/FontPanel.jsx": {
-    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE": "183279f3a4f570714c28bfc2ecf0a7c34f08a849d87321eb2c00cf59cb83e2e4",
-    "/Users/usuario/Developer/ONLYOFFICE-testes/app": "62eaff9fe19d70dc63bb46c8fd910f081dbe0ca7682d5720254820e19418f85f"
+    "<install-root>": "183279f3a4f570714c28bfc2ecf0a7c34f08a849d87321eb2c00cf59cb83e2e4",
+    "<repo>": "62eaff9fe19d70dc63bb46c8fd910f081dbe0ca7682d5720254820e19418f85f"
   },
   "extensions/style-editor/ui/src/GeneralPanel.jsx": {
-    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE": "03c104944d1a96bd2e48c4a920c54fafde88c7bad7d36a83b9cdf65621cd18e8",
-    "/Users/usuario/Developer/ONLYOFFICE-testes/app": "72a8334c8cefbcff4c8f303bb29dc347609276eb7f6e32b6d315d4871ba09dfc"
+    "<install-root>": "03c104944d1a96bd2e48c4a920c54fafde88c7bad7d36a83b9cdf65621cd18e8",
+    "<repo>": "72a8334c8cefbcff4c8f303bb29dc347609276eb7f6e32b6d315d4871ba09dfc"
   },
   "extensions/style-editor/ui/src/ListEditor.jsx": {
-    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE": "e5d875fb92b651e8828bded6bbe68fa009e150682e59d4e60ac98ff9447d6c2c",
-    "/Users/usuario/Developer/ONLYOFFICE-testes/app": "7979918db2e7332c7b8a59f7bdd25d8feb2db2291f4c45e0135e7fe9f1e2d36f"
+    "<install-root>": "e5d875fb92b651e8828bded6bbe68fa009e150682e59d4e60ac98ff9447d6c2c",
+    "<repo>": "7979918db2e7332c7b8a59f7bdd25d8feb2db2291f4c45e0135e7fe9f1e2d36f"
   },
   "extensions/style-editor/plugin/commands.js": {
-    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE": "7a669f6be396107bee2af2a79e8aaeb03b3df276a5ce50e5db3383e391c57400",
-    "/Users/usuario/Developer/ONLYOFFICE-testes/app": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"
+    "<install-root>": "7a669f6be396107bee2af2a79e8aaeb03b3df276a5ce50e5db3383e391c57400",
+    "<repo>": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"
   },
   "extensions/contextual-indent/sdkjs.patch": {
-    "/Users/usuario/Developer/Aplicativos/ONLYOFFICE": "683bbec8efa7474329ca057d12b4f447b6edab01330f8e7cefa86a17b50503c7",
-    "/Users/usuario/Developer/ONLYOFFICE-testes/app": "683bbec8efa7474329ca057d12b4f447b6edab01330f8e7cefa86a17b50503c7"
+    "<install-root>": "683bbec8efa7474329ca057d12b4f447b6edab01330f8e7cefa86a17b50503c7",
+    "<repo>": "683bbec8efa7474329ca057d12b4f447b6edab01330f8e7cefa86a17b50503c7"
   }
 }
