@@ -68,4 +68,6 @@ Issues e pull requests são bem-vindos, de um relato de teste a uma correção. 
 
 ## Licença
 
-Ainda não definida. O ONLYOFFICE é licenciado sob AGPL v3. Este projeto é independente e não tem afiliação com a Ascensio System SIA.
+GNU Affero General Public License v3.0, a mesma do ONLYOFFICE, porque uma parte deste projeto altera o motor do ONLYOFFICE. Veja o arquivo [LICENSE](LICENSE). As fontes incluídas mantêm as próprias licenças (SIL Open Font License, junto de cada fonte).
+
+ONLYOFFICE é marca registrada da Ascensio System SIA. Este projeto é independente e não tem afiliação com a Ascensio System SIA.
