@@ -1,3 +1,8 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/common/FontFeatures.js',
+  'validation/sources/sdkjs/word/apiBuilder.js',
+  'validation/sources/sdkjs/common/apiBase.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -67,7 +72,7 @@ test('the style command changes and inherits Latin font slots without calling th
   }
 });
 
-test('selective feature reset passes the native codec and style command with an imported uppercase tag', async () => {
+test('selective feature reset passes the native codec and style command with an imported uppercase tag', { skip }, async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
   const codec = await readFile(new URL('../validation/sources/sdkjs/common/FontFeatures.js', import.meta.url), 'utf8');
   const host = { AscFonts: {} }; host.window = host;
@@ -81,7 +86,7 @@ test('selective feature reset passes the native codec and style command with an 
   assert.equal(text.TextPr.Ligatures, undefined);
 });
 
-test('style font apply keeps the native font-load callback ahead of recalculation from PR 62', async () => {
+test('style font apply keeps the native font-load callback ahead of recalculation from PR 62', { skip }, async () => {
   const source=await readFile(new URL('../extensions/style-editor/plugin/commands.js',import.meta.url),'utf8');
   const builder=await readFile(new URL('../validation/sources/sdkjs/word/apiBuilder.js',import.meta.url),'utf8');
   const base=await readFile(new URL('../validation/sources/sdkjs/common/apiBase.js',import.meta.url),'utf8');

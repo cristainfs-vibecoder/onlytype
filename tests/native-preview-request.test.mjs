@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {transformSync} from '../extensions/style-editor/ui/node_modules/esbuild/lib/main.js';
+
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('native-preview-request', { skip }, async () => {
+const {transformSync} = await import('../extensions/style-editor/ui/node_modules/esbuild/lib/main.js');
 const source=await readFile(new URL('../extensions/style-editor/ui/src/NativePreview.jsx',import.meta.url),'utf8');
 const script=transformSync(source.replace(/^import .*;\n/gm,'').replace('export function','function'),{loader:'jsx',jsxFactory:'h'}).code;
 test('a zero-width preview performs no request preparation, scene construction or rendering, and resumes once visible', async()=>{
@@ -14,4 +20,6 @@ test('a zero-width preview performs no request preparation, scene construction o
     await Promise.resolve();
     assert.deepEqual([requests,scenes,renders],width?[1,1,1]:[0,0,0]);
   }
+});
+
 });

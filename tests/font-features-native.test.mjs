@@ -1,9 +1,12 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/common/libfont/engine/fonts_native.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-test('the native bridge carries generic settings and Unicode text without browser-only string helpers', async () => {
+test('the native bridge carries generic settings and Unicode text without browser-only string helpers', { skip }, async () => {
   const source = await readFile(new URL('../validation/sources/sdkjs/common/libfont/engine/fonts_native.js', import.meta.url), 'utf8');
   const body = source.slice(source.indexOf('AscFonts.HB_ShapeText = function'), source.indexOf('AscFonts.Hyphen_Init ='));
   let captured;

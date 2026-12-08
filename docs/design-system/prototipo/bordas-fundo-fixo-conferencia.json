@@ -114,9 +114,9 @@
   ],
   "verification": "Estrutura, paletas de tema e estados de fundo conferidos; ver themeAndStableSelectionRefinement para limites e evidências.",
   "sourceHashes": {
-    "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006",
-    "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph.js": "7de3aeebbc5cd651f85e0fb1ea900a2f6a078a7780e53e3bd9530f7a19d1c44c",
-    "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+    "<repo>/validation/sources/sdkjs/word/Editor/Styles.js": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006",
+    "<repo>/validation/sources/sdkjs/word/Editor/Paragraph.js": "7de3aeebbc5cd651f85e0fb1ea900a2f6a078a7780e53e3bd9530f7a19d1c44c",
+    "<repo>/validation/sources/sdkjs/word/apiBuilder.js": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
   },
   "sources": {
     "types": "Styles.js:10304 enum amplo; apiBuilder.js:36778 só mapeia none/single; Paragraph.js:3663..3758 desenho só single",

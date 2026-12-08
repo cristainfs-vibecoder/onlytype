@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js');
+describe('style-native-borders', { skip }, async () => {
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js', import.meta.url), 'utf8');
 const spacing = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles/para-spacing.js', import.meta.url), 'utf8');
@@ -46,4 +53,6 @@ test('border deltas validate every side before a native write and keep the curre
     const f = fixture(); assert.ok(f.run({ borderChanges }).error); assert.equal(f.writes, 0);
   }
   const f = fixture(); assert.equal(f.run({ borderChanges: { Left: { type: 'single' } } }, true).validated, true); assert.equal(f.writes, 0);
+});
+
 });

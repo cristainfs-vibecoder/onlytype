@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('style-editorial-controls', { skip }, async () => {
 const requireUI=createRequire(new URL('../extensions/style-editor/ui/package.json',import.meta.url));
 const React=requireUI('react'),{renderToStaticMarkup}=requireUI('react-dom/server'),{build}=requireUI('esbuild');
 const compiled=await build({stdin:{contents:"export {Toggle} from './shared/components/ui.jsx';export {TabsPanel} from './TabsPanel.jsx';export {ShadingPanel} from './ShadingPanel.jsx';export {PropertyContext} from './shared/components/PropertyContext.jsx';export {PropertyOptions} from './shared/components/PropertyOptions.jsx';export {InheritanceScope} from './shared/components/InheritanceContext.jsx';",loader:'jsx',resolveDir:new URL('../extensions/style-editor/ui/src/',import.meta.url).pathname},bundle:true,write:false,platform:'node',packages:'external',format:'cjs',jsx:'automatic',define:{'import.meta.env.DEV':'false','import.meta.hot':'false'}});
@@ -31,4 +36,6 @@ test('empty tab stops do not expose a listbox with paragraph children',()=>{
 test('switch has an explicit name without an empty labelledby reference',()=>{
  const html=render(module.exports.Toggle,{label:'Manter linhas juntas',value:false});
  assert.match(html,/aria-label="Manter linhas juntas"/);assert.doesNotMatch(html,/aria-labelledby=""/);
+});
+
 });

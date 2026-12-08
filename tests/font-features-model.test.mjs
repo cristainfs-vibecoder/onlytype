@@ -1,3 +1,7 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/common/FontFeatures.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -16,7 +20,7 @@ async function textModel() {
   return context;
 }
 
-test('native text properties preserve feature choices through copy, inheritance and clearing', async () => {
+test('native text properties preserve feature choices through copy, inheritance and clearing', { skip }, async () => {
   const { CTextPr } = await textModel();
   const original = new CTextPr();
   original.FontFeatures = 'frac=1;ss02=1';
@@ -30,7 +34,7 @@ test('native text properties preserve feature choices through copy, inheritance 
   assert.equal(inherited.FontFeatures, undefined);
 });
 
-test('native text equality keeps differently shaped runs separate', async () => {
+test('native text equality keeps differently shaped runs separate', { skip }, async () => {
   const { CTextPr } = await textModel();
   const first = new CTextPr();
   const second = new CTextPr();
@@ -41,7 +45,7 @@ test('native text equality keeps differently shaped runs separate', async () => 
   assert.equal(first.Is_Equal(second), true);
 });
 
-test('native inheritance and direct patches retain unrelated feature choices', async () => {
+test('native inheritance and direct patches retain unrelated feature choices', { skip }, async () => {
   const { CTextPr } = await textModel();
   const parent = new CTextPr();
   parent.FontFeatures = 'frac=1;ss02=1';
@@ -68,7 +72,7 @@ class BinaryMemory {
   GetString2() { const bytes = this.GetLong(); const value = this.data.toString('utf16le', this.position, this.position + bytes); this.position += bytes; return value; }
 }
 
-test('native history binary preserves features, explicit defaults and inherited ligatures without shifting the next record', async () => {
+test('native history binary preserves features, explicit defaults and inherited ligatures without shifting the next record', { skip }, async () => {
   const { CTextPr } = await textModel();
   for (const features of [undefined, '', 'frac=1;ss02=1']) {
     for (const ligatures of [undefined, 0, 15]) {

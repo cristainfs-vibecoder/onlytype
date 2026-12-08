@@ -2,7 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/common/SerializeCommonWordExcel.js',
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/StylesChanges.js',
+  'validation/sources/sdkjs/common/HistoryCommon.js');
+describe('contextual-native-binary', { skip }, async () => {
 const sdk = new URL('../validation/sources/sdkjs/', import.meta.url);
 const source = file => readFile(new URL(file, sdk), 'utf8');
 function between(text, start, end) {
@@ -72,4 +80,6 @@ test('spacing history serializes inheritance, explicit false and true with rever
     restored.Redo(); assert.equal(target.NoSpacingAfter,next);
     restored.Undo(); assert.equal(target.NoSpacingAfter,old);
   }
+});
+
 });

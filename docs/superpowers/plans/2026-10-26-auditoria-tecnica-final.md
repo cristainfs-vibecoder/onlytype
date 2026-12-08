@@ -5,7 +5,7 @@
 **Objetivo:** concluir a implementação e a comparação visual da meta de estilos, depois auditar todas as customizações próprias do ONLYOFFICE na candidata, corrigir problemas concretos e emitir parecer fundamentado de produção.
 **Arquitetura:** uma única instância de testes completa; editor, estilos, seleção, histórico e DOCX permanecem sob responsabilidade do motor. Reutilizar executores, APIs, componentes e fontes instalados. Sem dependências novas, nova instância, novo repositório, worktree, frontend ou contêiner.
 **Stack conhecida:** Node ESM, testes `node:test`; React 19.2.0, Base UI 1.7.0, Fluent 2.0.343, esbuild 0.25.12 e axe-core 4.14.0; SDK de testes registrado 10.0.0-169. Reconfirmar versões e hashes na execução.
-**Requisitos:** mensagem do usuário em `/Users/cristianscopel/.codex/attachments/a183e216-5c95-4414-9151-474b3648745d/Texto colado.txt`; plano de implementação `2026-10-26-all-style-concepts.md`; registro canônico `docs/integracao-arquivos.md`.
+**Requisitos:** mensagem do usuário em `<agent-data>/attachments/a183e216-5c95-4414-9151-474b3648745d/Texto colado.txt`; plano de implementação `2026-10-26-all-style-concepts.md`; registro canônico `docs/integracao-arquivos.md`.
 
 ## Direção escolhida e alternativas
 
@@ -15,8 +15,8 @@ A seleção dessa abordagem é uma decisão técnica desta sessão, fundamentada
 
 ## Limites e fechamento
 
-- Alvo: `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app` e os assets dessa candidata efetivamente instalados no contêiner existente `onlyoffice-desktop-test`, contexto `colima-onlyoffice`.
-- Produção `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE`: nenhuma escrita, promoção, restart ou deploy. Leitura pontual de proveniência somente se indispensável.
+- Alvo: `<repo>` e os assets dessa candidata efetivamente instalados no contêiner existente `onlyoffice-desktop-test`, contexto `colima-onlyoffice`.
+- Produção `<install-root>`: nenhuma escrita, promoção, restart ou deploy. Leitura pontual de proveniência somente se indispensável.
 - Preservar sessões e abas anteriores, em particular a sessão `f13c3521-cf92-46aa-b561-5821e1b6de33`; reconferir situação antes das campanhas. Não fechar documentos alheios para obter métricas melhores.
 - Usar somente navegador interno, documentos sintéticos próprios e allowlists de caminhos/origens. A cópia histórica chamada Candidata conceitos de estilos.docx contém material jurídico e fica fora dos ensaios.
 - O repositório de testes não tem Git. Capturar hashes e diff a partir dos backups reais, declarando arquivos sem baseline. Não inventar histórico ou criar Git por causa da auditoria.

@@ -105,7 +105,7 @@ export function patchHeader(source, { preferences = wordPreferences, force = tru
 .toolbar .box-tabs .extra.left .logo,
 .toolbar .box-tabs #slot-btn-search { display: none !important; }
 </style>
-<script id="onlyoffice-local-editor-preferences">(${seedPreferences.toString()})(localStorage,${JSON.stringify(preferences)},${force});</script>
+<script id="onlyoffice-local-editor-preferences">try{(${seedPreferences.toString()})(localStorage,${JSON.stringify(preferences)},${force});}catch(e){}</script>
 <script id="onlyoffice-local-document-focus">(${notifyDocumentFocus.toString()})();</script>
 <script id="onlyoffice-local-pdf-toc">(${installPdfTocUpdate.toString()})();</script>
 ${anchor}`);

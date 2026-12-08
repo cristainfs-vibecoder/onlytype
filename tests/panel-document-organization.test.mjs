@@ -1,3 +1,6 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/apiBuilder.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -102,7 +105,7 @@ test('a panel waits for a coeditor holding the native property lock before reapp
  assert.deepEqual(saved.groups.filter(group => group.id.startsWith('custom-')).map(group => group.name), ['Primeiro grupo','Segundo grupo']);
 });
 
-test('the SDK applies queued coedits and writes within the native lock callback', async () => {
+test('the SDK applies queued coedits and writes within the native lock callback', { skip }, async () => {
  const sdk = await readFile(new URL('../validation/sources/sdkjs/word/apiBuilder.js', import.meta.url), 'utf8');
  const method = sdk.match(/ApiDocument\.prototype\["RunStyleCommand"\] = function[\s\S]+?\n\t};/)?.[0];
  assert.ok(method, 'the native lock must cover the command itself');

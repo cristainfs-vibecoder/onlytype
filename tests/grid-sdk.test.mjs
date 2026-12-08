@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Serialize2.js',
+  'validation/sources/sdkjs/common/HistoryCommon.js',
+  'validation/sources/sdkjs/word/Editor/DocumentChanges.js',
+  'validation/sources/sdkjs/word/Editor/DocumentSettings.js',
+  'validation/sources/sdkjs/word/api.js',
+  'validation/sources/sdkjs/word/Editor/Document.js');
+describe('grid-sdk', { skip }, async () => {
 const sdk = new URL('../validation/sources/sdkjs/', import.meta.url);
 const read = name => readFile(new URL(name, sdk), 'utf8');
 const [serializer, history, changes, settings, apiSource, documentSource] = await Promise.all([
@@ -178,4 +188,6 @@ test('document setter ignores equal normalized keys and settings normalize empty
   assert.equal(api.asc_getDrawingGrid(), null);
   assert.equal(doc.points, 2);
   assert.equal(undo.length, 2);
+});
+
 });

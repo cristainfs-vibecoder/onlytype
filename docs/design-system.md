@@ -3,7 +3,7 @@
 > **Escopo vigente, corrigido em24/10/2026:** somente a janela fixa1040×704, nos temas claro e escuro, com prévia lateral. Menções e capturas compactas anteriores são histórico fora da entrega vigente. A revisão integral continua aberta; protótipo não equivale a implementação.
 
 
-Referência inicial criada em 23/10/2026 a partir da candidata em `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app`.
+Referência inicial criada em 23/10/2026 a partir da candidata em `<repo>`.
 
 ## Referência vigente · 22/11/2026
 
@@ -75,7 +75,7 @@ A captura final pelo MCP atingiu o limite do plano Starter; as capturas PNG arqu
 
 ## Skill de design dos menus
 
-Criada a skill pessoal `onlyoffice-design-menus` em `/Users/cristianscopel/.codex/skills/onlyoffice-design-menus/SKILL.md`. Consulta o estudo, o estado atual de produção/testes e os contratos da API, reutiliza esta biblioteca e entrega o desenho no Figma com matriz funcional e critérios para aplicação. As decisões visuais aprovadas e o estado de implementação permanecem separados. A skill termina na entrega de design; aplicação no programa pertence ao fluxo de implementação existente.
+Criada a skill pessoal `onlyoffice-design-menus` a skill `onlyoffice-design-menus`. Consulta o estudo, o estado atual de produção/testes e os contratos da API, reutiliza esta biblioteca e entrega o desenho no Figma com matriz funcional e critérios para aplicação. As decisões visuais aprovadas e o estado de implementação permanecem separados. A skill termina na entrega de design; aplicação no programa pertence ao fluxo de implementação existente.
 
 ## Primeiro bloco — Parágrafo (23/10/2026)
 
@@ -187,7 +187,7 @@ Conceito em imagem aprovado e aplicado aos quatro painéis existentes: [claro](h
 
 O padrão [Vínculo de estilo por nível](https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg?node-id=218-1776) distingue Nível deste estilo (estilo aberto) de Editar nível1–9. O seletor Estilo do nível N acompanha a seleção e guarda rascunhos dos demais níveis. Oferece estilos de parágrafo; não confundir com estilo de numeração da lista nem com a fonte do número. Conflito com outro nível exige Reassociar; o vínculo anterior fica sem estilo principal. Se o estilo aberto perder o vínculo, o campo representa ausência por—. Aplicar/OK confirma; Cancelar descarta apenas alterações posteriores à última aplicação. A escolha afeta os parágrafos que usam o estilo associado na implementação real.
 
-Capacidade nativa confirmada por leitura: ApiNumberingLevel.LinkWithStyle(oStyle), SDK desde8.3, atualiza NumPr do estilo e PStyle do nível. Produção e testes já usam esse método para o estilo aberto em extensions/style-editor/plugin/commands.js:389; ampliar a interface exige também ampliar o comando para outros estilos e preservar conflitos, overrides e StartOverride. Esta rodada não implementou essa ampliação. [Contrato e evidências](</Users/cristianscopel/Documents/Codex/ONLYOFFICE-numeracao-conceito-2026-10-24/vinculos-por-nivel.md>).
+Capacidade nativa confirmada por leitura: ApiNumberingLevel.LinkWithStyle(oStyle), SDK desde8.3, atualiza NumPr do estilo e PStyle do nível. Produção e testes já usam esse método para o estilo aberto em extensions/style-editor/plugin/commands.js:389; ampliar a interface exige também ampliar o comando para outros estilos e preservar conflitos, overrides e StartOverride. Esta rodada não implementou essa ampliação. [Contrato e evidências](<<work-folder>/ONLYOFFICE-numeracao-conceito-2026-10-24/vinculos-por-nivel.md>).
 
 Biblioteca atualizada: Seção7:209 recebeu Conteúdo=Livre nos dois temas, preservando Conteúdo=Exemplo; novo Vínculo de estilo por nível218:1776 com seis variantes (vinculado, indisponível, conflito × temas); Cabeçalho recolhível218:1803 com quatro variantes; Caixa de seleção229:1179 com oito variantes. Amostras de Cor7:94 receberam borda ligada ao token para distinguir cores próximas ao fundo. Os novos padrões reutilizam seletores, botões, estilos e tokens existentes; não alteram os demais seletores. Total confirmado: **33 conjuntos /264 variantes**. [Exemplos por instâncias nos dois temas](https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg?node-id=228-1448).
 

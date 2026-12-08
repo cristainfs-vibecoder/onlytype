@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
-import { transformSync } from '../extensions/style-editor/ui/node_modules/esbuild/lib/main.js';
+
 import * as windowState from '../extensions/style-editor/ui/src/native-window-state.js';
 import * as drafts from '../extensions/style-editor/ui/src/style-draft-set.js';
 import * as tabs from '../extensions/style-editor/ui/src/tabs-state.js';
@@ -13,6 +13,12 @@ import { writeStyleBatch, assertStyleWritable, rebaseNumbering } from '../extens
 import { affectsStyleOrganization, withStyleOrganization } from '../extensions/style-editor/ui/src/panel-organization-storage.js';
 import { editorThemeType } from '../extensions/style-editor/ui/src/theme-state.js';
 import * as windowDrag from '../extensions/style-editor/ui/src/native-window-drag.js';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('style-draft-app', { skip }, async () => {
+const { transformSync } = await import('../extensions/style-editor/ui/node_modules/esbuild/lib/main.js');
 
 const source = await readFile(new URL('../extensions/style-editor/ui/src/App.jsx', import.meta.url), 'utf8');
 const script = transformSync(source.replace(/^import .*;\n/gm, '').replace(/^const root = [\s\S]*/m, ''), { loader: 'jsx', jsxFactory: 'h', jsxFragment: 'Fragment' }).code;
@@ -442,4 +448,6 @@ test('Apply all keeps its success message and cached numbering when the current 
  assert.equal(f.find(node=>node.props.role==='status').children.join(''),'Estilo aplicado');
  assert.equal(reads.length,before);
  assert.equal(f.component('ListEditor').props.list.id,'list');
+});
+
 });

@@ -1,3 +1,6 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/apiBuilder.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -137,7 +140,7 @@ test('creation rejects duplicate names across types, stale sources, invalid base
   }
 });
 
-test('the maintained native catalog includes styles with collaboration-prefixed IDs', async () => {
+test('the maintained native catalog includes styles with collaboration-prefixed IDs', { skip }, async () => {
   const native = await readFile(new URL('../validation/sources/sdkjs/word/apiBuilder.js', import.meta.url), 'utf8');
   const start = native.indexOf('ApiDocument.prototype.GetAllStyles = function()');
   const end = native.indexOf('\n\t};', start) + 5;

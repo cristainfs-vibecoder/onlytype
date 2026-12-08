@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js');
+describe('style-tabs-native-delta', { skip }, async () => {
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const sdk = new URL('../validation/sources/sdkjs/', import.meta.url);
 const styles = await readFile(new URL('word/Editor/Styles.js', sdk), 'utf8');
@@ -76,4 +82,6 @@ test('invalid tab operations fail before any commit', () => {
   for (const tabChanges of [[{ action: 'set', position: -1, alignment: 'Left' }], [{ action: 'set', position: 25.4, alignment: 'Decimal' }], [{ action: 'set', position: 25.4, alignment: 'Num' }], [{ action: 'set', position: 25.4, leader: 'invented' }], [{ action: 'set', position: 25.4, typo: true }]]) {
     const f = fixture(); assert.ok(f.run(tabChanges).error); assert.equal(f.writes, 0);
   }
+});
+
 });
