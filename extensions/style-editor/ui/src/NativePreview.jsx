@@ -24,9 +24,10 @@ export function NativePreview({ numberingKind, markerFont = false, request, acti
     const render = async () => {
       setState({ loading: true });
       try {
-        if (request.error) throw Error(request.error);
+        const value = request();
+        if (value.error) throw Error(value.error);
         const host = window.parent;
-        const prepared = request.prepared || readStyleData(host, window.writeStyle, request.scope);
+        const prepared = value.prepared || readStyleData(host, window.writeStyle, value.scope);
         const scene = createNativePreviewScene(host, prepared, { active, numberingKind, markerFont, numberingId, selectedLevel, contextStyleId: snapshot.paragraphContext?.id });
         if (viewport.current) { scene.marginPixels = 24; scene.width = width; scene.pagePixels = viewport.current.clientHeight; }
         const result = await updateNativePreview(host, canvas.current, scene, () => current);
