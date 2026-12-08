@@ -16,7 +16,8 @@ function agentQuery(c) {
   }
   if(q.type==='search') {
     const results=[];
-    let ordinal=-1,next=null;
+    let resume=q.target?.path,ordinal=resume?from-1:-1,next=null;
+    if(resume&&c.kind(c.target())!=='paragraph')c.fail('INVALID_TARGET','A continuação da busca exige um parágrafo.');
     const visit=(element,path)=>{
       ordinal++;if(ordinal<from)return false;
       const text=c.text(element);let offset=ordinal===from?q.offset||0:0;
@@ -31,22 +32,31 @@ function agentQuery(c) {
         results.push({target,start:offset,end,excerpt:text.slice(Math.max(0,offset-60),end+60),
           ...linkData,links:linkData.links.filter(link=>link.start<end&&link.end>offset)});
         offset+=Math.max(1,q.text.length);
-        if(results.length>=limit){next={from:ordinal,offset};return true;}
+        if(results.length>=limit){next={from:ordinal,offset,target};return true;}
       }
       return false;
     };
-    function walk(content,path) {
-      for(let i=0;i<content.GetElementsCount();i++) {
-        const element=content.GetElement(i),location=[...path,i];
+    function walk(content,path,startPath) {
+      const depth=path.length,start=startPath?.[depth]??0;
+      for(let i=start;i<content.GetElementsCount();i++) {
+        const element=content.GetElement(i),location=[...path,i],atStart=i===start?startPath:null;
         if(c.kind(element)==='paragraph'){if(visit(element,location))return true;}
-        else if(c.kind(element)==='table')for(let row=0;row<element.GetRowsCount();row++)for(let col=0;col<element.GetColumnsCount();col++)if(walk(element.GetCell(row,col).GetContent(),[...location,'cell',row,col]))return true;
+        else if(c.kind(element)==='table') {
+          const firstRow=atStart?.[depth+2]??0;
+          for(let row=firstRow;row<element.GetRowsCount();row++) {
+            const firstCol=row===firstRow?(atStart?.[depth+3]??0):0;
+            for(let col=firstCol;col<element.GetColumnsCount();col++)
+              if(walk(element.GetCell(row,col).GetContent(),[...location,'cell',row,col],row===firstRow&&col===firstCol?atStart:null))return true;
+          }
+        }
       }
       return false;
     }
-    if(!walk(c.document,[]))for(const kind of ['footnote','endnote']) {
-      const notes=c.noteList(kind);
-      for(let index=0;index<notes.length;index++) {
-        if(walk(notes[index],[kind,index]))break;
+    const inNote=typeof resume?.[0]==='string';
+    if(inNote||!walk(c.document,[],resume))for(const kind of (resume?.[0]==='endnote'?['endnote']:['footnote','endnote'])) {
+      const notes=c.noteList(kind),first=inNote&&resume?.[0]===kind?resume[1]:0;
+      for(let index=first;index<notes.length;index++) {
+        if(walk(notes[index],[kind,index],index===first&&resume?.[0]===kind?resume:null))break;
       }
       if(next)break;
     }
@@ -72,9 +82,32 @@ function agentQuery(c) {
   if(q.type==='table') {
     const table=c.target();if(c.kind(table)!=='table')c.fail('INVALID_TARGET','Escolha uma tabela.');
     const rows=table.GetRowsCount(),columns=table.GetColumnsCount(),cells=[];
-    for(let r=from;r<Math.min(rows,from+limit);r++)for(let col=0;col<columns;col++){
+    const encoder=new TextEncoder(),bytes=value=>encoder.encode(JSON.stringify(value)).length;
+    const cellLimit=8192,responseLimit=agentMaxResponse-4096;
+    let used=bytes(c.finish({rows,columns,cells,next:null}))+128;
+    for(let r=from;r<Math.min(rows,from+limit);r++)for(let col=r===from?q.column||0:0;col<columns;col++){
       const content=table.GetCell(r,col).GetContent(),path=[...q.target.path,'cell',r,col];
-      cells.push({row:r,column:col,target:c.reference(content,path),blocks:Array.from({length:Math.min(20,content.GetElementsCount())},(_,i)=>c.block(content.GetElement(i),[...path,i]))});
+      const cell={row:r,column:col,target:c.reference(content,path),blocks:[],next:null};
+      const total=content.GetElementsCount();let cellBytes=bytes(cell)+64;
+      for(let i=0;i<Math.min(20,total);i++) {
+        const block=c.block(content.GetElement(i),[...path,i],0,1024);
+        let size=bytes(block);
+        // Large hyperlink metadata can exceed the cell even with bounded text.
+        // The block target still permits a dedicated read of the full metadata.
+        if(!cell.blocks.length&&cellBytes+size>cellLimit&&block.links?.length) {
+          block.links=[];block.linksComplete=false;size=bytes(block);
+        }
+        if(cellBytes+size>cellLimit) {
+          if(!cell.blocks.length)c.fail('RESULT_SIZE','Os metadados da célula excedem o limite. Leia seu conteúdo separadamente.');
+          cell.next={from:i,offset:0};break;
+        }
+        cell.blocks.push(block);cellBytes+=size+1;
+        if(block.nextOffset!==null){cell.next={from:i,offset:block.nextOffset};break;}
+        if(i+1<total)cell.next={from:i+1,offset:0};else cell.next=null;
+      }
+      const size=bytes(cell);
+      if(used+size+1>responseLimit)return c.finish({rows,columns,cells,next:{from:r,column:col}});
+      cells.push(cell);used+=size+1;
     }
     return c.finish({rows,columns,cells,next:from+limit<rows?from+limit:null});
   }

@@ -22,9 +22,9 @@ const properties = { target, text: string, name: text, offset: integer, start: i
 };
 const definitions = [
   ['read','query',[],['from','limit','target','offset']], ['selection','query',[],[]],
-  ['search','query',['text'],['limit','from','offset']], ['styles','query',[],['name','from','limit']],
+  ['search','query',['text'],['limit','from','offset','target']], ['styles','query',[],['name','from','limit']],
   ['comments','query',[],['from','limit']], ['notes','query',[],['kind','from','limit']],
-  ['table','query',['target'],['from','limit']], ['diagnostics','query',[],[]],
+  ['table','query',['target'],['from','limit','column']], ['diagnostics','query',[],[]],
   ['text.replace','command',['target','start','end','text'],[]], ['text.insert','command',['target','offset','text'],[]],
   ['text.delete','command',['target','start','end'],[]],
   ['link.insert','command',['target','start','end','url'],['screenTip']],

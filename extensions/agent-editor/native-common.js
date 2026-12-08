@@ -100,12 +100,14 @@ function agentContext(api, packet) {
     if(value===false||value===null)fail('NATIVE_REJECTED','O editor recusou a alteração.');
     changed=true;return value;
   };
-  const block=(object,path,offset=0)=>{
+  const block=(object,path,offset=0,length=4096)=>{
     const content=text(object),isParagraph=kind(object)==='paragraph',serialized=isParagraph?snapshot(object):undefined;
-    return {kind:kind(object),text:content.slice(offset,offset+4096),offset,totalLength:content.length,nextOffset:content.length>offset+4096 ? offset+4096:null,
+    let end=Math.min(content.length,offset+length);
+    if(end>offset&&/[\uD800-\uDBFF]/.test(content[end-1])&&/[\uDC00-\uDFFF]/.test(content[end]||''))end--;
+    return {kind:kind(object),text:content.slice(offset,end),offset,totalLength:content.length,nextOffset:content.length>end ? end:null,
       ...(object.GetStyle ? {style:object.GetStyle()?.GetName?.()}:{}),target:reference(object,path,serialized),
       ...(kind(object)==='table'?{rows:object.GetRowsCount(),columns:object.GetColumnsCount()}:{}),
-      ...(isParagraph?{protected:!plain(object,serialized),...agentBlockLinks(object,serialized,content,offset,offset+4096)}:{})};
+      ...(isParagraph?{protected:!plain(object,serialized),...agentBlockLinks(object,serialized,content,offset,end)}:{})};
   };
   return {api,packet,request,document,fail,kind,noteList,commentData,styles,resolve,reference,target,text,plain,paragraph,range,textRange,mutate,block,
     finish:data=>({execution:'applied',changed,data}),error:error=>({execution:changed?'partial':error.uncertain?'unknown':'rejected',changed,error:{code:error.code||'NATIVE_ERROR',message:String(error.message||error).slice(0,1000)}})};
