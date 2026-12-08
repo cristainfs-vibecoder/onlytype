@@ -12,7 +12,7 @@ const numberingEffectSource = source.slice(source.indexOf("  useEffect(() => {\n
 function numberingNavigation() {
   const context = {
     snapshot: { id: 'style', name: 'Estilo' }, editingType: 'paragraph', creatingStyle: false, restoringEntry: { current: false },
-    numbering: null, editingLevel: 0,
+    numbering: null, draft: {}, editingLevel: 0, active: 'numbering',
     window: { parent: {}, readNumbering() {} },
     readStyleData: () => ({ lists: [{ id: 'list' }], current: { id: 'list', level: 0 } }),
     useEffect: effect => effect(), setMessage: message => { throw Error(message); },

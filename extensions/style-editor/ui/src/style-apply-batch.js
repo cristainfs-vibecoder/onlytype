@@ -15,7 +15,7 @@ export function assertStyleWritable(api, scope) {
 export function rebaseNumbering(api, scope, written, readNumbering) {
   const numbering = scope.styleChanges?.numbering;
   if (!numbering?.id || numbering.create || numbering.remove || !written.has(numbering.id)) return scope;
-  const value = readNumbering(api, { styleName: scope.styleName });
+  const value = readNumbering(api, { styleName: scope.styleName, id: numbering.id });
   const list = (typeof value === 'string' ? JSON.parse(value) : value)?.lists?.find(item => item.id === numbering.id);
   return list ? { ...scope, styleChanges: { ...scope.styleChanges, numbering: { ...numbering, baseline: list.definition } } } : scope;
 }

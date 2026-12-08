@@ -26,7 +26,7 @@ function fixture({ targetOwner, staleOwner = false, fullOverride = false } = {})
   const original = Object.fromEntries(Object.entries(lists).map(([id, list]) => [id, list.levels.slice()]));
   const document = { GetStyle: name => styles.find(style => style.GetName() === name), GetAllStyles: () => styles, GetAllParagraphs: () => [{ GetNumbering: () => ({ GetNumbering: () => lists.b, GetLevelIndex: () => 3 }) }], Document: { GetNumbering: () => ({ GetNum: id => lists[id]?.Num }) } };
   const scope = { styleName: 'test', styleChanges: { numbering: { id: 'b', level: 3, levels: [], baseline: lists.b.ToJSON() } } };
-  return { scope, lists, own, writes, styleWrites, kept, original, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => document, CreateParaPr: () => wrapper() }, AscWord:{NumPr:class {constructor(id,lvl){this.NumId=id;this.Lvl=lvl;}}}, Asc: { scope } }) };
+  return { scope, lists, own, writes, styleWrites, kept, original, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => document, CreateParaPr: () => wrapper() }, AscBuilder:{ApiNumbering:function(number){return Object.values(lists).find(list=>list.Num===number);}}, AscWord:{NumPr:class {constructor(id,lvl){this.NumId=id;this.Lvl=lvl;}}}, Asc: { scope } }) };
 }
 test('Nenhuma removes only the reciprocal level owner and suppresses inherited numbering, retaining other formatting', () => {
   const f = fixture(); f.scope.styleChanges.numbering = { remove: true };

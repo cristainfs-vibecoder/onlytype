@@ -32,7 +32,7 @@ function fixture(full = false) {
   const document = { GetStyle: () => style, GetAllStyles: () => [style], GetAllParagraphs: () => [], GetDefaultTextPr: () => wrapText(new c.CTextPr()), GetDefaultParaPr: () => wrapPara(new c.CParaPr()), Document: { GetNumbering: () => ({ GetNum: id => id === 'list' ? Num : null }) } };
   const scope = { styleName: 'Test', styleChanges: { numbering: { id: 'list', level: 0, attachToStyle: false, baseline: numbering.ToJSON(), levels: [], levelChanges: [{ index: 2, properties: { textNative: { BoldCS: false, FontSizeCS: 14, 'RFonts.CS': { theme: 'minorBidi' } }, paragraphNative: { Bidi: false, 'Spacing.BeforeLines': 0 }, fontFeatures: 'ss02=0' } }] } } };
   const api = { GetDocument: () => document, CreateTextPr: () => wrapText(new c.CTextPr()), CreateParaPr: () => wrapPara(new c.CParaPr()) };
-  return { scope, levels, original, writes, style, api, c, Num, Level, get start() { return start; }, get rootWrites() { return rootWrites; }, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: api, Asc: { scope }, AscWord: { CNumberingLvl: Level }, AscCommonWord: { CParaTab: c.CParaTab, CParaTabs: c.CParaTabs } }) };
+  return { scope, levels, original, writes, style, api, c, Num, Level, get start() { return start; }, get rootWrites() { return rootWrites; }, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: api, Asc: { scope }, AscBuilder: { ApiNumbering: function () { return numbering; } }, AscWord: { CNumberingLvl: Level }, AscCommonWord: { CParaTab: c.CParaTab, CParaTabs: c.CParaTabs } }) };
 }
 test('following text removes nonzero marker spacing and position through native writes without touching other levels or imported leaves', () => {
   const f = fixture();
@@ -150,4 +150,22 @@ test('preview preparation reuses the typed native deltas and returns detached pr
   assert.equal(textWrites, 0);
   assert.equal(f.run().saved, true, 'the read-only mode is available only with the explicit API receiver');
   assert.equal(textWrites, 1); assert.equal(f.rootWrites, 1);
+});
+
+test('numbering font preparation is read-only and apply registers repeated level families once',()=>{
+ const f=fixture(),registered=[],create=f.api.CreateTextPr;
+ f.api.CreateTextPr=()=>({...create(),SetFontFamily:name=>registered.push(name)});
+ const entry=index=>({index,properties:markerPatch({fontFamily:'New Family'})});
+ f.scope.styleChanges.numbering.levelChanges=[entry(2),entry(3)];
+ assert.equal(f.run(true).validated,true);assert.deepEqual(registered,[]);assert.deepEqual(f.writes,[]);
+ f.scope.stylePreview=true;assert.equal(f.run(true).prepared,true);delete f.scope.stylePreview;
+ assert.deepEqual(registered,[]);assert.deepEqual(f.writes,[]);
+ f.scope.styleChanges.numbering.levelChanges.push({index:8,properties:{paragraphNative:{'Spacing.BeforeLines':-1}}});
+ assert.ok(f.run(true).error);assert.deepEqual(registered,[]);f.scope.styleChanges.numbering.levelChanges.pop();
+ const set=f.Num.SetLvl;f.Num.SetLvl=(...args)=>{assert.deepEqual(registered,['New Family'],'font registration precedes native level commit');return set(...args);};
+ const result=f.run();assert.equal(result.saved,true,result.error);assert.deepEqual(registered,['New Family']);
+ for(const index of [2,3]) {
+  for(const slot of ['Ascii','HAnsi'])assert.equal(f.levels[index].TextPr.RFonts[slot].Name,'New Family');
+  assert.equal(f.levels[index].TextPr.RFonts.CS.Name,'Original');assert.equal(f.levels[index].TextPr.FontSizeCS,17);
+ }
 });
