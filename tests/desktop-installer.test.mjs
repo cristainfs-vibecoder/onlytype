@@ -91,6 +91,21 @@ test('a missing official backup refuses the replacement before any change',async
  assert.deepEqual(await inventory(p.app),app);assert.deepEqual(await inventory(p.payload),payload);assert.deepEqual(await readFile(p.state),state);await assert.rejects(readFile(p.transaction),{code:'ENOENT'});
 });
 
+for(const [name,bytes]of [['empty file',''],['empty list','{}'],['list as array','[]']])test('an invalid payload list ('+name+') is refused without changes',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();const app=await inventory(p.app),payload=await inventory(p.payload),state=await readFile(p.state);
+ await writeFile(join(f.payload,'payload-hashes.json'),bytes);
+ await assert.rejects(f.install(),/payload-hashes|JSON/);
+ assert.deepEqual(await inventory(p.app),app);assert.deepEqual(await inventory(p.payload),payload);assert.deepEqual(await readFile(p.state),state);await assert.rejects(readFile(p.transaction),{code:'ENOENT'});
+});
+
+test('a backup that fails the official pin reports the real reason',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();await changePayload(f);
+ f.state.backupTeam='OTHER';
+ await assert.rejects(f.install(),/pinned official/);await assert.rejects(readFile(p.transaction),{code:'ENOENT'});
+});
+
 test('a tampered installed layer is still refused',async t=>{
  const {installerFixture}=await import('./fixtures/installer-race.mjs');
  const f=await installerFixture(t),{p}=f;await f.install();const payload=await inventory(p.payload),state=await readFile(p.state);
