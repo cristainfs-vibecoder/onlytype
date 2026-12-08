@@ -1703,6 +1703,10 @@ O reset usa o mesmo Document_Is_SelectionLocked e fornece Elements por getter me
 
 A leitura do rascunho envolve diretamente os CStyle necessários com ApiStyle, sem GetAllStyles do documento vivo: editado, BasedOn, Link e contexto de parágrafo. Get_Pr continua resolvendo herança nativa, inclusive os campos do PR #54. A preparação específica da prévia é uma função invocada apenas após a guarda de largura do PR #60. A leitura de propriedades necessária ao formulário continua independente do canvas. Com 500 estilos, quatro wrappers em vez de 500; largura zero produz zero preparação/cenas/renderizações da prévia. Suíte 1.395/1.524, mesmas 127 falhas locais e dois ignorados.
 
+### Auditoria OO-10 · separadores somente quando alterados · 08/12/2026
+
+Após liberação restrita registrada pelo Claude na coordenação, engine.js e o mesmo trecho embutido em notes/sdkjs.patch comparam pontuação/espaço/tabulação ao estado efetivo da seção. Somente diferenças preparam os alvos e atualizam metadados; a preferência de cada seção é reutilizada dentro da preparação. Numeração usa os setters nativos e um recálculo na ação existente. A preparação é refeita depois do lock e da sincronização; novos alvos sem lock recusam o aplicar. Na camada de separadores do fixture com 250 notas (sem contar o trabalho nativo de renumeração), numeração sozinha: 500→0 inspeções, 250→0 remoções/inserções, 502→2 leituras de propriedade e 1→0 gravações de metadado. Marcas personalizadas/separadores de outras seções permanecem. 29 testes focados; suíte 1.408/1.537, mesmas 127 falhas locais e dois ignorados. Patch aplicado estritamente e revertido byte a byte em fixture; nenhum outro hunk sdkjs mudou. A compilação/instalação do motor e a prova visual continuam pendentes, sem tocar apps.
+
 ### Auditoria OO-17 · intervalos por trecho serializado · 08/12/2026
 
 agent-range percorre pontos de código sem materializar objetos para cada um. nativeOffsets guarda apenas os dois extremos; textSlices guarda trechos por item serializado e calcula as posições nativas nos extremos necessários. Mantidos os guardas REF/notas/objetos, UTF-16, posições entre runs e o remapeamento após inserir em controle de alterações. Em 300.000 unidades UTF-16, 400.000 objetos de mapeamento nos dois percursos viraram um trecho; mediana pura textSlices 11,72 ms → 0,73 ms (13 rodadas). 5.250 comparações diferenciais e 35 testes focados aprovados; suíte 1.396/1.525, mesmas 127 falhas locais e dois ignorados.
@@ -1710,6 +1714,14 @@ agent-range percorre pontos de código sem materializar objetos para cada um. na
 ### Auditoria OO-09 · miniaturas por visibilidade e LRU · 08/12/2026
 
 O catálogo usa IntersectionObserver com margem de 240 px e mantém uma chamada nativa de miniatura em andamento, enfileirando apenas cartões próximos. Ao sair da margem, remove a imagem do DOM e o pedido ainda enfileirado; ao navegar/atualizar/fechar desconecta o observador e ignora respostas antigas. O cache promove acessos e limita 48 URLs JPEG/8 MiB de dados base64 (não é medição de heap ou imagem decodificada). São reutilizados os cartões e botões de abrir/editar. Nove testes focados aprovados; 250 cartões geram zero pedidos sem interseção. A revisão final confirmou que o grid é o ancestral rolável: o observer agora usa root=grid para a margem de 240 px alcançar também cartões próximos, com regressão que falhou antes. Reconferência completa 1.408/1.537, mesmas 127 falhas locais e dois ignorados. Suíte 1.399/1.528, mesmas 127 falhas locais e dois ignorados.
+
+### Auditoria OO-12 · suspeita descartada pelo custo medido · 08/12/2026
+
+20.000 consultas isoladas às duas regras sem propriedade ativa: 40.000/160.000/640.000 leituras de estilos e 20.000 Sets com profundidade 2/8/32; medianas 3,06/6,87/27,77 ms (nove rodadas). Isso equivale a 0,153/0,344/1,389 µs por consulta, sem medir layout completo. O custo isolado não justifica um cache cuja revisão de catálogo ainda não existe no SDK para setters/history/coedição. Conforme a avaliação do Claude na coordenação, a suspeita fica descartada nesta rodada pelo baixo custo unitário e risco de invalidação incorreta, preservando o #63. Os 29 testes de recuo deslocado/primeira linha/herança, espaçamento e histórico passaram; nenhuma mudança funcional nem patch sdkjs.
+
+### Auditoria OO-13 · suspeita descartada na candidata · 08/12/2026
+
+O código atual já termina a medição nativa de todas as referências antes de substituir o plano (measuringReferences/rewindReferences). Ensaios com 1/30/100 notas, larguras 1→2→3: três planos totais, sempre um replanejamento por estabilização, e 2,31/2,37/5,47 ms no fluxo puro completo. Não houve replanejamento por marcador. Os 13 testes de inline passaram, incluindo a regressão existente de 30 referências. Não se alterou compositor nem patch sdkjs. Suíte 1.399/1.528, mesmas 127 falhas locais e dois ignorados.
 
 ### Auditoria OO-18 · reconexão e handles ociosos · 08/12/2026
 
