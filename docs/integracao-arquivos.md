@@ -1707,6 +1707,10 @@ A leitura do rascunho envolve diretamente os CStyle necessários com ApiStyle, s
 
 agent-range percorre pontos de código sem materializar objetos para cada um. nativeOffsets guarda apenas os dois extremos; textSlices guarda trechos por item serializado e calcula as posições nativas nos extremos necessários. Mantidos os guardas REF/notas/objetos, UTF-16, posições entre runs e o remapeamento após inserir em controle de alterações. Em 300.000 unidades UTF-16, 400.000 objetos de mapeamento nos dois percursos viraram um trecho; mediana pura textSlices 11,72 ms → 0,73 ms (13 rodadas). 5.250 comparações diferenciais e 35 testes focados aprovados; suíte 1.396/1.525, mesmas 127 falhas locais e dois ignorados.
 
+### Auditoria OO-09 · miniaturas por visibilidade e LRU · 08/12/2026
+
+O catálogo usa IntersectionObserver com margem de 240 px e mantém uma chamada nativa de miniatura em andamento, enfileirando apenas cartões próximos. Ao sair da margem, remove a imagem do DOM e o pedido ainda enfileirado; ao navegar/atualizar/fechar desconecta o observador e ignora respostas antigas. O cache promove acessos e limita 48 URLs JPEG/8 MiB de dados base64 (não é medição de heap ou imagem decodificada). São reutilizados os cartões e botões de abrir/editar. Nove testes focados aprovados; 250 cartões geram zero pedidos sem interseção. A revisão final confirmou que o grid é o ancestral rolável: o observer agora usa root=grid para a margem de 240 px alcançar também cartões próximos, com regressão que falhou antes. Reconferência completa 1.408/1.537, mesmas 127 falhas locais e dois ignorados. Suíte 1.399/1.528, mesmas 127 falhas locais e dois ignorados.
+
 ### Auditoria OO-18 · reconexão e handles ociosos · 08/12/2026
 
 O plugin reconecta em 5/10/20/40/60 s, mantém teto de 60 s e reinicia em 5 s após conectar. O mesmo instanceId atravessa tentativas; fechar resolve a espera e aborta a requisição. Conforme orientação posterior do Claude, Builder renova a concessão de 30 minutos ao usar o handle; a expiração é adiada enquanto o path está ocupado. Expirar libera só o handle, conserva jobs duráveis, consulta por comando e idempotência por path, e avisa a ponte para reavaliar encerramento ocioso. O close da ponte limpa os timers. Os últimos 256 IDs expirados mantêm um marcador limitado em memória: get e o roteamento da ponte devolvem HANDLE_EXPIRED/410 com “Documento fechado por inatividade; abra de novo.”, distinto de ID inexistente. Depois desse limite ou de reiniciar a ponte, um ID antigo pode ser desconhecido; os jobs duráveis continuam consultáveis pelo ID de comando. A revisão final corrigiu pagehide durante disconnect pendente: revalida disposed depois do await e não agenda novo timer. Regressões de encerramento, prazo de 30 minutos e erro passaram; focados 14/14. Suíte final 1.409/1.538, mesmas 127 falhas locais e dois ignorados. Sem polling novo.
@@ -1714,6 +1718,10 @@ O plugin reconecta em 5/10/20/40/60 s, mantém teto de 60 s e reinicia em 5 s ap
 ### Auditoria OO-19 · uma persistência redundante removida · 08/12/2026
 
 A seleção do editor de saveEditor não persiste isoladamente: requestSave já grava os mesmos IDs com a evidência pré-save antes de enviar. O fluxo normal passa de cinco para quatro atomicWrite (cada um mantém sync do arquivo e diretório). Permanecem a durabilidade da solicitação de edição, do resultado aplicado, da evidência anterior ao save e da confirmação física. Falha nessa evidência não envia save; reinício nesse limite mantém a execução e exige recuperação explícita. Três regressões novas e sete testes existentes aprovados; suíte 1.404/1.533, mesmas 127 falhas locais e dois ignorados. Não há promessa de ganho de latência em disco real.
+
+### 08/12/2026 — histórico da grade e mudança da raiz de Modelos
+
+Em Modelos, a resolução da promessa do seletor CEF executa a continuação JavaScript ao sair do contexto V8. Como a continuação chama o catálogo imediatamente, resolver sob o mutex da fila travava o renderer. O plugin retira o resolver sob a proteção do mutex e só então resolve ou rejeita e libera. O catálogo usa a configuração já gravada pelo seletor e segue fazendo uma leitura por solicitação. O teste nativo chama o catálogo de dentro da resolução e detecta reentrada. A troca B → A → B foi conferida na mesma sessão de testes.
 
 ### 08/12/2026 — origem da lista na janela de estilos
 
