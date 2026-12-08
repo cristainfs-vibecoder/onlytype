@@ -2,7 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Numbering/Num.js',
+  'validation/sources/sdkjs/common/bidi/bidi-common.js',
+  'validation/sources/sdkjs/common/bidi/bidi-brackets.js',
+  'validation/sources/sdkjs/common/bidi/bidi-types.js',
+  'validation/sources/sdkjs/common/bidi/unicode-data.js',
+  'validation/sources/sdkjs/word/Editor/Paragraph/bidi-flow.js',
+  'validation/sources/sdkjs/common/libfont/grapheme.js');
+describe('numbering-font-glyphs', { skip }, async () => {
 const sdk = new URL('../validation/sources/sdkjs/', import.meta.url);
 const numbering = await readFile(new URL('word/Editor/Numbering/Num.js', sdk), 'utf8');
 const wasmSource = await readFile(new URL('../extensions/font-features/assets/shaper.js', import.meta.url), 'utf8');
@@ -223,4 +234,6 @@ test('the native RTL marker path retains bidi while applying the same tracking t
  pr.Spacing=.6;const measured=r.number.Measure(r.context,0,[],pr,null).Width;r.paints.length=0;r.number.Draw(0,0,r.context,0,[],pr,null,true);
  assert.ok(Math.abs(measured-natural-4*.6)<1e-8);assert.equal(r.paints.length,4);assert.ok(r.paints.every(p=>p.legacy!==undefined),'RTL must keep native bidi rendering');
  const last=r.paints.at(-1);assert.ok(Math.abs(measured-(last.x+r.context.MeasureCode(last.legacy).Width+.6))<1e-8);
+});
+
 });

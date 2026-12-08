@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {compositionFixture} from './fixtures/style-composition-native.mjs';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js');
+describe('style-composition-command', { skip }, async () => {
 const source=readFileSync('extensions/style-editor/plugin/commands.js','utf8');
 function fixture(type='paragraph', pluginFrame=false){
  const f=compositionFixture();let stored=new f.CParaPr(),writes=0;stored.Spacing.After=7;
@@ -77,4 +84,6 @@ test('coediting rejects a changed baseline for the same authored field or a diff
  f.style.Style.BasedOn='another';
  assert.match(f.execute({paragraphNative:{OpticalMarginAlignment:true}},baseline).error,/O estilo mudou/);
  assert.equal(f.writes,2);
+});
+
 });

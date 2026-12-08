@@ -1,4 +1,12 @@
-import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js');
+
 const cx={AscWord:{},AscCommon:{align_Left:0,align_Justify:3}};cx.window=cx;
 vm.runInNewContext(readFileSync('extensions/paragraph-composer/engine.js','utf8'),cx);
 const api=cx.AscWord.ParagraphComposer;
@@ -8,7 +16,7 @@ test('greedy planning uses the farthest legal fitting edge and respects hyphen l
  assert.deepEqual(Array.from(api.greedy(input).lines,l=>[l.from,l.to]),[[0,2],[2,4]]);
  input.width=2;input.firstWidth=2;assert.equal(api.greedy(input),null,'consecutive forbidden hyphens are not silently selected');
 });
-test('native alignment expands its working width and shifts the same published geometry used by selection',()=>{
+test('native alignment expands its working width and shifts the same published geometry used by selection', { skip },()=>{
  const src=readFileSync('validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js','utf8');
  const start=src.indexOf('Paragraph.prototype.private_RecalculateLineAlign '),end=src.indexOf('\nParagraph.prototype.',start+1);
  let captured;

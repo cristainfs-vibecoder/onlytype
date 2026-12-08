@@ -13,6 +13,7 @@ import { optional, applyFiles } from './files.mjs';
 import { agentLayer } from './agent-layer.mjs';
 import { acquireProcessLock } from './process-lock.mjs';
 import { atomicWrite } from '../server/files.mjs';
+import { initializeBuilderFonts } from './builder-fonts.mjs';
 const run=promisify(execFile),pin=JSON.parse(await readFile(new URL('./manifest.json',import.meta.url)));
 export function installPaths(root='/') {
  if(!isAbsolute(root))throw Error('DESTROOT must be absolute');root=resolve(root);
@@ -115,7 +116,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
   if(await exists(p.transaction)){await restoreTransaction(p);infoCache.delete(p.app);}
   await clearStaleStage(p);
   stateBytes=await optional(p.state);state=stateBytes?JSON.parse(stateBytes):null;
-  if(state&&action==='aplicar'){await verifyInstalled(p,state);if(payload){const incoming=JSON.parse(await readFile(join(payload,'payload-hashes.json'),'utf8'));if(JSON.stringify(incoming)!==JSON.stringify(state.payloadFiles))throw Error('A different layer payload is installed. Run restaurar before applying this candidate.');}return {verified:true,idempotent:true};}
+  if(state&&action==='aplicar'){await verifyInstalled(p,state);if(payload){const incoming=JSON.parse(await readFile(join(payload,'payload-hashes.json'),'utf8'));if(![state.sourcePayloadFiles,state.payloadFiles].some(files=>JSON.stringify(files)===JSON.stringify(incoming)))throw Error('A different layer payload is installed. Run restaurar before applying this candidate.');}return {verified:true,idempotent:true};}
   classifyApp(await appInfo(p.app),Boolean(state));
   if(action==='restaurar'){if(!state)throw Error('No applied layer to restore.');await verifyInstalled(p,state);}
   const user=await userContext(root,env);
@@ -129,7 +130,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
    classifyApp(await appInfo(p.backup));await signature(p.backup);await clone(p.backup,candidate);
   }else{
    if(!payload)throw Error('Payload directory is required.');
-   const payloadFiles=JSON.parse(await readFile(join(payload,'payload-hashes.json'),'utf8'));await verifyHashes(payload,payloadFiles);
+   const sourcePayloadFiles=JSON.parse(await readFile(join(payload,'payload-hashes.json'),'utf8'));await verifyHashes(payload,sourcePayloadFiles);
    const source=txn.hadApp?p.app:await officialSource(p,env);classifyApp(await appInfo(source));await signature(source);
    await clone(source,candidate);
    const layer=await composeLayer({payload});
@@ -139,6 +140,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
    await clone(payload,join(p.stage,'payload'));
    if(txn.hadPayload)await rename(p.payload,p.previousPayload);
    await rename(join(p.stage,'payload'),p.payload);
+   const payloadFiles=await initializeBuilderFonts(p.payload,{execute:run});
    user.node=join(p.payload,'runtime/node');user.script=join(p.payload,'code/desktop/installer-user.mjs');
    await userStep(user,'check');
    txn.user=user;await atomicWrite(p.transaction,JSON.stringify(txn));
@@ -154,7 +156,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
    const command=`#!/bin/sh\nset -eu\nPATH=/usr/bin:/bin:/usr/sbin:/sbin; export PATH\numask 022\nunset NODE_OPTIONS NODE_PATH DYLD_INSERT_LIBRARIES DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH\n${await readFile(join(p.payload,'runtime/check-node.sh'),'utf8')}\ncheck_node ${quote(node)}\nexec ${quote(node)} ${quote(join(runtime,'desktop/installer.mjs'))} "\${1:-status}"\n`;
    const mcp=`#!/bin/sh\nexport ONLYOFFICE_MODE=desktop\nexport ONLYOFFICE_DESKTOP_APP=${quote(p.app)}\nexport ONLYOFFICE_DATA="$HOME/Library/Application Support/ONLYOFFICE Camada"\nexport ONLYOFFICE_BUILDER=${quote(join(p.payload,'builder'))}\nexport ONLYOFFICE_FILES_HELPER=${quote(join(p.payload,'onlyoffice-files'))}\nexec ${quote(node)} ${quote(join(runtime,'desktop/mcp.mjs'))}\n`;
    for(const [path,bytes]of [[p.command,command],[p.mcp,mcp]]){await mkdir(dirname(path),{recursive:true});await atomicWrite(path,bytes);await chmod(path,0o755);}
-   const files=await inventory(candidate);await atomicWrite(p.state,JSON.stringify({version:pin.version,build:pin.build,files,payloadFiles}));
+   const files=await inventory(candidate);await atomicWrite(p.state,JSON.stringify({version:pin.version,build:pin.build,files,payloadFiles,sourcePayloadFiles}));
   }
   await signature(candidate);
   await checkpoint('before-swap');

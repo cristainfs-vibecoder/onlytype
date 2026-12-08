@@ -1,3 +1,6 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js');
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -272,7 +275,7 @@ test('combining accents and discretionary hyphens do not split lexical words', (
   }
 });
 
-test('the native retry flag works in document contents and section-break paragraphs', async () => {
+test('the native retry flag works in document contents and section-break paragraphs', { skip }, async () => {
   const source = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js', import.meta.url), 'utf8');
   const start = source.indexOf('Paragraph.prototype.Recalculate_Page = function');
   const end = source.indexOf('\nParagraph.prototype.', start + 1);

@@ -349,43 +349,43 @@
     "nativePrerequisite": "CRFonts.Merge, Styles.js12641, testa if(oRFonts.Hint), e ignora Default=0. Pela leitura do SDK, Automática explícita pode não sobrepor EastAsia=2 herdado. Validar no documento e corrigir a comparação na origem antes da integração. Não mapear Automática para CS=1: o resolvedor não lhe dá efeito distinto de Default. Nenhum patch foi aplicado; a simulação Figma não prova o efeito documental.",
     "sourceEvidence": [
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 12592,
         "symbol": "CRFonts.Merge: temas e nomes por slot; Hint usa truthiness",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 12725,
         "symbol": "CRFonts.SetAll: quatro famílias, Hint=0, limpa temas",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 13902,
         "symbol": "CTextPr.ReplaceThemeFonts: resolução no esquema do documento",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 15340,
         "symbol": "GetFontInfo: tamanho/B/I independentes para CS",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17223,
         "symbol": "ApiStyle.SetTextPr: confirmação de cópia nativa",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17653,
         "symbol": "SetFontFamily: escrita global; null reinicia todo RFonts",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
         "line": 221,
         "symbol": "GetFontSlot: Hint, idioma, CS e RTL",
         "sha256": "2b7d23f37874125eda6ce9384116e04bab0afc552b9b623f70b0225c3cbd7856"

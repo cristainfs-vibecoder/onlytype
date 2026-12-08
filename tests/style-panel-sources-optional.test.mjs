@@ -1,8 +1,10 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 
-test('panel filters and v2 ordering run without SDK sources; only native cases skip', () => {
+test('panel filters and v2 ordering run without SDK sources; only native cases skip', { skip }, () => {
   // Simulate a clean checkout even when the developer has the ignored SDK sources.
   const output = execFileSync(process.execPath, ['--test-reporter=tap', '--input-type=module', '--eval', `
     import fs from 'node:fs/promises';

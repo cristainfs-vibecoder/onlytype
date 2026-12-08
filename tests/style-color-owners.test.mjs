@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+const sdkSkip = requiresLocalFiles('validation/sources/sdkjs/common/commonDefines.js');
+describe('style-color-owners', { skip }, async () => {
 const requireUI=createRequire(new URL('../extensions/style-editor/ui/package.json',import.meta.url));
 const React=requireUI('react'),{renderToStaticMarkup}=requireUI('react-dom/server'),{build}=requireUI('esbuild');
 const compiled=await build({stdin:{contents:"export {BorderPanel} from './BorderPanel.jsx'; export {TablePanel} from './TablePanel.jsx'; export {StyleSummary} from './StyleSummary.jsx'; export {ParagraphPanel} from './ParagraphPanel.jsx';",loader:'jsx',resolveDir:new URL('../extensions/style-editor/ui/src/',import.meta.url).pathname},bundle:true,write:false,platform:'node',packages:'external',format:'cjs',jsx:'automatic',define:{'import.meta.env.DEV':'false','import.meta.hot':'false'}});
@@ -37,7 +43,7 @@ test('table pages render the approved area bar, row restrictions and DOCX off gu
  const regional=render(module.exports.TablePanel,{state,page:'table-borders',area:'firstRow'});assert.doesNotMatch(regional,/Internas horizontais|Internas verticais/);
 });
 
-test('table controls and summary decode the SDK line constants and agree with ParagraphPanel',async()=>{
+test('table controls and summary decode the SDK line constants and agree with ParagraphPanel', { skip: sdkSkip },async()=>{
  const defines=await readFile(new URL('../validation/sources/sdkjs/common/commonDefines.js',import.meta.url),'utf8');
  const rules=Object.fromEntries([...defines.matchAll(/var linerule_(AtLeast|Auto|Exact)\s*=\s*(0x[0-9a-f]+)/gi)].map(([,key,value])=>[key,Number(value)]));
  for(const [rule,tableLabel,paragraphLabel,summary] of [[rules.AtLeast,'Mínima','Pelo menos','mínima'],[rules.Exact,'Exata','Exatamente','exata']]){
@@ -65,4 +71,6 @@ test('Ajuste uses the editorial select and table controls retain the shared widt
  const regional=render(module.exports.TablePanel,{state,page:'table-text'});assert.match(regional,/<button(?=[^>]*class="app-select-trigger)(?=[^>]*aria-label="Área em edição")[^>]*>/);
  const css=await readFile(new URL('../extensions/style-editor/ui/src/table.css',import.meta.url),'utf8');assert.match(css,/\.sd-table-area-select \.app-select-trigger\s*\{[^}]*width:220px; max-width:100%; height:32px/);
  const editorial=await readFile(new URL('../extensions/style-editor/ui/src/editor-layout.css',import.meta.url),'utf8');assert.match(editorial,/\.property-row :is\(\.app-select-trigger,\.sd-catalog-control,\.sd-native-color-trigger,\.sd-text-input\) \{ width:var\(--editorial-select-width\)/);
+});
+
 });

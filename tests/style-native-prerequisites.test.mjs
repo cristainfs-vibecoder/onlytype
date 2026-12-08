@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Numbering/Num.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js');
+describe('style-native-prerequisites', { skip }, async () => {
 const sdk = new URL('../validation/sources/sdkjs/', import.meta.url);
 const styles = await readFile(new URL('word/Editor/Styles.js', sdk), 'utf8');
 const numbering = await readFile(new URL('word/Editor/Numbering/Num.js', sdk), 'utf8');
@@ -72,4 +79,6 @@ test('native numbering copy retains start-only overrides without materializing a
   original.LvlOverride[5] = { NumberingLvl: { Copy: () => ({ marker: true }) }, GetLvl() { return this.NumberingLvl; }, GetStartOverride: () => 3 };
   assert.equal(copy.call(original), number);
   assert.deepEqual(writes, [{ level: undefined, index: 2, start: 7 }, { level: { marker: true }, index: 5, start: 3 }]);
+});
+
 });

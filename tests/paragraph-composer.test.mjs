@@ -1,3 +1,8 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js',
+  'validation/sources/sdkjs/word/Editor/Paragraph.js',
+  'validation/sources/sdkjs/word/Editor/Document.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -79,7 +84,7 @@ test('legacy metadata does not become a live global layout switch',()=>{
  assert.equal(api.sync(doc),false);raw='{"version":1,"enabled":true}';assert.equal(api.sync(doc),false);assert.equal(api.sync(doc),false);raw=null;assert.equal(api.sync(doc),false);assert.equal(requests,0);
 });
 
-test('whole-paragraph composition bypasses only the incompatible native fast-range path',async()=>{
+test('whole-paragraph composition bypasses only the incompatible native fast-range path', { skip },async()=>{
  const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js',import.meta.url),'utf8');
  const start=source.indexOf('Paragraph.prototype.RecalculateFastRunRange = function(');const end=source.indexOf('\nParagraph.prototype.',start+1);
  const cx={AscWord:{LastLineAdjustment:{needsWholeParagraph:()=>false},ParagraphComposer:{active:()=>true}}};
@@ -88,7 +93,7 @@ test('whole-paragraph composition bypasses only the incompatible native fast-ran
 });
 
 
-test('native dictionary completion invalidates paragraph plans before new opportunities are used',async()=>{
+test('native dictionary completion invalidates paragraph plans before new opportunities are used', { skip },async()=>{
  const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph.js',import.meta.url),'utf8');
  const start=source.indexOf('Paragraph.prototype.NeedHyphenateText = function()');const end=source.indexOf('\nParagraph.prototype.',start+1);let invalidated=0;
  let lastLineInvalidated=0;
@@ -215,7 +220,7 @@ test('very long hyphenated words do not eagerly shape every pair of internal opp
  assert.ok(f.wrap.ComposerLine);assert.ok(f.shapes()<3200,'native fragment shaping must be lazy, got '+f.shapes());
 });
 
-test('an invalidated composed paragraph restarts native recalculation at its first page',async()=>{
+test('an invalidated composed paragraph restarts native recalculation at its first page', { skip },async()=>{
  const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Paragraph.js',import.meta.url),'utf8');
  const start=source.indexOf('Paragraph.prototype.Refresh_RecalcData2 = function(CurPage)');const end=source.indexOf('\nParagraph.prototype.',start+1);
  let page=null;const cx={AscWord:{LastLineAdjustment:{invalidate(){},needsWholeParagraph:()=>false},ParagraphComposer:{invalidate:()=>true,active:()=>true}}};
@@ -267,7 +272,7 @@ test('speculative widths reuse identical fragments without changing plans, and e
  const count=f.shapes();f.p.Content[0].Get_CompiledPr=()=>({RFonts:{Hint:0},FontSize:12,FontFeatures:'liga=0'});api.invalidate(f.p);api.beginRange(f.p,f.wrap,f.pr);assert.ok(f.shapes()>count,'different typography must be measured again');
 });
 
-test('a native pagination slice checks font generation before resuming',async()=>{
+test('a native pagination slice checks font generation before resuming', { skip },async()=>{
  const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Document.js',import.meta.url),'utf8');
  const start=source.indexOf('CDocument.prototype.ContinueRecalculationLoop = function(timerId)');const end=source.indexOf('\nCDocument.prototype.',start+1);let clears=0;
  const cx={performance:{now:()=>0},AscWord:{ParagraphComposer:{checkMeasures(){clears++;}}}};

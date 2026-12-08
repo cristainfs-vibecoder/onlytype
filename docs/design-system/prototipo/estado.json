@@ -1,6 +1,6 @@
 {
   "date": "2026-10-23",
-  "objectiveSource": "/Users/usuario/.codex/attachments/6d61926c-e475-4e4f-be65-aecef892b138/pasted-text-1.txt",
+  "objectiveSource": "<agent-data>/attachments/6d61926c-e475-4e4f-be65-aecef892b138/pasted-text-1.txt",
   "sessionId": "3a2dd10c-6f66-446a-8960-98c5f1a5a2be",
   "fileKey": "qVq7OzPrIS97ITDx0TVAfg",
   "scope": "Sete abas, Fonte Básico/Recursos, dois temas, componentes vinculados e protótipo navegável; sem implementação no aplicativo.",
@@ -403,7 +403,7 @@
     "date": "2026-10-24",
     "status": "Conceito aprovado aplicado no Figma e verificado; sem implementação no aplicativo",
     "record": "prototipo/densidade-auto-ids.json",
-    "sourceConcept": "/Users/usuario/Documents/Codex/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
+    "sourceConcept": "<work-folder>/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
     "fontFrames": [
       "47:3",
       "59:1795",
@@ -753,7 +753,7 @@
     "variants": 264,
     "examples": "228:1448",
     "record": "prototipo/numeracao-conceito-ids.json",
-    "approvedConcept": "/Users/usuario/Documents/Codex/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
+    "approvedConcept": "<work-folder>/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
     "grouping": [
       "Lista e níveis",
       "Formato",
@@ -1246,37 +1246,37 @@
     "catalog": "Na aplicação, catálogo completo a partir dos mapas LCID/BCP47 do motor. As 13 escolhas do protótipo são amostras, não limite de API.",
     "sourceEvidence": [
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 12944,
         "symbol": "CLang.Copy/Merge/Set_FromObject: folhas independentes e padrões ar-SA/zh-CN/en-US",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 390,
         "symbol": "CStyle.Set_TextPr: cópia e histórico nativos",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17223,
         "symbol": "ApiStyle.SetTextPr",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18119,
         "symbol": "SetLanguage altera somente Lang.Val; null remove somente Val",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
         "line": 282,
         "symbol": "corretor usa Bidi para RTL",
         "sha256": "752831e9565ed504508ca92df62a2c8a6f9ac321fd33ce3b0ae18ab3d720362e"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
         "line": 153,
         "symbol": "seleção por slot usa Val/EastAsia/Bidi",
         "sha256": "8c1a014ed6a53a6848a477b70a4a4fe2b63bcccc56cdb43cb012dae02a8478f6"
@@ -1391,43 +1391,43 @@
     "nativePrerequisite": "CRFonts.Merge, Styles.js12641, testa if(oRFonts.Hint), e ignora Default=0. Pela leitura do SDK, Automática explícita pode não sobrepor EastAsia=2 herdado. Validar no documento e corrigir a comparação na origem antes da integração. Não mapear Automática para CS=1: o resolvedor não lhe dá efeito distinto de Default. Nenhum patch foi aplicado; a simulação Figma não prova o efeito documental.",
     "sourceEvidence": [
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 12592,
         "symbol": "CRFonts.Merge: temas e nomes por slot; Hint usa truthiness",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 12725,
         "symbol": "CRFonts.SetAll: quatro famílias, Hint=0, limpa temas",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 13902,
         "symbol": "CTextPr.ReplaceThemeFonts: resolução no esquema do documento",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 15340,
         "symbol": "GetFontInfo: tamanho/B/I independentes para CS",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17223,
         "symbol": "ApiStyle.SetTextPr: confirmação de cópia nativa",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17653,
         "symbol": "SetFontFamily: escrita global; null reinicia todo RFonts",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
         "line": 221,
         "symbol": "GetFontSlot: Hint, idioma, CS e RTL",
         "sha256": "2b7d23f37874125eda6ce9384116e04bab0afc552b9b623f70b0225c3cbd7856"
@@ -1509,43 +1509,43 @@
     "preview": "Cor muda nos textos das prévias fixas existentes; fundo aparece na amostraAa. É representação de design, não prova deShaping, fundo por glifo nem gravação documental.",
     "sourceEvidence": [
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 5578,
         "symbol": "Api.ThemeColor e tintAndShade[-1,1]",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17760,
         "symbol": "SetColor: tema emUnifill; RGB/Auto emColor; null remove ambos",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17809,
         "symbol": "GetColor: não recompõe modificadores de luminosidade",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18188,
         "symbol": "SetShd: cor/tema de fundo do caractere",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18234,
         "symbol": "GetShd: simplifica tipo e não recompõe modificadores",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 25437,
         "symbol": "ThemeColorMap:16nomes aceitos, incluindo aliasesdk/lt e tx/bg",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/draw/highlight-draw-state.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/draw/highlight-draw-state.js",
         "line": 368,
         "symbol": "Shd do texto usa cor do tema/colormap e desenha faixa; diferente deHighlight",
         "sha256": "c277b6599087c3d1ea8e5299ea3f0112373c535d3024ea6cf69feabc6a2a5d87"
@@ -2465,15 +2465,15 @@
     },
     "linkedPolicy": "A restrição é da integração vigente, não prova de impossibilidade do modelo nativo. commands.js:286 rejeita alterações textuais em estilo vinculado para preservar o par. O conceito mantém consulta de origem e bloqueia edição/reset das novas cores. Os outros controles de Fonte ainda precisam ter sua coerência reconciliada em06-007; não habilitar o par sem contrato de gravação/preservação.",
     "linkedEvidence": {
-      "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/plugin/commands.js",
+      "path": "<install-root>/extensions/style-editor/plugin/commands.js",
       "line": 286,
       "symbol": "parsedDefinition.link: rejeita mudanças de base/cor/fontFeatures e setters textuais",
       "sha256": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"
     }
   },
   "workspacePaths": {
-    "testRoot": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app",
-    "previousTestRoot": "/Users/usuario/Developer/ONLYOFFICE-testes/app",
+    "testRoot": "<repo>",
+    "previousTestRoot": "<repo>",
     "note": "Raiz atual conferida no filesystem e nosAGENTS.md; evidências dos blocosFonte/cores mantêm os mesmos hashes após a mudança de caminho."
   },
   "fontResourcesRefinement": {
@@ -2994,9 +2994,9 @@
     ],
     "verification": "Estrutura, paletas de tema e estados de fundo conferidos; ver themeAndStableSelectionRefinement para limites e evidências.",
     "sourceHashes": {
-      "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006",
-      "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph.js": "7de3aeebbc5cd651f85e0fb1ea900a2f6a078a7780e53e3bd9530f7a19d1c44c",
-      "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
+      "<repo>/validation/sources/sdkjs/word/Editor/Styles.js": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006",
+      "<repo>/validation/sources/sdkjs/word/Editor/Paragraph.js": "7de3aeebbc5cd651f85e0fb1ea900a2f6a078a7780e53e3bd9530f7a19d1c44c",
+      "<repo>/validation/sources/sdkjs/word/apiBuilder.js": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
     },
     "sources": {
       "types": "Styles.js:10304 enum amplo; apiBuilder.js:36778 só mapeia none/single; Paragraph.js:3663..3758 desenho só single",
@@ -3210,9 +3210,9 @@
     "target": {
       "projectId": "9e19660f-a9b5-461a-975f-150157c232fb",
       "projectLabel": "Aplicativos",
-      "projectPath": "/Users/usuario/Developer/Aplicativos",
+      "projectPath": "~/Developer/Aplicativos",
       "environment": "local",
-      "implementationRoot": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app",
+      "implementationRoot": "<repo>",
       "newWorktree": false,
       "newTestInstance": false
     },
@@ -3222,18 +3222,18 @@
       "thinking": "xhigh",
       "serviceTier": "default",
       "fast": false,
-      "normalSpeedEvidence": "service_tier=default reconferido em /Users/usuario/.codex/config.toml:16 na criação. create_thread recebeu gpt-6.1-sol/xhigh; serviço não tem parâmetro de velocidade separado.",
+      "normalSpeedEvidence": "service_tier=default reconferido em <agent-data>/config.toml:16 na criação. create_thread recebeu gpt-6.1-sol/xhigh; serviço não tem parâmetro de velocidade separado.",
       "goalSetup": "O primeiro prompt deve solicitar explicitamente create_goal com objetivo concreto, sem orçamento de tokens inventado.",
       "modelRequestedAndCreated": "gpt-6.1-sol",
       "thinkingRequestedAndCreated": "xhigh"
     },
     "title": "Aplicar editor de estilos na instância de testes do ONLYOFFICE",
     "requiredSkills": [
-      "/Users/usuario/.codex/skills/onlyoffice-nativo-e-leve/SKILL.md",
-      "/Users/usuario/.codex/skills/karpathy-guidelines/SKILL.md",
-      "/Users/usuario/.codex/skills/testes-de-software/SKILL.md"
+      "`onlyoffice-nativo-e-leve`/SKILL.md",
+      "`karpathy-guidelines`/SKILL.md",
+      "`testes-de-software`/SKILL.md"
     ],
-    "referenceSkill": "/Users/usuario/.codex/skills/onlyoffice-design-menus/SKILL.md — contrato e decisões de design; não usar seu fluxo para implementar",
+    "referenceSkill": "`onlyoffice-design-menus`/SKILL.md — contrato e decisões de design; não usar seu fluxo para implementar",
     "references": [
       "docs/design-system/prototipo/revisao-final-e-repasse.md",
       "docs/plano-estilos.md",
@@ -3362,12 +3362,12 @@
       "humanRevisionAnalysis": {
         "requestedAt": "2026-10-26",
         "status": "Interactive decision panel prepared; inheritance implementation not authorized",
-        "report": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/analises/opcoes-brasil-e-heranca-2026-10-26.html",
+        "report": "<test-root>/analises/opcoes-brasil-e-heranca-2026-10-26.html",
         "scope": "Sete abas e contextos do editor; 69 formatos de numeração, 391 pares LCID/BCP47 e recursos OpenType; proposta de herança dentro dos controles.",
         "pendingHumanDecision": "Ao trocar a base de estilo existente, descartar ou preservar exceções próprias; demais recomendações da proposta ainda em discussão.",
         "priorFontDefaultQuestion": "Incorporada à revisão ampla; não repetir como pergunta isolada nem responder pelo usuário.",
         "executorAcknowledged": true,
-        "interactivePanel": "/Users/usuario/.codex/visualizations/2026/10/23/01a16865-1401-78c2-a3c2-1291e8ebb1f7/heranca-steppers.html",
+        "interactivePanel": "<agent-data>/visualizations/2026/10/23/01a16865-1401-78c2-a3c2-1291e8ebb1f7/heranca-steppers.html",
         "panelDecisions": "Campo herdado, posição da base na sequência, comportamento das setas, troca de base em estilo existente, B/I/U e alternâncias. Sugestões não contam como aceite humano.",
         "approvedChoices": {
           "display": "value",
@@ -3385,7 +3385,7 @@
         "applicationOwner": "new executor only",
         "humanAuthorized": true,
         "inheritanceImplementationAuthorized": true,
-        "analysisDirectory": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/analises",
+        "analysisDirectory": "<test-root>/analises",
         "status": "completed and independently verified; three numeric label corrections requested"
       },
       "inheritanceHandoff": {
@@ -3401,7 +3401,7 @@
           "baseChange": "keep",
           "boolean": "group"
         },
-        "message": "A remoção das opções estrangeiras foi concluída e conferida pela coordenação. O usuário pediu expressamente: espere terminar essa remoção e, depois, instrua o mesmo chat a trabalhar nas heranças. Esta é a autorização para iniciar a revisão de herança na única candidata existente /Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app. Preserve integralmente a retirada e os dados importados já verificados. Você continua dono exclusivo das edições do aplicativo; a conversa principal coordena. Não crie ambientes, cópias, worktrees ou serviços extras e não promova produção.\n\nAs decisões humanas foram escolhidas no painel e consolidadas:\n1. Campo herdado mostra o valor efetivo e um indicador de vínculo. A origem fica no tooltip por ponteiro e foco, com nome real da origem. Não substituir o valor numérico por texto longo no campo fechado.\n2. Selects de propriedades de formatação recebem a opção de herança primeiro, com nome real da base, como “Normal” (base), e valor efetivo quando útil. Steppers oferecem esse estado dentro do próprio controle, antes do menor valor válido, preservando negativos e mínimos como 0,5 ou 1. Herança é um estado separado, não um número mágico ou sinônimo de zero.\n3. Setas em campo herdado partem do valor efetivo da base e criam uma exceção própria: 12 pt + passo de 0,5 resulta em 12,5 pt. Ao diminuir um valor próprio no menor valor permitido, retorna-se à herança. Deve existir acesso direto à opção da base dentro do controle, sem exigir percorrer toda a sequência. Preserve limites, unidades e passos nativos.\n4. Trocar a base de um estilo existente preserva as exceções próprias. Estilos novos baseados em outro começam herdando a formatação, sem materializar cópias dos valores da base. Alterações futuras da base propagam somente às propriedades herdadas. Escolher explicitamente um valor igual ao da base mantém uma definição própria; apenas escolher herdar remove a exceção. Foco/blur sem edição não pode criar exceção.\n5. B/I/U, sobrescrito/subscrito e demais botões mostram o efeito real. Mantenha a barra agrupada, sem menus individuais intercalados. Restaurar pelo menu do grupo, com ação individual para cada propriedade, preservando as outras exceções. Caixas e switches mostram ligado/desligado efetivo; não introduza um ciclo de três cliques nem use o traço de valor misto como sinônimo de herança. Cores e realce mantêm os menus/paletas próprios previstos, com herdar distinto de Automático/Sem cor.\n\nReferência comportamental: /Users/usuario/.codex/visualizations/2026/10/23/01a16865-1401-78c2-a3c2-1291e8ebb1f7/heranca-steppers.html. Esse painel é uma simulação de decisões, não substitui a composição fixa aprovada do editor. Use o relatório /Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/analises/opcoes-brasil-e-heranca-2026-10-26.html e os contratos existentes para as lacunas já identificadas. Não repita a pergunta de trocar a base: o usuário escolheu preservar exceções.\n\nAplique AGENTS.md, onlyoffice-nativo-e-leve e karpathy-guidelines. Resolva leitura/escrita/remoção com o motor nativo e o delta de edição, sem manter formatação persistente paralela. Ao mudar a base no rascunho, controles e prévia devem refletir imediatamente a herança da nova base, preservando exceções, sem gravar até Aplicar/OK. Cancelar descarta o rascunho. Preserve regras nativas de tipos, estilos vinculados e ciclos. Identidade, tipo, nome, organização/galeria e vínculo de lista não recebem automaticamente uma opção de herança de formatação.\n\nCasos a tratar com semântica verdadeira:\n- Sem base ou em contexto de nível, use a origem real: Padrão do documento, Do parágrafo ou Do estilo vinculado; não invente uma base inexistente.\n- Zero, false, nenhum, automático, próprio, herdado e indisponível são estados diferentes.\n- OpenType sem estado efetivo demonstrado não pode virar false. Padrão da fonte não equivale a desligado; preserve tags ocultas e a retirada estrangeira.\n- Respeite a granularidade nativa dos lados de borda, objeto de preenchimento e coleção de tabulações. Não anuncie herança independente de uma subparte se a ação restaura o objeto inteiro; preserve os agrupamentos existentes e o alcance claro.\n- A regra própria próximo parágrafo sem recuo hoje tem apenas booleano e não percorre a base. Investigue e corrija a lacuna de herança de modo mínimo, nativo e persistente quando ela integrar o recorte. Não reinterpretar false legado como intenção de herdar. Se exigir mudança interna, registre versão, lacuna, alternativa e reversão; preserve aparência dos documentos existentes.\n\nPreserve janela fixa 1040×704, Claro/Escuro, prévia à direita, densidade, alinhamentos e agrupamentos de revisao-final-e-repasse.md e contratos. Acrescente somente o indicador e as interações aprovadas; sem rótulos permanentes de origem repetidos, resets extras ou explicações técnicas nos fluxos. Não altere Figma neste chat.\n\nVerifique os fluxos concretos: novo estilo e estilo existente; troca de base com exceções; cadeia de bases; próprio igual à base; valores negativos, zero, mínimos 0,5/1, aumentar/diminuir e acesso direto à base; ações individuais do menu agrupado; teclado/foco/tooltips; fonte/defaults desconhecidos; níveis de lista; Aplicar/Cancelar/Desfazer/Refazer e exportação/reabertura DOCX nos caminhos atingidos. Preserve as propriedades estrangeiras ocultas verificadas na etapa anterior. Use testes proporcionais e capturas atuais comparáveis em Claro/Escuro, cobrindo sete abas e estados internos alterados, não apenas build/axe/contagens. Atualize docs/integracao-arquivos.md. Entregue candidata identificada, capturas, diferenças, limitações e pendências; o aceite final continua com o usuário.",
+        "message": "A remoção das opções estrangeiras foi concluída e conferida pela coordenação. O usuário pediu expressamente: espere terminar essa remoção e, depois, instrua o mesmo chat a trabalhar nas heranças. Esta é a autorização para iniciar a revisão de herança na única candidata existente <repo>. Preserve integralmente a retirada e os dados importados já verificados. Você continua dono exclusivo das edições do aplicativo; a conversa principal coordena. Não crie ambientes, cópias, worktrees ou serviços extras e não promova produção.\n\nAs decisões humanas foram escolhidas no painel e consolidadas:\n1. Campo herdado mostra o valor efetivo e um indicador de vínculo. A origem fica no tooltip por ponteiro e foco, com nome real da origem. Não substituir o valor numérico por texto longo no campo fechado.\n2. Selects de propriedades de formatação recebem a opção de herança primeiro, com nome real da base, como “Normal” (base), e valor efetivo quando útil. Steppers oferecem esse estado dentro do próprio controle, antes do menor valor válido, preservando negativos e mínimos como 0,5 ou 1. Herança é um estado separado, não um número mágico ou sinônimo de zero.\n3. Setas em campo herdado partem do valor efetivo da base e criam uma exceção própria: 12 pt + passo de 0,5 resulta em 12,5 pt. Ao diminuir um valor próprio no menor valor permitido, retorna-se à herança. Deve existir acesso direto à opção da base dentro do controle, sem exigir percorrer toda a sequência. Preserve limites, unidades e passos nativos.\n4. Trocar a base de um estilo existente preserva as exceções próprias. Estilos novos baseados em outro começam herdando a formatação, sem materializar cópias dos valores da base. Alterações futuras da base propagam somente às propriedades herdadas. Escolher explicitamente um valor igual ao da base mantém uma definição própria; apenas escolher herdar remove a exceção. Foco/blur sem edição não pode criar exceção.\n5. B/I/U, sobrescrito/subscrito e demais botões mostram o efeito real. Mantenha a barra agrupada, sem menus individuais intercalados. Restaurar pelo menu do grupo, com ação individual para cada propriedade, preservando as outras exceções. Caixas e switches mostram ligado/desligado efetivo; não introduza um ciclo de três cliques nem use o traço de valor misto como sinônimo de herança. Cores e realce mantêm os menus/paletas próprios previstos, com herdar distinto de Automático/Sem cor.\n\nReferência comportamental: <agent-data>/visualizations/2026/10/23/01a16865-1401-78c2-a3c2-1291e8ebb1f7/heranca-steppers.html. Esse painel é uma simulação de decisões, não substitui a composição fixa aprovada do editor. Use o relatório <test-root>/analises/opcoes-brasil-e-heranca-2026-10-26.html e os contratos existentes para as lacunas já identificadas. Não repita a pergunta de trocar a base: o usuário escolheu preservar exceções.\n\nAplique AGENTS.md, onlyoffice-nativo-e-leve e karpathy-guidelines. Resolva leitura/escrita/remoção com o motor nativo e o delta de edição, sem manter formatação persistente paralela. Ao mudar a base no rascunho, controles e prévia devem refletir imediatamente a herança da nova base, preservando exceções, sem gravar até Aplicar/OK. Cancelar descarta o rascunho. Preserve regras nativas de tipos, estilos vinculados e ciclos. Identidade, tipo, nome, organização/galeria e vínculo de lista não recebem automaticamente uma opção de herança de formatação.\n\nCasos a tratar com semântica verdadeira:\n- Sem base ou em contexto de nível, use a origem real: Padrão do documento, Do parágrafo ou Do estilo vinculado; não invente uma base inexistente.\n- Zero, false, nenhum, automático, próprio, herdado e indisponível são estados diferentes.\n- OpenType sem estado efetivo demonstrado não pode virar false. Padrão da fonte não equivale a desligado; preserve tags ocultas e a retirada estrangeira.\n- Respeite a granularidade nativa dos lados de borda, objeto de preenchimento e coleção de tabulações. Não anuncie herança independente de uma subparte se a ação restaura o objeto inteiro; preserve os agrupamentos existentes e o alcance claro.\n- A regra própria próximo parágrafo sem recuo hoje tem apenas booleano e não percorre a base. Investigue e corrija a lacuna de herança de modo mínimo, nativo e persistente quando ela integrar o recorte. Não reinterpretar false legado como intenção de herdar. Se exigir mudança interna, registre versão, lacuna, alternativa e reversão; preserve aparência dos documentos existentes.\n\nPreserve janela fixa 1040×704, Claro/Escuro, prévia à direita, densidade, alinhamentos e agrupamentos de revisao-final-e-repasse.md e contratos. Acrescente somente o indicador e as interações aprovadas; sem rótulos permanentes de origem repetidos, resets extras ou explicações técnicas nos fluxos. Não altere Figma neste chat.\n\nVerifique os fluxos concretos: novo estilo e estilo existente; troca de base com exceções; cadeia de bases; próprio igual à base; valores negativos, zero, mínimos 0,5/1, aumentar/diminuir e acesso direto à base; ações individuais do menu agrupado; teclado/foco/tooltips; fonte/defaults desconhecidos; níveis de lista; Aplicar/Cancelar/Desfazer/Refazer e exportação/reabertura DOCX nos caminhos atingidos. Preserve as propriedades estrangeiras ocultas verificadas na etapa anterior. Use testes proporcionais e capturas atuais comparáveis em Claro/Escuro, cobrindo sete abas e estados internos alterados, não apenas build/axe/contagens. Atualize docs/integracao-arquivos.md. Entregue candidata identificada, capturas, diferenças, limitações e pendências; o aceite final continua com o usuário.",
         "sentAt": "2026-10-26T12:34:16.417878+00:00",
         "manualDispatch": true,
         "authorizedNowByUser": true
@@ -3422,7 +3422,7 @@
           "ss/cv preservados mas ocultos pela ausência de Script/LangSys no catálogo atual",
           "Revisão externa Claude indisponível por OAuth expirado; não foi declarada concluída"
         ],
-        "evidenceDirectory": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/style-brasil-20261026",
+        "evidenceDirectory": "<repo>/validation/style-brasil-20261026",
         "humanFinalAcceptance": false
       }
     },

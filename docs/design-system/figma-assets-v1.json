@@ -22,7 +22,7 @@
     "publication": "Componentes locais ao arquivo; sem publicação de biblioteca compartilhada ou Code Connect."
   },
   "source": {
-    "root": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app",
+    "root": "<repo>",
     "hashes": {
       "extensions/style-editor/ui/src/tokens.css": "e301739b93dff67251e035ba45b3bb40771ce2ce5cc297795ae3c66cbb73d855",
       "extensions/style-editor/ui/src/dialog.css": "c0310d944585cc52b89a197f5a86d20cd1b971ea6a44ee5b18840f94ce0eb08f",
@@ -3062,7 +3062,7 @@
       "date": "2026-10-24",
       "status": "Conceito aprovado aplicado no Figma e verificado; sem implementação no aplicativo",
       "record": "prototipo/densidade-auto-ids.json",
-      "sourceConcept": "/Users/usuario/Documents/Codex/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
+      "sourceConcept": "<work-folder>/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
       "fontFrames": [
         "47:3",
         "59:1795",
@@ -3412,7 +3412,7 @@
       "variants": 264,
       "examples": "228:1448",
       "record": "prototipo/numeracao-conceito-ids.json",
-      "approvedConcept": "/Users/usuario/Documents/Codex/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
+      "approvedConcept": "<work-folder>/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
       "grouping": [
         "Lista e níveis",
         "Formato",
@@ -3561,37 +3561,37 @@
       "catalog": "Na aplicação, catálogo completo a partir dos mapas LCID/BCP47 do motor. As 13 escolhas do protótipo são amostras, não limite de API.",
       "sourceEvidence": [
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
           "line": 12944,
           "symbol": "CLang.Copy/Merge/Set_FromObject: folhas independentes e padrões ar-SA/zh-CN/en-US",
           "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
           "line": 390,
           "symbol": "CStyle.Set_TextPr: cópia e histórico nativos",
           "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 17223,
           "symbol": "ApiStyle.SetTextPr",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 18119,
           "symbol": "SetLanguage altera somente Lang.Val; null remove somente Val",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
           "line": 282,
           "symbol": "corretor usa Bidi para RTL",
           "sha256": "752831e9565ed504508ca92df62a2c8a6f9ac321fd33ce3b0ae18ab3d720362e"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
           "line": 153,
           "symbol": "seleção por slot usa Val/EastAsia/Bidi",
           "sha256": "8c1a014ed6a53a6848a477b70a4a4fe2b63bcccc56cdb43cb012dae02a8478f6"
@@ -3691,43 +3691,43 @@
       "nativePrerequisite": "CRFonts.Merge, Styles.js12641, testa if(oRFonts.Hint), e ignora Default=0. Pela leitura do SDK, Automática explícita pode não sobrepor EastAsia=2 herdado. Validar no documento e corrigir a comparação na origem antes da integração. Não mapear Automática para CS=1: o resolvedor não lhe dá efeito distinto de Default. Nenhum patch foi aplicado; a simulação Figma não prova o efeito documental.",
       "sourceEvidence": [
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
           "line": 12592,
           "symbol": "CRFonts.Merge: temas e nomes por slot; Hint usa truthiness",
           "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
           "line": 12725,
           "symbol": "CRFonts.SetAll: quatro famílias, Hint=0, limpa temas",
           "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
           "line": 13902,
           "symbol": "CTextPr.ReplaceThemeFonts: resolução no esquema do documento",
           "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
           "line": 15340,
           "symbol": "GetFontInfo: tamanho/B/I independentes para CS",
           "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 17223,
           "symbol": "ApiStyle.SetTextPr: confirmação de cópia nativa",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 17653,
           "symbol": "SetFontFamily: escrita global; null reinicia todo RFonts",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/Run/FontClassification.js",
           "line": 221,
           "symbol": "GetFontSlot: Hint, idioma, CS e RTL",
           "sha256": "2b7d23f37874125eda6ce9384116e04bab0afc552b9b623f70b0225c3cbd7856"
@@ -3810,43 +3810,43 @@
       "preview": "Cor muda nos textos das prévias fixas existentes; fundo aparece na amostraAa. É representação de design, não prova deShaping, fundo por glifo nem gravação documental.",
       "sourceEvidence": [
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 5578,
           "symbol": "Api.ThemeColor e tintAndShade[-1,1]",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 17760,
           "symbol": "SetColor: tema emUnifill; RGB/Auto emColor; null remove ambos",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 17809,
           "symbol": "GetColor: não recompõe modificadores de luminosidade",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 18188,
           "symbol": "SetShd: cor/tema de fundo do caractere",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 18234,
           "symbol": "GetShd: simplifica tipo e não recompõe modificadores",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+          "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
           "line": 25437,
           "symbol": "ThemeColorMap:16nomes aceitos, incluindo aliasesdk/lt e tx/bg",
           "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
         },
         {
-          "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/draw/highlight-draw-state.js",
+          "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/draw/highlight-draw-state.js",
           "line": 368,
           "symbol": "Shd do texto usa cor do tema/colormap e desenha faixa; diferente deHighlight",
           "sha256": "c277b6599087c3d1ea8e5299ea3f0112373c535d3024ea6cf69feabc6a2a5d87"
@@ -4766,7 +4766,7 @@
       },
       "linkedPolicy": "A restrição é da integração vigente, não prova de impossibilidade do modelo nativo. commands.js:286 rejeita alterações textuais em estilo vinculado para preservar o par. O conceito mantém consulta de origem e bloqueia edição/reset das novas cores. Os outros controles de Fonte ainda precisam ter sua coerência reconciliada em06-007; não habilitar o par sem contrato de gravação/preservação.",
       "linkedEvidence": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/plugin/commands.js",
+        "path": "<install-root>/extensions/style-editor/plugin/commands.js",
         "line": 286,
         "symbol": "parsedDefinition.link: rejeita mudanças de base/cor/fontFeatures e setters textuais",
         "sha256": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"
@@ -5563,9 +5563,9 @@
         "Estados de Formato": "43:702"
       },
       "sourceConcepts": [
-        "/Users/usuario/.codex/generated_images/01a16b05-a675-7d20-b984-a3fd6e16d56d/exec-30a3cabc-529d-4b02-8155-f08fe6a90706.png",
-        "/Users/usuario/.codex/generated_images/01a16b05-a675-7d20-b984-a3fd6e16d56d/exec-f17251d7-cf93-4705-87e6-4df56f6b3898.png",
-        "/Users/usuario/.codex/generated_images/01a16b05-a675-7d20-b984-a3fd6e16d56d/exec-c1961f0c-5477-4570-9a4c-be0d1c1ebfee.png"
+        "<agent-data>/generated_images/01a16b05-a675-7d20-b984-a3fd6e16d56d/exec-30a3cabc-529d-4b02-8155-f08fe6a90706.png",
+        "<agent-data>/generated_images/01a16b05-a675-7d20-b984-a3fd6e16d56d/exec-f17251d7-cf93-4705-87e6-4df56f6b3898.png",
+        "<agent-data>/generated_images/01a16b05-a675-7d20-b984-a3fd6e16d56d/exec-c1961f0c-5477-4570-9a4c-be0d1c1ebfee.png"
       ],
       "implementationChanged": false,
       "specification": "fonte/README.md",
@@ -5990,7 +5990,7 @@
       "date": "2026-10-24",
       "status": "Conceito aprovado aplicado no Figma e verificado; sem implementação no aplicativo",
       "record": "prototipo/densidade-auto-ids.json",
-      "sourceConcept": "/Users/usuario/Documents/Codex/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
+      "sourceConcept": "<work-folder>/ONLYOFFICE-conceitos-disposicao-2026-10-24/conceito-grupos-compactos.png",
       "fontFrames": [
         "47:3",
         "59:1795",
@@ -6340,7 +6340,7 @@
       "variants": 264,
       "examples": "228:1448",
       "record": "prototipo/numeracao-conceito-ids.json",
-      "approvedConcept": "/Users/usuario/Documents/Codex/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
+      "approvedConcept": "<work-folder>/ONLYOFFICE-numeracao-conceito-2026-10-24/conceito-numeracao-v2-vinculos.png",
       "grouping": [
         "Lista e níveis",
         "Formato",
@@ -6932,7 +6932,7 @@
       "reactionOptimizationApplied": true,
       "reactionOptimizationApproval": "autorização humana expressa para otimizar as 120 reações e validar no player",
       "implementationApproved": true,
-      "harness": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/harness.json",
+      "harness": "<work-folder>/Figma-otimizacao-2026-10-27/harness.json",
       "navigationComposition": {
         "activeTabs": [
           "Geral",
@@ -6960,8 +6960,8 @@
         "styleSwitchLoadHead": "66:1596",
         "styleSwitchFieldCountPerStyle": 1260,
         "styleSwitchFrameCount": 26,
-        "styleSwitchFreshVerification": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/troca-estilos-verificada.json",
-        "playerValidation": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/validacao-player-final.json"
+        "styleSwitchFreshVerification": "<work-folder>/Figma-otimizacao-2026-10-27/troca-estilos-verificada.json",
+        "playerValidation": "<work-folder>/Figma-otimizacao-2026-10-27/validacao-player-final.json"
       },
       "verifiedPlayerChecks": [
         "Geral/Numeração claro e escuro",
@@ -6979,7 +6979,7 @@
         "token": "ui-text-muted",
         "scope": "oito legendas claras",
         "isolatedAndComposedRGBAIdentical": true,
-        "evidence": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/legenda-corrigida.json"
+        "evidence": "<work-folder>/Figma-otimizacao-2026-10-27/legenda-corrigida.json"
       },
       "currentTopLevelObjects": 234,
       "reactionOptimization": {
@@ -6997,8 +6997,8 @@
         },
         "visualRGBAIdentical": true,
         "playerValidation": "passed: cinco grupos; detalhes em validacao-player-final.json",
-        "ledger": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/otimizacao-aplicada-v3.json",
-        "verification": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/otimizacao-verificada.json"
+        "ledger": "<work-folder>/Figma-otimizacao-2026-10-27/otimizacao-aplicada-v3.json",
+        "verification": "<work-folder>/Figma-otimizacao-2026-10-27/otimizacao-verificada.json"
       },
       "originalTransferredObjectCount": 166,
       "obsoleteResetFramesRemoved": 26,
@@ -7006,13 +7006,13 @@
       "newTechnicalFrameCount": 94,
       "implementationApprovalScope": "somente Numeração na instância única de testes; não autoriza promoção para produção nem aplicação do conceito de Tabela",
       "productionPromotionApproved": false,
-      "finalVisualEvidence": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/numeracao-final-claro.png",
-      "finalMcpEvidence": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/verificacao-final-mcp.json",
+      "finalVisualEvidence": "<work-folder>/Figma-otimizacao-2026-10-27/numeracao-final-claro.png",
+      "finalMcpEvidence": "<work-folder>/Figma-otimizacao-2026-10-27/verificacao-final-mcp.json",
       "resetDemo": {
         "nodeId": "18:7364",
         "method": "URL nativa para a entrada do próprio protótipo, openInNewTab=false",
         "playerVerified": true,
-        "obsoleteFrameRemovalAudit": "/Users/usuario/Documents/Codex/Figma-otimizacao-2026-10-27/reiniciar-demo-auditoria-referencias.json",
+        "obsoleteFrameRemovalAudit": "<work-folder>/Figma-otimizacao-2026-10-27/reiniciar-demo-auditoria-referencias.json",
         "scope": "apenas demonstração Figma; não portar recarga de navegador para o aplicativo"
       },
       "implementationThread": {

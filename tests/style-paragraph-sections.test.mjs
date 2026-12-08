@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('style-paragraph-sections', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const React = requireUI('react'), { renderToStaticMarkup } = requireUI('react-dom/server'), { build } = requireUI('esbuild');
 const built = await build({ stdin: { contents: 'export { ParagraphPanel } from "./ParagraphPanel.jsx"; export { InheritanceScope } from "./shared/components/InheritanceContext.jsx";', resolveDir: new URL('../extensions/style-editor/ui/src/', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', packages: 'external', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' } });
@@ -139,4 +144,6 @@ test('balanced max-lines input rounds and clamps without clearing the profile on
   assert.equal(updates.length, count, 'failed encoding must not clear the profile');
   panel.props.onInherit();
   assert.equal(updates.at(-1).paragraphNative.BalanceLines, null, 'explicit inheritance remains available');
+});
+
 });

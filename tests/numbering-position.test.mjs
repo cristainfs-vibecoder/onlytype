@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Paragraph/draw/content-draw-state.js');
+describe('numbering-position', { skip }, async () => {
 const source=readFileSync('validation/sources/sdkjs/word/Editor/Paragraph/draw/content-draw-state.js','utf8');
 function draw(position,vertical=0,jc=0,rtl=false){
  const calls=[],lines=[],pt=25.4/72,pr={FontSize:12,Position:position,VertAlign:vertical,Color:{Auto:false,r:0,g:0,b:0},Strikeout:true,Underline:true};
@@ -20,4 +26,6 @@ test('marker position moves native paint, underline and strike together for posi
    next.lines.forEach((line,i)=>assert.ok(Math.abs(line.y-zero.lines[i].y+position)<1e-9,'decoration must follow the marker baseline'));
   }
  }
+});
+
 });

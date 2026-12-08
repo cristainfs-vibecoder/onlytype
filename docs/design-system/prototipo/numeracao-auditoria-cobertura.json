@@ -46,7 +46,7 @@
       "contratoOuPendencia": "Separar NumId da definição compartilhada. Não alocar nova lista antes de Aplicar.",
       "mecanismo": "this.PStyle",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 42,
         "symbol": "this.PStyle"
       },
@@ -66,7 +66,7 @@
       "contratoOuPendencia": "LinkWithStyle confirma capacidade nativa; a ponte atual só vincula o estilo aberto. Ampliar comando para os demais estilos e tratar conflitos.",
       "mecanismo": "this.PStyle",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 42,
         "symbol": "this.PStyle"
       },
@@ -86,7 +86,7 @@
       "contratoOuPendencia": "Criar no rascunho; alocar ao confirmar.",
       "mecanismo": "this.Format",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 41,
         "symbol": "this.Format"
       },
@@ -106,7 +106,7 @@
       "contratoOuPendencia": "A hierarquia real depende dos nove níveis; criação numbered isolada não a garante.",
       "mecanismo": "this.Restart",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 44,
         "symbol": "this.Restart"
       },
@@ -126,7 +126,7 @@
       "contratoOuPendencia": "Manter símbolo e fonte compatíveis.",
       "mecanismo": "this.Format",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 41,
         "symbol": "this.Format"
       },
@@ -146,7 +146,7 @@
       "contratoOuPendencia": "A retirada do vínculo do estilo aberto existe; falta ação explícita de limpar o estilo principal de qualquer nível no novo mapa. Conferir NumPr do estilo e PStyle do nível, não só um deles.",
       "mecanismo": "this.PStyle",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 42,
         "symbol": "this.PStyle"
       },
@@ -166,7 +166,7 @@
       "contratoOuPendencia": "69 códigos serializáveis representados: 66 escolhas ativas e 3 somente preservadas. Cinco aliases de apresentação excluídos. SetCustomType público só cobre oito tipos; usar codec nativo para os demais.",
       "mecanismo": "this.Format",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 41,
         "symbol": "this.Format"
       },
@@ -186,7 +186,7 @@
       "contratoOuPendencia": "Unicode + fonte; 87 fixtures representativas. Catálogo real de glifos e fontes é dinâmico; marcador por imagem não foi demonstrado.",
       "mecanismo": "this.LvlText",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 48,
         "symbol": "this.LvlText"
       },
@@ -206,7 +206,7 @@
       "contratoOuPendencia": "Entrada de texto, pontuação e tokens. Não é select. Alterar LvlText sem reinicializar TextPr; cursor real é critério de implementação.",
       "mecanismo": "this.LvlText",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 48,
         "symbol": "this.LvlText"
       },
@@ -226,7 +226,7 @@
       "contratoOuPendencia": "Ação que insere um token de nível anterior; não substituir o padrão inteiro. No Figma, inserção demonstrada no final do campo.",
       "mecanismo": "this.LvlText",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 48,
         "symbol": "this.LvlText"
       },
@@ -246,7 +246,7 @@
       "contratoOuPendencia": "Start compartilhado; validação da ponte: inteiro 0–32767, com mínimo dependente do formato. O protótipo usa amostras finitas, historicamente até 16383, e não comprova entrada contínua completa.",
       "mecanismo": "this.Start",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 43,
         "symbol": "this.Start"
       },
@@ -266,7 +266,7 @@
       "contratoOuPendencia": "O wrapper SetRestart aceita booleano, apesar de trecho ambíguo da documentação. Mapear para a semântica nativa -1/0; não passar índice a esse wrapper.",
       "mecanismo": "this.Restart",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 44,
         "symbol": "this.Restart"
       },
@@ -286,7 +286,7 @@
       "contratoOuPendencia": "Restart=0, independente de Start e StartOverride.",
       "mecanismo": "this.Restart",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 44,
         "symbol": "this.Restart"
       },
@@ -306,7 +306,7 @@
       "contratoOuPendencia": "API pública usa none; codec nativo usa nothing. Normalizar no transporte.",
       "mecanismo": "this.Suff",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 45,
         "symbol": "this.Suff"
       },
@@ -326,7 +326,7 @@
       "contratoOuPendencia": "Esquerda, centro, direita do marcador. both/distribute importados não viram controles sem prova de efeito.",
       "mecanismo": "this.Jc",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 40,
         "symbol": "this.Jc"
       },
@@ -346,7 +346,7 @@
       "contratoOuPendencia": "Posição nativa = recuo esquerdo + primeira linha. Não bloquear valores negativos só porque as fixtures do Figma começam em zero. Medidas nativas em mm; apresentação em cm.",
       "mecanismo": "this.ParaPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 47,
         "symbol": "this.ParaPr"
       },
@@ -366,7 +366,7 @@
       "contratoOuPendencia": "Ind.Left do nível; independente do alinhamento do parágrafo e da posição do marcador.",
       "mecanismo": "this.ParaPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 47,
         "symbol": "this.ParaPr"
       },
@@ -386,7 +386,7 @@
       "contratoOuPendencia": "GetStopTab cobre exatamente uma parada. SetStopTab(null) apaga ParaPr.Tabs; preservar múltiplas paradas importadas e não usar esse reset indiscriminadamente.",
       "mecanismo": "this.ParaPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 47,
         "symbol": "this.ParaPr"
       },
@@ -406,7 +406,7 @@
       "contratoOuPendencia": "Família básica e quatro slots específicos desenhados. SetFontFamily uniforme escreve todos os slots; aplicar diferenças de cada slot e preservar os não editados. Nomes e temas são estados distintos; catálogo real dinâmico na implementação.",
       "mecanismo": "this.TextPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -426,7 +426,7 @@
       "contratoOuPendencia": "SetFontSize/GetFontSize do builder usam meios pontos; UI em pt exige conversão explícita. Preservar FontSizeCS.",
       "mecanismo": "this.TextPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -446,7 +446,7 @@
       "contratoOuPendencia": "Alterar cria definição própria, inclusive false. Restaurar remove somente Bold/Italic do nível e resolve o texto do parágrafo.",
       "mecanismo": "this.TextPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -464,7 +464,7 @@
       "contratoOuPendencia": "Alterar cria definição própria, inclusive false. Restaurar remove somente Bold/Italic do nível e resolve o texto do parágrafo.",
       "mecanismo": "this.TextPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -482,7 +482,7 @@
       "contratoOuPendencia": "Cor efetiva, automática e de tema são distintas da ausência de propriedade. Catálogo de tema e reset completo ainda exigem validação.",
       "mecanismo": "this.TextPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -502,7 +502,7 @@
       "contratoOuPendencia": "IsLgl tem leitura/escrita pelo codec e está nos campos aceitos pela ponte. Novo checkbox recolhível; depende da implementação para escrever no documento.",
       "mecanismo": "this.IsLgl",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 50,
         "symbol": "this.IsLgl"
       },
@@ -522,7 +522,7 @@
       "contratoOuPendencia": "Legacy, Indent e Space pertencem à compatibilidade. O codec os transporta; a lista de campos graváveis da ponte não inclui Legacy.",
       "mecanismo": "this.Legacy",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 49,
         "symbol": "this.Legacy"
       },
@@ -537,7 +537,7 @@
       "contratoOuPendencia": "Desligar usa o início do nível, sem alterar Start. Zero continua distinto de ausência; opção indisponível para marcador. Preservar outros overrides.",
       "mecanismo": "StartOverride",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/style-editor/plugin/commands.js",
+        "path": "<repo>/extensions/style-editor/plugin/commands.js",
         "line": 349,
         "symbol": "StartOverride"
       },
@@ -555,7 +555,7 @@
       "contratoOuPendencia": "Copiar LvlOverride e nível efetivo sem achatá-los na definição compartilhada. Falta desenho específico desse alcance.",
       "mecanismo": "StartOverride",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/style-editor/plugin/commands.js",
+        "path": "<repo>/extensions/style-editor/plugin/commands.js",
         "line": 349,
         "symbol": "StartOverride"
       },
@@ -570,7 +570,7 @@
       "contratoOuPendencia": "Novo menu restringe os níveis de origem aos anteriores e evita duplicar o imediatamente anterior. Restart positivo é aceito pelo codec/ponte; o wrapper booleano público não serve para essa edição.",
       "mecanismo": "CNumberingLvl.Restart",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 44,
         "symbol": "this.Restart"
       },
@@ -590,7 +590,7 @@
       "contratoOuPendencia": "GetParaPr/SetParaPr permitem transporte amplo. O merge de ParaPr difere entre NumPr direto e herdado de estilo; armazenar não comprova efeito. Não declarar as 61 propriedades editadas por esta tela.",
       "mecanismo": "CNumberingLvl.ParaPr",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 47,
         "symbol": "this.ParaPr"
       },
@@ -605,7 +605,7 @@
       "contratoOuPendencia": "Sublinhado simples consumido pela rotina de desenho do marcador.",
       "mecanismo": "ApiTextPr.prototype.SetUnderline",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -625,7 +625,7 @@
       "contratoOuPendencia": "Tachado simples consumido pela rotina de desenho. Componente específico do marcador não oferece Duplo.",
       "mecanismo": "ApiTextPr.prototype.SetStrikeout",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -645,7 +645,7 @@
       "contratoOuPendencia": "DStrikeout pode ser armazenado, mas a rotina inspecionada desenha Strikeout e Underline e não consome DStrikeout. Preservar e validar DOCX; não prometer efeito.",
       "mecanismo": "ApiTextPr.prototype.SetDoubleStrikeout",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -660,7 +660,7 @@
       "contratoOuPendencia": "Caps afeta o texto literal do marcador. Os algarismos/letras gerados seguem o formato numérico; ajuda deve explicar esse alcance.",
       "mecanismo": "ApiTextPr.prototype.SetCaps",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -680,7 +680,7 @@
       "contratoOuPendencia": "SmallCaps simulado para texto literal; não é seleção automática da feature OpenType smcp.",
       "mecanismo": "ApiTextPr.prototype.SetSmallCaps",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -700,7 +700,7 @@
       "contratoOuPendencia": "VertAlign altera escala e baseline na rotina nativa do marcador.",
       "mecanismo": "ApiTextPr.prototype.SetVertAlign",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -720,7 +720,7 @@
       "contratoOuPendencia": "Exclusivo com sobrescrito. Normal explícito difere de remover VertAlign.",
       "mecanismo": "ApiTextPr.prototype.SetVertAlign",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -740,7 +740,7 @@
       "contratoOuPendencia": "SetSpacing armazena twips. Desenho/medição do marcador percorrem pontos de código sem consumir Spacing; não oferecer tracking com efeito prometido.",
       "mecanismo": "ApiTextPr.prototype.SetSpacing",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -755,7 +755,7 @@
       "contratoOuPendencia": "SetPosition armazena meios pontos, mas não é consumido pela rotina inspecionada do marcador; VertAlign é a alternativa confirmada, com outro significado.",
       "mecanismo": "ApiTextPr.prototype.SetPosition",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -770,7 +770,7 @@
       "contratoOuPendencia": "Color.Auto é usado no desenho. Não confundir preto fixo, automático e herdado; completar os estados e a remoção no fluxo do marcador.",
       "mecanismo": "ApiTextPr.prototype.SetColor",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -790,7 +790,7 @@
       "contratoOuPendencia": "O desenho resolve cor de tema/Unifill, mas não foi demonstrado um editor completo de esquema, tint e shade nessa tela.",
       "mecanismo": "ApiTextPr.prototype.SetColor",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -810,7 +810,7 @@
       "contratoOuPendencia": "HighLight é consumido na passagem de realce do marcador. A paleta do Figma contém as 16 cores + Nenhum; a origem fica separada do valor efetivo.",
       "mecanismo": "ApiTextPr.prototype.SetHighlight",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -830,7 +830,7 @@
       "contratoOuPendencia": "Shd é consumido na passagem de realce. Controle novo com amostras RGB; seletor de cor arbitrária/tema completo ainda é critério de implementação e de ampliação do protótipo.",
       "mecanismo": "ApiTextPr.prototype.SetShd",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -850,7 +850,7 @@
       "contratoOuPendencia": "TextFill é armazenável, porém não consumido pela rotina inspecionada do marcador; não tratar como equivalente de Unifill.",
       "mecanismo": "ApiTextPr.prototype.SetTextFill",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -865,7 +865,7 @@
       "contratoOuPendencia": "O marcador usa cor calculada de Unifill. Isso não comprova gradientes/imagens por glifo nem cobertura pública de SetFill no contexto de documento.",
       "mecanismo": "ApiTextPr.prototype.SetFill",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -885,7 +885,7 @@
       "contratoOuPendencia": "TextOutline é armazenável, mas não consumido pela rotina inspecionada do marcador.",
       "mecanismo": "ApiTextPr.prototype.SetOutLine",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -900,7 +900,7 @@
       "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
       "mecanismo": "this.Ascii",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -920,7 +920,7 @@
       "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
       "mecanismo": "this.HAnsi",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -940,7 +940,7 @@
       "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
       "mecanismo": "this.EastAsia",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -960,7 +960,7 @@
       "contratoOuPendencia": "GetFontSlotByTextPr e Graphics.SetFontSlot selecionam o slot pelo ponto de código. Editar/remover apenas a família do slot escolhido; preservar outros slots e temas. Catálogo do protótipo é representativo; resolver a fonte efetiva na implementação.",
       "mecanismo": "this.CS",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -980,7 +980,7 @@
       "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.asciiTheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
       "mecanismo": "this.AsciiTheme",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1000,7 +1000,7 @@
       "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.hAnsiTheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
       "mecanismo": "this.HAnsiTheme",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1020,7 +1020,7 @@
       "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.eastAsiaTheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
       "mecanismo": "this.EastAsiaTheme",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1040,7 +1040,7 @@
       "contratoOuPendencia": "Escolha no mesmo seletor da família; resolver major/minor pelo tema nativo. JSON rFonts.cstheme; o codec usa cstheme com t minúsculo. Não converter fonte de tema em nome literal nem sobrescrever outros slots.",
       "mecanismo": "this.CSTheme",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1060,7 +1060,7 @@
       "contratoOuPendencia": "RFonts.Hint participa da classificação junto de Lang.EastAsia; representar automático/leste asiático e preservar hint CS especial. A classificação depende dos pontos de código. Origem e reset independentes do valor efetivo.",
       "mecanismo": "this.Hint",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1080,7 +1080,7 @@
       "contratoOuPendencia": "Graphics.SetFontSlot e o medidor usam FontSizeCS no slot CS. Modelo nativo em pt; JSON szCs e ApiTextPr.SetFontSize em meios pontos. Igual ao texto remove somente a propriedade deste nível.",
       "mecanismo": "this.FontSizeCS",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1100,7 +1100,7 @@
       "contratoOuPendencia": "Graphics.SetFontSlot usa BoldCS no slot CS. False explícito difere de ausência. O rascunho por nível conserva esses estados; não copiar Bold comum para BoldCS.",
       "mecanismo": "this.BoldCS",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1120,7 +1120,7 @@
       "contratoOuPendencia": "Graphics.SetFontSlot usa ItalicCS no slot CS. False explícito difere de ausência. Não copiar Italic comum para ItalicCS.",
       "mecanismo": "this.ItalicCS",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1140,7 +1140,7 @@
       "contratoOuPendencia": "CTextPr.CS influencia GetFontSlotByTextPr no alcance dos pontos de código classificados; não promete transformar todos os caracteres ASCII. Reset individual no ⋯.",
       "mecanismo": "this.CS",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1160,7 +1160,7 @@
       "contratoOuPendencia": "CTextPr.RTL participa da resolução de slot. Não é o controle Bidi/direção do parágrafo nem comprova reordenação arbitrária de símbolos. Tooltip e implementação devem manter esse alcance; reset individual no ⋯.",
       "mecanismo": "this.RTL",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1180,7 +1180,7 @@
       "contratoOuPendencia": "Vanish preservado no TextPr; efeito sobre o marcador não demonstrado. Sem edição ativa fictícia.",
       "mecanismo": "this.Vanish",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1200,7 +1200,7 @@
       "contratoOuPendencia": "Ligatures existe no modelo, mas a rotina do marcador usa FillTextCode/MeasureCode, sem shaping. Não há Ligatures em fromToJSON.js. A ponte substitui TextPr pelo rPr parseado quando qualquer rPr muda: risco de perda de propriedade omitida pelo codec. Exigir diferenças por folha sobre cópia nativa e teste documental; não afirmar preservação por JSON integral.",
       "mecanismo": "this.Ligatures",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1220,7 +1220,7 @@
       "contratoOuPendencia": "FontRef não equivale a AsciiTheme/HAnsiTheme/EastAsiaTheme/CSTheme. Preservar sem normalizar e sem inferir efeito do marcador a partir do TextPr genérico.",
       "mecanismo": "this.FontRef",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1240,7 +1240,7 @@
       "contratoOuPendencia": "Lang.Val pode influenciar os formatos por extenso. Seletor demonstrativo tem quatro idiomas + herança; implementação exige catálogo real, LCID e valor efetivo.",
       "mecanismo": "this.Val",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1260,7 +1260,7 @@
       "contratoOuPendencia": "Lang.EastAsia participa de GetFontSlotByTextPr com Hint. Seletor demonstrativo separado de Lang.Val; implementação requer LCID, catálogo real e valor efetivo. Reset individual igual ao texto.",
       "mecanismo": "function CLang",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1280,7 +1280,7 @@
       "contratoOuPendencia": "Lang.Bidi é distinto de Lang.Val/EastAsia. Efeito no desenho do marcador não demonstrado; preservar o valor importado, sem editor ativo fictício.",
       "mecanismo": "function CLang",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },
@@ -1300,7 +1300,7 @@
       "contratoOuPendencia": "Correção da auditoria: WriterToJSON.SerTextPr chama CTextPr.ToJson(true), que escreve fontFeatures; FromJson também lê. O JSON do nível preserva FontFeatures. A limitação demonstrada é de desenho: NumBidiDraw usa FillTextCode/MeasureCode, sem shaping das tags. Consulta de nove catálogos reais, sem botões ativos de features. Round-trip DOCX e efeito documental continuam não certificados.",
       "mecanismo": "CNumberingLvl.TextPr.FontFeatures",
       "origemHistorica": {
-        "path": "/Users/usuario/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Numbering/NumberingLvl.js",
         "line": 46,
         "symbol": "this.TextPr"
       },

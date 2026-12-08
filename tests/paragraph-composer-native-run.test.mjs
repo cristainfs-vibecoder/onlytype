@@ -1,4 +1,15 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import test from 'node:test';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Run.js',
+  'validation/sources/sdkjs/word/Editor/Paragraph/recalc/wrap-recalc-state.js');
+describe('paragraph-composer-native-run', { skip }, async () => {
+
 for(const [capacity,optical,compose,margin,ink] of [[10,false,true],[7,false,true],[9.8,true,true],[9.8,true,false],[9.8,true,true,false],[9.8,true,true,true,true],[6.845,true,true,true,'tracking'],[6.845,true,false,true,'tracking'],[8.95,false,true,true,'condense'],[8.9,false,true,true,'condense'],[8.77,true,true,true,'condense'],[11.95,false,true,true,'condense-hyphen'],[11.87,false,true,true,'condense-hyphen'],[8.91,false,true,true,'condense'],[5.985,false,true,true,'condense-short']])test('native run consumes legal planned endpoints at capacity '+capacity+' optical '+optical+' composer '+compose+' margin '+margin+' ink '+ink,()=>{
 const contract=typeof ink==='string'&&ink.startsWith('condense');
 const cx={AscWord:{},AscCommon:{CTextMeasurer:class{Init(){}},align_Left:0,align_Justify:3,c_oVariantTypes:{vtLpwstr:31}},AscBidi:{FLAG:{RTL:2}},console};cx.window=cx;
@@ -44,5 +55,7 @@ if(contract&&(capacity===8.95||capacity===8.91||optical||ink==='condense-hyphen'
 if(ink==='condense-hyphen')assert.equal(run.Content[8].temporaryHyphen,true,'the selected native hyphen is still drawn');
 pr.ParagraphComposer=false;pr.OpticalMarginAlignment=false;api.beginRange(p,wrap,pr);
 assert.equal(wrap.ComposerLine,null);const offEdges=api.opticalEdges(p,0,0);assert.equal(offEdges.left,0,'a disabled style must release prior left optical geometry');assert.equal(offEdges.right,0,'a disabled style must release prior right optical geometry');
+
+});
 
 });

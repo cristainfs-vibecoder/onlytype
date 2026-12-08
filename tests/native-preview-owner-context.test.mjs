@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Numbering/Numbering.js');
+describe('native-preview-owner-context', { skip }, async () => {
 const styles = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js', import.meta.url), 'utf8');
 const numbering = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Numbering/Numbering.js', import.meta.url), 'utf8');
 const styleMethod = styles.slice(styles.indexOf('    Internal_Get_Pr : function('), styles.indexOf('    Document_Get_AllFontNames : function')).trim().replace(/^Internal_Get_Pr\s*:\s*/, '').replace(/,\s*$/, '');
@@ -31,4 +37,6 @@ test('native numbering style links resolve in the owner catalog without changing
   assert.equal(resolve.call(owner, 'sample'), 'draft');
   delete owner.LogicDocument;
   assert.equal(resolve.call(owner, 'sample'), 'live'); assert.deepEqual(calls, ['draft', 'live']);
+});
+
 });

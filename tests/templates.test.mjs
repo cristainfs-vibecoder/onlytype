@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, realpath, rename, readdir } from 'node:fs/promises';
@@ -28,7 +30,7 @@ async function fixture(context, text = 'Modelo preservado') {
   return { root, folder, matrix, templates };
 }
 
-test('editing a nested model connects the original DOTX without a destination or a new document', async context => {
+test('editing a nested model connects the original DOTX without a destination or a new document', { skip }, async context => {
   const files = await fixture(context);
   await mkdir(join(files.folder, 'Subpasta'));
   const original = join(files.folder, 'Subpasta', 'Matriz.dotx');
@@ -61,7 +63,7 @@ test('editing a nested model connects the original DOTX without a destination or
   assert.deepEqual(await readdir(join(files.folder, 'Subpasta')), ['Matriz.dotx']);
 });
 
-test('DOTX saves preserve the template type and reject DOCX bytes before replacing the matrix', async context => {
+test('DOTX saves preserve the template type and reject DOCX bytes before replacing the matrix', { skip }, async context => {
   const files = await fixture(context);
   const store = new SessionStore({ root: join(files.root, 'sessions') });
   await store.init();
@@ -133,7 +135,7 @@ test('navigation cannot leave the selected root or follow directory shortcuts', 
   await assert.rejects(readFile(target), { code: 'ENOENT' });
 });
 
-test('a nested matrix can be previewed and copied without modifying it or its namesake at root', async context => {
+test('a nested matrix can be previewed and copied without modifying it or its namesake at root', { skip }, async context => {
   const files = await fixture(context);
   await mkdir(join(files.folder, 'Cível'));
   const nested = join(files.folder, 'Cível', 'Padrão Scopel.dotx');
@@ -168,7 +170,7 @@ test('choosing the template root survives restart without losing the work folder
   assert.equal((await resumed.list()).folder, await realpath(chosen));
 });
 
-test('HTTP browsing and root selection remain authenticated and connect a nested DOCX', async context => {
+test('HTTP browsing and root selection remain authenticated and connect a nested DOCX', { skip }, async context => {
   const files = await fixture(context);
   const selected = join(files.root, 'Escolhida');
   await mkdir(join(selected, 'Subpasta'), { recursive: true });
@@ -212,7 +214,7 @@ test('concurrent preference updates preserve both the template root and the work
   assert.equal(catalog.workFolder, await realpath(files.root));
 });
 
-test('creating a DOCX changes only the package type and never modifies the matrix or overwrites a destination', async context => {
+test('creating a DOCX changes only the package type and never modifies the matrix or overwrites a destination', { skip }, async context => {
   const files = await fixture(context);
   const before = await readFile(files.matrix);
   const destination = join(files.root, 'Peça nova.docx');
@@ -233,7 +235,7 @@ test('creating a DOCX changes only the package type and never modifies the matri
   assert.deepEqual(await readFile(files.matrix), before);
 });
 
-test('the work folder survives restart and an invalid matrix creates no document', async context => {
+test('the work folder survives restart and an invalid matrix creates no document', { skip }, async context => {
   const files = await fixture(context);
   await files.templates.setWorkFolder(files.root);
   const resumed = new Templates({ root: join(files.root, 'data'), folder: files.folder });
@@ -245,7 +247,7 @@ test('the work folder survives restart and an invalid matrix creates no document
   await assert.rejects(resumed.setWorkFolder(files.matrix));
 });
 
-test('a DOCX disguised as a matrix and signed or macro-enabled packages are not silently converted', async context => {
+test('a DOCX disguised as a matrix and signed or macro-enabled packages are not silently converted', { skip }, async context => {
   const files = await fixture(context);
   await docx(files.folder, 'Disfarçado.dotx', 'Documento comum');
   await assert.rejects(files.templates.create({ id: 'Disfarçado.dotx', path: join(files.root, 'disfarçado.docx') }), { code: 'TEMPLATE' });
@@ -261,7 +263,7 @@ test('a DOCX disguised as a matrix and signed or macro-enabled packages are not 
   }
 });
 
-test('the authenticated HTTP workflow creates and connects a new DOCX without opening the DOTX as an original', async context => {
+test('the authenticated HTTP workflow creates and connects a new DOCX without opening the DOTX as an original', { skip }, async context => {
   const files = await fixture(context);
   const app = await createApp({ root: join(files.root, 'app'), templatesFolder: files.folder, jwtSecret: 'engine-secret', secret: 'local-secret' });
   await app.listen(0);
@@ -287,7 +289,7 @@ test('the authenticated HTTP workflow creates and connects a new DOCX without op
     body: JSON.stringify({ id: 'Padrão Scopel.dotx', path: join(files.root, 'outro.docx') }) })).status, 403);
 });
 
-test('a removed original with pending edits cannot be replaced by a new document from a template', async context => {
+test('a removed original with pending edits cannot be replaced by a new document from a template', { skip }, async context => {
   const files = await fixture(context);
   const app = await createApp({ root: join(files.root, 'app'), templatesFolder: files.folder, jwtSecret: 'engine-secret', secret: 'local-secret' });
   await app.listen(0);
@@ -304,11 +306,11 @@ test('a removed original with pending edits cannot be replaced by a new document
   assert.equal(app.store.status(session.id).pending, true);
 });
 
-test('shutdown remains blocked until a newly created DOCX has been connected to its session', async context => {
+test('shutdown remains blocked until a newly created DOCX has been connected to its session', { skip }, async context => {
   const files = await fixture(context);
   const app = await createApp({ root: join(files.root, 'app'), templatesFolder: files.folder, jwtSecret: 'engine-secret', secret: 'local-secret' });
   await app.listen(0);
-  context.after(() => new Promise(resolve => app.server.close(resolve)));
+  context.after(() => { app.server.closeAllConnections(); return new Promise(resolve => app.server.close(resolve)); });
   let release;
   let entered;
   const active = new Promise(resolve => { entered = resolve; });
@@ -316,17 +318,20 @@ test('shutdown remains blocked until a newly created DOCX has been connected to 
   const originalOpen = app.store.open.bind(app.store);
   app.store.open = async path => { entered(); await waiting; return originalOpen(path); };
   const headers = { authorization: 'Bearer local-secret', 'content-type': 'application/json' };
-  const creation = fetch(`${app.origin}/api/templates/create`, { method: 'POST', headers,
+  const creation = fetch(`${app.origin}/api/templates/create`, { method: 'POST', headers, signal: AbortSignal.timeout(10000),
     body: JSON.stringify({ id: 'Padrão Scopel.dotx', path: join(files.root, 'nova.docx') }) });
-  await active;
   try {
-    const shutdown = await fetch(`${app.origin}/api/shutdown`, { method: 'POST', headers });
+    // A failed creation can return before store.open; do not wait forever for it.
+    await Promise.race([active, creation.then(response => {
+      assert.fail(`Template creation returned ${response.status} before opening its session`);
+    })]);
+    const shutdown = await fetch(`${app.origin}/api/shutdown`, { method: 'POST', headers, signal: AbortSignal.timeout(10000) });
     assert.equal(shutdown.status, 409);
   } finally { release(); }
   assert.equal((await creation).status, 200);
 });
 
-test('an open clean session reserves its path against template creation even if the file was removed', async context => {
+test('an open clean session reserves its path against template creation even if the file was removed', { skip }, async context => {
   const files = await fixture(context);
   const app = await createApp({ root: join(files.root, 'app'), templatesFolder: files.folder, jwtSecret: 'engine-secret', secret: 'local-secret' });
   await app.listen(0);

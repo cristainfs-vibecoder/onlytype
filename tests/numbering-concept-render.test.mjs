@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('numbering-concept-render', { skip }, async () => {
 const requireUI=createRequire(new URL('../extensions/style-editor/ui/package.json',import.meta.url));
 const React=requireUI('react'),{renderToStaticMarkup}=requireUI('react-dom/server');
 const {build}=requireUI('esbuild');
@@ -46,4 +50,6 @@ test('marker font dialog gathers controls without language, level navigation or 
  const html=render({...fixture(),view:'font'});
  for(const label of ['Família do marcador','Tamanho do marcador','Negrito','Itálico','Sublinhado','Tachado','Posição do marcador','Caixa do marcador','Realce do marcador','Fundo do marcador','Espaçamento','Deslocamento'])assert.ok(html.includes('aria-label="'+label+'"'),label);
  assert.doesNotMatch(html,/Opções da fonte|Idioma|1 de 2|Nível em edição/);
+});
+
 });

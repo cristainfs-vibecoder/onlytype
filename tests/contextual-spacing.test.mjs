@@ -1,3 +1,6 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Paragraph.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -51,7 +54,7 @@ async function fixture() {
   return { Paragraph, styles, properties, doc, pair, engine: context.AscWord.ContextualParagraphSpacing };
 }
 
-test('a marked style suppresses both sides of the next boundary without changing raw formatting', async () => {
+test('a marked style suppresses both sides of the next boundary without changing raw formatting', { skip }, async () => {
   const f = await fixture();
   for (const mode of ['points', 'lines', 'auto']) {
     const [first, next] = f.pair();
@@ -66,7 +69,7 @@ test('a marked style suppresses both sides of the next boundary without changing
   }
 });
 
-test('unmarked styles retain native max spacing and explicit false overrides inherited suppression', async () => {
+test('unmarked styles retain native max spacing and explicit false overrides inherited suppression', { skip }, async () => {
   const f = await fixture();
   const [first, next] = f.pair('child');
   assert.equal(first.Get_CompiledPr().ParaPr.Spacing.After, 0);
@@ -78,7 +81,7 @@ test('unmarked styles retain native max spacing and explicit false overrides inh
   assert.equal(next.Get_CompiledPr().ParaPr.Spacing.Before, 0);
 });
 
-test('inserting an unmarked paragraph restores the following boundary and removing it restores suppression', async () => {
+test('inserting an unmarked paragraph restores the following boundary and removing it restores suppression', { skip }, async () => {
   const f = await fixture(), [first, next] = f.pair();
   const middle = new f.Paragraph('normal', 18, 4);
   first.next = middle; middle.previous = first; middle.next = next; next.previous = middle;
@@ -88,7 +91,7 @@ test('inserting an unmarked paragraph restores the following boundary and removi
   assert.equal(next.Get_CompiledPr().ParaPr.Spacing.Before, 0);
 });
 
-test('versioned DOCX metadata remaps identities and retains explicit false and inheritance', async () => {
+test('versioned DOCX metadata remaps identities and retains explicit false and inheritance', { skip }, async () => {
   const f = await fixture();
   assert.ok(f.engine, 'spacing extension available');
   f.styles.get('normal').NoSpacingAfter = false;
@@ -103,7 +106,7 @@ test('versioned DOCX metadata remaps identities and retains explicit false and i
   assert.equal(f.styles.get('child').NoSpacingAfter, undefined);
 });
 
-test('old or malformed metadata never enables rules and cycles terminate safely', async () => {
+test('old or malformed metadata never enables rules and cycles terminate safely', { skip }, async () => {
   const f = await fixture();
   f.styles.get('heading').NoSpacingAfter = undefined;
   for (const raw of [null, '{', '{"version":2,"styles":[]}', '{"version":1,"styles":[{"id":"heading","value":"true"}]}']) {
@@ -118,14 +121,14 @@ test('old or malformed metadata never enables rules and cycles terminate safely'
   assert.throws(() => f.engine.set(f.doc, 'heading', 'true'), /Invalid/);
 });
 
-test('suppression does not cross a table or extend into the preceding boundary', async () => {
+test('suppression does not cross a table or extend into the preceding boundary', { skip }, async () => {
   const f = await fixture(), [first, next] = f.pair();
   next.previous = { GetType: () => 2, IsParagraph: () => false, IsBlockLevelSdt: () => false };
   assert.equal(next.Get_CompiledPr().ParaPr.Spacing.Before, 18);
   assert.equal(first.Get_CompiledPr().ParaPr.Spacing.Before, 24);
 });
 
-test('the native same-style cell lookup cannot leak suppression across table cells', async () => {
+test('the native same-style cell lookup cannot leak suppression across table cells', { skip }, async () => {
   const f = await fixture(), [first, next] = f.pair();
   next.previous = null;
   next.cell = { GetLastElementInPrevCell: () => first, GetFirstElementInNextCell: () => null };
@@ -133,7 +136,7 @@ test('the native same-style cell lookup cannot leak suppression across table cel
   assert.equal(next.Get_CompiledPr().ParaPr.Spacing.Before, 18);
 });
 
-test('a marked frame cannot suppress spacing in the surrounding text flow', async () => {
+test('a marked frame cannot suppress spacing in the surrounding text flow', { skip }, async () => {
   const f = await fixture(), [first, next] = f.pair();
   first.frame = { Compare: frame => frame === first.frame };
   assert.equal(next.Get_CompiledPr().ParaPr.Spacing.Before, 18);
@@ -141,13 +144,13 @@ test('a marked frame cannot suppress spacing in the surrounding text flow', asyn
   assert.equal(next.Get_CompiledPr().ParaPr.Spacing.Before, 0);
 });
 
-test('native content-control unwrapping keeps suppression between adjacent paragraphs in the same flow', async () => {
+test('native content-control unwrapping keeps suppression between adjacent paragraphs in the same flow', { skip }, async () => {
   const f = await fixture(), [first, next] = f.pair();
   next.previous = { IsBlockLevelSdt: () => true, IsParagraph: () => false, GetLastElement: () => first };
   assert.equal(next.Get_CompiledPr().ParaPr.Spacing.Before, 0);
 });
 
-test('the document default style can suppress spacing and consecutive marked paragraphs stay independent', async () => {
+test('the document default style can suppress spacing and consecutive marked paragraphs stay independent', { skip }, async () => {
   const f = await fixture();
   f.styles.get('normal').NoSpacingAfter = true;
   const [first, next] = f.pair(undefined);

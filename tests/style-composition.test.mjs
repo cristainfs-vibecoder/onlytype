@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeParagraphProperties,compositionFixture} from './fixtures/style-composition-native.mjs';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js');
+describe('style-composition', { skip }, async () => {
 const fields=['ParagraphComposer','OpticalMarginAlignment'];
 
 test('native paragraph defaults are disabled and an unset style inherits each independent flag',()=>{
@@ -71,4 +78,6 @@ test('unknown, malformed and duplicate style metadata remains intact and never a
 
 test('an untouched document does not receive composition metadata merely by saving',()=>{
  const f=compositionFixture();f.style('a');assert.equal(typeof f.api.prepare,'function');f.api.prepare(f.doc);assert.equal(f.properties.size,0);
+});
+
 });

@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('marker-resources-render', { skip }, async () => {
 const requireUI=createRequire(new URL('../extensions/style-editor/ui/package.json',import.meta.url));
 const React=requireUI('react'),{renderToStaticMarkup}=requireUI('react-dom/server');
 const {build}=requireUI('esbuild');
@@ -25,4 +30,6 @@ test('authored off remains different from automatic and native ligature masks re
 test('imported nonbinary alternates stay visible without being authored as another alternative',()=>{
  const html=render({FontFeatures:'ss02=3'},['ss02']);
  assert.match(html,/Alternativa 3 · importada/);
+});
+
 });
