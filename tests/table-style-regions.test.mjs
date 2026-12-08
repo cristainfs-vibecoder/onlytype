@@ -525,3 +525,16 @@ test('a table style change recomputes the native table grid as reopening does',(
  assert.equal(table.RecalcInfo.TableGrid,true,'A style width change must rebuild the grid without reopening');
  assert.deepEqual(grids,['table-1']);
 });
+
+test('table font preparation is read-only and apply registers each family once across regions',()=>{
+ const f=fixture(),registered=[],create=f.api.CreateTextPr;
+ f.api.CreateTextPr=()=>({...create(),SetFontFamily:name=>registered.push(name)});
+ const changes={wholeTable:{fontFamily:'New Family'},firstRow:{fontFamily:'New Family'}};
+ f.native.TextPr.RFonts.EastAsia={Name:'Imported'};f.native.TableFirstRow.TextPr.RFonts.CSTheme='minorBidi';
+ assert.equal(f.run(changes).validated,true);assert.deepEqual(registered,[]);assert.deepEqual(f.writes,[]);
+ assert.equal(f.run(changes,true).prepared,true);assert.deepEqual(registered,[]);assert.deepEqual(f.writes,[]);
+ const invalid=f.run({...changes,lastRow:{fontSize:-1}});assert.ok(invalid.error);assert.deepEqual(registered,[]);
+ const result=f.apply(changes);assert.equal(result.saved,true,result.error);assert.deepEqual(registered,['New Family']);
+ assert.equal(f.native.TextPr.RFonts.EastAsia.Name,'Imported');assert.equal(f.native.TableFirstRow.TextPr.RFonts.CSTheme,'minorBidi');
+ for(const field of ['TableWholeTable','TableFirstRow'])for(const slot of ['Ascii','HAnsi'])assert.equal(f.native[field].TextPr.RFonts[slot].Name,'New Family');
+});

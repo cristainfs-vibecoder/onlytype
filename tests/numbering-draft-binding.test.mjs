@@ -35,3 +35,16 @@ test('existing-list reassociation keeps its explicit per-level binding without r
   assert.equal(result.numbering.level,2);
   assert.equal(result.numbering.baseline,'original');
 });
+
+test('opening a paragraph style does not read the numbering catalog before its section is used', () => {
+  const effect = app.slice(app.indexOf('    const restoring = restoringEntry.current;'), app.indexOf('  const activate ='));
+  let reads = 0;
+  const context = { restoringEntry:{current:false}, editingType:'paragraph', creatingStyle:false, draft:{}, snapshot:{name:'Test'}, active:'general', numbering:null,
+    readStyleData(){ reads++; return {lists:[],current:null}; }, window:{readNumbering(){}}, setNumbering(){}, setEditingLevel(){}, setMessage(){},
+  };
+  const body = effect.slice(0,effect.indexOf('  }, ['));
+  vm.runInNewContext('(function(){'+body+'})()',context);
+  assert.equal(reads,0);
+  context.active='numbering'; vm.runInNewContext('(function(){'+body+'})()',context); assert.equal(reads,1);
+  context.numbering={lists:[],current:null}; vm.runInNewContext('(function(){'+body+'})()',context); assert.equal(reads,1);
+});

@@ -186,13 +186,18 @@ function App({ initial }) {
   const inherit = key => updateMany({ [key]: null });
   const display = key => value(key) == null ? undefined : typeof value(key) === 'number' ? value(key) / (units[key] || 1) : value(key);
   const renameError = composition.error || ('name' in draft ? nameError(draft.name, snapshot.catalog, creatingStyle ? undefined : snapshot.id) : '');
-  const updateMany = patch => { setDraft(current => mergePropertyDraft(current, patch)); setMessage(''); };
+  const updateMany = patch => {
+    if ('base' in patch && patch.base !== draft.base) setNumbering(null);
+    setDraft(current => mergePropertyDraft(current, patch)); setMessage('');
+  };
   const update = (key, next) => { setDraft(current => ({ ...current, [key]: next })); setMessage(''); };
   const number = (key, label, min = 0, max = 1584, step = .5) => <NumberField label={label} value={display(key)} unit="pt" min={min} max={max} step={step} onValueChange={next => update(key, Math.round(next * (units[key] || 1)))} />;
   const choose = (key, label, choices) => <PropertyRow label={label}><AppSelect label={label} {...(inheritanceEnabled && key === 'language' ? { inherited: character.sources.language?.kind !== 'self', onInherit: () => inherit('language') } : {})} className="sd-wide" value={value(key) ?? ''} options={value(key) == null ? [{ value: '', label: key === 'outline' ? 'Corpo do texto' : 'Automático', disabled: true }, ...choices] : choices} onValueChange={next => update(key, next)} /></PropertyRow>;
   const toggle = (key, label) => <Toggle label={label} value={Boolean(value(key))} onValueChange={next => update(key, next)} />;
   const allowed = id => stylePageAllowed(id, editingType, { markerFontOpen, hasNumbering: numbering ? Boolean(selectedList) : true });
   const selectedList = draft.numbering?.remove ? undefined : draft.numbering?.create ? { id: '__new__', name: 'Nova lista', editable: true, levels: draft.numbering.levels, nativeLevels: draft.numbering.nativeLevels, bindings: [] } : numbering?.lists.find(list => list.id === (draft.numbering?.id || numbering.current?.id));
+  const inheritedList = numbering?.current?.inheritedFrom && numbering.lists.find(list => list.id === numbering.current.id);
+  const showInheritedList = Boolean(inheritedList && !draft.numbering);
   useEffect(() => {
     if (numbering === null && active === 'numbering-font') return;
     const next = availableStylePage(active, editingType, { markerFontOpen, hasNumbering: Boolean(selectedList) });
@@ -201,10 +206,10 @@ function App({ initial }) {
   const selectedLevel = draft.numbering?.level ?? numbering?.current?.level ?? 0;
   const levelDelta = draft.numbering?.levelChanges?.find(item => item.index === editingLevel);
   const levelRead = useMemo(() => {
-    if (!selectedList) return {};
+    if (!selectedList || showInheritedList) return {};
     try { return { snapshot: readStyleData(window.parent, window.readNumberingLevel, { id: selectedList.id, index: editingLevel, styleName: snapshot.name, nativeLevels: draft.numbering?.nativeLevels, ...('styleId' in (levelDelta || {}) ? { contextStyleId: levelDelta.styleId } : {}) }) }; }
     catch (error) { return { error: error.message }; }
-  }, [selectedList?.id, selectedList?.definition, editingLevel, snapshot, draft.numbering?.nativeLevels, levelDelta?.styleId]);
+  }, [selectedList?.id, selectedList?.definition, showInheritedList, editingLevel, snapshot, draft.numbering?.nativeLevels, levelDelta?.styleId]);
   const levelPending = levelForm.pending;
   const dirty = Object.keys(draft).length > 0 || tabPending || levelPending;
   const pendingNames = pendingStyleNames(drafts.current, snapshot.name, dirty && !creatingStyle, snapshot.catalog);
@@ -282,14 +287,17 @@ function App({ initial }) {
   useEffect(() => {
     const restoring = restoringEntry.current;
     restoringEntry.current = false;
-    if (!['paragraph', 'numbering'].includes(editingType)) return;
+    if (!['paragraph', 'numbering'].includes(editingType) || !['numbering', 'numbering-font'].includes(active) || numbering !== null) return;
     try {
-      const lists = creatingStyle ? { lists: [], current: null } : readStyleData(window.parent, window.readNumbering, { styleName: snapshot.name });
+      const draftBase = editingType === 'paragraph' && 'base' in draft;
+      const lists = creatingStyle && !draft.base ? { lists: [], current: null } :
+        readStyleData(window.parent, window.readNumbering, { styleName: snapshot.name,
+          ...(draftBase ? { base: draft.base, newStyle: creatingStyle } : {}) });
       setNumbering(lists);
       // changeStyle clears numbering; an Apply refresh or a restored draft keeps the chosen level.
-      if (numbering === null && !restoring) setEditingLevel(lists.current?.level ?? 0);
+      if (numbering === null && !restoring) setEditingLevel(draft.numbering?.level ?? lists.current?.level ?? 0);
     } catch (error) { setMessage(error.message); }
-  }, [snapshot, editingType, creatingStyle]);
+  }, [snapshot, editingType, creatingStyle, active, numbering, draft.base, draft.numbering?.level]);
   const activate = async id => {
     if (!allowed(id)) return false;
     if (id !== active && ['numbering', 'numbering-font'].includes(active)) {
@@ -309,7 +317,7 @@ function App({ initial }) {
     if (all) drafts.current.clear();
     resetDraft();
     // Reset numbering without changing the current style snapshot.
-    if (['paragraph', 'numbering'].includes(snapshot.type)) {
+    if (['paragraph', 'numbering'].includes(snapshot.type) && ['numbering', 'numbering-font'].includes(active)) {
       try { const lists = readStyleData(window.parent, window.readNumbering, { styleName: snapshot.name }); setNumbering(lists); setEditingLevel(lists.current?.level ?? 0); }
       catch (error) { setMessage(error.message); }
     }
@@ -418,8 +426,15 @@ function App({ initial }) {
     catch (error) { setMessage(error.message); }
   };
   const selectListKind = kind => {
+    if (kind === 'inherited' && inheritedList) {
+      setDraft(({ numbering: _list, ...rest }) => rest);
+      setEditingLevel(numbering.current.level);
+      setLevelForm(emptyLevelForm());
+      setMessage('');
+      return;
+    }
     if (kind === 'none') { selectList('__none__'); return; }
-    if (!selectedList) { createList(kind === 'hierarchy' ? 'hierarchy' : 'numbered'); return; }
+    if (!selectedList || showInheritedList) { createList(kind === 'hierarchy' ? 'hierarchy' : 'numbered'); return; }
     // Change native level patterns explicitly; retain fonts, positions, overrides
     // and reciprocal style bindings instead of replacing the shared list.
     try {
@@ -479,9 +494,10 @@ function App({ initial }) {
   const inheritedOwner = editingSnapshot.catalog.find(item => item.id === editingSnapshot.base);
   const fallbackOrigin = inheritedOwner ? { kind: 'base', name: inheritedOwner.name } : editingType === 'character' ? { kind: 'paragraph', name: editingSnapshot.paragraphContext?.name } : { kind: 'document' };
   const fontProps = { onFeatureTagsChange: setFontResourceTags, onSectionChange: setFontSection, nativeState: nativeTextState, themeColors: editingSnapshot.themeColors, inheritanceEnabled, sources: character.sources, onInherit: inherit, values: character.values, fonts: fontNames, highlights, onChange: updateMany, fontFeaturesSupported: snapshot.fontFeaturesSupported, ownFontFeatures: nativeTextState?.own.FontFeatures, inheritedFontFeatures: character.inheritedFontFeatures };
-  const listProps = { view: 'basic', onViewChange: selectNumberingView, disabled: busy, list: selectedList, bindingLevel: selectedLevel, currentStyle: snapshot, index: editingLevel, onIndexChange: setEditingLevel, read: levelRead, tabForm: levelForm, onTabFormChange: setLevelForm, onCommitTabs: commitLevelTabs, draft: draft.numbering, fonts: fontNames, highlights, fontFeaturesSupported: snapshot.fontFeaturesSupported, onLevelChange: updateLevel, onError: setMessage, onListTypeChange: selectListKind };
+  const listProps = { view: 'basic', onViewChange: selectNumberingView, disabled: busy, list: selectedList, bindingLevel: selectedLevel, currentStyle: snapshot, index: editingLevel, onIndexChange: setEditingLevel, read: levelRead, tabForm: levelForm, onTabFormChange: setLevelForm, onCommitTabs: commitLevelTabs, draft: draft.numbering, fonts: fontNames, highlights, fontFeaturesSupported: snapshot.fontFeaturesSupported, onLevelChange: updateLevel, onError: setMessage, onListTypeChange: selectListKind,
+    inherited: inheritedList ? { active: showInheritedList, kind: numberingKind(inheritedList), name: numbering.current.inheritedFrom, level: numbering.current.level } : undefined };
   const font = page => nativeTextState ? <FontPanel {...fontProps} page={page} /> : <p className="sd-info" role="status">As propriedades nativas de fonte não estão disponíveis nesta versão.</p>;
-  const marker = page => selectedList ? <ListEditor {...listProps} view="font" fontPage={page} /> : <Island title="Marcador do nível"><p className="sd-info">Sem numeração neste estilo.</p></Island>;
+  const marker = page => selectedList && !showInheritedList ? <ListEditor {...listProps} view="font" fontPage={page} /> : <Island title="Marcador do nível"><p className="sd-info">{showInheritedList ? 'Fonte da numeração herdada de ' + numbering.current.inheritedFrom + '.' : 'Sem numeração neste estilo.'}</p></Island>;
   const markerContext = markerFontOpen || active === 'numbering-font' || editingType === 'numbering';
   const previewPage = active === 'numbering' || markerContext ? 'numbering' : ['spacing', 'flow', 'composition', 'optical'].includes(active) ? 'paragraph' : ['effects', 'color', 'position', 'case', 'features'].includes(active) ? 'font' : active;
   const pages = stylePagesFor(editingType);
