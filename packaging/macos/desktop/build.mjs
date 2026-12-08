@@ -8,6 +8,8 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { digest } from '../../../desktop/files.mjs';
 import { inventory } from '../../../desktop/installer.mjs';
+import { builderFontLists } from '../../../desktop/builder-fonts.mjs';
+import { assertPortablePayload } from './portable-payload.mjs';
 const run=promisify(execFile),repo=fileURLToPath(new URL('../../../',import.meta.url));
 if (!process.argv[2]) throw Error('Pass the explicit build directory');
 const build=resolve(process.argv[2]),out=join(build,'pkg');
@@ -26,6 +28,15 @@ const manifest={};for(const [path,bytes]of Object.entries(desired)){
 await writeFile(join(payload,'web-manifest.json'),JSON.stringify(manifest));
 for(const name of ['converter','sdkjs'])await cp(join(build,'out-patched',name),join(payload,'native',name),{recursive:true,verbatimSymlinks:true});
 await cp(join(build,'out-patched/documentbuilder'),join(payload,'builder'),{recursive:true,verbatimSymlinks:true});
+// The native generator records scanned paths verbatim; initialize at install time.
+for(const name of builderFontLists)await rm(join(payload,name),{force:true});
+// Pinned: the installer runs this binary as root against the Builder frameworks.
+const fontsGenerator=join(payload,'builder/allfontsgen'),fontsGeneratorSha256='715e50cdaff89e2391f190043f5cbf6ef6f570b735444e606ec529f357dcad68';
+await cp(join(build,'src/core/build/bin/mac_arm64/allfontsgen'),fontsGenerator);
+if(await sha256(fontsGenerator)!==fontsGeneratorSha256)throw Error('Unexpected allfontsgen build; review it and update the pin');
+const {stdout:loads}=await run('/usr/bin/otool',['-l',fontsGenerator],{maxBuffer:1<<20});
+if(!/path @executable_path \(/.test(loads))await run('/usr/bin/install_name_tool',['-add_rpath','@executable_path',fontsGenerator]);
+await run('/usr/bin/codesign',['--force','--sign','-','--timestamp=none',fontsGenerator]);
 await run('/usr/bin/xcrun',['swiftc','-O',join(repo,'native/Files.swift'),'-o',join(payload,'onlyoffice-files')],{timeout:120000});
 const code=join(payload,'code');
 for(const name of ['desktop','server','shared','extensions/agent-editor','tools/onlyoffice-mcp'])await cp(join(repo,name),join(code,name),{recursive:true,verbatimSymlinks:true,filter:path=>!path.includes('/.git')});
@@ -36,6 +47,7 @@ await writeFile(join(payload,'payload-hashes.json'),JSON.stringify(await invento
 const scripts=join(work,'scripts');await cp(join(repo,'packaging/macos/desktop/scripts'),scripts,{recursive:true,verbatimSymlinks:true});
 for(const name of ['check-node.sh','preinstall'])await writeFile(join(scripts,name),await renderScript(name));
 await cp(join(payload,'runtime'),join(scripts,'runtime'),{recursive:true,verbatimSymlinks:true});
+await assertPortablePayload([payload,scripts]);
 await run('/usr/bin/tar',['-czf',join(scripts,'payload.tar.gz'),'-C',work,'payload'],{timeout:120000,maxBuffer:65536});
 const pkg=join(out,'ONLYOFFICE-Camada-10.0.0-564-stage6.pkg');
 await run('/usr/bin/pkgbuild',['--nopayload','--identifier','local.onlyoffice.retail.layer','--version','10.0.0.564.6','--scripts',scripts,pkg],{timeout:120000,maxBuffer:65536});
