@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installPaths, classifyApp } from '../desktop/installer.mjs';
+import { inventory } from '../desktop/platform.mjs';
+import { sha256 } from '../scripts/release-manifest.mjs';
 test('installer roots every payload and rollback path under DESTROOT',()=>{
  const p=installPaths('/tmp/fake');
  for(const value of Object.values(p))assert.ok(value.startsWith('/tmp/fake/'));
@@ -53,4 +55,61 @@ for (const action of ['aplicar','restaurar']) test('installer rechecks a late ap
  if(action==='aplicar')assert.equal(state.userActions.at(-1),'rollback');
  state.running=false;
  assert.equal((await f.install({action})).verified,true,'retry succeeds after the app closes');
+});
+
+async function changePayload(f){
+ await writeFile(join(f.payload,'code-marker'),'v2');
+ const hashes={...JSON.parse(await f.read(join(f.payload,'payload-hashes.json'))),'code-marker':await sha256(join(f.payload,'code-marker'))};
+ await writeFile(join(f.payload,'payload-hashes.json'),JSON.stringify(hashes));return hashes;
+}
+test('aplicar replaces a different installed layer without restaurar',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();const backup=await inventory(p.backup);
+ const hashes=await changePayload(f);
+ const result=await f.install();assert.equal(result.verified,true);assert.notEqual(result.idempotent,true);
+ assert.equal(await f.read(join(p.payload,'code-marker')),'v2');assert.deepEqual(JSON.parse(await f.read(p.state)).sourcePayloadFiles,hashes);assert.deepEqual(await inventory(p.backup),backup);
+ for(const path of [p.stage,p.transaction,p.previous,p.previousPayload,p.lock])await assert.rejects(readFile(path),{code:'ENOENT'});
+ assert.equal((await f.install()).idempotent,true);
+});
+
+test('a failed layer replacement rolls back to the installed layer',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();
+ const app=await inventory(p.app),payload=await inventory(p.payload),backup=await inventory(p.backup),state=await readFile(p.state),command=await readFile(p.command);
+ await changePayload(f);
+ f.state.failFonts=true;await assert.rejects(f.install(),/Font generation failed/);
+ assert.deepEqual(await inventory(p.app),app);assert.deepEqual(await inventory(p.payload),payload);assert.deepEqual(await inventory(p.backup),backup);assert.deepEqual(await readFile(p.state),state);assert.deepEqual(await readFile(p.command),command);
+ for(const path of [p.stage,p.transaction,p.previous,p.previousPayload,p.lock])await assert.rejects(readFile(path),{code:'ENOENT'});
+ f.state.failFonts=false;assert.equal((await f.install()).verified,true);assert.equal(await f.read(join(p.payload,'code-marker')),'v2');
+});
+
+test('a missing official backup refuses the replacement before any change',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();const app=await inventory(p.app),payload=await inventory(p.payload),state=await readFile(p.state);
+ await rm(p.backup,{recursive:true});await changePayload(f);
+ await assert.rejects(f.install(),/official backup is missing/);
+ assert.deepEqual(await inventory(p.app),app);assert.deepEqual(await inventory(p.payload),payload);assert.deepEqual(await readFile(p.state),state);await assert.rejects(readFile(p.transaction),{code:'ENOENT'});
+});
+
+for(const [name,bytes]of [['empty file',''],['empty list','{}'],['list as array','[]']])test('an invalid payload list ('+name+') is refused without changes',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();const app=await inventory(p.app),payload=await inventory(p.payload),state=await readFile(p.state);
+ await writeFile(join(f.payload,'payload-hashes.json'),bytes);
+ await assert.rejects(f.install(),/payload-hashes|JSON/);
+ assert.deepEqual(await inventory(p.app),app);assert.deepEqual(await inventory(p.payload),payload);assert.deepEqual(await readFile(p.state),state);await assert.rejects(readFile(p.transaction),{code:'ENOENT'});
+});
+
+test('a backup that fails the official pin reports the real reason',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();await changePayload(f);
+ f.state.backupTeam='OTHER';
+ await assert.rejects(f.install(),/pinned official/);await assert.rejects(readFile(p.transaction),{code:'ENOENT'});
+});
+
+test('a tampered installed layer is still refused',async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p}=f;await f.install();const payload=await inventory(p.payload),state=await readFile(p.state);
+ await writeFile(join(p.app,'layer'),'tampered');
+ await changePayload(f);
+ await assert.rejects(f.install(),/Hash mismatch/);assert.deepEqual(await inventory(p.payload),payload);assert.deepEqual(await readFile(p.state),state);await assert.rejects(readFile(p.transaction),{code:'ENOENT'});
 });
