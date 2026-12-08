@@ -46,11 +46,11 @@ export class BuilderService {
  capabilities(id){this.get(id);return {documentId:id,mode:'builder',editors:[],operations:Object.fromEntries(Object.entries(operations).filter(([name])=>!EDITOR_ONLY.includes(name)))};}
  get(id){const doc=this.documents.get(id);if(!doc)throw failure('NOT_FOUND','Builder document not found.',404);return doc;}
  async helper(...args){return nativeWithHelper(this.config.filesHelper,args);}
- async invoke(input,output,request,epoch,dir){
+ async invoke(input,output,request,epoch,dir,{recalculate=true}={}){
   const packet={request,epoch,deadline:Date.now()+60000};
   const name=nativeEntry(request.type);
   const script=join(dir,'command.docbuilder');
-  await writeFile(script,`builder.SetTmpFolder(${JSON.stringify(dir)});\nbuilder.OpenFile(${JSON.stringify(input)});\nif(typeof TextEncoder==='undefined')window.TextEncoder=function(){this.encode=function(text){var bytes=[];for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);if(c>=0xd800&&c<=0xdbff&&i+1<text.length&&text.charCodeAt(i+1)>=0xdc00&&text.charCodeAt(i+1)<=0xdfff)c=0x10000+((c-0xd800)<<10)+(text.charCodeAt(++i)-0xdc00);else if(c>=0xd800&&c<=0xdfff)c=0xfffd;if(c<128)bytes.push(c);else if(c<2048)bytes.push(192|(c>>6),128|(c&63));else if(c<65536)bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));else bytes.push(240|(c>>18),128|((c>>12)&63),128|((c>>6)&63),128|(c&63));}return new Uint8Array(bytes);};};\nApi.GetDocument().ForceRecalculate();\nAsc.scope={agentRequest:${JSON.stringify(packet)}};\n${await nativeBundle()}\nvar result=window.${name}();\nconsole.log("ONLYOFFICE_RESULT:"+JSON.stringify(result));\n${output?`builder.SaveFile("docx", ${JSON.stringify(output)});\n`:''}builder.CloseFile();\n`,{mode:0o600});
+  await writeFile(script,`builder.SetTmpFolder(${JSON.stringify(dir)});\nbuilder.OpenFile(${JSON.stringify(input)});\nif(typeof TextEncoder==='undefined')window.TextEncoder=function(){this.encode=function(text){var bytes=[];for(var i=0;i<text.length;i++){var c=text.charCodeAt(i);if(c>=0xd800&&c<=0xdbff&&i+1<text.length&&text.charCodeAt(i+1)>=0xdc00&&text.charCodeAt(i+1)<=0xdfff)c=0x10000+((c-0xd800)<<10)+(text.charCodeAt(++i)-0xdc00);else if(c>=0xd800&&c<=0xdfff)c=0xfffd;if(c<128)bytes.push(c);else if(c<2048)bytes.push(192|(c>>6),128|(c&63));else if(c<65536)bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));else bytes.push(240|(c>>18),128|((c>>12)&63),128|((c>>6)&63),128|(c&63));}return new Uint8Array(bytes);};};\n${recalculate?'Api.GetDocument().ForceRecalculate();\n':''}Asc.scope={agentRequest:${JSON.stringify(packet)}};\n${await nativeBundle()}\nvar result=window.${name}();\nconsole.log("ONLYOFFICE_RESULT:"+JSON.stringify(result));\n${output?`builder.SaveFile("docx", ${JSON.stringify(output)});\n`:''}builder.CloseFile();\n`,{mode:0o600});
   const {stdout,stderr}=await run(join(this.config.builder,'docbuilder'),['--work-directory='+this.config.builder,'--fonts-system=false','--fonts-dir='+join(this.config.builder,'fonts'),script],{timeout:70000,maxBuffer:MAX_RESPONSE*2,cwd:dir});
   const encoded=(stdout+'\n'+stderr).split('\n').find(line=>line.startsWith('ONLYOFFICE_RESULT:'));
   if(!encoded)throw failure('BUILDER_FAILED','Builder did not confirm execution.');
@@ -64,7 +64,9 @@ export class BuilderService {
   try {
    await this.assertClosed(path);dir=await mkdtemp(join(this.root,'.onlyoffice-builder-'));
    const input=join(dir,'input.docx'),before=await this.helper('snapshot',path,input);
-   const result=await this.invoke(input,null,request,builderEpoch(before),dir);
+   // Content queries can depend on layout even when their displayed text agrees.
+   const recalculate=request.type!=='styles'&&request.type!=='comments';
+   const result=await this.invoke(input,null,request,builderEpoch(before),dir,{recalculate});
    if(result.execution!=='applied')throw failure(result.error.code,result.error.message);
    return {mode:'builder',...result.data};
   } finally {this.busy.delete(path);if(dir)await rm(dir,{recursive:true,force:true});}
