@@ -26,7 +26,7 @@ export async function installerFixture(t) {
       return {stdout:'',stderr:''};
     }
     if (file === '/usr/bin/plutil') return {stdout: JSON.stringify({CFBundleIdentifier:'asc.onlyoffice.ONLYOFFICE',CFBundleShortVersionString:'10.0.0',CFBundleVersion:'564'}), stderr:''};
-    if (file === '/usr/bin/codesign') return {stdout:'',stderr:'TeamIdentifier=2WH24U26GJ'};
+    if (file === '/usr/bin/codesign') return {stdout:'',stderr:'TeamIdentifier='+(args.at(-1) === p.backup && state.backupTeam || '2WH24U26GJ')};
     if (file === process.execPath || file.endsWith('/runtime/node')) {
       const {action} = JSON.parse(args[1]); state.userActions.push(action);
       return {stdout: JSON.stringify(action === 'prepare' ? {secret:'a'.repeat(64)} : {}), stderr:''};
@@ -57,7 +57,7 @@ export async function installerFixture(t) {
   await mkdir(join(p.app,'Contents'),{recursive:true}); await writeFile(join(p.app,'Contents/Info.plist'),'official');
   await mkdir(join(payload,'runtime'),{recursive:true}); await writeFile(join(payload,'runtime/check-node.sh'),'# fixture\n');
   await mkdir(join(payload,'builder/sdkjs/common'),{recursive:true});
-  await writeFile(join(payload,'payload-hashes.json'),'{}');
+  await writeFile(join(payload,'payload-hashes.json'),JSON.stringify({'runtime/check-node.sh':'faa5b4816800b8cbe1595e5533fe36c53f396c0c26a3a876dd3e4085232348a1'}));
   const {install} = await import(url);
   return {root,p,payload,state,install: options => install({root,payload,...options}),read: path => readFile(path,'utf8')};
 }
