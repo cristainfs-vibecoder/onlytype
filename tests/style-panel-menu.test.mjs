@@ -10,7 +10,7 @@ function nativeHost({ defaults = ['Heading 1'], changed = ['Heading 1'], custom 
     onStyleMenuRestoreAll: () => calls.push(['restoreAll']),
     onStyleMenuDeleteAll: () => calls.push(['deleteAll']) };
   const nativeStyles = { GetStyleIdByName: name => name, Get: name => ({ GetHidden: () => null, GetType: () => /Emphasis|Char/.test(name) ? 4 : 1 }), GetDefaultParagraph: () => 'Normal', Get_Default_ParaList: () => 'List', GetDefaultCharacter: () => 'Default Paragraph Font', GetDefaultFootnoteReference: () => 'Footnote reference', GetDefaultEndnoteReference: () => 'Endnote reference' };
-  const host = { AscWord: { styletype_Paragraph: 1, styletype_Character: 4 }, Asc: { editor: {
+  const host = { AscCommon: { changestype_None:0, changestype_2_ElementsArray_and_Type:1, changestype_Paragraph_Properties:2 }, AscWord: { styletype_Paragraph: 1, styletype_Character: 4 }, Asc: { editor: {
     WordControl: { m_oLogicDocument: { CanEdit: () => true, GetStyles: () => nativeStyles, GetAllParagraphs: options => {
       assert.deepEqual(options, { All: true }); return paragraphs;
     } } },
@@ -78,6 +78,26 @@ test('both reset actions show the occurrence count and are disabled when it is z
   }
 });
 
+test('closing the menu to execute an action leaves occurrence traversal to the reset itself', async () => {
+  const { styleMenuActions } = await import(moduleURL);
+  const { host, calls } = nativeHost();
+  const style = { name: 'Heading 1', type: 'paragraph' };
+  const document = host.Asc.editor.WordControl.m_oLogicDocument;
+  let traversals = 0;
+  document.GetAllParagraphs = () => { traversals++; return []; };
+  document.Document_Is_SelectionLocked = (kind,data) => { void data.Elements; return false; };
+  styleMenuActions(host, style);
+  assert.equal(traversals, 1);
+  const actions = styleMenuActions(host, style, { forExecution: true });
+  actions.find(action => action.id === 'update').run();
+  assert.deepEqual(calls, [['update', style.name]]);
+  assert.equal(traversals, 1);
+  const reset = actions.find(action => action.id === 'resetToStyle');
+  assert.equal(reset.disabled, false);
+  assert.equal(reset.run(), null, 'if occurrences disappeared after opening, the action is a no-op');
+  assert.equal(traversals, 2);
+});
+
 test('clearDirect runs the default mode and resetToStyle runs the all mode', async () => {
   const { styleMenuActions } = await import(moduleURL);
   for (const [id, all] of [['clearDirect', false], ['resetToStyle', true]]) {
@@ -90,7 +110,7 @@ test('clearDirect runs the default mode and resetToStyle runs the all mode', asy
     host.AscCommon = { changestype_None: 0, changestype_2_ElementsArray_and_Type: 1, changestype_Paragraph_Properties: 2 };
     host.AscDFH = { historydescription_Document_ClearFormatting: 3 };
     Object.assign(host.Asc.editor.WordControl.m_oLogicDocument, {
-      Document_Is_SelectionLocked: () => false, StartAction() {}, CancelAction() {},
+      Document_Is_SelectionLocked: (kind,data) => { void data.Elements; return false; }, StartAction() {}, CancelAction() {},
       FinalizeAction: () => true, Recalculate() {}, UpdateInterface() {}
     });
     const action = styleMenuActions(host, { name: 'Emphasis', type: 'character' }).find(action => action.id === id);
