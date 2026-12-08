@@ -1,7 +1,21 @@
 (function() {
   'use strict';
   var config = window.onlyofficeTemplatesConfig;
-  var previews = new Map();
+  var previews = new Map(), previewBytes = 0;
+  function clearPreviews() { previews.clear(); previewBytes = 0; }
+  function cachedPreview(path) {
+    var url = previews.get(path);
+    if (url) { previews.delete(path); previews.set(path, url); }
+    return url;
+  }
+  function cachePreview(path, url) {
+    previewBytes -= previews.get(path)?.length || 0;
+    previews.delete(path); previews.set(path, url); previewBytes += url.length;
+    while (previews.size > 48 || previewBytes > 8 * 1024 * 1024) {
+      var oldest = previews.keys().next().value;
+      previewBytes -= previews.get(oldest).length; previews.delete(oldest);
+    }
+  }
 
   function checkTemplate(path) {
     if (typeof path !== 'string' || path[0] !== '/' || path.includes('\0') || !/\.dotx$/i.test(path)) throw Error('Invalid template');
@@ -67,14 +81,14 @@
     root.append(header, breadcrumbs, status, grid, busy);
     var directory = '', name = '', controller, disposed = false;
 
-    function refresh() { previews.clear(); navigate(directory); }
+    function refresh() { clearPreviews(); navigate(directory); }
     async function chooseFolder() {
       chooseButton.disabled = true;
       try {
         var value = JSON.parse(await window.AscDesktopEditor.advancedTemplateChooseFolder(config.token));
         if (disposed) return;
         if (value.error) throw Error(value.error);
-        if (value.root) { previews.clear(); navigate(''); }
+        if (value.root) { clearPreviews(); navigate(''); }
       } catch (error) {
         if (!disposed) status.textContent = error.message || String(error);
       } finally { if (!disposed) chooseButton.disabled = false; }
@@ -124,27 +138,53 @@
       }
       return frame;
     }
-    async function loadPreviews(templates, frames, signal) {
-      for (var i = 0; i < templates.length; i++) {
-        if (signal.aborted) return;
-        var path = templates[i].path, url;
-        if (previews.has(path)) url = previews.get(path);
-        else {
-          try {
-            var value = JSON.parse(await window.AscDesktopEditor.advancedTemplatePreview(config.token, path));
-            url = !value.error && typeof value.url === 'string' && value.url.startsWith('data:image/jpeg;base64,') ? value.url : null;
-          } catch (_) { url = null; }
-          if (signal.aborted) return;
-          if (url) previews.set(path, url);
-        }
-        if (url) {
-          var image = element('img');
-          image.alt = '';
-          image.src = url;
-          image.addEventListener('error', function(event) { event.target.remove(); });
-          frames[i].append(image);
-        }
+    function loadPreviews(templates, frames, signal) {
+      var items = new Map(frames.map(function(frame, index) { return [frame, templates[index]]; }));
+      var visible = new Set(), queue = new Map(), images = new Map(), loading = false, loadingFrame;
+      async function drain() {
+        if (loading) return;
+        loading = true;
+        try {
+          while (!signal.aborted && queue.size) {
+            var entry = queue.entries().next().value, frame = entry[0], path = entry[1].path;
+            queue.delete(frame);
+            if (!visible.has(frame)) continue;
+            loadingFrame = frame;
+            var url = cachedPreview(path);
+            if (!url) {
+              try {
+                var value = JSON.parse(await window.AscDesktopEditor.advancedTemplatePreview(config.token, path));
+                url = !value.error && typeof value.url === 'string' && value.url.startsWith('data:image/jpeg;base64,') ? value.url : null;
+              } catch (_) { url = null; }
+              if (signal.aborted) return;
+              if (url) cachePreview(path, url);
+            }
+            if (url && visible.has(frame)) {
+              var image = element('img');
+              image.alt = ''; image.src = url;
+              image.addEventListener('error', function(event) { event.target.remove(); });
+              images.set(frame, image); frame.append(image);
+            }
+            loadingFrame = null;
+          }
+        } finally { loading = false; loadingFrame = null; }
       }
+      var observer = new IntersectionObserver(function(entries) {
+        if (signal.aborted) return;
+        entries.forEach(function(entry) {
+          var frame = entry.target;
+          if (entry.isIntersecting) {
+            visible.add(frame);
+            if (!images.has(frame) && frame !== loadingFrame) queue.set(frame, items.get(frame));
+          } else {
+            visible.delete(frame); queue.delete(frame);
+            images.get(frame)?.remove(); images.delete(frame);
+          }
+        });
+        void drain();
+      }, { root: grid, rootMargin: '240px 0px' });
+      signal.addEventListener('abort', function() { observer.disconnect(); queue.clear(); visible.clear(); images.clear(); }, { once: true });
+      frames.forEach(function(frame) { observer.observe(frame); });
     }
     async function navigate(next) {
       if (controller) controller.abort();
@@ -160,7 +200,7 @@
         catalog.folders.forEach(function(folder) { card(folder, true); });
         var frames = catalog.templates.map(function(template) { return card(template, false); });
         status.textContent = catalog.folders.length || catalog.templates.length ? '' : 'Nenhum modelo nesta pasta.';
-        await loadPreviews(catalog.templates, frames, current.signal);
+        loadPreviews(catalog.templates, frames, current.signal);
       } catch (_) {
         if (!current.signal.aborted) status.textContent = 'Não foi possível ler os modelos. Confira o acesso à pasta e tente atualizar.';
       }
