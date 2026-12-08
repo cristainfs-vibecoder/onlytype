@@ -6,6 +6,11 @@
     var defaults = Object.freeze({ enabled: false, horizontal: 9, vertical: 9,
         useMargins: true, originX: 0, originY: 0, showVertical: true, showHorizontal: true, verticalEvery: 1, horizontalEvery: 1 });
 
+    function readPreferences() {
+        try { return validate(Object.assign({}, defaults, JSON.parse(window.localStorage.getItem(storageKey) || '{}'))); }
+        catch (_) { return Object.assign({}, defaults); }
+    }
+
     function validate(value) {
         var result = {};
         Object.keys(defaults).forEach(function (key) {
@@ -67,7 +72,7 @@
         context.restore();
     }
 
-    function connect(api) {
+    function connect(api, onVisibilityChange) {
         var maintained = !!api.WordControl;
         var control = maintained ? api.WordControl : api.wa;
         var drawing = control && (maintained ? control.m_oDrawingDocument : control.Fc);
@@ -82,15 +87,13 @@
                 ? { Cw: page.width_mm, mz: page.height_mm, tbf: page.margin_left, vbf: page.margin_top, ubf: page.margin_right, sbf: page.margin_bottom }
                 : { Cw: page.Cw, mz: page.mz, tbf: page.tbf, vbf: page.vbf, ubf: page.ubf, sbf: page.sbf };
         }
-        var prefs = Object.assign({}, defaults);
-        try { prefs = validate(Object.assign({}, defaults, JSON.parse(window.localStorage.getItem(storageKey) || '{}'))); }
-        catch (_) { /* Invalid or unavailable browser storage must not affect the editor. */ }
-        var documentGrid = readDocument(), options;
+        var prefs = readPreferences();
+        var documentGrid = readDocument(), options, gridRevision = 0;
         function readDocument() {
             return typeof api.asc_getDrawingGrid === 'function' ? api.asc_getDrawingGrid() : null;
         }
         function updateOptions() {
-            var value = documentGrid || {};
+            var previous = options, value = documentGrid || {};
             options = Object.assign({}, prefs);
             [['hSpacing', 'horizontal'], ['vSpacing', 'vertical']].forEach(function (pair) {
                 var spacing = value[pair[0]];
@@ -103,10 +106,16 @@
                 options[pair[2]] = every !== 0;
                 if (every) options[pair[1]] = every;
             });
+            if (onVisibilityChange && previous && previous.enabled !== options.enabled) onVisibilityChange(options.enabled);
         }
         function documentValues(value) {
             return { hSpacing: Math.round(value.horizontal * 20), vSpacing: Math.round(value.vertical * 20),
                 hEvery: value.showVertical ? value.verticalEvery : 0, vEvery: value.showHorizontal ? value.horizontalEvery : 0 };
+        }
+        function setPreferences(values, expected) {
+            Object.keys(values).forEach(function (key) {
+                if (!expected || expected[key] === prefs[key]) prefs[key] = values[key];
+            });
         }
         updateOptions();
         function screenPainter(context, x, y, width, height, owner) {
@@ -116,39 +125,59 @@
             }
             return result;
         }
-        function paint() {
+        function updatePainter() {
             prototype[painter] = options.enabled ? screenPainter : original;
-            control[repaint]();
         }
-        function onDrawingGridChange() {
+        function onDrawingGridChange(localPreferences, previousPreferences) {
+            gridRevision++;
             documentGrid = readDocument();
+            // Undo/redo should not erase a later choice made only in the view.
+            if (localPreferences) setPreferences(localPreferences, previousPreferences);
             updateOptions();
-            paint();
+            // The SDK emits this synchronously before repainting the native grid.
+            updatePainter();
         }
         if (typeof api.asc_registerCallback === 'function') api.asc_registerCallback('asc_onDrawingGridChange', onDrawingGridChange);
-        paint();
+        if (options.enabled) {
+            updatePainter();
+            control[repaint]();
+        }
         return {
             getOptions: function () { return Object.assign({}, options); },
             getPage: function () {
                 return geometry(maintained ? drawing.m_arrPages[0] : drawing.cl[0]);
             },
             apply: function (value) {
+                var before = options, nativePaint = false;
                 var input = validate(value), previous = documentValues(options), next = documentValues(input), current = documentGrid || {};
                 // Only fields the user changed become local defaults; values shown from the document stay in it.
-                prefs = Object.assign({}, prefs);
-                Object.keys(input).forEach(function (key) { if (input[key] !== options[key]) prefs[key] = input[key]; });
+                var previousPrefs = {}, nextPrefs = {};
+                Object.keys(input).forEach(function (key) {
+                    if (input[key] === before[key]) return;
+                    previousPrefs[key] = prefs[key];
+                    nextPrefs[key] = input[key];
+                });
+                setPreferences(nextPrefs);
+                if (Object.keys(nextPrefs).length) {
+                    // Only Apply updates defaults shared by future editors. History is local to this one.
+                    try { window.localStorage.setItem(storageKey, JSON.stringify(Object.assign(readPreferences(), nextPrefs))); }
+                    catch (_) { /* The current editor can still use the settings. */ }
+                }
                 if (typeof api.asc_setDrawingGrid === 'function' &&
                     Object.keys(next).some(function (key) { return next[key] !== previous[key]; })) {
                     // Phase 1 never creates or edits origins; preserve values already transported by the converter.
                     ['hOrigin', 'vOrigin'].forEach(function (key) { if (current[key] !== undefined) next[key] = current[key]; });
-                    api.asc_setDrawingGrid(next);
+                    var revision = gridRevision;
+                    api.asc_setDrawingGrid(next, [previousPrefs, nextPrefs]);
                     documentGrid = readDocument();
                     // A read-only or locked document refuses the change: show it on screen only.
                     if (Object.keys(next).some(function (key) { return !documentGrid || documentGrid[key] !== next[key]; })) documentGrid = next;
+                    else nativePaint = gridRevision !== revision;
                 }
-                try { window.localStorage.setItem(storageKey, JSON.stringify(prefs)); } catch (_) {}
                 updateOptions();
-                paint();
+                updatePainter();
+                if (!nativePaint && (before.enabled !== options.enabled ||
+                    (options.enabled && Object.keys(options).some(function (key) { return before[key] !== options[key]; })))) control[repaint]();
             },
             destroy: function () {
                 if (typeof api.asc_unregisterCallback === 'function') api.asc_unregisterCallback('asc_onDrawingGridChange', onDrawingGridChange);
@@ -157,14 +186,10 @@
         };
     }
 
-    function openSettings(connection, checkbox) {
-        window.OnlyofficeLocalGridDialog.open(connection, checkbox);
-    }
-
     function install(controller) {
         if (controller.localDocumentGrid || !controller.view || !controller.api) return;
         try {
-            var connection = connect(controller.api);
+            var connection = connect(controller.api, function (enabled) { checkbox.setValue(enabled, true); });
             var group = $('<div class="group small local-document-grid"><div class="elset"><span class="btn-slot text local-grid-toggle"></span></div>' +
                 '<div class="elset"><span class="btn-slot text local-grid-settings"></span></div></div>');
             controller.view.$el.find('.separator-rulers').before('<div class="separator long local-grid-separator"></div>', group);
@@ -174,7 +199,7 @@
             checkbox.on('change', function (_, state) {
                 connection.apply(Object.assign(connection.getOptions(), { enabled: state === 'checked' }));
             });
-            settings.on('click', function () { openSettings(connection, checkbox); });
+            settings.on('click', function () { window.OnlyofficeLocalGridDialog.open(connection); });
             controller.localDocumentGrid = connection;
         } catch (error) { console.warn(error.message); }
     }

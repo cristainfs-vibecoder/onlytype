@@ -36,7 +36,7 @@ diff --git a/word/Editor/Document.js b/word/Editor/Document.js
  	this.Settings.setAutoHyphenation(isAuto);
 +	this.FinalizeAction();
 +};
-+CDocument.prototype.setDrawingGrid = function(value)
++CDocument.prototype.setDrawingGrid = function(value, localPreferences)
 +{
 +	let current = this.Settings.drawingGrid || {};
 +	let next = value || {};
@@ -45,7 +45,7 @@ diff --git a/word/Editor/Document.js b/word/Editor/Document.js
 +	if (this.IsSelectionLocked(AscCommon.changestype_Document_SectPr))
 +		return;
 +	this.StartAction(AscDFH.historydescription_Document_SetDrawingGrid, null, AscWord.ACTION_FLAGS.UPDATE_UNDO_REDO);
-+	this.Settings.setDrawingGrid(value);
++	this.Settings.setDrawingGrid(value, localPreferences);
  	this.FinalizeAction();
  };
  CDocument.prototype.setConsecutiveHyphenLimit = function(limit)
@@ -60,25 +60,42 @@ diff --git a/word/Editor/DocumentChanges.js b/word/Editor/DocumentChanges.js
  AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_AutoHyphenation]        = CChangesDocumentSettingsAutoHyphenation;
  AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_ConsecutiveHyphenLimit] = CChangesDocumentSettingsConsecutiveHyphenLimit;
  AscDFH.changesFactory[AscDFH.historyitem_Document_Settings_DoNotHyphenateCaps]     = CChangesDocumentSettingsDoNotHyphenateCaps;
-@@ -1067,6 +1068,57 @@
+@@ -1067,6 +1068,74 @@
  
  /**
   * @constructor
 + * @extends {AscDFH.CChangesBaseProperty}
 + */
-+function CChangesDocumentSettingsDrawingGrid(Class, Old, New, Color)
++function CChangesDocumentSettingsDrawingGrid(Class, Old, New, Color, localPreferences)
 +{
 +	AscDFH.CChangesBaseProperty.call(this, Class, Old, New, Color);
++	// View preferences belong to this local history point, never to the file or coediting payload.
++	this.LocalPreferences = localPreferences;
 +}
 +CChangesDocumentSettingsDrawingGrid.prototype = Object.create(AscDFH.CChangesBaseProperty.prototype);
 +CChangesDocumentSettingsDrawingGrid.prototype.constructor = CChangesDocumentSettingsDrawingGrid;
 +CChangesDocumentSettingsDrawingGrid.prototype.Type = AscDFH.historyitem_Document_Settings_DrawingGrid;
-+CChangesDocumentSettingsDrawingGrid.prototype.private_SetValue = function(value)
++CChangesDocumentSettingsDrawingGrid.prototype.Undo = function()
++{
++	let local = this.LocalPreferences;
++	this.private_SetValue(this.Old, local && local[0], local && local[1]);
++};
++CChangesDocumentSettingsDrawingGrid.prototype.Redo = function()
++{
++	let local = this.LocalPreferences;
++	this.private_SetValue(this.New, local && local[1], local && local[0]);
++};
++CChangesDocumentSettingsDrawingGrid.prototype.CreateReverseChange = function()
++{
++	let local = this.LocalPreferences;
++	return new CChangesDocumentSettingsDrawingGrid(this.Class, this.New, this.Old, this.Color, local && [local[1], local[0]]);
++};
++CChangesDocumentSettingsDrawingGrid.prototype.private_SetValue = function(value, localPreferences, previousPreferences)
 +{
 +	this.Class.Settings.drawingGrid = value ? Object.assign({}, value) : undefined;
 +	let editor = this.Class.GetApi();
 +	if (editor)
-+		editor.sendEvent("asc_onDrawingGridChange");
++		editor.sendEvent("asc_onDrawingGridChange", localPreferences, previousPreferences);
 +	this.Class.Redraw();
 +};
 +CChangesDocumentSettingsDrawingGrid.prototype.IsNeedRecalculate = function()
@@ -134,7 +151,7 @@ diff --git a/word/Editor/DocumentSettings.js b/word/Editor/DocumentSettings.js
  	{
  		return this.CompatibilityMode;
 +	};
-+	DocumentSettings.prototype.setDrawingGrid = function(value)
++	DocumentSettings.prototype.setDrawingGrid = function(value, localPreferences)
 +	{
 +		let next = {};
 +		AscWord.DRAWING_GRID_KEYS.forEach(function(key)
@@ -142,7 +159,7 @@ diff --git a/word/Editor/DocumentSettings.js b/word/Editor/DocumentSettings.js
 +			if (value && undefined !== value[key])
 +				next[key] = value[key];
 +		});
-+		AscCommon.AddAndExecuteChange(new CChangesDocumentSettingsDrawingGrid(this.LogicDocument, this.drawingGrid, Object.keys(next).length ? next : undefined));
++		AscCommon.AddAndExecuteChange(new CChangesDocumentSettingsDrawingGrid(this.LogicDocument, this.drawingGrid, Object.keys(next).length ? next : undefined, false, localPreferences));
  	};
  	DocumentSettings.prototype.isAutoHyphenation = function()
  	{
@@ -222,12 +239,12 @@ diff --git a/word/api.js b/word/api.js
 +		});
 +		return result;
 +	};
-+	asc_docs_api.prototype.asc_setDrawingGrid = function(value)
++	asc_docs_api.prototype.asc_setDrawingGrid = function(value, localPreferences)
 +	{
 +		let logicDocument = this.private_GetLogicDocument();
 +		if (!logicDocument || this.isViewMode || !this.canEdit())
 +			return;
-+		logicDocument.setDrawingGrid(value);
++		logicDocument.setDrawingGrid(value, localPreferences);
 +	};
 +
  	// auto-hyphenation

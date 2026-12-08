@@ -10,9 +10,8 @@ test('the grid accepts the exact approved typographic SDK pair', async () => {
   assert.equal(manifest.sdk['sdk-all.js'] === hashes.sdkDrawingGrid ? hashes.sdkMinDrawingGrid : hashes.sdkMinStyleHyphenation, manifest.sdk['sdk-all-min.js']);
 });
 
-async function fixture(stored) {
+async function fixture(stored, saved = new Map()) {
   const source = await readFile(new URL('../extensions/grid/grid.js', import.meta.url), 'utf8').catch(error => error.code === 'ENOENT' ? '' : Promise.reject(error));
-  const saved = new Map();
   if (stored) saved.set('onlyoffice-local-document-grid-v1', JSON.stringify(stored));
   const window = { localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) } };
   runInNewContext(source, { window, console });
@@ -20,8 +19,8 @@ async function fixture(stored) {
   return { grid: window.OnlyofficeLocalGrid, saved };
 }
 
-async function documentFixture(value, stored = {}, mode = {}) {
-  const { grid, saved } = await fixture(stored);
+async function documentFixture(value, stored, mode = {}, shared) {
+  const { grid, saved } = await fixture(stored, shared);
   class Page { Draw() {} }
   const page = Object.assign(new Page(), { width_mm: 100, height_mm: 100, margin_left: 0, margin_top: 0, margin_right: 100, margin_bottom: 100 });
   const screen = canvas();
@@ -30,17 +29,41 @@ async function documentFixture(value, stored = {}, mode = {}) {
   const api = { ...mode, asc_getDrawingGrid() { reads++; return value; },
     asc_registerCallback(name, callback) { listeners.set(name, callback); },
     asc_unregisterCallback(name, callback) { if (listeners.get(name) === callback) listeners.delete(name); },
-    asc_setDrawingGrid(next) {
+    asc_setDrawingGrid(next, view) {
       calls.push(next);
       if (this.isViewMode || (this.canEdit && !this.canEdit())) return;
+      const previous = value;
       writes.push(JSON.parse(JSON.stringify(next))); value = next;
-      listeners.get('asc_onDrawingGridChange')?.();
+      this.undoGrid = () => this.changeGrid(previous, view?.[0], view?.[1]);
+      this.redoGrid = () => this.changeGrid(next, view?.[1], view?.[0]);
+      this.changeGrid(next, view?.[1], view?.[0]);
+    },
+    changeGrid(next, preferences, expected) {
+      value = next;
+      listeners.get('asc_onDrawingGridChange')?.(preferences, expected);
+      this.WordControl.OnRePaintAttack();
     },
     WordControl: { m_oDrawingDocument: { m_arrPages: [page] }, OnRePaintAttack() { repaints++; page.Draw(screen, 0, 0, 100, 100, api); } } };
-  const connection = grid.connect(api);
-  return { connection, saved, writes, calls, screen, api, listeners, reads: () => reads, repaints: () => repaints,
-    setDocument(next) { value = next; listeners.get('asc_onDrawingGridChange')?.(); } };
+  const visibility = [];
+  const connection = grid.connect(api, enabled => visibility.push(enabled));
+  return { connection, saved, writes, calls, screen, api, listeners, visibility, reads: () => reads, repaints: () => repaints,
+    setDocument(next) { value = next; listeners.get('asc_onDrawingGridChange')?.(); api.WordControl.OnRePaintAttack(); } };
 }
+
+test('disabled and unchanged grid settings do not repaint, and a native edit paints once', async () => {
+  const { connection, repaints } = await documentFixture({ hSpacing: 240 });
+  assert.equal(repaints(), 0);
+  connection.apply(connection.getOptions());
+  assert.equal(repaints(), 0);
+  connection.apply({ ...connection.getOptions(), enabled: true });
+  assert.equal(repaints(), 1);
+  connection.apply({ ...connection.getOptions(), horizontal: 18 });
+  assert.equal(repaints(), 2);
+  connection.apply(connection.getOptions());
+  assert.equal(repaints(), 2);
+  connection.apply({ ...connection.getOptions(), enabled: false });
+  assert.equal(repaints(), 3);
+});
 
 test('document grid overrides local defaults with twips, Word direction inversion and zero visibility', async () => {
   const { connection, writes } = await documentFixture({ hSpacing: 240, vSpacing: 360, hEvery: 0, vEvery: 127 }, { enabled: true, horizontal: 20, verticalEvery: 3 });
@@ -117,7 +140,7 @@ test('toggling lines on a document grid does not turn document values into local
   assert.equal(connection.getOptions().horizontal, 9);
 });
 
-test('native change events overlay document fields and use latest local preferences when grid is removed', async () => {
+test('remote grid changes overlay document fields and use local preferences when grid is removed', async () => {
   const { connection, setDocument, screen, saved } = await documentFixture(null, { enabled: true, horizontal: 72, vertical: 72 });
   connection.apply({ ...connection.getOptions(), horizontal: 36 });
   screen.lines.length = 0;
@@ -130,11 +153,56 @@ test('native change events overlay document fields and use latest local preferen
   assert.equal(JSON.parse([...saved.values()][0]).horizontal, 36);
 });
 
-test('undo while lines are disabled uses latest preferences on dialog open', async () => {
-  const { connection, setDocument } = await documentFixture(null, { horizontal: 72 });
-  connection.apply({ ...connection.getOptions(), horizontal: 36 });
-  setDocument(null);
-  assert.equal(connection.getOptions().horizontal, 36);
+test('one native undo and redo restore the previous and applied view and document grid', async () => {
+  for (const initial of [null, { hSpacing: 360 }]) {
+    const { connection, api, screen, repaints, writes, visibility } = await documentFixture(initial);
+    const before = connection.getOptions();
+    connection.apply({ ...before, enabled: true, horizontal: 27, useMargins: false, originX: 18 });
+    assert.equal(writes.length, 1);
+    assert.equal(repaints(), 1);
+    assert.ok(screen.lines.length > 0);
+
+    screen.lines.length = 0;
+    api.undoGrid();
+    assert.deepEqual(connection.getOptions(), before);
+    assert.equal(screen.lines.length, 0);
+    assert.equal(repaints(), 2);
+
+    api.redoGrid();
+    assert.deepEqual({ ...connection.getOptions() }, { ...before, enabled: true, horizontal: 27, useMargins: false, originX: 18 });
+    assert.ok(screen.lines.length > 0);
+    assert.equal(repaints(), 3);
+    assert.equal(writes.length, 1);
+    assert.deepEqual(visibility, [true, false, true]);
+  }
+});
+
+test('native history does not overwrite an intervening visual-only grid preference', async () => {
+  const { connection, api, writes } = await documentFixture(null);
+  connection.apply({ ...connection.getOptions(), enabled: true, horizontal: 18, originX: 20 });
+  connection.apply({ ...connection.getOptions(), originX: 30 });
+  api.undoGrid();
+  assert.equal(connection.getOptions().horizontal, 9);
+  assert.equal(connection.getOptions().originX, 30);
+  api.redoGrid();
+  assert.equal(connection.getOptions().horizontal, 18);
+  assert.equal(connection.getOptions().originX, 30);
+  assert.equal(writes.length, 1);
+});
+
+test('native grid history is local to its document and preserves another editor’s defaults', async () => {
+  const first = await documentFixture(null);
+  first.connection.apply({ ...first.connection.getOptions(), enabled: true, horizontal: 18, originX: 20 });
+  const second = await documentFixture(null, undefined, {}, first.saved);
+  second.connection.apply({ ...second.connection.getOptions(), originX: 30 });
+  first.api.undoGrid();
+  assert.equal(first.connection.getOptions().originX, 0);
+  assert.equal(second.connection.getOptions().originX, 30);
+  assert.equal(JSON.parse([...first.saved.values()][0]).originX, 30);
+  first.connection.apply({ ...first.connection.getOptions(), originY: 40 });
+  const reopened = await documentFixture(null, undefined, {}, first.saved);
+  assert.equal(reopened.connection.getOptions().originX, 30);
+  assert.equal(reopened.connection.getOptions().originY, 40);
 });
 
 function canvas(id = 'id_viewer') {

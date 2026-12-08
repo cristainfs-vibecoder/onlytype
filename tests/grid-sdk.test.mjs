@@ -36,7 +36,7 @@ function fixture() {
   api.private_GetLogicDocument = () => doc;
   api.canEdit = () => true;
   const events = [];
-  api.sendEvent = name => events.push({ name, value: api.asc_getDrawingGrid() });
+  api.sendEvent = (name, preferences, expected) => events.push({ name, value: api.asc_getDrawingGrid(), preferences, expected });
   doc.Api = api;
   return { c, doc, api, undo, events };
 }
@@ -132,6 +132,36 @@ test('grid API refuses view, restriction and locked settings without history or 
     assert.equal(undo.length, 0);
     assert.equal(doc.repaints, 0);
   }
+});
+
+test('grid view preferences follow local native history without entering coediting changes', () => {
+  const { c, api, events, doc, undo } = fixture();
+  const before = { enabled: false, horizontal: 9 }, after = { enabled: true, horizontal: 18 };
+  api.asc_setDrawingGrid({ hSpacing: 360 }, [before, after]);
+  assert.equal(doc.points, 1);
+  assert.deepEqual(events.at(-1).preferences, after);
+
+  const change = undo[0];
+  change.Undo();
+  assert.equal(events.at(-1).value, null);
+  assert.deepEqual(events.at(-1).preferences, before);
+  assert.deepEqual(events.at(-1).expected, after);
+  change.Redo();
+  assert.equal(events.at(-1).value.hSpacing, 360);
+  assert.deepEqual(events.at(-1).preferences, after);
+  assert.deepEqual(events.at(-1).expected, before);
+  change.CreateReverseChange().Redo();
+  assert.equal(events.at(-1).value, null);
+  assert.deepEqual(events.at(-1).preferences, before);
+
+  const data = [];
+  change.WriteToBinary({ WriteBool: value => data.push(value), WriteLong: value => data.push(value) });
+  const received = new c.AscDFH.changesFactory[change.Type](doc);
+  received.ReadFromBinary({ GetBool: () => data.shift(), GetLong: () => data.shift() });
+  received.Load();
+  assert.equal(events.at(-1).value.hSpacing, 360);
+  assert.equal(events.at(-1).preferences, undefined);
+  assert.deepEqual(data, []);
 });
 
 
