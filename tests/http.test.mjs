@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -29,7 +31,7 @@ test('JSON requests reject null, arrays and primitive values before operating on
   assert.equal(app.store.sessions.size, 0);
 });
 
-test('Finder reveal uses the connected original, requires authentication and does not save or edit it', async context => {
+test('Finder reveal uses the connected original, requires authentication and does not save or edit it', { skip }, async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-reveal-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   const original = await docx(root, 'original.docx', 'Preservado');
@@ -55,7 +57,7 @@ test('Finder reveal uses the connected original, requires authentication and doe
   assert.equal((await fetch(`${app.origin}/api/documents/missing/reveal`, { method: 'POST', headers })).status, 404);
 });
 
-test('the download route saves the native PDF beside the original without replacing existing files', async t => {
+test('the download route saves the native PDF beside the original without replacing existing files', { skip }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-export-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const original = await docx(root, 'original.docx', 'Documento fictício');
@@ -98,7 +100,7 @@ test('the download route saves the native PDF beside the original without replac
   assert.equal(requests, 2);
 });
 
-test('HTTP integration authenticates callbacks and saves bytes in the chosen original', async context => {
+test('HTTP integration authenticates callbacks and saves bytes in the chosen original', { skip }, async context => {
   assert.equal(typeof createApp, 'function', 'O serviço HTTP precisa existir');
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-http-'));
   context.after(() => rm(root, { recursive: true, force: true }));
@@ -174,7 +176,7 @@ test('HTTP integration authenticates callbacks and saves bytes in the chosen ori
   assert.equal(resumed.status, 200, 'A recuperação deve continuar acessível quando o original externo não pode ser aberto');
 });
 
-test('opening and resuming await font sync without modifying the original document', async context => {
+test('opening and resuming await font sync without modifying the original document', { skip }, async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-font-http-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   const original = await docx(root, 'original.docx', 'Sem alteração');

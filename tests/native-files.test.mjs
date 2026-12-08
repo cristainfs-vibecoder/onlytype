@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -48,7 +50,7 @@ test('native font discovery accepts a large catalog in one helper invocation', a
   assert.equal(catalog.paths[23999], '/Library/Fonts/Diagnostic collection/Typeface 23999 Regular.otf');
 });
 
-test('Finder reveal rejects missing originals and malformed arguments without opening Finder', async context => {
+test('Finder reveal rejects missing originals and malformed arguments without opening Finder', { skip }, async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-reveal-native-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   await assert.rejects(native('reveal', join(root, 'missing.docx')), { error: 'NOT_FOUND' });
@@ -76,7 +78,7 @@ async function fixture(context) {
   return { root, original, snapshot, candidate };
 }
 
-test('the complete Mac font catalog is one coherent snapshot compatible with pagination', async () => {
+test('the complete Mac font catalog is one coherent snapshot compatible with pagination', { skip }, async () => {
   const catalog = await native('font-catalog');
   const first = await native('fonts', '0', '10');
   assert.equal(catalog.paths.length, first.total);
@@ -86,7 +88,7 @@ test('the complete Mac font catalog is one coherent snapshot compatible with pag
   assert.equal(new Set(catalog.paths).size, catalog.paths.length);
 });
 
-test('the active Mac font catalog is paginated and contains installed Equity fonts', async () => {
+test('the active Mac font catalog is paginated and contains installed Equity fonts', { skip }, async () => {
   const first = await native('fonts', '0', '10');
   assert.ok(first.total > 10);
   assert.equal(first.paths.length, 10);
@@ -103,7 +105,7 @@ test('the active Mac font catalog is paginated and contains installed Equity fon
   assert.ok(all.every(path => path.startsWith('/')));
 });
 
-test('snapshot reads the chosen file without changing the original', async context => {
+test('snapshot reads the chosen file without changing the original', { skip }, async context => {
   const files = await fixture(context);
   const metadata = await native('snapshot', files.original, files.snapshot);
   assert.equal(await readFile(files.snapshot, 'utf8'), 'original');
@@ -112,7 +114,7 @@ test('snapshot reads the chosen file without changing the original', async conte
   assert.ok(metadata.identity);
 });
 
-test('replace writes the same original and preserves its file permissions', async context => {
+test('replace writes the same original and preserves its file permissions', { skip }, async context => {
   const files = await fixture(context);
   await chmod(files.original, 0o640);
   const opened = await native('snapshot', files.original, files.snapshot);
@@ -122,7 +124,7 @@ test('replace writes the same original and preserves its file permissions', asyn
   assert.equal((await stat(files.original)).mode & 0o777, 0o640);
 });
 
-test('external modification blocks overwrite and retains both documents', async context => {
+test('external modification blocks overwrite and retains both documents', { skip }, async context => {
   const files = await fixture(context);
   const opened = await native('snapshot', files.original, files.snapshot);
   await writeFile(files.original, 'edição externa');
@@ -131,7 +133,7 @@ test('external modification blocks overwrite and retains both documents', async 
   assert.equal(await readFile(files.candidate, 'utf8'), 'alterado');
 });
 
-test('a deleted original is never silently recreated', async context => {
+test('a deleted original is never silently recreated', { skip }, async context => {
   const files = await fixture(context);
   const opened = await native('snapshot', files.original, files.snapshot);
   await rm(files.original);
@@ -139,7 +141,7 @@ test('a deleted original is never silently recreated', async context => {
   await assert.rejects(stat(files.original), { code: 'ENOENT' });
 });
 
-test('another file replacing the original is a conflict even with identical bytes', async context => {
+test('another file replacing the original is a conflict even with identical bytes', { skip }, async context => {
   const files = await fixture(context);
   const opened = await native('snapshot', files.original, files.snapshot);
   const other = join(files.root, 'other.docx');
@@ -148,7 +150,7 @@ test('another file replacing the original is a conflict even with identical byte
   await assert.rejects(native('replace', files.original, files.candidate, opened.hash, opened.identity), { error: 'CONFLICT' });
 });
 
-test('a symlink substituted after opening cannot redirect a save', async context => {
+test('a symlink substituted after opening cannot redirect a save', { skip }, async context => {
   const files = await fixture(context);
   const opened = await native('snapshot', files.original, files.snapshot);
   const other = join(files.root, 'other.docx');
@@ -159,7 +161,7 @@ test('a symlink substituted after opening cannot redirect a save', async context
   assert.equal(await readFile(other, 'utf8'), 'original');
 });
 
-test('a read-only original is preserved and the candidate is retained', async context => {
+test('a read-only original is preserved and the candidate is retained', { skip }, async context => {
   const files = await fixture(context);
   const opened = await native('snapshot', files.original, files.snapshot);
   await chmod(files.original, 0o400);
@@ -168,13 +170,13 @@ test('a read-only original is preserved and the candidate is retained', async co
   assert.equal(await readFile(files.candidate, 'utf8'), 'alterado');
 });
 
-test('oversize files are rejected before being loaded into memory', async context => {
+test('oversize files are rejected before being loaded into memory', { skip }, async context => {
   const files = await fixture(context);
   await truncate(files.original, 104857601);
   await assert.rejects(native('snapshot', files.original, files.snapshot), { error: 'TOO_LARGE' });
 });
 
-test('recovery copy creates a new file and refuses to replace an existing destination', async context => {
+test('recovery copy creates a new file and refuses to replace an existing destination', { skip }, async context => {
   const files = await fixture(context);
   const copy = join(files.root, 'Recuperação.docx');
   await native('copy', copy, files.candidate);
@@ -183,7 +185,7 @@ test('recovery copy creates a new file and refuses to replace an existing destin
   assert.equal(await readFile(files.original, 'utf8'), 'original');
 });
 
-test('an external edit during replacement preparation is detected before committing', { timeout: 30000 }, async context => {
+test('an external edit during replacement preparation is detected before committing', { skip, timeout: 30000 }, async context => {
   const files = await fixture(context);
   await writeFile(files.candidate, Buffer.alloc(99 * 1024 * 1024, 65));
   let observed = false;

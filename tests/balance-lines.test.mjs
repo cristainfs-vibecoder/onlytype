@@ -1,3 +1,12 @@
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Serialize2.js',
+  'validation/sources/sdkjs/word/fromToJSON.js',
+  'validation/sources/sdkjs/word/Editor/Run.js',
+  'validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js');
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -119,6 +128,30 @@ test('balance ignores hyphen opportunities and agrees with exhaustive fixed-coun
   }
 });
 
+test('custom.xml style profile restores valid on/off values, preserves inheritance and rejects invalid values', () => {
+  const properties = new Map(), styles = {};
+  for (const [id, value] of [['Heading', encodeBalanceLines(on)], ['Off', encodeBalanceLines(balanceLinesDefaults)], ['Inherited', undefined], ['Invalid', 110206]])
+    styles[id] = { ParaPr: { BalanceLines: value }, Get_Type: () => 1, Get_Id: () => id };
+  let depth = 0;
+  context.AscCommon.History = { TurnOff() { depth++; }, TurnOn() { depth--; } };
+  context.AscCommon.c_oVariantTypes = { vtLpwstr: 31 };
+  const manager = { Style: styles, Get: id => styles[id] };
+  const doc = { GetStyles: () => manager, CustomProperties: {
+    getAllProperties: () => Array.from(properties, ([name, value]) => ({ asc_getName: () => name, asc_getValue: () => value })),
+    AddProperty(name, type, value) { properties.set(name, value); }
+  } };
+  api.prepare(doc); assert.equal(depth, 0);
+  const saved = JSON.parse(properties.get('BalanceLines'));
+  assert.deepEqual(saved.styles.map(s => s.id), ['Heading', 'Off']);
+  for (const style of Object.values(styles)) style.ParaPr.BalanceLines = undefined;
+  api.restore(doc, Object.fromEntries(Object.entries(styles).map(([id, style]) => [id, { style }])));
+  assert.equal(styles.Heading.ParaPr.BalanceLines, encodeBalanceLines(on));
+  assert.equal(styles.Off.ParaPr.BalanceLines, encodeBalanceLines(balanceLinesDefaults));
+  assert.equal(styles.Inherited.ParaPr.BalanceLines, undefined);
+  assert.equal(api.decode(JSON.stringify({ version: 2, styles: [{ id: 'Heading', value: 110206 }] }), true, 'BalanceLines').unsupported, true);
+});
+
+describe('native balance fixtures', { skip }, async () => {
 // Copies only four source files into a temporary folder. The validation symlink is
 // exclusively read; no build or patch operation targets the application.
 const patchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'balance-patch-'));
@@ -183,28 +216,7 @@ test('legacy history bytes remain unchanged and invalid packed balance is ignore
   assert.equal(result.BalanceLines, undefined); assert.equal(result.SpaceRedistribution, undefined);
 });
 
-test('custom.xml style profile restores valid on/off values, preserves inheritance and rejects invalid values', () => {
-  const properties = new Map(), styles = {};
-  for (const [id, value] of [['Heading', encodeBalanceLines(on)], ['Off', encodeBalanceLines(balanceLinesDefaults)], ['Inherited', undefined], ['Invalid', 110206]])
-    styles[id] = { ParaPr: { BalanceLines: value }, Get_Type: () => 1, Get_Id: () => id };
-  let depth = 0;
-  context.AscCommon.History = { TurnOff() { depth++; }, TurnOn() { depth--; } };
-  context.AscCommon.c_oVariantTypes = { vtLpwstr: 31 };
-  const manager = { Style: styles, Get: id => styles[id] };
-  const doc = { GetStyles: () => manager, CustomProperties: {
-    getAllProperties: () => Array.from(properties, ([name, value]) => ({ asc_getName: () => name, asc_getValue: () => value })),
-    AddProperty(name, type, value) { properties.set(name, value); }
-  } };
-  api.prepare(doc); assert.equal(depth, 0);
-  const saved = JSON.parse(properties.get('BalanceLines'));
-  assert.deepEqual(saved.styles.map(s => s.id), ['Heading', 'Off']);
-  for (const style of Object.values(styles)) style.ParaPr.BalanceLines = undefined;
-  api.restore(doc, Object.fromEntries(Object.entries(styles).map(([id, style]) => [id, { style }])));
-  assert.equal(styles.Heading.ParaPr.BalanceLines, encodeBalanceLines(on));
-  assert.equal(styles.Off.ParaPr.BalanceLines, encodeBalanceLines(balanceLinesDefaults));
-  assert.equal(styles.Inherited.ParaPr.BalanceLines, undefined);
-  assert.equal(api.decode(JSON.stringify({ version: 2, styles: [{ id: 'Heading', value: 110206 }] }), true, 'BalanceLines').unsupported, true);
-});
+
 
 function fixture(text, capacity = 11, overrides = {}) {
   const cx = { AscWord: {}, AscCommon: { ...context.AscCommon }, AscBidi: { FLAG: { RTL: 2 } }, console };
@@ -543,4 +555,6 @@ test('bookmark and comment marks take no width and keep balanced titles and comp
   // Any other non-run content still keeps the native layout.
   text.p.Content = [{}, text.run];
   assert.equal(text.api.active(text.p), false);
+});
+
 });

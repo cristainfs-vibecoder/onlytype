@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('advanced-glossary-serializer', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const {transform} = requireUI('esbuild');
 
@@ -156,4 +160,6 @@ test('built main writer still emits version 3 metadata for an empty set of inden
   f.main.GetStyles().Style['main-style'].NoIndentAfter = undefined;
   new f.context.AscCommonWord.BinaryFileWriter(f.main).WriteToMemory(false);
   assert.equal(f.emitted[0].properties.ScopelNoIndentAfterStyles, '{"version":3,"styles":[]}');
+});
+
 });

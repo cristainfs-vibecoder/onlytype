@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -38,7 +40,7 @@ for (const [part, bytes] of [
   });
 }
 
-test('a malformed XML save preserves the original and last recovery, and a valid retry still saves', async context => {
+test('a malformed XML save preserves the original and last recovery, and a valid retry still saves', { skip }, async context => {
   const files = await fixture(context);
   const store = new SessionStore({ root: join(files.root, 'sessions') });
   await store.init();
@@ -66,7 +68,7 @@ test('a malformed XML save preserves the original and last recovery, and a valid
   assert.equal(store.status(session.id).pending, false);
 });
 
-test('well-formed UTF-16 main XML remains accepted without rewriting its bytes', async context => {
+test('well-formed UTF-16 main XML remains accepted without rewriting its bytes', { skip }, async context => {
   const files = await fixture(context);
   const xml = '<?xml version="1.0" encoding="UTF-16"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Ação 漢字</w:t></w:r></w:p></w:body></w:document>';
   await replacePart(files.root, files.edited, 'word/document.xml', Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(xml, 'utf16le')]));

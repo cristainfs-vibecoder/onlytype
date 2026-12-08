@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('font-scripts-controls', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const React = requireUI('react'), { transformSync } = requireUI('esbuild');
 
@@ -24,4 +29,6 @@ test('script controls emit only the edited native property, including false, zer
     catalogs[index].props.onValueChange('font:Arial'); assert.deepEqual(changes.pop(), { textNative: { ['RFonts.' + slot]: { name: 'Arial' } } });
   }
   assert.equal(JSON.stringify(state), original, 'opening and editing controls never mutate the native snapshot');
+});
+
 });

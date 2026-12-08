@@ -1,3 +1,6 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -106,27 +109,27 @@ function composedFixture() {
  return f;
 }
 
-test('editing a plain composed paragraph with stable bounds only redraws its page',()=>{
+test('editing a plain composed paragraph with stable bounds only redraws its page', { skip },()=>{
  assert.deepEqual(recalculateLocal(composedFixture()),{pages:[7],modes:[false]},
   'the paragraph must rebuild its native glyph state before accepting the local redraw');
 });
 
-test('a composed paragraph that changes its bounds requires forward reflow',()=>{
+test('a composed paragraph that changes its bounds requires forward reflow', { skip },()=>{
  assert.deepEqual(recalculateLocal(composedFixture(),{sameBounds:false}),{pages:[],modes:[false]});
 });
 
-test('a bounded last-line search completes locally before native fast acceptance',()=>{
+test('a bounded last-line search completes locally before native fast acceptance', { skip },()=>{
  assert.deepEqual(recalculateLocal(composedFixture(),{retry:true}),{pages:[7],modes:[false,false]});
  assert.deepEqual(recalculateLocal(composedFixture(),{retry:true,editedLines:2}),{pages:[],modes:[false,false]});
 });
 
-test('inline notes in composed paragraphs retain the document recalculation path',()=>{
+test('inline notes in composed paragraphs retain the document recalculation path', { skip },()=>{
  const f=composedFixture();
  f.p.Content[0].Content.push(new f.Endnote());
  assert.deepEqual(recalculateLocal(f),{pages:[],modes:[]});
 });
 
-test('a last-line adjustment alone reflows after a line-count change with equal page bounds',()=>{
+test('a last-line adjustment alone reflows after a line-count change with equal page bounds', { skip },()=>{
  const f=composedFixture();
  f.pr.ParagraphComposer=f.pr.OpticalMarginAlignment=false;
  assert.deepEqual(recalculateLocal(f,{editedLines:2}),{pages:[],modes:[false]},
@@ -140,19 +143,19 @@ function wrappedFixture(inline = true) {
  return f;
 }
 
-test('last-line native trials stay local beside an external wrap with an inline drawing',()=>{
+test('last-line native trials stay local beside an external wrap with an inline drawing', { skip },()=>{
  const f=wrappedFixture();
  assert.equal(f.api.active(f.p),false,'variable widths must still exclude paragraph composition');
  assert.deepEqual(recalculateLocal(f,{retry:true}),{pages:[7],modes:[false,false]});
  assert.equal(f.api.active(f.p),false);
 });
 
-test('local last-line trials retain native bounds and line-count fallback beside a wrap',()=>{
+test('local last-line trials retain native bounds and line-count fallback beside a wrap', { skip },()=>{
  assert.deepEqual(recalculateLocal(wrappedFixture(),{retry:true,sameBounds:false}),{pages:[],modes:[false,false]});
  assert.deepEqual(recalculateLocal(wrappedFixture(),{retry:true,editedLines:2}),{pages:[],modes:[false,false]});
 });
 
-test('owned floating drawings and notes still require document recalculation',()=>{
+test('owned floating drawings and notes still require document recalculation', { skip },()=>{
  assert.deepEqual(recalculateLocal(wrappedFixture(false)),{pages:[],modes:[]});
  const f=wrappedFixture();f.p.Content[0].Content.push(new f.Endnote());
  assert.deepEqual(recalculateLocal(f),{pages:[],modes:[]});

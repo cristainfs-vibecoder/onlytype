@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process';
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('tools/onlyoffice-mcp/node_modules', 'extensions/style-editor/ui/node_modules');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, symlink, rm } from 'node:fs/promises';
@@ -6,7 +9,9 @@ import { tmpdir } from 'node:os';
 import { inspectPayload } from '../scripts/build-installer.mjs';
 test('payload inspection refuses unlisted private material and symlinks before packaging',async t=>{const root=await mkdtemp(join(tmpdir(),'onlyoffice-payload-'));t.after(()=>rm(root,{recursive:true,force:true}));await mkdir(join(root,'Contents/Resources/app'),{recursive:true});const good='Contents/Resources/app/main.mjs';await writeFile(join(root,good),'export const ready=true;');assert.equal((await inspectPayload(root,[good])).length,1);await writeFile(join(root,'Contents/Resources/app/.env'),'JWT_SECRET=fixture');await assert.rejects(inspectPayload(root,[good]),/private|unlisted/i);await rm(join(root,'Contents/Resources/app/.env'));await symlink('/tmp',join(root,'Contents/Resources/app/linked'));await assert.rejects(inspectPayload(root,[good]),/link/i);});
 test('payload inspection refuses missing required assets and sensitive content',async t=>{const root=await mkdtemp(join(tmpdir(),'onlyoffice-payload-'));t.after(()=>rm(root,{recursive:true,force:true}));await assert.rejects(inspectPayload(root,['Contents/MacOS/launcher']),/missing/i);await mkdir(join(root,'Contents/Resources'),{recursive:true});await writeFile(join(root,'Contents/Resources/config.json'),'-----BEGIN PRIVATE KEY-----');await assert.rejects(inspectPayload(root,['Contents/Resources/config.json']),/private/i);});
-test('Installer preflight refuses symlinks and pending saved-state files without replacing files',async t=>{
+// The legacy server installer checks for its container tools before anything else.
+const legacyTools=['node','docker','colima','limactl'].every(tool=>spawnSync('/usr/bin/which',[tool]).status===0);
+test('Installer preflight refuses symlinks and pending saved-state files without replacing files',{skip:!legacyTools&&'requires node, docker, colima and limactl on PATH (legacy server installer)'},async t=>{
  const root=await mkdtemp(join(tmpdir(),'onlyoffice-preflight-'));t.after(()=>rm(root,{recursive:true,force:true}));await mkdir(join(root,'Applications'));
  const {execFile}=await import('node:child_process'),{promisify}=await import('node:util');const run=promisify(execFile);const script=join(root,'preinstall');
  const source=await readFile(new URL('../packaging/macos/scripts/preinstall',import.meta.url),'utf8');
@@ -21,7 +26,7 @@ test('payload refuses a hardcoded personal home path in runtime resources',async
  const root=await mkdtemp(join(tmpdir(),'onlyoffice-home-path-'));t.after(()=>rm(root,{recursive:true,force:true}));await mkdir(join(root,'Contents/Resources/app'),{recursive:true});const file='Contents/Resources/app/compatibility.mjs';await writeFile(join(root,file),"export const legacy='/Users/private-person/Developer/OnlyOffice';");await assert.rejects(inspectPayload(root,[file]),/private|personal/i);
 });
 
-test('bundled MCP starts without node_modules and its manifest covers generated layout and licenses', async t => {
+test('bundled MCP starts without node_modules and its manifest covers generated layout and licenses', { skip }, async t => {
   const { bundleMcp } = await import('../scripts/build-installer.mjs');
   const { createReleaseManifest, verifyReleaseManifest } = await import('../scripts/release-manifest.mjs');
   const { Client } = await import('../tools/onlyoffice-mcp/node_modules/@modelcontextprotocol/client/dist/index.mjs');

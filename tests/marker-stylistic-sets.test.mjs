@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { native } from '../server/files.mjs';
@@ -5,7 +7,7 @@ import { editableFeature, inheritEditableFeatures } from '../extensions/style-ed
 import { resourcePage } from '../extensions/style-editor/ui/src/marker-resources.js';
 import { changeFeature, featureLabel } from '../extensions/style-editor/ui/src/font-features.js';
 
-test('the real Equity bold face offers its tall-figure set in marker alternatives', async () => {
+test('the real Equity bold face offers its tall-figure set in marker alternatives', { skip }, async () => {
   const catalog = await native('font-features', 'Equity OT A', '1', '0');
   const tall = catalog.features.find(feature => feature.tag === 'ss02');
   assert.ok(tall, 'the installed face must actually report ss02');

@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -62,7 +64,7 @@ async function fixture(t, { mode = 'missing', revision = 'engine-a' } = {}) {
   return { app, control, session, path, stop, original: await readFile(path) };
 }
 
-test('a stale persisted editor count cannot permanently prevent shutdown when native session is absent', async t => {
+test('a stale persisted editor count cannot permanently prevent shutdown when native session is absent', { skip }, async t => {
   const f = await fixture(t);
   const response = await f.stop();
   assert.equal(response.status, 200);
@@ -71,7 +73,7 @@ test('a stale persisted editor count cannot permanently prevent shutdown when na
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-test('shutdown verifies and protects an editor still connected after the bridge restarts', async t => {
+test('shutdown verifies and protects an editor still connected after the bridge restarts', { skip }, async t => {
   const f = await fixture(t, { mode: 'live' });
   f.app.store.get(f.session.id).activeEditors = 0;
   const response = await f.stop();
@@ -81,7 +83,7 @@ test('shutdown verifies and protects an editor still connected after the bridge 
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-test('zero connected users does not mean the native pending assembly may be discarded', async t => {
+test('zero connected users does not mean the native pending assembly may be discarded', { skip }, async t => {
   const f = await fixture(t, { mode: 'assembling' });
   const response = await f.stop();
   assert.equal(response.status, 409);
@@ -89,7 +91,7 @@ test('zero connected users does not mean the native pending assembly may be disc
   assert.equal(f.app.store.get(f.session.id).closed, false);
 });
 
-test('the editor can request a fresh key when the last session already ended in the engine', async t => {
+test('the editor can request a fresh key when the last session already ended in the engine', { skip }, async t => {
   const f = await fixture(t);
   const response = await fetch(`${f.app.origin}/api/documents/${f.session.id}/config?refresh=${f.session.key}`, {
     headers: { authorization: 'Bearer synthetic-local-secret' },
@@ -100,7 +102,7 @@ test('the editor can request a fresh key when the last session already ended in 
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-test('the refresh request cannot replace the key while the previous editor is still saving', async t => {
+test('the refresh request cannot replace the key while the previous editor is still saving', { skip }, async t => {
   const f = await fixture(t, { mode: 'assembling' });
   const response = await fetch(`${f.app.origin}/api/documents/${f.session.id}/config?refresh=${f.session.key}`, {
     headers: { authorization: 'Bearer synthetic-local-secret' },
@@ -110,7 +112,7 @@ test('the refresh request cannot replace the key while the previous editor is st
   assert.equal(f.app.store.get(f.session.id).key, f.session.key);
 });
 
-test('a native presence error fails closed without clearing the cached editor count', async t => {
+test('a native presence error fails closed without clearing the cached editor count', { skip }, async t => {
   const f = await fixture(t, { mode: 'error' });
   const response = await f.stop();
   assert.equal(response.status, 503);
@@ -118,7 +120,7 @@ test('a native presence error fails closed without clearing the cached editor co
   assert.equal(f.app.store.get(f.session.id).activeEditors, 1);
 });
 
-test('local pending edits still block shutdown and are never committed by a presence query', async t => {
+test('local pending edits still block shutdown and are never committed by a presence query', { skip }, async t => {
   const f = await fixture(t);
   await f.app.store.dirty(f.session.id);
   const response = await f.stop();
@@ -129,7 +131,7 @@ test('local pending edits still block shutdown and are never committed by a pres
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-test('native close callback can finish before re-key without deadlocking the session queue', async t => {
+test('native close callback can finish before re-key without deadlocking the session queue', { skip }, async t => {
   const f = await fixture(t, { mode: 'closed', revision: 'engine-b' });
   const opened = await f.app.store.open(f.path);
   assert.notEqual(opened.key, f.session.key);
@@ -139,14 +141,14 @@ test('native close callback can finish before re-key without deadlocking the ses
   assert.equal(f.app.store.get(opened.id).activeEditors, 0);
 });
 
-test('a clean file cannot be re-keyed while the old native editor remains connected', async t => {
+test('a clean file cannot be re-keyed while the old native editor remains connected', { skip }, async t => {
   const f = await fixture(t, { mode: 'live', revision: 'engine-b' });
   await assert.rejects(f.app.store.open(f.path), { code: 'EDITOR_OPEN' });
   assert.equal(f.app.store.get(f.session.id).key, f.session.key);
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-for (const mode of ['malformed', 'wrong-key', 'transport']) test(`an invalid native ${mode} response cannot clear editor protection`, async t => {
+for (const mode of ['malformed', 'wrong-key', 'transport']) test(`an invalid native ${mode} response cannot clear editor protection`, { skip }, async t => {
   const f = await fixture(t, { mode });
   const response = await f.stop();
   assert.equal(response.status, 503);
@@ -154,7 +156,7 @@ for (const mode of ['malformed', 'wrong-key', 'transport']) test(`an invalid nat
   assert.equal(f.app.store.get(f.session.id).activeEditors, 1);
 });
 
-test('edits arriving during the native query still block shutdown', async t => {
+test('edits arriving during the native query still block shutdown', { skip }, async t => {
   const f = await fixture(t);
   f.control.beforeResponse = () => f.app.store.dirty(f.session.id);
   const response = await f.stop();
@@ -164,7 +166,7 @@ test('edits arriving during the native query still block shutdown', async t => {
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-test('edits arriving during the native query prevent re-key and keep their recovery metadata', async t => {
+test('edits arriving during the native query prevent re-key and keep their recovery metadata', { skip }, async t => {
   const f = await fixture(t, { revision: 'engine-b' });
   f.control.beforeResponse = () => f.app.store.dirty(f.session.id);
   await assert.rejects(f.app.store.open(f.path), { code: 'ENGINE_CHANGED' });
@@ -173,27 +175,27 @@ test('edits arriving during the native query prevent re-key and keep their recov
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-test('a delayed absence result for an old key never clears a different session', async t => {
+test('a delayed absence result for an old key never clears a different session', { skip }, async t => {
   const f = await fixture(t);
   await assert.rejects(f.app.store.markEditorMissing(f.session.id, 'other-key'), { code: 'STALE_SESSION' });
   assert.equal(f.app.store.get(f.session.id).activeEditors, 1);
   assert.equal(f.app.store.get(f.session.id).closed, false);
 });
 
-test('opening an unchanged session does not query the engine or change its key', async t => {
+test('opening an unchanged session does not query the engine or change its key', { skip }, async t => {
   const f = await fixture(t);
   assert.equal((await f.app.store.open(f.path)).key, f.session.key);
   assert.equal(f.control.requests, 0);
 });
 
-test('native assembly with no connected users still prevents re-key', async t => {
+test('native assembly with no connected users still prevents re-key', { skip }, async t => {
   const f = await fixture(t, { mode: 'assembling', revision: 'engine-b' });
   await assert.rejects(f.app.store.open(f.path), { code: 'EDITOR_FINISHING' });
   assert.equal(f.app.store.get(f.session.id).key, f.session.key);
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-test('a final save received during info becomes the source of the new session', async t => {
+test('a final save received during info becomes the source of the new session', { skip }, async t => {
   const f = await fixture(t, { mode: 'closed', revision: 'engine-b' });
   const latest = await readFile(await docx(dirname(f.path), 'latest.docx', 'Última versão salva pelo motor'));
   f.control.beforeResponse = async () => {
@@ -206,7 +208,7 @@ test('a final save received during info becomes the source of the new session', 
   assert.deepEqual(await readFile(join(f.app.store.directory(opened), 'source.docx')), latest);
 });
 
-for (const action of ['shutdown', 'rekey']) test(`a newer connect callback takes precedence over an absent response during ${action}`, async t => {
+for (const action of ['shutdown', 'rekey']) test(`a newer connect callback takes precedence over an absent response during ${action}`, { skip }, async t => {
   const f = await fixture(t, { revision: action === 'rekey' ? 'engine-b' : 'engine-a' });
   f.control.beforeResponse = () => f.app.store.accept(f.session.id, f.session.key, { key: f.session.key, status: 1, users: ['late-client'] });
   if (action === 'shutdown') {
@@ -219,7 +221,7 @@ for (const action of ['shutdown', 'rekey']) test(`a newer connect callback takes
   assert.equal(f.app.store.get(f.session.id).key, f.session.key);
 });
 
-test('font synchronization started during info still prevents shutdown', async t => {
+test('font synchronization started during info still prevents shutdown', { skip }, async t => {
   const f = await fixture(t);
   f.control.beforeResponse = () => { f.control.fonts.state.syncing = true; };
   const response = await f.stop();
@@ -227,7 +229,7 @@ test('font synchronization started during info still prevents shutdown', async t
   assert.equal((await response.json()).error, 'FONT_SYNC_ACTIVE');
 });
 
-for (const mode of ['closed', 'live', 'assembling']) test(`native ${mode} presence leaves pending recovery and original bytes intact`, async t => {
+for (const mode of ['closed', 'live', 'assembling']) test(`native ${mode} presence leaves pending recovery and original bytes intact`, { skip }, async t => {
   const f = await fixture(t, { mode, revision: 'engine-b' });
   await f.app.store.dirty(f.session.id);
   const s = f.app.store.get(f.session.id);
@@ -239,7 +241,7 @@ for (const mode of ['closed', 'live', 'assembling']) test(`native ${mode} presen
   assert.deepEqual(await readFile(f.path), f.original);
 });
 
-for (const status of [2, 6]) test(`a status-${status} save queued before open cannot replace its source with the pre-save snapshot`, async t => {
+for (const status of [2, 6]) test(`a status-${status} save queued before open cannot replace its source with the pre-save snapshot`, { skip }, async t => {
   const f = await fixture(t);
   const latest = await readFile(await docx(dirname(f.path), 'latest.docx', 'Salvamento que aguardava a fila'));
   await f.app.store.dirty(f.session.id);

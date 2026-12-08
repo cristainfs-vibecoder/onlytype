@@ -2,6 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js',
+  'validation/sources/sdkjs/common/FontFeatures.js',
+  'validation/sources/sdkjs/word/apiBuilder.js',
+  'validation/sources/sdkjs/word/Editor/Table.js',
+  'validation/sources/sdkjs/common/commonDefines.js',
+  'validation/sources/sdkjs/word/Editor/Table/TableChanges.js',
+  'validation/sources/sdkjs/common/HistoryCommon.js',
+  'validation/sources/sdkjs/word/Editor/Serialize2.js',
+  'validation/sources/sdkjs/common/SerializeCommonWordExcel.js',
+  'validation/sources/sdkjs/word/Editor/Document.js',
+  'validation/sources/sdkjs/word/Editor/DocumentContent.js',
+  'validation/sources/sdkjs/word/Editor/LogicDocumentController.js',
+  'validation/sources/sdkjs/word/Editor/DocumentContentElementBase.js',
+  'validation/sources/sdkjs/word/Editor/Table/TableRecalculate.js',
+  'validation/sources/sdkjs/word/api.js',
+  'validation/sources/sdkjs/word/Editor/Comparison.js');
+describe('table-style-regions', { skip }, async () => {
 // Load sources before registering tests: --test-force-exit can exit at a later top-level await.
 const commands=await readFile(new URL('../extensions/style-editor/plugin/commands.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js',import.meta.url),'utf8');
@@ -537,4 +559,6 @@ test('table font preparation is read-only and apply registers each family once a
  const result=f.apply(changes);assert.equal(result.saved,true,result.error);assert.deepEqual(registered,['New Family']);
  assert.equal(f.native.TextPr.RFonts.EastAsia.Name,'Imported');assert.equal(f.native.TableFirstRow.TextPr.RFonts.CSTheme,'minorBidi');
  for(const field of ['TableWholeTable','TableFirstRow'])for(const slot of ['Ascii','HAnsi'])assert.equal(f.native[field].TextPr.RFonts[slot].Name,'New Family');
+});
+
 });

@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/common/Drawings/Format/Format.js',
+  'validation/sources/sdkjs/word/Editor/Serialize2.js');
+describe('native-theme-serialization', { skip }, async () => {
 const root = new URL('../validation/sources/sdkjs/', import.meta.url);
 const format = await readFile(new URL('common/Drawings/Format/Format.js', root), 'utf8');
 const serialize = await readFile(new URL('word/Editor/Serialize2.js', root), 'utf8');
@@ -48,4 +54,6 @@ test('nonrepresentable imported modifiers are never converted as if they were a 
     assert.equal(c.CreateFromThemeUnifill(value).Tint, null);
     assert.equal(color.Mods.Mods.length, 2);
   }
+});
+
 });

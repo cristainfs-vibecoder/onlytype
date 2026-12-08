@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/common/FontFeatures.js');
+describe('style-feature-origins', { skip }, async () => {
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js', import.meta.url), 'utf8');
 const features = await readFile(new URL('../validation/sources/sdkjs/common/FontFeatures.js', import.meta.url), 'utf8');
@@ -55,4 +61,6 @@ test('character feature provenance starts from its native paragraph context befo
   assert.equal(data.inheritedFeatureSources.liga.kind, 'paragraph');
   assert.equal(data.inheritedFeatureSources.liga.name, 'Context');
   assert.equal(data.inheritedFeatureSources.ss02.name, 'Grand');
+});
+
 });

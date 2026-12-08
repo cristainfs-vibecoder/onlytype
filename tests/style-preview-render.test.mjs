@@ -4,7 +4,11 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { panelStyles } from '../extensions/style-editor/ui/src/panel-model.js';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('style-preview-render', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const { transformSync } = requireUI('esbuild');
 const React = requireUI('react');
@@ -49,4 +53,6 @@ test('the rendered preview honors inherited font size and explicit false without
   ] });
   const html = await renderPreview(styles[1]);
   for (const declaration of ['font-family:&quot;Georgia&quot;', '--sp-preview-size:22px', 'font-weight:400', 'font-style:normal', '--sp-document-color:var(--ui-text)']) assert.ok(html.includes(declaration), declaration);
+});
+
 });

@@ -5,15 +5,38 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
-import {transformSync} from '../extensions/style-editor/ui/node_modules/esbuild/lib/main.js';
+
 import {createOrganizationStore} from '../extensions/style-editor/ui/src/panel-organization-storage.js';
 import * as model from '../extensions/style-editor/ui/src/panel-model.js';
 import {defaultOrganization, displayStyles, organizationLimit, parseOrganization, createGroup, moveStyle, reconcileOrganization, styleKey} from '../extensions/style-editor/ui/src/panel-organization.js';
 import {readStyleData} from '../extensions/style-editor/ui/src/read-style-data.js';
 import {WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState} from '../extensions/style-editor/ui/src/native-window-state.js';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
 const root = new URL('../', import.meta.url);
 const commands = await readFile(new URL('extensions/style-editor/plugin/panel-commands.js', root), 'utf8');
+test('usage command is a separate read-only entry point', () => {
+  const context = vm.createContext({});
+  vm.runInContext(commands, context);
+  assert.equal(typeof context.readPanelStyleUsage, 'function');
+});
+test('versioned SDK retains the version-pinned classification and traversal contracts', async () => {
+  const installed=await readFile(new URL('validation/engine-built/sdk-all.js',root),'utf8');
+  for(const signal of ['Is_DefaultStyleChanged','IsStylesUseInDocument','CheckAllRunContent','customStyle','GetDefaultParagraph','Get_Default_Table','AbstractNumByNsid','GetNumStyleLink','GetStyleLink','GetNsid'])assert.ok(installed.includes(signal),signal);
+  const api=await readFile(new URL('validation/engine-built/sdk-all-min.js',root),'utf8');
+  for(const signal of ['asc_IsStyleDefault','asc_IsDefaultStyleChanged'])assert.ok(api.includes(signal),signal);
+  assert.match(installed,/\.prototype\.IsCustom=function\(\)\{return this\.Custom\}/);
+  assert.match(installed,/\.prototype\.GetApi=function\(\)\{return this\.Api\}/);
+  assert.match(installed,/function \w+\(\w+\)\{this\.Style=\w+\}/);
+  assert.match(installed,/\.prototype\.SetCustom=function\([^)]*\)\{[^}]*this\.Custom=/);
+  for(const signal of ['this.History=','this.Points[this.Index]','customStyle:'])assert.ok(installed.includes(signal),signal);
+});
+
+describe('style-panel-filter', { skip }, async () => {
+const {transformSync} = await import('../extensions/style-editor/ui/node_modules/esbuild/lib/main.js');
+
 const styles = [
   {id:'a', name:'Heading 1', type:'paragraph', custom:false},
   {id:'b', name:'Heading 2', type:'paragraph', custom:false},
@@ -49,23 +72,9 @@ const nativeTest = (name, fn) => test(name, {skip: missingNativeSource}, fn);
 const panelSource = await readFile(new URL('extensions/style-editor/ui/src/StylePanel.jsx',root),'utf8');
 const panelScript = transformSync(panelSource.replace(/^import .*;\n/gm,''),{loader:'jsx',jsxFactory:'h',jsxFragment:'Fragment'}).code;
 
-test('usage command is a separate read-only entry point', () => {
-  const context = vm.createContext({});
-  vm.runInContext(commands, context);
-  assert.equal(typeof context.readPanelStyleUsage, 'function');
-});
 
-test('versioned SDK retains the version-pinned classification and traversal contracts', async () => {
-  const installed=await readFile(new URL('validation/engine-built/sdk-all.js',root),'utf8');
-  for(const signal of ['Is_DefaultStyleChanged','IsStylesUseInDocument','CheckAllRunContent','customStyle','GetDefaultParagraph','Get_Default_Table','AbstractNumByNsid','GetNumStyleLink','GetStyleLink','GetNsid'])assert.ok(installed.includes(signal),signal);
-  const api=await readFile(new URL('validation/engine-built/sdk-all-min.js',root),'utf8');
-  for(const signal of ['asc_IsStyleDefault','asc_IsDefaultStyleChanged'])assert.ok(api.includes(signal),signal);
-  assert.match(installed,/\.prototype\.IsCustom=function\(\)\{return this\.Custom\}/);
-  assert.match(installed,/\.prototype\.GetApi=function\(\)\{return this\.Api\}/);
-  assert.match(installed,/function \w+\(\w+\)\{this\.Style=\w+\}/);
-  assert.match(installed,/\.prototype\.SetCustom=function\([^)]*\)\{[^}]*this\.Custom=/);
-  for(const signal of ['this.History=','this.Points[this.Index]','customStyle:'])assert.ok(installed.includes(signal),signal);
-});
+
+
 function nativeMethod(source, signature) {
   const start = source.indexOf(signature);
   assert.ok(start >= 0, signature);
@@ -770,4 +779,6 @@ nativeTest('pinned SDK modification notification repeats for already-dirty docum
   const check=vm.runInContext('('+nativeMethod(nativeSources.api,'asc_docs_api.prototype.CheckChangedDocument =')+')',context);
   check.call(api);check.call(api);
   assert.deepEqual(events,['asc_onDocumentModifiedChanged','asc_onDocumentModifiedChanged']);
+});
+
 });
