@@ -2,6 +2,7 @@
   'use strict';
   const config = window.desktopAgentConfig, controller = new AbortController();
   const instanceId = crypto.randomUUID();
+  const localCommands = new Set(['text.delete', 'comment.add', 'comment.update', 'comment.reply', 'comment.resolve', 'comment.delete']);
   let connection, disposed = false, retryTimer, saveListener;
   const api = () => window.parent.Asc?.editor || window.parent.editor;
   const request = async (route, body, { keepalive = false } = {}) => {
@@ -12,7 +13,7 @@
     if (!response.ok) throw Error('Desktop bridge ' + response.status);
     return response.json();
   };
-  const command = (fn, mutating = false) => new Promise(resolve => Asc.plugin.callCommand(fn, false, mutating, value => {
+  const command = (fn, recalculate = false) => new Promise(resolve => Asc.plugin.callCommand(fn, false, recalculate, value => {
     try { if (typeof value === 'string') value = JSON.parse(value); } catch { value = null; }
     resolve(value);
   }));
@@ -22,7 +23,8 @@
     Asc.scope.agentRequest = { epoch: connection.epoch, deadline: job.deadline, request: job.request };
     const mutating = job.kind === 'command', fn = window[window.desktopNativeEntry(job.request.type)];
     if (mutating) await method('StartAction', ['GroupActions']);
-    try { return await command(fn, mutating); }
+    // These edits cannot introduce fonts, images, numbering or section definitions.
+    try { return await command(fn, mutating && !localCommands.has(job.request.type)); }
     finally { if (mutating) await method('EndAction', ['GroupActions']); }
   };
   async function connect() {

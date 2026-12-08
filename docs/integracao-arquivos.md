@@ -1675,4 +1675,10 @@ Correção: `assignLeaves`, em `extensions/style-editor/plugin/commands.js`, reg
 
 ### Correções da auditoria de desempenho do Desktop (07/12/2026)
 
+Base `330e8ff`, Desktop Editors 10.0.0 build 564, SDK Word 10.0.0-169 (`3679e037`).
+
+O patch Desktop de `common/plugins.js` completa a liberação da galeria no final dos comandos do Builder que não passam pela carga de recursos. A carga nativa de fontes e imagens permanece na pós-finalização completa. O agente pede a finalização leve apenas ao excluir um intervalo de texto já validado ou operar comentários. O Builder externo pula o `ForceRecalculate()` somente para consultas de estilos e comentários. Os blocos com campos protegidos mostraram que conteúdo, mutações e reabertura de persistência precisam manter o recálculo. Snapshot coordenado, verificação da saída e controle de conflito permanecem no serviço e no auxiliar nativo.
+
+O SDK Desktop de referência recompilou com os mesmos hashes oficiais do pacote de teste. O manifesto registra os hashes da candidata, com `sdk-all-min.js` idêntico e a mudança compilada concentrada no finalizador. A camada foi preparada a partir da instância única de testes. A aplicação, a reversão do pacote e os retestes visuais aguardam a liberação segura dessa instância, que contém uma sessão aberta. O parecer local registra o escopo e os resultados por achado.
+
 Na OO-21, aplicar e restaurar repetem `assertAppClosed` depois da assinatura da candidata e do checkpoint `before-swap`, antes do primeiro rename do bundle. Uma abertura durante a preparação aborta pela transação existente, que restaura payload, comandos, estado e preparação do usuário. A checagem de processo reduz a janela; não representa exclusão atômica contra o Finder. O fixture usa diretórios fictícios, diário/rollback reais e substitui apenas serviços externos, sem tocar no app em execução.
