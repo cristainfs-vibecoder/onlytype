@@ -19,7 +19,7 @@ const script = transformSync(source.replace(/^import .*;\n/gm, '').replace(/^con
 const nativeTabs = { values: [], inherited: [], defaults: [], types: { Left: 1, Center: 2, Right: 3 }, leaders: { None: 0, Dot: 1 } };
 
 // Execute the actual component/hooks and handlers, replacing only rendering and the host.
-function harness({ invalid = [], failed = [], canEdit = true, commandWait, search = '', inheritedList = false } = {}) {
+function harness({ invalid = [], failed = [], canEdit = true, commandWait, search = '', inheritedList = false, numberingData } = {}) {
   const hooks = [], effects = [], events = new Map(), windowEvents = new Map(), timers = new Map(), writes = [], validations = [], closes = [];
   let cursor = 0, changed = false, tree, actions = 0;
   const catalog = ['Base', 'Filho', 'Outro'].map((name, index) => ({ id: String(index), name, type: 'paragraph', ...(index === 1 ? { base: '0' } : {}) }));
@@ -78,6 +78,7 @@ function harness({ invalid = [], failed = [], canEdit = true, commandWait, searc
   context.readStyleData = (host, command, scope) => {
     if (command === context.readStyle) { if (!snapshots.has(scope.styleName)) throw Error('Escolha um estilo.'); return clone(snapshots.get(scope.styleName)); }
     if (command === context.readNumbering) {
+      if (numberingData) return clone(numberingData(scope, writes));
       const inherited = 'base' in scope ? scope.base === 'Base' : scope.styleName === 'Filho';
       return { lists: [{ id: 'list', definition: 'list', levels: [] }],
         current: !inheritedList || !scope.newStyle && scope.styleName === 'Base' ? { id: 'list', level: 0 } : inherited ? { id: 'list', level: 2, inheritedFrom: 'Base' } : null };
@@ -369,4 +370,76 @@ test('preview-specific preparation remains lazy until the preview requests it at
   const request=f.component('NativePreview').props.request;
   assert.equal(typeof request,'function');
   assert.equal(request().scope.stylePreview,true);
+});
+
+
+for (const page of ['numbering', 'general']) test('Apply all refreshes the current shared list after applying only another style and keeps the editing level from ' + page, async () => {
+  const reads = [];
+  const f = harness({ numberingData: (scope, writes) => {
+    reads.push(scope.styleName);
+    const updated = writes.includes('Base');
+    return { lists: [{ id: 'list', definition: updated ? 'new' : 'old', levels: [], bindings: updated ? ['Base', 'Filho'] : [] }],
+      current: { id: 'list', level: updated ? 3 : 0, ...(updated ? { inheritedFrom: 'Base' } : {}) } };
+  } });
+  f.edit({ bold: true });
+  await f.switchStyle('Filho');
+  await f.activate('numbering');
+  f.component('ListEditor').props.onIndexChange(5); f.render();
+  const before = reads.length;
+  await f.activate(page);
+  await f.click('Aplicar tudo');
+  await f.activate('numbering');
+  assert.deepEqual(f.writes, ['Base']);
+  assert.equal(reads.length, before + 1);
+  const props = f.component('ListEditor').props;
+  assert.equal(props.list.definition, 'new');
+  assert.deepEqual(Array.from(props.list.bindings), ['Base', 'Filho']);
+  assert.equal(props.bindingLevel, 3);
+  assert.equal(props.inherited.name, 'Base');
+  assert.equal(props.index, 5);
+});
+
+test('a new numbering style with a base starts empty and level edits never target the source list', async () => {
+  const f = harness({ search: '?newStyle=1' });
+  f.component('GeneralPanel').props.onTypeChange('numbering'); f.render();
+  f.edit({ base: 'Base', name: 'Nova lista' });
+  await f.activate('numbering');
+  let props = f.component('ListEditor').props;
+  assert.equal(props.list, undefined);
+  assert.equal(props.draft, undefined);
+  props.onListTypeChange('hierarchy'); f.render();
+  props = f.component('ListEditor').props;
+  props.onLevelChange({ index: 0, text: '%1)' }); f.render();
+  props = f.component('ListEditor').props;
+  assert.equal(props.list.id, '__new__');
+  assert.notEqual(props.draft.id, 'list');
+  assert.equal(props.draft.create, 'numbered');
+  assert.deepEqual(f.writes, []);
+});
+
+
+test('a base change clears the level retained by Apply all before numbering is opened',async()=>{
+ const f=harness({numberingData:scope=>({lists:[{id:'list',definition:'list',levels:[]}],current:{id:'list',level:scope.base==='Base'?2:0,...(scope.base==='Base'?{inheritedFrom:'Base'}:{})}})});
+ f.edit({bold:true});await f.switchStyle('Outro');await f.activate('numbering');
+ f.component('ListEditor').props.onIndexChange(5);f.render();
+ await f.activate('general');await f.click('Aplicar tudo');
+ f.edit({base:'Base'});await f.activate('numbering');
+ assert.equal(f.component('ListEditor').props.index,2);
+ assert.equal(f.component('ListEditor').props.inherited.name,'Base');
+});
+
+test('Apply all keeps its success message and cached numbering when the current style was removed',async()=>{
+ const reads=[];
+ const f=harness({numberingData:scope=>{
+  reads.push(scope.styleName);
+  if(!f.snapshots.has(scope.styleName))throw Error('Numeração de estilo removido');
+  return {lists:[{id:'list',definition:'list',levels:[]}],current:{id:'list',level:0}};
+ }});
+ f.edit({bold:true});await f.switchStyle('Filho');await f.activate('numbering');
+ const before=reads.length;f.snapshots.delete('Filho');
+ await f.click('Aplicar tudo');
+ assert.deepEqual(f.writes,['Base']);
+ assert.equal(f.find(node=>node.props.role==='status').children.join(''),'Estilo aplicado');
+ assert.equal(reads.length,before);
+ assert.equal(f.component('ListEditor').props.list.id,'list');
 });
