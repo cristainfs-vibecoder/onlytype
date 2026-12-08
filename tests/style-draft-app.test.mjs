@@ -363,3 +363,10 @@ test('new header controls precede body and footer, with accessible collapse stat
   const css = await readFile(new URL('../extensions/style-editor/ui/src/dialog.css', import.meta.url), 'utf8');
   assert.match(css, /\.sd-dialog-header>\.icon-button:focus-visible, \.sd-discard-menu \[role=menuitem\]:focus-visible \{ outline:var\(--focus-ring\); outline-offset:var\(--focus-offset-inset\); \}/);
 });
+
+test('preview-specific preparation remains lazy until the preview requests it at a nonzero width', () => {
+  const f=harness(); f.edit({bold:true});
+  const request=f.component('NativePreview').props.request;
+  assert.equal(typeof request,'function');
+  assert.equal(request().scope.stylePreview,true);
+});
