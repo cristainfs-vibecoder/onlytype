@@ -28,3 +28,29 @@ test('installer retains committed journal through interrupted cleanup and clears
  await restoreTransaction(p);for(const path of [p.stage,p.previous,p.previousPayload,p.transaction])await assert.rejects(readFile(path),{code:'ENOENT'});
  await mkdir(p.stage);await writeFile(join(p.stage,'leftover'),'ours');await clearStaleStage(p);await mkdir(p.stage);
 });
+
+for (const action of ['aplicar','restaurar']) test('installer rechecks a late app launch before '+action+' swaps and rolls back its journal', async t => {
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t),{p,state}=f;
+ if(action==='restaurar')await f.install();
+ else {
+  await mkdir(p.payload,{recursive:true});await writeFile(join(p.payload,'keep'),'old payload');
+  await mkdir(join(f.root,'usr/local/bin'),{recursive:true});await writeFile(p.command,'old command',{mode:0o755});
+ }
+ const {inventory}=await import('../desktop/platform.mjs');
+ const beforeApp=await inventory(p.app),beforePayload=await inventory(p.payload),command=await readFile(p.command);
+ const stateBefore=await readFile(p.state).catch(e=>{if(e.code!=='ENOENT')throw e;return null;});
+ const checks=state.checks;let moved=false;
+ await assert.rejects(f.install({action,checkpoint:async point=>{
+  if(point==='before-swap')state.running=true;
+  if(point==='after-move'){moved=true;throw Error('Swap reached with running app');}
+ }}),/Quit ONLYOFFICE normally/);
+ assert.equal(state.checks-checks,2,'initial check plus swap-time check');assert.equal(moved,false);
+ assert.deepEqual(await inventory(p.app),beforeApp);assert.deepEqual(await inventory(p.payload),beforePayload);
+ assert.deepEqual(await readFile(p.command),command);
+ assert.deepEqual(await readFile(p.state).catch(e=>{if(e.code!=='ENOENT')throw e;return null;}),stateBefore);
+ for(const path of [p.stage,p.transaction,p.previous,p.previousPayload,p.lock])await assert.rejects(readFile(path),{code:'ENOENT'});
+ if(action==='aplicar')assert.equal(state.userActions.at(-1),'rollback');
+ state.running=false;
+ assert.equal((await f.install({action})).verified,true,'retry succeeds after the app closes');
+});
