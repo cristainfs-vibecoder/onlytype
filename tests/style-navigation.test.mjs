@@ -11,7 +11,7 @@ const numberingEffectSource = source.slice(source.indexOf("  useEffect(() => {\n
 
 function numberingNavigation() {
   const context = {
-    snapshot: { id: 'style', name: 'Estilo' }, editingType: 'paragraph', creatingStyle: false, restoringEntry: { current: false },
+    snapshot: { id: 'style', name: 'Estilo' }, editingType: 'paragraph', creatingStyle: false, restoringEntry: { current: false }, keepLevelAfterRefresh: { current: null },
     numbering: null, draft: {}, editingLevel: 0, active: 'numbering',
     window: { parent: {}, readNumbering() {} },
     readStyleData: () => ({ lists: [{ id: 'list' }], current: { id: 'list', level: 0 } }),
@@ -46,7 +46,7 @@ async function selectStyle(active, type) {
   const state = { active, snapshot: null, numbering: null };
   const context = {
     active, dirty: false, busy: false, creatingStyle: false, markerFontOpen: false, draft: {}, snapshot: { name: 'Origem' },
-    drafts: { current: new Map() }, restoringEntry: { current: false }, hostRequests: { current: {} }, close() {}, switchBlocked, stashEntry,
+    drafts: { current: new Map() }, restoringEntry: { current: false }, keepLevelAfterRefresh: { current: null }, hostRequests: { current: {} }, close() {}, switchBlocked, stashEntry,
     currentEntry: () => ({ draft: {} }), resetDraft() { state.numbering = null; }, setNumberingView() {},
     load: async () => ({ name: 'Destino', type, catalog: [] }),
     setActive: value => { state.active = value; },
