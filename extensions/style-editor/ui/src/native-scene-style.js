@@ -5,15 +5,12 @@ export function readNativeSceneStyle(host, scene, readStyle, contextStyleId) {
   const api = host.AscBuilder.Word.Api, live = api.GetDocument();
   const document = Object.create(live);
   document.Document = scene.owner;
-  const originals = live.GetAllStyles(), template = originals[0];
   const wrappers = new Map();
   const wrap = id => {
     if (wrappers.has(id)) return wrappers.get(id);
     const native = scene.styles.Get(id);
     if (!native) return undefined;
-    const original = originals.find(style => style.Style.Get_Id() === id) || template;
-    const wrapper = Object.create(original);
-    wrapper.Style = native;
+    const wrapper = new host.AscBuilder.ApiStyle(native);
     wrapper.GetEffectiveTextPr = () => {
       const result = api.CreateTextPr();
       result.TextPr = scene.styles.Get_Pr(id, native.Get_Type()).TextPr.Copy();
@@ -24,11 +21,21 @@ export function readNativeSceneStyle(host, scene, readStyle, contextStyleId) {
     wrappers.set(id, wrapper);
     return wrapper;
   };
-  const styles = originals.map(style => wrap(style.Style.Get_Id()));
-  if (!styles.some(style => style.Style.Get_Id() === scene.styleId)) styles.push(wrap(scene.styleId));
+  const related = new Set();
+  const visit = id => {
+    if (!id || related.has(id)) return;
+    const native = scene.styles.Get(id);
+    if (!native) return;
+    related.add(id);
+    visit(native.BasedOn);
+    visit(native.Link);
+  };
+  const context = contextStyleId || scene.styles.Get_Default_Paragraph();
+  visit(scene.styleId);
+  visit(context);
+  const styles = [...related].map(wrap);
   document.GetAllStyles = () => styles;
   document.GetStyle = name => name === '__draft_style__' ? wrap(scene.styleId) : styles.find(style => style.GetName() === name);
-  const context = contextStyleId || scene.styles.Get_Default_Paragraph();
   document.GetCurrentParagraph = () => ({ GetStyle: () => wrap(context) });
   const readerApi = Object.create(api);
   readerApi.GetDocument = () => document;

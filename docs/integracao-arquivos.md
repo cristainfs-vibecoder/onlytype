@@ -1699,6 +1699,10 @@ O Advanced adia o catálogo de listas até o primeiro uso da seção Numeração
 
 O reset usa o mesmo Document_Is_SelectionLocked e fornece Elements por getter memoizado: o motor recolhe os alvos uma vez durante sua checagem, antes da ação de histórico. A execução não conta ocorrências separadamente. A recusa anterior à leitura dos elementos não percorre o documento. Testes de parágrafo/caractere, concorrência, marca de parágrafo, bloqueio e histórico continuam aprovados; suíte 1.392/1.521, mesmas 127 falhas locais e dois ignorados.
 
+### Auditoria OO-05 · rascunho restrito às dependências · 08/12/2026
+
+A leitura do rascunho envolve diretamente os CStyle necessários com ApiStyle, sem GetAllStyles do documento vivo: editado, BasedOn, Link e contexto de parágrafo. Get_Pr continua resolvendo herança nativa, inclusive os campos do PR #54. A preparação específica da prévia é uma função invocada apenas após a guarda de largura do PR #60. A leitura de propriedades necessária ao formulário continua independente do canvas. Com 500 estilos, quatro wrappers em vez de 500; largura zero produz zero preparação/cenas/renderizações da prévia. Suíte 1.395/1.524, mesmas 127 falhas locais e dois ignorados.
+
 ### Auditoria OO-17 · intervalos por trecho serializado · 08/12/2026
 
 agent-range percorre pontos de código sem materializar objetos para cada um. nativeOffsets guarda apenas os dois extremos; textSlices guarda trechos por item serializado e calcula as posições nativas nos extremos necessários. Mantidos os guardas REF/notas/objetos, UTF-16, posições entre runs e o remapeamento após inserir em controle de alterações. Em 300.000 unidades UTF-16, 400.000 objetos de mapeamento nos dois percursos viraram um trecho; mediana pura textSlices 11,72 ms → 0,73 ms (13 rodadas). 5.250 comparações diferenciais e 35 testes focados aprovados; suíte 1.396/1.525, mesmas 127 falhas locais e dois ignorados.
