@@ -1,0 +1,19 @@
+diff --git a/common/plugins.js b/common/plugins.js
+--- a/common/plugins.js
++++ b/common/plugins.js
+@@ -1655,7 +1655,15 @@
+ 						if (task.recalculate === true && !AscCommon.History.Is_LastPointEmpty())
+ 							_t.api._afterEvalCommand(onEndScript);
+ 						else
++						{
++							// _beforeEvalCommand also locks Word's gallery for a read-only or empty script.
++							if (_t.api.editorId === AscCommon.c_oEditorId.Word && !_t.api.isPdfEditor())
++							{
++								let document = _t.api.WordControl && _t.api.WordControl.m_oLogicDocument;
++								if (document) document.UnlockPanelStyles(true);
++							}
+ 							onEndScript();
++						}
+ 					}, value);
+ 					return;
+ 				}
