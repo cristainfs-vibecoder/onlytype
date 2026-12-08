@@ -9,7 +9,7 @@ const React=requireUI('react'),{renderToStaticMarkup}=requireUI('react-dom/serve
 const {build}=requireUI('esbuild');
 const compiled=await build({entryPoints:[fileURLToPath(new URL('../extensions/style-editor/ui/src/ListEditor.jsx',import.meta.url))],bundle:true,packages:'external',platform:'node',format:'cjs',jsx:'automatic',write:false,define:{'import.meta.env.DEV':'false'}});
 const module={exports:{}};
-runInNewContext(compiled.outputFiles[0].text,{require:requireUI,module,exports:module.exports,console,document:{getElementById:()=>({})},window:{parent:{Asc:{g_oLcidIdToNameMap:{}}}},URLSearchParams,AbortController});
+runInNewContext(compiled.outputFiles[0].text,{require:requireUI,module,exports:module.exports,console,document:{getElementById:()=>({})},window:{location:{search:''},parent:{Asc:{g_oLcidIdToNameMap:{}}}},URLSearchParams,AbortController});
 const {ListEditor}=module.exports;
 function fixture(loaded=true) {
  const text={'RFonts.Ascii':{name:'Source Serif 4'},'RFonts.HAnsi':{name:'Source Serif 4'},FontSize:10,Bold:false,Italic:false,Underline:false,Color:{kind:'auto',hex:'#000000'}};
@@ -35,6 +35,12 @@ test('hierarchical lists expose one selected level in a horizontal group without
  assert.equal((html.match(/aria-label="Editar nível /g)||[]).length,9);
  assert.match(html,/aria-label="Nível em edição"/);
  assert.doesNotMatch(html,/Configuração do nível|Lista e fonte|Parágrafo do nível/);
+});
+test('an inherited list shows its kind, level and source without exposing shared level editing',()=>{
+ const html=render({...fixture(),inherited:{active:true,kind:'hierarchy',level:2,name:'Corpo Teste'}});
+ assert.match(html,/Hierárquica · herdada/);
+ assert.match(html,/Nível 3 herdado de Corpo Teste/);
+ assert.doesNotMatch(html,/Editar nível|Estilo do nível|Início do nível|Fonte do número/);
 });
 test('marker font dialog gathers controls without language, level navigation or inner tabs',()=>{
  const html=render({...fixture(),view:'font'});

@@ -19,7 +19,7 @@ const script = transformSync(source.replace(/^import .*;\n/gm, '').replace(/^con
 const nativeTabs = { values: [], inherited: [], defaults: [], types: { Left: 1, Center: 2, Right: 3 }, leaders: { None: 0, Dot: 1 } };
 
 // Execute the actual component/hooks and handlers, replacing only rendering and the host.
-function harness({ invalid = [], failed = [], canEdit = true, commandWait, search = '' } = {}) {
+function harness({ invalid = [], failed = [], canEdit = true, commandWait, search = '', inheritedList = false } = {}) {
   const hooks = [], effects = [], events = new Map(), windowEvents = new Map(), timers = new Map(), writes = [], validations = [], closes = [];
   let cursor = 0, changed = false, tree, actions = 0;
   const catalog = ['Base', 'Filho', 'Outro'].map((name, index) => ({ id: String(index), name, type: 'paragraph', ...(index === 1 ? { base: '0' } : {}) }));
@@ -51,7 +51,8 @@ function harness({ invalid = [], failed = [], canEdit = true, commandWait, searc
     initial: clone(snapshots.get('Base')), URLSearchParams, location: { search },
     document: { getElementById: () => ({}), documentElement: { dataset: {} } },
     Asc: { plugin: { theme: {}, windowID: 'dialog', attachEvent: (name, fn) => events.set(name, fn), detachEvent: name => events.delete(name), executeMethod() {}, sendToPlugin: (...args) => closes.push(args) } },
-    nativeFontSource: () => null, editorThemeType, labelNativePluginWindow: () => () => {}, nativePropertyState: () => ({}), numberingKind: () => 'numbered',
+    nativeFontSource: () => null, editorThemeType, labelNativePluginWindow: () => () => {}, nativePropertyState: () => ({}), numberingKind: () => 'hierarchy',
+    nativeNumberingLevels: () => Array.from({ length: 9 }, () => ({})),
     readStyle: () => {}, readNumbering: () => {}, readNumberingLevel: () => {},
     writeStyle: (api, scope) => {
       writes.push(scope.styleName);
@@ -76,7 +77,11 @@ function harness({ invalid = [], failed = [], canEdit = true, commandWait, searc
   context.parent = { AscBuilder: { Word: { Api: { GetDocument: () => ({ Document: { CanEdit: () => canEdit }, GetStyle: name => snapshots.has(name) ? { GetName: () => name } : null }) } } } };
   context.readStyleData = (host, command, scope) => {
     if (command === context.readStyle) { if (!snapshots.has(scope.styleName)) throw Error('Escolha um estilo.'); return clone(snapshots.get(scope.styleName)); }
-    if (command === context.readNumbering) return { lists: [{ id: 'list', definition: 'list', levels: [] }], current: { id: 'list', level: 0 } };
+    if (command === context.readNumbering) {
+      const inherited = 'base' in scope ? scope.base === 'Base' : scope.styleName === 'Filho';
+      return { lists: [{ id: 'list', definition: 'list', levels: [] }],
+        current: !inheritedList || !scope.newStyle && scope.styleName === 'Base' ? { id: 'list', level: 0 } : inherited ? { id: 'list', level: 2, inheritedFrom: 'Base' } : null };
+    }
     if (command === context.readNumberingLevel) return { nativeTabs, styles: [] };
     if (scope.stylePreview) return { snapshot: clone(snapshots.get(scope.styleName)) };
     validations.push(scope.styleName);
@@ -104,6 +109,62 @@ function harness({ invalid = [], failed = [], canEdit = true, commandWait, searc
   render();
   return { context, events, windowEvents, timers, snapshots, render, unmount: () => hooks.forEach(hook => hook?.cleanup?.()), component, button, find, switchStyle, edit, click, activate, writes, validations, closes, get actions() { return actions; } };
 }
+
+test('the child presents its inherited list while own-list and suppression drafts stay separate', async () => {
+  const f = harness({ inheritedList: true });
+  await f.switchStyle('Filho');
+  await f.activate('numbering');
+  const props = () => f.component('ListEditor').props;
+  const select = kind => { props().onListTypeChange(kind); f.render(); };
+  assert.equal(props().list.id, 'list');
+  assert.equal(props().inherited.active, true);
+  assert.equal(props().inherited.name, 'Base');
+  assert.equal(props().index, 2);
+  assert.equal(props().read.snapshot, undefined);
+  assert.equal(props().draft, undefined);
+
+  select('hierarchy');
+  assert.equal(props().list.id, '__new__');
+  assert.equal(props().inherited.active, false);
+  assert.equal(props().draft.levelChanges, undefined);
+  select('none');
+  assert.equal(props().list, undefined);
+  assert.equal(props().draft.remove, true);
+  select('inherited');
+  assert.equal(props().list.id, 'list');
+  assert.equal(props().index, 2);
+  assert.equal(props().draft, undefined);
+  assert.deepEqual(f.writes, []);
+});
+
+test('changing the base refreshes the inherited list before applying the style', async () => {
+  const f = harness({ inheritedList: true });
+  await f.switchStyle('Outro');
+  await f.activate('numbering');
+  assert.equal(f.component('ListEditor').props.list, undefined);
+  await f.activate('general');
+  f.edit({ base: 'Base' });
+  await f.activate('numbering');
+  assert.equal(f.component('ListEditor').props.inherited.name, 'Base');
+  assert.equal(f.component('ListEditor').props.index, 2);
+  await f.activate('general');
+  f.edit({ base: null });
+  await f.activate('numbering');
+  assert.equal(f.component('ListEditor').props.list, undefined);
+  assert.deepEqual(f.writes, []);
+});
+
+test('a new paragraph style can show inherited numbering before its first apply', async () => {
+  const f = harness({ inheritedList: true, search: '?newStyle=1' });
+  f.component('GeneralPanel').props.onTypeChange('paragraph');
+  f.render();
+  f.edit({ base: 'Base', name: 'Novo' });
+  await f.activate('numbering');
+  const props = f.component('ListEditor').props;
+  assert.equal(props.inherited.name, 'Base');
+  assert.equal(props.index, 2);
+  assert.deepEqual(f.writes, []);
+});
 
 test('App stashes both pending tab forms, restores page state and marks both selector entries', async () => {
   const f = harness();

@@ -59,7 +59,7 @@ test('the style command changes and inherits Latin font slots without calling th
     const registered = [];
     const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }), CreateTextPr: () => ({ SetFontFamily: name => registered.push(name) }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { fontFamily } } } });
     assert.equal(result.saved, true, result.error);
-    assert.deepEqual([...new Set(registered)], fontFamily ? [fontFamily] : [], 'a new family is registered through a scratch TextPr so the builder loads it before recalculating');
+    assert.deepEqual(registered, fontFamily ? [fontFamily] : [], 'a new family is registered through a scratch TextPr so the builder loads it before recalculating');
     for (const [key, value] of Object.entries(hidden)) assert.deepEqual(text.TextPr.RFonts[key], value);
     for (const slot of ['Ascii', 'HAnsi']) { assert.equal(text.TextPr.RFonts[slot]?.Name, fontFamily ?? undefined); assert.equal(text.TextPr.RFonts[slot + 'Theme'], undefined); }
     assert.equal(text.TextPr.RTL, true);
@@ -79,4 +79,36 @@ test('selective feature reset passes the native codec and style command with an 
   assert.equal(result.saved, true, result.error);
   assert.equal(stored, 'HOPE=2;ss02=1;vert=1');
   assert.equal(text.TextPr.Ligatures, undefined);
+});
+
+test('style font apply keeps the native font-load callback ahead of recalculation from PR 62', async () => {
+  const source=await readFile(new URL('../extensions/style-editor/plugin/commands.js',import.meta.url),'utf8');
+  const builder=await readFile(new URL('../validation/sources/sdkjs/word/apiBuilder.js',import.meta.url),'utf8');
+  const base=await readFile(new URL('../validation/sources/sdkjs/common/apiBase.js',import.meta.url),'utf8');
+  const method=(text,marker,end='\n\t};')=>{const start=text.indexOf(marker);assert.ok(start>=0,marker);const body=text.indexOf('function',start);return text.slice(body,text.indexOf(end,body)+end.length).replace(/;$/,'');};
+  const events=[];let finishLoad,registrations=0;
+  const editor={builderFonts:{},incrementCounterLongAction(){},decrementCounterLongAction(){},_executeBuilderEndActions(){},_onEndBuilderScript(){events.push('recalculate');}};
+  const cx={Asc:{editor},editor,AscCommon:{g_font_loader:{LoadFonts(fonts,callback){
+    assert.deepEqual(Object.keys(fonts),['First Apply Font']);events.push('load-start');finishLoad=()=>{events.push('load-end');callback();};
+  }}}};
+  cx.LoadFont=runInNewContext('('+method(builder,'function LoadFont(','\n\t}')+')',cx);
+  for(const name of ['addBuilderFont','loadBuilderFonts','onEndBuilderScript'])editor[name]=runInNewContext('('+method(base,'baseEditorsApi.prototype.'+name+' =')+')',cx);
+  const add=editor.addBuilderFont;editor.addBuilderFont=function(name){registrations++;return add.call(this,name);};
+  const fontSetter=runInNewContext('('+method(builder,'ApiTextPr.prototype.SetFontFamily =')+')',cx);
+  const text={TextPr:{RFonts:{CS:{Name:'Imported'}}}};
+  const style={GetType:()=> 'paragraph',ToJSON:()=> '{}',GetTextPr:()=>text,GetParaPr:()=>({}),SetTextPr(){events.push('commit');}};
+  const api={GetDocument:()=>({GetStyle:()=>style}),CreateTextPr:()=>({TextPr:{RFonts:{SetAll(){}}},private_OnChange(){},SetFontFamily:fontSetter})};
+  const scope={styleName:'Test',styleChanges:{fontFamily:'First Apply Font'}};
+  for(const mode of ['preflight','preview']) {
+    scope.stylePreview=mode==='preview';
+    const result=runInNewContext(source+'\nwriteStyle(Api,Asc.scope)',{Api:api,Asc:{scope}});
+    assert.equal(Boolean(result.validated||result.prepared),true,result.error);
+    assert.equal(registrations,0);assert.deepEqual(events,[]);
+  }
+  delete scope.stylePreview;
+  const result=runInNewContext(source+'\nwriteStyle()',{Api:api,Asc:{scope}});assert.equal(result.saved,true,result.error);
+  assert.equal(registrations,1);assert.deepEqual(events,['commit']);
+  editor.onEndBuilderScript();assert.deepEqual(events,['commit','load-start'],'recalculation waits for actual native load callback');
+  finishLoad();assert.deepEqual(events,['commit','load-start','load-end','recalculate']);
+  assert.equal(text.TextPr.RFonts.CS.Name,'Imported');
 });
