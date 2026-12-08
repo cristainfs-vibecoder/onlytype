@@ -103,6 +103,7 @@ function App({ initial }) {
   const [levelForm, setLevelForm] = useState(emptyLevelForm);
   const drafts = useRef(new Map());
   const restoringEntry = useRef(false);
+  const keepLevelAfterRefresh = useRef(null);
   const writtenLists = useRef(new Set()); // lists this window changed; later drafts rebase on them
   const [collapsed, setCollapsed] = useState(false);
   const collapsedRef = useRef(false);
@@ -187,7 +188,7 @@ function App({ initial }) {
   const display = key => value(key) == null ? undefined : typeof value(key) === 'number' ? value(key) / (units[key] || 1) : value(key);
   const renameError = composition.error || ('name' in draft ? nameError(draft.name, snapshot.catalog, creatingStyle ? undefined : snapshot.id) : '');
   const updateMany = patch => {
-    if ('base' in patch && patch.base !== draft.base) setNumbering(null);
+    if ('base' in patch && patch.base !== draft.base) { keepLevelAfterRefresh.current = null; setNumbering(null); }
     setDraft(current => mergePropertyDraft(current, patch)); setMessage('');
   };
   const update = (key, next) => { setDraft(current => ({ ...current, [key]: next })); setMessage(''); };
@@ -290,12 +291,14 @@ function App({ initial }) {
     if (!['paragraph', 'numbering'].includes(editingType) || !['numbering', 'numbering-font'].includes(active) || numbering !== null) return;
     try {
       const draftBase = editingType === 'paragraph' && 'base' in draft;
-      const lists = creatingStyle && !draft.base ? { lists: [], current: null } :
+      const lists = creatingStyle && !(editingType === 'paragraph' && draft.base) ? { lists: [], current: null } :
         readStyleData(window.parent, window.readNumbering, { styleName: snapshot.name,
           ...(draftBase ? { base: draft.base, newStyle: creatingStyle } : {}) });
       setNumbering(lists);
       // changeStyle clears numbering; an Apply refresh or a restored draft keeps the chosen level.
-      if (numbering === null && !restoring) setEditingLevel(draft.numbering?.level ?? lists.current?.level ?? 0);
+      if (keepLevelAfterRefresh.current !== null) {
+        setEditingLevel(keepLevelAfterRefresh.current); keepLevelAfterRefresh.current = null;
+      } else if (numbering === null && !restoring) setEditingLevel(draft.numbering?.level ?? lists.current?.level ?? 0);
     } catch (error) { setMessage(error.message); }
   }, [snapshot, editingType, creatingStyle, active, numbering, draft.base, draft.numbering?.level]);
   const activate = async id => {
@@ -308,6 +311,7 @@ function App({ initial }) {
     setActive(id); return true;
   };
   const resetDraft = () => {
+    keepLevelAfterRefresh.current = null;
     setDraft({}); setNumbering(null); setTabPosition(null); setTabPending(false); setTabDraft({ position: 36, alignment: 'Left', leader: 'None' }); setLevelForm(emptyLevelForm()); setEditingLevel(0);
     setNumberingView('basic'); markerFontBaseline.current = null; setBorderSide('Bottom'); setTableArea('wholeTable'); setMessage('');
   };
@@ -333,6 +337,7 @@ function App({ initial }) {
       const saved = drafts.current.get(name);
       // A stashed draft is a delta: restore it on the style as the document has it now.
       const next = await load(name);
+      keepLevelAfterRefresh.current = null;
       if (entry) stashEntry(drafts.current, snapshot.name, entry); else drafts.current.delete(snapshot.name);
       drafts.current.delete(name);
       setSnapshot(next); setTabPending(false); setMessage(''); setNumberingView('basic');
@@ -384,8 +389,11 @@ function App({ initial }) {
         resetDraft();
         setSnapshot(await load(current.appliedName));
       } else if (outcome.applied.length) {
-        try { setSnapshot(await load(snapshot.name)); }
-        catch { setSnapshot({ ...snapshot, catalog: (await load(outcome.applied[0].appliedName)).catalog }); } // current style was removed
+        try {
+          setSnapshot(await load(snapshot.name));
+          keepLevelAfterRefresh.current = editingLevel;
+          setNumbering(null);
+        } catch { setSnapshot({ ...snapshot, catalog: (await load(outcome.applied[0].appliedName)).catalog }); } // current style was removed
       }
       setMessage(outcome.message || 'Estilo aplicado');
       if (outcome.message && collapsed) collapseWindow(false);
@@ -409,7 +417,7 @@ function App({ initial }) {
       const applied = await retryStyleLock(() => runStyleCommand(api, command, scope, { styles: true, organization: changesOrganization }));
       if (scope.styleChanges?.numbering?.id) writtenLists.current.add(scope.styleChanges.numbering.id);
       if (finish && !drafts.current.size) { closeWindow(); return; }
-      setSnapshot(await load(applied.name || snapshot.name)); setNumbering(null); setDraft({}); setTabPending(false); setTabPosition(null); setLevelForm(emptyLevelForm());
+      setSnapshot(await load(applied.name || snapshot.name)); keepLevelAfterRefresh.current = null; setNumbering(null); setDraft({}); setTabPending(false); setTabPosition(null); setLevelForm(emptyLevelForm());
       setMessage('Estilo aplicado');
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
@@ -478,6 +486,7 @@ function App({ initial }) {
     return changes;
   };
   const newStyle = () => {
+    keepLevelAfterRefresh.current = null;
     setDraft({ newStyle: true, type: 'character', name: '', base: null }); setActive('general'); setNumbering(null);
     setTabPosition(null); setTabPending(false); setTabDraft({ position: 36, alignment: 'Left', leader: 'None' }); setLevelForm(emptyLevelForm()); setEditingLevel(0); setMessage('');
   };
@@ -485,7 +494,7 @@ function App({ initial }) {
     if (type === editingType) return;
     if (type === 'character' && (hasParagraphChanges(draft) || tabPending || levelPending)) { setMessage('Aplique ou descarte os ajustes de parágrafo antes de criar esta cópia.'); return; }
     if (type === 'numbering' && (Object.keys(draft).some(key => !['name', 'type', 'base', 'newStyle', 'copy', 'styleMeta'].includes(key)) || 'next' in (draft.styleMeta || {}) || tabPending || levelPending)) { setMessage('Aplique ou descarte os ajustes de formatação antes de criar o estilo de numeração.'); return; }
-    updateMany({ type, copy: !draft.newStyle, name: creatingStyle ? draft.name : '', base: null }); setNumbering(null); setLevelForm(emptyLevelForm());
+    updateMany({ type, copy: !draft.newStyle, name: creatingStyle ? draft.name : '', base: null }); keepLevelAfterRefresh.current = null; setNumbering(null); setLevelForm(emptyLevelForm());
   };
   const previewRequest = useMemo(() => () => {
     try { return { ...(!tabPending && !levelForm.pending ? { prepared: composition.prepared } : {}), scope: { ...scopeFor(snapshot, previewChanges(pendingChanges()), editingType), stylePreview: true } }; }
