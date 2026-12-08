@@ -31,7 +31,7 @@ O protótipo usa escolhas finitas (duas famílias, quatro tamanhos, cores de exe
 
 A matriz geral do projeto não foi promovida integralmente: este recorte não resolve todas as entradas de tabela/numeração. Validação do aplicativo, acessibilidade e ida/volta documental seguem pendentes.
 
-IDs e evidências: figma-ids.json. Capturas e fontes de composição em /Users/cristianscopel/Documents/Codex/Protótipos de numeração e tabela 2026-10-26/.
+IDs e evidências: figma-ids.json. Capturas e fontes de composição em <work-folder>/Protótipos de numeração e tabela 2026-10-26/.
 
 
 ## Verificação de entrega
@@ -64,7 +64,7 @@ O player passou por 14 percursos: abertura, itálico próprio, fonte avançada e
 
 Os controles usam exemplos finitos de valores. Texto/Unicode são demonstrados por padrões selecionáveis, sem digitação livre no player. O catálogo OpenType foi conferido em tabelas locais de Source Serif 4, Minion 3 e Arial (quatro faces). A prévia Figma usa fontes substitutas quando necessário e amostras OpenType ilustrativas.
 
-Registro recuperável: `figma-complementacao-ids.json`. Código, configuração, perfis e modelo corrigido: `/Users/cristianscopel/Documents/Codex/Protótipos de numeração e tabela 2026-10-26/`. Somente Figma e documentação; aplicativo e produção não foram alterados nesta complementação.
+Registro recuperável: `figma-complementacao-ids.json`. Código, configuração, perfis e modelo corrigido: `<work-folder>/Protótipos de numeração e tabela 2026-10-26/`. Somente Figma e documentação; aplicativo e produção não foram alterados nesta complementação.
 
 
 ## Retomada de 27/10 · revisão em andamento
@@ -85,7 +85,7 @@ A medição da cópia isolada clara encontrou 1.369 descendentes, 39 componentes
 
 Após salvar a versão **Transferência integral preservada · 27/10/2026**, foram removidas apenas a página de referência criada nesta tarefa e suas duas cópias isoladas (`4:3546` e `9:233`). O arquivo de trabalho ficou com uma única página, com os 166 objetos preservados. A consulta mínima pelo MCP respondeu em 20,6 segundos; o protótipo foi aberto no navegador interno pela [entrada transferida](https://www.figma.com/proto/nN4rn1IfcuDneUfxdqdUQ0?node-id=18-7353&starting-point-node-id=18%3A7353&scaling=min-zoom&content-scaling=fixed&hide-ui=1).
 
-Harness, ensaio e evidências: `/Users/cristianscopel/Documents/Codex/Figma-otimizacao-2026-10-27/`. A conclusão da tela e a criação da conversa de aplicação continuam pendentes; não usar este registro como aprovação de implementação.
+Harness, ensaio e evidências: `<work-folder>/Figma-otimizacao-2026-10-27/`. A conclusão da tela e a criação da conversa de aplicação continuam pendentes; não usar este registro como aprovação de implementação.
 
 Conferência no player de 1280 × 720: a subaba Sequência e posição abriu; a aba principal Geral não alterou o conteúdo; parte do rodapé permanece fora da janela. A comparação das capturas da transferência integral encontrou pixels idênticos no tema escuro e uma diferença de 526 pixels na legenda da fonte do claro (região x440–562, y246–257), ainda em investigação. Esses resultados não homologam os demais percursos.
 
@@ -133,11 +133,11 @@ O teste de reinício detectou que a cadeia antiga não limpava os caches novos. 
 
 O arquivo final tem uma página e 234 objetos: 140 objetos da transferência inicial retidos e 94 quadros técnicos novos, que substituem repetição de dados e viabilizam os dois estilos. O arquivo original permanece intacto. A comparação RGBA final confirmou a mesma aparência da tela anterior à finalização funcional.
 
-Harness e evidências finais: `/Users/cristianscopel/Documents/Codex/Figma-otimizacao-2026-10-27/`. Entradas principais: `harness.json`, `harness.py`, `otimizacao-verificada.json`, `troca-estilos-verificada.json`, `validacao-player-final.json`, `verificacao-final-mcp.json`, `preservacao-visual-final.json` e `numeracao-final-claro.png`. O harness lê as evidências salvas; as leituras MCP e a interação no player foram executadas nesta conversa.
+Harness e evidências finais: `<work-folder>/Figma-otimizacao-2026-10-27/`. Entradas principais: `harness.json`, `harness.py`, `otimizacao-verificada.json`, `troca-estilos-verificada.json`, `validacao-player-final.json`, `verificacao-final-mcp.json`, `preservacao-visual-final.json` e `numeracao-final-claro.png`. O harness lê as evidências salvas; as leituras MCP e a interação no player foram executadas nesta conversa.
 
 ### Contrato para a aplicação
 
-Aplicar somente Numeração na instância completa `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app`, respeitando `onlyoffice-nativo-e-leve`, `karpathy-guidelines` e as mudanças concorrentes. Usar o motor para documento, seleção, histórico e estilos; os caches, quadros técnicos, nomes de estilos fictícios e valores finitos são mecanismos do protótipo, não arquitetura nem limites de produto. Preservar recursos avançados e importados, as condições por família/face, herança independente, nove níveis, formatos e parágrafo contextual. Não ampliar esta etapa para Tabela.
+Aplicar somente Numeração na instância completa `<repo>`, respeitando `onlyoffice-nativo-e-leve`, `karpathy-guidelines` e as mudanças concorrentes. Usar o motor para documento, seleção, histórico e estilos; os caches, quadros técnicos, nomes de estilos fictícios e valores finitos são mecanismos do protótipo, não arquitetura nem limites de produto. Preservar recursos avançados e importados, as condições por família/face, herança independente, nove níveis, formatos e parágrafo contextual. Não ampliar esta etapa para Tabela.
 
 Conferir a candidata no fluxo integrado, incluindo valores próprios/herdados por propriedade e nível, troca de estilos com rascunho, Aplicar/OK/Cancelar, temas, altura útil real da janela, teclado/foco e acessibilidade. Se a alteração alcançar propriedades documentais, verificar também desfazer/refazer e exportar/reabrir DOCX. Persistência, digitação livre, fidelidade tipográfica nativa e acessibilidade do produto não são comprovadas pelo Figma e precisam dessa validação na candidata. A promoção para produção depende de aprovação explícita da candidata verificada, conforme a skill nativa.
 
@@ -148,7 +148,7 @@ Após a conclusão e a conferência do design, foi criada a conversa `01a17de0-2
 
 ### Proposta de abas laterais · 28/10/2026 · pendente de aprovação
 
-Foi criada e conferida visualmente uma cópia isolada do estado básico claro, `107:1579`, no mesmo arquivo de trabalho. Os componentes exclusivos dessa proposta são `107:2849` (abas laterais) e `107:3057` (prévia menor). A proposta usa navegação lateral de 140 px, conteúdo central de 524 px e prévia de 252 px. Ela é uma demonstração visual estática; os valores exibidos são exemplos e não alteram propriedades dos documentos. Captura: `/Users/cristianscopel/Documents/Codex/numeracao-lateral-proposta-20261028.png`.
+Foi criada e conferida visualmente uma cópia isolada do estado básico claro, `107:1579`, no mesmo arquivo de trabalho. Os componentes exclusivos dessa proposta são `107:2849` (abas laterais) e `107:3057` (prévia menor). A proposta usa navegação lateral de 140 px, conteúdo central de 524 px e prévia de 252 px. Ela é uma demonstração visual estática; os valores exibidos são exemplos e não alteram propriedades dos documentos. Captura: `<work-folder>/numeracao-lateral-proposta-20261028.png`.
 
 A revisão automática de aprovação recusou a alteração em lote dos 42 painéis originais, nos dois temas, incluindo a remoção dos controles visuais de herança, por exigir confirmação explícita desse alcance. Os painéis e componentes originais não receberam essa transformação. A confirmação foi solicitada ao usuário. O script `abas-laterais-20261028.js` é uma proposta de autoria ainda não aplicada nem validada; não é uma migração pronta para execução. A aplicação de Numeração na instância de testes continua pendente da aprovação, da conclusão do design completo e de sua conferência funcional.
 

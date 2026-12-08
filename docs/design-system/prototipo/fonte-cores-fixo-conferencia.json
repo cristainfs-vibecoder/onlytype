@@ -991,43 +991,43 @@
     "preview": "Cor muda nos textos das prévias fixas existentes; fundo aparece na amostraAa. É representação de design, não prova deShaping, fundo por glifo nem gravação documental.",
     "sourceEvidence": [
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 5578,
         "symbol": "Api.ThemeColor e tintAndShade[-1,1]",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17760,
         "symbol": "SetColor: tema emUnifill; RGB/Auto emColor; null remove ambos",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17809,
         "symbol": "GetColor: não recompõe modificadores de luminosidade",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18188,
         "symbol": "SetShd: cor/tema de fundo do caractere",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18234,
         "symbol": "GetShd: simplifica tipo e não recompõe modificadores",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 25437,
         "symbol": "ThemeColorMap:16nomes aceitos, incluindo aliasesdk/lt e tx/bg",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/draw/highlight-draw-state.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/draw/highlight-draw-state.js",
         "line": 368,
         "symbol": "Shd do texto usa cor do tema/colormap e desenha faixa; diferente deHighlight",
         "sha256": "c277b6599087c3d1ea8e5299ea3f0112373c535d3024ea6cf69feabc6a2a5d87"
@@ -1947,7 +1947,7 @@
     },
     "linkedPolicy": "A restrição é da integração vigente, não prova de impossibilidade do modelo nativo. commands.js:286 rejeita alterações textuais em estilo vinculado para preservar o par. O conceito mantém consulta de origem e bloqueia edição/reset das novas cores. Os outros controles de Fonte ainda precisam ter sua coerência reconciliada em06-007; não habilitar o par sem contrato de gravação/preservação.",
     "linkedEvidence": {
-      "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE/extensions/style-editor/plugin/commands.js",
+      "path": "<install-root>/extensions/style-editor/plugin/commands.js",
       "line": 286,
       "symbol": "parsedDefinition.link: rejeita mudanças de base/cor/fontFeatures e setters textuais",
       "sha256": "b61440252061eceea9442f01c468bfc1bf31839d994971ab5321d1444a43e273"

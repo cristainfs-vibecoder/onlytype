@@ -1,5 +1,5 @@
---- /Users/cristianscopel/Developer/ONLYOFFICE-testes/app/validation/release-audit-20261023/before/App.jsx	2026-10-23 08:17:55
-+++ /Users/cristianscopel/Developer/ONLYOFFICE-testes/app/extensions/style-editor/ui/src/App.jsx	2026-10-23 08:17:55
+--- <repo>/validation/release-audit-20261023/before/App.jsx	2026-10-23 08:17:55
++++ <repo>/extensions/style-editor/ui/src/App.jsx	2026-10-23 08:17:55
 @@ -101,7 +101,7 @@
      });
      return () => { mounted = false; };

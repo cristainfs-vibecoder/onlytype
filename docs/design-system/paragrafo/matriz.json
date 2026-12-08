@@ -64,7 +64,7 @@
       "grupoProposto": "Alinhamento e recuos",
       "decisao": "Quatro botões exclusivos com ícones e nomes acessíveis; direção não altera alinhamento.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18580,
         "symbol": "ApiParaPr.prototype.SetJc"
       },
@@ -88,7 +88,7 @@
       "grupoProposto": "Alinhamento e recuos",
       "decisao": "Stepper 96 × 32; pt; propor intervalo −1584 a 1584, após verificar layout e roundtrip; atual UI −100 a 1584.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18501,
         "symbol": "ApiParaPr.prototype.SetIndLeft"
       },
@@ -111,7 +111,7 @@
       "grupoProposto": "Alinhamento e recuos",
       "decisao": "Mesmo contrato do recuo esquerdo, com valor próprio independente.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18527,
         "symbol": "ApiParaPr.prototype.SetIndRight"
       },
@@ -134,7 +134,7 @@
       "grupoProposto": "Alinhamento e recuos",
       "decisao": "Valor assinado: positivo recua, negativo suspende, zero alinha; não criar segunda propriedade de suspensão.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18553,
         "symbol": "ApiParaPr.prototype.SetIndFirstLine"
       },
@@ -158,7 +158,7 @@
       "grupoProposto": "Espaçamento",
       "decisao": "Linha Antes: seletor Manual/Automático e medida em pt; Herdar somente após completar contrato.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18791,
         "symbol": "ApiParaPr.prototype.SetSpacingBefore"
       },
@@ -181,7 +181,7 @@
       "grupoProposto": "Espaçamento",
       "decisao": "Linha Depois: mesma composição; preservar valor manual ao alternar o rascunho.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18827,
         "symbol": "ApiParaPr.prototype.SetSpacingAfter"
       },
@@ -204,7 +204,7 @@
       "grupoProposto": "Espaçamento",
       "decisao": "Automático no seletor Antes. Campo numérico indisponível com valor visual —; não exibir zero. Leitura do flag ainda precisa de integração.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18791,
         "symbol": "ApiParaPr.prototype.SetSpacingBefore"
       },
@@ -227,7 +227,7 @@
       "grupoProposto": "Espaçamento",
       "decisao": "Automático no seletor Depois. Não confundir com não espaçar mesmo estilo.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18827,
         "symbol": "ApiParaPr.prototype.SetSpacingAfter"
       },
@@ -250,7 +250,7 @@
       "grupoProposto": "Espaçamento",
       "decisao": "Seletor Múltiplos / Exatamente / Pelo menos; regra e valor formam uma unidade de edição.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18697,
         "symbol": "ApiParaPr.prototype.SetSpacingLine"
       },
@@ -273,7 +273,7 @@
       "grupoProposto": "Espaçamento",
       "decisao": "Múltiplos: 0,05–132, passo 0,05, unidade ×. Exatamente/Pelo menos: 0,05–1584 pt, passo 0,5. Valor convertido sem tratar a troca de unidade como edição implícita.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18697,
         "symbol": "ApiParaPr.prototype.SetSpacingLine"
       },
@@ -296,7 +296,7 @@
       "grupoProposto": "Espaçamento",
       "decisao": "Interruptor Não espaçar parágrafos do mesmo estilo; ajuda descreve só espaçamento contextual.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18474,
         "symbol": "ApiParaPr.prototype.SetContextualSpacing"
       },
@@ -319,7 +319,7 @@
       "grupoProposto": "Quebras e fluxo",
       "decisao": "Interruptor Manter linhas juntas.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18606,
         "symbol": "ApiParaPr.prototype.SetKeepLines"
       },
@@ -342,7 +342,7 @@
       "grupoProposto": "Quebras e fluxo",
       "decisao": "Interruptor Manter com o próximo; afeta paginação, não estilo seguinte.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18635,
         "symbol": "ApiParaPr.prototype.SetKeepNext"
       },
@@ -365,7 +365,7 @@
       "grupoProposto": "Quebras e fluxo",
       "decisao": "Interruptor Controlar viúvas e órfãs; não oferecer quantidade livre de linhas.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 19213,
         "symbol": "ApiParaPr.prototype.SetWidowControl"
       },
@@ -388,7 +388,7 @@
       "grupoProposto": "Quebras e fluxo",
       "decisao": "Interruptor Quebra de página antes; não inserir quebra manual no conteúdo.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18664,
         "symbol": "ApiParaPr.prototype.SetPageBreakBefore"
       },
@@ -411,7 +411,7 @@
       "grupoProposto": "Estrutura",
       "decisao": "Nível 1–9; mostrar origem. Usar valor da base é remoção da definição, não Corpo do texto explícito. Corpo explícito fica pendente de contrato.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 19396,
         "symbol": "ApiParaPr.prototype.SetOutlineLvl"
       },
@@ -434,7 +434,7 @@
       "grupoProposto": "Avançado / reservado",
       "decisao": "Projetar futuro seletor Direção: Esquerda para direita / Direita para esquerda. Não ativar sem leitura, escrita, herança e persistência de estilo validadas.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 12946,
         "symbol": "this.Bidi"
       },
@@ -457,7 +457,7 @@
       "grupoProposto": "Alinhamento / reservado",
       "decisao": "Nenhum quinto botão no menu principal; codec isolado não prova suporte de edição e renderização.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 10961,
         "symbol": "this.Jc"
       },
@@ -480,7 +480,7 @@
       "grupoProposto": "Quebras e fluxo / reservado",
       "decisao": "Futuro interruptor Suprimir números de linha; contexto depende de numeração do documento. Não confundir com lista.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 16332,
         "symbol": "this.SuppressLineNumbers"
       },
@@ -503,7 +503,7 @@
       "grupoProposto": "Fora da proposta ativa",
       "decisao": "Não criar outra unidade Antes em linhas até provar contrato no estilo DOCX.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
         "line": 54,
         "symbol": "this.BeforeLines"
       },
@@ -526,7 +526,7 @@
       "grupoProposto": "Fora da proposta ativa",
       "decisao": "Mesmo critério; não equivale ao valor da entrelinha.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
         "line": 55,
         "symbol": "this.AfterLines"
       },
@@ -549,7 +549,7 @@
       "grupoProposto": "Fora da proposta ativa",
       "decisao": "Não oferecer percentual de espaço antes em estilo de parágrafo DOCX.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
         "line": 49,
         "symbol": "this.BeforePct"
       },
@@ -572,7 +572,7 @@
       "grupoProposto": "Fora da proposta ativa",
       "decisao": "Não oferecer percentual de espaço depois em estilo de parágrafo DOCX.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles/para-spacing.js",
         "line": 52,
         "symbol": "this.AfterPct"
       },
@@ -595,7 +595,7 @@
       "grupoProposto": "Parágrafo seguinte",
       "decisao": "Interruptor Próximo parágrafo sem recuo na primeira linha; mostrar em duas linhas, sem abreviar seu alcance.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/contextual-indent/engine.js",
+        "path": "<repo>/extensions/contextual-indent/engine.js",
         "line": 14,
         "symbol": "function applies"
       },
@@ -616,7 +616,7 @@
       "grupoProposto": "Requisito de persistência",
       "decisao": "Sem controle adicional. Preservar propriedade personalizada versionada ScopelNoIndentAfterStyles; outros editores podem ignorá-la.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/contextual-indent/engine.js",
+        "path": "<repo>/extensions/contextual-indent/engine.js",
         "line": 7,
         "symbol": "ScopelNoIndentAfterStyles"
       },
@@ -637,7 +637,7 @@
       "grupoProposto": "Requisito de preservação",
       "decisao": "Sem controle adicional. A regra projeta FirstLine=0 no próximo; não apagar recuo definido originalmente.",
       "evidenciaEstudo": {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/extensions/contextual-indent/engine.js",
+        "path": "<repo>/extensions/contextual-indent/engine.js",
         "line": 15,
         "symbol": "function project"
       },

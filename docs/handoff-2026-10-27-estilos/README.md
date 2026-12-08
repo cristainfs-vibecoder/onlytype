@@ -13,8 +13,8 @@ Os modelos e esforços foram definidos na criação. **Rápido permanece pendent
 ## Fontes e restrições comuns
 
 - Biblioteca existente: https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg. Não criar outra biblioteca como atalho.
-- Instância única: `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app`. Pasta não é Git. Não criar repositório, worktree, cópia, dependência, frontend, serviço ou contêiner adicional.
-- Produção `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE` está fora de autorização: nenhum deploy, promoção, escrita ou reinício.
+- Instância única: `<repo>`. Pasta não é Git. Não criar repositório, worktree, cópia, dependência, frontend, serviço ou contêiner adicional.
+- Produção `<install-root>` está fora de autorização: nenhum deploy, promoção, escrita ou reinício.
 - Ler AGENTS.md da raiz de testes e do app. Aplicar skills `onlyoffice-design-menus`, `onlyoffice-nativo-e-leve`; `karpathy-guidelines` antes de código ou scripts. Navegação somente pelo navegador interno; preservar abas/sessões do usuário.
 - Cada conversa Figma deve iniciar a sessão oficial adequada ao seu próprio trabalho, com o mesmo fileKey, e usar o UUID devolvido. A sessão anterior `1d6e17f6-9c0d-4a62-8d1e-fa6bdc27f310` identifica o histórico; não supor que handles de browser ou variáveis JS desta conversa estejam disponíveis nas novas.
 - Extração dirigida e saídas brutas menores que 100 KB. Não pesquisar node_modules ou bundles indiscriminadamente.
@@ -26,7 +26,7 @@ O usuário confirmou travamento também no próprio Figma. `get_metadata`, `get_
 
 O navegador interno conseguiu abrir após alguns minutos apontando primeiro para o pequeno componente `5:87`, com URL completa `https://www.figma.com/design/qVq7OzPrIS97ITDx0TVAfg/ONLYOFFICE-%E2%80%94-Biblioteca-do-editor-de-estilos?node-id=5-87`. Depois foi possível selecionar a página 07 e editar pela UI. Não repetir tentativas idênticas indefinidamente. Por UI, locators semânticos Playwright funcionaram melhor que cliques AX em índices. Em listas de camadas, clicar no **texto**: o centro da linha pode atingir o cadeado/olho. Uma alteração acidental de bloqueio de `605:21` foi revertida; ele está desbloqueado como antes.
 
-Referências: `docs/design-system.md`; `docs/design-system/figma-assets-v1.json`; `docs/design-system/numeracao-tabela/{README.md,figma-ids.json,figma-complementacao-ids.json}`. Scripts/estados recuperáveis: `/Users/cristianscopel/Documents/Codex/Protótipos de numeração e tabela 2026-10-26/`.
+Referências: `docs/design-system.md`; `docs/design-system/figma-assets-v1.json`; `docs/design-system/numeracao-tabela/{README.md,figma-ids.json,figma-complementacao-ids.json}`. Scripts/estados recuperáveis: `<work-folder>/Protótipos de numeração e tabela 2026-10-26/`.
 
 ## Coordenação e propriedade
 

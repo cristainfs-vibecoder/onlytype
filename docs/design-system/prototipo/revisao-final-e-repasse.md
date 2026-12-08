@@ -70,7 +70,7 @@ O bloco contextual de nível reutiliza Parágrafo, Tabulações, Bordas e Fundo 
 
 ## Aplicação na instância de testes
 
-A implementação usará exclusivamente `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app`, após verificar ocupação, base e alterações concorrentes. A instalação de produção fica em `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE`. Não criar outro ambiente, serviços ou cópias do aplicativo. Não promover produção sem aprovação explícita da candidata verificada.
+A implementação usará exclusivamente `<repo>`, após verificar ocupação, base e alterações concorrentes. A instalação de produção fica em `<install-root>`. Não criar outro ambiente, serviços ou cópias do aplicativo. Não promover produção sem aprovação explícita da candidata verificada.
 
 Aplicar `onlyoffice-nativo-e-leve`, `karpathy-guidelines`, `testes-de-software` e as demais skills pertinentes. Revalidar o que já existe em produção/testes e implementar somente a diferença. Reutilizar Base UI e axe-core quando adequados e já instalados. O motor continua dono do documento, seleção, paginação, estilos e histórico.
 

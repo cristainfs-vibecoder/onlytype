@@ -1579,37 +1579,37 @@
     "catalog": "Na aplicação, catálogo completo a partir dos mapas LCID/BCP47 do motor. As 13 escolhas do protótipo são amostras, não limite de API.",
     "sourceEvidence": [
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 12944,
         "symbol": "CLang.Copy/Merge/Set_FromObject: folhas independentes e padrões ar-SA/zh-CN/en-US",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Styles.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Styles.js",
         "line": 390,
         "symbol": "CStyle.Set_TextPr: cópia e histórico nativos",
         "sha256": "ec9f6afb406b025856974d5d6919704184bb3341691850d47b1eb5cde7e67006"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 17223,
         "symbol": "ApiStyle.SetTextPr",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/apiBuilder.js",
+        "path": "<repo>/validation/sources/sdkjs/word/apiBuilder.js",
         "line": 18119,
         "symbol": "SetLanguage altera somente Lang.Val; null remove somente Val",
         "sha256": "522ebd81dcbef27b4a6ba57dab799b3a77ecae0c4f8617abc916da7cd2b11886"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/SpellChecker/ParagraphCollector.js",
         "line": 282,
         "symbol": "corretor usa Bidi para RTL",
         "sha256": "752831e9565ed504508ca92df62a2c8a6f9ac321fd33ce3b0ae18ab3d720362e"
       },
       {
-        "path": "/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
+        "path": "<repo>/validation/sources/sdkjs/word/Editor/Paragraph/TextHyphenator.js",
         "line": 153,
         "symbol": "seleção por slot usa Val/EastAsia/Bidi",
         "sha256": "8c1a014ed6a53a6848a477b70a4a4fe2b63bcccc56cdb43cb012dae02a8478f6"

@@ -3,7 +3,7 @@
 > **Escopo vigente, corrigido em24/10/2026:** somente a janela fixa1040×704, nos temas claro e escuro, com prévia lateral. Menções e capturas compactas anteriores são histórico fora da entrega vigente. A revisão integral continua aberta; protótipo não equivale a implementação.
 
 
-Referência permanente iniciada em 23/10/2026. Projeto: `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app`.
+Referência permanente iniciada em 23/10/2026. Projeto: `<repo>`.
 
 ## Diretriz do usuário
 
@@ -109,7 +109,7 @@ Não iniciar redesenho geral, reescrita de componentes, refatoração ampla, nov
 ## Referências
 
 - Registro de integração: [integracao-arquivos.md](integracao-arquivos.md).
-- Origem do inventário: `/Users/cristianscopel/Documents/Codex/ONLYOFFICE — inventário de estilos 2026-10-23/Relatorio.html` e `inventario.json` na mesma pasta.
+- Origem do inventário: `<work-folder>/ONLYOFFICE — inventário de estilos 2026-10-23/Relatorio.html` e `inventario.json` na mesma pasta.
 - Inventário integral arquivado: [Relatorio.html](referencias/estilos-2026-10-23/Relatorio.html) e [inventario.json](referencias/estilos-2026-10-23/inventario.json).
 - Recorte de implementação ausente ou parcial: [lacunas-candidata.json](referencias/estilos-2026-10-23/lacunas-candidata.json).
 - Fotografia dos fontes e classificação: [consolidacao-candidata.json](referencias/estilos-2026-10-23/consolidacao-candidata.json).
@@ -167,7 +167,7 @@ A matriz mantém475 IDs. Fonte>Recursos reúne ligaturas e consulta por escrita;
 
 ## Passagem autorizada para implementação · 24/10/2026
 
-Ao concluir a revisão integral de design, criar uma nova conversa no projeto Aplicativos, nesta mesma pasta, para aplicar os conceitos finais na instância única `/Users/cristianscopel/Developer/Aplicativos/ONLYOFFICE-testes/app`. Configuração pedida pelo usuário: modo meta, GPT‑6.1 (`gpt-6.1-sol`), Extra high (`xhigh`), velocidade normal (`service_tier=default`), sem modo rápido. Não iniciar essa conversa antes de encerrar a revisão. O primeiro prompt deverá pedir a criação explícita da meta de implementação e apontar os contratos, a matriz e os frames finais do Figma.
+Ao concluir a revisão integral de design, criar uma nova conversa no projeto Aplicativos, nesta mesma pasta, para aplicar os conceitos finais na instância única `<repo>`. Configuração pedida pelo usuário: modo meta, GPT‑6.1 (`gpt-6.1-sol`), Extra high (`xhigh`), velocidade normal (`service_tier=default`), sem modo rápido. Não iniciar essa conversa antes de encerrar a revisão. O primeiro prompt deverá pedir a criação explícita da meta de implementação e apontar os contratos, a matriz e os frames finais do Figma.
 
 A nova conversa deverá aplicar `onlyoffice-nativo-e-leve`, `karpathy-guidelines`, `testes-de-software` e as demais skills pertinentes ao trabalho real. Reaproveitar o que já existe em produção e testes; implementar somente diferenças finais autorizadas. A janela é exclusivamente 1040×704, com dois temas e prévia lateral. Não promover para produção sem aprovação explícita da candidata verificada.
 
