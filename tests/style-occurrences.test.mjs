@@ -13,7 +13,7 @@ function fixture({ type = 1, canEdit = true, locked = false, defaultList = 'List
   const doc = { CanEdit: () => canEdit, GetStyles: () => styles, GetAllParagraphs: options => {
     assert.equal(options.All, true);
     return options.DoNotAddRemoved ? paragraphs.filter(p => p.GetReviewType() !== 1) : paragraphs;
-  }, Document_Is_SelectionLocked: () => locked,
+  }, Document_Is_SelectionLocked: (kind,data) => { if (!locked) void data.Elements; return locked; },
   StartAction: description => events.push(['start', description]), CancelAction: () => events.push(['cancel']),
   FinalizeAction: () => events.push(['end']), Recalculate: () => events.push(['recalc']), UpdateInterface: () => events.push(['interface']) };
   const host = { Asc: { editor: { WordControl: { m_oLogicDocument: doc } } },
@@ -205,7 +205,7 @@ for (const options of [undefined, { all: false }, { all: true }]) {
     const otherMark = f.paragraph('other mark', 'Other', [f.run('second run', 'Target')], 'Other');
     const unrelated = f.paragraph('unrelated', 'Other', [], 'Other');
     const locks = [];
-    f.doc.Document_Is_SelectionLocked = (...args) => { locks.push(args); return false; };
+    f.doc.Document_Is_SelectionLocked = (...args) => { locks.push(args); void args[1].Elements; return false; };
     assert.equal(countStyleOccurrences(f.host, 'Target'), 2);
     assert.equal(clearStyleDirectFormatting(f.host, 'Target', options), 2);
     assert.deepEqual(locks, [[f.host.AscCommon.changestype_None, {
@@ -398,4 +398,16 @@ test('reset keeps note numbers inside notes and leaves equation runs untouched',
   assert.deepEqual(footNumber.Pr, { RStyle: 'Footnote characters', VertAlign: 1 });
   assert.deepEqual(endNumber.Pr, { VertAlign: 1 });
   assert.deepEqual(math.Pr, mathPr);
+});
+
+test('reset collects targets exactly once during native lock validation and skips enumeration when permission is refused', () => {
+  for (const type of [1,4]) {
+    const f=fixture({type}); f.paragraph('live','Target',[f.run('run','Target')]);
+    let checking=false,scans=0; const enumerate=f.doc.GetAllParagraphs;
+    f.doc.GetAllParagraphs=options=>{assert.equal(checking,true);scans++;return enumerate(options);};
+    f.doc.Document_Is_SelectionLocked=(kind,data)=>{checking=true;const a=data.Elements,b=data.Elements;assert.equal(a,b);checking=false;return false;};
+    assert.equal(clearStyleDirectFormatting(f.host,'Target'),1); assert.equal(scans,1);
+    f.doc.Document_Is_SelectionLocked=()=>true;
+    assert.equal(clearStyleDirectFormatting(f.host,'Target'),0); assert.equal(scans,1);
+  }
 });

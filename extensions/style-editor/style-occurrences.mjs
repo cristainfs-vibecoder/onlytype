@@ -123,14 +123,18 @@ function clearParagraphMark(paragraph, all, { HighLight, HighlightColor }, id) {
 }
 
 // `all` also removes character styles and highlight applied over the style.
-export function clearStyleDirectFormatting(host, name, { all = false } = {}) {
+export function clearStyleDirectFormatting(host, name, { all = false, emptyResult = 0 } = {}) {
   const style = target(host, name);
-  if (!style) return 0;
+  if (!style) return emptyResult;
   const { document } = style;
-  const found = collect(style);
-  if (!found.count || document.Document_Is_SelectionLocked(host.AscCommon.changestype_None, {
-    Type: host.AscCommon.changestype_2_ElementsArray_and_Type, Elements: found.paragraphs, CheckType: host.AscCommon.changestype_Paragraph_Properties
+  let found;
+  if (document.Document_Is_SelectionLocked(host.AscCommon.changestype_None, {
+    Type: host.AscCommon.changestype_2_ElementsArray_and_Type,
+    // The native checker reads Elements after opening its lock check. Repeated
+    // reads share this one collection, including paragraph-mark-only targets.
+    get Elements() { return (found ||= collect(style)).paragraphs; }, CheckType: host.AscCommon.changestype_Paragraph_Properties
   })) return 0;
+  if (!found?.count) return emptyResult;
 
   let completed;
   document.StartAction(host.AscDFH.historydescription_Document_ClearFormatting);

@@ -33,6 +33,42 @@ function usageRevision(host) {
   return [history, history?.Index, history?.Points.length, point, point?.Items.length, point?.Items.at(-1), remote, remote?.length, remote?.at(-1)];
 }
 
+function onlyTypedPlainText(previous, next, types) {
+  try {
+  const [history, index, count, point, items, tail] = previous;
+  const [nextHistory, nextIndex, nextCount, nextPoint, nextItems] = next;
+  if (!types || !history || history !== nextHistory || !nextPoint ||
+      index !== count - 1 || nextIndex !== nextCount - 1 ||
+      !next.slice(6).every((value, offset) => value === previous[6 + offset])) return false;
+  const { historydescription_Document_AddLetter: typing,
+    historydescription_Document_AddLetterUnion: mergedTyping,
+    historyitem_ParaRun_AddItem: addRunItem } = types;
+  if (typing === undefined || mergedTyping === undefined || addRunItem === undefined || nextPoint.Description !== typing) return false;
+  const anchor = history.Points[index];
+  const merged = history.Points[index - 1];
+  let start = 0;
+  if (point === nextPoint && nextIndex === index && nextPoint.Items[items - 1] === tail) {
+    start = items;
+  } else if (nextIndex === index + 1 && anchor === point && anchor?.Items.length === items && anchor?.Items.at(-1) === tail) {
+    // A new point after the already observed tip, including an initially empty history.
+  } else if (!(nextIndex === index && tail && merged?.Description === mergedTyping && merged.Items.at(-1) === tail)) {
+    // The SDK can merge the previous two points before recording the next letter.
+    // Without the observed tail in that merged point, the history change is unknown.
+    return false;
+  }
+  return nextItems > start && nextPoint.Items.slice(start).every(({ Class: run, Data: change }) =>
+    change?.Type === addRunItem && run?.Pr && run.Pr.RStyle == null && change.Items?.length > 0 &&
+    change.Items.every(item => item.IsText?.() || item.IsSpace?.()));
+  } catch { return false; }
+}
+
+function sameUsageMembers(previous, next) {
+  if (previous === next) return true;
+  if (!previous || !next || previous.length !== next.length) return false;
+  const ids = new Set(previous);
+  return next.every(id => ids.has(id));
+}
+
 function preferenceStorageKey() {
   let id;
   try {
@@ -122,9 +158,19 @@ function StylePanel() {
     if (invalidate) usageCache.current.stale = true;
     if (filterRef.current !== 'used') return;
     try {
-      const revision = usageRevision(window.parent);
-      if (!usageCache.current.stale && revision.every((value, index) => value === usageCache.current.revision[index])) return;
-      setUsage(readStyleData(window.parent, window.readPanelStyleUsage));
+      const host = window.parent;
+      const revision = usageRevision(host);
+      const previous = usageCache.current.revision;
+      if (!usageCache.current.stale) {
+        if (revision.every((value, index) => value === previous[index])) return;
+        if (onlyTypedPlainText(previous, revision, host.AscDFH)) {
+          usageCache.current.revision = revision;
+          return;
+        }
+      }
+      const next = readStyleData(host, window.readPanelStyleUsage);
+      setUsage(previous => sameUsageMembers(previous.used, next.used) &&
+        sameUsageMembers(previous.unknownTypes, next.unknownTypes) ? previous : next);
       usageCache.current = { stale: false, revision };
     } catch (error) { setMessage(error.message); }
   };
@@ -217,10 +263,11 @@ function StylePanel() {
       if (mounted && visible) refresh.usage?.();
     };
     const load = async () => {
+      if (!mounted || !visible) return;
       const revision = styleRevision;
       try {
         const data = await readStyleData(window.parent, window.readPanelStyles);
-        if (mounted) {
+        if (mounted && visible) {
           const nextStyles = panelStyles(data);
           defaultsSignature = JSON.stringify(data.defaults);
           const currentOrganization = organizationStore.current.load();
@@ -238,7 +285,7 @@ function StylePanel() {
     // history does not. Compare only those two small records before deciding
     // whether the unchanged catalog needs to be serialized again.
     const undoRedo = () => {
-      if (!mounted) return;
+      if (!mounted || !visible) return;
       try {
         const data = readStyleData(window.parent, window.readPanelDefaults);
         if (JSON.stringify(data.defaults) !== defaultsSignature) { load(); return; }
@@ -361,9 +408,9 @@ function StylePanel() {
     if (busy) return;
     setBusy(true);
     try {
-      const action = styleMenuActions(window.parent, style).find(item => item.id === id);
+      const action = styleMenuActions(window.parent, style, { forExecution: true }).find(item => item.id === id);
       if (!action || action.disabled) return;
-      action.run();
+      if (action.run() === null) return;
       await refresh.current?.();
       window.parent.focus();
       Asc.plugin.executeMethod('FocusEditor', []);
