@@ -185,18 +185,23 @@ test('native one-level catalog, path boundaries, previews and queued resolver li
 class Element {
   children = []; attributes = {}; listeners = {}; textContent = ''; disabled = false; classList = new Set();
   constructor(tag) { this.tagName = tag; }
-  append(...nodes) { this.children.push(...nodes); }
+  append(...nodes) { for (const node of nodes) node.parent=this; this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   setAttribute(key, value) { this.attributes[key] = value; }
   addEventListener(event, fn) { this.listeners[event] = fn; }
   removeEventListener(event, fn) { if (this.listeners[event] === fn) delete this.listeners[event]; }
   click() { if (!this.disabled) this.listeners.click?.(); }
-  remove() {}
+  remove() { if(this.parent)this.parent.children=this.parent.children.filter(node=>node!==this); }
 }
 const find = (node, predicate) => [node, ...node.children.flatMap(child => typeof child === 'object' ? find(child, () => true) : [])].filter(predicate);
-const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
-async function uiContext(editor = {}) {
-  const context = vm.createContext({ window: { onlyofficeTemplatesConfig: { token: 'test-secret' }, AscDesktopEditor: editor }, document: { createElement: tag => new Element(tag) }, AbortController, setTimeout, clearTimeout });
+const flush = async (rounds = 20) => { for (let i = 0; i < rounds; i++) await Promise.resolve(); };
+class VisibleObserver {
+  constructor(callback) { this.callback=callback; }
+  observe(target) { this.callback([{target,isIntersecting:true}]); }
+  disconnect() {}
+}
+async function uiContext(editor = {}, Observer = VisibleObserver, CacheMap = Map) {
+  const context = vm.createContext({ window: { onlyofficeTemplatesConfig: { token: 'test-secret' }, AscDesktopEditor: editor }, document: { createElement: tag => new Element(tag) }, IntersectionObserver: Observer, Map: CacheMap, AbortController, setTimeout, clearTimeout });
   vm.runInContext(await readFile(new URL('../desktop/templates-ui.js', import.meta.url), 'utf8'), context);
   return context.window.onlyofficeMyTemplates;
 }
@@ -332,4 +337,59 @@ test('page ignores stale folder listings and reports empty folders and errors', 
   refresh.click(); pending[2].resolve('{"error":"READ_FAILED"}'); await flush();
   assert.match(status.textContent, /Não foi possível ler os modelos/);
   cleanup();
+});
+
+function controlledObserver() {
+  const observers=[];
+  class Observer {
+    constructor(callback,options){this.callback=callback;this.options=options;this.targets=[];observers.push(this);}
+    observe(target){this.targets.push(target);}
+    disconnect(){this.disconnected=true;}
+    emit(targets,visible=true){this.callback(targets.map(target=>({target,isIntersecting:visible})));}
+  }
+  return {Observer,observers};
+}
+
+test('250 template cards request previews only near the viewport and disconnect on navigation/cleanup',async()=>{
+  const {Observer,observers}=controlledObserver(),calls=[],templates=Array.from({length:250},(_,i)=>({name:String(i),path:`/models/${i}.dotx`}));
+  let release,cleanup;
+  const ui=await uiContext({advancedTemplateCatalog:async()=>JSON.stringify({name:'models',directory:'',folders:[],templates}),
+    advancedTemplatePreview:(_,path)=>{calls.push(path);return new Promise(resolve=>release=resolve);}},Observer);
+  const page=ui.page(fn=>cleanup=fn); await flush();
+  assert.equal(calls.length,0);
+  const observer=observers[0];assert.equal(observer.targets.length,250);assert.equal(observer.options.rootMargin,'240px 0px');
+  assert.ok(observer.options.root===find(page,el=>el.className==='my-templates-grid')[0],'the 240px margin must expand the actual scrollable grid');
+  observer.emit(observer.targets.slice(0,3));await flush();assert.equal(calls.length,1);
+  observer.emit(observer.targets.slice(1,3),false);
+  release('{"url":"data:image/jpeg;base64,AA=="}');await flush();assert.equal(calls.length,1);
+  assert.equal(find(page,el=>el.tagName==='img').length,1);
+  find(page,el=>el.title==='Atualizar modelos')[0].click();await flush();assert.equal(observer.disconnected,true);
+  observer.emit(observer.targets.slice(3,4));await flush();assert.equal(calls.length,1);
+  cleanup();assert.equal(observers.at(-1).disconnected,true);
+});
+
+test('thumbnail LRU is bounded by count and bytes and promotes hits',async()=>{
+  const {Observer,observers}=controlledObserver(),maps=[],calls=[];
+  class CacheMap extends Map { constructor(...args){super(...args);maps.push(this);} }
+  const templates=Array.from({length:64},(_,i)=>({name:String(i),path:`/models/${i}.dotx`}));
+  let cleanup;
+  const ui=await uiContext({advancedTemplateCatalog:async()=>JSON.stringify({name:'models',directory:'',folders:[],templates}),
+    advancedTemplatePreview:async(_,path)=>{calls.push(path);return '{"url":"data:image/jpeg;base64,AA=="}';}},Observer,CacheMap);
+  ui.page(fn=>cleanup=fn);await flush();const observer=observers[0];
+  if(observer)observer.emit(observer.targets);await flush(500);
+  const cache=maps[0];assert.equal(cache.size,48);assert.equal(cache.has('/models/0.dotx'),false);
+  observer.emit(observer.targets,false);observer.emit([observer.targets[16]]);await flush();assert.equal(calls.length,64);
+  observer.emit([observer.targets[0]]);await flush();assert.equal(calls.length,65);
+  assert.equal(cache.has('/models/16.dotx'),true);assert.equal(cache.has('/models/17.dotx'),false);
+  assert.ok([...cache.values()].reduce((n,url)=>n+url.length,0)<=8*1024*1024);cleanup();
+});
+
+test('large thumbnails also obey the eight MiB LRU byte budget',async()=>{
+  const {Observer,observers}=controlledObserver(),maps=[];
+  class CacheMap extends Map { constructor(...args){super(...args);maps.push(this);} }
+  const templates=Array.from({length:4},(_,i)=>({name:String(i),path:`/large/${i}.dotx`}));let cleanup;
+  const url='data:image/jpeg;base64,'+'A'.repeat(3*1024*1024);
+  const ui=await uiContext({advancedTemplateCatalog:async()=>JSON.stringify({name:'models',directory:'',folders:[],templates}),advancedTemplatePreview:async()=>JSON.stringify({url})},Observer,CacheMap);
+  ui.page(fn=>cleanup=fn);await flush();if(observers[0])observers[0].emit(observers[0].targets);await flush(100);
+  assert.equal(maps[0].size,2);assert.ok([...maps[0].values()].reduce((n,url)=>n+url.length,0)<=8*1024*1024);cleanup();
 });

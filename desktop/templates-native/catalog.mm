@@ -9,6 +9,10 @@
 #include <deque>
 #include <thread>
 #include <iostream>
+#include <utility>
+#ifdef TEMPLATE_CATALOG_TEST
+#include <functional>
+#endif
 
 using namespace NSNativePlugin;
 
@@ -231,14 +235,15 @@ public:
     }
     void Stop() override {
         std::lock_guard<std::mutex> stopLock(stopMutex);
+        IJsCallResolver *chooser;
         {
             std::lock_guard<std::mutex> lock(mutex);
             stopped = true;
-            if (choosing) {
-                choosing->Reject("Template reader stopped");
-                choosing->Release();
-                choosing = nullptr;
-            }
+            chooser = std::exchange(choosing, nullptr);
+        }
+        if (chooser) {
+            chooser->Reject("Template reader stopped");
+            chooser->Release();
         }
         ready.notify_one();
         if (worker.joinable()) worker.join();
@@ -251,14 +256,17 @@ public:
             std::unique_lock<std::mutex> lock(mutex);
             if (!stopped && renderer) {
                 if (name == "advancedTemplateChooseFolder") {
-                    if (!Arguments(ReadObject(config), args, 1)) resolver->Reject("FORBIDDEN");
-                    else if (choosing) resolver->Reject("Template folder chooser already pending");
+                    const char *error = nullptr;
+                    if (!Arguments(ReadObject(config), args, 1)) error = "FORBIDDEN";
+                    else if (choosing) error = "Template folder chooser already pending";
                     else {
                         choosing = resolver;
                         lock.unlock();
                         renderer->SendToBrowser("advancedTemplates.choose", "{}");
                         return true;
                     }
+                    lock.unlock();
+                    resolver->Reject(error);
                     resolver->Release();
                     return true;
                 }
@@ -287,11 +295,15 @@ public:
     }
     bool OnMessage(const std::string &name, const std::string &args) override {
         if (renderer && name == "advancedTemplates.chosen") {
-            std::lock_guard<std::mutex> lock(mutex);
-            if (choosing) {
-                choosing->Resolve(args);
-                choosing->Release();
-                choosing = nullptr;
+            IJsCallResolver *chooser;
+            {
+                std::lock_guard<std::mutex> lock(mutex);
+                chooser = std::exchange(choosing, nullptr);
+            }
+            // CEF can run the JS continuation immediately and request the new catalog.
+            if (chooser) {
+                chooser->Resolve(args);
+                chooser->Release();
             }
             return true;
         }
@@ -376,7 +388,13 @@ class TestResolver : public IJsCallResolver {
 public:
     int resolved = 0, rejected = 0, released = 0;
     std::string value;
-    void Resolve(const std::string &json) override { if (json.empty() || resolved || rejected || released) std::abort(); value = json; resolved++; }
+    std::function<void()> onResolve;
+    void Resolve(const std::string &json) override {
+        if (json.empty() || resolved || rejected || released) std::abort();
+        value = json;
+        resolved++;
+        if (onResolve) onResolve();
+    }
     void Reject(const std::string &) override { if (resolved || rejected || released) std::abort(); rejected++; }
     void Release() override { if (resolved + rejected != 1 || released) std::abort(); released++; dispatch_semaphore_signal(done); }
     void Wait() { if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC))) std::abort(); }
@@ -411,7 +429,7 @@ int main(int argc, char **argv) {
             AdvancedTemplates plugin;
             plugin.config = config; plugin.settings = settings;
             plugin.Start(&host);
-            TestResolver edit, invalid, token, first, second, cancel, stopped;
+            TestResolver edit, invalid, token, first, second, catalog, cancel, stopped;
             plugin.OnJsMethodAsync("advancedTemplateEdit", argv[2], &edit); edit.Wait();
             bool edited = edit.value == "{\"ok\":true}" && host.name == "advancedTemplates.open" && host.args == JSON(@{@"path": args[1]});
             plugin.OnJsMethodAsync("advancedTemplateEdit", JSON(@[@"wrong", args[1]]), &invalid); invalid.Wait();
@@ -420,7 +438,13 @@ int main(int argc, char **argv) {
             plugin.OnJsMethodAsync("advancedTemplateChooseFolder", choose, &first);
             plugin.OnJsMethodAsync("advancedTemplateChooseFolder", choose, &second); second.Wait();
             if (host.messages != 2 || host.name != "advancedTemplates.choose" || host.args != "{}") std::abort();
+            first.onResolve = [&] {
+                // CEF can run the awaiting JS continuation before Resolve returns.
+                plugin.OnJsMethodAsync("advancedTemplateCatalog", JSON(@[args[0], @""]), &catalog);
+            };
             plugin.OnMessage("advancedTemplates.chosen", chosen); first.Wait();
+            catalog.Wait();
+            if (!catalog.resolved || catalog.value.find("\"directory\":\"\"") == std::string::npos) std::abort();
             plugin.OnMessage("advancedTemplates.chosen", chosen);
             plugin.OnJsMethodAsync("advancedTemplateChooseFolder", choose, &cancel);
             plugin.OnMessage("advancedTemplates.chosen", cancelled); cancel.Wait();
