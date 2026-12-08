@@ -17,6 +17,14 @@ export async function installerFixture(t) {
   const run = promisify(execFile);
   const fakeExec = () => { throw Error('Use promisified execFile'); };
   fakeExec[promisify.custom] = async (file, args, options) => {
+    if (file.endsWith('/builder/allfontsgen')) {
+      if (state.failFonts) throw Error('Font generation failed');
+      const common=join(p.payload,'builder/sdkjs/common'),fonts=join(p.payload,'builder/fonts');
+      await writeFile(join(common,'AllFonts.js'),'generated font list');
+      await writeFile(join(common,'font_selection.bin'),'generated selection');
+      await writeFile(join(common,'fonts.log'),'ONLYOFFICE_FONTS_VERSION_15\n'+fonts+'/sample.ttf\n'+fonts+'/sample.ttf\n');
+      return {stdout:'',stderr:''};
+    }
     if (file === '/usr/bin/plutil') return {stdout: JSON.stringify({CFBundleIdentifier:'asc.onlyoffice.ONLYOFFICE',CFBundleShortVersionString:'10.0.0',CFBundleVersion:'564'}), stderr:''};
     if (file === '/usr/bin/codesign') return {stdout:'',stderr:'TeamIdentifier=2WH24U26GJ'};
     if (file === process.execPath || file.endsWith('/runtime/node')) {
@@ -48,6 +56,7 @@ export async function installerFixture(t) {
   t.after(async () => { hook.deregister(); delete globalThis[key]; await rm(root,{recursive:true,force:true}); });
   await mkdir(join(p.app,'Contents'),{recursive:true}); await writeFile(join(p.app,'Contents/Info.plist'),'official');
   await mkdir(join(payload,'runtime'),{recursive:true}); await writeFile(join(payload,'runtime/check-node.sh'),'# fixture\n');
+  await mkdir(join(payload,'builder/sdkjs/common'),{recursive:true});
   await writeFile(join(payload,'payload-hashes.json'),'{}');
   const {install} = await import(url);
   return {root,p,payload,state,install: options => install({root,payload,...options}),read: path => readFile(path,'utf8')};
