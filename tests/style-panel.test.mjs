@@ -114,7 +114,7 @@ test('panel and child dialog initialize against the panel manifest and reference
   const root = new URL('../extensions/style-editor/plugin/', import.meta.url);
   const directory = new URL('panel/', root);
   const config = JSON.parse(await readFile(new URL('config.json', root)));
-  assert.equal(config.name, 'ONLYOFFICE Advanced');
+  assert.equal(config.name, 'OnlyType');
   assert.equal(config.variations.length, 1);
   assert.equal(config.variations[0].type, 'panelRight');
   assert.equal(config.variations[0].url, 'advanced.html');

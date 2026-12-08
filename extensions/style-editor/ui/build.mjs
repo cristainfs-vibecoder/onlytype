@@ -36,9 +36,9 @@ await publish(join(output, `panel-commands-${panelHash}.js`), panelCommands);
 await mkdir(join(output, 'panel'), { recursive: true });
 await publish(join(output, `panel-${panelHash}.html`), `<!doctype html><html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estilos</title><link rel="stylesheet" href="panel-ui-${panelHash}.css"><script src="../v1/plugins.js"></script></head><body><div id="root" class="app-shell style-editor-root"></div><script>window.styleDialogUrl="dialog-${hash}.html";</script><script src="panel-commands-${panelHash}.js"></script><script src="panel-ui-${panelHash}.js"></script></body></html>`);
 await publish(join(output, 'panel/current.json'), JSON.stringify({ revision: panelHash, url: `panel-${panelHash}.html` }) + '\n');
-await publish(join(output, 'advanced.html'), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>ONLYOFFICE Advanced</title></head><body><script>${panelEntry}</script></body></html>`);
+await publish(join(output, 'advanced.html'), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>OnlyType</title></head><body><script>${panelEntry}</script></body></html>`);
 await publish(join(output, 'config.json'), JSON.stringify({
-  name: 'ONLYOFFICE Advanced', guid, version: '3.0.0',
+  name: 'OnlyType', guid, version: '3.0.0',
   variations: [{
     description: 'Estilos', url: 'advanced.html', type: 'panelRight', isViewer: false,
     EditorsSupport: ['word'], initDataType: 'none', initData: '',
