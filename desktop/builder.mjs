@@ -17,7 +17,7 @@ export function chooseMode(path,mode='auto',editors=[]) {
 }
 export const builderEpoch=({hash,identity})=>digest(JSON.stringify([hash,identity]));
 export class BuilderService {
- constructor(config,agent){this.config=config;this.agent=agent;this.documents=new Map();this.jobs=new Map();this.busy=new Set();}
+ constructor(config,agent){this.config=config;this.agent=agent;this.documents=new Map();this.expired=new Set();this.leases=new Map();this.jobs=new Map();this.busy=new Set();}
  async init(){
   this.root=join(this.config.data,'agent/builder');await mkdir(this.root,{recursive:true,mode:0o700});
   for(const name of await readdir(this.root))if(name.endsWith('.json')){
@@ -34,7 +34,7 @@ export class BuilderService {
   const id=randomUUID(),doc={id,path,title:basename(path),mode:'builder',ready:true,editors:[]};
   await this.reconcilePath(path);
   if([...this.jobs.values()].some(j=>j.path===path&&j.execution==='unknown'))doc.recoverySnapshot=JSON.stringify(await diskEvidence(path));
-  this.documents.set(id,doc);return doc;
+  this.documents.set(id,doc);this.touch(doc);return doc;
  }
  async assertClosed(path){
   const target=await stat(path);
@@ -44,7 +44,19 @@ export class BuilderService {
   }
  }
  capabilities(id){this.get(id);return {documentId:id,mode:'builder',editors:[],operations:Object.fromEntries(Object.entries(operations).filter(([name])=>!EDITOR_ONLY.includes(name)))};}
- get(id){const doc=this.documents.get(id);if(!doc)throw failure('NOT_FOUND','Builder document not found.',404);return doc;}
+ touch(doc){
+  clearTimeout(this.leases.get(doc.id));
+  const timer=setTimeout(()=>{
+   if(this.busy.has(doc.path)){this.touch(doc);return;}
+   this.leases.delete(doc.id);this.documents.delete(doc.id);this.expired.add(doc.id);
+   if(this.expired.size>256)this.expired.delete(this.expired.values().next().value);
+   this.agent.events?.emit('activity');
+  },30*60*1000);
+  timer.unref?.();this.leases.set(doc.id,timer);
+ }
+ close(){for(const timer of this.leases.values())clearTimeout(timer);this.leases.clear();this.documents.clear();this.expired.clear();}
+ has(id){return this.documents.has(id)||this.expired.has(id);}
+ get(id){const doc=this.documents.get(id);if(!doc){if(this.expired.has(id))throw failure('HANDLE_EXPIRED','Documento fechado por inatividade; abra de novo.',410);throw failure('NOT_FOUND','Builder document not found.',404);}this.touch(doc);return doc;}
  async helper(...args){return nativeWithHelper(this.config.filesHelper,args);}
  async invoke(input,output,request,epoch,dir,{recalculate=true}={}){
   const packet={request,epoch,deadline:Date.now()+60000};

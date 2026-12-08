@@ -122,7 +122,6 @@ export class DesktopAgent extends AgentService {
     const editor=this.select(job.documentId);
     if(editor.key!==job.key)throw failure('STALE_EXECUTOR','Document generation changed.',409);
     job.editorId=editor.editorId;job.epoch=editor.epoch;
-    await this.persist(job);
     return editor;
   }
   async requestSave(job) {
