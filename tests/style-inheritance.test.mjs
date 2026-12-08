@@ -1,3 +1,7 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/common/FontFeatures.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -37,7 +41,7 @@ test('read metadata distinguishes absence, explicit false/zero/none, and the act
   assert.equal(result.inheritedValues.fontSize, 30);
 });
 
-test('native reset removes individual own effects while preserving sibling exceptions and hidden typography', async () => {
+test('native reset removes individual own effects while preserving sibling exceptions and hidden typography', { skip }, async () => {
   const { CTextPr } = await nativeTextModel();
   let stored = new CTextPr();
   Object.assign(stored, { Bold: true, Italic: false, Strikeout: true, DStrikeout: false, Caps: true, SmallCaps: false, HighLight: -1, Spacing: 0, FontSizeCS: 17, FontFeatures: 'ss02=1', Ligatures: 15 });

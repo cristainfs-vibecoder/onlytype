@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('style-font-pages', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const React = requireUI('react'), { renderToStaticMarkup } = requireUI('react-dom/server'), { build } = requireUI('esbuild');
 const built = await build({ entryPoints: [new URL('../extensions/style-editor/ui/src/FontPanel.jsx', import.meta.url).pathname], bundle: true, write: false, platform: 'node', packages: 'external', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' } });
@@ -24,4 +29,6 @@ test('Posição keeps tracking and baseline shift; Cor keeps native paint/highli
   const position=render('position'),color=render('color');
   assert.match(position,/aria-label="Espaçamento"/);assert.match(position,/aria-label="Deslocamento"/);assert.doesNotMatch(position,/Cor da fonte|Ligaturas/);
   assert.match(color,/Cor da fonte/);assert.match(color,/Realce/);assert.match(color,/Fundo do caractere/);assert.doesNotMatch(color,/aria-label="Família"|Ligaturas/);
+});
+
 });

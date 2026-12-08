@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -49,7 +51,7 @@ async function fixture(context,options={}) {
   return { root, app, session, original, request };
 }
 
-test('agent authentication is separate; offline reads do not expose a stale file as live content', async context => {
+test('agent authentication is separate; offline reads do not expose a stale file as live content', { skip }, async context => {
   const { app, session, request, original } = await fixture(context);
   assert.ok(app.agent, 'A ponte precisa oferecer a API de automação');
   const endpoint = `${app.origin}/api/agent/v1/documents`;
@@ -67,7 +69,7 @@ test('agent authentication is separate; offline reads do not expose a stale file
   assert.deepEqual(await readFile(original), before);
 });
 
-test('ambiguous editors require selection and commands deduplicate durably without storing text', async context => {
+test('ambiguous editors require selection and commands deduplicate durably without storing text', { skip }, async context => {
   const { app, session, request, root } = await fixture(context);
   assert.ok(app.agent, 'O registro de executores precisa existir');
   const first = app.agent.bootstrap(session, app.origin, 'http://127.0.0.1');
@@ -94,7 +96,7 @@ test('ambiguous editors require selection and commands deduplicate durably witho
   assert.equal(sent.length, 1);
 });
 
-test('save receipts cannot confirm a version that has not reached the original', async context => {
+test('save receipts cannot confirm a version that has not reached the original', { skip }, async context => {
   const { app, session, request } = await fixture(context);
   assert.ok(app.agent);
   const editor = app.agent.bootstrap(session, app.origin, 'http://127.0.0.1');
@@ -115,7 +117,7 @@ test('save receipts cannot confirm a version that has not reached the original',
   assert.equal(events.filter(event => event.kind === 'command').length, 1);
 });
 
-test('concurrent retries dispatch once; disconnected writes stay unknown and block new edits',async context=>{
+test('concurrent retries dispatch once; disconnected writes stay unknown and block new edits', { skip },async context=>{
   const {app,session,request}=await fixture(context);
   const editor=app.agent.bootstrap(session,app.origin,'http://127.0.0.1'),sent=[];
   const disconnect=app.agent.connect(editor.editorId,editor.token,event=>sent.push(event));
@@ -129,7 +131,7 @@ test('concurrent retries dispatch once; disconnected writes stay unknown and blo
   assert.equal((await response.json()).error,'EXECUTION_UNKNOWN');
 });
 
-test('capability discovery reflects the connected executor and malformed receipts do not complete jobs',async context=>{
+test('capability discovery reflects the connected executor and malformed receipts do not complete jobs', { skip },async context=>{
   const {app,session,request}=await fixture(context);
   const editor=app.agent.bootstrap(session,app.origin,'http://127.0.0.1');
   app.agent.editor(editor.editorId).capabilities=['read'];app.agent.connect(editor.editorId,editor.token,()=>{});
@@ -138,7 +140,7 @@ test('capability discovery reflects the connected executor and malformed receipt
   await assert.rejects(app.agent.result(editor.editorId,editor.token,{id:null,result:{}}),{code:'INVALID_ARGUMENT'});
 });
 
-test('physical confirmation is monotonic and retains a partial execution error',async context=>{
+test('physical confirmation is monotonic and retains a partial execution error', { skip },async context=>{
   const {app,session,request,original}=await fixture(context);
   const editor=app.agent.bootstrap(session,app.origin,'http://127.0.0.1');app.agent.connect(editor.editorId,editor.token,()=>{});
   const job=await (await request(`/documents/${session.id}/commands`,{type:'text.insert',target:{epoch:editor.epoch,path:[0],fingerprint:'a'.repeat(64)},offset:0,text:'X'},{'idempotency-key':'monotonic-save'})).json();
@@ -152,7 +154,7 @@ test('physical confirmation is monotonic and retains a partial execution error',
   assert.equal(app.agent.command(job.id).save,'saved');
 });
 
-test('a late reply to an expired query does not retire a healthy executor',async context=>{
+test('a late reply to an expired query does not retire a healthy executor', { skip },async context=>{
   const {app,session}=await fixture(context);
   const editor=app.agent.bootstrap(session,app.origin,'http://127.0.0.1'),sent=[];
   app.agent.connect(editor.editorId,editor.token,event=>sent.push(event));
@@ -165,7 +167,7 @@ test('a late reply to an expired query does not retire a healthy executor',async
   context.mock.timers.reset();
 });
 
-test('failure of the agent journal cannot invalidate a physically completed callback',async context=>{
+test('failure of the agent journal cannot invalidate a physically completed callback', { skip },async context=>{
   let bytes;
   const engine=createServer((_request,response)=>response.end(bytes));
   await new Promise(resolve=>engine.listen(0,'127.0.0.1',resolve));
@@ -188,7 +190,7 @@ test('failure of the agent journal cannot invalidate a physically completed call
   assert.equal(app.store.get(session.id).committed,dirty.version);
 });
 
-test('journal writes preserve request order even when the older rename is slower',async context=>{
+test('journal writes preserve request order even when the older rename is slower', { skip },async context=>{
   const {app,session,request,root}=await fixture(context);
   const editor=app.agent.bootstrap(session,app.origin,'http://127.0.0.1');app.agent.connect(editor.editorId,editor.token,()=>{});
   const accepted=await(await request(`/documents/${session.id}/commands`,{type:'text.insert',target:{epoch:editor.epoch,path:[0],fingerprint:'a'.repeat(64)},offset:0,text:'X'},{'idempotency-key':'journal-order'})).json();
@@ -206,7 +208,7 @@ test('journal writes preserve request order even when the older rename is slower
   } finally {mock.mock.restore();syncBuiltinESMExports();}
 });
 
-test('six editors receive separately authenticated commands on one browser event stream', async context => {
+test('six editors receive separately authenticated commands on one browser event stream', { skip }, async context => {
   const { app, session } = await fixture(context);
   const channel = 'a'.repeat(64);
   const headers = { authorization: 'Bearer browser', 'content-type': 'application/json' };

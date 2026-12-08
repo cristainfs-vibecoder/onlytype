@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('contextual-spacing-ui', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const React = requireUI('react'), { renderToStaticMarkup } = requireUI('react-dom/server'), { build } = requireUI('esbuild');
 const built = await build({ entryPoints: [new URL('../extensions/style-editor/ui/src/ParagraphPanel.jsx', import.meta.url).pathname], bundle: true, write: false, platform: 'node', packages: 'external', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env.DEV': 'false', 'import.meta.hot': 'false' }, external: ['react', 'react-dom', 'react/jsx-runtime'] });
@@ -27,4 +32,6 @@ test('document spacing unit controls both fields, including zero and mixed impor
   assert.match(html, /pol/);
   assert.match(input(html, 'Espaço antes'), /value="0"/);
   assert.match(input(html, 'Espaço depois'), /value="0.17"/);
+});
+
 });

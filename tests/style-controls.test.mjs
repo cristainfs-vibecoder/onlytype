@@ -4,7 +4,11 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { readFile } from 'node:fs/promises';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('style-controls', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const { build } = requireUI('esbuild');
 const React = requireUI('react');
@@ -71,4 +75,6 @@ test('the style dialog content leaves theme and close controls to the native edi
       assert.doesNotMatch(baseControl, /disabled=""/);
     }
   }
+});
+
 });

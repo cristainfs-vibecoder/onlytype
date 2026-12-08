@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inheritanceChoice, inheritedStep } from '../extensions/style-editor/ui/src/inheritance-controls.js';
@@ -57,7 +59,7 @@ test('marker and level value labels retain their presentation origin', () => {
 });
 
 
-test('origin steppers keep the value, arrows and inheritance trigger in separate flow items', async () => {
+test('origin steppers keep the value, arrows and inheritance trigger in separate flow items', { skip }, async () => {
   const { createRequire } = await import('node:module');
   const { fileURLToPath } = await import('node:url');
   const { runInNewContext } = await import('node:vm');

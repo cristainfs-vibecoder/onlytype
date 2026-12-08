@@ -5,7 +5,13 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { mergePropertyDraft } from '../extensions/style-editor/ui/src/numbering-draft-state.js';
 import { paintPropertyState } from '../extensions/style-editor/ui/src/paint-state.js';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js', 'extensions/style-editor/ui/node_modules');
+describe('style-native-paint', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const compiled = await requireUI('esbuild').build({ entryPoints: [new URL('../extensions/style-editor/ui/src/ShadingPanel.jsx', import.meta.url).pathname], bundle: true, packages: 'external', platform: 'node', format: 'cjs', jsx: 'automatic', write: false, define: { 'import.meta.env.DEV': 'false' } });
 const componentModule = { exports: {} };
@@ -233,4 +239,6 @@ test('Word tint imports retain byte precision and a new luminosity removes only 
   assert.equal(f.read().nativeText.values.Color.tint, 1 - 191 / 255);
   assert.equal(f.run({ textPaint: { tint: 0 } }).saved, true);
   assert.deepEqual(Array.from(f.text.Unifill.fill.color.Mods.Mods, x => ({ ...x })), [{ name: 'satMod', val: 80000 }]);
+});
+
 });

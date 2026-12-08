@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { readFile } from 'node:fs/promises';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('extensions/style-editor/ui/node_modules');
+describe('table-panel-layout', { skip }, async () => {
 const requireUI = createRequire(new URL('../extensions/style-editor/ui/package.json', import.meta.url));
 const React = requireUI('react');
 const { renderToStaticMarkup } = requireUI('react-dom/server');
@@ -204,4 +209,6 @@ test('inherited cell margins disable the default radio with the existing DOCX to
   if(node.type==='label'&&node.props.title)label=node;
  });
  assert.equal(radio.props.disabled,true);assert.match(label.props.title,/Não é preservado ao salvar em DOCX/);
+});
+
 });

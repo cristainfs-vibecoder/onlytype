@@ -6,8 +6,15 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/app.mjs';
 import { docx } from './helpers.mjs';
-import { Client } from '../tools/onlyoffice-mcp/node_modules/@modelcontextprotocol/client/dist/index.mjs';
-import { StdioClientTransport } from '../tools/onlyoffice-mcp/node_modules/@modelcontextprotocol/client/dist/stdio.mjs';
+
+
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles('tools/onlyoffice-mcp/node_modules', 'bin/onlyoffice-files');
+describe('agent-mcp', { skip }, async () => {
+const { Client } = await import('../tools/onlyoffice-mcp/node_modules/@modelcontextprotocol/client/dist/index.mjs');
+const { StdioClientTransport } = await import('../tools/onlyoffice-mcp/node_modules/@modelcontextprotocol/client/dist/stdio.mjs');
 
 test('official MCP client discovers typed tools and reads local metadata through the authenticated API',async context=>{
   const root=await mkdtemp(join(tmpdir(),'onlyoffice-agent-mcp-'));
@@ -43,4 +50,6 @@ test('official MCP client discovers typed tools and reads local metadata through
   await app.agent.result(editor.editorId,editor.token,{id:job.id,execution:'rejected',error:{code:'STALE_TARGET',message:'O alvo mudou.'}});
   const rejected=await client.callTool({name:'onlyoffice_command_status',arguments:{commandId:job.id}});
   assert.equal(rejected.isError,true);assert.equal(rejected.structuredContent.execution,'rejected');
+});
+
 });

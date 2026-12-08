@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { renderNativePreview } from '../extensions/style-editor/ui/src/native-preview.js';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
 
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/History.js',
+  'validation/sources/sdkjs/word/Editor/Paragraph/TextShaper.js');
+describe('native-preview-lifecycle', { skip }, async () => {
 const source = await readFile(new URL('../validation/sources/sdkjs/word/Editor/History.js', import.meta.url), 'utf8');
 const add = source.slice(source.indexOf('\tAdd : function(_Class, Data)'), source.indexOf('\n\tUpdateDocumentPositions : function')).trim().replace(/^Add\s*:\s*/, '').replace(/,\s*$/, '');
 const positions = source.slice(source.indexOf('\tUpdateDocumentPositions : function'), source.indexOf('\n    RecalcData_Add : function')).trim().replace(/^UpdateDocumentPositions\s*:\s*/, '').replace(/,\s*$/, '');
@@ -64,4 +70,6 @@ for (const shapedOwner of ['preview', 'live', 'failed-reset']) test(`a font-load
   assert.equal(shaper.Paragraph, shapedOwner === 'live' ? retainedParagraph : null);
   assert.equal(shaper.Parent, shapedOwner === 'live' ? retainedParagraph : null);
   assert.equal(shaper.Buffer.length, shapedOwner === 'preview' ? 0 : 1);
+});
+
 });

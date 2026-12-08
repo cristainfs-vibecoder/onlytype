@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { inheritMarkerFormatting, markerPatch } from '../extensions/style-editor/ui/src/numbering-draft-state.js';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js');
+describe('numbering-level-delta', { skip }, async () => {
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles.js', import.meta.url), 'utf8');
 const spacing = await readFile(new URL('../validation/sources/sdkjs/word/Editor/Styles/para-spacing.js', import.meta.url), 'utf8');
@@ -168,4 +175,6 @@ test('numbering font preparation is read-only and apply registers repeated level
   for(const slot of ['Ascii','HAnsi'])assert.equal(f.levels[index].TextPr.RFonts[slot].Name,'New Family');
   assert.equal(f.levels[index].TextPr.RFonts.CS.Name,'Original');assert.equal(f.levels[index].TextPr.FontSizeCS,17);
  }
+});
+
 });

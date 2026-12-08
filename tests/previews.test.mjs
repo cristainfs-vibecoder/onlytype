@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -22,7 +24,7 @@ async function fixture(context, renderPreview) {
   return { root, folder, matrix, templates };
 }
 
-test('previews are cached by matrix content and font revision without creating DOCX originals', async context => {
+test('previews are cached by matrix content and font revision without creating DOCX originals', { skip }, async context => {
   let renders = 0;
   const files = await fixture(context, async source => {
     assert.ok((await readFile(source)).length);
@@ -48,7 +50,7 @@ test('previews are cached by matrix content and font revision without creating D
   assert.equal((await readdir(join(files.root, 'cache'))).some(name => name.startsWith('preview-')), false);
 });
 
-test('concurrent preview loads share generation and a failed render can be retried', async context => {
+test('concurrent preview loads share generation and a failed render can be retried', { skip }, async context => {
   let calls = 0;
   let failing = true;
   const files = await fixture(context, async () => { calls += 1; if (failing) throw new Error('Motor indisponível'); return png; });
@@ -60,7 +62,7 @@ test('concurrent preview loads share generation and a failed render can be retri
   await assert.rejects(files.templates.preview('../Modelo.dotx'));
 });
 
-test('non-image renderer output cannot become a cached preview', async context => {
+test('non-image renderer output cannot become a cached preview', { skip }, async context => {
   let valid = false;
   const files = await fixture(context, async () => valid ? png : Buffer.from('<html>erro do motor</html>'));
   await assert.rejects(files.templates.preview('Modelo.dotx'), { code: 'PREVIEW' });
@@ -68,7 +70,7 @@ test('non-image renderer output cannot become a cached preview', async context =
   assert.deepEqual(await files.templates.preview('Modelo.dotx'), png);
 });
 
-test('truncated or CRC-corrupted PNG output is never cached', async context => {
+test('truncated or CRC-corrupted PNG output is never cached', { skip }, async context => {
   const corrupted = Buffer.from(png);
   corrupted[45] ^= 1;
   for (const invalid of [png.subarray(0, 24), png.subarray(0, -12), corrupted]) {
@@ -78,7 +80,7 @@ test('truncated or CRC-corrupted PNG output is never cached', async context => {
   }
 });
 
-test('a request waiting on an older generation rechecks both matrix and font revision', async context => {
+test('a request waiting on an older generation rechecks both matrix and font revision', { skip }, async context => {
   let release;
   let entered;
   const active = new Promise(resolve => { entered = resolve; });
@@ -97,7 +99,7 @@ test('a request waiting on an older generation rechecks both matrix and font rev
   assert.equal(calls, 2);
 });
 
-test('many different templates are rendered one at a time instead of flooding the engine', async context => {
+test('many different templates are rendered one at a time instead of flooding the engine', { skip }, async context => {
   let running = 0;
   let peak = 0;
   let completed = 0;
@@ -116,7 +118,7 @@ test('many different templates are rendered one at a time instead of flooding th
   assert.equal(completed, 4);
 });
 
-test('a cached preview does not wait for another template conversion', async context => {
+test('a cached preview does not wait for another template conversion', { skip }, async context => {
   let entered;
   let release;
   let calls = 0;
@@ -145,7 +147,7 @@ test('a cached preview does not wait for another template conversion', async con
   }
 });
 
-test('preview HTTP authenticates images, converts the first page locally and expires the source capability', async context => {
+test('preview HTTP authenticates images, converts the first page locally and expires the source capability', { skip }, async context => {
   const files = await fixture(context);
   const font = join(files.root, 'Fonte.otf');
   await writeFile(font, 'fonte-ficticia');

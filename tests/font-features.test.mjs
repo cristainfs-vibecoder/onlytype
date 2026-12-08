@@ -1,3 +1,5 @@
+import { requiresLocalFiles } from './local-files.mjs';
+const skip = requiresLocalFiles('bin/onlyoffice-files');
 import { layout } from '../server/paths.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +10,7 @@ import { join } from 'node:path';
 import { createApp } from '../server/app.mjs';
 import { styleEditorPlugin } from '../server/style-editor.mjs';
 
-test('font features are discovered from the selected font face, without a font-specific registry', async () => {
+test('font features are discovered from the selected font face, without a font-specific registry', { skip }, async () => {
   const equity = await native('font-features', 'Equity OT A', '0', '0');
   const garamond = await native('font-features', 'EB Garamond', '0', '0');
   const serif = await native('font-features', 'Source Serif 4', '0', '0');
@@ -25,19 +27,19 @@ test('font features are discovered from the selected font face, without a font-s
   }
 });
 
-test('unknown families and malformed font requests do not silently select a fallback font', async () => {
+test('unknown families and malformed font requests do not silently select a fallback font', { skip }, async () => {
   await assert.rejects(native('font-features', 'Missing Typeface 987654321', '0', '0'), { code: 'FONT_NOT_FOUND' });
   await assert.rejects(native('font-features', 'Equity OT A', 'yes', '0'), { code: 'INVALID_ARGUMENTS' });
 });
 
-test('feature discovery resolves distinct regular, bold and italic font faces', async () => {
+test('feature discovery resolves distinct regular, bold and italic font faces', { skip }, async () => {
   const faces = await Promise.all([['0', '0'], ['1', '0'], ['0', '1']].map(([bold, italic]) => native('font-features', 'Equity OT A', bold, italic)));
   assert.equal(new Set(faces.map(face => face.postscript)).size, 3);
   assert.match(faces[1].style, /bold/i);
   assert.match(faces[2].style, /italic/i);
 });
 
-test('the authenticated font endpoint reports real features and rejects cross-origin access', async context => {
+test('the authenticated font endpoint reports real features and rejects cross-origin access', { skip }, async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-feature-http-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   const app = await createApp({ root, jwtSecret: 'test-engine-secret', secret: 'test-local-secret' });
@@ -54,7 +56,7 @@ test('the authenticated font endpoint reports real features and rejects cross-or
   assert.equal((await fetch(`${url}&bold=invalid`, { headers })).status, 400);
 });
 
-test('font metadata is available to the authenticated editor while other routes remain same-origin', async context => {
+test('font metadata is available to the authenticated editor while other routes remain same-origin', { skip }, async context => {
   const root = await mkdtemp(join(tmpdir(), 'onlyoffice-feature-editor-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   const app = await createApp({ root, jwtSecret: 'test-engine-secret', secret: 'test-local-secret' });

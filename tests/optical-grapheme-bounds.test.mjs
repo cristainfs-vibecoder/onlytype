@@ -1,4 +1,14 @@
-import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/common/libfont/grapheme.js');
+describe('optical-grapheme-bounds', { skip }, async () => {
+
 for(const multiple of [false,true])test('native grapheme ink bounds match drawing positions including offsets, multi='+multiple,()=>{
  const boxes={1:{fMinX:0,fMaxX:1,fMinY:-1,fMaxY:2},2:{fMinX:-.5,fMaxX:.5,fMinY:0,fMaxY:1}};
  const cx={AscFonts:{GRAPHEME_COEF:.01},AscCommon:{FontNameMap:{GetName:()=> 'Fixture'},g_oTextMeasurer:{SetFontInternal(){},GetBBox:id=>boxes[id]}}};cx.window=cx;
@@ -18,4 +28,6 @@ test('native grapheme bounds can use an isolated measurer without touching globa
  let setups=0;const isolated={SetFontInternal(){setups++;},GetBBox:()=>({fMinX:0,fMaxX:2,fMinY:0,fMaxY:3})};
  const bounds=f.GetGraphemeBBox(id,10,72,isolated);
  assert.equal(setups,1);assert.equal(bounds.maxX,2);
+});
+
 });

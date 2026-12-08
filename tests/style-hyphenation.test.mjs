@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { describe } from 'node:test';
+import { requiresLocalFiles } from './local-files.mjs';
+
+const skip = requiresLocalFiles(
+  'validation/sources/sdkjs/word/Editor/Styles.js',
+  'validation/sources/sdkjs/word/Editor/Styles/para-spacing.js',
+  'validation/sources/sdkjs/word/Editor/Paragraph.js');
+describe('style-hyphenation', { skip }, async () => {
 const root = new URL('../', import.meta.url);
 const source = await readFile(new URL('validation/sources/sdkjs/word/Editor/Styles.js', root), 'utf8');
 const spacing = await readFile(new URL('validation/sources/sdkjs/word/Editor/Styles/para-spacing.js', root), 'utf8');
@@ -73,4 +81,6 @@ test('direct paragraph suppression history schedules native layout and dictionar
   fn.call({ Parent: {}, NeedHyphenateText: () => dictionaries++, Get_DocumentPrev: () => null, Refresh_RecalcData2: () => layout++ }, { Type: ids.historyitem_Paragraph_SuppressAutoHyphens });
   assert.equal(layout, 1);
   assert.equal(dictionaries, 1);
+});
+
 });
