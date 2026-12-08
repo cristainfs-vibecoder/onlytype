@@ -110,3 +110,17 @@ test('synthetic instruction text may differ from the native item count of a begi
   const elements=[{run:true,content:['A ',{type:'fldChar',fldCharType:'begin'},{type:'instrText',instr:instruction}],itemCount:3}];
   assert.deepEqual(textSlices(elements,0,2).slices,[{element:0,from:0,to:2}]);
 });
+
+test('large paragraph mapping allocates spans per serialized item rather than per code point',()=>{
+  const value='A🌳'.repeat(100000),original=Array.prototype.push;
+  let objects=0;
+  Array.prototype.push=function(...items){objects+=items.filter(item=>item&&typeof item==='object'&&'start' in item&&'end' in item).length;return original.apply(this,items);};
+  let slices,offsets;
+  try {
+    slices=textSlices([{run:true,content:[value]}],150000,150001);
+    offsets=nativeOffsets({content:[{type:'run',content:[value]}]},150000,150001);
+  } finally {Array.prototype.push=original;}
+  assert.deepEqual(slices.slices,[{element:0,from:100000,to:100001}]);
+  assert.deepEqual(offsets,{start:100000,end:100001});
+  assert.ok(objects<=4,`Expected at most four span objects, allocated ${objects}`);
+});
