@@ -13,7 +13,7 @@ import { tabState, prepareTabForm } from './tabs-state.js';
 import { pointToMM, mmToPoints } from './paragraph-properties.js';
 import { markerPatch, markerValues, markerSources } from './numbering-draft-state.js';
 
-export function ListEditor({ view = 'basic', fontPage = 'all', onViewChange, list, bindingLevel, currentStyle, index, onIndexChange, read, tabForm, onTabFormChange, onCommitTabs, draft, fonts, highlights, fontFeaturesSupported, onLevelChange, onListTypeChange, onError, disabled = false }) {
+export function ListEditor({ view = 'basic', fontPage = 'all', onViewChange, list, inherited, bindingLevel, currentStyle, index, onIndexChange, read, tabForm, onTabFormChange, onCommitTabs, draft, fonts, highlights, fontFeaturesSupported, onLevelChange, onListTypeChange, onError, disabled = false }) {
   const kind = numberingKind(list,draft?.levelChanges), snapshot = read.snapshot;
   const delta = draft?.levelChanges?.find(item => item.index === index) || {}, properties = delta.properties || {};
   const textDelta = { ...properties.textNative, ...('highlight' in properties ? {HighLight:properties.highlight} : {}), ...('fontFeatures' in properties ? {FontFeatures:properties.fontFeatures} : {}) };
@@ -48,15 +48,17 @@ export function ListEditor({ view = 'basic', fontPage = 'all', onViewChange, lis
     <fieldset className="sd-fieldset" disabled={disabled}>
       <div className="sd-numbering-final-controls">
           <Island title="Configurações do nível" className="sd-numbering-configuration">
-            <PropertyRow label="Lista"><AppSelect label="Lista" value={kind} options={[{value:'none',label:'Nenhuma'},{value:'simple',label:'Simples'},{value:'hierarchy',label:'Hierárquica'}]} onValueChange={onListTypeChange} /></PropertyRow>
-            {kind!=='none' && <PropertyRow label="Nível"><div role="group" aria-label="Nível em edição" className="sd-level-buttons" onKeyDown={event=>{
+            <PropertyRow label="Lista"><AppSelect label="Lista" value={inherited?.active ? 'inherited' : kind}
+              options={[...(inherited ? [{ value: 'inherited', label: (inherited.kind === 'hierarchy' ? 'Hierárquica' : 'Simples') + ' · herdada' }] : []), {value:'none',label:'Nenhuma'},{value:'simple',label:'Simples'},{value:'hierarchy',label:'Hierárquica'}]} onValueChange={onListTypeChange} /></PropertyRow>
+            {inherited?.active && <p className="sd-info">Nível {inherited.level + 1} herdado de {inherited.name}.</p>}
+            {kind!=='none' && !inherited?.active && <PropertyRow label="Nível"><div role="group" aria-label="Nível em edição" className="sd-level-buttons" onKeyDown={event=>{
               if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
               event.preventDefault();const levels=kind==='hierarchy'?Array.from({length:9},(_,i)=>i):[index];const position=levels.indexOf(index);const next=event.key==='Home'?0:event.key==='End'?levels.length-1:(position+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)+levels.length)%levels.length;
               if(selectLevel(levels[next]))event.currentTarget.querySelectorAll('button')[next]?.focus();
             }}>{(kind==='hierarchy'?Array.from({length:9},(_,i)=>i):[index]).map(value=><button type="button" key={value} aria-label={'Editar nível '+(value+1)} aria-pressed={index===value} tabIndex={index===value?0:-1} onClick={()=>selectLevel(value)}>{value+1}</button>)}</div></PropertyRow>}
-            {list && !snapshot && <p className="sd-info" role="alert">{read.error||'Carregando nível…'}</p>}
+            {list && !inherited?.active && !snapshot && <p className="sd-info" role="alert">{read.error||'Carregando nível…'}</p>}
           </Island>
-          {list && snapshot && <>
+          {list && !inherited?.active && snapshot && <>
             <Island title={'Vínculo do nível '+(index+1)}>
               <PropertyRow label="Estilo do nível"><AppSelect label={'Estilo do nível '+(index+1)} value={selectedStyle||'__none__'} options={[{value:'__none__',label:'Sem estilo vinculado'},...snapshot.styles.map(style=>({value:style.id,label:style.name}))]} onValueChange={id=>change({styleId:id==='__none__'?null:id,reassign:false})} /></PropertyRow>
               {needsReassignment && <PropertyRow label="Reassociar vínculos"><input type="checkbox" aria-label="Reassociar os vínculos existentes" checked={Boolean(delta.reassign)} onChange={event=>change({reassign:event.target.checked})} /></PropertyRow>}
@@ -68,7 +70,7 @@ export function ListEditor({ view = 'basic', fontPage = 'all', onViewChange, lis
               <PropertyRow label="Fonte"><Button className="sd-marker-advanced-trigger" onClick={()=>onViewChange?.('font')}>Fonte do número…</Button></PropertyRow>
             </Island>
           </>}
-          {list && snapshot && <Island title="Posição do número" className="sd-numbering-position">
+          {list && !inherited?.active && snapshot && <Island title="Posição do número" className="sd-numbering-position">
             <PropertyRow label="Alinhamento do número"><AppSelect label="Alinhamento do número" value={level.alignment} options={[{value:'left',label:'Esquerda'},{value:'center',label:'Centro'},{value:'right',label:'Direita'}]} onValueChange={alignment=>change({alignment})} /></PropertyRow>
             <NumberField label="Número em" value={mmToPoints(numberPosition)} min={-1584} max={1584} step={.5} onValueChange={value=>changeProperties({paragraphNative:{'Ind.FirstLine':value*pointToMM-(paragraph.values['Ind.Left']||0)}})} />
             <NumberField label="Início do texto" value={mmToPoints(paragraph.values['Ind.Left']||0)} min={-1584} max={1584} step={.5} onValueChange={value=>changeProperties({paragraphNative:{'Ind.Left':value*pointToMM,'Ind.FirstLine':numberPosition-value*pointToMM}})} />

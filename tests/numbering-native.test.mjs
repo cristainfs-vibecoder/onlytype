@@ -12,7 +12,7 @@ function fixture(changes) {
  num.Num={GetId:()=> 'created',GetLvl:i=>nativeLevels[i],SetLvl:(copy,i)=>{nativeLevels[i]=copy;calls.push(['link',i]);}};
  const doc={GetStyle:()=>style,GetAllStyles:()=>[],GetAllParagraphs:()=>[],CreateNumbering:t=>{calls.push(['create',t]);return num;}};
  const scope={styleName:'Amostra',styleChanges:{numbering:changes}};
- const context={Api:{GetDocument:()=>doc},AscWord:{NumPr:class{constructor(id,lvl){this.NumId=id;this.Lvl=lvl;}}},Asc:{scope}};
+ const context={AscBuilder:{ApiNumbering:function(){return numbering}},Api:{GetDocument:()=>doc},AscWord:{NumPr:class{constructor(id,lvl){this.NumId=id;this.Lvl=lvl;}}},Asc:{scope}};
  return {calls,stored,context,doc,run:(preflight=false)=>runInNewContext(source+'\nwriteStyle('+(preflight?'Api,Asc.scope':'')+')',context)};
 }
 test('create is validated without allocating numbering; commit uses native creation and binding',()=>{
@@ -41,9 +41,9 @@ function existingCase(rawFonts, stale = false) {
  numbering.Num={GetId:()=> 'old',GetLvl:()=>nativeOwner,SetLvl:copy=>{nativeOwner=copy;calls.push('owner');}};
  const candidate={GetNumbering:()=>numbering,GetLevelIndex:()=>0};
  const target={GetName:()=> 'B',GetType:()=> 'paragraph',ToJSON:()=>'{"styleId":"B"}',GetParaPr:()=>({ParaPr:{},GetNumPr:()=>null,SetNumPr(){this.ParaPr.NumPr={NumId:'old'};return true}}),SetParaPr:()=>calls.push('commit'),GetTextPr:()=>({})};
- const doc={GetStyle:()=>target,GetAllStyles:()=>[owner,target],GetAllParagraphs:()=>[{GetNumbering:()=>candidate}]};
+ const doc={Document:{GetNumbering:()=>({GetNum:()=>numbering.Num})},GetStyle:()=>target,GetAllStyles:()=>[owner,target],GetAllParagraphs:()=>[{GetNumbering:()=>candidate}]};
  const next=levels();next.forEach((n,i)=>{n.listText=oldLevels[i].lvlText;n.listLeft=0;n.listHanging=0;});next[0].listText='Art. %1';
- const context={Api:{GetDocument:()=>doc},Asc:{scope:{styleName:'B',styleChanges:{numbering:{id:'old',level:0,baseline:json,levels:stale?[]:next}}}}};
+ const context={AscBuilder:{ApiNumbering:function(){return numbering}},Api:{GetDocument:()=>doc},Asc:{scope:{styleName:'B',styleChanges:{numbering:{id:'old',level:0,baseline:json,levels:stale?[]:next}}}}};
  return {calls,get ownerBound(){return ownerBound},run:()=>runInNewContext(source+'\nwriteStyle()',context)};
 }
 test('format edit preserves noncanonical imported font slots and hints by rejecting before mutation',()=>{

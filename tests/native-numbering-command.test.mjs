@@ -79,12 +79,12 @@ function fixture(overridden = false, startOnly = false) {
   stored[0].PStyle = 'test';
   const original = stored.slice(), writes = [], writeScopes = []; let bound = true, startOverride = 7;
   const baseline = JSON.stringify({ num: { list: { abstractNumId: 'abstract', lvlOverride: [] } }, abstractNum: { abstract: { lvl: stored.map(x => x.data) } } });
-  const numbering = { ToJSON: () => baseline, Num: { LvlOverride: overridden ? { 2: { GetLvl: () => startOnly ? undefined : stored[2], GetStartOverride: () => startOverride } } : {}, GetLvl: i => stored[i], SetLvl: (value, i) => { stored[i] = value; writes.push(i); writeScopes.push('shared'); if (overridden && !startOnly && i === 2) startOverride = -1; }, SetLvlOverride: (value, i, start) => { if (value !== undefined) stored[i] = value; writes.push(i); writeScopes.push(value === undefined ? 'start-only' : 'level-override'); startOverride = start; } }, GetLevel: () => ({ LinkWithStyle: () => { bound = true; return true; } }) };
+  const numbering = { ToJSON: () => baseline, Num: { GetId: () => 'list', LvlOverride: overridden ? { 2: { GetLvl: () => startOnly ? undefined : stored[2], GetStartOverride: () => startOverride } } : {}, GetLvl: i => stored[i], SetLvl: (value, i) => { stored[i] = value; writes.push(i); writeScopes.push('shared'); if (overridden && !startOnly && i === 2) startOverride = -1; }, SetLvlOverride: (value, i, start) => { if (value !== undefined) stored[i] = value; writes.push(i); writeScopes.push(value === undefined ? 'start-only' : 'level-override'); startOverride = start; } }, GetLevel: () => ({ LinkWithStyle: () => { bound = true; return true; } }) };
   const ref = { GetNumbering: () => numbering, GetLevelIndex: () => 0 };
   const style = { GetType: () => 'paragraph', GetName: () => 'Test', ToJSON: () => '{"styleId":"test"}', GetParaPr: () => ({ ParaPr: { NumPr: { NumId: 'list', Lvl: 0 } }, GetNumPr: () => ref, SetNumPr() { this.ParaPr.NumPr = { NumId: 'list' }; return true; } }), GetTextPr: () => ({}), SetParaPr: value => assert.equal(value.ParaPr.NumPr.Lvl, 0) };
-  const doc = { GetStyle: () => style, GetAllStyles: () => [style], GetAllParagraphs: () => [] };
+  const doc = { Document: { GetNumbering: () => ({ GetNum: id => id === 'list' ? numbering.Num : null }) }, GetStyle: () => style, GetAllStyles: () => [style], GetAllParagraphs: () => [] };
   const scope = { styleName: 'Test', styleChanges: { numbering: { id: 'list', level: 0, baseline, levels: [], levelChanges: [{ index: 2, format: 'ordinal' }] } } };
-  return { stored, original, writes, writeScopes, scope, get startOverride() { return startOverride; }, get bound() { return bound; }, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => doc }, Asc: { scope }, AscWord: { CNumberingLvl: Level } }) };
+  return { doc, numbering, stored, original, writes, writeScopes, scope, get startOverride() { return startOverride; }, get bound() { return bound; }, run: preflight => vm.runInNewContext(source + (preflight ? '\nwriteStyle(Api,Asc.scope)' : '\nwriteStyle()'), { Api: { GetDocument: () => doc }, Asc: { scope }, AscBuilder: { ApiNumbering: function () { return numbering; } }, AscWord: { CNumberingLvl: Level } }) };
 }
 
 test('an existing imported list rejects full preset JSON before any native write', () => {
@@ -93,3 +93,13 @@ test('an existing imported list rejects full preset JSON before any native write
   numbering.nativeLevels[2].rPr = { b: true };
   assert.match(f.run().error, /explícitas/); assert.deepEqual(f.writes, []); assert.deepEqual(f.stored[2].data.rPr, { fontFeatures: 'ss02=1', szCs: 34, b: false });
 });
+
+ test('known numbering validation and apply use one direct ID lookup with no paragraph scan, retaining stale and missing checks', () => {
+   for (const preflight of [true, false]) {
+     const f = fixture(); let reads=0;
+     f.doc.Document = { GetNumbering: () => ({ GetNum(id) { reads++; return id === 'list' ? f.numbering.Num : null; } }) };
+     f.doc.GetAllParagraphs = () => { throw Error('Unexpected document scan'); };
+     assert.equal(f.run(preflight)[preflight ? 'validated' : 'saved'],true);
+     assert.equal(reads,2); // Target validation plus the existing reciprocal-binding check.
+   }
+ });

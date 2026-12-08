@@ -542,13 +542,13 @@ function writeStyle(api, scope, apply) {
       outline: ['paragraph', 'SetOutlineLvl', 'number', 1, 9]
     };
     const nativeKeys = ['textNative', 'paragraphNative', 'textPaint', 'textShading', 'paragraphShading', 'borderChanges', 'tabChanges', 'fontFeatures'];
+    const fontsToRegister = new Set();
     const assignLeaves = (native, values, leaves) => {
       for (const [path, value] of Object.entries(values)) {
         const parts = path.split('.'), leaf = parts.pop();
         const target = parts.reduce((object, part) => object[part], native);
         if (leaves[path][0] === 'font') {
-          // Public SetFontFamily registers the font, so the builder loads it before recalculating (commit only).
-          if (value?.name && !preview) builder.CreateTextPr().SetFontFamily(value.name);
+          if (value?.name) fontsToRegister.add(value.name);
           target[leaf] = value?.name ? { Name: value.name, Index: -1 } : undefined;
           target[leaf + 'Theme'] = value?.theme;
         } else target[leaf] = value === null ? undefined : value;
@@ -1048,16 +1048,11 @@ function writeStyle(api, scope, apply) {
           numberingEdit = { value, numbering, preparedLevels: prepareLevelChanges(numbering, value), bindingPlan: prepareLevelBindings(numbering, value) };
           continue;
         }
-        const candidates = document.GetAllStyles().filter(item => ['paragraph', 'numbering'].includes(item.GetType())).map(item => item.GetParaPr().GetNumPr());
-        for (const item of document.GetAllParagraphs()) candidates.push(item.GetNumbering());
-        let found;
-        for (const candidate of candidates) {
-          if (!candidate) continue;
-          const numbering = candidate.GetNumbering();
-          const data = JSON.parse(numbering.ToJSON());
-          if (Object.keys(data.num)[0] === value.id) { found = { numbering, data }; break; }
-        }
-        if (!found || found.numbering.ToJSON() !== value.baseline) return { error: 'A lista mudou. Reabra a janela.' };
+        const numbering = numberingById(document, value.id);
+        if (!numbering) return { error: 'A lista não está mais disponível.' };
+        const baseline = numbering.ToJSON();
+        if (baseline !== value.baseline) return { error: 'A lista mudou. Reabra a janela.' };
+        const found = { numbering, data: JSON.parse(baseline) };
         const number = Object.values(found.data.num)[0];
         const definition = found.data.abstractNum[number.abstractNumId];
         if (style.GetType() === 'numbering' && definition.styleLink && definition.styleLink !== JSON.parse(style.ToJSON()).styleId) return { error: 'A lista pertence a outro estilo de numeração.' };
@@ -1187,6 +1182,8 @@ function writeStyle(api, scope, apply) {
         }
       }
     }
+    // Public SetFontFamily queues each family for native loading before recalculation.
+    for (const name of fontsToRegister) builder.CreateTextPr().SetFontFamily(name);
     if (writesText) style.SetTextPr(text);
     if (tableEdit) {
       if (tableEdit.roots) for (const [field,value] of Object.entries(tableEdit.roots)) style.Style['Set_'+field](value);
@@ -1321,23 +1318,78 @@ function writeStyle(api, scope, apply) {
 // The alias serializes the same self-contained command, with one validation path.
 var createStyle = writeStyle;
 
+// The installed Builder exposes its wrapper but no public lookup by ID.
+function numberingById(document, id) {
+  const number = document.Document?.GetNumbering?.().GetNum(id);
+  if (!number) return null;
+  const Builder = typeof AscBuilder !== 'undefined' ? AscBuilder : window.parent.AscBuilder;
+  return new Builder.ApiNumbering(number);
+}
+
 function readNumbering(api, scope) {
   try {
     const document = (api || Api).GetDocument();
-    const style = document.GetStyle((scope || Asc.scope).styleName);
-    const current = style.GetParaPr().GetNumPr();
+    const options = scope || Asc.scope;
+    if (options.id) {
+      const numbering = numberingById(document, options.id);
+      return JSON.stringify({ lists: numbering ? [{ id: options.id, definition: numbering.ToJSON() }] : [] });
+    }
+    const style = options.newStyle ? undefined : document.GetStyle(options.styleName);
+    if (!style && !options.newStyle) return { error: 'O estilo não está mais disponível.' };
+    const paragraph = style?.GetParaPr();
+    const own = paragraph?.ParaPr?.NumPr;
+    let current = paragraph?.GetNumPr(), inheritedFrom;
+    // The Builder getter on a style only reads direct properties.
+    // Ask the pinned native style manager for the effective numbering.
+    if (!current && own?.NumId == null && (options.newStyle || style?.GetType() === 'paragraph')) {
+      const changedBase = 'base' in options;
+      const native = changedBase ? options.base && document.GetStyle(options.base)?.Style : style?.Style;
+      const manager = document.Document?.GetStyles?.();
+      const reference = native && manager?.Get_Pr(native.Get_Id(), native.Get_Type())?.ParaPr?.NumPr;
+      if (reference?.IsValid()) {
+        const index = (changedBase ? own?.Lvl ?? reference.Lvl : reference.Lvl) ?? 0;
+        const numbering = numberingById(document, reference.NumId);
+        const level = numbering?.Num.GetLvl(index);
+        const owner = level?.GetPStyle();
+        const visited = new Set([style?.Style?.Get_Id()]);
+        let source;
+        for (let id = changedBase ? native.Get_Id() : native.GetBasedOn(); id && !visited.has(id);) {
+          const base = manager.Get(id);
+          if (!base) break;
+          visited.add(id);
+          if (!source && base.ParaPr.NumPr?.NumId === reference.NumId) source = base;
+          id = base.GetBasedOn();
+        }
+        // Paragraph compilation accepts an unbound level or an owner in this chain.
+        if (level && source && (!owner || visited.has(owner))) {
+          current = numbering.GetLevel(index);
+          inheritedFrom = source.GetName();
+        }
+      }
+    }
     const styles = document.GetAllStyles().filter(item => item.GetType() === 'paragraph');
-    const bindings = styles.map(item => { const level = item.GetParaPr().GetNumPr(); return level ? { id: Object.keys(JSON.parse(level.GetNumbering().ToJSON()).num)[0], level: level.GetLevelIndex(), name: item.GetName() } : null; }).filter(Boolean);
+    const definitions = new Map();
+    const listDefinition = level => {
+      const numbering = level.GetNumbering();
+      // GetNumbering creates a new Builder wrapper around the same SDK list.
+      const key = numbering.Num || numbering;
+      if (!definitions.has(key)) {
+        const definition = numbering.ToJSON();
+        const data = JSON.parse(definition);
+        definitions.set(key, { definition, data, id: Object.keys(data.num)[0] });
+      }
+      return definitions.get(key);
+    };
+    const bindings = styles.map(item => { const level = item.GetParaPr().GetNumPr(); return level ? { id: listDefinition(level).id, level: level.GetLevelIndex(), name: item.GetName() } : null; }).filter(Boolean);
     const candidates = [...styles, ...document.GetAllStyles().filter(item => item.GetType() === 'numbering')].map(item => item.GetParaPr().GetNumPr());
+    if (current) candidates.push(current);
     for (const paragraph of document.GetAllParagraphs()) candidates.push(paragraph.GetNumbering());
-    const lists = [];
+    const lists = [], seen = new Set();
     for (const candidate of candidates) {
       if (!candidate) continue;
-      const numbering = candidate.GetNumbering();
-      const definition = numbering.ToJSON();
-      const data = JSON.parse(definition);
-      const id = Object.keys(data.num)[0];
-      if (lists.some(list => list.id === id)) continue;
+      const { definition, data, id } = listDefinition(candidate);
+      if (seen.has(id)) continue;
+      seen.add(id);
       const number = data.num[id];
       const levels = data.abstractNum[number.abstractNumId].lvl;
       const editable = !number.lvlOverride?.length && levels.length === 9 && levels.every(level => (level.restart == null || [-1, 0].includes(level.restart)) && typeof level.lvlText === 'string' && ['none', 'decimalZero', 'decimal', 'lowerLetter', 'upperLetter', 'lowerRoman', 'upperRoman', 'bullet'].includes(level.numFmt.val));
@@ -1349,7 +1401,10 @@ function readNumbering(api, scope) {
         restart: level.restart === 0 || index === 0 ? 'never' : 'parent', separator: level.suff === 'none' ? 'nothing' : level.suff || 'tab', alignment: level.lvlJc || 'left', markerFont: level.rPr?.rFonts?.ascii || 'inherit'
       })) });
     }
-    return JSON.stringify({ lists, current: current ? { id: Object.keys(JSON.parse(current.GetNumbering().ToJSON()).num)[0], level: Number.isInteger(current.GetLevelIndex()) ? current.GetLevelIndex() : 0 } : null });
+    return JSON.stringify({ lists, current: current ? {
+      id: listDefinition(current).id, level: Number.isInteger(current.GetLevelIndex()) ? current.GetLevelIndex() : 0,
+      ...(inheritedFrom ? { inheritedFrom } : {}),
+    } : null });
   } catch (error) { return { error: 'Não foi possível ler as listas: ' + error.message }; }
 }
 
