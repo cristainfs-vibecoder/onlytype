@@ -10,6 +10,7 @@ import { digest } from '../../../desktop/files.mjs';
 import { inventory } from '../../../desktop/installer.mjs';
 import { builderFontLists } from '../../../desktop/builder-fonts.mjs';
 import { assertPortablePayload } from './portable-payload.mjs';
+import { packageName, version } from './package-name.mjs';
 const run=promisify(execFile),repo=fileURLToPath(new URL('../../../',import.meta.url));
 if (!process.argv[2]) throw Error('Pass the explicit build directory');
 const build=resolve(process.argv[2]),out=join(build,'pkg');
@@ -49,6 +50,6 @@ for(const name of ['check-node.sh','preinstall'])await writeFile(join(scripts,na
 await cp(join(payload,'runtime'),join(scripts,'runtime'),{recursive:true,verbatimSymlinks:true});
 await assertPortablePayload([payload,scripts]);
 await run('/usr/bin/tar',['-czf',join(scripts,'payload.tar.gz'),'-C',work,'payload'],{timeout:120000,maxBuffer:65536});
-const pkg=join(out,'ONLYOFFICE-Camada-10.0.0-564-stage6.pkg');
-await run('/usr/bin/pkgbuild',['--nopayload','--identifier','local.onlyoffice.retail.layer','--version','10.0.0.564.6','--scripts',scripts,pkg],{timeout:120000,maxBuffer:65536});
+const pkg=join(out,packageName);
+await run('/usr/bin/pkgbuild',['--nopayload','--identifier','local.onlyoffice.retail.layer','--version',version,'--scripts',scripts,pkg],{timeout:120000,maxBuffer:65536});
 await writeFile(join(out,'SHA256SUMS'),await sha256(pkg)+'  '+pkg.split('/').at(-1)+'\n');console.log(pkg);

@@ -2,7 +2,7 @@
 
 Book-quality typography and easier style management for ONLYOFFICE Desktop Editors.
 
-[Português](README.pt-BR.md) · Website: coming soon
+[Português](README.pt-BR.md) · Website: https://onlytype.org
 
 ## What it is
 
@@ -30,12 +30,12 @@ Part of the project is a regular plugin. The other part changes the editor engin
 
 ## Install
 
-From a package: download it from the Releases page (not published yet) and open it. It applies the layer on top of the installed Desktop Editors. Opening another package over an installed layer replaces it in one step, rebuilt from the saved original app; if anything fails, the previous layer comes back. This works with packages built from version 0.2.0 on, including one older than the installed layer. Packages built before that (such as 0.1.0) still require `onlyoffice-camada restaurar` first.
+From a package: download it from the [Releases page](https://github.com/cristainfs-vibecoder/onlytype/releases) and open it. It applies the layer on top of the installed Desktop Editors. Opening another package over an installed layer replaces it in one step, rebuilt from the saved original app; if anything fails, the previous layer comes back.
 
 ```sh
 onlyoffice-camada status      # what is installed
 onlyoffice-camada verificar   # check the layer files
-onlyoffice-camada restaurar   # go back to the original app
+sudo onlyoffice-camada restaurar   # go back to the original app
 ```
 
 From source:
