@@ -1,5 +1,6 @@
+import { t } from './shared/i18n/index.js';
 import { mergePaintDelta, paintValue } from './paint-state.js';
-export const borderSides = [['Top', 'Superior'], ['Left', 'Esquerda'], ['Between', 'Entre parágrafos'], ['Right', 'Direita'], ['Bottom', 'Inferior']];
+export const borderSides = [['Top', t('editor.borders.top')], ['Left', t('editor.align.left')], ['Between', t('editor.borders.between')], ['Right', t('editor.align.right')], ['Bottom', t('editor.borders.bottom')]];
 export function mergeBorderChanges(previous = {}, patch) {
   const next = { ...previous };
   for (const [side, delta] of Object.entries(patch)) next[side] = delta === null ? null : { ...previous[side], ...delta, ...(delta.paint ? { paint: mergePaintDelta(previous[side]?.paint, delta.paint) } : {}) };

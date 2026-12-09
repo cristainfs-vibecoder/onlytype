@@ -64,7 +64,9 @@ test('user-only preparation and rollback preserve existing secret and preference
  await mkdir(join(data,'agent'),{recursive:true});await mkdir(join(home,'Library/Preferences'),{recursive:true});
  const bytes=JSON.stringify({secret:'b'.repeat(64)}),preferences='<?xml version="1.0"?><plist version="1.0"><dict><key>Keep</key><string>ours</string></dict></plist>';
  await writeFile(secret,bytes,{mode:0o640});await writeFile(plist,preferences,{mode:0o644});
- const config={home,uid:process.getuid(),fake:true};assert.equal((await userInstall({...config,action:'prepare'})).secret,'b'.repeat(64));await userInstall({...config,action:'preferences'});await userInstall({...config,action:'rollback'});
+ const config={home,uid:process.getuid(),fake:true};assert.equal((await userInstall({...config,action:'prepare'})).secret,'b'.repeat(64));
+ await userInstall({...config,action:'preferences'},{preferences:async path=>{assert.equal(path,plist);await writeFile(path,'changed fixture preferences');}});
+ assert.equal(await readFile(plist,'utf8'),'changed fixture preferences');await userInstall({...config,action:'rollback'});
  assert.equal(await readFile(secret,'utf8'),bytes);assert.equal(await readFile(plist,'utf8'),preferences);assert.equal((await lstat(secret)).mode&0o777,0o640);assert.equal((await lstat(plist)).mode&0o777,0o644);
  await assert.rejects(readFile(join(data,'installer-user.json')),{code:'ENOENT'});
 });

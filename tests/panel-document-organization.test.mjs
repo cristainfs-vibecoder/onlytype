@@ -1,10 +1,11 @@
+import './style-i18n-fixture.mjs';
 import { requiresLocalFiles } from './local-files.mjs';
 const skip = requiresLocalFiles(
   'validation/sources/sdkjs/word/apiBuilder.js');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import vm from 'node:vm';
+import vm from './style-i18n-fixture.mjs';
 import {defaultOrganization,moveStyle,styleKey,displayStyles,reconcileOrganization} from '../extensions/style-editor/ui/src/panel-organization.js';
 const commands=await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js',import.meta.url),'utf8');
 const key='Scopel.StylePanel.Organization';

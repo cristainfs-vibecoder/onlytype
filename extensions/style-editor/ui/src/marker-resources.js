@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 import { editableFeature } from './brazil-authoring.js';
 import { changeFeature, decodeFeatures, ligatureFlags, ligaturePreferences, effectiveFeatures } from './font-features.js';
 
@@ -9,11 +10,11 @@ export function markerResourceChange(state, tag, value) {
 }
 
 export const resourceCategories = [
-  { value: 'ligatures', label: 'Ligaturas', tags: 'liga clig dlig hlig' },
-  { value: 'numbers', label: 'Numerais', tags: 'onum lnum pnum tnum zero frac afrc numr dnom sinf ordn nalt' },
-  { value: 'case', label: 'Caixa e posição', tags: 'smcp c2sc pcap c2pc sups subs case cpsp titl unic ital' },
-  { value: 'alternates', label: 'Alternativas', tags: 'calt swsh cswh salt aalt hist ornm' },
-  { value: 'adjustments', label: 'Ajustes', tags: 'kern lfbd rtbd opbd' },
+  { value: 'ligatures', label: t('editor.resources.ligatures'), tags: 'liga clig dlig hlig' },
+  { value: 'numbers', label: t('editor.resources.numbers'), tags: 'onum lnum pnum tnum zero frac afrc numr dnom sinf ordn nalt' },
+  { value: 'case', label: t('editor.resources.casePosition'), tags: 'smcp c2sc pcap c2pc sups subs case cpsp titl unic ital' },
+  { value: 'alternates', label: t('editor.resources.alternates'), tags: 'calt swsh cswh salt aalt hist ornm' },
+  { value: 'adjustments', label: t('editor.resources.adjustments'), tags: 'kern lfbd rtbd opbd' },
 ];
 export function resourcePage(offered, category, page) {
   const tags = resourceCategories.find(item => item.value === category)?.tags.split(' ') || [];

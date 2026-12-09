@@ -22,7 +22,7 @@ diff --git a/common/FontFeatureShaper.js b/common/FontFeatureShaper.js
      var engine = null;
      function getEngine() {
 -        if (!engine) engine = OnlyOfficeOpenType();
-+        if (!engine) throw Error('OpenType module is not ready');
++        if (!engine) throw Error('engine.openTypeNotReady');
          return engine;
      }
 +    fonts.initializeDesktopOpenType = function() {
@@ -35,4 +35,4 @@ diff --git a/common/FontFeatureShaper.js b/common/FontFeatureShaper.js
 +    };
      function allocate(module, bytes) {
          var pointer = module._malloc(bytes.length);
-         if (!pointer) throw new Error('Cannot allocate OpenType shaping data');
+         if (!pointer) throw new Error('engine.openTypeAllocation');

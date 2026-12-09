@@ -15,7 +15,7 @@ const work=await mkdtemp(join(build,'stage6/round2-scenarios-')),expanded=join(w
 const record=name=>{results.push({name,passed:true});console.log(JSON.stringify(results.at(-1)));};
 const env=root=>({...process.env,DESTROOT:root,ONLYOFFICE_DMG:join(build,'official/ONLYOFFICE-arm.dmg')});
 await run('/usr/sbin/pkgutil',['--expand-full',pkg,expanded],{timeout:120000,maxBuffer:65536});
-const scripts=join(expanded,'Scripts'),official=join(build,'official/ONLYOFFICE.app');
+const scripts=join(expanded,'OnlyType-component.pkg/Scripts'),official=join(build,'official/ONLYOFFICE.app');
 const script=(name,root,extra={})=>run(join(scripts,name),[],{env:{...env(root),...extra},timeout:240000,maxBuffer:65536});
 const cloneOfficial=async root=>{await mkdir(join(root,'Applications'),{recursive:true});await run('/bin/cp',['-cR',official,installPaths(root).app]);};
 const root=join(work,'official'),p=installPaths(root);await cloneOfficial(root);const before=await inventory(p.app);
@@ -26,15 +26,15 @@ await assert.rejects(readFile(join(root,'Users/test/Library/Application Support/
 record('interrupted apply restores exact app and user files');
 await script('preinstall',root);await script('postinstall',root);record('already-official app');
 await script('postinstall',root);record('already-applied idempotent');
-await run(p.command,['verificar'],{env:env(root),timeout:180000,maxBuffer:65536});record('installed command verifies');
-await run(p.command,['restaurar'],{env:env(root),timeout:180000,maxBuffer:65536});assert.deepEqual(await inventory(p.app),before);record('restaurar exact official bytes');
+await run(p.command,['verify'],{env:env(root),timeout:180000,maxBuffer:65536});record('installed command verifies');
+await run(p.command,['restore'],{env:env(root),timeout:180000,maxBuffer:65536});assert.deepEqual(await inventory(p.app),before);record('restore exact official bytes');
 await script('postinstall',root);
 const replacement=join(work,'replacement-payload');await run('/bin/cp',['-cR',packaged,replacement]);
 const readme=await readFile(join(replacement,'code/README.md'),'utf8').catch(e=>{if(e.code!=='ENOENT')throw e;return null;}),changed=readme===null?'code/upgrade-marker.txt':'code/README.md',changedBytes=(readme??'')+'\n<!-- installer replacement scenario -->\n';await writeFile(join(replacement,changed),changedBytes);
 const replacementHashes=JSON.parse(await readFile(join(replacement,'payload-hashes.json'),'utf8'));replacementHashes[changed]=digest(Buffer.from(changedBytes));await writeFile(join(replacement,'payload-hashes.json'),JSON.stringify(replacementHashes));
 const replaceLayer=`import {install} from ${JSON.stringify(new URL('file://'+join(packaged,'code/desktop/installer.mjs')).href)};await install({root:process.env.DESTROOT,payload:${JSON.stringify(replacement)}});`;
-await run(join(scripts,'runtime/node'),['--input-type=module','-e',replaceLayer],{env:env(root),timeout:240000,maxBuffer:65536});await run(p.command,['verificar'],{env:env(root),timeout:180000,maxBuffer:65536});assert.equal(await readFile(join(p.payload,changed),'utf8'),changedBytes);
-await run(p.command,['restaurar'],{env:env(root),timeout:180000,maxBuffer:65536});assert.deepEqual(await inventory(p.app),before);record('different payload replaces applied layer without restaurar');
+await run(join(scripts,'runtime/node'),['--input-type=module','-e',replaceLayer],{env:env(root),timeout:240000,maxBuffer:65536});await run(p.command,['verify'],{env:env(root),timeout:180000,maxBuffer:65536});assert.equal(await readFile(join(p.payload,changed),'utf8'),changedBytes);
+await run(p.command,['restore'],{env:env(root),timeout:180000,maxBuffer:65536});assert.deepEqual(await inventory(p.app),before);record('different payload replaces applied layer without restore');
 const old=join(work,'old');await mkdir(join(old,'Applications/ONLYOFFICE.app/Contents'),{recursive:true});await writeFile(join(old,'Applications/ONLYOFFICE.app/Contents/Info.plist'),'<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.onlyoffice.desktop</string><key>CFBundleShortVersionString</key><string>old</string><key>CFBundleVersion</key><string>old</string></dict></plist>');const oldBefore=await inventory(old);
 for(const name of ['preinstall','postinstall']){await assert.rejects(script(name,old),/Migration required/);assert.deepEqual(await inventory(old),oldBefore);}record('old app refuses both scripts without writes');
 const fresh=join(work,'fresh');await script('preinstall',fresh);await script('postinstall',fresh);record('fresh install with local hash-pinned official DMG');

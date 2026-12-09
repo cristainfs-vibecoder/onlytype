@@ -5,21 +5,6 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 const execute = promisify(execFile);
 
-export function pdf(width = 200) {
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /Resources << >> /MediaBox [0 0 ${width} 200] >>`,
-  ];
-  let content = '%PDF-1.4\n';
-  const entries = ['0000000000 65535 f '];
-  for (const [index, object] of objects.entries()) {
-    entries.push(String(content.length).padStart(10, '0') + ' 00000 n ');
-    content += `${index + 1} 0 obj\n${object}\nendobj\n`;
-  }
-  return Buffer.from(content + `xref\n0 4\n${entries.join('\n')}\ntrailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n${content.length}\n%%EOF\n`);
-}
-
 export async function docx(root, name, text) {
   const source = await mkdtemp(join(tmpdir(), 'onlyoffice-docx-'));
   try {

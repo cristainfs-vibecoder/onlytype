@@ -4,13 +4,13 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { loadTranslations, translationSource } from '../locales/bundle.mjs';
 import { patchDocumentHolder } from '../extensions/wheel-zoom/patch.mjs';
 import { patchHeader } from '../extensions/header/patch.mjs';
 import { patchController as patchGrid } from '../extensions/grid/patch.mjs';
 import { bundleRuntime } from '../extensions/grid/bundle.mjs';
 import { patchNotesController } from '../extensions/notes/patch.mjs';
 import { patchView, patchController, patchDimensionPicker, guid } from '../extensions/style-editor/menu-patch.mjs';
-import { preferences } from './preferences.mjs';
 import { digest } from './files.mjs';
 import { walkFiles } from './platform.mjs';
 import { buildTemplateReader } from './templates-native/build.mjs';
@@ -24,8 +24,16 @@ export function replaceOnce(source, anchor, value) {
 export function patchStartPage(source) {
   source = replaceOnce(source, '</head>', '<link rel="stylesheet" href="./my-templates.css"><script src="./my-templates.js"></script></head>');
   // Pinned 10.0.0 login bundle: rg is /templates; H registers owner cleanup.
+  // UC() is the current locale signal, initialized from URL lang by pm()/Ms().
   const anchor = 'function rg(){';
-  return replaceOnce(source, anchor, anchor + 'if(window.onlyofficeMyTemplates)return window.onlyofficeMyTemplates.page(H);');
+  return replaceOnce(source, anchor, anchor + 'if(window.onlyofficeMyTemplates)return window.onlyofficeMyTemplates.page(H,UC());');
+}
+export async function bundleTemplates(config) {
+  const source = await readFile(join(root, 'desktop/templates-ui.js'), 'utf8');
+  const translations = await loadTranslations(['templates.'], source);
+  const prefix = 'window.onlyofficeTemplatesConfig=' + JSON.stringify(config) + ';\n' +
+    'function onlytypeTemplatesI18n(language) { return ' + translationSource(translations, 'language') + '; }\n';
+  return prefix + source;
 }
 export function configureAdvanced(source) {
   return replaceOnce(source, '            me.configPlugins.config = data.config.plugins;', `            me.configPlugins.config = data.config.plugins;
@@ -80,7 +88,7 @@ export async function webLayer(app, pin, originalRead = path => readFile(join(ap
     desired[native + 'advanced-templates.dylib'] = await readFile(dylib);
   } finally { await rm(build, { recursive: true, force: true }); }
   desired[native + 'templates.json'] = Buffer.from(JSON.stringify(templateConfig));
-  desired[login + 'my-templates.js'] = Buffer.concat([Buffer.from('window.onlyofficeTemplatesConfig=' + JSON.stringify(templateConfig) + ';\n'), await readFile(join(root, 'desktop/templates-ui.js'))]);
+  desired[login + 'my-templates.js'] = Buffer.from(await bundleTemplates(templateConfig));
   desired[login + 'my-templates.css'] = await readFile(join(root, 'desktop/templates.css'));
   await transform(main + 'app/controller/DocumentHolder.js', patchDocumentHolder);
   await transform(main + 'app/controller/ViewTab.js', source => patchGrid(source, gridRuntime));
@@ -89,7 +97,7 @@ export async function webLayer(app, pin, originalRead = path => readFile(join(ap
   await transform(main + 'app/view/Toolbar.js', patchView);
   await transform('common/main/lib/component/DimensionPicker.js', patchDimensionPicker);
   await transform('common/main/lib/controller/Plugins.js', source => bindOfflinePluginLoader(configureAdvanced(source)));
-  await transform(main + 'index.html', source => patchHeader(source, { preferences, force: false }));
+  await transform(main + 'index.html', patchHeader);
   const pluginRoot = join(root, 'extensions/style-editor/plugin');
   for await (const path of walkFiles(pluginRoot))
     desired[prefix + 'sdkjs-plugins/{719DD606-10FA-46D6-B135-547E263415B9}/' + path] = localizePluginAsset(path, await readFile(join(pluginRoot, path)), pin.pluginSourcePins);

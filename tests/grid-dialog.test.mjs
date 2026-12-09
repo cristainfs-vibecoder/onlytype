@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { bundleRuntime } from '../extensions/grid/bundle.mjs';
+import { createTranslator } from '../locales/runtime.js';
+import { loadTranslations } from '../locales/bundle.mjs';
 import { gzipSync } from 'node:zlib';
 
 test('dialog accepts imported twip precision and Word intervals through 127', async () => {
@@ -11,7 +13,7 @@ test('dialog accepts imported twip precision and Word intervals through 127', as
   const limits = source.slice(source.indexOf('  const decimal ='), source.indexOf('  const $ ='));
   const parser = source.slice(source.indexOf('  function parse(key)'), source.indexOf('  function describe(key'));
   const values = { horizontal: '12,05', vertical: '19,95', verticalEvery: '127', horizontalEvery: '101' };
-  const parse = runInNewContext(limits + parser + '\nparse', { field: key => ({ value: values[key] }) });
+  const parse = runInNewContext(limits + parser + '\nparse', { ...createTranslator(await loadTranslations(['grid.']), 'pt-BR'), field: key => ({ value: values[key] }) });
   for (const [key, expected] of Object.entries({ horizontal: 12.05, vertical: 19.95, verticalEvery: 127, horizontalEvery: 101 })) {
     assert.equal(parse(key).value, expected);
   }

@@ -1,5 +1,7 @@
 # ONLYOFFICE nativo e leve
 
+O produto atual é a camada `desktop/` sobre o ONLYOFFICE Desktop Editors oficial 10.0.0 para macOS; o app Swift com servidor e interface web foi removido.
+
 Antes de planejar, analisar, alterar, depurar, revisar ou testar código, aplique `karpathy-guidelines` e a skill `onlyoffice-nativo-e-leve`. No Claude, as skills equivalentes são `onlyoffice-desenvolver`, `onlyoffice-extensao-motor` e `onlyoffice-promover-versao`.
 
 Alterações maiores devem ser implementadas e verificadas em instância separada, na raiz permanente `<test-root>`, e promovidas para produção somente após aprovação explícita do usuário para a candidata verificada. Respeite as cópias e threads em andamento conforme a skill.

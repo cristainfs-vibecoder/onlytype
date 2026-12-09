@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 import { previewCounter } from './preview-counter.js';
 
 function channelLuminance(value) {
@@ -18,7 +19,7 @@ export function panelStyles(data) {
   const resolved = new Map();
   const resolve = (style, visited = new Set()) => {
     if (resolved.has(style.id)) return resolved.get(style.id);
-    if (visited.has(style.id)) throw Error('O estilo contém uma referência circular.');
+    if (visited.has(style.id)) throw Error(t('errors.styleCycle'));
     visited.add(style.id);
     const parent = catalog.get(style.base);
     const base = parent ? resolve(parent, visited) : data.defaults;

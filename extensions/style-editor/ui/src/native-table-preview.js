@@ -1,6 +1,7 @@
+import { t } from './shared/i18n/index.js';
 // Same Table constructor and style/look setters as Api.CreateTable/ApiTable
 // in the pinned SDK 10.0.0-169, attached only to the auxiliary preview document.
-export const tablePreviewRows = [['Item', 'Qtde.', 'Valor'], ['Serviço A', '2', '100'], ['Serviço B', '1', '80'], ['Serviço C', '3', '150'], ['Serviço D', '1', '40'], ['Total', '7', '370']];
+export const tablePreviewRows = [[t('preview.item'), t('editor.quantity'), t('editor.value')], [t('preview.serviceA'), '2', '100'], [t('preview.serviceB'), '1', '80'], [t('preview.serviceC'), '3', '150'], [t('preview.serviceD'), '1', '40'], [t('editor.total'), '7', '370']];
 
 export function createNativePreviewTable(host, document, styleId, width) {
   const word = host.AscWord;

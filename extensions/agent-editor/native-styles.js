@@ -3,11 +3,11 @@ function agentStyles(c) {
   const target=c.target();
   let scope;
   if(q.type==='style.create') {
-    if(c.kind(target)!=='styles')c.fail('INVALID_TARGET','Leia a coleção de estilos antes de criar um estilo.');
-    if(!q.style||typeof q.style.name!=='string'||c.document.GetAllStyles().some(style=>style.GetName().normalize('NFC').toLowerCase()===q.style.name.trim().normalize('NFC').toLowerCase()))c.fail('INVALID_STYLE','O nome do estilo está ausente ou já existe.');
+    if(c.kind(target)!=='styles')c.fail('INVALID_TARGET','Read the style collection before creating a style.');
+    if(!q.style||typeof q.style.name!=='string'||c.document.GetAllStyles().some(style=>style.GetName().normalize('NFC').toLowerCase()===q.style.name.trim().normalize('NFC').toLowerCase()))c.fail('INVALID_STYLE','The style name is missing or already exists.');
     scope={styleCreate:q.style};
   } else {
-    if(!q.target.path.includes('style'))c.fail('INVALID_TARGET','Escolha um estilo.');
+    if(!q.target.path.includes('style'))c.fail('INVALID_TARGET','Choose a style.');
     scope={styleName:target.GetName(),styleDefinition:target.ToJSON(),styleChanges:q.changes};
   }
   const prepared=writeStyle(c.api,scope);

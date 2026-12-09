@@ -1,4 +1,5 @@
-export const themeRoles = [['bg1', 'Fundo 1'], ['tx1', 'Texto 1'], ['bg2', 'Fundo 2'], ['tx2', 'Texto 2'], ...Array.from({ length: 6 }, (_, index) => ['accent' + (index + 1), 'Ênfase ' + (index + 1)]), ['hlink', 'Hiperlink'], ['folHlink', 'Hiperlink visitado'], ['dk1', 'Escuro 1'], ['dk2', 'Escuro 2'], ['lt1', 'Claro 1'], ['lt2', 'Claro 2']];
+import { t } from './shared/i18n/index.js';
+export const themeRoles = [['bg1', t('editor.colors.background1')], ['tx1', t('editor.colors.text1')], ['bg2', t('editor.colors.background2')], ['tx2', t('editor.colors.text2')], ...Array.from({ length: 6 }, (_, index) => ['accent' + (index + 1), t('editor.colors.accent', [index + 1])]), ['hlink', t('editor.colors.hyperlink')], ['folHlink', t('editor.colors.visitedLink')], ['dk1', t('editor.colors.dark1')], ['dk2', t('editor.colors.dark2')], ['lt1', t('editor.colors.light1')], ['lt2', t('editor.colors.light2')]];
 export const shadingDensities = [0, 5, 10, 12, 15, 20, 25, 30, 35, 37, 40, 45, 50, 55, 60, 62, 65, 70, 75, 80, 85, 87, 90, 95, 100];
 
 export function mergePaintDelta(previous, patch) {

@@ -1,11 +1,12 @@
+import { t } from './shared/i18n/index.js';
 import { getSteppedValue } from './shared/lib/numeric-step.js';
 
 export function inheritanceChoice(source) {
   if (source?.kind === 'base' && source.name) return `“${source.name}” (base)`;
-  if (source?.kind === 'linked' && source.name) return `Do estilo vinculado “${source.name}”`;
-  if (source?.kind === 'paragraph') return 'Do parágrafo' + (source.name ? ` “${source.name}”` : '');
-  if (source?.kind === 'level') return `Do nível ${source.level + 1} da lista`;
-  return 'Padrão do documento';
+  if (source?.kind === 'linked' && source.name) return t('inheritance.linkedQuoted', [source.name]);
+  if (source?.kind === 'paragraph') return source.name ? t('inheritance.paragraphQuoted', [source.name]) : t('inheritance.paragraph');
+  if (source?.kind === 'level') return t('inheritance.listLevelFrom', [source.level + 1]);
+  return t('inheritance.document');
 }
 
 export function inheritedStep(options) {

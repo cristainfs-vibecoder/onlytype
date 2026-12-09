@@ -1,12 +1,18 @@
 # Integração com arquivos originais
 
+O app Swift com servidor e interface web foi removido; os registros históricos abaixo permanecem e o produto atual é a camada `desktop/` sobre o Desktop Editors oficial 10.0.0 para macOS.
+
 ## Nome do projeto — 08/12/2026
 
 O projeto passa a se chamar **OnlyType**, pois a política de marcas do ONLYOFFICE não permite o uso de sua marca em nomes de produtos. Apenas o nome exibido do plugin foi alterado; identificadores internos e registros históricos foram preservados.
 
 ## Primeiro pacote público 0.1.0 — 09/12/2026
 
-O build gera `OnlyType-<versão>-mac-arm64.pkg`, com a versão de `package.json` também como versão do instalador (`packaging/macos/desktop/package-name.mjs`). O `state.json` da camada só guarda hashes e passa a ser gravado com modo 0644, para `onlyoffice-camada status` e `verificar` funcionarem sem sudo; `aplicar` e `restaurar` continuam exigindo root.
+O build gera `OnlyType-<versão>-mac-arm64.pkg`, com a versão de `package.json` também como versão do instalador (`packaging/macos/desktop/package-name.mjs`). O `state.json` da camada só guarda hashes e passa a ser gravado com modo 0644, para `onlyoffice-camada status` e `verify` funcionarem sem sudo; `apply` e `restore` continuam exigindo root. Os verbos anteriores `aplicar`, `verificar` e `restaurar` permanecem como aliases.
+
+O pacote de componente, sem payload e com os scripts existentes, passa a ser envolvido por `productbuild --distribution --resources --package-path`. A Distribution mantém o título OnlyType e declara telas de boas-vindas/conclusão, arm64 e macOS 13.5 (mínimo do Node 26.0.0 incluído; os scripts anteriores não declaravam um mínimo). Os textos ficam em `packaging/macos/desktop/resources/en.lproj` e `pt-BR.lproj`. O manual local de `productbuild`, opção `--resources`, aceita pastas lproj; a [documentação de IDs da Apple](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPInternational/LanguageandLocaleIDs/LanguageandLocaleIDs.html) usa hífen para idioma-região, e a [documentação de localização](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog) identifica português brasileiro como `pt-BR`. A [Distribution XML Reference](https://developer.apple.com/library/archive/documentation/DeveloperTools/Reference/DistributionDefinitionRef/Chapters/Distribution_XML_Ref.html) define os recursos e o requisito de sistema. O mínimo do runtime consta em [Node 26.0.0 BUILDING.md](https://github.com/nodejs/node/blob/v26.0.0/BUILDING.md#platform-list).
+
+As mensagens fixas do MCP, bridge, contratos, servidor e helper de arquivos passam a inglês, preservando códigos e nomes do protocolo. No código ativo, `native/Files.swift` é consumido por `desktop/builder.mjs` via `nativeWithHelper` e pela validação de PDF em `server/files.mjs`; seus erros chegam a agentes. Os diálogos nativos legados de escolha de arquivos não têm consumidor ativo e seus rótulos ficam fora desta alteração. Nenhuma UI ativa exige novo código de tradução. O build completo não foi executado nesta etapa: depende da cópia oficial do app e pode baixar Node.
 
 ## Pacote sem caminhos da máquina de build — 08/12/2026
 
@@ -1518,8 +1524,7 @@ A instalação prepara um clone, verifica, assina e troca o aplicativo; o diári
 restaura aplicativo, runtime e arquivos auxiliares se houver falha. A ferramenta
 de teste conserva seus originais e diário, com uma única fronteira de rollback.
 `restore` repõe a identidade oficial: reaplique antes de abrir a cópia de teste.
-Preferências do editor são semeadas somente quando ausentes; Sparkle fica
-inativo no domínio correspondente. Nenhum comando de teste usa o perfil pessoal.
+A camada desktop preserva idioma, tema, preferências e cabeçalho nativos do editor e os seis plugins oficiais; Sparkle só é desativado quando suas chaves ainda não existem, preservando escolhas posteriores do usuário. Nenhum comando de teste usa o perfil pessoal.
 
 ### Automação e evidência de gravação
 O MCP inicia uma ponte local sob demanda. `auto` escolhe editor conectado ao
@@ -1756,3 +1761,17 @@ No Word SDK 10.0.0-169 a leitura Builder de `NumPr` em um estilo só devolve o v
 ## Instalador atualiza sobre a camada instalada — 08/12/2026
 
 Abrir um pacote com payload diferente sobre uma camada já aplicada não exige mais `onlyoffice-camada restaurar`. O `aplicar` confere a camada instalada pelos hashes do estado, exige a cópia oficial em `official-backup` (versão, build e equipe fixadas) e monta a candidata a partir dela, nunca do app com a camada antiga. Tudo acontece na mesma transação já usada pelo primeiro `aplicar`: app anterior em `previous.app`, payload anterior em `previous-payload`, estado e comandos no diário; qualquer erro devolve a camada anterior. Camada instalada adulterada continua recusada (`Hash mismatch`), e o mesmo payload continua idempotente. Sem a cópia oficial válida, nada é alterado. Quem decide é o instalador do pacote que está sendo aberto: um pacote gerado a partir desta mudança substitui a camada mesmo sendo mais antigo que a instalada, o que serve de volta; pacotes gerados antes dela (como o 0.1.0) continuam parando em `Run restaurar`. Lista de arquivos do payload vazia ou inválida é recusada. Testes: `tests/desktop-installer.test.mjs` (troca, volta após falha no meio e recusa de adulteração) e o cenário real do pacote em `packaging/macos/desktop/test-scenarios.mjs`, que também passou a aceitar `/private/tmp` como diretório root com sticky bit, igual ao `check-node.sh` e ao teste unitário.
+
+## 2026-12-09 — Localização nativa do OnlyType, parte 1
+
+`locales/pt-BR.json` e `locales/en-US.json` são os catálogos fonte: chaves planas e parâmetros `{0}`, `{1}`.
+O plugin incorpora inglês e publica português em `translations/pt-BR.json`, anunciado por `langs.json`.
+O SDK usa `Asc.plugin.info.lang` e `translateManager`; a montagem espera `init` e `onTranslate`.
+Comandos retornam chaves e `errorValues`; a UI traduz nos limites existentes. Dados do documento preservam seus nomes.
+
+## Localização nativa do OnlyType, parte 2
+
+Notas, grade e menu usam `Common.Locale.getCurrentLanguage()`; modelos recebem o sinal oficial `UC()` da página inicial.
+Os bundles selecionam prefixos e chaves literais das fontes; interfaces que exibem erros do SDK incluem `engine.*`.
+O catálogo nativo retorna códigos estáveis; JS traduz e envia os rótulos do seletor de pasta.
+Português usa pt-BR; outros idiomas e chaves ausentes usam inglês. Notas recebem `setTranslations` antes da montagem.

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { lstat, readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import { lstat, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve, isAbsolute } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -34,28 +34,11 @@ async function checkedFile(root, path) {
   }
   return info;
 }
-export async function runtimeFiles(root) {
-  const result = [];
-  async function walk(path) {
-    for (const entry of await readdir(join(root, path), { withFileTypes: true })) {
-      if (entry.name.startsWith('.') || ['node_modules', 'ui', 'test', 'tests'].includes(entry.name)) continue;
-      const file = path + '/' + entry.name;
-      if (entry.isDirectory()) await walk(file);
-      else if (entry.isFile() && !/(?:\.test\.mjs|\.test\.js|\.map|\.cpp|\.c|\.py|\.patch|\.jsx|\.swift)$/.test(file) &&
-        !/(?:^|\/)(?:build[^/]*|prepare\.py|test[^/]*)$/.test(file)) result.push(file);
-    }
-  }
-  for (const directory of ['server', 'public', 'shared', 'extensions']) await walk(directory);
-  // Runtime installers are called by main.mjs. Native compilation scripts are build-time only.
-  for (const name of ['service', 'desktop-service', 'agent-plugin', 'style-editor', 'style-panel', 'grid', 'header']) result.push(`scripts/${name}.mjs`);
-  result.push('extensions/agent-editor/build.mjs', 'tools/onlyoffice-mcp/server.mjs', 'tools/onlyoffice-mcp/package.json', 'package.json', 'image.txt');
-  return [...new Set(result)].sort();
-}
 export async function createReleaseManifest({ productionRoot, outputDirectory, files, baseCommit, architecture = process.arch, releaseVersion = '2026.11.4', build = '2026110404' }) {
   if (architecture !== 'arm64') throw Error('Unsupported architecture');
   if (!baseCommit) baseCommit = (await promisify(execFile)('git', ['-C', productionRoot, 'rev-parse', 'HEAD'])).stdout.trim();
   const entries = [];
-  for (const path of files || await runtimeFiles(productionRoot)) {
+  for (const path of files) {
     const info = await checkedFile(productionRoot, path);
     entries.push({ path, size: info.size, mode: info.mode & 0o777, sha256: await sha256(join(productionRoot, path)) });
   }

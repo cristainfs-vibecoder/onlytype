@@ -1,3 +1,4 @@
+import { t, getUILanguage } from './shared/i18n/index.js';
 import { Island } from './Island.jsx';
 import { pointToMM, mmToPoints, spacingDelta, spacingInUnit, generalMeasurementUnit } from './paragraph-properties.js';
 import { AppSelect, NumericStepper, Toggle } from './shared/components/ui.jsx';
@@ -15,10 +16,10 @@ function ParagraphSpacing({ side, label, state, onChange, unit, disabled = false
   const automatic = Boolean(state.values[path + 'AutoSpacing']);
   const paths = [path, path + 'Lines', path + 'AutoSpacing'];
   const source = paths.map(key => state.sources[key]).find(item => item?.kind === 'self') || state.sources[path];
-  const inheritance = { label: 'Espaçamento ' + label.toLocaleLowerCase('pt-BR'), scopeLabel: 'Espaçamento ' + label.toLocaleLowerCase('pt-BR'), source, inheritedSource: state.inheritedSources[path], onInherit: () => onChange(Object.fromEntries(paths.map(key => [key, null]))) };
+  const inheritance = { label: t('editor.paragraph.spacingLabel', [label.toLocaleLowerCase(getUILanguage())]), scopeLabel: t('editor.paragraph.spacingLabel', [label.toLocaleLowerCase(getUILanguage())]), source, inheritedSource: state.inheritedSources[path], onInherit: () => onChange(Object.fromEntries(paths.map(key => [key, null]))) };
   return <PropertyContext allowParagraph disabled={disabled} {...inheritance}>
-    <PropertyRow label={label + ' automático'}><input type="checkbox" aria-label={'Espaço ' + label.toLocaleLowerCase('pt-BR') + ' automático'} checked={automatic} disabled={disabled} onChange={event => onChange({ [path + 'AutoSpacing']: event.target.checked })} /></PropertyRow>
-    <PropertyRow label={label}><NumericStepper inheritance={inheritance} label={'Espaço ' + label.toLocaleLowerCase('pt-BR')} value={displayValue} unit={unit === 'inch' ? 'pol' : unit} min={0} max={unit === 'cm' ? 55.88 : unit === 'inch' ? 22 : 1584} step={unit === 'pt' ? .5 : .01} disabled={automatic || disabled} onValueChange={next => onChange(spacingDelta(side, next, unit))} /></PropertyRow>
+    <PropertyRow label={t(side === 'Before' ? 'editor.paragraph.autoBefore' : 'editor.paragraph.autoAfter')}><input type="checkbox" aria-label={t('editor.paragraph.autoSpaceLabel', [label.toLocaleLowerCase(getUILanguage())])} checked={automatic} disabled={disabled} onChange={event => onChange({ [path + 'AutoSpacing']: event.target.checked })} /></PropertyRow>
+    <PropertyRow label={label}><NumericStepper inheritance={inheritance} label={t('editor.paragraph.spaceLabel', [label.toLocaleLowerCase(getUILanguage())])} value={displayValue} unit={unit === 'inch' ? t('editor.units.inches') : unit} min={0} max={unit === 'cm' ? 55.88 : unit === 'inch' ? 22 : 1584} step={unit === 'pt' ? .5 : .01} disabled={automatic || disabled} onValueChange={next => onChange(spacingDelta(side, next, unit))} /></PropertyRow>
   </PropertyContext>;
 }
 
@@ -27,13 +28,13 @@ function LastLinePanel({ value, draft, onChange }) {
   const disabled = value === undefined;
   const error = lastLineError(profile);
   const fields = [
-    ['words', 'Máximo de palavras na última linha', '', 1, 999],
-    ['min', 'Redução mínima entre caracteres', 'pt', .1, 20],
-    ['max', 'Redução máxima entre caracteres', 'pt', .1, 20],
+    ['words', t('editor.lastLine.maxWords'), '', 1, 999],
+    ['min', t('editor.lastLine.minReduction'), 'pt', .1, 20],
+    ['max', t('editor.lastLine.maxReduction'), 'pt', .1, 20],
   ];
   const change = patch => onChange({ ...profile, ...patch });
-  return <Island title="Última linha" className="sd-last-line">
-    <Toggle label="Ajustar última linha" disabled={disabled} value={profile.enabled} onValueChange={enabled => change({ enabled })} />
+  return <Island title={t('editor.lastLine.title')} className="sd-last-line">
+    <Toggle label={t('editor.lastLine.adjust')} disabled={disabled} value={profile.enabled} onValueChange={enabled => change({ enabled })} />
     {fields.map(([key, label, unit, min, max]) => {
       const scale = unit ? 10 : 1;
       const invalid = key === 'min' && Boolean(error);
@@ -60,15 +61,15 @@ function BalanceLinesPanel({ state, update }) {
     const value = encodeBalanceLines({ ...profile, ...patch });
     if (value !== null) update({ BalanceLines: value });
   };
-  return <PropertyContext allowParagraph label="Equilibrar linhas" source={state.sources.BalanceLines}
+  return <PropertyContext allowParagraph label={t('editor.balance.enable')} source={state.sources.BalanceLines}
     inheritedSource={state.inheritedSources.BalanceLines} disabled={disabled} onInherit={() => update({ BalanceLines: null })}>
-    <Island title="Linhas equilibradas" className="sd-last-line">
-      <Toggle label="Equilibrar linhas" value={profile.enabled} disabled={disabled} onValueChange={enabled => change({ enabled })} />
-      <PropertyRow label="Forma"><AppSelect label="Forma" value={profile.shape} disabled={disabled || !profile.enabled}
-        options={[{ value: 0, label: 'Linhas iguais' }, { value: 1, label: 'Primeira mais curta' }, { value: 2, label: 'Primeira mais longa' }]}
+    <Island title={t('editor.balance.title')} className="sd-last-line">
+      <Toggle label={t('editor.balance.enable')} value={profile.enabled} disabled={disabled} onValueChange={enabled => change({ enabled })} />
+      <PropertyRow label={t('editor.shape')}><AppSelect label={t('editor.shape')} value={profile.shape} disabled={disabled || !profile.enabled}
+        options={[{ value: 0, label: t('editor.balance.equal') }, { value: 1, label: t('editor.balance.firstShorter') }, { value: 2, label: t('editor.balance.firstLonger') }]}
         onValueChange={shape => change({ shape })} /></PropertyRow>
-      <Toggle label="Evitar palavra curta no fim da linha" value={profile.avoidShort} disabled={disabled || !profile.enabled} onValueChange={avoidShort => change({ avoidShort })} />
-      <PropertyRow label="Máximo de linhas"><NumericStepper label="Máximo de linhas" value={profile.maxLines} unit="" min={2} max={10} step={1} snapToStep
+      <Toggle label={t('editor.balance.avoidShortWord')} value={profile.avoidShort} disabled={disabled || !profile.enabled} onValueChange={avoidShort => change({ avoidShort })} />
+      <PropertyRow label={t('editor.balance.maxLines')}><NumericStepper label={t('editor.balance.maxLines')} value={profile.maxLines} unit="" min={2} max={10} step={1} snapToStep
         disabled={disabled || !profile.enabled} onValueChange={maxLines => change({ maxLines: Math.min(10, Math.max(2, Math.round(maxLines))) })} /></PropertyRow>
       {note && <p className="sd-info">{note}</p>}
     </Island>
@@ -84,17 +85,17 @@ function OpticalPanel({ state, update }) {
   const letters = Math.floor((value >> 2) / 101);
   const change = (p, l, enabled) => update({ OpticalMarginAlignment: true, OpticalIntensity: (p + 101 * l) * 4 + enabled });
   const source = state.sources.OpticalMarginAlignment?.kind === 'self' ? state.sources.OpticalMarginAlignment : state.sources.OpticalIntensity;
-  return <Island title="Ajustes nas margens">
-    <PropertyContext allowParagraph label="Alinhamento óptico" source={source} disabled={!supported}
+  return <Island title={t('editor.optical.margins')}>
+    <PropertyContext allowParagraph label={t('editor.optical')} source={source} disabled={!supported}
       inheritedSource={state.inheritedSources.OpticalIntensity}
       onInherit={() => update({ OpticalMarginAlignment: null, OpticalIntensity: null })}>
-      <Toggle label="Pontuação nas margens" value={Boolean(flags & 1)} disabled={!supported}
+      <Toggle label={t('editor.optical.punctuation')} value={Boolean(flags & 1)} disabled={!supported}
         onValueChange={enabled => change(punctuation, letters, (flags & 2) | Number(enabled))} />
-      <PercentField label="Intensidade da pontuação" value={punctuation} max={100} disabled={!supported || !(flags & 1)}
+      <PercentField label={t('editor.optical.punctuationAmount')} value={punctuation} max={100} disabled={!supported || !(flags & 1)}
         onChange={next => change(next, letters, flags)} />
-      <Toggle label="Letras nas margens" value={Boolean(flags & 2)} disabled={!supported}
+      <Toggle label={t('editor.optical.letters')} value={Boolean(flags & 2)} disabled={!supported}
         onValueChange={enabled => change(punctuation, letters, (flags & 1) | (enabled ? 2 : 0))} />
-      <PercentField label="Intensidade das letras" value={letters} max={100} disabled={!supported || !(flags & 2)}
+      <PercentField label={t('editor.optical.letterAmount')} value={letters} max={100} disabled={!supported || !(flags & 2)}
         onChange={next => change(punctuation, next, flags)} />
     </PropertyContext>
   </Island>;
@@ -104,36 +105,36 @@ function Redistribution({ state, update }) {
   const value = state.values.SpaceRedistribution ?? 21;
   const enabled = Boolean(value & 1);
   const disabled = !state.values.ParagraphComposer || !('SpaceRedistribution' in state.values);
-  return <PropertyContext allowParagraph label="Reduzir rios de branco" source={state.sources.SpaceRedistribution}
+  return <PropertyContext allowParagraph label={t('editor.composer.reduceRivers')} source={state.sources.SpaceRedistribution}
     inheritedSource={state.inheritedSources.SpaceRedistribution} onInherit={() => update({ SpaceRedistribution: null })}>
-    <Toggle label="Reduzir rios de branco" value={enabled} disabled={disabled}
+    <Toggle label={t('editor.composer.reduceRivers')} value={enabled} disabled={disabled}
       onValueChange={next => update({ SpaceRedistribution: (value & ~1) | Number(next) })} />
-    <PercentField label="Redistribuição máxima entre palavras" value={value >> 1} max={10} disabled={disabled || !enabled}
+    <PercentField label={t('editor.composer.redistribution')} value={value >> 1} max={10} disabled={disabled || !enabled}
       onChange={next => update({ SpaceRedistribution: next * 2 + 1 })} />
   </PropertyContext>;
 }
 
 function WidthAdjustment({ state, update }) {
   const path = 'ComposerWidthAdjustment';
-  const label = 'Ajustar largura das letras';
+  const label = t('editor.composer.widthAdjustment');
   const value = state.values[path] ?? 8;
   const enabled = Boolean(value & 1);
   const disabled = !state.values.ParagraphComposer || !(path in state.values);
   const save = next => update({ [path]: next });
   return <PropertyContext allowParagraph label={label} source={state.sources[path]}
     inheritedSource={state.inheritedSources[path]} onInherit={() => save(null)}>
-    <div title={disabled ? 'Requer Otimizar quebras de linha.' : 'Estreita ou alarga as letras nas linhas justificadas.'}>
+    <div title={disabled ? t('editor.composer.widthRequires') : t('editor.composer.widthHelp')}>
       <Toggle label={label} value={enabled} disabled={disabled} onValueChange={next => save((value & ~1) | Number(next))} />
     </div>
-    <PropertyRow label="Ajuste máximo">
-      <NumericStepper label="Ajuste máximo" value={(value >> 1) / 2} unit="%" min={0.5} max={2}
+    <PropertyRow label={t('editor.composer.maxAdjustment')}>
+      <NumericStepper label={t('editor.composer.maxAdjustment')} value={(value >> 1) / 2} unit="%" min={0.5} max={2}
         step={0.5} snapToStep disabled={disabled || !enabled} onValueChange={next => save(Math.round(next * 2) * 2 + 1)} />
     </PropertyRow>
   </PropertyContext>;
 }
 
 export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onStyleRuleChange, spacingRule, spacingRuleState, onSpacingRuleChange, lastLineDraft, onLastLineChange, section = 'all', spacingUnit = generalMeasurementUnit(typeof window === 'undefined' ? null : window.parent) }) {
-  if (!state) return <p className="sd-info">As propriedades nativas de parágrafo não estão disponíveis nesta versão.</p>;
+  if (!state) return <p className="sd-info">{t('errors.nativeParagraph')}</p>;
   const update = patch => onChange({ paragraphNative: patch });
   const field = (path, label, children) => <PropertyContext allowParagraph label={label} source={state.sources[path]} inheritedSource={state.inheritedSources[path]} onInherit={() => update({ [path]: null })}>{children}</PropertyContext>;
   const toggle = (path, label, help) => field(path, label, <div title={help}><Toggle label={label} value={Boolean(state.values[path])} onValueChange={next => update({ [path]: next })} /></div>);
@@ -143,40 +144,40 @@ export function ParagraphPanel({ state, onChange, styleRule, styleRuleState, onS
   const composition = (path, label, help) => {
     const value = Boolean(state.values[path]);
     const disabled = !(path in state.values);
-    return field(path, label, <div title={disabled ? 'Recurso indisponível ou configuração do documento incompatível com esta versão.' : help}>
+    return field(path, label, <div title={disabled ? t('errors.featureIncompatible') : help}>
       <Toggle label={label} value={value} disabled={disabled} onValueChange={next => update({ [path]: next })} />
     </div>);
   };
   const typographyInheritance = ['flow', 'composition', 'optical', 'all'].includes(section);
   return <InheritanceScope enabled={typographyInheritance} presentation="paragraph"><div className="sd-paragraph-sections">
     {show('spacing') && <>
-      <Island title="Alinhamento e entrelinha">
-        {field('Jc', 'Alinhamento', <PropertyRow label="Alinhamento"><AppSelect label="Alinhamento" value={state.values.Jc ?? 1} options={[{ value: 1, label: 'Esquerda' }, { value: 2, label: 'Centro' }, { value: 0, label: 'Direita' }, { value: 3, label: 'Justificado' }]} onValueChange={Jc => update({ Jc })} /></PropertyRow>)}
-        <PropertyContext allowParagraph label="Entre linhas" source={['Spacing.Line', 'Spacing.LineRule'].map(path => state.sources[path]).find(source => source?.kind === 'self') || state.sources['Spacing.LineRule']} inheritedSource={state.inheritedSources['Spacing.LineRule']} onInherit={() => update({ 'Spacing.Line': null, 'Spacing.LineRule': null })}>
-          <PropertyRow label="Entrelinhas"><AppSelect label="Entre linhas" value={rule} options={[{ value: 1, label: 'Múltiplos' }, { value: 2, label: 'Exatamente' }, { value: 0, label: 'Pelo menos' }]} onValueChange={next => update({ 'Spacing.LineRule': next, 'Spacing.Line': next === 1 ? 1.15 : 12 * pointToMM })} /></PropertyRow>
-          <PropertyRow label="Medida entre linhas"><NumericStepper label="Medida entre linhas" value={rule === 1 ? state.values['Spacing.Line'] : mmToPoints(state.values['Spacing.Line'] ?? 0)} unit={rule === 1 ? '×' : 'pt'} min={.05} max={rule === 1 ? 132 : 1584} step={rule === 1 ? .05 : .5} onValueChange={next => update({ 'Spacing.Line': rule === 1 ? next : next * pointToMM })} /></PropertyRow>
+      <Island title={t('editor.paragraph.alignmentSpacing')}>
+        {field('Jc', t('editor.alignment'), <PropertyRow label={t('editor.alignment')}><AppSelect label={t('editor.alignment')} value={state.values.Jc ?? 1} options={[{ value: 1, label: t('editor.align.left') }, { value: 2, label: t('editor.align.center') }, { value: 0, label: t('editor.align.right') }, { value: 3, label: t('editor.align.justify') }]} onValueChange={Jc => update({ Jc })} /></PropertyRow>)}
+        <PropertyContext allowParagraph label={t('editor.paragraph.lineSpacing')} source={['Spacing.Line', 'Spacing.LineRule'].map(path => state.sources[path]).find(source => source?.kind === 'self') || state.sources['Spacing.LineRule']} inheritedSource={state.inheritedSources['Spacing.LineRule']} onInherit={() => update({ 'Spacing.Line': null, 'Spacing.LineRule': null })}>
+          <PropertyRow label={t('editor.paragraph.lineSpacingShort')}><AppSelect label={t('editor.paragraph.lineSpacing')} value={rule} options={[{ value: 1, label: t('editor.paragraph.multiple') }, { value: 2, label: t('editor.paragraph.exactly') }, { value: 0, label: t('editor.paragraph.atLeast') }]} onValueChange={next => update({ 'Spacing.LineRule': next, 'Spacing.Line': next === 1 ? 1.15 : 12 * pointToMM })} /></PropertyRow>
+          <PropertyRow label={t('editor.paragraph.lineSpacingValue')}><NumericStepper label={t('editor.paragraph.lineSpacingValue')} value={rule === 1 ? state.values['Spacing.Line'] : mmToPoints(state.values['Spacing.Line'] ?? 0)} unit={rule === 1 ? '×' : 'pt'} min={.05} max={rule === 1 ? 132 : 1584} step={rule === 1 ? .05 : .5} onValueChange={next => update({ 'Spacing.Line': rule === 1 ? next : next * pointToMM })} /></PropertyRow>
         </PropertyContext>
       </Island>
-      <Island title="Recuos">{indent('Ind.Left', 'À esquerda')}{indent('Ind.Right', 'À direita')}{indent('Ind.FirstLine', 'Primeira linha')}</Island>
-      <Island title="Espaço entre parágrafos"><ParagraphSpacing side="Before" label="Antes" state={state} onChange={update} unit={spacingUnit} /><ParagraphSpacing side="After" label="Depois" disabled={spacingRule} state={state} onChange={update} unit={spacingUnit} /></Island>
+      <Island title={t('editor.paragraph.indents')}>{indent('Ind.Left', t('editor.paragraph.left'))}{indent('Ind.Right', t('editor.paragraph.right'))}{indent('Ind.FirstLine', t('editor.paragraph.firstLine'))}</Island>
+      <Island title={t('editor.paragraph.spacingBetween')}><ParagraphSpacing side="Before" label={t('editor.before')} state={state} onChange={update} unit={spacingUnit} /><ParagraphSpacing side="After" label={t('editor.after')} disabled={spacingRule} state={state} onChange={update} unit={spacingUnit} /></Island>
     </>}
     {show('flow') && <>
-      <Island title="Estrutura">{field('OutlineLvl', 'Nível estrutural', <PropertyRow label="Nível estrutural"><AppSelect label="Nível estrutural" value={state.values.OutlineLvl ?? 9} options={[{ value: 9, label: 'Corpo do texto' }, ...Array.from({ length: 9 }, (_, index) => ({ value: index, label: 'Nível ' + (index + 1) }))]} onValueChange={OutlineLvl => update({ OutlineLvl })} /></PropertyRow>)}</Island>
-      <Island title="Quebras e fluxo">{toggle('KeepNext', 'Manter com o próximo')}{toggle('KeepLines', 'Manter linhas juntas')}{toggle('WidowControl', 'Controlar viúvas e órfãs')}{toggle('PageBreakBefore', 'Quebra de página antes')}{toggle('SuppressAutoHyphens', 'Não hifenizar', 'Suprime a hifenização automática neste estilo. Desligado só permite hifenizar se a opção geral estiver ativa.')}{toggle('SuppressLineNumbers', 'Suprimir números de linha')}</Island>
-      <Island title="Comportamento contextual">
-        {styleRule !== undefined && <PropertyContext allowParagraph label="Próximo parágrafo sem recuo na primeira linha" source={styleRuleState?.source} inheritedSource={styleRuleState?.inheritedSource} onInherit={() => onStyleRuleChange(null)}><div title="O próximo parágrafo mantém seu estilo e não recebe recuo na primeira linha."><Toggle label="Próximo sem recuo inicial" value={styleRule} onValueChange={onStyleRuleChange} /></div></PropertyContext>}
-        {toggle('ContextualSpacing', 'Não espaçar mesmo estilo', 'Não espaçar parágrafos do mesmo estilo')}
-        {spacingRule !== undefined && <PropertyContext allowParagraph label="Ignorar espaçamento seguinte" source={spacingRuleState?.source} inheritedSource={spacingRuleState?.inheritedSource} onInherit={() => onSpacingRuleChange(null)}><div title="Ignora o espaço depois deste parágrafo e antes do próximo, preservando as medidas configuradas."><Toggle label="Ignorar espaçamento seguinte" value={spacingRule} onValueChange={onSpacingRuleChange} /></div></PropertyContext>}
+      <Island title={t('editor.structure')}>{field('OutlineLvl', t('editor.paragraph.outlineLevel'), <PropertyRow label={t('editor.paragraph.outlineLevel')}><AppSelect label={t('editor.paragraph.outlineLevel')} value={state.values.OutlineLvl ?? 9} options={[{ value: 9, label: t('editor.paragraph.bodyText') }, ...Array.from({ length: 9 }, (_, index) => ({ value: index, label: t('editor.numbering.levelNumber', [index + 1]) }))]} onValueChange={OutlineLvl => update({ OutlineLvl })} /></PropertyRow>)}</Island>
+      <Island title={t('editor.paragraph.breaksFlow')}>{toggle('KeepNext', t('editor.paragraph.keepNext'))}{toggle('KeepLines', t('editor.paragraph.keepLines'))}{toggle('WidowControl', t('editor.paragraph.widowControl'))}{toggle('PageBreakBefore', t('editor.paragraph.breakBefore'))}{toggle('SuppressAutoHyphens', t('editor.paragraph.noHyphenation'), t('editor.paragraph.noHyphenationHelp'))}{toggle('SuppressLineNumbers', t('editor.paragraph.noLineNumbers'))}</Island>
+      <Island title={t('editor.paragraph.contextual')}>
+        {styleRule !== undefined && <PropertyContext allowParagraph label={t('editor.paragraph.nextNoIndent')} source={styleRuleState?.source} inheritedSource={styleRuleState?.inheritedSource} onInherit={() => onStyleRuleChange(null)}><div title={t('editor.paragraph.nextNoIndentHelp')}><Toggle label={t('editor.paragraph.nextNoIndentShort')} value={styleRule} onValueChange={onStyleRuleChange} /></div></PropertyContext>}
+        {toggle('ContextualSpacing', t('editor.paragraph.contextualSpacing'), t('editor.paragraph.contextualSpacingHelp'))}
+        {spacingRule !== undefined && <PropertyContext allowParagraph label={t('editor.paragraph.ignoreNextSpacing')} source={spacingRuleState?.source} inheritedSource={spacingRuleState?.inheritedSource} onInherit={() => onSpacingRuleChange(null)}><div title={t('editor.paragraph.ignoreNextSpacingHelp')}><Toggle label={t('editor.paragraph.ignoreNextSpacing')} value={spacingRule} onValueChange={onSpacingRuleChange} /></div></PropertyContext>}
       </Island>
     </>}
     {show('optical') && <OpticalPanel state={state} update={update} />}
     {show('composition') && <>
-      <Island title="Quebras e espaços">
-        {composition('ParagraphComposer', 'Otimizar quebras de linha', 'Otimiza as quebras de linha do parágrafo.') }
+      <Island title={t('editor.composer.breaksSpaces')}>
+        {composition('ParagraphComposer', t('editor.composer.optimize'), t('editor.composer.optimizeHelp')) }
         <WidthAdjustment state={state} update={update} />
         <Redistribution state={state} update={update} />
       </Island>
-      {field('LastLineAdjustment', 'Ajustar última linha', <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />)}
+      {field('LastLineAdjustment', t('editor.lastLine.adjust'), <LastLinePanel value={state.values.LastLineAdjustment} draft={lastLineDraft} onChange={onLastLineChange || (profile => update({ LastLineAdjustment: encodeLastLineProfile(profile) }))} />)}
       <BalanceLinesPanel state={state} update={update} />
     </>}
   </div></InheritanceScope>;

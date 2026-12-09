@@ -1,3 +1,4 @@
+import './style-i18n-fixture.mjs';
 import { requiresLocalFiles } from './local-files.mjs';
 const skip = requiresLocalFiles(
   'validation/sources/sdkjs/common/FontFeatures.js',
@@ -9,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { languageOptions, numberingOptions, editableFeature, inheritEditableFeatures } from '../extensions/style-editor/ui/src/brazil-authoring.js';
 import { markerPatch, mergePropertyDraft } from '../extensions/style-editor/ui/src/numbering-draft-state.js';
 import { mixedFontFamilies } from '../extensions/style-editor/ui/src/font-features.js';
-import { runInNewContext } from 'node:vm';
+import { runInNewContext } from './style-i18n-fixture.mjs';
 
 test('language choices match the 228 audited LCIDs without migrating imported or ambiguous values', async () => {
   const csv = await readFile(new URL('./fixtures/brazil-authoring/idiomas-brasil-391-variantes.csv', import.meta.url), 'utf8');

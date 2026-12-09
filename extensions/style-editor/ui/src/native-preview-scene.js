@@ -1,7 +1,8 @@
+import { t } from './shared/i18n/index.js';
 // Only edited owners are copied. Native Get_Pr, numbering and paragraph layout
 // consume these transient objects; no catalog is reconstructed or registered.
 export function createNativePreviewScene(host, prepared, options = {}) {
-  if (!prepared?.prepared) throw Error('Propriedades nativas da prévia indisponíveis.');
+  if (!prepared?.prepared) throw Error(t('errors.nativePreview'));
   const word = host.AscWord, document = host.Asc.editor.getLogicDocument();
   const liveStyles = document.GetStyles(), liveNumbers = document.GetNumbering();
   const owner = Object.create(document), styles = Object.create(liveStyles), numbering = Object.create(liveNumbers);
@@ -130,25 +131,25 @@ export function createNativePreviewScene(host, prepared, options = {}) {
       scene.rows = indices.map(levelIndex => {
         const linkedId = number.GetLvl(levelIndex).GetPStyle();
         const styleId = styles.Style[linkedId]?.Type === word.styletype_Paragraph ? linkedId : baseId;
-        return { text: styles.Style[linkedId]?.Name || (linkedId === prepared.id ? prepared.name : null) || 'Sem estilo vinculado', styleId, level:levelIndex, numPr:{id:number.GetId(),level:levelIndex} };
+        return { text: styles.Style[linkedId]?.Name || (linkedId === prepared.id ? prepared.name : null) || t('editor.unlinked'), styleId, level:levelIndex, numPr:{id:number.GetId(),level:levelIndex} };
       });
       scene.rowGroups = [scene.rows];
     } else scene.rows = [];
   } else if (['font','paragraph','borders','language'].includes(options.active)) {
     const samples = [
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+      t('preview.loremShort'),
+      t('preview.loremLong'),
     ];
     scene.rows = samples.map(text => ({text,styleId:prepared.type === 'character' ? contextId : prepared.id,...(prepared.type === 'character' ? {characterStyleId:prepared.id} : {})}));
   } else if (options.active === 'tabs') {
-    scene.rows = ['Sumário','Introdução\t1','Resultados\t7','Conclusão\t12'].map(text=>({styleId:prepared.id,text}));
+    scene.rows = [t('preview.toc'),t('preview.introduction'),t('preview.results'),t('preview.conclusion')].map(text=>({styleId:prepared.id,text}));
   } else if (options.active === 'general') {
     // Specimen sizes belong only to this sample; native runs retain the
     // selected style's family, features and paint without changing its owner.
     scene.rows = [
-      {text:'Aa',fontSize:54,spaceAfter:30},
-      {text:'Uma boa tipografia organiza a leitura e torna o texto mais fluido.',fontSize:16.5,spaceAfter:48},
-      {text:'0123456789',fontSize:18,spaceAfter:0},
+      {text:t('preview.letters'),fontSize:54,spaceAfter:30},
+      {text:t('preview.typography'),fontSize:16.5,spaceAfter:48},
+      {text:t('preview.digits'),fontSize:18,spaceAfter:0},
     ].map(row=>({styleId:prepared.type === 'character' ? contextId : prepared.id,...row,...(prepared.type === 'character' ? {characterStyleId:prepared.id} : {})}));
   }
   return scene;

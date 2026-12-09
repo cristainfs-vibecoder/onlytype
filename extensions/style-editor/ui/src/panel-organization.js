@@ -1,9 +1,10 @@
+import { t, getUILanguage } from './shared/i18n/index.js';
 import { filterPanelStyles } from './panel-model.js';
 
-const groups = [['headings', 'Títulos'], ['body', 'Textos'], ['quotes', 'Citações'], ['notes', 'Notas e elementos'], ['toc', 'Sumários'], ['characters', 'Caractere'], ['other', 'Outros']];
+const groups = [['headings', t('panel.groups.headings')], ['body', t('panel.groups.body')], ['quotes', t('panel.groups.quotes')], ['notes', t('panel.groups.notes')], ['toc', t('panel.groups.toc')], ['characters', t('editor.character')], ['other', t('panel.groups.other')]];
 export const organizationLimit = 262144;
-const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
-export const normalizeName = value => String(value).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
+const collator = new Intl.Collator(getUILanguage(), { numeric: true, sensitivity: 'base' });
+export const normalizeName = value => String(value).normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(getUILanguage()).trim();
 // Runtime SDK ids change on reopening. Names and types also survive copies and documents created from a DOTX.
 export const styleKey = style => JSON.stringify([style.type, style.name]);
 export const defaultOrganization = () => ({ version: 1, view: 'groups', sort: 'az', groupSort: 'structure', groups: groups.map(([id, name]) => ({ id, name })), closed: ['body', 'quotes', 'notes', 'toc', 'characters', 'other'], overrides: {}, orders: {}, next: 1 });
@@ -12,12 +13,12 @@ const validMoveKey = key => typeof key === 'string' && key.length > 0 && key.len
 
 export function parseOrganization(json) {
   const fallback = defaultOrganization();
-  if (!json || json.length > organizationLimit) throw Error('Organização de estilos inválida ou incompatível.');
+  if (!json || json.length > organizationLimit) throw Error(t('errors.invalidOrganization'));
   const data = JSON.parse(json);
-  if (![1, 2].includes(data.version) || !Array.isArray(data.groups) || data.groups.length > 30) throw Error('Organização de estilos inválida ou incompatível.');
+  if (![1, 2].includes(data.version) || !Array.isArray(data.groups) || data.groups.length > 30) throw Error(t('errors.invalidOrganization'));
   const valid = data.groups.every(g => g && typeof g.id === 'string' && /^(headings|body|quotes|notes|toc|characters|other|custom-\d+)$/.test(g.id) && typeof g.name === 'string' && g.name.trim().length > 0 && g.name.length <= 60);
   const ids = new Set(data.groups.map(g => g.id));
-  if (!valid || ids.size !== data.groups.length || groups.some(([id]) => !ids.has(id))) throw Error('Organização de estilos inválida ou incompatível.');
+  if (!valid || ids.size !== data.groups.length || groups.some(([id]) => !ids.has(id))) throw Error(t('errors.invalidOrganization'));
   const moves = Object.fromEntries(Object.entries(data.version === 2 ? data.moves || {} : {}).filter(([id, list]) =>
     (id === '_original' || ids.has(id)) && Array.isArray(list) && list.length <= 5000 && list.every(move =>
       Array.isArray(move) && move.length === 3 && validMoveKey(move[0]) && move.slice(1).every(key => key === null || validMoveKey(key)))));
@@ -105,8 +106,8 @@ export function displayStyles(styles, organization, query, filter = {}) {
 
 function checkedName(organization, name, id) {
   const value = name.trim();
-  if (!value || value.length > 60) throw Error('Informe um nome de até 60 caracteres.');
-  if (organization.groups.some(group => group.id !== id && normalizeName(group.name) === normalizeName(value))) throw Error('Já existe um grupo com esse nome.');
+  if (!value || value.length > 60) throw Error(t('errors.groupName'));
+  if (organization.groups.some(group => group.id !== id && normalizeName(group.name) === normalizeName(value))) throw Error(t('errors.groupExists'));
   return value;
 }
 
@@ -190,7 +191,7 @@ export function reconcileOrganization(organization, previous, next, editedId) {
 
 export function createGroup(organization, name) {
   const value = checkedName(organization, name);
-  if (organization.groups.length >= 30) throw Error('Limite de 30 grupos.');
+  if (organization.groups.length >= 30) throw Error(t('errors.groupLimit'));
   let next = organization.next;
   while (organization.groups.some(group => group.id === `custom-${next}`)) next += 1;
   const result = [...organization.groups];

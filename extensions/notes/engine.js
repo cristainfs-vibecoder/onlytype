@@ -8,7 +8,7 @@
         for (var i = 0; i < properties.length; i++) {
             if (properties[i].name === propertyName) {
                 var state = JSON.parse(properties[i].asc_getValue());
-                if (state.version !== 1) throw Error('Preferência de notas incompatível.');
+                if (state.version !== 1) throw Error('engine.notes.preferenceVersion');
                 return state;
             }
         }
@@ -49,7 +49,7 @@
                 }
                 return Boolean(custom);
             });
-            if (!custom) throw unidentifiableMark('Marca personalizada importada não identificável. Nenhuma alteração foi aplicada.');
+            if (!custom) throw unidentifiableMark('engine.notes.importedMark');
         }
         var mark = custom ? Array.from(custom) : null;
         var matched = 0, boundary = null, removed = [], candidate = null;
@@ -58,7 +58,7 @@
                 var item = run.Content[i], point = item.GetCodePoint(), character = point ? String.fromCodePoint(point) : '';
                 if (!boundary) {
                     if (mark ? character !== mark[matched++] : item.Type !== (endnote ? para_EndnoteRef : para_FootnoteRef))
-                        throw unidentifiableMark('Não foi possível identificar a marca de uma nota. Nenhuma alteração foi aplicada.');
+                        throw unidentifiableMark('engine.notes.unidentifiedMark');
                     if (!mark || matched === mark.length) boundary = {run: run, index: i + 1};
                 } else if (!removed.length && !candidate && ['.', ')', '-'].indexOf(character) >= 0) {
                     candidate = {run: run, index: i, character: character};
@@ -68,7 +68,7 @@
             }
             return false;
         });
-        if (!boundary) throw unidentifiableMark('Nota sem marca identificável. Nenhuma alteração foi aplicada.');
+        if (!boundary) throw unidentifiableMark('engine.notes.missingMark');
         // A lone leading hyphen can be note text. Remove punctuation only when
         // separated from the text, or when it matches the saved or explicitly requested punctuation.
         if (candidate && (removed.length || candidate.character === previous.punctuation || candidate.character === requested.punctuation)) removed.unshift(candidate);
@@ -133,11 +133,11 @@
         for (var i = 0; i < names.length; i++) {
             var value = settings[names[i]];
             if (!value) continue;
-            if (['', '.', ')', '-'].indexOf(value.punctuation) < 0 || ['none', 'space', 'tab'].indexOf(value.spacing) < 0 || !isFinite(value.tabMm)) throw Error('Separador inválido.');
-            if (value.format !== 'custom' && (value.start !== Math.floor(value.start) || value.start < 1 || value.start > 16383)) throw Error('Início inválido.');
-            if (value.format === 'custom' && (!value.mark || !value.mark.trim())) throw Error('Digite a marca personalizada.');
+            if (['', '.', ')', '-'].indexOf(value.punctuation) < 0 || ['none', 'space', 'tab'].indexOf(value.spacing) < 0 || !isFinite(value.tabMm)) throw Error('notes.invalidSeparator');
+            if (value.format !== 'custom' && (value.start !== Math.floor(value.start) || value.start < 1 || value.start > 16383)) throw Error('engine.notes.invalidStart');
+            if (value.format === 'custom' && (!value.mark || !value.mark.trim())) throw Error('notes.customMarkRequired');
             var bounds = this.GetLocalNoteBounds(names[i] === 'endnote', value);
-            if (value.spacing === 'tab' && (value.tabMm <= bounds.markWidthMm || value.tabMm >= bounds.widthMm)) throw Error('Tabulação fora da área válida.');
+            if (value.spacing === 'tab' && (value.tabMm <= bounds.markWidthMm || value.tabMm >= bounds.widthMm)) throw Error('engine.notes.invalidTab');
             var saved = state[names[i]], bySection = new Map(), doc = this;
             var previousFor = function(noteSection) {
                 if (!bySection.has(noteSection)) {

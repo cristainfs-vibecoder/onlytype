@@ -1,3 +1,4 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { writeStyleBatch, assertStyleWritable } from '../extensions/style-editor/ui/src/style-apply-batch.js';
@@ -59,7 +60,7 @@ test('writes reject read-only documents and removed or renamed styles before pre
     const api = { GetDocument: () => document };
     const result = writeStyleBatch(api, [batch[0]], () => { written++; }, () => { prepared++; });
     assert.equal(result.results[0].ok, false);
-    assert.match(result.results[0].error, document.Document.CanEdit() ? /Estilo não encontrado: Base/ : /não permite editar estilos/);
+    assert.match(translateError(result.results[0]), document.Document.CanEdit() ? /Estilo não encontrado: Base/ : /não permite editar estilos/);
   }
   assert.equal(prepared, 0); assert.equal(written, 0);
   assert.doesNotThrow(() => assertStyleWritable(editableApi, { styleCreate: { name: 'Novo' } }));

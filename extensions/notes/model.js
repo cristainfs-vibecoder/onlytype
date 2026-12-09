@@ -17,9 +17,9 @@ export function changeNoteDraft(drafts, type, patch) {
   return { ...drafts, [type]: value };
 }
 export function validateNote(value, bounds) {
-  if (value.format === 'custom' && !value.mark.trim()) return 'Digite a marca personalizada.';
-  if (value.format !== 'custom' && (!Number.isInteger(value.start) || value.start < 1 || value.start > 16383)) return 'Início: use um número inteiro de 1 a 16383.';
-  if (!['', '.', ')', '-'].includes(value.punctuation) || !['none', 'space', 'tab'].includes(value.spacing)) return 'Separador inválido.';
-  if (value.spacing === 'tab' && (!Number.isFinite(value.tabMm) || value.tabMm <= (bounds.markWidthMm ?? 0) || value.tabMm >= bounds.widthMm)) return 'Tabulação: use uma posição após a marca e dentro da área de texto.';
+  if (value.format === 'custom' && !value.mark.trim()) return 'notes.customMarkRequired';
+  if (value.format !== 'custom' && (!Number.isInteger(value.start) || value.start < 1 || value.start > 16383)) return 'notes.invalidStart';
+  if (!['', '.', ')', '-'].includes(value.punctuation) || !['none', 'space', 'tab'].includes(value.spacing)) return 'notes.invalidSeparator';
+  if (value.spacing === 'tab' && (!Number.isFinite(value.tabMm) || value.tabMm <= (bounds.markWidthMm ?? 0) || value.tabMm >= bounds.widthMm)) return 'notes.invalidTab';
   return '';
 }

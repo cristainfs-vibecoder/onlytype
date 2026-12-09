@@ -1,6 +1,13 @@
 (function() {
   'use strict';
   var config = window.onlyofficeTemplatesConfig;
+  var i18n;
+  function t(key, values) { return i18n.t(key, values); }
+  function errorText(error, fallback) {
+    var code = error?.message || String(error);
+    var keys = { FORBIDDEN: 'templates.forbidden', READ_FAILED: 'templates.readFailed', SAVE_ROOT_FAILED: 'templates.saveFolderFailed', CHOOSER_PENDING: 'templates.chooserPending', READER_STOPPED: 'templates.readerStopped' };
+    return keys[code] ? t(keys[code]) : code.startsWith('templates.') ? t(code) : fallback ? t(fallback) : code;
+  }
   var previews = new Map(), previewBytes = 0;
   function clearPreviews() { previews.clear(); previewBytes = 0; }
   function cachedPreview(path) {
@@ -18,7 +25,7 @@
   }
 
   function checkTemplate(path) {
-    if (typeof path !== 'string' || path[0] !== '/' || path.includes('\0') || !/\.dotx$/i.test(path)) throw Error('Invalid template');
+    if (typeof path !== 'string' || path[0] !== '/' || path.includes('\0') || !/\.dotx$/i.test(path)) throw Error('templates.invalidTemplate');
   }
   async function editTemplate(path) {
     checkTemplate(path);
@@ -33,11 +40,11 @@
   }
 
   async function readCatalog(signal, directory) {
-    if (signal.aborted) throw Error('Cancelled');
+    if (signal.aborted) throw Error('templates.cancelled');
     var value = await window.AscDesktopEditor.advancedTemplateCatalog(config.token, directory);
-    if (signal.aborted) throw Error('Cancelled');
+    if (signal.aborted) throw Error('templates.cancelled');
     value = JSON.parse(value);
-    if (value.error || typeof value.directory !== 'string' || !Array.isArray(value.folders) || !Array.isArray(value.templates)) throw Error('Cannot read templates');
+    if (value.error || typeof value.directory !== 'string' || !Array.isArray(value.folders) || !Array.isArray(value.templates)) throw Error(value.error || 'READ_FAILED');
     return value;
   }
 
@@ -62,17 +69,18 @@
     return node;
   }
 
-  function page(onCleanup) {
+  function page(onCleanup, language) {
+    i18n = onlytypeTemplatesI18n(language);
     var root = element('div', 'templates-page my-templates');
     var header = element('div', 'my-templates-heading');
-    var title = element('h2', 'templates-title', 'Modelos');
-    var refreshButton = button('my-templates-refresh', 'Atualizar modelos', refresh);
+    var title = element('h2', 'templates-title', t('templates.title'));
+    var refreshButton = button('my-templates-refresh', t('templates.refresh'), refresh);
     refreshButton.append(icon('M20 7v5h-5 M20 12a8 8 0 1 0-2 5 M20 7v5'));
-    var chooseButton = button('my-templates-choose', 'Escolher pasta de modelos', chooseFolder);
+    var chooseButton = button('my-templates-choose', t('templates.chooseFolder'), chooseFolder);
     chooseButton.append(icon('M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3Z'));
     header.append(title, chooseButton, refreshButton);
     var breadcrumbs = element('nav', 'my-templates-breadcrumbs');
-    breadcrumbs.setAttribute('aria-label', 'Caminho dos modelos');
+    breadcrumbs.setAttribute('aria-label', t('templates.path'));
     var status = element('p', 'my-templates-status');
     status.setAttribute('role', 'status');
     var grid = element('div', 'my-templates-grid');
@@ -85,12 +93,12 @@
     async function chooseFolder() {
       chooseButton.disabled = true;
       try {
-        var value = JSON.parse(await window.AscDesktopEditor.advancedTemplateChooseFolder(config.token));
+        var value = JSON.parse(await window.AscDesktopEditor.advancedTemplateChooseFolder(config.token, { prompt: t('templates.choosePrompt'), message: t('templates.chooseMessage') }));
         if (disposed) return;
         if (value.error) throw Error(value.error);
         if (value.root) { clearPreviews(); navigate(''); }
       } catch (error) {
-        if (!disposed) status.textContent = error.message || String(error);
+        if (!disposed) status.textContent = errorText(error);
       } finally { if (!disposed) chooseButton.disabled = false; }
     }
     function renderBreadcrumbs() {
@@ -128,9 +136,9 @@
       if (folder) grid.append(node);
       else {
         var wrapper = element('div', 'my-templates-item');
-        var edit = button('my-templates-edit', 'Editar modelo ' + item.name, async function() {
+        var edit = button('my-templates-edit', t('templates.edit', [item.name]), async function() {
           try { opening(); await editTemplate(item.path); }
-          catch (error) { if (!disposed) status.textContent = error.message || String(error); }
+          catch (error) { if (!disposed) status.textContent = errorText(error); }
         });
         edit.append(icon('M4 20h4L19 9l-4-4L4 16Z M13.5 6.5l4 4'));
         wrapper.append(node, edit);
@@ -192,17 +200,17 @@
       directory = next;
       renderBreadcrumbs();
       grid.replaceChildren();
-      status.textContent = 'Carregando modelos…';
+      status.textContent = t('templates.loading');
       try {
         var catalog = await readCatalog(current.signal, directory);
         name = catalog.name;
         renderBreadcrumbs();
         catalog.folders.forEach(function(folder) { card(folder, true); });
         var frames = catalog.templates.map(function(template) { return card(template, false); });
-        status.textContent = catalog.folders.length || catalog.templates.length ? '' : 'Nenhum modelo nesta pasta.';
+        status.textContent = catalog.folders.length || catalog.templates.length ? '' : t('templates.empty');
         loadPreviews(catalog.templates, frames, current.signal);
-      } catch (_) {
-        if (!current.signal.aborted) status.textContent = 'Não foi possível ler os modelos. Confira o acesso à pasta e tente atualizar.';
+      } catch (error) {
+        if (!current.signal.aborted) status.textContent = errorText(error, 'templates.readFailed');
       }
     }
     onCleanup(function() {
