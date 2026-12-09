@@ -1,3 +1,4 @@
+import { packageName } from './package-name.mjs';
 import { nodeScript } from './node-runtime.mjs';
 // Run only extracted pkg scripts, without sudo, against disposable fake roots.
 import { execFile } from 'node:child_process';
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { inventory, installPaths } from '../../../desktop/installer.mjs';
 import { digest } from '../../../desktop/files.mjs';
-const run=promisify(execFile),build=resolve(process.argv[2]),pkg=join(build,'pkg/ONLYOFFICE-Camada-10.0.0-564-stage6.pkg');
+const run=promisify(execFile),build=resolve(process.argv[2]),pkg=join(build,'pkg',packageName);
 if(process.getuid()===0)throw Error('These scenarios must run without root privileges');
 const work=await mkdtemp(join(build,'stage6/round2-scenarios-')),expanded=join(work,'expanded'),results=[];
 const record=name=>{results.push({name,passed:true});console.log(JSON.stringify(results.at(-1)));};

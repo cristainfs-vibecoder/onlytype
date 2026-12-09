@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, realpath } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, realpath, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assertPortablePayload } from '../packaging/macos/desktop/portable-payload.mjs';
@@ -75,7 +75,8 @@ test('installer verifies generated fonts and accepts both incoming and installed
   const f = await installerFixture(t);
   await f.install();
   const installed = JSON.parse(await readFile(f.p.state));
-  assert.deepEqual(installed.sourcePayloadFiles, {});
+  assert.equal((await stat(f.p.state)).mode & 0o777, 0o644, 'status and verificar read the state without sudo');
+  assert.deepEqual(installed.sourcePayloadFiles, JSON.parse(await readFile(join(f.payload, 'payload-hashes.json'))));
   assert.deepEqual(installed.payloadFiles, JSON.parse(await readFile(join(f.p.payload, 'payload-hashes.json'))));
   for (const name of builderFontLists) assert.equal(installed.payloadFiles[name], digest(await readFile(join(f.p.payload, name))));
   assert.equal((await f.install({ action: 'verificar' })).verified, true);

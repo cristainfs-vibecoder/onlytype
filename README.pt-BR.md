@@ -2,7 +2,7 @@
 
 Tipografia de livro e estilos fáceis de gerenciar no ONLYOFFICE Desktop Editors.
 
-[English](README.md) · Site: em breve
+[English](README.md) · Site: https://onlytype.org
 
 ## O que é
 
@@ -30,12 +30,12 @@ Uma parte do projeto é um plugin comum. A outra muda o motor do editor, e é el
 
 ## Instalar
 
-Pelo pacote: baixe na página de Releases (ainda não publicada) e abra. Ele aplica a camada sobre o Desktop Editors instalado. Abrir outro pacote sobre uma camada já instalada troca a camada numa etapa só, refeita a partir do app original guardado; se algo falhar, a camada anterior volta. Isso vale para pacotes gerados a partir da versão 0.2.0, inclusive um mais antigo que a camada instalada. Pacotes anteriores a ela (como o 0.1.0) ainda pedem `onlyoffice-camada restaurar` antes.
+Pelo pacote: baixe na [página de Releases](https://github.com/cristainfs-vibecoder/onlytype/releases) e abra. Ele aplica a camada sobre o Desktop Editors instalado. Abrir outro pacote sobre uma camada já instalada troca a camada numa etapa só, refeita a partir do app original guardado; se algo falhar, a camada anterior volta.
 
 ```sh
 onlyoffice-camada status      # o que está instalado
 onlyoffice-camada verificar   # confere os arquivos da camada
-onlyoffice-camada restaurar   # volta ao app original
+sudo onlyoffice-camada restaurar   # volta ao app original
 ```
 
 Pelo código:
