@@ -170,7 +170,8 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
    const command=`#!/bin/sh\nset -eu\nPATH=/usr/bin:/bin:/usr/sbin:/sbin; export PATH\numask 022\nunset NODE_OPTIONS NODE_PATH DYLD_INSERT_LIBRARIES DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH\n${await readFile(join(p.payload,'runtime/check-node.sh'),'utf8')}\ncheck_node ${quote(node)}\nexec ${quote(node)} ${quote(join(runtime,'desktop/installer.mjs'))} "\${1:-status}"\n`;
    const mcp=`#!/bin/sh\nexport ONLYOFFICE_MODE=desktop\nexport ONLYOFFICE_DESKTOP_APP=${quote(p.app)}\nexport ONLYOFFICE_DATA="$HOME/Library/Application Support/ONLYOFFICE Camada"\nexport ONLYOFFICE_BUILDER=${quote(join(p.payload,'builder'))}\nexport ONLYOFFICE_FILES_HELPER=${quote(join(p.payload,'onlyoffice-files'))}\nexec ${quote(node)} ${quote(join(runtime,'desktop/mcp.mjs'))}\n`;
    for(const [path,bytes]of [[p.command,command],[p.mcp,mcp]]){await mkdir(dirname(path),{recursive:true});await atomicWrite(path,bytes);await chmod(path,0o755);}
-   const files=await inventory(candidate);await atomicWrite(p.state,JSON.stringify({version:pin.version,build:pin.build,files,payloadFiles,sourcePayloadFiles}));
+   const files=await inventory(candidate);// Hashes only: readable so status and verificar work without sudo.
+   await atomicWrite(p.state,JSON.stringify({version:pin.version,build:pin.build,files,payloadFiles,sourcePayloadFiles}),undefined,{mode:0o644});
   }
   await signature(candidate);
   await checkpoint('before-swap');

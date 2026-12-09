@@ -4,6 +4,10 @@
 
 O projeto passa a se chamar **OnlyType**, pois a política de marcas do ONLYOFFICE não permite o uso de sua marca em nomes de produtos. Apenas o nome exibido do plugin foi alterado; identificadores internos e registros históricos foram preservados.
 
+## Primeiro pacote público 0.1.0 — 09/12/2026
+
+O build gera `OnlyType-<versão>-mac-arm64.pkg`, com a versão de `package.json` também como versão do instalador (`packaging/macos/desktop/package-name.mjs`). O `state.json` da camada só guarda hashes e passa a ser gravado com modo 0644, para `onlyoffice-camada status` e `verificar` funcionarem sem sudo; `aplicar` e `restaurar` continuam exigindo root.
+
 ## Pacote sem caminhos da máquina de build — 08/12/2026
 
 Com o repositório público, o pacote não pode levar caminhos da máquina que o gerou. O `allfontsgen` grava literalmente o caminho que examina, então as listas de fontes do Builder (`AllFonts.js`, `font_selection.bin`, `fonts.log`) deixaram de ir no pacote. O instalador roda o `allfontsgen` fixado por hash, como root e dentro da transação, sobre `/Library/Application Support/ONLYOFFICE Camada/payload/builder/fonts`, e registra os hashes gerados em `payloadFiles`; o inventário recebido fica em `sourcePayloadFiles` para a reaplicação idempotente. Assim o Builder acha as fontes em qualquer Mac. O OpenSSL usado pelo `ooxmlsignature` foi recompilado com `--prefix`/`--openssldir` nesse mesmo caminho instalado, e o build do pacote recusa qualquer arquivo que contenha o diretório pessoal de quem gera o pacote. Os caminhos pessoais saíram dos documentos atuais; o histórico do Git não foi reescrito.
