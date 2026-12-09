@@ -6,7 +6,7 @@ import { inheritedStep } from '../../inheritance-controls.js';
 /* Origem: SuperDoc/src/components/ui.jsx; cópia local para o ONLYOFFICE. */
 /* Origem: Quill/src/components/ui.jsx; cópia local do SuperDoc. */
 import { PropertyRow } from "./PropertyRow.jsx";
-import { t, useUILanguage, getUILanguage } from "../i18n/index.js";
+import { t, getUILanguage } from '../i18n/index.js';
 import { StyleProperty } from "./StyleProperty.jsx";
 import { useDeprecatedAlias } from "./useDeprecatedAlias.js";
 import { Select, Switch, Tabs } from "@base-ui/react";
@@ -16,7 +16,6 @@ import { useEffect, useRef, useState } from "react";
 import { getPointStep, getSteppedValue } from "../lib/numeric-step.js";
 
 export function IconButton({ label, children, className = "", ...props }) {
-  useUILanguage();
   return (
     <button
       type="button"
@@ -31,7 +30,6 @@ export function IconButton({ label, children, className = "", ...props }) {
 }
 
 export function SegmentedTabs({ value, onValueChange, tabs, label, ariaLabel, compact = false }) {
-  useUILanguage();
   useDeprecatedAlias("SegmentedTabs", "ariaLabel", "label", ariaLabel);
   return (
     <Tabs.Root value={value} onValueChange={onValueChange} className="segmented-root">
@@ -47,14 +45,13 @@ export function SegmentedTabs({ value, onValueChange, tabs, label, ariaLabel, co
 }
 
 export function Toggle({ value, onValueChange, checked, onCheckedChange, disabled = false, label, labelText, ariaLabel, inherited = false, onInherit, variant = "compact" }) {
-  useUILanguage();
   useDeprecatedAlias("Toggle", "checked", "value", checked);
   useDeprecatedAlias("Toggle", "onCheckedChange", "onValueChange", onCheckedChange);
   useDeprecatedAlias("Toggle", "ariaLabel", "label / labelText", ariaLabel);
   const property = useInheritance();
   const accessibleLabel = labelText ?? (typeof label === "string" ? label : ariaLabel);
   if (typeof label !== "string" && typeof accessibleLabel !== "string") {
-    throw new TypeError(t("Toggle exige labelText quando label é um nó React."));
+    throw new TypeError(t('errors.toggleLabel'));
   }
   // The field variant already names the switch explicitly. A wrapping label
   // would also name the switch through its own contents in Base UI.
@@ -62,12 +59,12 @@ export function Toggle({ value, onValueChange, checked, onCheckedChange, disable
   return (
     <StyleProperty enabled={Boolean(onInherit) && !disabled} label={accessibleLabel} inherited={inherited} onInherit={onInherit}>
       <PropertyRow as={Row} label={label} className={`toggle-row ${variant === "field" ? "toggle-row--field" : ""} ${disabled ? "is-disabled" : ""} ${inherited ? "is-inherited" : ""}`}>
-        {inherited ? <span className="inherit-placeholder">{t("Herdado")}</span> : null}
+        {inherited ? <span className="inherit-placeholder">{t('common.inherited')}</span> : null}
         <InheritanceTooltip property={property}><Switch.Root aria-label={accessibleLabel} checked={value ?? checked ?? false} disabled={disabled}
           onCheckedChange={onValueChange ?? onCheckedChange} className={`switch-root ${variant === "field" ? "switch-root--field" : ""}`}>
           {variant === "field" && <>
-            <span className="switch-field-off" aria-hidden="true">{t("Desligado")}</span>
-            <span className="switch-field-on" aria-hidden="true">{t("Ligado")}</span>
+            <span className="switch-field-off" aria-hidden="true">{t('common.off')}</span>
+            <span className="switch-field-on" aria-hidden="true">{t('common.on')}</span>
           </>}
           <InheritanceMark property={property} /><Switch.Thumb className="switch-thumb">{variant === "field" && <span className="switch-thumb-face" />}</Switch.Thumb>
         </Switch.Root></InheritanceTooltip>
@@ -77,7 +74,6 @@ export function Toggle({ value, onValueChange, checked, onCheckedChange, disable
 }
 
 export function NumericInput({ label, value, min, max, step, snapToStep = false, disabled = false, invalid, describedBy, onValueChange, onChange, onCommit, onDraftReset, onStep, placeholder, inherited = false, onInherit, onClear, emptyValue = min, inputRef, hidden, onFocus, onBlur }) {
-  useUILanguage();
   useDeprecatedAlias("NumericInput", "onChange", "onValueChange", onChange);
   useDeprecatedAlias("NumericInput", "onClear", "onInherit", onClear);
   const changeValue = onValueChange ?? onChange;
@@ -198,7 +194,6 @@ export function NumericStepper({
   emptyValue = min,
   inheritance: explicitInheritance,
 }) {
-  useUILanguage();
   const inheritedContext = useInheritance();
   const property = useControlInheritance(explicitInheritance, inheritedContext);
   const originPresentation = ['character', 'marker', 'level'].includes(property?.presentation);
@@ -253,7 +248,7 @@ export function NumericStepper({
       aria-label={label}
       aria-description={originInherited ? originLabel : undefined}
     >
-      {property && !originPresentation && <Menu.Root><Menu.Trigger className="sd-stepper-inheritance" aria-label={"Herança de " + label.toLocaleLowerCase("pt-BR")} disabled={disabled || property.disabled}>{!inherited ? <ChevronDownRegular aria-hidden="true" /> : <InheritanceMark property={property} />}</Menu.Trigger><Menu.Portal><Menu.Positioner className="font-menu-positioner" align={property.presentation === 'marker' ? 'end' : undefined} sideOffset={4} collisionPadding={property.presentation === 'marker' ? 8 : 12}><Menu.Popup className="font-menu-popup"><Menu.Item className="style-item-context-action" disabled={property.disabled || inherited} onClick={inheritValue}>{inheritanceLabel(property)}</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root>}
+      {property && !originPresentation && <Menu.Root><Menu.Trigger className="sd-stepper-inheritance" aria-label={t('common.inheritanceFor', [label.toLocaleLowerCase(getUILanguage())])} disabled={disabled || property.disabled}>{!inherited ? <ChevronDownRegular aria-hidden="true" /> : <InheritanceMark property={property} />}</Menu.Trigger><Menu.Portal><Menu.Positioner className="font-menu-positioner" align={property.presentation === 'marker' ? 'end' : undefined} sideOffset={4} collisionPadding={property.presentation === 'marker' ? 8 : 12}><Menu.Popup className="font-menu-popup"><Menu.Item className="style-item-context-action" disabled={property.disabled || inherited} onClick={inheritValue}>{inheritanceLabel(property)}</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root>}
       <span className="numeric-stepper-value">
         {showOrigin && <span className="sd-origin-field-label" tabIndex={disabled ? undefined : 0} onFocus={() => setInputFocused(true)} onClick={() => { if (!disabled) setInputFocused(true); }}>{inheritanceLabel(property)}</span>}
         <NumericInput
@@ -285,8 +280,8 @@ export function NumericStepper({
       <span className="numeric-stepper-actions">
         <button
           type="button"
-          aria-label={t("Aumentar {0} em {1}", [label.toLocaleLowerCase(getUILanguage()), stepLabel])}
-          title={t("Aumentar em {0}", [stepLabel])}
+          aria-label={t('common.increase', [label.toLocaleLowerCase(getUILanguage()), stepLabel])}
+          title={t('common.increaseBy', [stepLabel])}
           tabIndex={-1}
           disabled={disabled || numericValue >= max}
           onMouseDown={(event) => event.preventDefault()}
@@ -294,8 +289,8 @@ export function NumericStepper({
         ><ChevronUpRegular aria-hidden="true" /></button>
         <button
           type="button"
-          aria-label={t("Diminuir {0} em {1}", [label.toLocaleLowerCase(getUILanguage()), stepLabel])}
-          title={t("Diminuir em {0}", [stepLabel])}
+          aria-label={t('common.decrease', [label.toLocaleLowerCase(getUILanguage()), stepLabel])}
+          title={t('common.decreaseBy', [stepLabel])}
           tabIndex={-1}
           disabled={disabled || numericValue <= min && (!canInherit || inherited)}
           onMouseDown={(event) => event.preventDefault()}
@@ -303,7 +298,7 @@ export function NumericStepper({
         ><ChevronDownRegular aria-hidden="true" /></button>
       </span>
       {originPresentation && <Select.Root items={[{ value: 'inherit', label: menuLabel }]} value={inherited ? 'inherit' : null} disabled={disabled || property.disabled} modal={false} onValueChange={next => { if (next === 'inherit' && !inherited) inheritValue(); }}>
-        <Select.Trigger className="sd-stepper-inheritance" aria-label={"Herança de " + label.toLocaleLowerCase("pt-BR")}><ChevronDownRegular aria-hidden="true" /></Select.Trigger>
+        <Select.Trigger className="sd-stepper-inheritance" aria-label={t('common.inheritanceFor', [label.toLocaleLowerCase(getUILanguage())])}><ChevronDownRegular aria-hidden="true" /></Select.Trigger>
         <Select.Portal><Select.Positioner className="app-select-positioner" side="bottom" align="end" sideOffset={4} collisionPadding={12} alignItemWithTrigger={false}><Select.Popup className="app-select-popup sd-stepper-origin-popup"><Select.List className="app-select-list">
           <Select.Item className="app-select-item" value="inherit" label={menuLabel}><Select.ItemIndicator className="app-select-item-indicator"><CheckmarkRegular /></Select.ItemIndicator><Select.ItemText className="app-select-item-text">{menuLabel}</Select.ItemText></Select.Item>
         </Select.List></Select.Popup></Select.Positioner></Select.Portal>
@@ -313,7 +308,6 @@ export function NumericStepper({
 }
 
 export function Field({ label, children, inline = false }) {
-  useUILanguage();
   return (
     <label className={`field ${inline ? "field-inline" : ""}`}>
       <span className="field-label">{label}</span>
@@ -346,13 +340,12 @@ export function AppSelect({
   triggerTooltip,
   inheritance: explicitInheritance,
 }) {
-  useUILanguage();
   useDeprecatedAlias("AppSelect", "ariaLabel", "label", ariaLabel);
   const context = useInheritance();
   const property = useControlInheritance(explicitInheritance, context);
   const inheritAction = property ? property.onInherit : onInherit;
   inherited = property ? inheritedProperty(property) : inherited;
-  const items = inheritAction ? [{ value: INHERIT_VALUE, label: property ? inheritanceLabel(property) : t("Herdar"), disabled: property?.disabled || inherited }, ...options] : options;
+  const items = inheritAction ? [{ value: INHERIT_VALUE, label: property ? inheritanceLabel(property) : t('common.inherit'), disabled: property?.disabled || inherited }, ...options] : options;
   const selectedValue = ['character', 'marker', 'level'].includes(property?.presentation) && inherited ? INHERIT_VALUE : value;
 
   const hasBadge = Boolean(items.find(option => Object.is(option.value, selectedValue))?.badge);

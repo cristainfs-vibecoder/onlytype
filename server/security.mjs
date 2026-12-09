@@ -23,27 +23,27 @@ export function verify(token, secret) {
     const decoded = JSON.parse(Buffer.from(body, 'base64url'));
     if (decoded.exp !== undefined && decoded.exp < Date.now() / 1000) throw new Error();
     return decoded;
-  } catch { throw failure('UNAUTHORIZED', 'Assinatura inválida.', 401); }
+  } catch { throw failure('UNAUTHORIZED', 'Invalid signature.', 401); }
 }
 export function authenticateCallback(body, authorization, secret) {
   const token = body.token || authorization?.replace(/^Bearer\s+/i, '');
   const decoded = verify(token || '', secret);
-  if (decoded.operation !== undefined && decoded.operation !== 'callback') throw failure('UNAUTHORIZED', 'Token de outra operação.', 401);
+  if (decoded.operation !== undefined && decoded.operation !== 'callback') throw failure('UNAUTHORIZED', 'Token belongs to another operation.', 401);
   const payload = decoded.payload || decoded;
   const unsigned = { ...body };
   delete unsigned.token;
   const comparison = { ...payload };
   for (const name of ['iat', 'exp', 'nbf', 'iss', 'aud', 'operation']) delete comparison[name];
-  if (!isDeepStrictEqual(comparison, unsigned)) throw failure('UNAUTHORIZED', 'O callback não corresponde à assinatura.', 401);
+  if (!isDeepStrictEqual(comparison, unsigned)) throw failure('UNAUTHORIZED', 'Callback does not match the signature.', 401);
   return unsigned;
 }
 export function authorizeBrowser(request, { origin, secret, frameOrigin }) {
   if (request.headers.host !== new URL(origin).host ||
       (request.headers.origin && request.headers.origin !== origin && request.headers.origin !== frameOrigin) ||
       request.headers['sec-fetch-site'] === 'cross-site') {
-    throw failure('FORBIDDEN', 'Esta operação aceita apenas a interface local.', 403);
+    throw failure('FORBIDDEN', 'This operation requires the local interface.', 403);
   }
   const bearer = request.headers.authorization?.replace(/^Bearer\s+/i, '');
   const cookie = request.headers.cookie?.split(';').map(value => value.trim()).find(value => value.startsWith('onlyoffice_local='))?.slice(17);
-  if (!sameSecret(bearer || cookie, secret)) throw failure('UNAUTHORIZED', 'Abra a interface local para continuar.', 401);
+  if (!sameSecret(bearer || cookie, secret)) throw failure('UNAUTHORIZED', 'Open the local interface to continue.', 401);
 }

@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import vm from 'node:vm';
 import * as web from '../desktop/web-layer.mjs';
 
+const pt=JSON.parse(await readFile(new URL('../locales/pt-BR.json',import.meta.url)));
 const run = promisify(execFile);
 
 test('templates-page patch rejects missing and ambiguous anchors and bypasses the online component', () => {
@@ -19,7 +20,7 @@ test('templates-page patch rejects missing and ambiguous anchors and bypasses th
   assert.match(result, /my-templates.js/);
   let cleanup;
   const page = {};
-  const context = vm.createContext({ window: { onlyofficeMyTemplates: { page: fn => { cleanup = fn; return page; } } }, H: () => {} });
+  const context = vm.createContext({ window: { onlyofficeMyTemplates: { page: fn => { cleanup = fn; return page; } } }, H: () => {}, UC: () => 'pt-BR' });
   vm.runInContext(result.slice(result.indexOf(anchor)), context);
   assert.equal(context.rg(), page);
   assert.equal(cleanup, context.H);
@@ -200,10 +201,12 @@ class VisibleObserver {
   observe(target) { this.callback([{target,isIntersecting:true}]); }
   disconnect() {}
 }
-async function uiContext(editor = {}, Observer = VisibleObserver, CacheMap = Map) {
+async function uiContext(editor = {}, Observer = VisibleObserver, CacheMap = Map, language = 'pt-BR') {
   const context = vm.createContext({ window: { onlyofficeTemplatesConfig: { token: 'test-secret' }, AscDesktopEditor: editor }, document: { createElement: tag => new Element(tag) }, IntersectionObserver: Observer, Map: CacheMap, AbortController, setTimeout, clearTimeout });
-  vm.runInContext(await readFile(new URL('../desktop/templates-ui.js', import.meta.url), 'utf8'), context);
-  return context.window.onlyofficeMyTemplates;
+  vm.runInContext(await web.bundleTemplates({ token: 'test-secret' }), context);
+  const ui = context.window.onlyofficeMyTemplates, page = ui.page;
+  ui.page = cleanup => page(cleanup, language);
+  return ui;
 }
 
 test('template click requests native unsaved creation, never ordinary file opening', async () => {
@@ -219,16 +222,16 @@ test('pencil uses advancedTemplateEdit and reports rejected edits in the page st
   const calls = [];
   const ui = await uiContext({
     execCommand: () => assert.fail('pencil must use the native edit method'),
-    advancedTemplateEdit: async (...args) => { calls.push(args); throw Error('Cannot edit template'); },
+    advancedTemplateEdit: async (...args) => { calls.push(args); throw Error('Host failure'); },
     advancedTemplateCatalog: async () => '{"name":"models","directory":"","folders":[],"templates":[{"name":"A","path":"/models/A.dotx"}]}',
     advancedTemplatePreview: async () => '{"error":"PREVIEW_FAILED"}',
   });
   let cleanup;
   const page = ui.page(fn => { cleanup = fn; });
   await flush();
-  find(page, el => el.title === 'Editar modelo A')[0].click(); await flush();
+  find(page, el => el.title === pt['templates.edit'].replace('{0}', 'A'))[0].click(); await flush();
   assert.deepEqual(calls, [['test-secret', '/models/A.dotx']]);
-  assert.equal(find(page, el => el.attributes.role === 'status')[0].textContent, 'Cannot edit template');
+  assert.equal(find(page, el => el.attributes.role === 'status')[0].textContent, 'Host failure');
   await assert.rejects(ui.editTemplate('/models/macro.dotm'), /template/i);
   cleanup();
 });
@@ -246,14 +249,14 @@ test('folder choice clears previews and refetches root; cancellation leaves the 
   });
   let cleanup;
   const page = ui.page(fn => { cleanup = fn; }); await flush();
-  const choose = find(page, el => el.title === 'Escolher pasta de modelos')[0];
+  const choose = find(page, el => el.title === pt['templates.chooseFolder'])[0];
   assert.ok(choose);
   find(page, el => el.title === 'Sub')[0].click(); await flush();
   assert.deepEqual(catalogs, ['', 'Sub']);
   assert.equal(previews.length, 1);
   choose.click(); choose.click(); await flush();
   assert.equal(choose.disabled, true);
-  assert.deepEqual(calls, [['test-secret']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [['test-secret', { prompt: pt['templates.choosePrompt'], message: pt['templates.chooseMessage'] }]]);
   resolve(JSON.stringify(result)); await flush();
   assert.equal(choose.disabled, false);
   assert.deepEqual(catalogs, ['', 'Sub']);
@@ -274,16 +277,16 @@ test('catalog UI sends the selected directory and refuses late results after can
   const pending = ui.readCatalog(controller.signal, '2. Contratos');
   controller.abort();
   resolve('{"directory":"2. Contratos","folders":[],"templates":[]}');
-  await assert.rejects(pending, /Cancelled/);
+  await assert.rejects(pending, /templates\.cancelled/);
   assert.deepEqual(calls, [['test-secret', '2. Contratos']]);
-  await assert.rejects(ui.readCatalog(controller.signal, ''), /Cancelled/);
+  await assert.rejects(ui.readCatalog(controller.signal, ''), /templates\.cancelled/);
   assert.equal(calls.length, 1);
 });
 
 test('catalog UI decodes JSON text and surfaces native read errors', async () => {
   const ui = await uiContext({ advancedTemplateCatalog: async (_, directory) => directory === 'bad' ? '{"error":"READ_FAILED"}' : '{"directory":"","folders":[],"templates":[{"name":"A","path":"/models/A.dotx"}]}' });
   assert.equal((await ui.readCatalog(new AbortController().signal, '')).templates[0].name, 'A');
-  await assert.rejects(ui.readCatalog(new AbortController().signal, 'bad'), /read/i);
+  await assert.rejects(ui.readCatalog(new AbortController().signal, 'bad'), /READ_FAILED/);
 });
 
 test('page navigates folders and breadcrumbs, caches sequential previews, refreshes and cleans up', async () => {
@@ -311,13 +314,13 @@ test('page navigates folders and breadcrumbs, caches sequential previews, refres
   assert.equal(button('2. Contratos').attributes['aria-current'], 'page');
   button('My templates').click(); await flush(); button('2. Contratos').click(); await flush();
   assert.deepEqual(previews.slice(2), [['test-secret', '/models/B.dotx']]); // A cached, failed B retried
-  button('Atualizar modelos').click(); await flush();
+  button(pt['templates.refresh']).click(); await flush();
   assert.equal(previews.length, 4);
   cleanup(); for (const resolve of pending.splice(0)) resolve('{"url":"data:image/jpeg;base64,AA=="}'); await flush();
   assert.equal(previews.length, 4);
   assert.equal(find(page, el => el.tagName === 'img').length, 0);
   const reads = catalogs.length;
-  button('Atualizar modelos').click(); await flush();
+  button(pt['templates.refresh']).click(); await flush();
   assert.equal(catalogs.length, reads);
 });
 
@@ -326,16 +329,16 @@ test('page ignores stale folder listings and reports empty folders and errors', 
   const ui = await uiContext({ advancedTemplateCatalog: (_, directory) => new Promise(resolve => pending.push({ directory, resolve })) });
   let cleanup;
   const page = ui.page(fn => { cleanup = fn; });
-  const refresh = find(page, el => el.tagName === 'button' && el.title === 'Atualizar modelos')[0];
+  const refresh = find(page, el => el.tagName === 'button' && el.title === pt['templates.refresh'])[0];
   refresh.click();
   assert.equal(pending.length, 2);
   pending[1].resolve('{"directory":"","folders":[],"templates":[]}'); await flush();
   const status = find(page, el => el.attributes.role === 'status')[0];
-  assert.equal(status.textContent, 'Nenhum modelo nesta pasta.');
+  assert.equal(status.textContent, pt['templates.empty']);
   pending[0].resolve('{"error":"READ_FAILED"}'); await flush();
-  assert.equal(status.textContent, 'Nenhum modelo nesta pasta.');
+  assert.equal(status.textContent, pt['templates.empty']);
   refresh.click(); pending[2].resolve('{"error":"READ_FAILED"}'); await flush();
-  assert.match(status.textContent, /Não foi possível ler os modelos/);
+  assert.equal(status.textContent, pt['templates.readFailed']);
   cleanup();
 });
 
@@ -363,7 +366,7 @@ test('250 template cards request previews only near the viewport and disconnect 
   observer.emit(observer.targets.slice(1,3),false);
   release('{"url":"data:image/jpeg;base64,AA=="}');await flush();assert.equal(calls.length,1);
   assert.equal(find(page,el=>el.tagName==='img').length,1);
-  find(page,el=>el.title==='Atualizar modelos')[0].click();await flush();assert.equal(observer.disconnected,true);
+  find(page,el=>el.title===pt['templates.refresh'])[0].click();await flush();assert.equal(observer.disconnected,true);
   observer.emit(observer.targets.slice(3,4));await flush();assert.equal(calls.length,1);
   cleanup();assert.equal(observers.at(-1).disconnected,true);
 });
@@ -392,4 +395,27 @@ test('large thumbnails also obey the eight MiB LRU byte budget',async()=>{
   const ui=await uiContext({advancedTemplateCatalog:async()=>JSON.stringify({name:'models',directory:'',folders:[],templates}),advancedTemplatePreview:async()=>JSON.stringify({url})},Observer,CacheMap);
   ui.page(fn=>cleanup=fn);await flush();if(observers[0])observers[0].emit(observers[0].targets);await flush(100);
   assert.equal(maps[0].size,2);assert.ok([...maps[0].values()].reduce((n,url)=>n+url.length,0)<=8*1024*1024);cleanup();
+});
+
+
+test('templates use the official current language and translate native codes and chooser labels', async () => {
+  const en=JSON.parse(await readFile(new URL('../locales/en-US.json',import.meta.url)));
+  for (const language of ['en-US', 'pt-BR', 'pt-PT', 'unknown']) {
+    const catalog=language.startsWith('pt')?pt:en, choices=[];
+    let code='FORBIDDEN', cleanup;
+    const ui=await uiContext({
+      advancedTemplateCatalog:async()=>JSON.stringify({name:'User folder',directory:'',folders:[],templates:[]}),
+      advancedTemplateChooseFolder:async(...args)=>{choices.push(args);throw Error(code);},
+    }, VisibleObserver, Map, language);
+    const page=ui.page(fn=>cleanup=fn);await flush();
+    assert.equal(find(page,el=>el.tagName==='h2')[0].textContent,catalog['templates.title']);
+    const choose=find(page,el=>el.title===catalog['templates.chooseFolder'])[0];
+    for (const [value,key] of Object.entries({FORBIDDEN:'forbidden',SAVE_ROOT_FAILED:'saveFolderFailed',CHOOSER_PENDING:'chooserPending',READER_STOPPED:'readerStopped'})) {
+      code=value;choose.click();await flush();
+      assert.equal(find(page,el=>el.attributes.role==='status')[0].textContent,catalog['templates.'+key]);
+      assert.equal(choose.disabled,false);
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(choices[0])),['test-secret',{prompt:catalog['templates.choosePrompt'],message:catalog['templates.chooseMessage']}]);
+    cleanup();
+  }
 });

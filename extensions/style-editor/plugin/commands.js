@@ -138,7 +138,7 @@ function readStyle(api, scope) {
     const document = (api || Api).GetDocument();
     const name = (scope || Asc.scope).styleName || document.GetCurrentParagraph().GetStyle().GetName();
     const style = document.GetStyle(name);
-    if (!style || !['paragraph', 'run', 'character', 'table', 'numbering'].includes(style.GetType())) return { error: 'Escolha um estilo.' };
+    if (!style || !['paragraph', 'run', 'character', 'table', 'numbering'].includes(style.GetType())) return { error: 'errors.chooseStyle' };
     const reader = nativePropertyReader(api || Api), themeColors = reader.themeColors;
     const definition = JSON.parse(style.ToJSON());
     const nativeStyle = style.Style, nativeStyles = document.Document?.GetStyles?.(), nativeId = nativeStyle?.Get_Id?.() ?? definition.styleId;
@@ -191,7 +191,7 @@ function readStyle(api, scope) {
     const visited = new Set([definition.styleId]);
     let base = catalog.find(item => item.id === definition.basedOn);
     while (base) {
-      if (visited.has(base.id)) throw Error('A herança do estilo contém um ciclo.');
+      if (visited.has(base.id)) throw Error('errors.inheritanceCycle');
       visited.add(base.id);
       const parent = document.GetStyle(base.name);
       const inherited = readValues(parent.GetTextPr(), parent.GetParaPr(), base.text || {}, base.paragraph || {});
@@ -246,7 +246,7 @@ function readStyle(api, scope) {
     }
     const nativeText = style.GetTextPr().TextPr;
     const inheritanceCapabilities = { nativeReset: typeof nativeText?.Copy === 'function' && typeof nativeText?.Apply === 'function', clearBase: typeof style.Style?.Set_BasedOn === 'function', properties: Object.keys(characterFields) };
-    const paragraphContext = { id: contextStyle?.Style?.Get_Id?.(), name: typeof contextStyle?.GetName === 'function' ? contextStyle.GetName() : 'Padrão do documento' };
+    const paragraphContext = { id: contextStyle?.Style?.Get_Id?.(), name: typeof contextStyle?.GetName === 'function' ? contextStyle.GetName() : 'inheritance.document' };
     let nativeTextData;
     const characterStyle = ['run', 'character'].includes(style.GetType());
     const nativeDefault = (characterStyle ? contextText : defaultText).TextPr;
@@ -325,7 +325,7 @@ function readStyle(api, scope) {
     }
     const nativeTable = nativeTableStyleData(document,style,reader);
     return JSON.stringify({ name, general, themeColors, nativeTable, nativeText: nativeTextData, nativeParagraph: nativeParagraphData, nativeTabs: nativeTabsData, paragraphContext, paragraphFontFeatures, defaultValues, ownValues, inheritedValues, inheritedSources, paragraphValues, propertySources, inheritanceCapabilities, fontFeaturesSupported, ownFontFeatures, inheritedFontFeatures, noIndentAfterState, noIndentAfterSupported: typeof style.SetNoIndentAfter === 'function', noSpacingAfterState, noSpacingAfterSupported: typeof style.SetNoSpacingAfter === 'function', canRename: typeof style.SetName === 'function', type: style.GetType() === 'run' ? 'character' : style.GetType(), id: definition.styleId, base: definition.basedOn, linked: Boolean(definition.link), definition: style.ToJSON(), values, catalog });
-  } catch (error) { return { error: 'Não foi possível ler o estilo: ' + error.message }; }
+  } catch (error) { return { error: 'errors.readStyle', errorValues: [error.message] }; }
 }
 
 function writeStyle(api, scope, apply) {
@@ -338,15 +338,15 @@ function writeStyle(api, scope, apply) {
     const types = { character: 'run', paragraph: 'paragraph', table: 'table', numbering: 'numbering' };
     let sourceStyle;
     if (creation) {
-      if (typeof creation !== 'object' || !Object.prototype.hasOwnProperty.call(types, creation.type) || typeof creation.name !== 'string' || !preview && !creation.name.trim() || creation.name.trim().length > 128 || Object.keys(creation).some(key => !['name', 'type', 'sourceId', 'sourceDefinition', 'base', 'changes'].includes(key))) return { error: 'Criação de estilo inválida.' };
-      const normalized = creation.name.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
-      if (!preview && document.GetAllStyles().some(item => item.GetName().normalize('NFC').toLocaleLowerCase('pt-BR') === normalized)) return { error: 'Já existe outro estilo com esse nome.' };
-      if (typeof document.CreateStyle !== 'function' || typeof builder.CreateTextPr !== 'function' || typeof builder.CreateParaPr !== 'function') return { error: 'Criação de estilos indisponível.' };
+      if (typeof creation !== 'object' || !Object.prototype.hasOwnProperty.call(types, creation.type) || typeof creation.name !== 'string' || !preview && !creation.name.trim() || creation.name.trim().length > 128 || Object.keys(creation).some(key => !['name', 'type', 'sourceId', 'sourceDefinition', 'base', 'changes'].includes(key))) return { error: 'errors.invalidStyleCreation' };
+      const normalized = creation.name.trim().normalize('NFC').toLocaleLowerCase(commandScope.uiLanguage || 'en-US');
+      if (!preview && document.GetAllStyles().some(item => item.GetName().normalize('NFC').toLocaleLowerCase(commandScope.uiLanguage || 'en-US') === normalized)) return { error: 'errors.styleNameExists' };
+      if (typeof document.CreateStyle !== 'function' || typeof builder.CreateTextPr !== 'function' || typeof builder.CreateParaPr !== 'function') return { error: 'errors.styleCreationUnavailable' };
       if (creation.sourceId != null) {
         sourceStyle = document.GetAllStyles().find(item => (item.Style?.Get_Id() ?? JSON.parse(item.ToJSON()).styleId) === creation.sourceId);
-        if (!sourceStyle || sourceStyle.ToJSON() !== creation.sourceDefinition) return { error: 'O estilo de origem mudou. Reabra a janela.' };
+        if (!sourceStyle || sourceStyle.ToJSON() !== creation.sourceDefinition) return { error: 'errors.sourceStyleChanged' };
       }
-      if (creation.type === 'numbering' && (typeof document.CreateNumbering !== 'function' || typeof document.Document?.GetNumbering !== 'function')) return { error: 'Vínculo nativo de numeração indisponível.' };
+      if (creation.type === 'numbering' && (typeof document.CreateNumbering !== 'function' || typeof document.Document?.GetNumbering !== 'function')) return { error: 'errors.nativeNumberingLink' };
     }
     const copyParagraph = Boolean(sourceStyle && ['paragraph', 'table'].includes(creation.type) && !['run', 'character'].includes(sourceStyle.GetType()));
     let style = creation ? {
@@ -354,15 +354,15 @@ function writeStyle(api, scope, apply) {
       GetTextPr: () => sourceStyle && creation.type !== 'numbering' ? sourceStyle.GetTextPr() : builder.CreateTextPr(),
       GetParaPr: () => copyParagraph ? sourceStyle.GetParaPr() : builder.CreateParaPr(), Style: sourceStyle?.Style, SetNoIndentAfter: document.GetAllStyles().find(item => typeof item.SetNoIndentAfter === 'function')?.SetNoIndentAfter, SetNoSpacingAfter: document.GetAllStyles().find(item => typeof item.SetNoSpacingAfter === 'function')?.SetNoSpacingAfter,
     } : document.GetStyle(commandScope.styleName);
-    if (!style || !['paragraph', 'run', 'character', 'table', 'numbering'].includes(style.GetType())) return { error: 'O estilo não está mais disponível.' };
+    if (!style || !['paragraph', 'run', 'character', 'table', 'numbering'].includes(style.GetType())) return { error: 'errors.styleUnavailable' };
     const definition = style.ToJSON ? style.ToJSON() : '{}';
     const input = creation ? creation.changes || {} : commandScope.styleChanges;
-    if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: 'Propriedades de estilo inválidas.' };
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: 'errors.invalidStyleProperties' };
     const changes = { ...input };
     if (creation && 'base' in creation) changes.base = creation.base;
     if (creation?.type === 'table' && sourceStyle?.GetType() === 'table' && !('base' in changes) && sourceStyle.Style?.BasedOn != null) {
       const parent = document.GetAllStyles().find(item => (item.Style?.Get_Id() ?? JSON.parse(item.ToJSON()).styleId) === sourceStyle.Style.BasedOn);
-      if (!parent) return { error: 'O estilo base da tabela não está mais disponível. Reabra a janela.' };
+      if (!parent) return { error: 'errors.tableBaseChanged' };
       changes.base = parent.GetName();
     }
     if (creation?.type === 'paragraph' && sourceStyle?.GetType() === 'paragraph' && typeof sourceStyle.Style?.NoIndentAfter === 'boolean' && !('noIndentAfter' in changes)) changes.noIndentAfter = sourceStyle.Style.NoIndentAfter;
@@ -407,7 +407,7 @@ function writeStyle(api, scope, apply) {
         const prior = native[fillKey] || effective?.[fillKey];
         const priorId = prior?.fill?.color?.color?.id;
         const priorRole = Object.keys(colorRoles).find(role => colorRoles[role] === priorId);
-        if (!value.theme && !priorRole) throw Error('A luminosidade exige uma cor de tema.');
+        if (!value.theme && !priorRole) throw Error('errors.tintNeedsTheme');
         const role = value.theme || priorRole;
         generated.SetColor(builder.ThemeColor(role, value.tint ?? 0));
         const fill = priorRole ? prior.createDuplicate() : generated.TextPr.Unifill;
@@ -437,7 +437,7 @@ function writeStyle(api, scope, apply) {
     };
     const prepareShading = (native, effective, value) => {
       if (value === null) return undefined;
-      if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length || Object.keys(value).some(key => !['none', 'density', 'base', 'foreground'].includes(key)) || 'none' in value && (typeof value.none !== 'boolean' || value.none && Object.keys(value).length !== 1) || 'density' in value && !Object.prototype.hasOwnProperty.call(densities, value.density) || ['base', 'foreground'].some(key => key in value && !validPaint(value[key]))) throw Error('Sombreamento inválido.');
+      if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length || Object.keys(value).some(key => !['none', 'density', 'base', 'foreground'].includes(key)) || 'none' in value && (typeof value.none !== 'boolean' || value.none && Object.keys(value).length !== 1) || 'density' in value && !Object.prototype.hasOwnProperty.call(densities, value.density) || ['base', 'foreground'].some(key => key in value && !validPaint(value[key]))) throw Error('errors.invalidShading');
       let shading = (native.Shd || effective?.Shd)?.Copy();
       if (!shading) { const properties = builder.CreateTextPr(); properties.SetShd('clear', builder.Color('auto')); shading = properties.TextPr.Shd; }
       if (value.none) shading.Value = 1;
@@ -478,7 +478,7 @@ function writeStyle(api, scope, apply) {
           ('noIndentAfter' in changes && style.Style?.NoIndentAfter !== baseline.noIndentAfter) ||
           ('noSpacingAfter' in changes && style.Style?.NoSpacingAfter !== baseline.noSpacingAfter);
       }
-      if (stale) return { error: 'O estilo mudou. Reabra a janela antes de aplicar.' };
+      if (stale) return { error: 'errors.styleChanged' };
     }
     let baseStyle;
     let numberingEdit;
@@ -486,23 +486,23 @@ function writeStyle(api, scope, apply) {
     if (commandScope.stylePanelOrganization) {
       const plan = commandScope.stylePanelOrganization;
       const properties = document.GetCustomProperties();
-      if (properties.Get('Scopel.StylePanel.Organization') !== plan.before) return { error: 'A organização dos estilos mudou. Reabra o diálogo para aplicar a alteração.' };
-      if (typeof plan.after !== 'string' || plan.after.length > 262144 || ![1, 2].includes(JSON.parse(plan.after)?.version)) return { error: 'Organização de estilos inválida.' };
+      if (properties.Get('Scopel.StylePanel.Organization') !== plan.before) return { error: 'errors.styleOrganizationChanged' };
+      if (typeof plan.after !== 'string' || plan.after.length > 262144 || ![1, 2].includes(JSON.parse(plan.after)?.version)) return { error: 'errors.invalidStyleOrganization' };
       if (plan.after !== plan.before) organizationRename = plan.after;
     }
     let metadataEdits = creation ? { qFormat: null, uiPriority: null } : null;
     const styleId = JSON.parse(definition).styleId;
     if ('base' in changes) {
       if (changes.base === null) {
-        if (!creation && typeof style.Style?.Set_BasedOn !== 'function') return { error: 'Remoção de base indisponível para este estilo.' };
+        if (!creation && typeof style.Style?.Set_BasedOn !== 'function') return { error: 'errors.removeBaseUnavailable' };
       } else {
         baseStyle = document.GetStyle(changes.base);
-        if (!baseStyle || baseStyle.GetType() !== style.GetType() || baseStyle.GetName() === style.GetName()) return { error: 'Estilo base inválido.' };
+        if (!baseStyle || baseStyle.GetType() !== style.GetType() || baseStyle.GetName() === style.GetName()) return { error: 'errors.invalidBaseStyle' };
         const definitions = document.GetAllStyles().map(item => JSON.parse(item.ToJSON()));
         const visited = new Set([styleId]);
         let current = JSON.parse(baseStyle.ToJSON());
         while (current) {
-          if (visited.has(current.styleId)) return { error: 'A herança formaria um ciclo.' };
+          if (visited.has(current.styleId)) return { error: 'errors.inheritanceWouldCycle' };
           visited.add(current.styleId);
           current = definitions.find(item => item.styleId === current.basedOn);
         }
@@ -558,11 +558,11 @@ function writeStyle(api, scope, apply) {
       let preparedTabs, preparedBorders, preparedTextPaint, preparedTextShading, preparedParagraphShading;
       if (key === 'borderChanges') {
         const sides = ['Top', 'Bottom', 'Left', 'Right', 'Between'];
-        if (owner.type !== 'paragraph' || 'borders' in changes || !value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length || Object.keys(value).some(side => !sides.includes(side))) throw Error('Lados de borda inválidos.');
+        if (owner.type !== 'paragraph' || 'borders' in changes || !value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length || Object.keys(value).some(side => !sides.includes(side))) throw Error('errors.invalidBorderSides');
         for (const delta of Object.values(value)) {
           // 6pt/31pt are the existing integration bounds, not native SDK maxima.
           // Imported measures are retained unless that measure is explicitly edited.
-          if (delta !== null && (!delta || typeof delta !== 'object' || Array.isArray(delta) || !Object.keys(delta).length || Object.keys(delta).some(leaf => !['type', 'size', 'space', 'paint'].includes(leaf)) || 'type' in delta && !['none', 'single'].includes(delta.type) || 'size' in delta && (!Number.isFinite(delta.size) || delta.size < .25 || delta.size > 6) || 'space' in delta && (!Number.isFinite(delta.space) || delta.space < 0 || delta.space > 31) || 'paint' in delta && !validPaint(delta.paint))) throw Error('Propriedade de borda inválida.');
+          if (delta !== null && (!delta || typeof delta !== 'object' || Array.isArray(delta) || !Object.keys(delta).length || Object.keys(delta).some(leaf => !['type', 'size', 'space', 'paint'].includes(leaf)) || 'type' in delta && !['none', 'single'].includes(delta.type) || 'size' in delta && (!Number.isFinite(delta.size) || delta.size < .25 || delta.size > 6) || 'space' in delta && (!Number.isFinite(delta.space) || delta.space < 0 || delta.space > 31) || 'paint' in delta && !validPaint(delta.paint))) throw Error('errors.invalidBorderProperty');
         }
         const own = owner.paragraph().ParaPr;
         const effective = owner.effectiveParagraph?.() || own;
@@ -580,18 +580,18 @@ function writeStyle(api, scope, apply) {
         return (text, paragraph) => { for (const [side, border] of Object.entries(preparedBorders)) paragraph.ParaPr.Brd[side] = border; };
       }
       if (['textPaint', 'textShading', 'paragraphShading'].includes(key)) {
-        if (typeof builder.CreateTextPr !== 'function' || typeof builder.Color !== 'function' || typeof builder.ThemeColor !== 'function') throw Error('Cores nativas indisponíveis.');
+        if (typeof builder.CreateTextPr !== 'function' || typeof builder.Color !== 'function' || typeof builder.ThemeColor !== 'function') throw Error('errors.nativeColorsUnavailable');
         if (key === 'textPaint') {
-          if ('color' in changes || value !== null && !validPaint(value)) throw Error('Cor nativa inválida.');
+          if ('color' in changes || value !== null && !validPaint(value)) throw Error('errors.invalidNativeColor');
           preparedTextPaint = owner.text().TextPr?.Copy();
-          if (!preparedTextPaint) throw Error('Cópia nativa das cores indisponível.');
+          if (!preparedTextPaint) throw Error('errors.nativeColorCopy');
           if (value === null) { preparedTextPaint.Color = undefined; preparedTextPaint.Unifill = undefined; }
           else preparePaint(preparedTextPaint, 'Color', 'Unifill', value, owner.effectiveText?.());
         } else {
           const isParagraph = key === 'paragraphShading';
-          if (isParagraph && (['run', 'character'].includes(owner.type) || 'fill' in changes)) throw Error('Sombreamento de parágrafo inválido.');
+          if (isParagraph && (['run', 'character'].includes(owner.type) || 'fill' in changes)) throw Error('errors.invalidParagraphShading');
           const native = isParagraph ? owner.paragraph().ParaPr : owner.text().TextPr;
-          if (typeof native?.Copy !== 'function') throw Error('Cópia nativa do sombreamento indisponível.');
+          if (typeof native?.Copy !== 'function') throw Error('errors.nativeShadingCopy');
           const effective = isParagraph ? owner.effectiveParagraph?.() || native : owner.effectiveText?.();
           const shading = prepareShading(native, effective, value);
           if (isParagraph) preparedParagraphShading = shading;
@@ -601,31 +601,31 @@ function writeStyle(api, scope, apply) {
       }
       if (key === 'textNative' || key === 'paragraphNative') {
         const leaves = key === 'textNative' ? textLeaves : paragraphLeaves;
-        if (!value || typeof value !== 'object' || Array.isArray(value) || Object.entries(value).some(([path, next]) => !Object.prototype.hasOwnProperty.call(leaves, path) || !validLeaf(next, leaves[path]))) throw Error('Propriedade nativa inválida.');
-        if (key === 'paragraphNative' && ['run', 'character'].includes(owner.type)) throw Error('Este é um estilo de caractere.');
+        if (!value || typeof value !== 'object' || Array.isArray(value) || Object.entries(value).some(([path, next]) => !Object.prototype.hasOwnProperty.call(leaves, path) || !validLeaf(next, leaves[path]))) throw Error('errors.invalidNativeProperty');
+        if (key === 'paragraphNative' && ['run', 'character'].includes(owner.type)) throw Error('errors.characterStyle');
         const native = key === 'textNative' ? owner.text().TextPr : owner.paragraph().ParaPr;
-        if (typeof native?.Copy !== 'function') throw Error('Cópia nativa das propriedades indisponível.');
+        if (typeof native?.Copy !== 'function') throw Error('errors.nativePropertyCopy');
         if (key === 'paragraphNative') for (const field of advancedFields) {
           if (!(field in value)) continue;
           const nativeWord = typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null;
-          if (owner.type !== 'paragraph' || !(field in native) || !nativeWord?.ParagraphComposer?.compatible(document.Document, field)) throw Error('Configuração de composição indisponível ou incompatível para este estilo.');
+          if (owner.type !== 'paragraph' || !(field in native) || !nativeWord?.ParagraphComposer?.compatible(document.Document, field)) throw Error('errors.compositionIncompatible');
         }
         return (text, paragraph) => assignLeaves(key === 'textNative' ? text.TextPr : paragraph.ParaPr, value, leaves);
       }
       if (key === 'fontFeatures') {
-        if (value !== null && (typeof value !== 'string' || value.length > 4096 || value !== '' && value.split(';').some(item => !/^[a-zA-Z0-9]{4}=\d{1,5}$/.test(item) || Number(item.split('=')[1]) > 65535))) throw Error('Recursos da fonte inválidos.');
-        if (typeof owner.text().SetFontFeatures !== 'function') throw Error('Suporte a recursos da fonte indisponível.');
+        if (value !== null && (typeof value !== 'string' || value.length > 4096 || value !== '' && value.split(';').some(item => !/^[a-zA-Z0-9]{4}=\d{1,5}$/.test(item) || Number(item.split('=')[1]) > 65535))) throw Error('errors.invalidFontFeatures');
+        if (typeof owner.text().SetFontFeatures !== 'function') throw Error('errors.fontFeatureSupport');
         return text => { text.SetFontFeatures(null); if (value !== null) text.SetFontFeatures(value); };
       }
       if (key === 'highlight') {
-        if (value !== null && !['none', 'yellow', 'green', 'cyan', 'magenta', 'red', 'blue', 'darkBlue', 'darkCyan', 'darkGreen', 'darkMagenta', 'darkRed', 'darkYellow', 'darkGray', 'lightGray', 'white', 'black'].includes(value)) throw Error('Realce inválido.');
-        if (typeof owner.text().SetHighlight !== 'function') throw Error('Realce nativo indisponível.');
+        if (value !== null && !['none', 'yellow', 'green', 'cyan', 'magenta', 'red', 'blue', 'darkBlue', 'darkCyan', 'darkGreen', 'darkMagenta', 'darkRed', 'darkYellow', 'darkGray', 'lightGray', 'white', 'black'].includes(value)) throw Error('errors.invalidHighlight');
+        if (typeof owner.text().SetHighlight !== 'function') throw Error('errors.nativeHighlightUnavailable');
         return text => { if (value === null) text.TextPr.Apply({ HighLight: null }); else text.SetHighlight(value); };
       }
       if (key === 'tabChanges') {
-        if ('tabs' in changes || ['run', 'character', 'numbering'].includes(owner.type) || !Array.isArray(value) || value.length > 128) throw Error('Alterações de tabulação inválidas.');
+        if ('tabs' in changes || ['run', 'character', 'numbering'].includes(owner.type) || !Array.isArray(value) || value.length > 128) throw Error('errors.invalidTabChanges');
         const nativeWord = typeof AscCommonWord !== 'undefined' ? AscCommonWord : typeof window !== 'undefined' ? window.parent?.AscCommonWord : null;
-        if (!nativeWord?.CParaTabs || !nativeWord?.CParaTab) throw Error('Propriedades nativas de tabulação indisponíveis.');
+        if (!nativeWord?.CParaTabs || !nativeWord?.CParaTab) throw Error('errors.nativeTabProperties');
         // BuilderScript replaces Asc with its scope-only facade. These native
         // enum values belong to the hash-pinned 10.0.0-169 SDK (commonDefines).
         const types = { Bar: 0, Center: 1, Clear: 2, Decimal: 3, Num: 5, Right: 7, Left: 8 };
@@ -639,17 +639,17 @@ function writeStyle(api, scope, apply) {
         const positionValid = position => Number.isFinite(position) && position >= 0 && position <= 558.8;
         let tabs = own?.Copy();
         for (const operation of value) {
-          if (!operation || typeof operation !== 'object' || Array.isArray(operation) || Object.keys(operation).some(field => !['action', 'position', 'from', 'alignment', 'leader'].includes(field)) || !['set', 'clear', 'inherit', 'inheritAll'].includes(operation.action)) throw Error('Operação de tabulação inválida.');
+          if (!operation || typeof operation !== 'object' || Array.isArray(operation) || Object.keys(operation).some(field => !['action', 'position', 'from', 'alignment', 'leader'].includes(field)) || !['set', 'clear', 'inherit', 'inheritAll'].includes(operation.action)) throw Error('errors.invalidTabOperation');
           if (operation.action === 'inheritAll') {
-            if (Object.keys(operation).length !== 1) throw Error('Restauração de tabulações inválida.');
+            if (Object.keys(operation).length !== 1) throw Error('errors.invalidTabRestore');
             tabs = undefined; continue;
           }
-          if (!positionValid(operation.position) || operation.from !== undefined && (operation.action !== 'set' || !positionValid(operation.from)) || operation.alignment !== undefined && (operation.action !== 'set' || !editableTypes.includes(operation.alignment)) || operation.leader !== undefined && (operation.action !== 'set' || !['None', 'Dot', 'Hyphen', 'MiddleDot', 'Underscore', 'Heavy'].includes(operation.leader))) throw Error('Propriedade de tabulação inválida.');
+          if (!positionValid(operation.position) || operation.from !== undefined && (operation.action !== 'set' || !positionValid(operation.from)) || operation.alignment !== undefined && (operation.action !== 'set' || !editableTypes.includes(operation.alignment)) || operation.leader !== undefined && (operation.action !== 'set' || !['None', 'Dot', 'Hyphen', 'MiddleDot', 'Underscore', 'Heavy'].includes(operation.leader))) throw Error('errors.invalidTabProperty');
           const originalPosition = operation.from ?? operation.position;
           const source = effective?.Tabs.find(tab => samePosition(tab.Pos, originalPosition));
-          if (operation.action === 'set' && source && !editableTypes.some(type => types[type] === source.Value)) throw Error('O tipo especial dessa parada foi preservado.');
-          if (operation.from !== undefined && !source) throw Error('A parada original não está mais disponível.');
-          if (operation.from !== undefined && !samePosition(operation.from, operation.position) && effective?.Tabs.some(tab => samePosition(tab.Pos, operation.position))) throw Error('Já existe uma parada nessa posição.');
+          if (operation.action === 'set' && source && !editableTypes.some(type => types[type] === source.Value)) throw Error('errors.specialTabPreserved');
+          if (operation.from !== undefined && !source) throw Error('errors.originalTabUnavailable');
+          if (operation.from !== undefined && !samePosition(operation.from, operation.position) && effective?.Tabs.some(tab => samePosition(tab.Pos, operation.position))) throw Error('errors.tabExists');
           tabs ||= new nativeWord.CParaTabs();
           tabs.Tabs = tabs.Tabs.filter(tab => !samePosition(tab.Pos, operation.position));
           if (operation.action !== 'inherit') {
@@ -661,20 +661,20 @@ function writeStyle(api, scope, apply) {
             tabs.Tabs.sort((first, second) => first.Pos - second.Pos);
           }
         }
-        if ((tabs?.Tabs.length || 0) > Math.max(64, own?.Tabs.length || 0)) throw Error('O estilo permite até 64 paradas próprias.');
+        if ((tabs?.Tabs.length || 0) > Math.max(64, own?.Tabs.length || 0)) throw Error('errors.tabLimit');
         preparedTabs = tabs;
         return (text, paragraph) => { paragraph.ParaPr.Tabs = preparedTabs; };
       }
-      throw Error('Propriedade nativa desconhecida.');
+      throw Error('errors.unknownNativeProperty');
     };
     let effectiveProperties;
     const draftEffectiveProperties = tableDraft => {
       if (effectiveProperties && !tableDraft) return effectiveProperties;
       const live = document.Document, manager = live?.GetStyles?.();
-      if (!manager?.Style) throw Error('Compilador nativo da herança indisponível.');
+      if (!manager?.Style) throw Error('errors.nativeInheritanceCompiler');
       const word = typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null;
       const type = { paragraph: word?.styletype_Paragraph, run: word?.styletype_Character, character: word?.styletype_Character, table: word?.styletype_Table, numbering: word?.styletype_Numbering }[style.GetType()];
-      if (type === undefined) throw Error('Tipo nativo da herança indisponível.');
+      if (type === undefined) throw Error('errors.nativeInheritanceType');
       const owner = Object.create(live), styles = Object.create(manager);
       styles.Style = Object.create(manager.Style); styles.LogicDocument = owner; owner.Styles = styles;
       const liveNumbers = live.GetNumbering?.();
@@ -714,23 +714,23 @@ function writeStyle(api, scope, apply) {
     } };
     const prepareLevelChanges = (numbering, value) => {
       if (value.levelChanges === undefined) return [];
-      if (!Array.isArray(value.levelChanges) || value.levelChanges.length > 9 || value.levels.length || !value.create && value.nativeLevels) throw Error('Alterações de nível inválidas.');
+      if (!Array.isArray(value.levelChanges) || value.levelChanges.length > 9 || value.levels.length || !value.create && value.nativeLevels) throw Error('errors.invalidLevelChanges');
       const seen = new Set();
       const NativeLevel = typeof AscWord !== 'undefined' ? AscWord.CNumberingLvl : typeof window !== 'undefined' ? window.parent?.AscWord?.CNumberingLvl : null;
       return value.levelChanges.map(entry => {
-        if (!entry || typeof entry !== 'object' || Array.isArray(entry) || !Number.isInteger(entry.index) || entry.index < 0 || entry.index > 8 || seen.has(entry.index) || Object.keys(entry).length < 2 || Object.keys(entry).some(key => !['index', 'properties', 'format', 'text', 'alignment', 'start', 'restart', 'separator', 'legal', 'startOverride', 'styleId', 'reassign'].includes(key))) throw Error('Alteração de nível inválida.');
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry) || !Number.isInteger(entry.index) || entry.index < 0 || entry.index > 8 || seen.has(entry.index) || Object.keys(entry).length < 2 || Object.keys(entry).some(key => !['index', 'properties', 'format', 'text', 'alignment', 'start', 'restart', 'separator', 'legal', 'startOverride', 'styleId', 'reassign'].includes(key))) throw Error('errors.invalidLevelChange');
         seen.add(entry.index);
-        if ('styleId' in entry && entry.styleId !== null && (typeof entry.styleId !== 'string' || !entry.styleId) || 'reassign' in entry && (!('styleId' in entry) || typeof entry.reassign !== 'boolean')) throw Error('Vínculo de nível inválido.');
-        for (const key of ['start', 'startOverride']) if (key in entry && (!Number.isInteger(entry[key]) || entry[key] < (key === 'startOverride' ? -1 : 0) || entry[key] > 32767)) throw Error('Início de nível inválido.');
-        if ('restart' in entry && (!Number.isInteger(entry.restart) || entry.restart < -1 || entry.restart > entry.index) || 'legal' in entry && typeof entry.legal !== 'boolean' || 'separator' in entry && !['tab', 'space', 'nothing'].includes(entry.separator) || 'alignment' in entry && !['left', 'center', 'right'].includes(entry.alignment)) throw Error('Sequência do nível inválida.');
-        if ('text' in entry && (typeof entry.text !== 'string' || entry.text.length > 512 || Array.from(entry.text.matchAll(/%([1-9])/g)).some(match => Number(match[1]) > entry.index + 1)) || 'format' in entry && (typeof entry.format !== 'string' || !entry.format || entry.format.length > 64)) throw Error('Formato do nível inválido.');
+        if ('styleId' in entry && entry.styleId !== null && (typeof entry.styleId !== 'string' || !entry.styleId) || 'reassign' in entry && (!('styleId' in entry) || typeof entry.reassign !== 'boolean')) throw Error('errors.invalidLevelLink');
+        for (const key of ['start', 'startOverride']) if (key in entry && (!Number.isInteger(entry[key]) || entry[key] < (key === 'startOverride' ? -1 : 0) || entry[key] > 32767)) throw Error('errors.invalidLevelStart');
+        if ('restart' in entry && (!Number.isInteger(entry.restart) || entry.restart < -1 || entry.restart > entry.index) || 'legal' in entry && typeof entry.legal !== 'boolean' || 'separator' in entry && !['tab', 'space', 'nothing'].includes(entry.separator) || 'alignment' in entry && !['left', 'center', 'right'].includes(entry.alignment)) throw Error('errors.invalidLevelSequence');
+        if ('text' in entry && (typeof entry.text !== 'string' || entry.text.length > 512 || Array.from(entry.text.matchAll(/%([1-9])/g)).some(match => Number(match[1]) > entry.index + 1)) || 'format' in entry && (typeof entry.format !== 'string' || !entry.format || entry.format.length > 64)) throw Error('errors.invalidLevelFormat');
         const current = numbering ? numbering.Num.GetLvl(entry.index) : NativeLevel.FromJson(value.nativeLevels[entry.index]);
         const copy = current.Copy();
         if ('format' in entry || 'text' in entry) {
-          if (!NativeLevel?.FromJson) throw Error('Codec de formato de nível indisponível.');
+          if (!NativeLevel?.FromJson) throw Error('errors.levelFormatCodec');
           const format = entry.format || current.ToJson().numFmt.val;
           const parsed = NativeLevel.FromJson({ numFmt: { val: format }, lvlText: entry.text || '' });
-          if (parsed.ToJson().numFmt.val !== format) throw Error('Formato de nível desconhecido.');
+          if (parsed.ToJson().numFmt.val !== format) throw Error('errors.unknownLevelFormat');
           if ('format' in entry) copy.Format = parsed.Format;
           if ('text' in entry) copy.LvlText = entry.text ? parsed.LvlText : [];
         }
@@ -738,7 +738,7 @@ function writeStyle(api, scope, apply) {
         for (const [key, field] of [['start', 'Start'], ['restart', 'Restart'], ['legal', 'IsLgl']]) if (key in entry) copy[field] = entry[key];
         if ('separator' in entry) copy.Suff = { nothing: 0, space: 1, tab: 2 }[entry.separator];
         if ('properties' in entry) {
-          if (!entry.properties || typeof entry.properties !== 'object' || Array.isArray(entry.properties) || !Object.keys(entry.properties).length || Object.keys(entry.properties).some(key => !nativeKeys.includes(key) && key !== 'highlight')) throw Error('Propriedade contextual de nível inválida.');
+          if (!entry.properties || typeof entry.properties !== 'object' || Array.isArray(entry.properties) || !Object.keys(entry.properties).length || Object.keys(entry.properties).some(key => !nativeKeys.includes(key) && key !== 'highlight')) throw Error('errors.invalidLevelContext');
           const text = builder.CreateTextPr(), paragraph = builder.CreateParaPr();
           text.Parent = paragraph.Parent = null;
           text.TextPr = copy.TextPr; paragraph.ParaPr = copy.ParaPr;
@@ -767,8 +767,8 @@ function writeStyle(api, scope, apply) {
       const implicitRoot = !creation && rootAttaches;
       const desired = new Map(), styleChanges = new Map(), removals = [];
       for (const entry of entries) {
-        if (rootAttaches && entry.index === value.level && (creation || entry.styleId !== styleId) || implicitRoot && entry.styleId === styleId && entry.index !== value.level) throw Error('O vínculo do estilo e o vínculo do nível precisam indicar o mesmo destino.');
-        if (entry.styleId !== null && (!byId(entry.styleId) || [...desired.values()].includes(entry.styleId))) throw Error('Escolha um estilo de parágrafo diferente para cada nível.');
+        if (rootAttaches && entry.index === value.level && (creation || entry.styleId !== styleId) || implicitRoot && entry.styleId === styleId && entry.index !== value.level) throw Error('errors.linkDestinationMismatch');
+        if (entry.styleId !== null && (!byId(entry.styleId) || [...desired.values()].includes(entry.styleId))) throw Error('errors.uniqueLevelStyle');
         desired.set(entry.index, entry.styleId);
       }
       const willMove = id => implicitRoot && id === styleId || [...desired.values()].includes(id);
@@ -776,23 +776,23 @@ function writeStyle(api, scope, apply) {
         const target = numbering?.Num.GetLvl(entry.index), previousId = levelOwner(target), previousStyle = byId(previousId);
         const previousRef = ownRef(previousStyle);
         const targetOwned = numbering && sameRef(previousRef, value.id, entry.index);
-        if (entry.styleId !== null && previousId !== entry.styleId && targetOwned && !entry.reassign && !willMove(previousId)) throw Error('Confirme a reassociação do estilo que já ocupa este nível.');
+        if (entry.styleId !== null && previousId !== entry.styleId && targetOwned && !entry.reassign && !willMove(previousId)) throw Error('errors.confirmLevelReassignment');
         if (previousId && previousId !== entry.styleId && targetOwned && !willMove(previousId)) styleChanges.set(previousId, { style: previousStyle, index: null });
         if (entry.styleId === null) continue;
         const nextStyle = byId(entry.styleId), reference = ownRef(nextStyle);
         if (reference && !sameRef(reference, value.id, entry.index)) {
-          if (!entry.reassign) throw Error('Confirme a reassociação do estilo que já está vinculado a outro nível.');
+          if (!entry.reassign) throw Error('errors.confirmStyleReassignment');
           const oldNumber = document.Document?.GetNumbering?.().GetNum(reference.NumId);
           if (oldNumber && levelOwner(oldNumber.GetLvl(reference.Lvl ?? 0)) === entry.styleId) removals.push({ number: oldNumber, index: reference.Lvl ?? 0, owner: entry.styleId });
         }
         if (!(implicitRoot && entry.styleId === styleId) && !sameRef(reference, value.id, entry.index)) styleChanges.set(entry.styleId, { style: nextStyle, index: entry.index });
       }
-      for (const entry of entries) if (numbering && !bindingWritable(numbering.Num, entry.index)) throw Error('Vínculo recíproco nativo indisponível.');
-      for (const entry of removals) if (!bindingWritable(entry.number, entry.index)) throw Error('Vínculo recíproco anterior indisponível.');
+      for (const entry of entries) if (numbering && !bindingWritable(numbering.Num, entry.index)) throw Error('errors.nativeReciprocalLink');
+      for (const entry of removals) if (!bindingWritable(entry.number, entry.index)) throw Error('errors.previousReciprocalLink');
       for (const edit of styleChanges.values()) {
-        if (typeof edit.style.SetParaPr !== 'function' || typeof builder.CreateParaPr !== 'function' || typeof edit.style.GetParaPr().ParaPr.Copy !== 'function') throw Error('Cópia nativa do vínculo de estilo indisponível.');
+        if (typeof edit.style.SetParaPr !== 'function' || typeof builder.CreateParaPr !== 'function' || typeof edit.style.GetParaPr().ParaPr.Copy !== 'function') throw Error('errors.nativeStyleLinkCopy');
         const properties = builder.CreateParaPr(); properties.Parent = null; properties.ParaPr = edit.style.GetParaPr().ParaPr.Copy();
-        if (typeof properties.SetNumPr !== 'function') throw Error('Vínculo nativo de estilo indisponível.');
+        if (typeof properties.SetNumPr !== 'function') throw Error('errors.nativeStyleLink');
         edit.paragraph = properties;
       }
       return { entries, desired, styleChanges, removals };
@@ -820,13 +820,13 @@ function writeStyle(api, scope, apply) {
       }
     };
     const prepareTableChanges = value => {
-      if (style.GetType() !== 'table' || !value || typeof value !== 'object' || Array.isArray(value) || !creation && !Object.keys(value).length || Object.keys(value).length > 13) throw Error('Áreas de tabela inválidas.');
+      if (style.GetType() !== 'table' || !value || typeof value !== 'object' || Array.isArray(value) || !creation && !Object.keys(value).length || Object.keys(value).length > 13) throw Error('errors.invalidTableAreas');
       const native = style.Style, regions = {}, rootTextResets = [], rootParagraphResets = [], changedRoots = new Set();
       const roots = { TextPr:style.GetTextPr().TextPr.Copy(), ParaPr:style.GetParaPr().ParaPr.Copy(), TablePr:native?.TablePr.Copy(), TableCellPr:native?.TableCellPr.Copy(), TableRowPr:native?.TableRowPr.Copy() };
       const emptyRegion = () => {
         const word = typeof AscWord !== 'undefined' ? AscWord : typeof window !== 'undefined' ? window.parent?.AscWord : null;
         const result = word?.DEFAULT_TABLE_STYLE_PR?.Copy();
-        if (!result || !builder.CreateTablePr || !builder.CreateTableRowPr || !builder.CreateTableCellPr) throw Error('As propriedades nativas de tabela não estão disponíveis.');
+        if (!result || !builder.CreateTablePr || !builder.CreateTableRowPr || !builder.CreateTableCellPr) throw Error('errors.nativeTableProperties');
         result.TextPr = builder.CreateTextPr().TextPr; result.ParaPr = builder.CreateParaPr().ParaPr;
         result.TablePr = builder.CreateTablePr().TablePr; result.TableRowPr = builder.CreateTableRowPr().RowPr; result.TableCellPr = builder.CreateTableCellPr().CellPr;
         return result;
@@ -837,13 +837,13 @@ function writeStyle(api, scope, apply) {
         for (const field of ['TablePr','TableCellPr','TableRowPr']) { roots[field]=(empty?.[field] || sourceStyle.Style[field]).Copy(); changedRoots.add(field); }
       }
       const mm = 25.4/72, sides = ['Top','Bottom','Left','Right'];
-      const number = (v,min,max,integer=false) => { if (!Number.isFinite(v) || v<min || v>max || integer&&!Number.isInteger(v)) throw Error('Medida de tabela inválida.'); return v; };
+      const number = (v,min,max,integer=false) => { if (!Number.isFinite(v) || v<min || v>max || integer&&!Number.isInteger(v)) throw Error('errors.invalidTableMeasure'); return v; };
       const measurement = () => { const generated=builder.CreateTableCellPr(); generated.SetCellMarginLeft(0); return generated.CellPr.TableCellMar.Left.Copy(); };
-      const measure = v => { if (!v || !['auto','fixed','percent'].includes(v.type) || Object.keys(v).some(k=>!['type','value'].includes(k))) throw Error('Largura inválida.'); const result=measurement(); result.Type={auto:0,fixed:1,percent:3}[v.type]; result.W=v.type==='auto'?0:number(v.value,0,v.type==='percent'?100:558.8/mm,v.type==='percent')*(v.type==='fixed'?mm:1); return result; };
+      const measure = v => { if (!v || !['auto','fixed','percent'].includes(v.type) || Object.keys(v).some(k=>!['type','value'].includes(k))) throw Error('errors.invalidWidth'); const result=measurement(); result.Type={auto:0,fixed:1,percent:3}[v.type]; result.W=v.type==='auto'?0:number(v.value,0,v.type==='percent'?100:558.8/mm,v.type==='percent')*(v.type==='fixed'?mm:1); return result; };
       for (const [region, patch] of Object.entries(value).sort(([a],[b])=>Number(b==='wholeTable')-Number(a==='wholeTable'))) {
         const field = tableFields[region], whole=region==='wholeTable', rowArea=['wholeTable','firstRow','lastRow','bandedRow','bandedRowEven'].includes(region);
-        if (!Object.prototype.hasOwnProperty.call(tableFields,region) || !patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length) throw Error('Propriedade de área de tabela inválida.');
-        if (!creation && typeof native?.['Set_'+field] !== 'function') throw Error('A área nativa da tabela não pode ser alterada.');
+        if (!Object.prototype.hasOwnProperty.call(tableFields,region) || !patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length) throw Error('errors.invalidTableAreaProperty');
+        if (!creation && typeof native?.['Set_'+field] !== 'function') throw Error('errors.tableAreaReadOnly');
         const copy = regions[field] || native?.[field]?.Copy() || emptyRegion(); regions[field] = copy;
         const effective = () => {
           const resolved=draftEffectiveProperties({ roots, regions, rootTextResets });
@@ -875,8 +875,8 @@ function writeStyle(api, scope, apply) {
         const clear = (owner,key) => { if (key.startsWith('border.')) borderOwner(owner)[key.slice(7)]=undefined; else clearTableProperty(owner,key); };
         for (const [key, delta] of Object.entries(patch)) {
           const path=tablePaths[key], border=key.startsWith('border.'), side=key.slice(7);
-          if (!path && !['fontFamily','textColor','line','margins','borders'].includes(key) && !(border&&[...sides,...(whole?['InsideH','InsideV']:[])].includes(side))) throw Error('Propriedade de área de tabela inválida.');
-          if (path?.[0]==='TablePr'&&!whole || path?.[0]==='TableRowPr'&&!rowArea || key==='tableHeader'&&!['wholeTable','firstRow'].includes(region)) throw Error('Propriedade indisponível nesta área.');
+          if (!path && !['fontFamily','textColor','line','margins','borders'].includes(key) && !(border&&[...sides,...(whole?['InsideH','InsideV']:[])].includes(side))) throw Error('errors.invalidTableAreaProperty');
+          if (path?.[0]==='TablePr'&&!whole || path?.[0]==='TableRowPr'&&!rowArea || key==='tableHeader'&&!['wholeTable','firstRow'].includes(region)) throw Error('errors.areaPropertyUnavailable');
           if (delta === null) {
             clear(copy,key);
             if (whole) {
@@ -886,53 +886,53 @@ function writeStyle(api, scope, apply) {
             continue;
           }
           if (key==='fontFamily') {
-            if (typeof delta!=='string'||!delta.trim()||delta.length>128) throw Error('Família de fonte inválida.');
+            if (typeof delta!=='string'||!delta.trim()||delta.length>128) throw Error('errors.invalidFontFamily');
             assignLeaves(copy.TextPr,{'RFonts.Ascii':{name:delta},'RFonts.HAnsi':{name:delta}},textLeaves);
           } else if (key==='textColor') {
-            if (!validPaint(delta)) throw Error('Cor do texto inválida.'); preparePaint(copy.TextPr,'Color','Unifill',delta,copy.TextPr.Unifill || !('theme' in delta || 'tint' in delta)?undefined:effective().TextPr);
+            if (!validPaint(delta)) throw Error('errors.invalidTextColor'); preparePaint(copy.TextPr,'Color','Unifill',delta,copy.TextPr.Unifill || !('theme' in delta || 'tint' in delta)?undefined:effective().TextPr);
           } else if (['background','tableBackground'].includes(key)) {
             const owner=key==='background'?'TableCellPr':'TablePr';
-            if (delta?.none) { const base=inherited(key)[owner].Shd; if (base&&base.Value!==1) throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.'); clear(copy,key); if (whole) { clear(roots,key);changedRoots.add(owner); } }
+            if (delta?.none) { const base=inherited(key)[owner].Shd; if (base&&base.Value!==1) throw Error('table.inheritNotSaved'); clear(copy,key); if (whole) { clear(roots,key);changedRoots.add(owner); } }
             else copy[owner].Shd=prepareShading(copy[owner],effective()[owner],delta);
           } else if (border || key==='borders') {
             const edits=border?{[side]:delta}:Object.fromEntries(sides.map(s=>[s,{type:delta}]));
             for (const [side,edit] of Object.entries(edits)) {
-              if (!edit||typeof edit!=='object'||!Object.keys(edit).length||Object.keys(edit).some(k=>!['type','size','paint'].includes(k))||'type'in edit&&!['none','single'].includes(edit.type)) throw Error('Borda inválida.');
+              if (!edit||typeof edit!=='object'||!Object.keys(edit).length||Object.keys(edit).some(k=>!['type','size','paint'].includes(k))||'type'in edit&&!['none','single'].includes(edit.type)) throw Error('errors.invalidBorder');
               let b=(border?borderOwner(copy)[side]||effectiveBorder(side):copy.TableCellPr.TableCellBorders[side]||effective().TableCellPr.TableCellBorders[side]||(!whole?effectiveBorder(side):undefined))?.Copy();
               if (!b) {const generated=builder.CreateParaPr();generated.SetBottomBorder('single',4,0,builder.Color('auto'));b=generated.ParaPr.Brd.Bottom.Copy();}
               if ('type'in edit) b.Value=edit.type==='single'?1:-1;
               if ('size'in edit) b.Size=number(edit.size,.125,6)*mm;
-              if ('paint'in edit) {if(!validPaint(edit.paint))throw Error('Cor inválida.');preparePaint(b,'Color','Unifill',edit.paint);}
+              if ('paint'in edit) {if(!validPaint(edit.paint))throw Error('errors.invalidColor');preparePaint(b,'Color','Unifill',edit.paint);}
               (border?borderOwner(copy):copy.TableCellPr.TableCellBorders)[side]=b;
             }
           } else if (key==='cellMargins'||key==='margins') {
             if (delta==='default') {
-              if (inherited(key).TableCellPr.TableCellMar != null) throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');
+              if (inherited(key).TableCellPr.TableCellMar != null) throw Error('table.inheritNotSaved');
               copy.TableCellPr.TableCellMar=null;
             }
             else {
               const old=copy.TableCellPr.TableCellMar;
               const values=key==='margins'?Object.fromEntries(sides.map(side=>[side,['Left','Right'].includes(side)?number(delta,0,1584):old?.[side]?.W/mm||0])):delta;
-              if (!values||typeof values!=='object'||Object.keys(values).length!==4||sides.some(side=>!Object.prototype.hasOwnProperty.call(values,side))) throw Error('Informe as quatro margens.');
+              if (!values||typeof values!=='object'||Object.keys(values).length!==4||sides.some(side=>!Object.prototype.hasOwnProperty.call(values,side))) throw Error('errors.fourMargins');
               copy.TableCellPr.TableCellMar=Object.fromEntries(sides.map(side=>{const m=measurement();m.Type=1;m.W=number(values[side],0,(['Top','Bottom'].includes(side)?558.7:93.4)/mm)*mm;return[side,m];}));
             }
           } else if (key==='tableWidth'||key==='cellWidth') copy[path[0]][path[1]]=measure(delta);
-          else if (key==='tableLayout') {if(!['fixed','autofit'].includes(delta))throw Error('Ajuste inválido.');copy.TablePr.TableLayout=delta==='fixed'?0:1;}
+          else if (key==='tableLayout') {if(!['fixed','autofit'].includes(delta))throw Error('errors.invalidFit');copy.TablePr.TableLayout=delta==='fixed'?0:1;}
           else if (key==='rowHeight') {
-            if (!delta||!['auto','atLeast','exact'].includes(delta.rule)||Object.keys(delta).some(k=>!['rule','value'].includes(k))) throw Error('Altura inválida.');
-            if (delta.rule==='auto') {const base=inherited(key).TableRowPr.Height;if(base&&base.HRule!==1)throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');clear(copy,key);if(whole){clear(roots,key);changedRoots.add('TableRowPr');}}
+            if (!delta||!['auto','atLeast','exact'].includes(delta.rule)||Object.keys(delta).some(k=>!['rule','value'].includes(k))) throw Error('errors.invalidHeight');
+            if (delta.rule==='auto') {const base=inherited(key).TableRowPr.Height;if(base&&base.HRule!==1)throw Error('table.inheritNotSaved');clear(copy,key);if(whole){clear(roots,key);changedRoots.add('TableRowPr');}}
             else {const generated=builder.CreateTableRowPr(); generated.SetHeight('atLeast',number(delta.value,0,558.8/mm)*20); const h=generated.RowPr.Height;h.HRule=delta.rule==='exact'?2:0;copy.TableRowPr.Height=h;}
           } else if (key==='line') {
-            if (!delta||!['single','multiple','atLeast','exact'].includes(delta.rule)||Object.keys(delta).some(k=>!['rule','value'].includes(k))) throw Error('Entrelinha inválida.');
+            if (!delta||!['single','multiple','atLeast','exact'].includes(delta.rule)||Object.keys(delta).some(k=>!['rule','value'].includes(k))) throw Error('errors.invalidLineSpacing');
             copy.ParaPr.Spacing.LineRule={single:1,multiple:1,atLeast:0,exact:2}[delta.rule];copy.ParaPr.Spacing.Line=delta.rule==='single'?1:number(delta.value,.01,delta.rule==='multiple'?100:558.8/mm)*(delta.rule==='multiple'?1:mm);
           } else {
             let v=delta;
             if (['tableSpacing','rowSpacing'].includes(key)) {
-              if (delta==='none') {const base=inherited(key)[path[0]][path[1]];if(base!=null)throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');v=undefined;if(whole){clear(roots,key);changedRoots.add(path[0]);}}
+              if (delta==='none') {const base=inherited(key)[path[0]][path[1]];if(base!=null)throw Error('table.inheritNotSaved');v=undefined;if(whole){clear(roots,key);changedRoots.add(path[0]);}}
               else v=number(delta,0,21.4/mm)*mm;
             } else if (['bold','italic','underline','caps','smallCaps','keepNext','keepLines','widowControl','noHyphen','noWrap','cantSplit','tableHeader'].includes(key)) {
-              if (typeof delta!=='boolean') throw Error('Estado inválido.');
-              if (key==='tableHeader'&&!delta) {if(inherited(key).TableRowPr.TableHeader)throw Error('Não é preservado ao salvar em DOCX; restaure a herança no estilo base.');v=undefined;if(whole){clear(roots,key);changedRoots.add('TableRowPr');}}
+              if (typeof delta!=='boolean') throw Error('errors.invalidState');
+              if (key==='tableHeader'&&!delta) {if(inherited(key).TableRowPr.TableHeader)throw Error('table.inheritNotSaved');v=undefined;if(whole){clear(roots,key);changedRoots.add('TableRowPr');}}
             } else if (key==='fontSize') v=number(delta,.5,1638);
             else if (['rowBandSize','colBandSize'].includes(key)) v=number(delta,1,Number.MAX_SAFE_INTEGER,true);
             else if (['tableAlignment','paraAlignment','vAlign'].includes(key)) v=number(delta,0,key==='paraAlignment'?3:2,true);
@@ -943,7 +943,7 @@ function writeStyle(api, scope, apply) {
           }
         }
       }
-      if (!creation && [...changedRoots].some(field=>typeof native?.['Set_'+field]!=='function')) throw Error('O padrão nativo da tabela não pode ser restaurado.');
+      if (!creation && [...changedRoots].some(field=>typeof native?.['Set_'+field]!=='function')) throw Error('errors.restoreTableDefault');
       return { regions, roots:changedRoots.size?Object.fromEntries([...changedRoots].map(field=>[field,roots[field]])):undefined, rootTextResets, rootParagraphResets };
     };
     let tableEdit = creation?.type === 'table' && sourceStyle?.GetType() === 'table' ? prepareTableChanges({}) : undefined;
@@ -953,42 +953,42 @@ function writeStyle(api, scope, apply) {
       if (nativeKeys.includes(key)) { propertyEdits.push(prepareProperty(propertyOwner, key, value, changes)); continue; }
       if (key === 'tableChanges') { tableEdit = prepareTableChanges(value); continue; }
       if (key === 'styleMeta') {
-        if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(field => !['next', 'qFormat', 'uiPriority'].includes(field))) return { error: 'Metadados de estilo inválidos.' };
+        if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(field => !['next', 'qFormat', 'uiPriority'].includes(field))) return { error: 'errors.invalidStyleMetadata' };
         const owner = creation ? sourceStyle?.Style || document.GetAllStyles().find(item => item.Style)?.Style : style.Style;
         const registry = document.Document?.GetStyles?.();
         for (const [field, next] of Object.entries(value)) {
           const method = { next: 'Set_Next', qFormat: 'SetQFormat', uiPriority: 'SetUiPriority' }[field];
-          if (typeof owner?.[method] !== 'function') return { error: 'Metadado nativo indisponível: ' + field };
+          if (typeof owner?.[method] !== 'function') return { error: 'errors.nativeMetadataUnavailable', errorValues: [field] };
           if (field === 'next') {
-            if (style.GetType() !== 'paragraph') return { error: 'O próximo parágrafo exige um estilo de parágrafo.' };
+            if (style.GetType() !== 'paragraph') return { error: 'errors.nextRequiresParagraph' };
             if (next !== null) {
-              if (!next || typeof next !== 'object' || Array.isArray(next) || Object.keys(next).length !== 1 || !(next.self === true || typeof next.id === 'string' && next.id.length > 0)) return { error: 'Próximo parágrafo inválido.' };
+              if (!next || typeof next !== 'object' || Array.isArray(next) || Object.keys(next).length !== 1 || !(next.self === true || typeof next.id === 'string' && next.id.length > 0)) return { error: 'errors.invalidNextParagraph' };
               if ('id' in next) {
                 const target = registry?.Get(next.id) || document.GetAllStyles().find(item => item.Style?.Get_Id() === next.id)?.Style;
-                if (!target || target.Get_Type() !== 1) return { error: 'Escolha um estilo de parágrafo válido.' };
+                if (!target || target.Get_Type() !== 1) return { error: 'errors.chooseParagraphStyle' };
               }
             }
           } else if (field === 'qFormat') {
-            if (next !== null && typeof next !== 'boolean') return { error: 'Estado da galeria inválido.' };
-            if (!creation && ['Header', 'Footer', 'FootnoteText', 'EndnoteText'].some(key => registry?.Default?.[key] === owner.Get_Id())) return { error: 'O editor mantém este estilo na galeria.' };
-          } else if (next !== null && (!Number.isInteger(next) || next < -2147483648 || next > 2147483647)) return { error: 'A prioridade deve ser um inteiro entre -2147483648 e 2147483647.' };
+            if (next !== null && typeof next !== 'boolean') return { error: 'errors.invalidGalleryState' };
+            if (!creation && ['Header', 'Footer', 'FootnoteText', 'EndnoteText'].some(key => registry?.Default?.[key] === owner.Get_Id())) return { error: 'editor.general.forcedGallery' };
+          } else if (next !== null && (!Number.isInteger(next) || next < -2147483648 || next > 2147483647)) return { error: 'errors.invalidPriority' };
         }
         metadataEdits = { ...metadataEdits, ...value };
         continue;
       }
       if (key === 'noIndentAfter') {
-        if (style.GetType() !== 'paragraph' || value !== null && typeof value !== 'boolean' || typeof style.SetNoIndentAfter !== 'function') return { error: 'Regra de recuo indisponível para este estilo.' };
+        if (style.GetType() !== 'paragraph' || value !== null && typeof value !== 'boolean' || typeof style.SetNoIndentAfter !== 'function') return { error: 'errors.indentRuleUnavailable' };
         continue;
       }
       if (key === 'noSpacingAfter') {
-        if (style.GetType() !== 'paragraph' || value !== null && typeof value !== 'boolean' || typeof style.SetNoSpacingAfter !== 'function') return { error: 'Regra de espaçamento indisponível para este estilo.' };
+        if (style.GetType() !== 'paragraph' || value !== null && typeof value !== 'boolean' || typeof style.SetNoSpacingAfter !== 'function') return { error: 'errors.spacingRuleUnavailable' };
         continue;
       }
       if (key === 'name') {
-        if (typeof style.SetName !== 'function' || typeof value !== 'string' || !value.trim() || value.trim().length > 128) return { error: 'Nome do estilo inválido.' };
-        const normalized = value.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+        if (typeof style.SetName !== 'function' || typeof value !== 'string' || !value.trim() || value.trim().length > 128) return { error: 'errors.invalidStyleName' };
+        const normalized = value.trim().normalize('NFC').toLocaleLowerCase(commandScope.uiLanguage || 'en-US');
         const id = JSON.parse(definition).styleId;
-        if (document.GetAllStyles().some(item => JSON.parse(item.ToJSON()).styleId !== id && item.GetName().normalize('NFC').toLocaleLowerCase('pt-BR') === normalized)) return { error: 'Já existe outro estilo com esse nome.' };
+        if (document.GetAllStyles().some(item => JSON.parse(item.ToJSON()).styleId !== id && item.GetName().normalize('NFC').toLocaleLowerCase(commandScope.uiLanguage || 'en-US') === normalized)) return { error: 'errors.styleNameExists' };
         if (value.trim() !== commandScope.styleName) renamed = value.trim();
         if (renamed && typeof document.GetCustomProperties === 'function') {
           const raw = organizationRename || document.GetCustomProperties().Get('Scopel.StylePanel.Organization');
@@ -1003,7 +1003,7 @@ function writeStyle(api, scope, apply) {
               organization.orders = Object.fromEntries(Object.entries(organization.orders || {}).map(([id, keys]) => [id, keys.map(remap)]));
               organization.overrides = Object.fromEntries(Object.entries(organization.overrides || {}).map(([key, group]) => [remap(key), group]));
               const serialized = JSON.stringify(organization);
-              if (serialized.length > 262144) return { error: 'A organização dos estilos excede o limite de gravação.' };
+              if (serialized.length > 262144) return { error: 'errors.organizationLimit' };
               if (serialized !== raw) organizationRename = serialized;
             }
           }
@@ -1011,60 +1011,60 @@ function writeStyle(api, scope, apply) {
         continue;
       }
       if (key === 'numbering') {
-        if (!['paragraph', 'numbering'].includes(style.GetType()) || !value) return { error: 'Lista inválida.' };
+        if (!['paragraph', 'numbering'].includes(style.GetType()) || !value) return { error: 'errors.invalidList' };
         if (value.remove === true) {
-          if (style.GetType() === 'numbering') return { error: 'Um estilo de numeração precisa permanecer vinculado a uma lista.' };
+          if (style.GetType() === 'numbering') return { error: 'errors.numberingStyleNeedsList' };
           const NativeNumPr = typeof AscWord !== 'undefined' ? AscWord.NumPr : window.parent.AscWord?.NumPr;
-          if (typeof NativeNumPr !== 'function') return { error: 'Supressão nativa de numeração indisponível.' };
+          if (typeof NativeNumPr !== 'function') return { error: 'errors.suppressNumberingUnavailable' };
           oldBinding = readOldBinding();
-          if (oldBinding && !bindingWritable(oldBinding.number, oldBinding.level)) return { error: 'Vínculo recíproco nativo indisponível.' };
+          if (oldBinding && !bindingWritable(oldBinding.number, oldBinding.level)) return { error: 'errors.nativeReciprocalLink' };
           numberingEdit = { remove: true }; continue;
         }
-        if (typeof value.id !== 'string' || !Number.isInteger(value.level) || value.level < 0 || value.level > 8 || !Array.isArray(value.levels) || ![0, 9].includes(value.levels.length)) return { error: 'Lista inválida.' };
-        if (!value.create && value.levels.length) return { error: 'Edite a tipografia de listas existentes por alterações explícitas de nível.' };
-        if ('attachToStyle' in value && typeof value.attachToStyle !== 'boolean' || value.create && value.attachToStyle === false) return { error: 'Vínculo de lista inválido.' };
-        if (value.create && (!['numbered', 'bullet'].includes(value.create) || value.levels.length !== 9 && !value.nativeLevels)) return { error: 'Tipo de lista inválido.' };
+        if (typeof value.id !== 'string' || !Number.isInteger(value.level) || value.level < 0 || value.level > 8 || !Array.isArray(value.levels) || ![0, 9].includes(value.levels.length)) return { error: 'errors.invalidList' };
+        if (!value.create && value.levels.length) return { error: 'errors.editListTypographyExplicitly' };
+        if ('attachToStyle' in value && typeof value.attachToStyle !== 'boolean' || value.create && value.attachToStyle === false) return { error: 'errors.invalidListLink' };
+        if (value.create && (!['numbered', 'bullet'].includes(value.create) || value.levels.length !== 9 && !value.nativeLevels)) return { error: 'errors.invalidListType' };
         if (value.nativeLevels !== undefined) {
-          if (!value.create) return { error: 'Edite listas existentes por alterações explícitas de nível.' };
-          if (value.levels.length || !Array.isArray(value.nativeLevels) || value.nativeLevels.length !== 9 || JSON.stringify(value.nativeLevels).length > 262144) return { error: 'Níveis nativos inválidos.' };
+          if (!value.create) return { error: 'errors.editListExplicitly' };
+          if (value.levels.length || !Array.isArray(value.nativeLevels) || value.nativeLevels.length !== 9 || JSON.stringify(value.nativeLevels).length > 262144) return { error: 'errors.invalidNativeLevels' };
           const NativeLevel = typeof AscWord !== 'undefined' ? AscWord.CNumberingLvl : window.parent.AscWord?.CNumberingLvl;
-          if (!NativeLevel?.FromJson) return { error: 'Codec nativo de numeração indisponível.' };
+          if (!NativeLevel?.FromJson) return { error: 'errors.nativeNumberingCodec' };
           for (const [index, entry] of value.nativeLevels.entries()) {
-            if (!entry || typeof entry.numFmt?.val !== 'string' || typeof entry.lvlText !== 'string' || entry.lvlText.length > 512 || Array.from(entry.lvlText.matchAll(/%([1-9])/g)).some(match => Number(match[1]) > index + 1) || entry.start != null && (!Number.isInteger(entry.start) || entry.start < 0 || entry.start > 32767)) return { error: 'Nível nativo inválido.' };
-            if (entry.startOverride !== undefined && (!Number.isInteger(entry.startOverride) || entry.startOverride < -1 || entry.startOverride > 32767)) return { error: 'Reinício nativo inválido.' };
+            if (!entry || typeof entry.numFmt?.val !== 'string' || typeof entry.lvlText !== 'string' || entry.lvlText.length > 512 || Array.from(entry.lvlText.matchAll(/%([1-9])/g)).some(match => Number(match[1]) > index + 1) || entry.start != null && (!Number.isInteger(entry.start) || entry.start < 0 || entry.start > 32767)) return { error: 'errors.invalidNativeLevel' };
+            if (entry.startOverride !== undefined && (!Number.isInteger(entry.startOverride) || entry.startOverride < -1 || entry.startOverride > 32767)) return { error: 'errors.invalidNativeRestart' };
             const parsed = NativeLevel.FromJson(entry);
-            if (parsed.ToJson().numFmt.val !== entry.numFmt.val) return { error: 'Formato nativo desconhecido.' };
+            if (parsed.ToJson().numFmt.val !== entry.numFmt.val) return { error: 'errors.unknownNativeFormat' };
           }
         }
         for (const [index, next] of value.levels.entries()) {
-          if (!['decimal', 'decimalZero', 'lowerLetter', 'upperLetter', 'lowerRoman', 'upperRoman', 'bullet', 'none'].includes(next.listFormat) || !Number.isInteger(next.listStart) || next.listStart < 1 || next.listStart > 9999 || typeof next.listText !== 'string' || next.listText.length > 128 || Array.from(next.listText.matchAll(/%([1-9])/g)).some(match => Number(match[1]) > index + 1) || !Number.isFinite(next.listLeft) || Math.abs(next.listLeft) > 1584 || !Number.isFinite(next.listHanging) || Math.abs(next.listHanging) > 1584 || !['parent', 'never'].includes(next.restart) || !['tab', 'space', 'nothing'].includes(next.separator) || !['left', 'center', 'right'].includes(next.alignment) || typeof next.markerFont !== 'string' || !next.markerFont.trim() || next.markerFont.length > 128 || next.markerSize != null && (!Number.isFinite(next.markerSize) || next.markerSize < 1 || next.markerSize > 3276) || ['markerBold', 'markerItalic'].some(key => next[key] != null && typeof next[key] !== 'boolean') || next.markerColor != null && !/^#[a-f0-9]{6}$/i.test(next.markerColor)) return { error: 'Propriedade de lista inválida.' };
+          if (!['decimal', 'decimalZero', 'lowerLetter', 'upperLetter', 'lowerRoman', 'upperRoman', 'bullet', 'none'].includes(next.listFormat) || !Number.isInteger(next.listStart) || next.listStart < 1 || next.listStart > 9999 || typeof next.listText !== 'string' || next.listText.length > 128 || Array.from(next.listText.matchAll(/%([1-9])/g)).some(match => Number(match[1]) > index + 1) || !Number.isFinite(next.listLeft) || Math.abs(next.listLeft) > 1584 || !Number.isFinite(next.listHanging) || Math.abs(next.listHanging) > 1584 || !['parent', 'never'].includes(next.restart) || !['tab', 'space', 'nothing'].includes(next.separator) || !['left', 'center', 'right'].includes(next.alignment) || typeof next.markerFont !== 'string' || !next.markerFont.trim() || next.markerFont.length > 128 || next.markerSize != null && (!Number.isFinite(next.markerSize) || next.markerSize < 1 || next.markerSize > 3276) || ['markerBold', 'markerItalic'].some(key => next[key] != null && typeof next[key] !== 'boolean') || next.markerColor != null && !/^#[a-f0-9]{6}$/i.test(next.markerColor)) return { error: 'errors.invalidListProperty' };
         }
         if (value.create) { oldBinding = readOldBinding(); numberingEdit = { value, levels: [], preparedLevels: prepareLevelChanges(null, value), bindingPlan: prepareLevelBindings(null, value) }; continue; }
         if (preview) {
           const number = document.Document?.GetNumbering?.().GetNum(value.id);
-          if (!number) return { error: 'A lista não está mais disponível.' };
+          if (!number) return { error: 'errors.listUnavailable' };
           const numbering = { Num: number };
           oldBinding = readOldBinding();
           numberingEdit = { value, numbering, preparedLevels: prepareLevelChanges(numbering, value), bindingPlan: prepareLevelBindings(numbering, value) };
           continue;
         }
         const numbering = numberingById(document, value.id);
-        if (!numbering) return { error: 'A lista não está mais disponível.' };
+        if (!numbering) return { error: 'errors.listUnavailable' };
         const baseline = numbering.ToJSON();
-        if (baseline !== value.baseline) return { error: 'A lista mudou. Reabra a janela.' };
+        if (baseline !== value.baseline) return { error: 'errors.listChanged' };
         const found = { numbering, data: JSON.parse(baseline) };
         const number = Object.values(found.data.num)[0];
         const definition = found.data.abstractNum[number.abstractNumId];
-        if (style.GetType() === 'numbering' && definition.styleLink && definition.styleLink !== JSON.parse(style.ToJSON()).styleId) return { error: 'A lista pertence a outro estilo de numeração.' };
+        if (style.GetType() === 'numbering' && definition.styleLink && definition.styleLink !== JSON.parse(style.ToJSON()).styleId) return { error: 'errors.listOwnedElsewhere' };
         const target = found.numbering.Num.GetLvl(value.level);
-        if (!target) return { error: 'Nível indisponível.' };
+        if (!target) return { error: 'errors.levelUnavailable' };
         if (value.attachToStyle !== false && style.GetType() !== 'numbering' && levelOwner(target) && levelOwner(target) !== styleId) {
           const owner = document.GetAllStyles().find(item => JSON.parse(item.ToJSON()).styleId === levelOwner(target));
           const ownerReference = owner?.GetParaPr().ParaPr?.NumPr;
-          if (ownerReference?.NumId === value.id && (ownerReference.Lvl ?? 0) === value.level) return { error: 'Esse nível já está vinculado a outro estilo.' };
+          if (ownerReference?.NumId === value.id && (ownerReference.Lvl ?? 0) === value.level) return { error: 'errors.levelAlreadyLinked' };
         }
         if (style.GetType() !== 'numbering') oldBinding = readOldBinding();
-        if (value.attachToStyle !== false && style.GetType() !== 'numbering' && (!bindingWritable(found.numbering.Num, value.level) || oldBinding && !bindingWritable(oldBinding.number, oldBinding.level))) return { error: 'Vínculo recíproco nativo indisponível.' };
+        if (value.attachToStyle !== false && style.GetType() !== 'numbering' && (!bindingWritable(found.numbering.Num, value.level) || oldBinding && !bindingWritable(oldBinding.number, oldBinding.level))) return { error: 'errors.nativeReciprocalLink' };
         numberingEdit = { ...found, value, levels: definition.lvl, preparedLevels: prepareLevelChanges(found.numbering, value), bindingPlan: prepareLevelBindings(found.numbering, value) };
         continue;
       }
@@ -1074,42 +1074,42 @@ function writeStyle(api, scope, apply) {
       if (key === 'lineRule' || key === 'lineValue') continue;
       if (key === 'color' && (value === null || value === 'auto')) continue;
       if (key === 'color' || key === 'fill') {
-        if (!/^#[a-f0-9]{6}$/i.test(value)) return { error: 'Cor inválida.' };
+        if (!/^#[a-f0-9]{6}$/i.test(value)) return { error: 'errors.invalidColor' };
         continue;
       }
       if (key === 'tabs') {
-        if (!Array.isArray(value) || value.length > 64 || value.some(tab => !Number.isFinite(tab.pos) || tab.pos < 0 || tab.pos > 31680 || !['left', 'center', 'right'].includes(tab.val))) return { error: 'Tabulação inválida.' };
+        if (!Array.isArray(value) || value.length > 64 || value.some(tab => !Number.isFinite(tab.pos) || tab.pos < 0 || tab.pos > 31680 || !['left', 'center', 'right'].includes(tab.val))) return { error: 'errors.invalidTab' };
         const existing = JSON.parse(definition).pPr?.tabs || [];
-        if (existing.some(tab => !['left', 'center', 'right'].includes(tab.val) || tab.leader && tab.leader !== 'none')) return { error: 'As tabulações especiais foram preservadas; edição indisponível.' };
+        if (existing.some(tab => !['left', 'center', 'right'].includes(tab.val) || tab.leader && tab.leader !== 'none')) return { error: 'errors.specialTabsPreserved' };
         continue;
       }
       if (key === 'borders') {
-        if (!Array.isArray(value) || value.length > 5 || value.some(border => !['top', 'bottom', 'left', 'right', 'between'].includes(border.side) || !['single', 'none'].includes(border.type) || !Number.isFinite(border.size) || border.size < 0 || border.size > 48 || !Number.isFinite(border.space) || border.space < 0 || border.space > 31 || !/^#[a-f0-9]{6}$/i.test(border.color))) return { error: 'Borda inválida.' };
+        if (!Array.isArray(value) || value.length > 5 || value.some(border => !['top', 'bottom', 'left', 'right', 'between'].includes(border.side) || !['single', 'none'].includes(border.type) || !Number.isFinite(border.size) || border.size < 0 || border.size > 48 || !Number.isFinite(border.space) || border.space < 0 || border.space > 31 || !/^#[a-f0-9]{6}$/i.test(border.color))) return { error: 'errors.invalidBorder' };
         continue;
       }
       const rule = setters[key];
       if (value === null && rule?.[0] === 'text') {
         if (nativeResets[key]) {
           const native = style.GetTextPr().TextPr;
-          if (typeof native?.Apply !== 'function' || typeof native?.Copy !== 'function') return { error: 'A candidata não oferece a capacidade nativa para herdar esta propriedade.' };
+          if (typeof native?.Apply !== 'function' || typeof native?.Copy !== 'function') return { error: 'errors.nativeInheritanceUnsupported' };
         }
         continue;
       }
-      if (!rule || rule[2] === 'number' && (!Number.isFinite(value) || value < rule[3] || value > rule[4]) || rule[2] === 'boolean' && typeof value !== 'boolean' || rule[2] === 'string' && (typeof value !== 'string' || !value.trim() || value.length > 128) || rule[2] === 'alignment' && !['left', 'right', 'center', 'both'].includes(value)) return { error: 'Propriedade de estilo inválida: ' + key };
-      if (rule[2] === 'vertical' && !['baseline', 'superscript', 'subscript'].includes(value) || rule[2] === 'language' && !['pt-BR', 'pt-PT', 'en-US', 'en-GB', 'es-ES', 'fr-FR', 'de-DE', 'ja-JP', 'zh-CN', 'ar-SA', 'he-IL'].includes(value) || rule[2] === 'highlight' && !['none', 'yellow', 'green', 'cyan', 'magenta', 'red', 'blue', 'darkBlue', 'darkCyan', 'darkGreen', 'darkMagenta', 'darkRed', 'darkYellow', 'darkGray', 'lightGray', 'white', 'black'].includes(value)) return { error: 'Propriedade de estilo inválida: ' + key };
-      if (['run', 'character'].includes(style.GetType()) && rule[0] === 'paragraph') return { error: 'Este é um estilo de caractere.' };
+      if (!rule || rule[2] === 'number' && (!Number.isFinite(value) || value < rule[3] || value > rule[4]) || rule[2] === 'boolean' && typeof value !== 'boolean' || rule[2] === 'string' && (typeof value !== 'string' || !value.trim() || value.length > 128) || rule[2] === 'alignment' && !['left', 'right', 'center', 'both'].includes(value)) return { error: 'errors.invalidStyleProperty', errorValues: [key] };
+      if (rule[2] === 'vertical' && !['baseline', 'superscript', 'subscript'].includes(value) || rule[2] === 'language' && !['pt-BR', 'pt-PT', 'en-US', 'en-GB', 'es-ES', 'fr-FR', 'de-DE', 'ja-JP', 'zh-CN', 'ar-SA', 'he-IL'].includes(value) || rule[2] === 'highlight' && !['none', 'yellow', 'green', 'cyan', 'magenta', 'red', 'blue', 'darkBlue', 'darkCyan', 'darkGreen', 'darkMagenta', 'darkRed', 'darkYellow', 'darkGray', 'lightGray', 'white', 'black'].includes(value)) return { error: 'errors.invalidStyleProperty', errorValues: [key] };
+      if (['run', 'character'].includes(style.GetType()) && rule[0] === 'paragraph') return { error: 'errors.characterStyle' };
     }
     if ('lineValue' in changes || 'lineRule' in changes) {
-      if (!['auto', 'exact', 'atLeast'].includes(changes.lineRule) || !Number.isFinite(changes.lineValue) || changes.lineValue <= 0 || changes.lineValue > 31680) return { error: 'Entrelinha inválida.' };
+      if (!['auto', 'exact', 'atLeast'].includes(changes.lineRule) || !Number.isFinite(changes.lineValue) || changes.lineValue <= 0 || changes.lineValue > 31680) return { error: 'errors.invalidLineSpacing' };
     }
-    if (['run', 'character'].includes(style.GetType()) && Object.keys(changes).some(key => ['lineValue', 'lineRule', 'fill', 'tabs', 'borders'].includes(key))) return { error: 'Este é um estilo de caractere.' };
+    if (['run', 'character'].includes(style.GetType()) && Object.keys(changes).some(key => ['lineValue', 'lineRule', 'fill', 'tabs', 'borders'].includes(key))) return { error: 'errors.characterStyle' };
     if (api && !preview && !apply) return { validated: true }; // UI preflight: validation only, no native action.
     if (!preview && !creation && Object.keys(changes).length === 1 && 'noIndentAfter' in changes) {
-      if (style.SetNoIndentAfter(changes.noIndentAfter) !== true) return { error: 'O editor recusou a regra de recuo.' };
+      if (style.SetNoIndentAfter(changes.noIndentAfter) !== true) return { error: 'errors.indentRuleRejected' };
       return { saved: true, name: commandScope.styleName };
     }
     if (!preview && !creation && Object.keys(changes).length === 1 && 'noSpacingAfter' in changes) {
-      if (style.SetNoSpacingAfter(changes.noSpacingAfter) !== true) return { error: 'O editor recusou a regra de espaçamento.' };
+      if (style.SetNoSpacingAfter(changes.noSpacingAfter) !== true) return { error: 'errors.spacingRuleRejected' };
       return { saved: true, name: commandScope.styleName };
     }
     const text = style.GetTextPr();
@@ -1125,10 +1125,10 @@ function writeStyle(api, scope, apply) {
       if (creation) style = document.CreateStyle(creation.name.trim(), types[creation.type]);
       // Builder omits the native UI's custom flag; set it in this same action for OOXML persistence.
       if (creation) style.Style.SetCustom?.(true);
-      if (renamed && style.SetName(renamed) !== true) return { error: 'O editor recusou a renomeação do estilo.' };
+      if (renamed && style.SetName(renamed) !== true) return { error: 'errors.renameRejected' };
       if (organizationRename) document.GetCustomProperties().Add('Scopel.StylePanel.Organization', organizationRename);
-      if ('noIndentAfter' in changes && style.SetNoIndentAfter(changes.noIndentAfter) !== true) return { error: 'O editor recusou a regra de recuo.' };
-      if ('noSpacingAfter' in changes && style.SetNoSpacingAfter(changes.noSpacingAfter) !== true) return { error: 'O editor recusou a regra de espaçamento.' };
+      if ('noIndentAfter' in changes && style.SetNoIndentAfter(changes.noIndentAfter) !== true) return { error: 'errors.indentRuleRejected' };
+      if ('noSpacingAfter' in changes && style.SetNoSpacingAfter(changes.noSpacingAfter) !== true) return { error: 'errors.spacingRuleRejected' };
     }
     const color = value => value === 'auto' ? builder.Color('auto') : builder.Color(...value.slice(1).match(/.{2}/g).map(part => parseInt(part, 16)));
     for (const key of Object.keys(changes)) {
@@ -1157,7 +1157,7 @@ function writeStyle(api, scope, apply) {
       numbering: numberingEdit, oldBinding, styleMeta: metadataEdits, table:tableEdit, creation: Boolean(creation) };
     const tableRefresh = [];
     if (!creation && style.GetType() === 'table' && Object.keys(changes).some(key => !['name', 'styleMeta'].includes(key))) {
-      if (typeof document.GetAllTables !== 'function' || typeof document.GetAllStyles !== 'function') throw Error('A atualização nativa das tabelas não está disponível.');
+      if (typeof document.GetAllTables !== 'function' || typeof document.GetAllStyles !== 'function') throw Error('errors.nativeTableRefresh');
       const catalog = new Map(document.GetAllStyles().filter(item => item.GetType() === 'table').map(item => [item.Style.Get_Id(), item]));
       const preferred = draftEffectiveProperties(tableEdit).TablePr;
       const widthPatch = changes.tableChanges?.wholeTable;
@@ -1168,10 +1168,10 @@ function writeStyle(api, scope, apply) {
         while (id && !visited.has(id)) {
           if (id === styleId) {
             const ownStyle = catalog.get(ownId);
-            if (!ownStyle || typeof table.SetStyle !== 'function') throw Error('A tabela não permite atualizar seu estilo.');
+            if (!ownStyle || typeof table.SetStyle !== 'function') throw Error('errors.tableStyleUpdateDenied');
             const inheritWidth = fitToPage && !widthOverride;
             const inheritLayout = inheritWidth && (layoutOverride ?? preferred.TableLayout) === 1 && table.Table.Pr?.TableLayout !== undefined && table.Table.Pr.TableLayout !== 1;
-            if (inheritWidth && typeof table.Table.Set_TableW !== 'function' || inheritLayout && typeof table.Table.SetTableLayout !== 'function') throw Error('A tabela não permite restaurar a largura herdada.');
+            if (inheritWidth && typeof table.Table.Set_TableW !== 'function' || inheritLayout && typeof table.Table.SetTableLayout !== 'function') throw Error('errors.tableWidthRestoreDenied');
             tableRefresh.push({ table, style: ownStyle, inheritWidth, inheritLayout });
             break;
           }
@@ -1200,7 +1200,7 @@ function writeStyle(api, scope, apply) {
     }
     if (creation?.type === 'numbering' && !numberingEdit) {
       const numbering = document.CreateNumbering('numbered');
-      if (!paragraph.SetNumPr(numbering) || !paragraph.ParaPr?.NumPr) throw Error('O editor recusou o vínculo nativo de numeração.');
+      if (!paragraph.SetNumPr(numbering) || !paragraph.ParaPr?.NumPr) throw Error('errors.numberingLinkRejected');
       paragraph.ParaPr.NumPr.Lvl = 0;
       style.SetParaPr(paragraph);
       numbering.Num.GetAbstractNum().SetStyleLink(style.Style.Get_Id());
@@ -1214,7 +1214,7 @@ function writeStyle(api, scope, apply) {
       } else {
       const { value, levels } = numberingEdit;
       const numbering = numberingEdit.numbering || document.CreateNumbering(value.create);
-      if (!numbering) throw Error('O editor não criou a lista.');
+      if (!numbering) throw Error('errors.listNotCreated');
       if (value.nativeLevels) {
         const NativeLevel = typeof AscWord !== 'undefined' ? AscWord.CNumberingLvl : window.parent.AscWord.CNumberingLvl;
         // Preset JSON initializes new lists only. Imported lists use explicit
@@ -1251,7 +1251,7 @@ function writeStyle(api, scope, apply) {
         const previous = levels[index] || {};
         const level = numbering.GetLevel(index);
         const formatChanged = !previous.numFmt || next.listFormat !== previous.numFmt.val || next.listText !== previous.lvlText || next.alignment !== (previous.lvlJc || 'left');
-        if (formatChanged && level.SetCustomType(next.listFormat, next.listText, next.alignment) !== true) throw Error('O editor recusou o formato.');
+        if (formatChanged && level.SetCustomType(next.listFormat, next.listText, next.alignment) !== true) throw Error('errors.formatRejected');
         if (next.listStart !== (previous.start ?? 1)) level.SetStart(next.listStart);
         if (next.separator !== (previous.suff === 'none' ? 'nothing' : previous.suff || 'tab')) level.SetSuff(next.separator === 'nothing' ? 'none' : next.separator);
         if (!levels.length || next.restart !== (previous.restart === 0 || index === 0 ? 'never' : 'parent')) level.SetRestart(next.restart !== 'never');
@@ -1270,7 +1270,7 @@ function writeStyle(api, scope, apply) {
       if (value.attachToStyle === false) {
         if (!numberingEdit.bindingPlan?.styleChanges.has(styleId) && Object.keys(changes).some(key => ['lineValue', 'fill', 'tabs', 'tabChanges', 'borders', 'borderChanges', 'paragraphNative', 'paragraphShading'].includes(key) || setters[key]?.[0] === 'paragraph')) style.SetParaPr(paragraph);
       } else if (style.GetType() === 'numbering') {
-        if (!paragraph.SetNumPr(numbering) || !paragraph.ParaPr?.NumPr) throw Error('O editor recusou o vínculo.');
+        if (!paragraph.SetNumPr(numbering) || !paragraph.ParaPr?.NumPr) throw Error('errors.linkRejected');
         paragraph.ParaPr.NumPr.Lvl = value.level;
         style.SetParaPr(paragraph);
         numbering.Num.GetAbstractNum().SetStyleLink(style.Style.Get_Id());
@@ -1280,7 +1280,7 @@ function writeStyle(api, scope, apply) {
         // preserving unrelated owners and each level's actual override scope.
         if (oldBinding && (oldBinding.number.GetId() !== numbering.Num.GetId() || oldBinding.level !== value.level)) writeBinding(oldBinding.number, oldBinding.level, undefined);
         writeBinding(numbering.Num, value.level, style.Style?.Get_Id() ?? styleId);
-        if (!paragraph.SetNumPr(numbering) || !paragraph.ParaPr?.NumPr) throw Error('O editor recusou o vínculo.');
+        if (!paragraph.SetNumPr(numbering) || !paragraph.ParaPr?.NumPr) throw Error('errors.linkRejected');
         paragraph.ParaPr.NumPr.Lvl = value.level;
         style.SetParaPr(paragraph);
       }
@@ -1293,7 +1293,7 @@ function writeStyle(api, scope, apply) {
         for (const entry of bindingPlan.entries) writeBinding(numbering.Num, entry.index, entry.styleId ?? undefined);
         for (const [id, edit] of bindingPlan.styleChanges) {
           const properties = !creation && id === styleId ? paragraph : edit.paragraph;
-          if (!properties.SetNumPr(edit.index === null ? null : numbering)) throw Error('O editor recusou o vínculo do estilo do nível.');
+          if (!properties.SetNumPr(edit.index === null ? null : numbering)) throw Error('errors.levelStyleLinkRejected');
           if (edit.index !== null) properties.ParaPr.NumPr.Lvl = edit.index;
           edit.style.SetParaPr(properties);
         }
@@ -1312,7 +1312,7 @@ function writeStyle(api, scope, apply) {
       entry.table.SetStyle(entry.style);
     }
     return creation ? { created: true, saved: true, name: creation.name.trim(), id: JSON.parse(style.ToJSON()).styleId, type: creation.type } : { saved: true, name: renamed || commandScope.styleName };
-  } catch (error) { return { error: 'Não foi possível atualizar o estilo: ' + error.message }; }
+  } catch (error) { return { error: 'errors.updateStyle', errorValues: [error.message] }; }
 }
 
 // The alias serializes the same self-contained command, with one validation path.
@@ -1335,7 +1335,7 @@ function readNumbering(api, scope) {
       return JSON.stringify({ lists: numbering ? [{ id: options.id, definition: numbering.ToJSON() }] : [] });
     }
     const style = options.newStyle ? undefined : document.GetStyle(options.styleName);
-    if (!style && !options.newStyle) return { error: 'O estilo não está mais disponível.' };
+    if (!style && !options.newStyle) return { error: 'errors.styleUnavailable' };
     const paragraph = style?.GetParaPr();
     const own = paragraph?.ParaPr?.NumPr;
     let current = paragraph?.GetNumPr(), inheritedFrom;
@@ -1393,7 +1393,7 @@ function readNumbering(api, scope) {
       const number = data.num[id];
       const levels = data.abstractNum[number.abstractNumId].lvl;
       const editable = !number.lvlOverride?.length && levels.length === 9 && levels.every(level => (level.restart == null || [-1, 0].includes(level.restart)) && typeof level.lvlText === 'string' && ['none', 'decimalZero', 'decimal', 'lowerLetter', 'upperLetter', 'lowerRoman', 'upperRoman', 'bullet'].includes(level.numFmt.val));
-      lists.push({ id, name: (bindings.filter(binding => binding.id === id).map(binding => binding.name).join(', ') || 'Lista ' + (lists.length + 1)), bindings: bindings.filter(binding => binding.id === id), editable, definition, levels: levels.map((level, index) => ({
+      lists.push({ id, name: bindings.filter(binding => binding.id === id).map(binding => binding.name).join(', '), bindings: bindings.filter(binding => binding.id === id), editable, definition, levels: levels.map((level, index) => ({
         markerSize: level.rPr?.sz ?? null, markerBold: level.rPr?.b ?? null, markerItalic: level.rPr?.i ?? null, markerColor: level.rPr?.color && [level.rPr.color.r, level.rPr.color.g, level.rPr.color.b].every(Number.isFinite) ? '#' + [level.rPr.color.r, level.rPr.color.g, level.rPr.color.b].map(part => part.toString(16).padStart(2, '0')).join('') : null,
         listFormat: level.numFmt.val, listText: level.lvlText, listStart: level.start ?? 1,
         formatEditable: Object.keys(level.rPr || {}).every(key => ['type', 'bFromDocument', 'rFonts', 'sz', 'b', 'i', 'color'].includes(key)) && (!level.rPr?.rFonts || Object.keys(level.rPr.rFonts).every(key => ['ascii', 'hAnsi', 'eastAsia', 'cs'].includes(key)) && ['ascii', 'hAnsi', 'eastAsia', 'cs'].every(key => typeof level.rPr.rFonts[key] === 'string' && level.rPr.rFonts[key] === level.rPr.rFonts.ascii)) && (!level.rPr?.color || level.rPr.color.auto === false && [level.rPr.color.r, level.rPr.color.g, level.rPr.color.b].every(Number.isFinite)),
@@ -1405,17 +1405,17 @@ function readNumbering(api, scope) {
       id: listDefinition(current).id, level: Number.isInteger(current.GetLevelIndex()) ? current.GetLevelIndex() : 0,
       ...(inheritedFrom ? { inheritedFrom } : {}),
     } : null });
-  } catch (error) { return { error: 'Não foi possível ler as listas: ' + error.message }; }
+  } catch (error) { return { error: 'errors.readLists', errorValues: [error.message] }; }
 }
 
 // Read-only, same-origin DTO for one owner. Never enters a BuilderScript action.
 function readNumberingLevel(api, scope) {
   try {
     const builder = api || Api, options = scope || Asc.scope, document = builder.GetDocument();
-    if (!Number.isInteger(options.index) || options.index < 0 || options.index > 8) return { error: 'Nível inválido.' };
+    if (!Number.isInteger(options.index) || options.index < 0 || options.index > 8) return { error: 'errors.invalidLevel' };
     const NativeLevel = typeof AscWord !== 'undefined' ? AscWord.CNumberingLvl : window.parent.AscWord.CNumberingLvl;
     const number = options.id === '__new__' ? null : document.Document?.GetNumbering?.().GetNum(options.id);
-    if (!number && !(options.id === '__new__' && options.nativeLevels?.length === 9)) return { error: 'A lista não está mais disponível.' };
+    if (!number && !(options.id === '__new__' && options.nativeLevels?.length === 9)) return { error: 'errors.listUnavailable' };
     const level = number ? number.GetLvl(options.index) : NativeLevel.FromJson(options.nativeLevels[options.index]);
     const reader = nativePropertyReader(builder), definition = level.ToJson();
     const styles = document.GetAllStyles().filter(style => style.GetType() === 'paragraph');
@@ -1450,5 +1450,5 @@ function readNumberingLevel(api, scope) {
       startOverride: number?.GetStartOverride(options.index) ?? -1, fullOverride: Boolean(number?.LvlOverride?.[options.index]?.GetLvl()), boundStyleId: level.PStyle,
       nativeText: text, nativeParagraph: paragraph, nativeTabs: { own: reader.tabs(level.ParaPr.Tabs), values: reader.tabs(effectivePara.Tabs, tabOrigins) || [], inherited: reader.tabs(inheritedPara.Tabs) || [], defaults: reader.tabs(inheritedPara.Tabs) || [], types: nativeAsc.c_oAscTabType, leaders: nativeAsc.c_oAscTabLeader },
       themeColors: reader.themeColors, formats, styles: styles.map(style => ({ id: identity(style), name: style.GetName(), reference: style.GetParaPr().ParaPr.NumPr })) });
-  } catch (error) { return { error: 'Não foi possível ler o nível: ' + error.message }; }
+  } catch (error) { return { error: 'errors.readLevel', errorValues: [error.message] }; }
 }

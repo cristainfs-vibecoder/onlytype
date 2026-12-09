@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 const same = (first, second) => Math.abs(first - second) < .001;
 const at = (rows, position) => rows?.find(row => same(row.position, position));
 
@@ -55,9 +56,9 @@ import { pointToMM } from './paragraph-properties.js';
 export function prepareTabForm(snapshot, changes = [], form) {
   if (!form.pending) return null;
   const editor = form.editor;
-  if (!snapshot || !Number.isFinite(editor.position) || editor.position < 0 || editor.position > 1584) throw Error('Informe uma posição entre 0 e 1584 pt.');
+  if (!snapshot || !Number.isFinite(editor.position) || editor.position < 0 || editor.position > 1584) throw Error(t('errors.tabPosition'));
   const state = tabState(snapshot, changes), position = editor.position * pointToMM;
   const previous = state.values.find(row => row.position === form.position);
-  if (state.values.some(row => same(row.position, position) && row !== previous)) throw Error('Já existe uma parada nessa posição.');
+  if (state.values.some(row => same(row.position, position) && row !== previous)) throw Error(t('errors.tabExists'));
   return editTabChanges(snapshot, changes, previous, { position, alignment: snapshot.types[editor.alignment], leader: snapshot.leaders[editor.leader] });
 }

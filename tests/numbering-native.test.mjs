@@ -1,7 +1,8 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { runInNewContext } from 'node:vm';
+import { runInNewContext } from './style-i18n-fixture.mjs';
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 const levels = () => Array.from({length:9},(_,i)=>({listFormat:'decimal',listText:Array.from({length:i+1},(_,n)=>'%'+(n+1)).join('.')+'.',listStart:1,listLeft:18*(i+1),listHanging:18,restart:i?'parent':'never',separator:'tab',alignment:'left',markerFont:'inherit',markerSize:null,markerBold:null,markerItalic:null,markerColor:null}));
 function fixture(changes) {
@@ -48,7 +49,7 @@ function existingCase(rawFonts, stale = false) {
 }
 test('format edit preserves noncanonical imported font slots and hints by rejecting before mutation',()=>{
  for(const fonts of [{hAnsi:'Imported Font'},{ascii:'Arial',hAnsi:'Arial',eastAsia:'Arial',cs:'Arial',hint:'eastAsia'}]){
-  const f=existingCase(fonts);assert.match(f.run().error,/tipografia/);assert.deepEqual(f.calls,[]);
+  const f=existingCase(fonts);assert.match(translateError(f.run()),/tipografia/);assert.deepEqual(f.calls,[]);
  }
 });
 test('reusing an obsolete pStyle leaves its owner current native binding untouched',()=>{

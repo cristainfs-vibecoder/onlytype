@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 // A new list is only a form draft. The document allocates its native ID on Apply.
 export function defaultListLevels(kind = 'numbered') {
   return Array.from({ length: 9 }, (_, index) => ({
@@ -24,7 +25,7 @@ export function parseNumberingText(display) {
 }
 
 export function insertNumberingToken(display, start, end, level) {
-  if (!Number.isInteger(level) || level < 1 || level > 9) throw RangeError('Nível inválido.');
+  if (!Number.isInteger(level) || level < 1 || level > 9) throw RangeError(t('errors.invalidLevel'));
   const token = '⟨' + level + '⟩';
   const next = display.slice(0, start) + token + display.slice(end);
   return { display: next, native: parseNumberingText(next), cursor: start + token.length };

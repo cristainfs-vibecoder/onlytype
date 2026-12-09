@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 // Desktop Editors has no local bridge: read GSUB/GPOS FeatureList tags from the font bytes the editor already resolves.
 const tag = (data, at) => String.fromCharCode(data[at], data[at + 1], data[at + 2], data[at + 3]);
 
@@ -7,10 +8,10 @@ const cache = new Map();
 function fontFace(fonts, family, bold, italic) {
   const resolved = fonts?.g_fontApplication?.GetFontInfoName?.(family) || family;
   const info = fonts?.g_font_infos?.[fonts.g_map_font_index?.[resolved]];
-  if (!info) throw Error('A família de fonte não está instalada.');
+  if (!info) throw Error(t('errors.fontNotInstalled'));
   const { index, faceIndex } = info.GetNeedInfo((bold ? 1 : 0) | (italic ? 2 : 0));
   const file = fonts.g_font_files[index];
-  if (!file) throw Error('O arquivo desta fonte não está disponível.');
+  if (!file) throw Error(t('errors.fontFileUnavailable'));
   return { file, face: faceIndex || 0 };
 }
 
@@ -24,7 +25,7 @@ function loadedBytes(editor, file) {
 function readBytes(editor, file) {
   editor.AscDesktopEditor.LoadFontBase64(file.Id);
   try {
-    if (typeof editor[file.Id] !== 'string') throw Error('O arquivo desta fonte não pôde ser lido.');
+    if (typeof editor[file.Id] !== 'string') throw Error(t('errors.fontFileUnreadable'));
     return editor.AscFonts.CreateFontData4(editor[file.Id]).data;
   } finally { delete editor[file.Id]; }
 }
@@ -79,7 +80,7 @@ export function desktopFontFeatures(editor, family, bold, italic) {
     if (!features) {
       const data = readBytes(editor, file);
       try { features = parseFontFeatures(data, face); }
-      catch { throw Error('Não foi possível ler as tabelas OpenType desta fonte.'); }
+      catch { throw Error(t('errors.openTypeUnreadable')); }
     }
     cache.set(key, features);
   }

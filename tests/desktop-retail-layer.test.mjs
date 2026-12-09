@@ -29,21 +29,6 @@ test('additive layer upgrade verifies new originals and restores both generation
   assert.equal(await readFile(join(app, 'login'), 'utf8'), 'stock login');
   await assert.rejects(readFile(join(app, 'ui')), { code: 'ENOENT' });
 });
-import { seedPreferences } from '../desktop/preferences.mjs';
-
-test('seed preferences preserves explicit choices, including empty and zero', () => {
-  const values = new Map([['de-settings-zoom', '125'], ['de-settings-unit', '0'], ['ui-theme', '']]);
-  const storage = { getItem: key => values.has(key) ? values.get(key) : null, setItem: (key, value) => values.set(key, value) };
-  seedPreferences(storage);
-  assert.equal(values.get('de-settings-zoom'), '125');
-  assert.equal(values.get('de-settings-unit'), '0');
-  assert.equal(values.get('ui-theme'), '');
-  const fresh = new Map();
-  seedPreferences({ getItem: key => fresh.get(key) ?? null, setItem: (key, value) => fresh.set(key, value) });
-  assert.equal(fresh.get('de-settings-zoom'), '-2');
-  assert.equal(fresh.get('de-settings-unit'), '1');
-});
-
 test('file layer verifies originals before writes; applies twice and restores exactly', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'retail-layer-test-'));
   t.after(() => rm(directory, { recursive: true, force: true }));

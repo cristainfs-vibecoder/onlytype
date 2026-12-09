@@ -47,7 +47,7 @@ export const operations = Object.fromEntries(definitions.map(([type, mode, requi
   } },
 }]));
 export function validateSchema(value, schema, path = 'pedido') {
-  const invalid = () => { throw Object.assign(new Error(`Valor inválido em ${path}.`), { code: 'INVALID_ARGUMENT', status: 400 }); };
+  const invalid = () => { throw Object.assign(new Error(`Invalid value at ${path}.`), { code: 'INVALID_ARGUMENT', status: 400 }); };
   if (schema.anyOf) {
     if (!schema.anyOf.some(item => { try { validateSchema(value,item,path); return true; } catch { return false; } })) invalid();
     return;
@@ -73,19 +73,19 @@ export function validateSchema(value, schema, path = 'pedido') {
 }
 export function validateRequest(value, mode) {
   const entry = value && Object.hasOwn(operations,value.type) ? operations[value.type] : undefined;
-  if (!entry || mode && entry.mode !== mode) throw Object.assign(new Error('Operação não suportada.'), { code: 'UNSUPPORTED_OPERATION', status: 400 });
+  if (!entry || mode && entry.mode !== mode) throw Object.assign(new Error('Unsupported operation.'), { code: 'UNSUPPORTED_OPERATION', status: 400 });
   validateSchema(value,entry.schema);
-  if (value.start !== undefined && value.end !== undefined && value.end < value.start) throw Object.assign(new Error('Intervalo inválido.'), { code: 'INVALID_RANGE', status: 400 });
-  if(value.type==='style.apply'&&(value.start===undefined)!==(value.end===undefined))throw Object.assign(new Error('Informe início e fim do intervalo.'),{code:'INVALID_RANGE',status:400});
+  if (value.start !== undefined && value.end !== undefined && value.end < value.start) throw Object.assign(new Error('Invalid range.'), { code: 'INVALID_RANGE', status: 400 });
+  if(value.type==='style.apply'&&(value.start===undefined)!==(value.end===undefined))throw Object.assign(new Error('Provide the range start and end.'),{code:'INVALID_RANGE',status:400});
   if (value.type.startsWith('link.')) {
-    if(value.screenTip!==undefined&&unpairedSurrogate.test(value.screenTip))throw Object.assign(Error('Texto da dica inválido.'),{code:'INVALID_ARGUMENT',status:400});
-    if (value.start === value.end) throw Object.assign(Error('Informe um intervalo não vazio.'),{code:'INVALID_RANGE',status:400});
+    if(value.screenTip!==undefined&&unpairedSurrogate.test(value.screenTip))throw Object.assign(Error('Invalid screen tip text.'),{code:'INVALID_ARGUMENT',status:400});
+    if (value.start === value.end) throw Object.assign(Error('Provide a nonempty range.'),{code:'INVALID_RANGE',status:400});
     if (value.url !== undefined) {
       try {
         if (unpairedSurrogate.test(value.url)) throw Error();
         new URL(value.url);
       }
-      catch { throw Object.assign(Error('URL HTTP ou HTTPS inválida.'),{code:'INVALID_ARGUMENT',status:400}); }
+      catch { throw Object.assign(Error('Invalid HTTP or HTTPS URL.'),{code:'INVALID_ARGUMENT',status:400}); }
     }
   }
   return value;
@@ -96,7 +96,7 @@ export function validateReceipt(value) {
     execution:{enum:['applied','partial','rejected','unknown']},save:{enum:['saved','failed']},
     targetVersion:integer,result:object,error:{type:'object',additionalProperties:false,required:['code','message'],properties:{code:{type:'string',maxLength:80},message:{type:'string',maxLength:1000}}},
   }});
-  if(!Object.hasOwn(value,'result')&&!value.error&&!value.execution&&!value.save)throw Object.assign(Error('Resposta vazia.'),{code:'INVALID_ARGUMENT',status:400});
+  if(!Object.hasOwn(value,'result')&&!value.error&&!value.execution&&!value.save)throw Object.assign(Error('Empty response.'),{code:'INVALID_ARGUMENT',status:400});
   return value;
 }
 

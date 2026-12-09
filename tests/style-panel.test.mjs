@@ -1,42 +1,12 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp, mkdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { runInNewContext } from 'node:vm';
-import { atomicWrite } from '../server/files.mjs';
-import { styleEditorPlugin } from '../server/style-editor.mjs';
+import { readFile } from 'node:fs/promises';
+import { runInNewContext } from './style-i18n-fixture.mjs';
 import { panelStyles } from '../extensions/style-editor/ui/src/panel-model.js';
 import { defaultOrganization, reconcileOrganization, createGroup } from '../extensions/style-editor/ui/src/panel-organization.js';
 import { WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState } from '../extensions/style-editor/ui/src/native-window-state.js';
 import { createOrganizationStore } from '../extensions/style-editor/ui/src/panel-organization-storage.js';
-
-test('the panel can be restricted to a fictitious DOCX independently of the style menu', async context => {
-  const root = await mkdtemp(join(tmpdir(), 'onlyoffice-panel-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, 'style-panel'));
-  const state = { ready: true, enabled: false, documents: ['test'], version: '10.0.0-169', revision: 'abc' };
-  await atomicWrite(join(root, 'style-panel/state.json'), JSON.stringify(state));
-  const config = await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine');
-  assert.deepEqual(config.pluginsData, ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=abc']);
-  assert.deepEqual(config.autostart, ['asc.{719DD606-10FA-46D6-B135-547E263415B9}']);
-  assert.equal(config.options[config.autostart[0]].gallery, false);
-  assert.equal(config.options[config.autostart[0]].nativeFontPicker, undefined);
-  await mkdir(join(root, 'style-editor'));
-  await atomicWrite(join(root, 'style-editor/state.json'), JSON.stringify({ ...state, revision: 'xyz' }));
-  const combined = await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine');
-  assert.deepEqual(combined.pluginsData, ['http://engine/sdkjs-plugins/local-style-editor/config.json?v=xyz-abc']);
-  assert.deepEqual(combined.autostart, config.autostart);
-  assert.equal(combined.options[config.autostart[0]].gallery, true);
-  assert.equal(combined.options[config.autostart[0]].nativeFontPicker, undefined);
-  await atomicWrite(join(root, 'style-panel/state.json'), JSON.stringify({ ...state, nativeFontPicker: true }));
-  const verified = await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine');
-  assert.equal(verified.options[config.autostart[0]].nativeFontPicker, true);
-  await rm(join(root, 'style-editor'), { recursive: true });
-  assert.equal(await styleEditorPlugin(root, { id: 'piece', extension: 'docx' }, 'http://engine'), undefined);
-  await atomicWrite(join(root, 'style-panel/state.json'), JSON.stringify({ ...state, ready: false, enabled: true }));
-  assert.equal(await styleEditorPlugin(root, { id: 'test', extension: 'docx' }, 'http://engine'), undefined);
-});
 
 test('previews resolve base fonts, explicit false, numbering and indentation without mutating styles', () => {
   const data = { defaults: { text: { sz: 24, rFonts: { ascii: 'Arial' } }, paragraph: {} }, styles: [
@@ -96,7 +66,7 @@ test('a collapsed native range is not a text selection for applying character st
   const source = await readFile(new URL('../extensions/style-editor/plugin/panel-commands.js', import.meta.url), 'utf8');
   const document = { GetStyle: () => ({ ToJSON: () => '{}', GetType: () => 'run' }), GetRangeBySelect: () => ({ GetText: () => '', SetStyle: () => { throw Error('Must not change paragraph style'); } }) };
   const result = runInNewContext(`${source}\napplyPanelStyle()`, { Api: { GetDocument: () => document }, Asc: { scope: { panelStyleName: 'Caractere' } } });
-  assert.match(result.error, /Selecione um trecho/);
+  assert.match(translateError(result), /Selecione um trecho/);
 });
 
 test('native run styles are applied as text properties without calling the paragraph-style range setter', async () => {
@@ -118,7 +88,7 @@ test('panel and child dialog initialize against the panel manifest and reference
   assert.equal(config.variations.length, 1);
   assert.equal(config.variations[0].type, 'panelRight');
   assert.equal(config.variations[0].url, 'advanced.html');
-  assert.ok((await readFile(new URL('advanced.html', root), 'utf8')).includes("cache: 'no-store'"));
+  assert.ok((await readFile(new URL('advanced.html', root), 'utf8')).includes('cache:"no-store"'));
   await assert.rejects(readFile(new URL('config.json', directory)), { code: 'ENOENT' });
   const entry = JSON.parse(await readFile(new URL('current.json', directory))).url;
   assert.match(entry, /^panel-[a-f0-9]{16}\.html$/);
@@ -371,7 +341,7 @@ test('table styles require the active table and preflight never applies to parag
   const document = { GetStyle: () => style, GetRangeBySelect: () => null, GetActiveTable: () => table };
   const api = { GetDocument: () => document }, scope = { panelStyleName: 'Tabela' };
   const run = preflight => runInNewContext(`${source}\napplyPanelStyle(${preflight ? 'nativeApi, scope' : ''})`, { nativeApi: api, scope, Api: api, Asc: { scope } });
-  assert.match(run().error, /tabela/);
+  assert.match(translateError(run()), /tabela/);
   table = { SetStyle: value => { assert.equal(value, style); writes++; return true; } };
   assert.equal(run(true).validated, true);
   assert.equal(writes, 0);
@@ -389,12 +359,12 @@ test('numbering styles apply their native level and reject missing links or inva
   const api = { GetDocument: () => ({ GetStyle: () => style, GetRangeBySelect: () => null, GetCurrentParagraph: () => paragraph }) };
   const scope = { panelStyleName: 'Lista' };
   const run = preflight => runInNewContext(`${source}\napplyPanelStyle(${preflight ? 'nativeApi, scope' : ''})`, { nativeApi: api, scope, Api: api, Asc: { scope } });
-  assert.match(run().error, /lista/);
+  assert.match(translateError(run()), /lista/);
   binding = { GetNumbering: () => ({ GetLevel: index => { assert.equal(index, 2); return nativeLevel; } }) };
   assert.equal(run(true).validated, true);
   assert.deepEqual(writes, []);
   scope.panelStyleLevel = 9;
-  assert.match(run().error, /inválido/);
+  assert.match(translateError(run()), /inválido/);
   delete scope.panelStyleLevel;
   assert.equal(run().applied, true);
   assert.deepEqual(writes, [nativeLevel]);

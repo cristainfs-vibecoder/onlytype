@@ -1,3 +1,4 @@
+import { t, getUILanguage } from './shared/i18n/index.js';
 /* Origem: SuperDoc/prototypes/editor-de-estilos/src/Island.jsx; cópia local para o ONLYOFFICE. */
 import { useInheritanceScope } from './shared/components/InheritanceContext.jsx';
 import { ArrowResetRegular } from '@fluentui/react-icons';
@@ -11,7 +12,7 @@ export function Island({ title, onReset, resetLabel, actions, children, classNam
     {(title || onReset) && <header className="sd-island-head">
       <h3>{title}</h3>
       {actions && <div className="sd-island-actions">{actions}</div>}
-      {onReset && <IconButton label={resetLabel || 'Herdar ' + title.toLocaleLowerCase('pt-BR')} onClick={onReset}><ArrowResetRegular /></IconButton>}
+      {onReset && <IconButton label={resetLabel || t('common.inheritProperty', [title.toLocaleLowerCase(getUILanguage())])} onClick={onReset}><ArrowResetRegular /></IconButton>}
     </header>}
     <div className="accordion-content">{children}</div>
   </section>;

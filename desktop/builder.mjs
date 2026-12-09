@@ -56,7 +56,7 @@ export class BuilderService {
  }
  close(){for(const timer of this.leases.values())clearTimeout(timer);this.leases.clear();this.documents.clear();this.expired.clear();}
  has(id){return this.documents.has(id)||this.expired.has(id);}
- get(id){const doc=this.documents.get(id);if(!doc){if(this.expired.has(id))throw failure('HANDLE_EXPIRED','Documento fechado por inatividade; abra de novo.',410);throw failure('NOT_FOUND','Builder document not found.',404);}this.touch(doc);return doc;}
+ get(id){const doc=this.documents.get(id);if(!doc){if(this.expired.has(id))throw failure('HANDLE_EXPIRED','Document closed after inactivity; open it again.',410);throw failure('NOT_FOUND','Builder document not found.',404);}this.touch(doc);return doc;}
  async helper(...args){return nativeWithHelper(this.config.filesHelper,args);}
  async invoke(input,output,request,epoch,dir,{recalculate=true}={}){
   const packet={request,epoch,deadline:Date.now()+60000};

@@ -252,7 +252,7 @@
 .sd-paragraph-column .sd-property-options { gap: 6px; }
 .sd-paragraph-column .sd-property-options > .icon-button { flex-basis: 28px; width: 28px; }
 .sd-paragraph-column .icon-choice-group { width: 140px; }
-.sd-paragraph-column .icon-choice-group[aria-label="Direção do parágrafo"] { width: 68px; }
+.sd-paragraph-column .icon-choice-group.sd-paragraph-direction { width: 68px; }
 .sd-spacing-row { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .sd-spacing-row > span { flex: 1; }
 .sd-spacing-row > .ui-button { min-width: 64px; padding-inline: 12px; }
@@ -271,8 +271,8 @@
 .sd-tab-columns .sd-row-actions .ui-button { min-width: 0; padding-inline: 10px; }
 .sd-tab-columns .sd-fieldset { display: flex; flex-direction: column; gap: 16px; }
 .sd-tab-columns .icon-choice-group { width: 112px; }
-.sd-tab-columns .icon-choice-group[aria-label="Preenchimento da tabulação"] { width: 192px; }
-.sd-tab-columns .icon-choice-group[aria-label="Preenchimento da tabulação"] svg { width: 20px; height: 20px; }
+.sd-tab-columns .icon-choice-group.sd-tab-leader { width: 192px; }
+.sd-tab-columns .icon-choice-group.sd-tab-leader svg { width: 20px; height: 20px; }
 .sd-removed-tabs { padding-top: 8px; border-top: 1px solid var(--ui-border); }
 .sd-removed-tabs h4 { margin: 0 0 8px; font-size: 12px; }
 .sd-removed-tabs > div, .sd-tab-origin { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
@@ -430,7 +430,7 @@
 .sd-paragraph-column .icon-choice-group { display: flex; gap: 4px; border: 0; background: none; }
 .sd-paragraph-column .icon-choice-group button { flex: 0 0 32px; width: 32px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-control); }
 .sd-paragraph-column .icon-choice-group button[aria-pressed=true] { color: var(--ui-text); background: var(--ui-accent-soft); box-shadow: inset 0 0 0 1px var(--ui-accent); }
-.sd-paragraph-column .icon-choice-group[aria-label="Direção do parágrafo"] button[aria-pressed=true] { color: #fff; background: var(--ui-accent); }
+.sd-paragraph-column .icon-choice-group.sd-paragraph-direction button[aria-pressed=true] { color: #fff; background: var(--ui-accent); }
 .sd-paragraph-column .sd-property-options { gap: 8px; }
 .sd-paragraph-column .sd-spacing-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 96px; gap: 8px; width: 100%; min-height: 34px; }
 .sd-paragraph-column .sd-spacing-row>.ui-button { min-width: 0; width: 72px; }
@@ -471,7 +471,7 @@
 .sd-tab-columns .property-row-label { font-size: 12px; }
 .sd-tab-columns .numeric-stepper { width: 96px; --inspector-stepper-width: 96px; }
 .sd-tab-columns .icon-choice-group { width: 104px; display: flex; gap: 4px; border: 0; background: none; }
-.sd-tab-columns .icon-choice-group[aria-label="Preenchimento da tabulação"] { width: 176px; flex-wrap: nowrap; }
+.sd-tab-columns .icon-choice-group.sd-tab-leader { width: 176px; flex-wrap: nowrap; }
 .sd-tab-columns .icon-choice-group button { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-control); }
 .sd-tab-columns .icon-choice-group button[aria-pressed=true] { color: var(--ui-text); background: var(--ui-accent-soft); }
 .sd-tab-edit-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
@@ -486,8 +486,8 @@
 .sd-tab-leader-glyph.leader-Dot, .sd-tab-leader-glyph.leader-MiddleDot { mask-size: 12.3px auto; }
 .sd-tab-leader-glyph.leader-Dot { mask-position: center 75%; }
 .sd-tab-leader-glyph.leader-Underscore { mask-position: center 78.13%; }
-.sd-tab-columns [aria-label="Preenchimento da tabulação"] button[aria-pressed=true] { color: #fff; background: var(--ui-accent); }
-.sd-tab-columns [aria-label="Preenchimento da tabulação"] button[aria-pressed=true]::after { content: ''; left: 6px; right: 6px; bottom: 2px; height: 2px; background: #fff; }
+.sd-tab-columns .sd-tab-leader button[aria-pressed=true] { color: #fff; background: var(--ui-accent); }
+.sd-tab-columns .sd-tab-leader button[aria-pressed=true]::after { content: ''; left: 6px; right: 6px; bottom: 2px; height: 2px; background: #fff; }
 
 .sd-actions.document-dialog-actions { gap: 0; }
 .sd-footer-leading { width: 212px; flex: 0 0 212px; margin-right: 24px; }
@@ -786,7 +786,7 @@
 .sd-tab-columns>.sd-island:last-child>.accordion-content { padding-top: 0; }
 .sd-tab-columns .sd-remove-tab { margin-top: 0; }
 .sd-paragraph-direction-glyph { display: block; width: 16px; height: 16px; background: currentColor; mask-size: contain; mask-position: center; mask-repeat: no-repeat; }
-.sd-paragraph-column [aria-label="Direção do parágrafo"] button[aria-pressed=true]::after { content: ''; left: 6px; right: 6px; bottom: 2px; height: 2px; background: #fff; }
+.sd-paragraph-column .sd-paragraph-direction button[aria-pressed=true]::after { content: ''; left: 6px; right: 6px; bottom: 2px; height: 2px; background: #fff; }
 .sd-tab-stop>span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sd-general-groups .sd-island-head { height: 40px; min-height: 40px; }
 

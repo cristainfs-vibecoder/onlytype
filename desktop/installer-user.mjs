@@ -9,11 +9,9 @@ import { userNoLinks, userDirectory, userFile, userSecret } from './user-files.m
 import { atomicWrite } from '../server/files.mjs';
 const run=promisify(execFile);
 export async function userInstall({action,home,uid}, { preferences = async plist => {
- for(const key of ['SUEnableAutomaticChecks','SUAutomaticallyUpdate'])await run('/usr/bin/defaults',['write',plist,key,'-bool','false']);
- // Seed the interface language and theme only when the user has not chosen them.
- for(const [key,value] of [['asc_user_ui_lang','pt-BR'],['asc_user_ui_theme','theme-dark']]){
+ for(const key of ['SUEnableAutomaticChecks','SUAutomaticallyUpdate']){
   const chosen=await run('/usr/bin/defaults',['read',plist,key]).then(()=>true,error=>{if(error.code!==1)throw error;return false;});
-  if(!chosen)await run('/usr/bin/defaults',['write',plist,key,'-string',value]);
+  if(!chosen)await run('/usr/bin/defaults',['write',plist,key,'-bool','false']);
  }
 } } = {}){
  if(process.getuid()===0||process.getuid()!==uid||!isAbsolute(home))throw Error('Console user privileges required');

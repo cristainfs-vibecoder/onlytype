@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 export function fontPickerRecords(options, catalog, id) {
   const previews = new Map(catalog.filter(font => !font.cloneid).map(font => [font.name, font]));
   return options.map((option, index) => {
@@ -157,9 +158,9 @@ export function openNativeFontPicker({ frame, anchor, source, options, value, la
 
     const input = mount.querySelector('input');
     input.setAttribute('aria-label', label);
-    input.placeholder = placeholder || 'Buscar fonte';
+    input.placeholder = placeholder || t('editor.font.search');
     const toggle = mount.querySelector('button');
-    toggle.setAttribute('aria-label', 'Fechar lista de fontes');
+    toggle.setAttribute('aria-label', t('editor.font.closeList'));
     toggle.tabIndex = -1;
     const list = mount.querySelector('ul');
     const rows = list.querySelectorAll('.font-item');

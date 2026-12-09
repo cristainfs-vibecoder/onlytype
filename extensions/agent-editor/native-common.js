@@ -1,12 +1,12 @@
 function agentContext(api, packet) {
   const fail=(code,message)=>{throw Object.assign(Error(message),{code});};
-  if (!packet || packet.deadline < Date.now()) fail('EXPIRED','O pedido expirou antes da execução.');
+  if (!packet || packet.deadline < Date.now()) fail('EXPIRED','The request expired before execution.');
   const document=api.GetDocument(), request=packet.request;
   let changed=false;
   const kind=object=>object?.GetClassType?.();
   const noteList=type=>{
     const method=type==='footnote' ? 'GetFootnotesFirstParagraphs':'GetEndNotesFirstParagraphs';
-    if(typeof document[method]!=='function')fail('UNSUPPORTED_OPERATION','Notas indisponíveis nesta versão.');
+    if(typeof document[method]!=='function')fail('UNSUPPORTED_OPERATION','Notes are unavailable in this version.');
     return document[method]().map(paragraph=>paragraph.GetParent());
   };
   const commentData=comment=>({id:comment.GetId(),text:comment.GetText(),author:comment.GetAuthorName(),quote:comment.GetQuoteText(),resolved:comment.IsSolved(),replies:Array.from({length:comment.GetRepliesCount()},(_,i)=>{const reply=comment.GetReply(i);return {text:reply.GetText(),author:reply.GetAuthorName()};})});
@@ -21,8 +21,8 @@ function agentContext(api, packet) {
       else if(part==='styles')object={GetClassType:()=> 'styles',ToJSON:()=>JSON.stringify(styles())};
       else if(part==='comment')object=document.GetCommentById(path[++i]);
       else if(Number.isInteger(part))object=object?.GetElement?.(part);
-      else fail('INVALID_TARGET','Localização de alvo inválida.');
-      if(!object)fail('STALE_TARGET','O alvo não está mais nesta localização. Leia novamente.');
+      else fail('INVALID_TARGET','Invalid target location.');
+      if(!object)fail('STALE_TARGET','The target is no longer at this location. Read it again.');
     }
     return object;
   };
@@ -31,9 +31,9 @@ function agentContext(api, packet) {
   const reference=(object,path,serialized)=>({epoch:packet.epoch,path,fingerprint:signature(object,path,serialized),...(object.GetInternalId ? {nativeId:object.GetInternalId()}: {})});
   const target=()=>{
     const target=request.target;
-    if(!target || target.epoch!==packet.epoch)fail('STALE_TARGET','Leia o alvo novamente nesta sessão.');
+    if(!target || target.epoch!==packet.epoch)fail('STALE_TARGET','Read the target again in this session.');
     const object=resolve(target.path);
-    if(target.nativeId && target.nativeId!==object.GetInternalId?.() || signature(object,target.path)!==target.fingerprint)fail('STALE_TARGET','O conteúdo ou a formatação do alvo mudou. Leia novamente.');
+    if(target.nativeId && target.nativeId!==object.GetInternalId?.() || signature(object,target.path)!==target.fingerprint)fail('STALE_TARGET','The target content or formatting changed. Read it again.');
     return object;
   };
   const text=object=>{
@@ -52,16 +52,16 @@ function agentContext(api, packet) {
     };
     return kind(object)==='paragraph' && visit(value);
   };
-  const paragraph=object=>{if(kind(object)!=='paragraph')fail('INVALID_TARGET','Escolha um parágrafo.');return object;};
+  const paragraph=object=>{if(kind(object)!=='paragraph')fail('INVALID_TARGET','Choose a paragraph.');return object;};
   const range=(object,start,end)=>{
     paragraph(object);
-    if(!plain(object))fail('PROTECTED_CONTENT','Este parágrafo contém campos, notas ou objetos. A edição simples não os remove implicitamente.');
+    if(!plain(object))fail('PROTECTED_CONTENT','This paragraph contains fields, notes or objects. Plain text editing does not remove them implicitly.');
     const content=text(object);
-    if(start<0||end<start||end>content.length)fail('INVALID_RANGE','O intervalo está fora do texto.');
-    for(const offset of [start,end])if(offset>0 && /[\uD800-\uDBFF]/.test(content[offset-1]) && /[\uDC00-\uDFFF]/.test(content[offset]||''))fail('INVALID_RANGE','O intervalo divide um caractere Unicode.');
+    if(start<0||end<start||end>content.length)fail('INVALID_RANGE','The range is outside the text.');
+    for(const offset of [start,end])if(offset>0 && /[\uD800-\uDBFF]/.test(content[offset-1]) && /[\uDC00-\uDFFF]/.test(content[offset]||''))fail('INVALID_RANGE','The range splits a Unicode character.');
     const native=nativeOffsets(JSON.parse(object.ToJSON()),start,end);
     const value=object.GetRange(native.start,native.end);
-    if(!value)fail('INVALID_RANGE','O editor não disponibilizou este intervalo.');
+    if(!value)fail('INVALID_RANGE','The editor did not provide this range.');
     return value;
   };
   const textRange=(object,start,end)=>{
@@ -76,7 +76,7 @@ function agentContext(api, packet) {
     };
     // Standalone run JSON omits fields spanning runs; paragraph JSON retains
     // their markers. Its top-level runs follow the public elements' run order.
-    const unmapped=()=>fail('PROTECTED_CONTENT','A estrutura do parágrafo impede localizar este intervalo com segurança.');
+    const unmapped=()=>fail('PROTECTED_CONTENT','The paragraph structure prevents safely locating this range.');
     let runs;
     try{runs=JSON.parse(object.ToJSON()).content.filter(element=>element.type==='run');}catch{unmapped();}
     const elements=[];
@@ -87,7 +87,7 @@ function agentContext(api, packet) {
         const run=runs[runIndex++];
         elements.push({run:true,content:run?.content,itemCount:element.Run?.Content?.length});continue;
       }
-      const label={hyperlink:'um hiperlink',inlineLvlSdt:'um controle de conteúdo',math:'uma equação'}[type]||'um objeto do parágrafo';
+      const label={hyperlink:'a hyperlink',inlineLvlSdt:'a content control',math:'an equation'}[type]||'a paragraph object';
       elements.push({run:false,text:logical(element),label});
     }
     const content=elements.map(element=>element.run?(element.content||[]).map(item=>runItemText(item)??'').join(''):element.text).join('');
@@ -97,7 +97,7 @@ function agentContext(api, packet) {
   const mutate=fn=>{
     let value;
     try{value=fn();}catch(error){if(!changed)error.uncertain=true;throw error;}
-    if(value===false||value===null)fail('NATIVE_REJECTED','O editor recusou a alteração.');
+    if(value===false||value===null)fail('NATIVE_REJECTED','The editor rejected the change.');
     changed=true;return value;
   };
   const block=(object,path,offset=0,length=4096)=>{

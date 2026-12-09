@@ -5,7 +5,7 @@ export async function bodyJSON(request, limit = 65536) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > limit) throw failure('BODY_SIZE', 'Pedido muito grande.', 413);
+    if (size > limit) throw failure('BODY_SIZE', 'Request too large.', 413);
     chunks.push(chunk);
   }
   try {
@@ -13,5 +13,5 @@ export async function bodyJSON(request, limit = 65536) {
     if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid request object');
     return value;
   }
-  catch { throw failure('JSON', 'Pedido inválido.'); }
+  catch { throw failure('JSON', 'Invalid request.'); }
 }

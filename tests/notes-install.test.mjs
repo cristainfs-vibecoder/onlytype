@@ -10,7 +10,7 @@ test('notes loads the original view and native Window before replacing only the 
  const source="define([\n    'core',\n    'documenteditor/main/app/view/Links'\n], function () {\n    'use strict';\n\n    DE.Controllers.Links = Backbone.Controller.extend({onNotesClick(){}});\n});";
  const result=patchNotesController(source,'INSTALL_NOTES();');
  assert.match(result,/'documenteditor\/main\/app\/view\/NoteSettingsDialog'/);assert.match(result,/'common\/main\/lib\/component\/Window'/);assert.ok(result.indexOf('INSTALL_NOTES();')<result.indexOf('DE.Controllers.Links ='));assert.match(result,/onNotesClick\(\)/);
- assert.throws(()=>patchNotesController('unknown','x'),/incompatível/);
+ assert.throws(()=>patchNotesController('unknown','x'),/Incompatible/);
 });
 
 test('bundled runtime is inserted literally, including replacement metacharacters',()=>{

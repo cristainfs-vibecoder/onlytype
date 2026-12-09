@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+const pt=JSON.parse(await readFile(new URL('../locales/pt-BR.json',import.meta.url)));
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { noteDraft, tabDisplay, tabMillimeters, separatorText, validateNote, changeNoteDraft, initialNoteType } from '../extensions/notes/model.js';
@@ -30,11 +32,11 @@ test('punctuation and spacing are independent and native tab is not spaces',()=>
 });
 test('validation uses native start range, editable mark and measured document tab bounds',()=>{
  assert.equal(validateNote(noteDraft({start:16383}),{widthMm:160,markWidthMm:2}),'');
- assert.match(validateNote(noteDraft({start:16384}),{}),/Início/);
+ assert.equal(pt[validateNote(noteDraft({start:16384}),{})],pt['notes.invalidStart']);
  assert.equal(validateNote(noteDraft({format:'custom',mark:'Marca livre †',start:0}),{}),'');
- assert.match(validateNote(noteDraft({format:'custom',mark:''}),{}),/marca/);
- assert.match(validateNote(noteDraft({spacing:'tab',tabMm:0}),{widthMm:160,markWidthMm:2}),/Tabulação/);
- assert.match(validateNote(noteDraft({spacing:'tab',tabMm:161}),{widthMm:160,markWidthMm:2}),/Tabulação/);
+ assert.equal(pt[validateNote(noteDraft({format:'custom',mark:''}),{})],pt['notes.customMarkRequired']);
+ assert.equal(pt[validateNote(noteDraft({spacing:'tab',tabMm:0}),{widthMm:160,markWidthMm:2})],pt['notes.invalidTab']);
+ assert.equal(pt[validateNote(noteDraft({spacing:'tab',tabMm:161}),{widthMm:160,markWidthMm:2})],pt['notes.invalidTab']);
  assert.equal(validateNote(noteDraft({spacing:'none',tabMm:0}),{widthMm:160,markWidthMm:2}),'');
 });
 test('start and restart retain the native interaction while unrelated edits preserve imported combinations',()=>{

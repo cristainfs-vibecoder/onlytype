@@ -282,7 +282,7 @@
         cache.measurements=(cache.measurements||0)+1;
         var scale=size/measureSize*25.4/72;
         var min=box.minX*scale,max=box.maxX*scale,ink=max-min;
-        if (!(advance>0) || !(ink>0) || !Number.isFinite(min) || !Number.isFinite(max)) throw Error('Métricas óticas inválidas.');
+        if (!(advance>0) || !(ink>0) || !Number.isFinite(min) || !Number.isFinite(max)) throw Error('engine.opticalMetrics');
         var cap=Math.min(advance*profile[2],size*25.4/72*.5);
         var result={left:profile[0] ? Math.max(0,Math.min(cap,min+ink*profile[0])) : 0,
             right:profile[1] ? Math.max(0,Math.min(cap,advance-max+ink*profile[1])) : 0,inkLeft:min,inkRight:max-advance,
@@ -1044,7 +1044,7 @@
                 var last=end===count-1,slack=measurement.naturalWidth===undefined?Math.max(0,capacity-naturalWidth):capacity-naturalWidth;
                 var ratio=input.justify?(measurement.spaceWidth>0?slack/measurement.spaceWidth:10*slack/capacity):2*slack/capacity;
                 var penalty=input.edgePenalty ? input.edgePenalty(points[start].offset,points[end].offset,last) : 0;
-                if (!(penalty>=0) || !Number.isFinite(penalty)) throw Error('Invalid optical edge penalty');
+                if (!(penalty>=0) || !Number.isFinite(penalty)) throw Error('engine.opticalPenalty');
                 // An edge-only nonnegative term changes neither the transition
                 // quadratic nor the admissibility of the freshly built suffix.
                 var own=1+(last?0:ratio*ratio)+penalty+(measurement.widthPenalty||0),edgeIndex=edges[start].length;

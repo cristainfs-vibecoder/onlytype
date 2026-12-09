@@ -21,7 +21,7 @@
   }
   function set(doc, id, value) {
     var style = doc.GetStyles().Get(id);
-    if (!style || style.Get_Type() !== 1 || value !== null && typeof value !== 'boolean') throw Error('Invalid contextual spacing rule');
+    if (!style || style.Get_Type() !== 1 || value !== null && typeof value !== 'boolean') throw Error('engine.invalidSpacingRule');
     style.Set_NoSpacingAfter(value === null ? undefined : value);
     return true;
   }

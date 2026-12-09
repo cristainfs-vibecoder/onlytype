@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 import { excludeStyle } from '../../exclude-style.mjs';
 import { clearStyleDirectFormatting, countStyleOccurrences } from '../../style-occurrences.mjs';
 // Reuse the installed 10.0.0-169 toolbar handlers, including native history and resets.
@@ -11,7 +12,7 @@ const counted = (label, count) => count ? `${label} (${count})` : label;
 export function styleMenuActions(host, style, { forExecution = false } = {}) {
   const view = host.DE?.getController('Toolbar')?.getView('Toolbar');
   const api = host.Asc?.editor || host.editor;
-  if (!view || !api) throw Error('O menu nativo de estilos não está disponível.');
+  if (!view || !api) throw Error(t('errors.styleMenuUnavailable'));
   if (!canEditStyles(host) || ['table', 'numbering'].includes(style.type)) return [];
   const defaults = api.asc_IsStyleDefault(style.name);
   const styles = host.styles.get_MergedStyles();
@@ -28,13 +29,13 @@ export function styleMenuActions(host, style, { forExecution = false } = {}) {
     },
   });
   return [
-    ...(style.type === 'paragraph' ? [action('update', view.textStyleMenuUpdate || 'Atualizar da seleção', 'onStyleMenuUpdate', !paragraph)] : []),
-    reset('clearDirect', 'Remover formatação direta', false, 'A formatação direta não pode ser removida neste momento.'),
-    reset('resetToStyle', 'Redefinir para o estilo', true, 'As ocorrências não podem ser redefinidas neste momento.'),
-    { id: 'delete', label: view.textStyleMenuDelete || 'Excluir estilo', disabled: !excludeStyle(host, style.name, true), run: () => { if (!excludeStyle(host, style.name)) throw Error('O estilo não pode ser excluído neste momento.'); } },
-    ...(defaults ? [action('restore', view.textStyleMenuRestore || 'Restaurar estilo padrão', 'onStyleMenuDelete', !api.asc_IsDefaultStyleChanged(style.name))]
+    ...(style.type === 'paragraph' ? [action('update', view.textStyleMenuUpdate || t('panel.menu.update'), 'onStyleMenuUpdate', !paragraph)] : []),
+    reset('clearDirect', t('panel.menu.clearDirect'), false, t('errors.clearDirect')),
+    reset('resetToStyle', t('panel.menu.reset'), true, t('errors.resetOccurrences')),
+    { id: 'delete', label: view.textStyleMenuDelete || t('panel.menu.delete'), disabled: !excludeStyle(host, style.name, true), run: () => { if (!excludeStyle(host, style.name)) throw Error(t('errors.deleteStyle')); } },
+    ...(defaults ? [action('restore', view.textStyleMenuRestore || t('panel.menu.restore'), 'onStyleMenuDelete', !api.asc_IsDefaultStyleChanged(style.name))]
       : []),
-    ...(inGallery ? [defaults ? action('restoreAll', view.textStyleMenuRestoreAll || 'Restaurar todos os estilos padrão', 'onStyleMenuRestoreAll', !styles.some(item => api.asc_IsStyleDefault(item.get_Name()) && api.asc_IsDefaultStyleChanged(item.get_Name())))
-      : action('deleteAll', view.textStyleMenuDeleteAll || 'Excluir todos os estilos personalizados', 'onStyleMenuDeleteAll', !styles.some(item => !api.asc_IsStyleDefault(item.get_Name())))] : [])
+    ...(inGallery ? [defaults ? action('restoreAll', view.textStyleMenuRestoreAll || t('panel.menu.restoreAll'), 'onStyleMenuRestoreAll', !styles.some(item => api.asc_IsStyleDefault(item.get_Name()) && api.asc_IsDefaultStyleChanged(item.get_Name())))
+      : action('deleteAll', view.textStyleMenuDeleteAll || t('panel.menu.deleteAll'), 'onStyleMenuDeleteAll', !styles.some(item => !api.asc_IsStyleDefault(item.get_Name())))] : [])
   ];
 }

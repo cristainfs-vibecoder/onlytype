@@ -1,6 +1,7 @@
+import './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
+import vm from './style-i18n-fixture.mjs';
 import { readFile } from 'node:fs/promises';
 
 import * as windowState from '../extensions/style-editor/ui/src/native-window-state.js';
@@ -21,7 +22,7 @@ describe('style-draft-app', { skip }, async () => {
 const { transformSync } = await import('../extensions/style-editor/ui/node_modules/esbuild/lib/main.js');
 
 const source = await readFile(new URL('../extensions/style-editor/ui/src/App.jsx', import.meta.url), 'utf8');
-const script = transformSync(source.replace(/^import .*;\n/gm, '').replace(/^const root = [\s\S]*/m, ''), { loader: 'jsx', jsxFactory: 'h', jsxFragment: 'Fragment' }).code;
+const script = transformSync(source.replace(/^import .*;\n/gm, '').replace('export function init', 'function init').replace(/^const root = [\s\S]*/m, ''), { loader: 'jsx', jsxFactory: 'h', jsxFragment: 'Fragment' }).code;
 const nativeTabs = { values: [], inherited: [], defaults: [], types: { Left: 1, Center: 2, Right: 3 }, leaders: { None: 0, Dot: 1 } };
 
 // Execute the actual component/hooks and handlers, replacing only rendering and the host.

@@ -1,8 +1,9 @@
-export const tableAreas = [['wholeTable','Tabela inteira'],['firstRow','Linha de cabeçalho'],['lastRow','Linha de total'],['bandedRow','Faixas de linhas ímpares'],['bandedRowEven','Faixas de linhas pares'],['firstColumn','Primeira coluna'],['lastColumn','Última coluna'],['bandedColumn','Faixas de colunas ímpares'],['bandedColumnEven','Faixas de colunas pares'],['topLeftCell','Canto superior esquerdo'],['topRightCell','Canto superior direito'],['bottomLeftCell','Canto inferior esquerdo'],['bottomRightCell','Canto inferior direito']];
+import { t } from './shared/i18n/index.js';
+export const tableAreas = [['wholeTable',t('table.area.whole')],['firstRow',t('table.area.header')],['lastRow',t('table.area.total')],['bandedRow',t('table.area.oddRows')],['bandedRowEven',t('table.area.evenRows')],['firstColumn',t('table.area.firstColumn')],['lastColumn',t('table.area.lastColumn')],['bandedColumn',t('table.area.oddColumns')],['bandedColumnEven',t('table.area.evenColumns')],['topLeftCell',t('table.area.topLeft')],['topRightCell',t('table.area.topRight')],['bottomLeftCell',t('table.area.bottomLeft')],['bottomRightCell',t('table.area.bottomRight')]];
 export const rowAreas = ['wholeTable','firstRow','lastRow','bandedRow','bandedRowEven'];
-export const tableSides = [['Top','Superior'],['Bottom','Inferior'],['Left','Esquerda'],['Right','Direita'],['InsideH','Internas horizontais'],['InsideV','Internas verticais']];
-export const docxOffTooltip = 'Não é preservado ao salvar em DOCX; restaure a herança no estilo base.';
-export const pageWidthTooltip = 'Ao salvar o estilo, remove a largura direta das tabelas que o seguem, salvo estilos derivados com largura própria. Usa a área de texto disponível; recuos e larguras mínimas podem limitar o ajuste.';
+export const tableSides = [['Top',t('editor.borders.top')],['Bottom',t('editor.borders.bottom')],['Left',t('editor.align.left')],['Right',t('editor.align.right')],['InsideH',t('editor.borders.insideHorizontal')],['InsideV',t('editor.borders.insideVertical')]];
+export const docxOffTooltip = t('table.inheritNotSaved');
+export const pageWidthTooltip = t('table.pageWidthHelp');
 export function tableOffBlocked(key, inherited) {
   const value = inherited?.[key];
   if (['background','tableBackground'].includes(key)) return Boolean(value && !value.none);

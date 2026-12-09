@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { loadTranslations, translationSource } from '../../locales/bundle.mjs';
 import { join } from 'node:path';
 
 export async function bundleRuntime(root) {
@@ -12,12 +13,14 @@ export async function bundleRuntime(root) {
   ]);
   const fontRule = components.match(/@font-face\s*\{[^}]+\}/)?.[0];
   if (!fontRule || dialog.split('/* GRID_DIALOG_ASSETS */ null').length !== 2) {
-    throw new Error('Componentes da janela de grade incompatíveis.');
+    throw new Error('Grid window components are incompatible.');
   }
   const assets = {
     markup, css: tokens.replaceAll(':root', '.grid-dialog') + '\n' + components.replace(fontRule, '') + '\n' + localCSS,
     font: fontRule.replace('./fonts/inter-latin-wght-normal.woff2', `data:font/woff2;base64,${font.toString('base64')}`),
     icons: icons.toString().replace('<svg ', '<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" '),
   };
-  return grid + '\n' + dialog.replace('/* GRID_DIALOG_ASSETS */ null', JSON.stringify(assets));
+  const translations = await loadTranslations(['grid.', 'engine.'], grid + dialog + markup);
+  const i18n = 'var onlytypeGridI18n = ' + translationSource(translations, "typeof Common === 'undefined' ? undefined : Common.Locale?.getCurrentLanguage()") + ';\n';
+  return i18n + grid + '\n' + dialog.replace('/* GRID_DIALOG_ASSETS */ null', JSON.stringify(assets));
 }

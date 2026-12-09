@@ -196,7 +196,7 @@ export function patchDocumentHolder(source) {
     const launch = '            this.documentHolder.el.tabIndex = -1;\n';
     const wheel = '            if (!me.api) return;\n\n            _.defer(function() {';
     if ([declaration, handler, launch, wheel].some(anchor => source.split(anchor).length !== 2))
-        throw new Error('Controlador de zoom incompatível.');
+        throw new Error('Incompatible zoom controller.');
     return source
         .replace(declaration, `${[bindTrackpadPinch, queueWheelZoom, zoomTarget, scheduleZoomFrame].join('\n\n')}\n\n${declaration}`)
         .replace(launch, `${launch}            bindTrackpadPinch(this);\n`)

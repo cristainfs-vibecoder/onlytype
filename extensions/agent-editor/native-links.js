@@ -29,13 +29,13 @@ function agentBlockLinks(paragraph,serialized,text,offset,end) {
 
 function agentLink(c,paragraph) {
   const {type,start,end,url,screenTip}=c.request;
-  if(c.document.IsTrackRevisions?.())c.fail('PROTECTED_CONTENT','As operações de hiperlink exigem que o controle de alterações esteja desativado.');
+  if(c.document.IsTrackRevisions?.())c.fail('PROTECTED_CONTENT','Hyperlink operations require track changes to be turned off.');
   const content=c.text(paragraph),layout=agentLinkLayout(paragraph);
   if(end>content.length||[start,end].some(i=>/[\uD800-\uDBFF]/.test(content[i-1]||'')&&/[\uDC00-\uDFFF]/.test(content[i]||'')))
-    c.fail('INVALID_RANGE','Escolha um intervalo válido sem dividir caracteres Unicode.');
-  if(layout.text!==content)c.fail('PROTECTED_CONTENT','A estrutura do parágrafo impede localizar este intervalo com segurança.');
+    c.fail('INVALID_RANGE','Choose a valid range without splitting Unicode characters.');
+  if(layout.text!==content)c.fail('PROTECTED_CONTENT','The paragraph structure prevents safely locating this range.');
 
-  const protect=()=>c.fail('PROTECTED_CONTENT','O intervalo contém objetos, campos ou conteúdo que a API pública não pode reorganizar com segurança.');
+  const protect=()=>c.fail('PROTECTED_CONTENT','The range contains objects, fields or content that the public API cannot safely rearrange.');
   function describe(run) {
     if(run?.GetClassType?.()!=='run')protect();
     const data=JSON.parse(run.ToJSON());
@@ -64,7 +64,7 @@ function agentLink(c,paragraph) {
     // wrapper without applying the default hyperlink style or decoding %20.
     const link=c.api.FromJSON(JSON.stringify({type:'hyperlink',value:url,tooltip:tip,content:runs.map(({data})=>data)}));
     if(link?.GetLinkedText()!==url||link.GetElementsCount()!==runs.length)
-      c.fail('NATIVE_REJECTED','O editor não preservou o destino ou os trechos do hiperlink.');
+      c.fail('NATIVE_REJECTED','The editor did not preserve the hyperlink target or spans.');
     runs.forEach(({run},i)=>restoreStyle(link.GetElement(i),run));
     if(agentLinkLayout(link).text!==content.slice(start,end))protect();
     return link;
@@ -77,7 +77,7 @@ function agentLink(c,paragraph) {
 
   if(type==='link.insert') {
     const spans=layout.spans.filter(span=>span.start<end&&span.end>start);
-    if(!spans.length)c.fail('INVALID_RANGE','O intervalo não contém texto.');
+    if(!spans.length)c.fail('INVALID_RANGE','The range contains no text.');
     if(JSON.parse(paragraph.ToJSON()).content.some(run=>run.type==='run'&&run.content?.some(item=>item.type==='fldChar'||item.type==='instrText')))protect();
     const runs=spans.map(span=>describe(span.element));
     const first=spans[0],last=spans.at(-1);
@@ -90,7 +90,7 @@ function agentLink(c,paragraph) {
     runs.forEach(({run})=>c.mutate(()=>run.Delete()));
   } else {
     const span=layout.spans.find(item=>item.type==='hyperlink'&&item.start===start&&item.end===end);
-    if(!span)c.fail('NOT_FOUND','Use o intervalo inteiro de um hiperlink do parágrafo.');
+    if(!span)c.fail('NOT_FOUND','Use the full range of a hyperlink in the paragraph.');
     const link=span.element;
     if(type==='link.update'&&link.GetLinkedText()===url)return c.finish({});
     const runs=Array.from({length:link.GetElementsCount()},(_,i)=>describe(link.GetElement(i)));

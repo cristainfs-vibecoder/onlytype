@@ -9,12 +9,12 @@ import * as z from 'zod/v4';
 import { operations } from '../../shared/agent-contract.mjs';
 
 const origin=new URL(process.env.ONLYOFFICE_URL||layout.bridgeOrigin);
-if(!['localhost','127.0.0.1'].includes(origin.hostname)||origin.protocol!=='http:'||origin.username||origin.password)throw Error('O adaptador aceita somente a ponte HTTP local.');
+if(!['localhost','127.0.0.1'].includes(origin.hostname)||origin.protocol!=='http:'||origin.username||origin.password)throw Error('The adapter only accepts the local HTTP bridge.');
 const data=process.env.ONLYOFFICE_DATA||join(layout.dataRoot);
 let secret, ensure=async()=>{};
 let mode = {
-  instructions: 'Abra a URL retornada somente no navegador interno e aguarde a conexão.',
-  open: 'Abrir a sessão de um caminho absoluto. Abra a URL retornada no navegador interno; não edita com o editor fechado.',
+  instructions: 'Open the returned URL only in the internal browser and wait for the connection.',
+  open: 'Open a session for an absolute path. Open the returned URL in the internal browser; editing requires an open editor.',
 };
 async function api(path,body,idempotencyKey) {
   const credentials=async()=>{secret=JSON.parse(await readFile(join(data,'agent/credentials.json'),'utf8')).secret;};
@@ -28,41 +28,41 @@ async function api(path,body,idempotencyKey) {
       });
     } catch(error) {
       if(attempt===0&&error.cause?.code==='ECONNREFUSED'){await ensure();await credentials();continue;}
-      throw Error('A ponte local do ONLYOFFICE não está disponível. Abra a instalação correspondente e tente novamente.');
+      throw Error('The local ONLYOFFICE bridge is unavailable. Open the matching installation and try again.');
     }
     if(response.status===401&&attempt===0){await response.body?.cancel();await ensure();await credentials();continue;}
     const value=await response.json();
-    if(!response.ok)throw Error(`${value.error||'HTTP_ERROR'}: ${value.message||'Falha na API local.'}`);
+    if(!response.ok)throw Error(`${value.error||'HTTP_ERROR'}: ${value.message||'Local API failed.'}`);
     return value;
   }
 }
 const documentId=z.string().regex(/^[a-f0-9-]{36}$/),commandId=documentId;
 const descriptions={
-  read:'Ler blocos paginados com referências e hiperlinks. Use from/limit; offset permite continuar um parágrafo longo.',
-  selection:'Consultar a seleção atual da instância escolhida.',search:'Buscar texto literal e obter referências, intervalos e hiperlinks que cruzam cada ocorrência.',
-  styles:'Consultar estilos e suas definições; a coleção retornada autoriza a criação de um estilo.',comments:'Ler comentários e respostas com referências atualizadas.',
-  notes:'Ler notas de rodapé ou de fim e seus parágrafos.',table:'Ler células e parágrafos da tabela indicada.',
-  'text.replace':'Substituir apenas o intervalo indicado, herdando o formato de seu início.',
-  'text.insert':'Inserir texto em um offset do parágrafo indicado.', 'text.delete':'Excluir somente o intervalo indicado.',
-  'link.insert':'Vincular o intervalo de texto indicado a uma URL HTTP ou HTTPS, preservando a formatação. screenTip é opcional.',
-  'link.update':'Alterar a URL de um hiperlink. Use o intervalo inteiro retornado na leitura.',
-  'link.delete':'Retirar o hiperlink e manter seu texto e formatação. Use o intervalo inteiro retornado na leitura.',
-  'paragraph.insert':'Inserir parágrafos antes ou depois do alvo.', 'paragraph.delete':'Excluir um parágrafo sem objetos protegidos.',
-  'style.apply':'Aplicar um estilo existente ao alvo.', 'style.create':'Criar um estilo com o contrato do editor de estilos. Exige a referência collection de onlyoffice_styles.',
-  'style.update':'Alterar as propriedades de um estilo existente, preservando as não informadas.',
-  'table.create':'Criar uma tabela retangular depois ou antes do parágrafo alvo.', 'table.set_cell':'Substituir o conteúdo simples de uma célula.',
-  'table.insert_row':'Inserir uma linha no índice informado.', 'table.insert_column':'Inserir uma coluna no índice informado.',
-  'table.delete_row':'Excluir uma linha; para a última, use table_delete.', 'table.delete_column':'Excluir uma coluna; para a última, use table_delete.',
-  'table.delete':'Excluir a tabela simples explicitamente indicada.',
-  'note.insert':'Inserir uma nota de rodapé ou fim e sua chamada no offset indicado.', 'note.update':'Alterar o texto da nota preservando seu número automático.',
-  'note.delete':'Excluir a nota explicitamente indicada e sua chamada.',
-  'comment.add':'Ancorar um comentário no intervalo indicado.', 'comment.update':'Alterar o texto do comentário indicado.',
-  'comment.reply':'Responder ao comentário indicado.', 'comment.resolve':'Marcar ou desmarcar o comentário como resolvido.', 'comment.delete':'Excluir o comentário indicado.',
+  read:'Read paginated blocks with references and hyperlinks. Use from/limit; offset continues a long paragraph.',
+  selection:'Read the current selection in the selected instance.',search:'Find literal text and get references, ranges and hyperlinks crossing each match.',
+  styles:'Read styles and their definitions; the returned collection authorizes style creation.',comments:'Read comments and replies with current references.',
+  notes:'Read footnotes or endnotes and their paragraphs.',table:'Read cells and paragraphs in the specified table.',
+  'text.replace':'Replace only the specified range, inheriting formatting from its start.',
+  'text.insert':'Insert text at an offset in the specified paragraph.', 'text.delete':'Delete only the specified range.',
+  'link.insert':'Link the specified text range to an HTTP or HTTPS URL, preserving formatting. screenTip is optional.',
+  'link.update':'Change a hyperlink URL. Use the full range returned by a read.',
+  'link.delete':'Remove a hyperlink, keeping its text and formatting. Use the full range returned by a read.',
+  'paragraph.insert':'Insert paragraphs before or after the target.', 'paragraph.delete':'Delete a paragraph without protected objects.',
+  'style.apply':'Apply an existing style to the target.', 'style.create':'Create a style using the style editor contract. Requires the collection reference from onlyoffice_styles.',
+  'style.update':'Change existing style properties, preserving unspecified properties.',
+  'table.create':'Create a rectangular table after or before the target paragraph.', 'table.set_cell':'Replace the plain content of a cell.',
+  'table.insert_row':'Insert a row at the specified index.', 'table.insert_column':'Insert a column at the specified index.',
+  'table.delete_row':'Delete a row; use table_delete for the last one.', 'table.delete_column':'Delete a column; use table_delete for the last one.',
+  'table.delete':'Delete the explicitly specified simple table.',
+  'note.insert':'Insert a footnote or endnote and its reference at the specified offset.', 'note.update':'Change note text, preserving its automatic number.',
+  'note.delete':'Delete the explicitly specified note and its reference.',
+  'comment.add':'Anchor a comment to the specified range.', 'comment.update':'Change the specified comment text.',
+  'comment.reply':'Reply to the specified comment.', 'comment.resolve':'Mark or unmark a comment as resolved.', 'comment.delete':'Delete the specified comment.',
 };
 
 export function makeServer() {
   const server=new McpServer({name:'onlyoffice-local',version:'1.0.0'},{instructions:
-    'Atue apenas no documento identificado nesta conversa. Liste documentos/instâncias; nunca escolha o último global. '+mode.instructions+' Leia o alvo antes de editar e use sua referência íntegra. Cada escrita exige uma idempotencyKey estável, reutilizada apenas ao repetir o mesmo pedido. Diferencie execution de save: saved confirma o original. Se applied com gravação falha, use retry_save; se unknown, nunca repita a edição automaticamente. Objetos protegidos exigem comandos próprios.'});
+    'Work only on the document identified in this conversation. List documents/instances; never choose the globally latest one. '+mode.instructions+' Read the target before editing and use its full reference. Each write requires a stable idempotencyKey, reused only when retrying the same request. Distinguish execution from save: saved confirms the original. If applied but saving failed, use retry_save; if unknown, never repeat the edit automatically. Protected objects require specific commands.'});
   const register=(name,description,inputSchema,run,readOnly=true)=>server.registerTool(name,{description,inputSchema,annotations:{readOnlyHint:readOnly,openWorldHint:false}},async args=>{
     try {
       const value=await run(args),failed=['rejected','partial','unknown'].includes(value.execution)||value.save==='failed'||Boolean(value.journalError);
@@ -70,12 +70,12 @@ export function makeServer() {
     }
     catch(error){return {isError:true,content:[{type:'text',text:error.message}]};}
   });
-  register('onlyoffice_documents','Listar documentos e instâncias do editor local. Use o documento vinculado à conversa.',z.object({from:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(50).optional()}).strict(),
+  register('onlyoffice_documents','List local documents and editor instances. Use the document linked to this conversation.',z.object({from:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(50).optional()}).strict(),
     ({from=0,limit=20})=>api(`/documents?from=${from}&limit=${limit}`));
   register('onlyoffice_open_document',mode.open,z.object({path:z.string().startsWith('/').max(4096),mode:z.enum(['auto','editor','builder']).optional()}).strict(),({path,mode})=>api('/documents/open',{path,...(mode?{mode}:{})}),false);
-  register('onlyoffice_capabilities','Consultar operações e parâmetros disponíveis para o documento.',z.object({documentId}).strict(),({documentId})=>api(`/documents/${documentId}/capabilities`));
-  register('onlyoffice_command_status','Consultar uma operação; wait aguarda sua conclusão sem repetir a edição.',z.object({commandId,wait:z.boolean().optional()}).strict(),({commandId,wait=false})=>api(`/commands/${commandId}${wait?'?wait=true':''}`));
-  register('onlyoffice_retry_save','Retomar somente a gravação de uma edição já aplicada.',z.object({commandId}).strict(),async({commandId})=>{await api(`/commands/${commandId}/save`,{});return api(`/commands/${commandId}?wait=true`);},false);
+  register('onlyoffice_capabilities','Read available operations and parameters for the document.',z.object({documentId}).strict(),({documentId})=>api(`/documents/${documentId}/capabilities`));
+  register('onlyoffice_command_status','Read an operation status; wait waits for completion without repeating the edit.',z.object({commandId,wait:z.boolean().optional()}).strict(),({commandId,wait=false})=>api(`/commands/${commandId}${wait?'?wait=true':''}`));
+  register('onlyoffice_retry_save','Retry only saving an edit that was already applied.',z.object({commandId}).strict(),async({commandId})=>{await api(`/commands/${commandId}/save`,{});return api(`/commands/${commandId}?wait=true`);},false);
   for(const [type,{schema,mode}]of Object.entries(operations)) {
     if(type==='diagnostics')continue;
     const {type:_type,...properties}=schema.properties;

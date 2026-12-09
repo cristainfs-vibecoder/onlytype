@@ -1,3 +1,4 @@
+import './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -55,6 +56,6 @@ test('the native style window is non-modal and keeps its custom size and editing
   assert.match(source, /isCustomWindow: true/);
   assert.match(source, /import \{ WINDOW_SIZE, WINDOW_MIN_WIDTH, readWindowState \} from '.\/native-window-state\.js';/);
   assert.match(source, /size: \[width, height\]/);
-  assert.match(source, /if \(editing.current\) \{ if \(create\) setMessage\('Feche a janela do estilo antes de criar outro.'\); else if \(style\) editing.current.command\('styleDialogSwitch', \{ name: style.name \}\); return; \}/);
+  assert.match(source, /if \(editing.current\) \{ if \(create\) setMessage\(t\('errors.closeStyleFirst'\)\); else if \(style\) editing.current.command\('styleDialogSwitch', \{ name: style.name \}\); return; \}/);
   assert.match(source, /editing.current\?\.command\('styleDialogRequestClose', \{\}\)/);
 });
