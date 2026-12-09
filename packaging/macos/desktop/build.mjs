@@ -11,6 +11,7 @@ import { inventory } from '../../../desktop/installer.mjs';
 import { builderFontLists } from '../../../desktop/builder-fonts.mjs';
 import { assertPortablePayload } from './portable-payload.mjs';
 import { packageName, version } from './package-name.mjs';
+import { componentPackage, distribution } from './distribution.mjs';
 const run=promisify(execFile),repo=fileURLToPath(new URL('../../../',import.meta.url));
 if (!process.argv[2]) throw Error('Pass the explicit build directory');
 const build=resolve(process.argv[2]),out=join(build,'pkg');
@@ -51,5 +52,7 @@ await cp(join(payload,'runtime'),join(scripts,'runtime'),{recursive:true,verbati
 await assertPortablePayload([payload,scripts]);
 await run('/usr/bin/tar',['-czf',join(scripts,'payload.tar.gz'),'-C',work,'payload'],{timeout:120000,maxBuffer:65536});
 const pkg=join(out,packageName);
-await run('/usr/bin/pkgbuild',['--nopayload','--identifier','local.onlyoffice.retail.layer','--version',version,'--scripts',scripts,pkg],{timeout:120000,maxBuffer:65536});
+await run('/usr/bin/pkgbuild',['--nopayload','--identifier','local.onlyoffice.retail.layer','--version',version,'--scripts',scripts,join(work,componentPackage)],{timeout:120000,maxBuffer:65536});
+const distributionFile=join(work,'Distribution.xml');await writeFile(distributionFile,distribution(version));
+await run('/usr/bin/productbuild',['--distribution',distributionFile,'--resources',join(repo,'packaging/macos/desktop/resources'),'--package-path',work,pkg],{timeout:120000,maxBuffer:65536});
 await writeFile(join(out,'SHA256SUMS'),await sha256(pkg)+'  '+pkg.split('/').at(-1)+'\n');console.log(pkg);

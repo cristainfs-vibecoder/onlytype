@@ -2,7 +2,7 @@ function agentQuery(c) {
   const q=c.request,from=q.from||0,limit=q.limit||20;
   if(q.type==='read') {
     const parent=q.target?c.target():c.document,path=q.target?.path||[];
-    if(!parent.GetElementsCount||!parent.GetElement)c.fail('INVALID_TARGET','Escolha um conteúdo de documento ou uma célula.');
+    if(!parent.GetElementsCount||!parent.GetElement)c.fail('INVALID_TARGET','Choose document content or a cell.');
     const total=parent.GetElementsCount(),blocks=[];
     for(let i=from;i<Math.min(total,from+limit);i++)blocks.push(c.block(parent.GetElement(i),[...path,i],i===from?q.offset||0:0));
     return c.finish({epoch:c.packet.epoch,blocks,total,next:from+limit<total?from+limit:null});
@@ -17,7 +17,7 @@ function agentQuery(c) {
   if(q.type==='search') {
     const results=[];
     let resume=q.target?.path,ordinal=resume?from-1:-1,next=null;
-    if(resume&&c.kind(c.target())!=='paragraph')c.fail('INVALID_TARGET','A continuação da busca exige um parágrafo.');
+    if(resume&&c.kind(c.target())!=='paragraph')c.fail('INVALID_TARGET','Continuing a search requires a paragraph.');
     const visit=(element,path)=>{
       ordinal++;if(ordinal<from)return false;
       const text=c.text(element);let offset=ordinal===from?q.offset||0:0;
@@ -65,7 +65,7 @@ function agentQuery(c) {
   if(q.type==='styles') {
     const all=c.document.GetAllStyles();
     if(q.name) {
-      const style=c.document.GetStyle(q.name);if(!style)c.fail('NOT_FOUND','Estilo não encontrado.');
+      const style=c.document.GetStyle(q.name);if(!style)c.fail('NOT_FOUND','Style not found.');
       return c.finish({style:{name:style.GetName(),type:style.GetType(),definition:JSON.parse(style.ToJSON()),target:c.reference(style,['style',q.name])}});
     }
     return c.finish({styles:all.slice(from,from+limit).map(style=>({name:style.GetName(),type:style.GetType(),target:c.reference(style,['style',style.GetName()])})),total:all.length,next:from+limit<all.length?from+limit:null,collection:c.reference(c.resolve(['styles']),['styles'])});
@@ -80,7 +80,7 @@ function agentQuery(c) {
     return c.finish({notes:all.slice(from,from+limit).map(({kind,index,note})=>({kind,index,text:c.text(note).slice(0,4096),target:c.reference(note,[kind,index]),blocks:Array.from({length:Math.min(20,note.GetElementsCount())},(_,i)=>c.block(note.GetElement(i),[kind,index,i]))})),total:all.length,next:from+limit<all.length?from+limit:null});
   }
   if(q.type==='table') {
-    const table=c.target();if(c.kind(table)!=='table')c.fail('INVALID_TARGET','Escolha uma tabela.');
+    const table=c.target();if(c.kind(table)!=='table')c.fail('INVALID_TARGET','Choose a table.');
     const rows=table.GetRowsCount(),columns=table.GetColumnsCount(),cells=[];
     const encoder=new TextEncoder(),bytes=value=>encoder.encode(JSON.stringify(value)).length;
     const cellLimit=8192,responseLimit=agentMaxResponse-4096;
@@ -98,7 +98,7 @@ function agentQuery(c) {
           block.links=[];block.linksComplete=false;size=bytes(block);
         }
         if(cellBytes+size>cellLimit) {
-          if(!cell.blocks.length)c.fail('RESULT_SIZE','Os metadados da célula excedem o limite. Leia seu conteúdo separadamente.');
+          if(!cell.blocks.length)c.fail('RESULT_SIZE','Cell metadata exceeds the limit. Read its content separately.');
           cell.next={from:i,offset:0};break;
         }
         cell.blocks.push(block);cellBytes+=size+1;
@@ -116,5 +116,5 @@ function agentQuery(c) {
     return c.finish({methods:Object.getOwnPropertyNames(Object.getPrototypeOf(c.document)).filter(name=>/^[A-Z]/.test(name)),
       paragraphMethods:p?Object.getOwnPropertyNames(Object.getPrototypeOf(p)).filter(name=>/^[A-Z]/.test(name)):[],sample:p?.ToJSON?.(),collapsedRange:Boolean(p?.GetRange?.(0,0))});
   }
-  c.fail('UNSUPPORTED_OPERATION','Consulta indisponível.');
+  c.fail('UNSUPPORTED_OPERATION','Query unavailable.');
 }

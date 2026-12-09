@@ -1,10 +1,11 @@
+import './style-i18n-fixture.mjs';
 import { requiresLocalFiles } from './local-files.mjs';
 const skip = requiresLocalFiles(
   'validation/sources/sdkjs/word/Editor/Paragraph_Recalculate.js');
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import vm from 'node:vm';
+import vm from './style-i18n-fixture.mjs';
 import { lastLineProfile, encodeLastLineProfile, lastLineError } from '../extensions/style-editor/ui/src/last-line-profile.js';
 
 const context = { AscWord: {} };

@@ -1,7 +1,8 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import vm from 'node:vm';
+import vm from './style-i18n-fixture.mjs';
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 
 function fixture({ targetOwner, staleOwner = false, fullOverride = false } = {}) {
@@ -50,7 +51,7 @@ test('an obsolete level owner never clears the other style current valid binding
   assert.deepEqual(f.own.other, { NumId: 'c', Lvl: 1 }); assert.equal(f.lists.b.levels[3].PStyle, 'test');
 });
 test('an active competing owner rejects before either reciprocal binding is changed', () => {
-  const f = fixture({ targetOwner: 'other' }); assert.match(f.run().error, /outro estilo/);
+  const f = fixture({ targetOwner: 'other' }); assert.match(translateError(f.run()), /outro estilo/);
   assert.equal(f.own.test.NumId, 'a'); assert.equal(f.lists.a.levels[0].PStyle, 'test'); assert.equal(f.lists.b.levels[3].PStyle, 'other'); assert.deepEqual(f.writes, []);
 });
 
@@ -58,7 +59,7 @@ test('a full override owner is authoritative even when the abstract level has no
   const f = fixture({ targetOwner: 'other', fullOverride: true });
   const definition = JSON.parse(f.lists.b.ToJSON()); delete definition.abstractNum.b.lvl[3].pStyle;
   f.lists.b.ToJSON = () => JSON.stringify(definition); f.scope.styleChanges.numbering.baseline = f.lists.b.ToJSON();
-  assert.match(f.run().error, /outro estilo/); assert.deepEqual(f.writes, []);
+  assert.match(translateError(f.run()), /outro estilo/); assert.deepEqual(f.writes, []);
   assert.equal(f.lists.b.levels[3].PStyle, 'other'); assert.equal(f.own.other.NumId, 'b');
 });
 

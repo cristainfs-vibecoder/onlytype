@@ -1,8 +1,9 @@
+import './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { runInNewContext } from 'node:vm';
+import { runInNewContext } from './style-i18n-fixture.mjs';
 import { describe } from 'node:test';
 import { requiresLocalFiles } from './local-files.mjs';
 

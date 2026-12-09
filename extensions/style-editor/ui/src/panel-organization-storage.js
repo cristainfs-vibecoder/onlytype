@@ -1,3 +1,4 @@
+import { translateError, t } from './shared/i18n/index.js';
 import {panelStyles} from './panel-model.js';
 import {defaultOrganization,organizationLimit,parseOrganization,reconcileOrganization} from './panel-organization.js';
 
@@ -8,7 +9,7 @@ export async function retryStyleLock(write) {
     await new Promise(resolve => setTimeout(resolve, delay));
   }
   const result = await write();
-  if (result?.locked) throw Error('Os estilos estão em uso em outra janela. Tente aplicar novamente.');
+  if (result?.locked) throw Error(t('errors.stylesBusy'));
   return result;
 }
 
@@ -16,11 +17,11 @@ export function runStyleCommand(api, command, scope, locks) {
   return new Promise((resolve, reject) => {
     const document = api?.GetDocument();
     if (typeof document?.RunStyleCommand !== 'function') {
-      reject(Error('O editor não disponibilizou o bloqueio dos estilos.'));
+      reject(Error(t('errors.styleLockUnavailable')));
       return;
     }
     let expired = false;
-    const timeout = 'O editor não confirmou a alteração de estilos.';
+    const timeout = t('errors.stylesUnconfirmed');
     const timer = setTimeout(() => {
       expired = true;
       reject(Error(timeout));
@@ -32,7 +33,7 @@ export function runStyleCommand(api, command, scope, locks) {
         return command(api, scope, true);
       }, result => {
         clearTimeout(timer);
-        if (!result || result.error) reject(Error(result?.error || 'O editor não retornou os dados.'));
+        if (!result || result.error) reject(Error(translateError(result, 'errors.noDataReturned')));
         else resolve(result);
       }, locks);
     } catch (error) {
@@ -69,7 +70,7 @@ export function createOrganizationStore({legacy,read,write,onChange=()=>{},onErr
   };
   const update=(transform,force=false)=>{
     if(!initialized)load();
-    if(blocked){report('Não foi possível alterar a organização gravada neste arquivo.');return Promise.resolve(false);}
+    if(blocked){report('errors.organizationChange');return Promise.resolve(false);}
     pending++;
     const operation = queue.then(async () => {
       let previous = lastRaw;
@@ -91,10 +92,10 @@ export function createOrganizationStore({legacy,read,write,onChange=()=>{},onErr
           previous = result.current;
           current = previous === null ? defaultOrganization() : parseOrganization(previous);
         }
-        throw Error('A organização mudou em outra janela. Tente novamente.');
+        throw Error(t('errors.organizationChanged'));
       } catch (error) {
         load(true);
-        report('Não foi possível gravar a organização: ' + error.message);
+        report(t('errors.organizationWrite', [error.message]));
         return false;
       } finally {
         pending--;
@@ -140,6 +141,6 @@ export function prepareStyleOrganization(api, name, changes = {}) {
   const next = reconcileOrganization(organization, before, after, target.id);
   if (raw === null && next === organization) return null;
   const serialized = JSON.stringify(next);
-  if (serialized.length > organizationLimit) throw Error('A organização dos estilos excede o limite de gravação.');
+  if (serialized.length > organizationLimit) throw Error(t('errors.organizationLimit'));
   return { before: raw, after: serialized };
 }

@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { installPaths, classifyApp } from '../desktop/installer.mjs';
 import { inventory } from '../desktop/platform.mjs';
 import { sha256 } from '../scripts/release-manifest.mjs';
+for(const [apply,verify,restore]of [['apply','verify','restore'],['aplicar','verificar','restaurar']])test('installer accepts '+[apply,verify,restore,'status'].join(', '),async t=>{
+ const {installerFixture}=await import('./fixtures/installer-race.mjs');
+ const f=await installerFixture(t);
+ assert.equal((await f.install({action:apply})).verified,true);
+ assert.equal((await f.install({action:verify})).verified,true);
+ assert.equal((await f.install({action:'status'})).state,'applied');
+ assert.equal((await f.install({action:restore})).verified,true);
+});
 test('installer roots every payload and rollback path under DESTROOT',()=>{
  const p=installPaths('/tmp/fake');
  for(const value of Object.values(p))assert.ok(value.startsWith('/tmp/fake/'));

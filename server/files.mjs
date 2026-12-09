@@ -2,48 +2,33 @@ import { layout } from './paths.mjs';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pipeline } from 'node:stream/promises';
-import { open, rename, rm, readFile, mkdtemp } from 'node:fs/promises';
+import { open, rename, rm, readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { dirname, extname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tmpdir } from 'node:os';
 
 const execute = promisify(execFile);
 const helper = join(layout.helpersRoot, 'onlyoffice-files');
-const panelApp = join(layout.helpersRoot, 'ONLYOFFICE Files.app');
 export const formats = { docx: 'word', dotx: 'word', xlsx: 'cell', pptx: 'slide', pdf: 'pdf' };
 export function failure(code, message, status = 400) {
   return Object.assign(new Error(message), { code, status });
 }
 export async function native(...args) { return nativeWithHelper(helper, args); }
 export async function nativeWithHelper(helperPath, args) {
-  let temporary;
   let stdout;
   try {
-    const interactive = ['choose', 'choose-copy', 'choose-new', 'choose-folder'].includes(args[0]);
-    if (interactive) {
-      temporary = await mkdtemp(join(tmpdir(), 'onlyoffice-panel-'));
-      const output = join(temporary, 'result.json');
-      const handle = await open(output, 'wx', 0o600);
-      await handle.close();
-      await execute('/usr/bin/open', ['-W', '-n', '--stdout', output, '--stderr', '/dev/null', '-a', panelApp, '--args', ...args], { timeout: 0, maxBuffer: 65536 });
-      stdout = await readFile(output, 'utf8');
-    } else {
-      ({ stdout } = await execute(helperPath, args, { timeout: 120000, maxBuffer: args[0] === 'font-catalog' ? 33554432 : 65536 }));
-    }
+    ({ stdout } = await execute(helperPath, args, { timeout: 120000, maxBuffer: args[0] === 'font-catalog' ? 33554432 : 65536 }));
   } catch (error) {
-    console.error('Falha no helper nativo:', JSON.stringify({ operation: args[0], code: error.code, signal: error.signal,
+    console.error('Native helper failed:', JSON.stringify({ operation: args[0], code: error.code, signal: error.signal,
       killed: Boolean(error.killed), stdoutBytes: Buffer.byteLength(error.stdout || ''), stderrBytes: Buffer.byteLength(error.stderr || '') }));
-    if (!error.stdout) throw failure('FILE_ERROR', 'Não foi possível acessar o arquivo pelo macOS.');
+    if (!error.stdout) throw failure('FILE_ERROR', 'Could not access the file through macOS.');
     stdout = error.stdout;
-  } finally {
-    if (temporary) await rm(temporary, { recursive: true, force: true });
   }
   let result;
   try { result = JSON.parse(stdout); }
   catch {
-    console.error('Resposta inválida do helper nativo:', JSON.stringify({ operation: args[0], stdoutBytes: Buffer.byteLength(stdout || '') }));
-    throw failure('FILE_ERROR', 'Não foi possível acessar o arquivo pelo macOS.');
+    console.error('Invalid native helper response:', JSON.stringify({ operation: args[0], stdoutBytes: Buffer.byteLength(stdout || '') }));
+    throw failure('FILE_ERROR', 'Could not access the file through macOS.');
   }
   if (result.error) throw failure(result.error, result.message, result.error === 'CONFLICT' ? 409 : 400);
   return result;
@@ -77,7 +62,7 @@ async function validateXMLPart(path, part) {
   });
   const completed = child => new Promise((resolve, reject) => {
     child.once('error', reject);
-    child.once('close', code => code === 0 ? resolve() : reject(new Error('XML inválido.')));
+    child.once('close', code => code === 0 ? resolve() : reject(new Error('Invalid XML.')));
   });
   const jobs = [completed(extraction), completed(parsing), pipeline(extraction.stdout, parsing.stdin)];
   try { await Promise.all(jobs); }
@@ -89,9 +74,9 @@ async function validateXMLPart(path, part) {
   }
 }
 export async function validateDocument(path, extension = extname(path).slice(1).toLowerCase(), { opening = false } = {}) {
-  if (!formats[extension]) throw failure('FORMAT', 'Use DOCX, DOTX, XLSX, PPTX ou PDF para editar o original sem conversão de formato.');
+  if (!formats[extension]) throw failure('FORMAT', 'Use DOCX, DOTX, XLSX, PPTX or PDF to edit the original without format conversion.');
   if (extension === 'pdf') {
-    const invalid = () => failure('FORMAT', 'O resultado recebido não é um PDF válido.');
+    const invalid = () => failure('FORMAT', 'The result is not a valid PDF.');
     const handle = await open(path, 'r');
     try {
       const header = Buffer.alloc(5);
@@ -137,7 +122,7 @@ export async function validateDocument(path, extension = extname(path).slice(1).
       if (!main || !/\bContentType=["']application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.template\.main\+xml["']/.test(main)) throw new Error('not a DOTX template');
     }
   } catch {
-    throw failure('FORMAT', 'O resultado recebido não é um arquivo Office íntegro do formato original. O original foi preservado.');
+    throw failure('FORMAT', 'The result is not a valid Office file in the original format. The original was preserved.');
   }
 }
 export async function readJSON(path) { return JSON.parse(await readFile(path, 'utf8')); }

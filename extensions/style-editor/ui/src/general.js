@@ -1,10 +1,11 @@
-export const styleTypes = [{ value: 'character', label: 'Caractere' }, { value: 'paragraph', label: 'Parágrafo' }, { value: 'table', label: 'Tabela' }, { value: 'numbering', label: 'Numeração' }];
+import { t, getUILanguage } from './shared/i18n/index.js';
+export const styleTypes = [{ value: 'character', label: t('editor.character') }, { value: 'paragraph', label: t('editor.paragraph') }, { value: 'table', label: t('editor.table') }, { value: 'numbering', label: t('editor.numbering') }];
 
 export function nameError(name, catalog, id) {
-  if (typeof name !== 'string' || !name.trim()) return 'Informe o nome do estilo.';
-  if (name.trim().length > 128) return 'Use no máximo 128 caracteres.';
-  const normalized = name.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
-  return catalog.some(item => item.id !== id && item.name.normalize('NFC').toLocaleLowerCase('pt-BR') === normalized) ? 'Já existe outro estilo com esse nome.' : '';
+  if (typeof name !== 'string' || !name.trim()) return t('errors.styleNameRequired');
+  if (name.trim().length > 128) return t('errors.styleNameLength');
+  const normalized = name.trim().normalize('NFC').toLocaleLowerCase(getUILanguage());
+  return catalog.some(item => item.id !== id && item.name.normalize('NFC').toLocaleLowerCase(getUILanguage()) === normalized) ? t('errors.styleNameExists') : '';
 }
 
 export function baseChoices(snapshot) {

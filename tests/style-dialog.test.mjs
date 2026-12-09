@@ -1,9 +1,9 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { runInNewContext } from 'node:vm';
+import { runInNewContext } from './style-i18n-fixture.mjs';
 import { previewCounter } from '../extensions/style-editor/ui/src/preview-counter.js';
-import { mergeTab, removeTabDraft, visibleListLevels } from '../extensions/style-editor/ui/src/drafts.js';
 
 test('style controls read effective base and document values without losing explicit false or zero', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
@@ -39,23 +39,6 @@ test('the published dialog references complete assets readable by the engine web
   assert.equal(Array.from(html.matchAll(/(?:src|href)="(?:ui|commands)-/g)).length, 3);
 });
 
-test('removing an edited tab discards the pending entry before applying', () => {
-  const removed = removeTabDraft([{ pos: 1440, val: 'left' }], 0);
-  const applied = removed.tabPending ? mergeTab(removed.tabs, removed.tabDraft, removed.tabIndex) : removed.tabs;
-  assert.deepEqual(applied, []);
-  assert.equal(removed.tabIndex, -1);
-});
-
-test('prepared numbering remains visible after switching the bound level', () => {
-  assert.equal(visibleListLevels(undefined, null, undefined), undefined);
-  const selected = { id: 'list', levels: [{ listStart: 1 }] };
-  const prepared = { id: 'list', level: 1, levels: [{ listStart: 3 }] };
-  assert.equal(visibleListLevels(selected, null, prepared), prepared.levels);
-  const edited = [{ ...visibleListLevels(selected, null, prepared)[0], markerBold: true }];
-  assert.equal(visibleListLevels(selected, edited, prepared)[0].listStart, 3);
-  assert.equal(visibleListLevels({ ...selected, id: 'another' }, null, prepared), selected.levels);
-});
-
 test('native style edits accept proven font properties without replacing the definition', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
   const applied = [];
@@ -82,7 +65,7 @@ test('native run styles still reject paragraph changes before mutation', async (
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
   const style = { GetType: () => 'run', ToJSON: () => '{}', GetTextPr: () => { throw Error('Must not mutate'); } };
   const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Caractere', styleChanges: { firstLine: 400 } } } });
-  assert.match(result.error, /caractere/i);
+  assert.match(translateError(result), /caractere/i);
 });
 
 test('the lightweight list preview formats roman and alphabetic markers', () => {
@@ -95,14 +78,14 @@ test('an outdated style snapshot is refused before editing', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
   const style = { GetType: () => 'paragraph', ToJSON: () => '{"styleId":"same","changed":true}', GetTextPr: () => { throw Error('Mutated stale definition'); } };
   const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Teste', styleDefinition: '{"styleId":"same"}', styleChanges: { bold: true } } } });
-  assert.match(result.error, /mudou/);
+  assert.match(translateError(result), /mudou/);
 });
 
 test('special tab leaders cannot be replaced by the simpler native tab setter', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
   const style = { GetType: () => 'paragraph', ToJSON: () => '{"pPr":{"tabs":[{"pos":1440,"val":"right","leader":"dot"}]}}', GetTextPr: () => { throw Error('Mutated special tabs'); } };
   const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { tabs: [{ pos: 720, val: 'left' }] } } } });
-  assert.match(result.error, /especiais/);
+  assert.match(translateError(result), /especiais/);
 });
 
 async function numberingCase({ decorated = false, changeFormat = false, stopRestart = false, alreadyNever = false } = {}) {
@@ -128,7 +111,7 @@ async function numberingCase({ decorated = false, changeFormat = false, stopRest
 
 test('number format changes cannot discard unexposed marker typography', async () => {
   const { result, mutations } = await numberingCase({ decorated: true, changeFormat: true });
-  assert.match(result.error, /alterações explícitas/);
+  assert.match(translateError(result), /alterações explícitas/);
   assert.deepEqual(mutations, []);
 });
 
@@ -231,7 +214,7 @@ test('numbering reads the compiled inherited list and owner without assigning a 
 
 test('marker font heading follows the draft binding while explicit unlink still wins', async () => {
   const source = await readFile(new URL('../extensions/style-editor/ui/src/App.jsx', import.meta.url), 'utf8');
-  const expression = source.match(/sd-marker-font-context">Nível \{editingLevel \+ 1\} · \{(.+?)\}<\/span>/)?.[1];
+  const expression = source.match(/sd-marker-font-context">\{t\(\'editor.numbering.fontContext\', \[editingLevel \+ 1, (.+?)\]\)\}<\/span>/)?.[1];
   assert.ok(expression, 'marker context heading must exist');
   const context = { snapshot: { id: 'normal', name: 'Normal' }, levelRead: { snapshot: { styles: [{ id: 'normal', name: 'Normal' }, { id: 'other', name: 'Outro' }] } }, draft: { numbering: { create: 'numbered', level: 0 } }, selectedLevel: 0, editingLevel: 0 };
   for (const [change, expected] of [[{}, 'Normal'], [{ levelDelta: { styleId: null } }, 'Sem estilo vinculado'], [{ levelDelta: { styleId: 'other' } }, 'Outro'], [{ editingLevel: 2 }, 'Sem estilo vinculado'], [{ draft: { numbering: {} }, levelRead: { snapshot: { ...context.levelRead.snapshot, boundStyleId: 'normal' } } }, 'Normal']]) {

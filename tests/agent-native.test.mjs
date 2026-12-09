@@ -114,7 +114,7 @@ test('text edits reject a mismatched paragraph layout before interpreting its of
   const ctx=vm.createContext({textSlices,runItemText,object});
   vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-common.js',import.meta.url),'utf8'),ctx);
   assert.throws(()=>vm.runInContext("agentContext({GetDocument:()=>({})},{deadline:Date.now()+5000}).textRange(object,0,2)",ctx),
-    error=>error.code==='PROTECTED_CONTENT'&&error.message==='A estrutura do parágrafo impede localizar este intervalo com segurança.');
+    error=>error.code==='PROTECTED_CONTENT'&&error.message==='The paragraph structure prevents safely locating this range.');
 });
 
 test('text layout uses paragraph JSON even if standalone run serialization fails',async()=>{
@@ -129,11 +129,11 @@ test('text layout uses paragraph JSON even if standalone run serialization fails
   const call=(start,end)=>vm.runInContext(`agentContext({GetDocument:()=>({})},{deadline:Date.now()+5000}).textRange(object,${start},${end})`,ctx);
   assert.deepEqual(JSON.parse(JSON.stringify(call(0,1).slices)),[{element:0,from:0,to:1}]);
   assert.deepEqual(JSON.parse(JSON.stringify(call(1,2).slices)),[{element:2,from:0,to:1}]);
-  assert.throws(()=>call(2,6),error=>error.code==='PROTECTED_CONTENT'&&/um hiperlink/.test(error.message));
+  assert.throws(()=>call(2,6),error=>error.code==='PROTECTED_CONTENT'&&/a hyperlink/.test(error.message));
   elements[2].Run={Content:[{},{}]};
-  assert.throws(()=>call(1,2),error=>error.code==='PROTECTED_CONTENT'&&/um campo iniciado em outro parágrafo/.test(error.message));
+  assert.throws(()=>call(1,2),error=>error.code==='PROTECTED_CONTENT'&&/a field starting in another paragraph/.test(error.message));
   object.ToJSON=()=>{throw Error('opaque');};
-  assert.throws(()=>call(0,1),error=>error.code==='PROTECTED_CONTENT'&&error.message==='A estrutura do parágrafo impede localizar este intervalo com segurança.');
+  assert.throws(()=>call(0,1),error=>error.code==='PROTECTED_CONTENT'&&error.message==='The paragraph structure prevents safely locating this range.');
 });
 
 test('text layout retains cross-run REF markers omitted by standalone run serialization',async()=>{
@@ -144,10 +144,10 @@ test('text layout retains cross-run REF markers omitted by standalone run serial
   const ctx=vm.createContext({textSlices,runItemText,object});
   vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-common.js',import.meta.url),'utf8'),ctx);
   const call=(start,end)=>vm.runInContext(`agentContext({GetDocument:()=>({})},{deadline:Date.now()+5000}).textRange(object,${start},${end})`,ctx);
-  assert.throws(()=>call(2,3),error=>error.code==='PROTECTED_CONTENT'&&/o campo REF _Ref9/.test(error.message));
+  assert.throws(()=>call(2,3),error=>error.code==='PROTECTED_CONTENT'&&/field REF _Ref9/.test(error.message));
   assert.deepEqual(JSON.parse(JSON.stringify(call(0,2).slices)),[{element:0,from:0,to:2}]);
   content.pop();
-  assert.throws(()=>call(0,1),error=>error.code==='PROTECTED_CONTENT'&&/estrutura do parágrafo/.test(error.message));
+  assert.throws(()=>call(0,1),error=>error.code==='PROTECTED_CONTENT'&&/paragraph structure/.test(error.message));
 });
 
 test('text replacement remaps the old text after inserting, even when the run splits',async()=>{
@@ -182,7 +182,7 @@ test('text edits reject unsupported controls before mapping or mutating',async()
   vm.runInContext(await readFile(new URL('../extensions/agent-editor/native-text.js',import.meta.url),'utf8'),ctx);
   for(const text of ['\r','\0','\b','\v','\x1f','\x7f']) {
     context.request.text=text;
-    assert.throws(()=>vm.runInContext('agentText(context)',ctx),error=>error.code==='INVALID_ARGUMENT'&&error.message==='O texto contém caracteres de controle não suportados.');
+    assert.throws(()=>vm.runInContext('agentText(context)',ctx),error=>error.code==='INVALID_ARGUMENT'&&error.message==='The text contains unsupported control characters.');
   }
 });
 

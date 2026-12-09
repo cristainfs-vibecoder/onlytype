@@ -1,17 +1,18 @@
+import { t } from './shared/i18n/index.js';
 import { effectiveFeatures } from './font-features.js';
 export const characterKeys = ['fontFamily', 'fontSize', 'color', 'bold', 'italic', 'underline', 'strike', 'doubleStrike', 'caps', 'smallCaps', 'vertAlign', 'highlight', 'tracking', 'position', 'language'];
 export const inheritAllCharacters = () => Object.fromEntries([...characterKeys, 'fontFeatures'].map(key => [key, null]));
 const rawFields = { fontSize: 'sz', bold: 'b', italic: 'i', underline: 'u', strike: 'strike', doubleStrike: 'dstrike', caps: 'caps', smallCaps: 'smallCaps', tracking: 'spacing', position: 'position', vertAlign: 'vertAlign', highlight: 'highlight' };
 const fallback = { bold: false, italic: false, underline: false, strike: false, doubleStrike: false, caps: false, smallCaps: false, tracking: 0, position: 0, vertAlign: 'baseline', highlight: 'none' };
 export function sourceLabel(source) {
-  if (source?.kind === 'mixed') return source.properties?.map(item => item.label + ': ' + sourceLabel(item.source)).join('; ') || 'Origens distintas';
-  if (source?.kind === 'self') return source.owner === 'level' ? 'Definido neste nível' : 'Definido neste estilo';
-  if (source?.kind === 'base' && source.name) return `Herdado de ${source.name}`;
-  if (source?.kind === 'linked' && source.name) return `Do estilo vinculado ${source.name}`;
-  if (source?.kind === 'paragraph') return 'Do parágrafo' + (source.name ? ` ${source.name}` : '');
-  if (source?.kind === 'level') return `Nível ${source.level + 1} da lista`;
-  if (source?.kind === 'document') return 'Padrão do documento';
-  return 'Origem indisponível';
+  if (source?.kind === 'mixed') return source.properties?.map(item => item.label + ': ' + sourceLabel(item.source)).join('; ') || t('inheritance.mixed');
+  if (source?.kind === 'self') return source.owner === 'level' ? t('inheritance.definedLevel') : t('inheritance.definedStyle');
+  if (source?.kind === 'base' && source.name) return t('inheritance.from', [source.name]);
+  if (source?.kind === 'linked' && source.name) return t('inheritance.linked', [source.name]);
+  if (source?.kind === 'paragraph') return source.name ? t('inheritance.paragraphNamed', [source.name]) : t('inheritance.paragraph');
+  if (source?.kind === 'level') return t('inheritance.listLevel', [source.level + 1]);
+  if (source?.kind === 'document') return t('inheritance.document');
+  return t('inheritance.unavailable');
 }
 
 export function groupPropertySource(properties, activeKey) {

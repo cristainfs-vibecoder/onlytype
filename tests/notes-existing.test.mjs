@@ -1,3 +1,4 @@
+import pt from '../locales/pt-BR.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -56,7 +57,7 @@ test('endnote Apply leaves footnotes intact',async()=>{
 });
 test('an unidentified mark aborts before touching any existing note',async()=>{
  const f=fixture(),a=f.note(),b=f.note();b.runs[0].Content=[];
- await assert.rejects(f.apply(),/identificar|identificável/);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
+ await assert.rejects(f.apply(),error=>pt[error.message]===pt['engine.notes.unidentifiedMark']);assert.equal(a.text(),'# Linked text');assert.equal(f.actions(),0);
 });
 
 test('endnote Apply acquires the section, custom property and paragraph locks together', async () => {
@@ -202,7 +203,7 @@ test('an unidentifiable custom mark permits equal-separator numbering but reject
   note.n.GetRef=()=>({CustomMark:'‡'});
   f.d.private_SetFootnotePr=()=>native++;f.d.CustomProperties.AddProperty=()=>writes++;
   const before=note.text(),operation=()=>f.apply({start:2,spacing:'space',tabMm:7.5,punctuation:changed?'.':''});
-  if(changed){await assert.rejects(operation,/Não foi possível identificar a marca de uma nota/);assert.equal(native,0);assert.equal(writes,0);assert.equal(f.actions(),0);}
+  if(changed){await assert.rejects(operation,error=>pt[error.message]===pt['engine.notes.unidentifiedMark']);assert.equal(native,0);assert.equal(writes,0);assert.equal(f.actions(),0);}
   else {assert.equal(await operation(),true);assert.equal(native,1);assert.equal(writes,0);assert.equal(f.actions(),1);}
   assert.equal(note.text(),before);
  }

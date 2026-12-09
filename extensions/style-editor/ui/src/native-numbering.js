@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 // Same-origin adapter for the installed 10.0.0-169 dialog and native level codec.
 // The dialog sees independent properties; only the style command commits a draft.
 export function nativeNumberingLevels(host, kind = 'numbered') {
@@ -10,9 +11,9 @@ export function editNativeNumbering(host, { id, level = 0, nativeLevels }) {
   const api = host.Asc?.editor;
   const Level = host.AscWord?.CNumberingLvl;
   const Dialog = host.DE?.Views?.ListSettingsDialog;
-  if (!api?.asc_GetNumberingPr || !Level?.FromJson || !Dialog) throw Error('Configuração nativa de numeração indisponível nesta versão.');
+  if (!api?.asc_GetNumberingPr || !Level?.FromJson || !Dialog) throw Error(t('errors.numberingUnavailable'));
   const source = id === '__new__' ? null : api.asc_GetNumberingPr(id);
-  if (!nativeLevels && !source) throw Error('A lista não está mais disponível. Reabra o estilo.');
+  if (!nativeLevels && !source) throw Error(t('errors.listReopen'));
   const nativeNum = source && api.WordControl?.m_oLogicDocument?.GetNumbering().GetNum(id);
   const starts = [], overrides = [];
   const serialize = properties => Array.from({ length: 9 }, (_, index) => {

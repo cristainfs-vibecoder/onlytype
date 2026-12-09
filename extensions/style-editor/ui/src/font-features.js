@@ -1,4 +1,5 @@
-const names = { liga: 'Ligaturas comuns', clig: 'Ligaturas contextuais', dlig: 'Ligaturas discricionárias', hlig: 'Ligaturas históricas', calt: 'Alternativas contextuais', kern: 'Ajuste entre pares', onum: 'Números antigos', lnum: 'Números alinhados', pnum: 'Números proporcionais', tnum: 'Números tabulares', zero: 'Zero cortado', frac: 'Frações', numr: 'Numeradores', dnom: 'Denominadores', smcp: 'Versaletes', c2sc: 'Maiúsculas em versaletes', pcap: 'Capitais pequenas', c2pc: 'Maiúsculas em capitais pequenas', sups: 'Sobrescritos', subs: 'Subscritos', sinf: 'Inferiores científicos', ordn: 'Ordinais', swsh: 'Letras ornamentais', cswh: 'Ornamentos contextuais', salt: 'Alternativas estilísticas', aalt: 'Glifos alternativos', case: 'Pontuação para maiúsculas', hist: 'Formas históricas', cpsp: 'Espaçamento de maiúsculas', ccmp: 'Composição de glifos', fina: 'Formas finais', init: 'Formas iniciais', isol: 'Formas isoladas', locl: 'Formas localizadas', mark: 'Posicionamento de marcas', mkmk: 'Posicionamento entre marcas', rlig: 'Ligaturas obrigatórias', ornm: 'Ornamentos' };
+import { t } from './shared/i18n/index.js';
+const names = { liga: t('editor.features.liga'), clig: t('editor.features.clig'), dlig: t('editor.features.dlig'), hlig: t('editor.features.hlig'), calt: t('editor.features.calt'), kern: t('editor.features.kern'), onum: t('editor.features.onum'), lnum: t('editor.features.lnum'), pnum: t('editor.features.pnum'), tnum: t('editor.features.tnum'), zero: t('editor.features.zero'), frac: t('editor.features.frac'), numr: t('editor.features.numr'), dnom: t('editor.features.dnom'), smcp: t('editor.smallCaps'), c2sc: t('editor.features.c2sc'), pcap: t('editor.features.pcap'), c2pc: t('editor.features.c2pc'), sups: t('editor.features.sups'), subs: t('editor.features.subs'), sinf: t('editor.features.sinf'), ordn: t('editor.numbering.ordinal'), swsh: t('editor.features.swsh'), cswh: t('editor.features.cswh'), salt: t('editor.features.salt'), aalt: t('editor.features.aalt'), case: t('editor.features.case'), hist: t('editor.features.hist'), cpsp: t('editor.features.cpsp'), ccmp: t('editor.features.ccmp'), fina: t('editor.features.fina'), init: t('editor.features.init'), isol: t('editor.features.isol'), locl: t('editor.features.locl'), mark: t('editor.features.mark'), mkmk: t('editor.features.mkmk'), rlig: t('editor.features.rlig'), ornm: t('editor.features.ornm') };
 const pairs = { onum: 'lnum', lnum: 'onum', tnum: 'pnum', pnum: 'tnum', smcp: 'pcap', pcap: 'smcp', c2sc: 'c2pc', c2pc: 'c2sc' };
 export const decodeFeatures = settings => Object.fromEntries((settings || '').split(';').filter(Boolean).map(item => { const [tag, value] = item.split('='); return [tag, Number(value)]; }));
 const encode = values => Object.keys(values).sort().map(tag => `${tag}=${values[tag]}`).join(';');
@@ -44,14 +45,14 @@ export function mixedFontFamilies(values) {
   return new Set(['Ascii', 'HAnsi'].map(slot => fontQueryFace(values, slot).family).filter(Boolean)).size > 1;
 }
 export function featureLabel(feature) {
-  if (/^Stylistic Set \d+$/.test(feature.name) || feature.name === feature.tag && /^ss\d\d$/.test(feature.tag)) return `Conjunto estilístico ${Number(feature.tag.slice(2))}`;
-  return names[feature.tag] || ((/^Character Variant \d+$/.test(feature.name) || feature.name === feature.tag) && /^cv\d\d$/.test(feature.tag) ? `Alternativa de caractere ${Number(feature.tag.slice(2))}` : feature.name);
+  if (/^Stylistic Set \d+$/.test(feature.name) || feature.name === feature.tag && /^ss\d\d$/.test(feature.tag)) return t('editor.features.stylisticSet', [Number(feature.tag.slice(2))]);
+  return names[feature.tag] || ((/^Character Variant \d+$/.test(feature.name) || feature.name === feature.tag) && /^cv\d\d$/.test(feature.tag) ? t('editor.features.characterVariant', [Number(feature.tag.slice(2))]) : feature.name);
 }
 export function featureOptions(feature, own, inherited) {
   const current = decodeFeatures(effectiveFeatures(inherited, own))[feature.tag];
-  const options = current == null ? [{ value: 'fontDefault', label: 'Padrão da fonte', disabled: true }] : [];
-  for (const option of feature.options?.length > 1 ? feature.options : [{ value: 1, name: 'Ativado' }]) options.push({ value: String(option.value), label: option.name });
-  if (!options.some(option => option.value === '0')) options.push({ value: '0', label: 'Desativado' });
-  if (current != null && !options.some(option => option.value === String(current))) options.push({ value: String(current), label: `Alternativa ${current}` });
+  const options = current == null ? [{ value: 'fontDefault', label: t('editor.features.default'), disabled: true }] : [];
+  for (const option of feature.options?.length > 1 ? feature.options : [{ value: 1, name: t('common.enabled') }]) options.push({ value: String(option.value), label: option.name });
+  if (!options.some(option => option.value === '0')) options.push({ value: '0', label: t('common.disabled') });
+  if (current != null && !options.some(option => option.value === String(current))) options.push({ value: String(current), label: t('editor.features.alternate', [current]) });
   return options;
 }

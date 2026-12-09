@@ -1,9 +1,9 @@
 <div class="grid-dialog" data-theme="light" id="grid-dialog" aria-labelledby="grid-title">
     <form id="grid-form" method="dialog" novalidate>
       <header class="dialog-header">
-        <h2 id="grid-title">Linhas de grade</h2>
+        <h2 id="grid-title">{{grid.title}}</h2>
         <div class="dialog-header__actions">
-          <button class="icon-button" id="grid-close" type="button" aria-label="Fechar" title="Fechar">
+          <button class="icon-button" id="grid-close" type="button" aria-label="{{common.close}}" title="{{common.close}}">
             <svg class="ui-icon" aria-hidden="true"><use href="/quill/icons.svg#close"></use></svg>
           </button>
         </div>
@@ -11,7 +11,7 @@
 
       <div class="dialog-body">
         <figure class="preview">
-          <canvas id="id_viewer" role="img" aria-label="Prévia da grade em uma página A4" aria-describedby="grid-summary"></canvas>
+          <canvas id="id_viewer" role="img" aria-label="{{grid.preview}}" aria-describedby="grid-summary"></canvas>
           <figcaption class="summary" id="grid-summary">
             <span class="summary__main" id="summary-main"></span>
           </figcaption>
@@ -20,30 +20,30 @@
         <div class="controls">
           <div class="toggle-row toggle-row--master">
             <div class="toggle-row__text">
-              <label class="toggle-row__label" for="grid-enabled">Mostrar grade</label>
+              <label class="toggle-row__label" for="grid-enabled">{{grid.showGrid}}</label>
             </div>
             <input class="switch" id="grid-enabled" name="enabled" type="checkbox" role="switch" autofocus>
           </div>
 
           <fieldset class="settings" id="grid-settings">
-            <legend class="ui-sr-only">Ajustes da grade</legend>
+            <legend class="ui-sr-only">{{grid.settings}}</legend>
 
             <section class="island" aria-labelledby="grid-spacing-title">
-              <h3 class="island__title" id="grid-spacing-title">Espaçamento</h3>
+              <h3 class="island__title" id="grid-spacing-title">{{grid.spacing}}</h3>
               <div class="pair">
                 <div class="field">
-                  <label class="field-label" for="grid-horizontal">Horizontal<span class="ui-sr-only">, em pontos</span></label>
-                  <div class="numeric-stepper has-unit" role="group" aria-label="Espaçamento horizontal">
+                  <label class="field-label" for="grid-horizontal" aria-label="{{grid.horizontalPoints}}">{{grid.horizontal}}</label>
+                  <div class="numeric-stepper has-unit" role="group" aria-label="{{grid.horizontalSpacing}}">
                     <span class="numeric-stepper-value"><input id="grid-horizontal" name="horizontal" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0.5" aria-valuemax="2000" autocomplete="off" spellcheck="false" aria-describedby="grid-horizontal-error"><span aria-hidden="true">pt</span></span>
-                    <span class="numeric-stepper-actions"><button type="button" data-key="horizontal" data-direction="1" aria-label="Aumentar espaçamento horizontal em 0,5 pt" title="Aumentar espaçamento horizontal em 0,5 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="horizontal" data-direction="-1" aria-label="Diminuir espaçamento horizontal em 0,5 pt" title="Diminuir espaçamento horizontal em 0,5 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
+                    <span class="numeric-stepper-actions"><button type="button" data-key="horizontal" data-direction="1" aria-label="{{grid.horizontalIncrease}}" title="{{grid.horizontalIncrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="horizontal" data-direction="-1" aria-label="{{grid.horizontalDecrease}}" title="{{grid.horizontalDecrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
                   </div>
                   <p class="field-error" id="grid-horizontal-error"></p>
                 </div>
                 <div class="field">
-                  <label class="field-label" for="grid-vertical">Vertical<span class="ui-sr-only">, em pontos</span></label>
-                  <div class="numeric-stepper has-unit" role="group" aria-label="Espaçamento vertical">
+                  <label class="field-label" for="grid-vertical" aria-label="{{grid.verticalPoints}}">{{grid.vertical}}</label>
+                  <div class="numeric-stepper has-unit" role="group" aria-label="{{grid.verticalSpacing}}">
                     <span class="numeric-stepper-value"><input id="grid-vertical" name="vertical" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0.5" aria-valuemax="2000" autocomplete="off" spellcheck="false" aria-describedby="grid-vertical-error"><span aria-hidden="true">pt</span></span>
-                    <span class="numeric-stepper-actions"><button type="button" data-key="vertical" data-direction="1" aria-label="Aumentar espaçamento vertical em 0,5 pt" title="Aumentar espaçamento vertical em 0,5 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="vertical" data-direction="-1" aria-label="Diminuir espaçamento vertical em 0,5 pt" title="Diminuir espaçamento vertical em 0,5 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
+                    <span class="numeric-stepper-actions"><button type="button" data-key="vertical" data-direction="1" aria-label="{{grid.verticalIncrease}}" title="{{grid.verticalIncrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="vertical" data-direction="-1" aria-label="{{grid.verticalDecrease}}" title="{{grid.verticalDecrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
                   </div>
                   <p class="field-error" id="grid-vertical-error"></p>
                 </div>
@@ -51,27 +51,27 @@
             </section>
 
             <section class="island" aria-labelledby="grid-origin-title">
-              <h3 class="island__title" id="grid-origin-title">Origem</h3>
+              <h3 class="island__title" id="grid-origin-title">{{grid.origin}}</h3>
               <div class="toggle-row">
                 <div class="toggle-row__text">
-                  <label class="toggle-row__label" for="grid-use-margins">Usar margens da página</label>
+                  <label class="toggle-row__label" for="grid-use-margins">{{grid.useMargins}}</label>
                 </div>
                 <input class="switch" id="grid-use-margins" name="useMargins" type="checkbox" role="switch">
               </div>
               <div class="pair">
                 <div class="field">
-                  <label class="field-label" for="grid-origin-x"><span class="ui-sr-only">Da borda </span>Esquerda<span class="ui-sr-only">, em pontos</span></label>
-                  <div class="numeric-stepper has-unit" role="group" aria-label="Origem horizontal">
+                  <label class="field-label" for="grid-origin-x" aria-label="{{grid.leftPoints}}">{{grid.left}}</label>
+                  <div class="numeric-stepper has-unit" role="group" aria-label="{{grid.horizontalOrigin}}">
                     <span class="numeric-stepper-value"><input id="grid-origin-x" name="originX" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="2000" autocomplete="off" spellcheck="false" aria-describedby="grid-origin-x-error"><span aria-hidden="true">pt</span></span>
-                    <span class="numeric-stepper-actions"><button type="button" data-key="originX" data-direction="1" aria-label="Aumentar origem horizontal em 0,05 pt" title="Aumentar origem horizontal em 0,05 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="originX" data-direction="-1" aria-label="Diminuir origem horizontal em 0,05 pt" title="Diminuir origem horizontal em 0,05 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
+                    <span class="numeric-stepper-actions"><button type="button" data-key="originX" data-direction="1" aria-label="{{grid.originXIncrease}}" title="{{grid.originXIncrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="originX" data-direction="-1" aria-label="{{grid.originXDecrease}}" title="{{grid.originXDecrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
                   </div>
                   <p class="field-error" id="grid-origin-x-error"></p>
                 </div>
                 <div class="field">
-                  <label class="field-label" for="grid-origin-y"><span class="ui-sr-only">Da borda </span>Superior<span class="ui-sr-only">, em pontos</span></label>
-                  <div class="numeric-stepper has-unit" role="group" aria-label="Origem vertical">
+                  <label class="field-label" for="grid-origin-y" aria-label="{{grid.topPoints}}">{{grid.top}}</label>
+                  <div class="numeric-stepper has-unit" role="group" aria-label="{{grid.verticalOrigin}}">
                     <span class="numeric-stepper-value"><input id="grid-origin-y" name="originY" type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="2000" autocomplete="off" spellcheck="false" aria-describedby="grid-origin-y-error"><span aria-hidden="true">pt</span></span>
-                    <span class="numeric-stepper-actions"><button type="button" data-key="originY" data-direction="1" aria-label="Aumentar origem vertical em 0,05 pt" title="Aumentar origem vertical em 0,05 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="originY" data-direction="-1" aria-label="Diminuir origem vertical em 0,05 pt" title="Diminuir origem vertical em 0,05 pt"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
+                    <span class="numeric-stepper-actions"><button type="button" data-key="originY" data-direction="1" aria-label="{{grid.originYIncrease}}" title="{{grid.originYIncrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="originY" data-direction="-1" aria-label="{{grid.originYDecrease}}" title="{{grid.originYDecrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
                   </div>
                   <p class="field-error" id="grid-origin-y-error"></p>
                 </div>
@@ -79,36 +79,36 @@
             </section>
 
             <section class="island" aria-labelledby="grid-lines-title">
-              <h3 class="island__title" id="grid-lines-title">Linhas exibidas</h3>
+              <h3 class="island__title" id="grid-lines-title">{{grid.displayedLines}}</h3>
               <div class="toggle-row">
                 <div class="toggle-row__text">
-                  <label class="toggle-row__label" for="grid-show-vertical">Exibir linhas verticais</label>
+                  <label class="toggle-row__label" for="grid-show-vertical">{{grid.showVertical}}</label>
                 </div>
                 <input class="switch" id="grid-show-vertical" name="showVertical" type="checkbox" role="switch">
               </div>
               <div class="toggle-row">
                 <div class="toggle-row__text">
-                  <label class="toggle-row__label" for="grid-show-horizontal">Exibir linhas horizontais</label>
+                  <label class="toggle-row__label" for="grid-show-horizontal">{{grid.showHorizontal}}</label>
                 </div>
                 <input class="switch" id="grid-show-horizontal" name="showHorizontal" type="checkbox" role="switch">
               </div>
             </section>
 
             <section class="island" aria-labelledby="grid-intervals-title">
-                <h3 class="island__title" id="grid-intervals-title">Intervalos</h3>
+                <h3 class="island__title" id="grid-intervals-title">{{grid.intervals}}</h3>
                 <div class="field field--inline">
-                  <label class="field-label" for="grid-vertical-every">Vertical a cada</label>
-                  <div class="numeric-stepper has-no-unit" role="group" aria-label="Intervalo vertical">
+                  <label class="field-label" for="grid-vertical-every">{{grid.verticalEvery}}</label>
+                  <div class="numeric-stepper has-no-unit" role="group" aria-label="{{grid.verticalInterval}}">
                     <span class="numeric-stepper-value"><input id="grid-vertical-every" name="verticalEvery" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="127" autocomplete="off" spellcheck="false" aria-describedby="grid-vertical-every-error"></span>
-                    <span class="numeric-stepper-actions"><button type="button" data-key="verticalEvery" data-direction="1" aria-label="Aumentar intervalo vertical em 1" title="Aumentar intervalo vertical em 1"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="verticalEvery" data-direction="-1" aria-label="Diminuir intervalo vertical em 1" title="Diminuir intervalo vertical em 1"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
+                    <span class="numeric-stepper-actions"><button type="button" data-key="verticalEvery" data-direction="1" aria-label="{{grid.verticalEveryIncrease}}" title="{{grid.verticalEveryIncrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="verticalEvery" data-direction="-1" aria-label="{{grid.verticalEveryDecrease}}" title="{{grid.verticalEveryDecrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
                   </div>
                   <p class="field-error" id="grid-vertical-every-error"></p>
                 </div>
                 <div class="field field--inline">
-                  <label class="field-label" for="grid-horizontal-every">Horizontal a cada</label>
-                  <div class="numeric-stepper has-no-unit" role="group" aria-label="Intervalo horizontal">
+                  <label class="field-label" for="grid-horizontal-every">{{grid.horizontalEvery}}</label>
+                  <div class="numeric-stepper has-no-unit" role="group" aria-label="{{grid.horizontalInterval}}">
                     <span class="numeric-stepper-value"><input id="grid-horizontal-every" name="horizontalEvery" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="127" autocomplete="off" spellcheck="false" aria-describedby="grid-horizontal-every-error"></span>
-                    <span class="numeric-stepper-actions"><button type="button" data-key="horizontalEvery" data-direction="1" aria-label="Aumentar intervalo horizontal em 1" title="Aumentar intervalo horizontal em 1"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="horizontalEvery" data-direction="-1" aria-label="Diminuir intervalo horizontal em 1" title="Diminuir intervalo horizontal em 1"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
+                    <span class="numeric-stepper-actions"><button type="button" data-key="horizontalEvery" data-direction="1" aria-label="{{grid.horizontalEveryIncrease}}" title="{{grid.horizontalEveryIncrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button><button type="button" data-key="horizontalEvery" data-direction="-1" aria-label="{{grid.horizontalEveryDecrease}}" title="{{grid.horizontalEveryDecrease}}"><svg aria-hidden="true"><use href="/quill/icons.svg#chevron"></use></svg></button></span>
                   </div>
                   <p class="field-error" id="grid-horizontal-every-error"></p>
                 </div>
@@ -123,12 +123,12 @@
         <button class="ui-button ui-button--ghost dialog-footer__restore" id="grid-restore" type="button">
           <span class="ui-button-content">
             <svg class="ui-icon" aria-hidden="true"><use href="/quill/icons.svg#refresh"></use></svg>
-            Restaurar padrão
+            {{grid.restoreDefaults}}
           </span>
         </button>
         <div class="dialog-footer__actions">
-          <button class="ui-button ui-button--secondary" id="grid-cancel" type="button">Cancelar</button>
-          <button class="ui-button ui-button--primary" type="submit">Aplicar</button>
+          <button class="ui-button ui-button--secondary" id="grid-cancel" type="button">{{common.cancel}}</button>
+          <button class="ui-button ui-button--primary" type="submit">{{common.apply}}</button>
         </div>
       </footer>
     </form>

@@ -4,7 +4,10 @@
   "version": "3.0.0",
   "variations": [
     {
-      "description": "Estilos",
+      "description": "Styles",
+      "descriptionLocale": {
+        "pt-BR": "Estilos"
+      },
       "url": "advanced.html",
       "type": "panelRight",
       "isViewer": false,

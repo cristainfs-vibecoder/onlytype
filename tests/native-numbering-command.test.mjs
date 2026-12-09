@@ -1,7 +1,8 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import vm from 'node:vm';
+import vm from './style-i18n-fixture.mjs';
 const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
 
 test('style commit changes the native format while preserving imported marker properties, tabs, bindings and other levels', () => {
@@ -22,7 +23,7 @@ test('native preflight and stale definitions reject before any document mutation
   assert.equal(f.run(true).validated, true);
   assert.deepEqual(f.writes, []);
   f.scope.styleChanges.numbering.baseline = '{}';
-  assert.match(f.run().error, /mudou/);
+  assert.match(translateError(f.run()), /mudou/);
   assert.deepEqual(f.writes, []);
 });
 test('editing an overridden level preserves its explicit numbering start', () => {
@@ -38,7 +39,7 @@ test('an explicit start override can be edited and invalid values never commit',
   assert.equal(f.stored[2].data.start, undefined);
   const invalid = fixture(true);
   invalid.scope.styleChanges.numbering.levelChanges[0].startOverride = -2;
-  assert.match(invalid.run().error, /inválido/);
+  assert.match(translateError(invalid.run()), /inválido/);
   assert.deepEqual(invalid.writes, []);
 });
 test('resetting the instance start accepts -1 and retains its full level override', () => {
@@ -91,7 +92,7 @@ test('an existing imported list rejects full preset JSON before any native write
   const f = fixture(); const numbering = f.scope.styleChanges.numbering;
   delete numbering.levelChanges; numbering.nativeLevels = f.stored.map(level => level.ToJson());
   numbering.nativeLevels[2].rPr = { b: true };
-  assert.match(f.run().error, /explícitas/); assert.deepEqual(f.writes, []); assert.deepEqual(f.stored[2].data.rPr, { fontFeatures: 'ss02=1', szCs: 34, b: false });
+  assert.match(translateError(f.run()), /explícitas/); assert.deepEqual(f.writes, []); assert.deepEqual(f.stored[2].data.rPr, { fontFeatures: 'ss02=1', szCs: 34, b: false });
 });
 
  test('known numbering validation and apply use one direct ID lookup with no paragraph scan, retaining stale and missing checks', () => {

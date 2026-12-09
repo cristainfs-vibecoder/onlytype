@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 export const balanceLinesDefaults = { enabled: false, shape: 0, avoidShort: true, maxLines: 6 };
 
 export function decodeBalanceLines(value) {
@@ -22,7 +23,7 @@ export function encodeBalanceLines(profile) {
 export function balanceLinesUnavailable(values) {
   if (values.Bidi) return '';
   if (values.Jc === 3)
-    return 'Indisponível no alinhamento Justificado. Use Otimizar quebras de linha.';
+    return t('editor.balance.justifiedHelp');
   return '';
 }
 

@@ -1,3 +1,4 @@
+import { t, getUILanguage } from '../i18n/index.js';
 import { InheritanceProperty, useInheritanceScope } from './InheritanceContext.jsx';
 import { ContextMenu } from '@base-ui/react/context-menu';
 import { useRef, useState } from 'react';
@@ -22,7 +23,7 @@ export function PropertyContext({ label, source, inheritedSource, onInherit, chi
       }}>{children}</ContextMenu.Trigger>
     <ContextMenu.Portal><ContextMenu.Positioner anchor={keyboardAnchor || undefined} className="font-menu-positioner" sideOffset={4} collisionPadding={12}><ContextMenu.Popup className="font-menu-popup" finalFocus={returnFocus}>
       <div className="sd-property-menu-origin">{origin}</div>
-      <ContextMenu.Item className="style-item-context-action" disabled={disabled || source?.kind !== 'self'} onClick={onInherit}>{'Herdar ' + label.toLocaleLowerCase('pt-BR')}</ContextMenu.Item>
+      <ContextMenu.Item className="style-item-context-action" disabled={disabled || source?.kind !== 'self'} onClick={onInherit}>{t('common.inheritProperty', [label.toLocaleLowerCase(getUILanguage())])}</ContextMenu.Item>
     </ContextMenu.Popup></ContextMenu.Positioner></ContextMenu.Portal>
   </ContextMenu.Root></InheritanceProperty>;
 }

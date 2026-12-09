@@ -4,7 +4,6 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { configureAdvanced, replaceOnce, bindOfflinePluginLoader, localizePluginAsset } from '../desktop/web-layer.mjs';
 import { digest } from '../desktop/files.mjs';
-import { patchHeader } from '../extensions/header/patch.mjs';
 import { walkFiles } from '../desktop/platform.mjs';
 
 test('desktop plugin config preserves other plugins and starts Advanced once', () => {
@@ -44,15 +43,10 @@ test('offline plugin loading retains the controller in asynchronous callbacks', 
   assert.equal(controller.serverPlugins.plugins, false);
 });
 
-test('desktop header seeds preferences while the server keeps its original policy', () => {
-  for (const onlyMissingPreferences of [true, false]) {
-    const html = patchHeader('<html><head></head></html>', { force: !onlyMissingPreferences });
-    const script = html.match(/<script id="onlyoffice-local-editor-preferences">([\s\S]*?)<\/script>/)[1];
-    const values = new Map([['de-settings-unit', '0']]);
-    vm.runInNewContext(script, { localStorage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) } });
-    assert.equal(values.get('de-settings-unit'), onlyMissingPreferences ? '0' : '1');
-    assert.equal(values.get('de-quick-access-undo'), '1');
-  }
+test('desktop manifest preserves official plugin files', async () => {
+  const pin = JSON.parse(await readFile(new URL('../desktop/manifest.json', import.meta.url), 'utf8'));
+  assert.deepEqual(pin.removePlugins, []);
+  assert.equal(Object.keys(pin.originals).some(path => path.includes('/sdkjs-plugins/')), false);
 });
 
 test('plugin assets resolve from their own script or stylesheet directory on desktop', () => {

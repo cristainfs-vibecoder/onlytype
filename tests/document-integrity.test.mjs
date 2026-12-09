@@ -9,7 +9,6 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { docx } from './helpers.mjs';
 import { validateDocument } from '../server/files.mjs';
-import { SessionStore } from '../server/sessions.mjs';
 
 const execute = promisify(execFile);
 async function fixture(context) {
@@ -39,34 +38,6 @@ for (const [part, bytes] of [
     await assert.rejects(validateDocument(invalid), { code: 'FORMAT' });
   });
 }
-
-test('a malformed XML save preserves the original and last recovery, and a valid retry still saves', { skip }, async context => {
-  const files = await fixture(context);
-  const store = new SessionStore({ root: join(files.root, 'sessions') });
-  await store.init();
-  const session = await store.open(files.original);
-  const accept = async path => {
-    await store.dirty(session.id);
-    const ticket = await store.beginSave(session.id);
-    return store.accept(session.id, session.key, {
-      key: session.key, status: 6, filetype: 'docx', userdata: JSON.stringify(ticket),
-    }, await readFile(path));
-  };
-  await accept(files.edited);
-  const saved = await readFile(files.original);
-  const recovery = await readFile(store.recoveryPath(session.id));
-  const invalid = join(files.root, 'invalid-save.docx');
-  await copyFile(files.edited, invalid);
-  await replacePart(files.root, invalid, 'word/document.xml', '<broken');
-  await assert.rejects(accept(invalid), { code: 'FORMAT' });
-  assert.deepEqual(await readFile(files.original), saved);
-  assert.deepEqual(await readFile(store.recoveryPath(session.id)), recovery);
-  assert.equal(store.status(session.id).pending, true);
-  const latest = await docx(files.root, 'latest.docx', 'Nova edição depois da falha');
-  await accept(latest);
-  assert.deepEqual(await readFile(files.original), await readFile(latest));
-  assert.equal(store.status(session.id).pending, false);
-});
 
 test('well-formed UTF-16 main XML remains accepted without rewriting its bytes', { skip }, async context => {
   const files = await fixture(context);

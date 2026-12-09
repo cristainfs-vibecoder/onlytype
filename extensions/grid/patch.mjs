@@ -39,7 +39,7 @@ export const hashes = {
 
 export function patchController(source, runtime) {
   function replaceOnce(anchor, replacement) {
-    if (source.split(anchor).length !== 2) throw new Error('Interface incompatível; nenhuma adaptação aproximada foi aplicada.');
+    if (source.split(anchor).length !== 2) throw new Error('Incompatible interface; no approximate adaptation was applied.');
     source = source.replace(anchor, replacement);
   }
   replaceOnce("    'core',", "    'core',\n    'common/main/lib/component/Window',");

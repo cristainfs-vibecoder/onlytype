@@ -1,3 +1,4 @@
+import { t, getUILanguage } from './shared/i18n/index.js';
 import { decodeFeatures } from './font-features.js';
 
 // Audited against the 391 LCID pairs and 69 formats in analises/*-brasil-*.csv,
@@ -28,25 +29,25 @@ const numberingFormats = new Set(["decimal", "decimalZero", "lowerLetter", "uppe
 
 export function languageLabel(id, catalog) {
   const tag = catalog?.[id];
-  let label = tag || 'Idioma importado · ' + id;
-  if (tag) try { label = new Intl.DisplayNames(['pt-BR'], { type: 'language' }).of(tag); } catch { /* Preserve legacy identifiers verbatim. */ }
-  return label.charAt(0).toLocaleUpperCase('pt-BR') + label.slice(1);
+  let label = tag || t('editor.language.imported', [id]);
+  if (tag) try { label = new Intl.DisplayNames([getUILanguage()], { type: 'language' }).of(tag); } catch { /* Preserve legacy identifiers verbatim. */ }
+  return label.charAt(0).toLocaleUpperCase(getUILanguage()) + label.slice(1);
 }
 export function languageOptions(catalog) {
   return Object.keys(catalog || {}).map(Number).filter(id => latinLCIDs.has(id)).map(id => ({ value: id, label: languageLabel(id, catalog) }))
-    .sort((a, b) => a.value === 0x0416 ? -1 : b.value === 0x0416 ? 1 : a.label.localeCompare(b.label, 'pt-BR'));
+    .sort((a, b) => a.value === 0x0416 ? -1 : b.value === 0x0416 ? 1 : a.label.localeCompare(b.label, getUILanguage()));
 }
 const formatLabels = {
-  decimal: '1, 2, 3 · Decimal', decimalZero: '01, 02, 03 · Decimal',
-  decimalHalfWidth: '1, 2, 3 · Decimal de meia largura',
-  lowerLetter: 'a, b, c · Letras', upperLetter: 'A, B, C · Letras',
-  lowerRoman: 'i, ii, iii · Romanos', upperRoman: 'I, II, III · Romanos',
-  bullet: 'Marcador', none: 'Sem número', chicago: 'Símbolos de notas · Chicago', hex: 'Hexadecimal · 0–9, A–F',
-  cardinalText: 'Um, dois, três · Por extenso', ordinal: '1º, 2º, 3º · Ordinais', ordinalText: 'Primeiro, segundo · Por extenso',
-  decimalEnclosedCircle: '①, ②, ③ · Em círculo', decimalEnclosedFullstop: '1., 2., 3. · Com ponto',
-  decimalEnclosedParen: '⑴, ⑵, ⑶ · Entre parênteses', decimalEnclosedCircleChinese: '①, ②, ③ · Círculo (variante)',
-  numberInDash: '– 1 –, – 2 – · Entre traços',
-  customDecimalFourZero: '00001, 00002 · Cinco dígitos', customDecimalThreeZero: '0001, 0002 · Quatro dígitos', customDecimalTwoZero: '001, 002 · Três dígitos',
+  decimal: t('editor.numbering.decimalSequence'), decimalZero: t('editor.numbering.paddedDecimal'),
+  decimalHalfWidth: t('editor.numbering.halfWidth'),
+  lowerLetter: t('editor.numbering.lowerLetter'), upperLetter: t('editor.numbering.upperLetter'),
+  lowerRoman: t('editor.numbering.lowerRoman'), upperRoman: t('editor.numbering.upperRoman'),
+  bullet: t('editor.numbering.bullet'), none: t('editor.numbering.noNumber'), chicago: t('editor.numbering.chicago'), hex: t('editor.numbering.hex'),
+  cardinalText: t('editor.numbering.cardinal'), ordinal: t('editor.numbering.ordinalSequence'), ordinalText: t('editor.numbering.ordinalText'),
+  decimalEnclosedCircle: t('editor.numbering.circle'), decimalEnclosedFullstop: t('editor.numbering.fullStop'),
+  decimalEnclosedParen: t('editor.numbering.paren'), decimalEnclosedCircleChinese: t('editor.numbering.circleVariant'),
+  numberInDash: t('editor.numbering.dash'),
+  customDecimalFourZero: t('editor.numbering.fiveDigits'), customDecimalThreeZero: t('editor.numbering.fourDigits'), customDecimalTwoZero: t('editor.numbering.threeDigits'),
 };
 export function numberingOptions(formats) {
   return formats.filter(format => numberingFormats.has(format.value)).map(format => ({ value: format.value, label: formatLabels[format.value] || format.name }));

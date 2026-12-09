@@ -34,8 +34,8 @@ From a package: download it from the [Releases page](https://github.com/cristain
 
 ```sh
 onlyoffice-camada status      # what is installed
-onlyoffice-camada verificar   # check the layer files
-sudo onlyoffice-camada restaurar   # go back to the original app
+onlyoffice-camada verify   # check the layer files
+sudo onlyoffice-camada restore   # go back to the original app
 ```
 
 From source:
@@ -60,7 +60,7 @@ The layer manifest and installer live in `desktop/`. Engine patches and plugin c
 | `desktop/` | Layer for Desktop Editors, templates, MCP server |
 | `docs/integracao-arquivos.md` | Technical decision log (Portuguese) |
 
-Some folders (`server/`, `onlyoffice.command`, `image.txt`) belong to the earlier version that ran ONLYOFFICE Docs in Colima. A cleaned-up optional local server is planned.
+The retired Swift app, local web UI and server were removed; `server/` retains modules shared by the Desktop Editors layer and MCP.
 
 ## Contributing
 

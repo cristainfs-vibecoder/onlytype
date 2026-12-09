@@ -1,3 +1,4 @@
+import { t, getUILanguage } from './shared/i18n/index.js';
 import { nativeFontSource } from './native-font-picker.js';
 import { affectsStyleOrganization, withStyleOrganization, retryStyleLock, runStyleCommand } from './panel-organization-storage.js';
 import { inheritancePresentation, characterDefinitionSummary } from './inheritance-presentation.js';
@@ -54,9 +55,9 @@ import { stylePagesFor, stylePageAllowed, nextStylePage, availableStylePage } fr
 import { changeSelectedTextCase, textCaseOptions } from './text-case-command.js';
 
 const options = entries => entries.map(([value, label]) => ({ value, label }));
-const languages = options([['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Português (Portugal)'], ['en-US', 'Inglês (EUA)'], ['en-GB', 'Inglês (Reino Unido)'], ['es-ES', 'Espanhol'], ['fr-FR', 'Francês'], ['de-DE', 'Alemão']]);
-const highlights = options([['none', 'Nenhum'], ['yellow', 'Amarelo'], ['green', 'Verde'], ['cyan', 'Ciano'], ['magenta', 'Magenta'], ['red', 'Vermelho'], ['blue', 'Azul'], ['darkBlue', 'Azul escuro'], ['darkCyan', 'Ciano escuro'], ['darkGreen', 'Verde escuro'], ['darkMagenta', 'Magenta escuro'], ['darkRed', 'Vermelho escuro'], ['darkYellow', 'Amarelo escuro'], ['darkGray', 'Cinza escuro'], ['lightGray', 'Cinza claro'], ['white', 'Branco'], ['black', 'Preto']]);
-const alignments = [['left', 'Esquerda', TextAlignLeftRegular], ['center', 'Centro', TextAlignCenterRegular], ['right', 'Direita', TextAlignRightRegular], ['both', 'Justificado', TextAlignJustifyRegular]];
+const languages = options([['pt-BR', t('editor.language.ptBR')], ['pt-PT', t('editor.language.ptPT')], ['en-US', t('editor.language.enUS')], ['en-GB', t('editor.language.enGB')], ['es-ES', t('editor.language.spanish')], ['fr-FR', t('editor.language.french')], ['de-DE', t('editor.language.german')]]);
+const highlights = options([['none', t('common.none')], ['yellow', t('editor.colors.yellow')], ['green', t('editor.colors.green')], ['cyan', t('editor.colors.cyan')], ['magenta', t('editor.colors.magenta')], ['red', t('editor.colors.red')], ['blue', t('editor.colors.blue')], ['darkBlue', t('editor.colors.darkBlue')], ['darkCyan', t('editor.colors.darkCyan')], ['darkGreen', t('editor.colors.darkGreen')], ['darkMagenta', t('editor.colors.darkMagenta')], ['darkRed', t('editor.colors.darkRed')], ['darkYellow', t('editor.colors.darkYellow')], ['darkGray', t('editor.colors.darkGray')], ['lightGray', t('editor.colors.lightGray')], ['white', t('editor.colors.white')], ['black', t('editor.colors.black')]]);
+const alignments = [['left', t('editor.align.left'), TextAlignLeftRegular], ['center', t('editor.align.center'), TextAlignCenterRegular], ['right', t('editor.align.right'), TextAlignRightRegular], ['both', t('editor.align.justify'), TextAlignJustifyRegular]];
 const units = { fontSize: 2, left: 20, right: 20, firstLine: 20, before: 20, after: 20, tracking: 20, position: 2 };
 const closeWindow = () => Asc.plugin.windowID ? Asc.plugin.sendToPlugin('styleDialogClose', {}) : Asc.plugin.executeCommand('close', '');
 const windowStorage = () => { try { return window.parent.localStorage; } catch { return null; } };
@@ -67,14 +68,14 @@ const scopeFor = (snapshot, draft, type) => {
   delete changes.type; delete changes.newStyle; delete changes.copy;
   if (draft.newStyle || draft.copy) {
     delete changes.name; delete changes.base;
-    return { styleCreate: { name: draft.name, type, ...(!draft.newStyle ? { sourceId: snapshot.id, sourceDefinition: snapshot.definition } : {}), base: draft.base ?? null, changes } };
+    return { uiLanguage: getUILanguage(), styleCreate: { name: draft.name, type, ...(!draft.newStyle ? { sourceId: snapshot.id, sourceDefinition: snapshot.definition } : {}), base: draft.base ?? null, changes } };
   }
   const styleTypography = snapshot.nativeParagraph && {
     paragraph: snapshot.nativeParagraph.own,
     noIndentAfter: snapshot.noIndentAfterState?.own,
     noSpacingAfter: snapshot.noSpacingAfterState?.own,
   };
-  return { styleName: snapshot.name, styleDefinition: snapshot.definition, styleChanges: changes, styleTypography };
+  return { uiLanguage: getUILanguage(), styleName: snapshot.name, styleDefinition: snapshot.definition, styleChanges: changes, styleTypography };
 };
 
 function App({ initial }) {
@@ -193,10 +194,10 @@ function App({ initial }) {
   };
   const update = (key, next) => { setDraft(current => ({ ...current, [key]: next })); setMessage(''); };
   const number = (key, label, min = 0, max = 1584, step = .5) => <NumberField label={label} value={display(key)} unit="pt" min={min} max={max} step={step} onValueChange={next => update(key, Math.round(next * (units[key] || 1)))} />;
-  const choose = (key, label, choices) => <PropertyRow label={label}><AppSelect label={label} {...(inheritanceEnabled && key === 'language' ? { inherited: character.sources.language?.kind !== 'self', onInherit: () => inherit('language') } : {})} className="sd-wide" value={value(key) ?? ''} options={value(key) == null ? [{ value: '', label: key === 'outline' ? 'Corpo do texto' : 'Automático', disabled: true }, ...choices] : choices} onValueChange={next => update(key, next)} /></PropertyRow>;
+  const choose = (key, label, choices) => <PropertyRow label={label}><AppSelect label={label} {...(inheritanceEnabled && key === 'language' ? { inherited: character.sources.language?.kind !== 'self', onInherit: () => inherit('language') } : {})} className="sd-wide" value={value(key) ?? ''} options={value(key) == null ? [{ value: '', label: key === 'outline' ? t('editor.paragraph.bodyText') : t('common.automatic'), disabled: true }, ...choices] : choices} onValueChange={next => update(key, next)} /></PropertyRow>;
   const toggle = (key, label) => <Toggle label={label} value={Boolean(value(key))} onValueChange={next => update(key, next)} />;
   const allowed = id => stylePageAllowed(id, editingType, { markerFontOpen, hasNumbering: numbering ? Boolean(selectedList) : true });
-  const selectedList = draft.numbering?.remove ? undefined : draft.numbering?.create ? { id: '__new__', name: 'Nova lista', editable: true, levels: draft.numbering.levels, nativeLevels: draft.numbering.nativeLevels, bindings: [] } : numbering?.lists.find(list => list.id === (draft.numbering?.id || numbering.current?.id));
+  const selectedList = draft.numbering?.remove ? undefined : draft.numbering?.create ? { id: '__new__', name: t('editor.numbering.newList'), editable: true, levels: draft.numbering.levels, nativeLevels: draft.numbering.nativeLevels, bindings: [] } : numbering?.lists.find(list => list.id === (draft.numbering?.id || numbering.current?.id));
   const inheritedList = numbering?.current?.inheritedFrom && numbering.lists.find(list => list.id === numbering.current.id);
   const showInheritedList = Boolean(inheritedList && !draft.numbering);
   useEffect(() => {
@@ -215,8 +216,8 @@ function App({ initial }) {
   const dirty = Object.keys(draft).length > 0 || tabPending || levelPending;
   const pendingNames = pendingStyleNames(drafts.current, snapshot.name, dirty && !creatingStyle, snapshot.catalog);
   const pendingKey = pendingNames.join('\n');
-  const styleOptions = useMemo(() => snapshot.catalog.map(item => ({ value: item.name, label: item.name, ...(pendingNames.includes(item.name) ? { badge: 'alterado' } : {}) })), [snapshot.catalog, pendingKey]);
-  const pendingLabel = pendingNames.length === 1 ? '1 estilo alterado' : `${pendingNames.length} estilos alterados`;
+  const styleOptions = useMemo(() => snapshot.catalog.map(item => ({ value: item.name, label: item.name, ...(pendingNames.includes(item.name) ? { badge: t('common.changed') } : {}) })), [snapshot.catalog, pendingKey]);
+  const pendingLabel = pendingNames.length === 1 ? t('editor.pending.one') : t('editor.pending.many', [pendingNames.length]);
   const pendingStatus = `${pendingLabel} · ${pendingNames.slice(0, 3).join(', ')}${pendingNames.length > 3 ? '…' : ''}`;
   // Creating a style writes only the new one; stashed drafts wait for Aplicar tudo.
   const multiStyle = drafts.current.size > 0 && !creatingStyle;
@@ -268,11 +269,11 @@ function App({ initial }) {
   useEffect(() => { document.documentElement.dataset.theme = theme; styleNativeWindow(window.frameElement, dialog.current); }, [theme]);
   useEffect(() => {
     const selector = markerFontOpen
-      ? '[data-font-picker="Família do marcador"], [aria-label="Família do marcador"]'
+      ? '.sd-font-marker [data-font-picker], .sd-font-marker input.sd-catalog-input'
       : '.sd-marker-advanced-trigger';
     dialog.current?.querySelector(selector)?.focus();
   }, [markerFontOpen]);
-  useEffect(() => labelNativePluginWindow(window.frameElement, markerFontOpen ? 'Fonte da numeração' : 'Configurações do estilo'), [creatingStyle, markerFontOpen]);
+  useEffect(() => labelNativePluginWindow(window.frameElement, markerFontOpen ? t('editor.numberingFont') : t('editor.title')), [creatingStyle, markerFontOpen]);
   useEffect(() => {
     let mounted = true;
     Asc.plugin.executeMethod('GetFontList', null, fonts => {
@@ -329,7 +330,7 @@ function App({ initial }) {
   const changeStyle = async name => {
     if (busy || name === snapshot.name) return;
     const warn = text => { setMessage(text); if (collapsedRef.current) collapseWindow(false); }; // the footer is hidden while collapsed
-    if (switchBlocked({ creating: creatingStyle, newList: draft.numbering?.create, markerFontOpen })) { warn('Aplique ou descarte as alterações antes de trocar de estilo.'); return; }
+    if (switchBlocked({ creating: creatingStyle, newList: draft.numbering?.create, markerFontOpen })) { warn(t('errors.styleSwitchPending')); return; }
     if (lastLineValidation) { warn(lastLineValidation); return; }
     setBusy(true);
     try {
@@ -395,7 +396,7 @@ function App({ initial }) {
           setNumbering(null);
         } catch { setSnapshot({ ...snapshot, catalog: (await load(outcome.applied[0].appliedName)).catalog }); } // current style was removed
       }
-      setMessage(outcome.message || 'Estilo aplicado');
+      setMessage(outcome.message || t('editor.applied'));
       if (outcome.message && collapsed) collapseWindow(false);
       if (finish && !outcome.remaining.length) closeWindow();
     } catch (error) { setMessage(error.message); if (collapsed) collapseWindow(false); }
@@ -418,7 +419,7 @@ function App({ initial }) {
       if (scope.styleChanges?.numbering?.id) writtenLists.current.add(scope.styleChanges.numbering.id);
       if (finish && !drafts.current.size) { closeWindow(); return; }
       setSnapshot(await load(applied.name || snapshot.name)); keepLevelAfterRefresh.current = null; setNumbering(null); setDraft({}); setTabPending(false); setTabPosition(null); setLevelForm(emptyLevelForm());
-      setMessage('Estilo aplicado');
+      setMessage(t('editor.applied'));
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   };
@@ -492,8 +493,8 @@ function App({ initial }) {
   };
   const changeType = type => {
     if (type === editingType) return;
-    if (type === 'character' && (hasParagraphChanges(draft) || tabPending || levelPending)) { setMessage('Aplique ou descarte os ajustes de parágrafo antes de criar esta cópia.'); return; }
-    if (type === 'numbering' && (Object.keys(draft).some(key => !['name', 'type', 'base', 'newStyle', 'copy', 'styleMeta'].includes(key)) || 'next' in (draft.styleMeta || {}) || tabPending || levelPending)) { setMessage('Aplique ou descarte os ajustes de formatação antes de criar o estilo de numeração.'); return; }
+    if (type === 'character' && (hasParagraphChanges(draft) || tabPending || levelPending)) { setMessage(t('errors.copyParagraphPending')); return; }
+    if (type === 'numbering' && (Object.keys(draft).some(key => !['name', 'type', 'base', 'newStyle', 'copy', 'styleMeta'].includes(key)) || 'next' in (draft.styleMeta || {}) || tabPending || levelPending)) { setMessage(t('errors.createNumberingPending')); return; }
     updateMany({ type, copy: !draft.newStyle, name: creatingStyle ? draft.name : '', base: null }); keepLevelAfterRefresh.current = null; setNumbering(null); setLevelForm(emptyLevelForm());
   };
   const previewRequest = useMemo(() => () => {
@@ -505,8 +506,8 @@ function App({ initial }) {
   const fontProps = { onFeatureTagsChange: setFontResourceTags, onSectionChange: setFontSection, nativeState: nativeTextState, themeColors: editingSnapshot.themeColors, inheritanceEnabled, sources: character.sources, onInherit: inherit, values: character.values, fonts: fontNames, highlights, onChange: updateMany, fontFeaturesSupported: snapshot.fontFeaturesSupported, ownFontFeatures: nativeTextState?.own.FontFeatures, inheritedFontFeatures: character.inheritedFontFeatures };
   const listProps = { view: 'basic', onViewChange: selectNumberingView, disabled: busy, list: selectedList, bindingLevel: selectedLevel, currentStyle: snapshot, index: editingLevel, onIndexChange: setEditingLevel, read: levelRead, tabForm: levelForm, onTabFormChange: setLevelForm, onCommitTabs: commitLevelTabs, draft: draft.numbering, fonts: fontNames, highlights, fontFeaturesSupported: snapshot.fontFeaturesSupported, onLevelChange: updateLevel, onError: setMessage, onListTypeChange: selectListKind,
     inherited: inheritedList ? { active: showInheritedList, kind: numberingKind(inheritedList), name: numbering.current.inheritedFrom, level: numbering.current.level } : undefined };
-  const font = page => nativeTextState ? <FontPanel {...fontProps} page={page} /> : <p className="sd-info" role="status">As propriedades nativas de fonte não estão disponíveis nesta versão.</p>;
-  const marker = page => selectedList && !showInheritedList ? <ListEditor {...listProps} view="font" fontPage={page} /> : <Island title="Marcador do nível"><p className="sd-info">{showInheritedList ? 'Fonte da numeração herdada de ' + numbering.current.inheritedFrom + '.' : 'Sem numeração neste estilo.'}</p></Island>;
+  const font = page => nativeTextState ? <FontPanel {...fontProps} page={page} /> : <p className="sd-info" role="status">{t('errors.nativeFont')}</p>;
+  const marker = page => selectedList && !showInheritedList ? <ListEditor {...listProps} view="font" fontPage={page} /> : <Island title={t('editor.numbering.levelMarker')}><p className="sd-info">{showInheritedList ? t('editor.numbering.inheritedFont', [numbering.current.inheritedFrom]) : t('editor.numbering.noneInStyle')}</p></Island>;
   const markerContext = markerFontOpen || active === 'numbering-font' || editingType === 'numbering';
   const previewPage = active === 'numbering' || markerContext ? 'numbering' : ['spacing', 'flow', 'composition', 'optical'].includes(active) ? 'paragraph' : ['effects', 'color', 'position', 'case', 'features'].includes(active) ? 'font' : active;
   const pages = stylePagesFor(editingType);
@@ -515,17 +516,17 @@ function App({ initial }) {
     <Dialog.Portal container={document.getElementById('root')} className="app-shell style-editor-root">
     <Dialog.Popup render={<section />} ref={attachDialog} className={'document-dialog sd-dialog sd-editorial' + (markerFontOpen ? ' sd-numbering-font' : '') + (collapsed ? ' is-collapsed' : '')} data-panel={active} data-style-context={editingType === 'character' ? 'character' : 'paragraph'} aria-labelledby="dialog-title" aria-busy={busy}
       initialFocus={() => dialog.current?.querySelector(collapsedRef.current ? '.sd-dialog-header button:not(:disabled)' : '[role=tab][aria-selected=true]')} finalFocus={false}>
-    <header className="document-dialog-header sd-dialog-header"><span className="sd-drag-grip" aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <i key={index} />)}</span><h2 id="dialog-title">{markerFontOpen ? 'Fonte da numeração' : 'Configurações do estilo'}</h2>{markerFontOpen && <span className="sd-marker-font-context">Nível {editingLevel + 1} · {levelRead.snapshot?.styles.find(style => style.id === (levelDelta && 'styleId' in levelDelta ? levelDelta.styleId : draft.numbering?.create && editingLevel === selectedLevel ? snapshot.id : levelRead.snapshot?.boundStyleId))?.name || 'Sem estilo vinculado'}</span>}<AppSelect className="sd-style-switch" label="Selecionar estilo" disabled={headerLocked} value={snapshot.name} options={styleOptions} onValueChange={changeStyle} onOpenChange={open => { if (open && collapsed && !busy) collapseWindow(false); }} /><IconButton label={collapsed ? 'Expandir' : 'Recolher'} aria-expanded={!collapsed} disabled={headerLocked} onClick={() => { if (!headerLocked) collapseWindow(!collapsed); }}>{collapsed ? <ChevronDownRegular aria-hidden="true" /> : <ChevronUpRegular aria-hidden="true" />}</IconButton>{collapsed && pendingNames.length > 0 && <><span className="sd-collapsed-status" role="status">{pendingLabel}</span><Button variant="primary" disabled={headerLocked} onClick={() => applyAll(false)}>Aplicar tudo</Button></>}</header>
+    <header className="document-dialog-header sd-dialog-header"><span className="sd-drag-grip" aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <i key={index} />)}</span><h2 id="dialog-title">{markerFontOpen ? t('editor.numberingFont') : t('editor.title')}</h2>{markerFontOpen && <span className="sd-marker-font-context">{t('editor.numbering.fontContext', [editingLevel + 1, levelRead.snapshot?.styles.find(style => style.id === (levelDelta && 'styleId' in levelDelta ? levelDelta.styleId : draft.numbering?.create && editingLevel === selectedLevel ? snapshot.id : levelRead.snapshot?.boundStyleId))?.name || t('editor.unlinked')])}</span>}<AppSelect className="sd-style-switch" label={t('editor.selectStyle')} disabled={headerLocked} value={snapshot.name} options={styleOptions} onValueChange={changeStyle} onOpenChange={open => { if (open && collapsed && !busy) collapseWindow(false); }} /><IconButton label={collapsed ? t('common.expand') : t('common.collapse')} aria-expanded={!collapsed} disabled={headerLocked} onClick={() => { if (!headerLocked) collapseWindow(!collapsed); }}>{collapsed ? <ChevronDownRegular aria-hidden="true" /> : <ChevronUpRegular aria-hidden="true" />}</IconButton>{collapsed && pendingNames.length > 0 && <><span className="sd-collapsed-status" role="status">{pendingLabel}</span><Button variant="primary" disabled={headerLocked} onClick={() => applyAll(false)}>{t('editor.applyAll')}</Button></>}</header>
     {!collapsed && <><div className="sd-body">
-      <nav className="sd-navigation" role="tablist" aria-orientation="vertical" aria-label="Formatação do estilo" onKeyDown={event => {
+      <nav className="sd-navigation" role="tablist" aria-orientation="vertical" aria-label={t('editor.formatting')} onKeyDown={event => {
         if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault(); const next = nextStylePage(active, event.key, editingType, { markerFontOpen, hasNumbering: numbering ? Boolean(selectedList) : true });
         activate(next).then(changed => { if (changed) dialog.current?.querySelector('#tab-' + next)?.focus(); });
-      }}>{pages.map(page => <Fragment key={page.id}>{page.group && <h3 role="presentation">{page.group}</h3>}<button id={'tab-' + page.id} type="button" role="tab" className={(page.category || ['general', 'numbering', ...(editingType === 'table' ? [] : ['table'])].includes(page.id)) ? 'is-category' : ''} disabled={busy || !allowed(page.id)} title={!allowed(page.id) ? markerFontOpen ? 'Conclua ou cancele a edição da fonte da numeração.' : 'Esta aba não se aplica ao tipo de estilo selecionado.' : undefined} aria-selected={active === page.id} tabIndex={active === page.id ? 0 : -1} aria-controls={'panel-' + page.id} onClick={() => activate(page.id)}>{page.label}</button></Fragment>)}</nav>
+      }}>{pages.map(page => <Fragment key={page.id}>{page.group && <h3 role="presentation">{page.group}</h3>}<button id={'tab-' + page.id} type="button" role="tab" className={(page.category || ['general', 'numbering', ...(editingType === 'table' ? [] : ['table'])].includes(page.id)) ? 'is-category' : ''} disabled={busy || !allowed(page.id)} title={!allowed(page.id) ? markerFontOpen ? t('editor.numbering.finishFont') : t('editor.pageNotApplicable') : undefined} aria-selected={active === page.id} tabIndex={active === page.id ? 0 : -1} aria-controls={'panel-' + page.id} onClick={() => activate(page.id)}>{page.label}</button></Fragment>)}</nav>
       <div className="sd-workspace">
         <div className="sd-form-column"><h2 className="sd-page-title" id="style-page-title">{currentPage?.title ?? currentPage?.label}</h2>
           <section key={active} className="sd-panel" role="tabpanel" id={'panel-' + active} aria-labelledby={'tab-' + active}>
-            {editingSnapshot.linked && ['font', 'effects', 'color', 'position', 'case', 'features', 'language'].includes(active) && !markerFontOpen && <p className="sd-info">As alterações de fonte e idioma também serão aplicadas ao estilo vinculado.</p>}
+            {editingSnapshot.linked && ['font', 'effects', 'color', 'position', 'case', 'features', 'language'].includes(active) && !markerFontOpen && <p className="sd-info">{t('editor.linkedChanges')}</p>}
             <fieldset className="sd-fieldset" disabled={busy}>
               {active === 'general' && <GeneralPanel snapshot={editingSnapshot} draft={draft} error={renameError} creating={creatingStyle} copying={Boolean(draft.copy)} disabled={busy} onChange={updateMany} onTypeChange={changeType} onNewStyle={newStyle} onStyleChange={changeStyle} />}
               {['font', 'effects', 'position', 'features'].includes(active) && font(active)}
@@ -534,11 +535,11 @@ function App({ initial }) {
                 {['paragraph', 'numbering'].includes(editingType) && marker('color')}
                 {paragraph && <fieldset className="sd-fieldset" disabled={markerFontOpen}><BorderPanel state={nativeParagraphState} themeColors={editingSnapshot.themeColors} onChange={updateMany} page="color" side={borderSide} onSideChange={setBorderSide} /><ShadingPanel state={nativeParagraphState} themeColors={editingSnapshot.themeColors} onChange={updateMany} showOrigin={false} /></fieldset>}
               </>}
-              {active === 'case' && <><fieldset className="sd-fieldset" disabled={markerFontOpen || editingType === 'numbering'}>{font('case')}</fieldset>{['paragraph', 'numbering'].includes(editingType) && marker('case')}{!markerFontOpen && <Island title="Transformar texto selecionado"><p className="sd-info">Altera os caracteres selecionados e fecha esta janela. Não é uma propriedade do estilo.</p><PropertyRow label="Transformação"><AppSelect label="Transformação do texto selecionado" value="" disabled={dirty || multiStyle || creatingStyle || busy} options={[{value:'',label:'Escolher transformação',disabled:true},...textCaseOptions]} onValueChange={value=>{try{changeSelectedTextCase(window.parent,value);close();}catch(error){setMessage(error.message);}}} /></PropertyRow></Island>}</>}
+              {active === 'case' && <><fieldset className="sd-fieldset" disabled={markerFontOpen || editingType === 'numbering'}>{font('case')}</fieldset>{['paragraph', 'numbering'].includes(editingType) && marker('case')}{!markerFontOpen && <Island title={t('editor.case.transform')}><p className="sd-info">{t('editor.case.transformHelp')}</p><PropertyRow label={t('editor.case.transformation')}><AppSelect label={t('editor.case.selectedTransformation')} value="" disabled={dirty || multiStyle || creatingStyle || busy} options={[{value:'',label:t('editor.case.choose'),disabled:true},...textCaseOptions]} onValueChange={value=>{try{changeSelectedTextCase(window.parent,value);close();}catch(error){setMessage(error.message);}}} /></PropertyRow></Island>}</>}
               {['spacing', 'flow', 'composition', 'optical'].includes(active) && <ParagraphPanel section={active} state={nativeParagraphState} onChange={updateMany} lastLineDraft={lastLineDraft} onLastLineChange={profile => updateMany({ paragraphNative: { LastLineAdjustment: encodeLastLineProfile(profile) } })} spacingRuleState={editingSnapshot.noSpacingAfterState} spacingRule={snapshot.noSpacingAfterSupported ? Boolean(value('noSpacingAfter')) : undefined} onSpacingRuleChange={next => update('noSpacingAfter', next)} styleRuleState={editingSnapshot.noIndentAfterState} styleRule={snapshot.noIndentAfterSupported ? Boolean(value('noIndentAfter')) : undefined} onStyleRuleChange={next => update('noIndentAfter', next)} />}
               {active === 'tabs' && <TabsPanel snapshot={editingSnapshot.nativeTabs} state={nativeTabState} selectedPosition={tabPosition} editor={tabDraft} pending={tabPending} onSelect={selectTab} onEditorChange={patch => { setTabDraft(current => ({ ...current, ...patch })); setTabPending(true); }} onConfirm={() => addTab()} onAdd={() => addTab(true)} onNew={newTab} onRemove={removeTab} onRestore={restoreTab} onRestoreAll={() => { update('tabChanges', [{ action: 'inheritAll' }]); setTabPosition(null); setTabPending(false); }} onRemoveAll={() => { update('tabChanges', nativeTabState.values.reduce((operations, row) => removeTabChanges(editingSnapshot.nativeTabs, operations, row), draft.tabChanges || [])); setTabPosition(null); setTabPending(false); }} />}
               {active === 'borders' && <BorderPanel state={nativeParagraphState} themeColors={editingSnapshot.themeColors} onChange={updateMany} page="borders" side={borderSide} onSideChange={setBorderSide} />}
-              {active === 'numbering' && (numbering ? <ListEditor {...listProps} /> : <p className="sd-info">Carregando listas…</p>)}
+              {active === 'numbering' && (numbering ? <ListEditor {...listProps} /> : <p className="sd-info">{t('editor.numbering.loadingLists')}</p>)}
               {active === 'numbering-font' && marker('numbering-font')}
               {['table','table-text','table-cells','table-borders','table-rows'].includes(active) && <TablePanel state={editingSnapshot.nativeTable} fonts={fontNames} themeColors={editingSnapshot.themeColors} onChange={updateMany} page={active} area={tableArea} onAreaChange={setTableArea} onNavigate={activate} />}
               {active === 'language' && <LanguagePanel state={nativeTextState} catalog={typeof window !== 'undefined' ? window.parent?.Asc?.g_oLcidIdToNameMap : {}} onChange={updateMany} />}
@@ -549,17 +550,19 @@ function App({ initial }) {
         <div className="sd-preview-column"><NativePreview tableArea={active === 'table' ? 'wholeTable' : tableArea} numberingKind={numberingKind(selectedList,draft.numbering?.levelChanges)} markerFont={markerFontOpen || active === 'numbering-font'} fontSection={fontSection} request={previewRequest} active={previewPage} snapshot={snapshot} type={editingType} numberingId={selectedList?.id} selectedLevel={editingLevel} /></div>
       </div>
     </div>
-    {markerFontOpen ? <footer className="document-dialog-actions sd-actions"><span className="sd-status" role="status">{message || composition.error}</span><Button onClick={() => finishMarkerFont(false)}>Cancelar fonte</Button><Button variant="primary" disabled={busy || Boolean(composition.error)} onClick={() => finishMarkerFont(true)}>OK</Button></footer> : multiStyle ? <footer className="document-dialog-actions sd-actions"><span className="sd-status sd-pending-status" role="status" title={message || pendingStatus}>{busy ? 'Aguarde…' : message || pendingStatus}</span><Menu.Root modal={false}><Menu.Trigger render={<Button disabled={busy} />}>Descartar…</Menu.Trigger><Menu.Portal container={document.getElementById('root')}><Menu.Positioner className="font-menu-positioner" side="top" align="end" sideOffset={4}><Menu.Popup className="font-menu-popup sd-discard-menu"><Menu.Item className="style-item-context-action" disabled={busy || !dirty} onClick={() => discard(false)}>Descartar em {snapshot.name}</Menu.Item><Menu.Item className="style-item-context-action" disabled={busy} onClick={() => discard(true)}>Descartar nos {pendingNames.length} estilos</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root><Button disabled={busy} onClick={() => applyAll(false)}>Aplicar tudo</Button><Button variant="primary" disabled={busy} onClick={() => applyAll(true)}>OK</Button></footer> : <footer className="document-dialog-actions sd-actions"><div className="sd-footer-leading">{active === 'features' && editingType === 'character' && <Button disabled={!inheritanceEnabled || busy || !fontResourceTags} title="Restaura os recursos oferecidos e as ligaturas herdadas." onClick={() => updateMany(inheritEditableFeatures(nativeTextState.own.FontFeatures, fontResourceTags))}><ArrowUndoRegular aria-hidden="true" />Herdar recursos</Button>}</div><span className="sd-status" role="status">{busy ? 'Aguarde…' : message || renameError || (dirty ? 'Alterações pendentes' : 'Sem alterações')}</span><Button aria-disabled={busy} onClick={() => { if (!busy) close(); }}>Cancelar</Button><Button aria-disabled={busy || !dirty || Boolean(renameError || lastLineValidation)} onClick={() => apply(false)}>Aplicar</Button><Button variant="primary" aria-disabled={busy || Boolean(renameError || lastLineValidation)} onClick={() => apply(true)}>OK</Button></footer>}
+    {markerFontOpen ? <footer className="document-dialog-actions sd-actions"><span className="sd-status" role="status">{message || composition.error}</span><Button onClick={() => finishMarkerFont(false)}>{t('editor.numbering.cancelFont')}</Button><Button variant="primary" disabled={busy || Boolean(composition.error)} onClick={() => finishMarkerFont(true)}>{t('common.ok')}</Button></footer> : multiStyle ? <footer className="document-dialog-actions sd-actions"><span className="sd-status sd-pending-status" role="status" title={message || pendingStatus}>{busy ? t('common.wait') : message || pendingStatus}</span><Menu.Root modal={false}><Menu.Trigger render={<Button disabled={busy} />}>{t('editor.discard.menu')}</Menu.Trigger><Menu.Portal container={document.getElementById('root')}><Menu.Positioner className="font-menu-positioner" side="top" align="end" sideOffset={4}><Menu.Popup className="font-menu-popup sd-discard-menu"><Menu.Item className="style-item-context-action" disabled={busy || !dirty} onClick={() => discard(false)}>{t('editor.discard.style', [snapshot.name])}</Menu.Item><Menu.Item className="style-item-context-action" disabled={busy} onClick={() => discard(true)}>{t('editor.discard.styles', [pendingNames.length])}</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root><Button disabled={busy} onClick={() => applyAll(false)}>{t('editor.applyAll')}</Button><Button variant="primary" disabled={busy} onClick={() => applyAll(true)}>{t('common.ok')}</Button></footer> : <footer className="document-dialog-actions sd-actions"><div className="sd-footer-leading">{active === 'features' && editingType === 'character' && <Button disabled={!inheritanceEnabled || busy || !fontResourceTags} title={t('editor.resources.inheritHelp')} onClick={() => updateMany(inheritEditableFeatures(nativeTextState.own.FontFeatures, fontResourceTags))}><ArrowUndoRegular aria-hidden="true" />{t('editor.resources.inherit')}</Button>}</div><span className="sd-status" role="status">{busy ? t('common.wait') : message || renameError || (dirty ? t('editor.pending.changes') : t('editor.pending.none'))}</span><Button aria-disabled={busy} onClick={() => { if (!busy) close(); }}>{t('common.cancel')}</Button><Button aria-disabled={busy || !dirty || Boolean(renameError || lastLineValidation)} onClick={() => apply(false)}>{t('common.apply')}</Button><Button variant="primary" aria-disabled={busy || Boolean(renameError || lastLineValidation)} onClick={() => apply(true)}>{t('common.ok')}</Button></footer>}
     </>}
-    <AlertDialog.Root open={confirmClose} onOpenChange={setConfirmClose}><AlertDialog.Portal container={document.getElementById('root')}><AlertDialog.Backdrop className="sd-discard-backdrop" /><AlertDialog.Popup className="sd-discard-dialog"><AlertDialog.Title>{pendingNames.length === 1 ? 'Descartar alterações em 1 estilo?' : `Descartar alterações em ${pendingNames.length} estilos?`}</AlertDialog.Title><div><AlertDialog.Close render={<Button />}>Voltar</AlertDialog.Close><Button variant="primary" className="sd-discard-confirm" onClick={closeWindow}>Descartar e fechar</Button></div></AlertDialog.Popup></AlertDialog.Portal></AlertDialog.Root>
+    <AlertDialog.Root open={confirmClose} onOpenChange={setConfirmClose}><AlertDialog.Portal container={document.getElementById('root')}><AlertDialog.Backdrop className="sd-discard-backdrop" /><AlertDialog.Popup className="sd-discard-dialog"><AlertDialog.Title>{pendingNames.length === 1 ? t('editor.discard.one') : t('editor.discard.many', [pendingNames.length])}</AlertDialog.Title><div><AlertDialog.Close render={<Button />}>{t('common.back')}</AlertDialog.Close><Button variant="primary" className="sd-discard-confirm" onClick={closeWindow}>{t('editor.discard.close')}</Button></div></AlertDialog.Popup></AlertDialog.Portal></AlertDialog.Root>
     </Dialog.Popup>
     </Dialog.Portal>
   </Dialog.Root></InheritanceScope>;
 }
 
 const root = createRoot(document.getElementById('root'));
-Asc.plugin.init = async () => {
+document.title = t('editor.title');
+document.documentElement.lang = getUILanguage();
+export async function init() {
   try { root.render(<App initial={await load(new URLSearchParams(location.search).get('styleName') || Asc.plugin.info.options?.styleName || '')} />); }
-  catch (error) { Asc.plugin.attachEvent('styleDialogRequestClose', closeWindow); root.render(<section className="sd-start-error"><p role="alert">{error.message}</p><Button onClick={closeWindow}>Fechar</Button></section>); }
+  catch (error) { Asc.plugin.attachEvent('styleDialogRequestClose', closeWindow); root.render(<section className="sd-start-error"><p role="alert">{error.message}</p><Button onClick={closeWindow}>{t('common.close')}</Button></section>); }
 };
 Asc.plugin.button = closeWindow;
