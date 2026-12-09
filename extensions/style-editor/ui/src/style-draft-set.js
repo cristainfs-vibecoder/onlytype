@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 export const switchBlocked = ({ creating, newList, markerFontOpen }) => Boolean(creating || newList || markerFontOpen);
 
 export function stashEntry(map, name, entry) {
@@ -42,7 +43,7 @@ export function applyResults(entries, results) {
     if (result?.ok) applied.push({ ...entry, appliedName: result.appliedName || entry.snapshot.name });
     else {
       remaining.push(entry);
-      messages.push(`Não foi possível aplicar ${entry.snapshot.name}: ${result?.error || 'O editor não confirmou a alteração.'}`);
+      messages.push(t('errors.applyNamedStyle', [entry.snapshot.name, result?.error || t('errors.changeUnconfirmed')]));
     }
   }
   return { remaining, applied, message: messages.join(' · ') };

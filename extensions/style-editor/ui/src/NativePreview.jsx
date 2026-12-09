@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { readStyleData } from './read-style-data.js';
 import { createNativePreviewScene } from './native-preview-scene.js';
@@ -49,22 +50,22 @@ export function NativePreview({ numberingKind, markerFont = false, request, acti
   }, [bounds, pixelsPerMM]);
   const description = state.result?.paragraphs.map(row => [row.number,row.text].filter(Boolean).join(' ')).join('; ');
   const multiplePages = state.result?.pageCount > 1 && !state.result.truncated;
-  return <aside className="sd-preview-container" aria-label="Prévia"><section className="sd-preview">
-    <div className="sd-preview-head"><h3>Prévia</h3></div>
-    <div ref={viewport} className="sd-native-preview-scroll" role="region" tabIndex={0} aria-label="Página de prévia" aria-busy={Boolean(state.loading)}>
-      <div className="sd-native-paper"><canvas ref={canvas} role="img" aria-label={(description || 'Amostra do estilo renderizada pelo ONLYOFFICE') + (multiplePages ? '; ' + state.result.pageCount + ' páginas' : '')} />
+  return <aside className="sd-preview-container" aria-label={t('preview.title')}><section className="sd-preview">
+    <div className="sd-preview-head"><h3>{t('preview.title')}</h3></div>
+    <div ref={viewport} className="sd-native-preview-scroll" role="region" tabIndex={0} aria-label={t('preview.page')} aria-busy={Boolean(state.loading)}>
+      <div className="sd-native-paper"><canvas ref={canvas} role="img" aria-label={multiplePages ? t('preview.pageCount', [description || t('preview.renderedSample'), state.result.pageCount]) : description || t('preview.renderedSample')} />
         {type === 'table' && state.result?.tableCells?.filter(cell => tableAreaContains(tableArea,cell.row,cell.column,state.result.tableBands)).map(cell => <div key={cell.row+'-'+cell.column} aria-hidden="true" className="sd-native-table-area" style={{ left:cell.left*pixelsPerMM, top:cell.top*pixelsPerMM, width:cell.width*pixelsPerMM, height:cell.height*pixelsPerMM }} />)}
         {!markerFont && bounds && <div aria-hidden="true" className="sd-native-selected-level" style={{ top: bounds.Top * pixelsPerMM, height: Math.max(4, (bounds.Bottom - bounds.Top) * pixelsPerMM) }} />}
       </div>
     </div>
     </section>
     {!markerFont && (type === 'character' || active === 'tabs' || row || multiplePages) && <div className="sd-summary">
-      {type === 'character' && <p>Contexto: {snapshot.paragraphContext?.name || 'parágrafo atual'}</p>}
+      {type === 'character' && <p>{t('preview.context', [snapshot.paragraphContext?.name || t('preview.currentParagraph')])}</p>}
 
-      {active === 'numbering' && row && <p>Nível {selectedLevel + 1} em edição</p>}
-      {multiplePages && <p>{state.result.pageCount} páginas na amostra</p>}
+      {active === 'numbering' && row && <p>{t('preview.editingLevel', [selectedLevel + 1])}</p>}
+      {multiplePages && <p>{t('preview.samplePages', [state.result.pageCount])}</p>}
     </div>}
-    {state.result?.truncated && <p className="sd-info" role="status">A amostra excede o espaço da prévia; somente a parte inicial é exibida.</p>}
+    {state.result?.truncated && <p className="sd-info" role="status">{t('preview.truncated')}</p>}
     {state.error && <p className="sd-preview-error" role="status">{state.error}</p>}
   </aside>;
 }

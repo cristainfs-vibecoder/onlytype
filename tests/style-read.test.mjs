@@ -1,7 +1,8 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { runInNewContext } from 'node:vm';
+import { runInNewContext } from './style-i18n-fixture.mjs';
 
 test('catalog reads use the same native Office API without starting a builder command', async () => {
   const { readStyleData } = await import('../extensions/style-editor/ui/src/read-style-data.js');
@@ -27,5 +28,5 @@ test('style preflight validates without applying setters and catches stale snaps
   assert.equal(result.validated, true);
   scope.styleDefinition = '{}';
   const stale = runInNewContext(`${source}\nwriteStyle(nativeApi, commandScope)`, { nativeApi: api, commandScope: scope });
-  assert.match(stale.error, /mudou/);
+  assert.match(translateError(stale), /mudou/);
 });

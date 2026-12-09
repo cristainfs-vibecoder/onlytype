@@ -95,7 +95,7 @@ test('idle Builder handles expire while active use and in-flight operations reta
   t.mock.timers.tick(1799999);service.capabilities(doc.id);t.mock.timers.tick(1799999);assert.equal(service.documents.has(doc.id),true);
   service.busy.add(doc.path);t.mock.timers.tick(2);assert.equal(service.documents.has(doc.id),true);
   service.busy.delete(doc.path);t.mock.timers.tick(1800001);assert.equal(service.documents.has(doc.id),false);
-  assert.throws(()=>service.get(doc.id),error=>error.code==='HANDLE_EXPIRED'&&/fechado por inatividade.*abra de novo/.test(error.message));
+  assert.throws(()=>service.get(doc.id),error=>error.code==='HANDLE_EXPIRED'&&/closed after inactivity.*open it again/.test(error.message));
   assert.throws(()=>service.get('never-existed'),{code:'NOT_FOUND'});assert.equal(service.has(doc.id),true);assert.equal(service.has('never-existed'),false);assert.equal((await service.command(job.id)).save,'saved');
   const next=await service.open(f.path);assert.notEqual(next.id,doc.id);service.write=()=>assert.fail('must not replay a durable edit');
   assert.equal((await service.submit(next.id,request,'idle-command-key')).id,job.id);

@@ -34,8 +34,8 @@ Pelo pacote: baixe na [página de Releases](https://github.com/cristainfs-vibeco
 
 ```sh
 onlyoffice-camada status      # o que está instalado
-onlyoffice-camada verificar   # confere os arquivos da camada
-sudo onlyoffice-camada restaurar   # volta ao app original
+onlyoffice-camada verify   # confere os arquivos da camada
+sudo onlyoffice-camada restore   # volta ao app original
 ```
 
 Pelo código:
@@ -60,7 +60,7 @@ O manifesto e o instalador da camada ficam em `desktop/`. Os patches do motor e 
 | `desktop/` | Camada do Desktop Editors, modelos, servidor MCP |
 | `docs/integracao-arquivos.md` | Registro das decisões técnicas |
 
-Algumas pastas (`server/`, `onlyoffice.command`, `image.txt`) são da versão anterior, que rodava o ONLYOFFICE Docs no Colima. Está prevista uma versão revisada do servidor local opcional.
+O app Swift, a interface web e o servidor aposentados foram removidos; `server/` mantém módulos compartilhados pela camada do Desktop Editors e pelo MCP.
 
 ## Contribuir
 

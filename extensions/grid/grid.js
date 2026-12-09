@@ -16,13 +16,13 @@
         Object.keys(defaults).forEach(function (key) {
             var input = value[key];
             if (typeof defaults[key] === 'boolean') {
-                if (typeof input !== 'boolean') throw new Error('Configuração de grade inválida.');
+                if (typeof input !== 'boolean') throw new Error('engine.grid.invalidSettings');
             } else {
                 var origin = key === 'originX' || key === 'originY';
                 var interval = key === 'verticalEvery' || key === 'horizontalEvery';
                 if (!Number.isFinite(input) || input < (origin ? 0 : interval ? 1 : 0.5) ||
                     input > (interval ? 127 : 2000) || (interval && !Number.isInteger(input))) {
-                    throw new Error('Valor inválido. Use espaçamentos de 0,5 a 2000 pt e intervalos inteiros de 1 a 127.');
+                    throw new Error('engine.grid.invalidValue');
                 }
             }
             result[key] = input;
@@ -79,7 +79,7 @@
         var page = drawing && (maintained ? drawing.m_arrPages[0] : drawing.cl[0]);
         var painter = maintained ? 'Draw' : 'ti', repaint = maintained ? 'OnRePaintAttack' : 'FPf';
         if (!page || typeof page[painter] !== 'function' || typeof control[repaint] !== 'function') {
-            throw new Error('Grade indisponível: versão do editor incompatível.');
+            throw new Error('Grid unavailable: incompatible editor version.');
         }
         var prototype = Object.getPrototypeOf(page), original = prototype[painter];
         function geometry(page) {
@@ -193,8 +193,8 @@
             var group = $('<div class="group small local-document-grid"><div class="elset"><span class="btn-slot text local-grid-toggle"></span></div>' +
                 '<div class="elset"><span class="btn-slot text local-grid-settings"></span></div></div>');
             controller.view.$el.find('.separator-rulers').before('<div class="separator long local-grid-separator"></div>', group);
-            var checkbox = new Common.UI.CheckBox({ el: group.find('.local-grid-toggle'), labelText: 'Exibir linhas de grade', value: connection.getOptions().enabled });
-            var settings = new Common.UI.Button({ cls: 'btn-toolbar', caption: 'Configurações da grade…' });
+            var checkbox = new Common.UI.CheckBox({ el: group.find('.local-grid-toggle'), labelText: onlytypeGridI18n.t('grid.viewShowGrid'), value: connection.getOptions().enabled });
+            var settings = new Common.UI.Button({ cls: 'btn-toolbar', caption: onlytypeGridI18n.t('grid.viewSettings') });
             settings.render(group.find('.local-grid-settings'));
             checkbox.on('change', function (_, state) {
                 connection.apply(Object.assign(connection.getOptions(), { enabled: state === 'checked' }));

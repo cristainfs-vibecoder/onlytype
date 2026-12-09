@@ -68,8 +68,8 @@ function init() {
 
 test('an incompatible native source is rejected rather than patched approximately', async () => {
   const { patchView, patchController } = await import('../extensions/style-editor/menu-patch.mjs');
-  assert.throws(() => patchView('different native source'), /incompatível/);
-  assert.throws(() => patchController('different native source'), /incompatível/);
+  assert.throws(() => patchView('different native source'), /Incompatible/);
+  assert.throws(() => patchController('different native source'), /Incompatible/);
 });
 
 test('native preview refresh keeps modal keyboard ownership and preserves normal gallery focus', async () => {

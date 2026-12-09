@@ -14,13 +14,14 @@
   }
 
   function open(connection) {
+    const { t, language } = onlytypeGridI18n;
     if (!document.getElementById('onlyoffice-local-grid-font')) {
       const font = document.createElement('style');
       font.id = 'onlyoffice-local-grid-font';
       font.textContent = assets.font;
       document.head.appendChild(font);
     }
-    const win = new Common.UI.Window({ title: 'Linhas de grade', width: 482, height: 'auto',
+    const win = new Common.UI.Window({ title: t('grid.title'), width: 482, height: 'auto',
       header: false, buttons: [], cls: 'modal-dlg local-grid-window',
       tpl: '<div class="local-grid-shadow"></div>',
       onprimary: function () { form.requestSubmit(); return false; }
@@ -29,7 +30,7 @@
     win.getChild().css({ border: 0, background: 'transparent', padding: 0, boxShadow: 'none' }).hide();
     win.getChild().find('.body').css({ padding: 0, margin: 0 });
     const shadow = win.getChild().find('.local-grid-shadow')[0].attachShadow({ mode: 'open' });
-    shadow.innerHTML = '<style>' + assets.css + '</style>' + assets.icons + assets.markup;
+    shadow.innerHTML = '<style>' + assets.css + '</style>' + assets.icons + assets.markup.replace(/\{\{([\w.]+)\}\}/g, (_, key) => t(key));
     shadow.querySelectorAll('use').forEach(function (icon) {
       const name = icon.getAttribute('href').split('#')[1];
       icon.setAttribute('href', '#' + name);
@@ -42,14 +43,14 @@
   const INITIAL = connection.getOptions();
   const KEYS = Object.keys(INITIAL);
 
-  const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2, useGrouping: false });
+  const decimal = new Intl.NumberFormat(language, { maximumFractionDigits: 2, useGrouping: false });
   const fmt = (n) => decimal.format(n);
   const pointPrecision = 0.05;
   const range = (min, max, step, unit) => {
     const limit = { min, max, step, unit, precision: unit ? pointPrecision : 1 };
     limit.message = unit
-      ? `Use de ${fmt(min)} a ${fmt(max)} pt, em passos de ${fmt(limit.precision)}.`
-      : `Use um número inteiro de ${min} a ${max}.`;
+      ? t('grid.pointsRange', [fmt(min), fmt(max), fmt(limit.precision)])
+      : t('grid.integerRange', [min, max]);
     return limit;
   };
   const LIMITS = {
@@ -84,11 +85,11 @@
   function check(options) {
     if (!grid || typeof grid.validate !== 'function') return { value: options };
     let result;
-    try { result = grid.validate({ ...options }); } catch { return { error: 'Revise os valores da grade.' }; }
+    try { result = grid.validate({ ...options }); } catch { return { error: t('grid.reviewValues') }; }
     if (result === true || result === undefined) return { value: options };
     if (!result || result.valid === false || result.ok === false || (Array.isArray(result.errors) && result.errors.length)) {
       const key = result && (result.field || result.key);
-      return { error: LIMITS[key] ? LIMITS[key].message : 'Revise os valores da grade.', key };
+      return { error: LIMITS[key] ? LIMITS[key].message : t('grid.reviewValues'), key };
     }
     const normalized = result.options || result.value || result;
     return { value: pick({ ...options, ...(typeof normalized === 'object' ? normalized : null) }) };
@@ -98,7 +99,7 @@
     const limit = LIMITS[key];
     const raw = field(key).value.trim().replace(',', '.');
     const value = raw === '' ? NaN : Number(raw);
-    if (!Number.isFinite(value)) return { error: 'Informe um número.' };
+    if (!Number.isFinite(value)) return { error: t('grid.enterNumber') };
     const steps = value / limit.precision;
     if (value < limit.min || value > limit.max || Math.abs(steps - Math.round(steps)) > 1e-7) return { error: limit.message };
     return { value };
@@ -107,7 +108,7 @@
   function describe(key, value) {
     const el = field(key);
     el.setAttribute('aria-valuenow', String(value));
-    el.setAttribute('aria-valuetext', LIMITS[key].unit ? `${fmt(value)} pontos` : fmt(value));
+    el.setAttribute('aria-valuetext', LIMITS[key].unit ? t('grid.points', [fmt(value)]) : fmt(value));
   }
 
   function showError(key, message) {
@@ -165,10 +166,10 @@
   function summarize() {
     const main = $('summary-main');
     if (!draft.enabled) {
-      main.textContent = 'Grade desligada';
+      main.textContent = t('grid.off');
       return;
     }
-    main.textContent = `${fmt(draft.horizontal)} × ${fmt(draft.vertical)} pt`;
+    main.textContent = t('grid.dimensions', [fmt(draft.horizontal), fmt(draft.vertical)]);
   }
 
   function isDark() {
@@ -190,7 +191,7 @@
     try {
       grid.draw(context, PAGE, 0, 0, canvas.width, canvas.height, checked.value, isDark());
     } catch {
-      setStatus('Não foi possível atualizar a prévia.', 'error');
+      setStatus(t('grid.previewFailed'), 'error');
     }
   }
 
@@ -263,7 +264,7 @@
       else draft[key] = result.value;
     }
     if (invalid.length) {
-      setStatus(invalid.length === 1 ? 'Corrija o campo destacado.' : `Corrija os ${invalid.length} campos destacados.`, 'error');
+      setStatus(invalid.length === 1 ? t('grid.invalidField') : t('grid.invalidFields', [invalid.length]), 'error');
       field(invalid[0]).focus();
       return;
     }
@@ -279,7 +280,7 @@
     try {
       connection.apply(result.value);
       win.close();
-    } catch (error) { setStatus(error.message, 'error'); }
+    } catch (error) { setStatus(t(error.message), 'error'); }
   });
 
   $('grid-restore').addEventListener('click', () => {

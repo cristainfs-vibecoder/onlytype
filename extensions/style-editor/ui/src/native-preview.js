@@ -1,3 +1,4 @@
+import { t } from './shared/i18n/index.js';
 import { createNativePreviewDocument, recalculateNativePreviewDocument, disposeNativePreviewDocument } from './native-preview-document.js';
 import { createNativePreviewTable, tablePreviewRows, nativeTablePreviewCells, nativeTablePreviewBands } from './native-table-preview.js';
 
@@ -38,9 +39,9 @@ export function renderNativePreview(host, canvas, scene) {
       owner.DrawingObjects.graphicPages = []; owner.DrawingObjects.document = owner; owner.DrawingObjects.drawingDocument = drawing;
     }
     const rows = scene.tableStyleId ? tablePreviewRows.flat().map(text => ({ text })) : scene.rows || [
-      { styleId: styles.Get_Default_Paragraph(), text: 'O texto também organiza o pensamento.' },
-      { styleId: scene.styleId, text: 'Uma boa leitura: ação, ciência, office, ABC, 0123456789, 1/2 e 3/4.' },
-      { styleId: scene.nextStyleId || styles.Get_Default_Paragraph(), text: 'O próximo parágrafo continua a leitura.' },
+      { styleId: styles.Get_Default_Paragraph(), text: t('preview.thought') },
+      { styleId: scene.styleId, text: t('preview.reading') },
+      { styleId: scene.nextStyleId || styles.Get_Default_Paragraph(), text: t('preview.nextParagraph') },
     ];
     // Each text context starts a native sequence and retains StartOverride.
     const contents = [], paragraphs = [];
@@ -175,7 +176,7 @@ export async function updateNativePreview(host, canvas, scene, isCurrent = () =>
     });
     if (!isCurrent()) return null;
     result = renderNativePreview(host, canvas, scene);
-    if (result.fontsNeeded) throw Error('O motor não concluiu o carregamento das fontes da prévia.');
+    if (result.fontsNeeded) throw Error(t('errors.previewFonts'));
   }
   return result;
 }

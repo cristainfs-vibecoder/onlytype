@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDownRegular, SearchRegular } from '@fluentui/react-icons';
 import { CatalogPicker } from './CatalogPicker.jsx';
@@ -31,11 +32,11 @@ export function FontPicker({ label, value, options, onValueChange, disabled = fa
       });
       if (dispose) { cleanup.current = dispose; setOpen(true); return; }
     } catch (error) {
-      console.error('Seletor nativo de fontes indisponível:', error);
+      console.error(t('errors.nativeFontPicker'), error);
     }
     setFallback(true);
   }
-  const displayValue = selected?.label || placeholder || 'Escolher fonte';
+  const displayValue = selected?.label || placeholder || t('editor.font.choose');
   const Icon = appearance === 'search' ? SearchRegular : ChevronDownRegular;
   return <InheritanceTooltip property={property}>
     <button ref={ref} type="button" data-font-picker={label} aria-label={label + ' · ' + displayValue} aria-haspopup="menu" aria-expanded={open} disabled={disabled}

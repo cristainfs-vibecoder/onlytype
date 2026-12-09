@@ -5,7 +5,7 @@ import { composeLayer, applyLayer } from './layer.mjs';
 import { adhocSign, verifySignature, assertAppClosed, noLinks } from './platform.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFile, writeFile, realpath, lstat, chmod, stat } from 'node:fs/promises';
+import { readFile, writeFile, realpath, lstat, chmod, stat, rm } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
 import { applyFiles, restoreFiles, verifyFiles, optional, digest, withLayerRollback } from './files.mjs';
 import { restoreNative, verifyNative } from './native-layer.mjs';
@@ -50,15 +50,14 @@ try {
       if ((await stat(agentConfigPath)).mode & 0o077) throw Error('Bundled agent credential must be private');
     }
     await verifySignature(app);
-    for (const key of ['SUEnableAutomaticChecks', 'SUAutomaticallyUpdate']) {
-      if ((await run('defaults', ['read', pin.testBundleId, key])).stdout.trim() !== '0') throw Error('Sparkle preference changed: ' + key);
-    }
   } else if (mode === 'restore') {
     if (await optional(join(nativeBackup, 'state.json'))) await restoreNative(app, nativeBackup, pin);
     if (await optional(join(agentBackup, 'state.json'))) await restoreFiles(app, agentBackup);
     await restoreFiles(app, backup);
     await writeFile(info, originalInfo);
     await sign();
+    // The restored app is official again: retire the journals so the next apply may use a different file set.
+    for (const path of [nativeBackup, agentBackup, backup]) await rm(join(path, 'state.json'), { force: true });
     console.log('Restored official resource bytes and bundle identity. Do not launch the restored test copy: run apply first to isolate its profile.');
   } else {
     await verifySignature(app);
@@ -75,16 +74,12 @@ try {
       await writeFile(info, isolatedInfo);
       await sign();
     });
-    // macOS owns locale/theme and Sparkle. Never address the production domain.
-    for (const [key, type, value] of [
-      ['asc_user_ui_lang', '-string', 'pt-BR'],
-      ['asc_user_ui_theme', '-string', 'theme-dark'],
-    ]) {
+    // Seed Sparkle only when absent. Never address the production domain.
+    for (const key of ['SUEnableAutomaticChecks', 'SUAutomaticallyUpdate']) {
       const existing = await run('defaults', ['read', pin.testBundleId, key]).then(() => true, error => { if (error.code !== 1) throw error; return false; });
-      if (!existing) await run('defaults', ['write', pin.testBundleId, key, type, value]);
+      if (!existing) await run('defaults', ['write', pin.testBundleId, key, '-bool', 'false']);
     }
     await run('defaults', ['write', pin.testBundleId, 'moveToApplicationsFolderAlertSuppress', '-bool', 'true']);
-    for (const key of ['SUEnableAutomaticChecks', 'SUAutomaticallyUpdate']) await run('defaults', ['write', pin.testBundleId, key, '-bool', 'false']);
   }
   console.log(JSON.stringify({ mode, app, verified: true }));
 } finally { await releaseLock(); }

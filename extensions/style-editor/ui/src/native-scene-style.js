@@ -1,3 +1,4 @@
+import { t, translateError } from './shared/i18n/index.js';
 // Read the transient native style with the same reader used after Apply.
 // Public effective-property getters close over the live document, so bind those
 // reads explicitly to the scene's native managers. Never register its styles.
@@ -41,6 +42,6 @@ export function readNativeSceneStyle(host, scene, readStyle, contextStyleId) {
   readerApi.GetDocument = () => document;
   const value = readStyle(readerApi, { styleName: '__draft_style__' });
   const result = typeof value === 'string' ? JSON.parse(value) : value;
-  if (!result || result.error) throw Error(result?.error || 'Não foi possível ler o rascunho nativo.');
+  if (!result || result.error) throw Error((result?.error ? translateError(result) : '') || t('errors.nativeDraft'));
   return result;
 }

@@ -1,6 +1,7 @@
+import { t } from './shared/i18n/index.js';
 // Measurements use integer tenths of a point, with one value inherited as a unit.
 export const lastLineDefaults = { enabled: false, words: 3, min: 1, max: 3 };
-export const lastLineIntervalError = 'A redução mínima deve ser menor ou igual à máxima.';
+export const lastLineIntervalError = t('editor.lastLine.intervalError');
 
 export function lastLineProfile(value) {
   if (!value) return { ...lastLineDefaults };

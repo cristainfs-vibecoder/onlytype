@@ -1,7 +1,8 @@
+import { translateError } from './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { runInNewContext } from 'node:vm';
+import { runInNewContext } from './style-i18n-fixture.mjs';
 
 test('the style dialog reads own and inherited features from native APIs without flattening the style', async () => {
   const source = await readFile(new URL('../extensions/style-editor/plugin/commands.js', import.meta.url), 'utf8');
@@ -44,9 +45,9 @@ test('invalid font feature settings and unsupported engines are rejected before 
   for (const settings of ['ss02=yes', 'x=1', 'ss02=-1', 'ss02=65536', { ss02: 1 }]) {
     const style = { GetType: () => 'paragraph', ToJSON: () => '{}', GetTextPr: () => { throw Error('Validation started a write'); } };
     const result = runInNewContext(`${source}\nwriteStyle()`, { Api: { GetDocument: () => ({ GetStyle: () => style }) }, Asc: { scope: { styleName: 'Teste', styleChanges: { fontFeatures: settings } } } });
-    assert.match(result.error, /inválid/);
+    assert.match(translateError(result), /inválid/);
   }
   const style = { GetType: () => 'paragraph', ToJSON: () => '{}', GetTextPr: () => ({}) };
   const result = runInNewContext(`${source}\nwriteStyle(nativeApi, scope)`, { nativeApi: { GetDocument: () => ({ GetStyle: () => style }) }, scope: { styleName: 'Teste', styleChanges: { fontFeatures: 'ss02=1' } } });
-  assert.match(result.error, /indisponível/);
+  assert.match(translateError(result), /indisponível/);
 });

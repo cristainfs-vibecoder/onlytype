@@ -1,3 +1,4 @@
+import './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tabState, editTabChanges, removeTabChanges, inheritTabChanges, prepareTabForm } from '../extensions/style-editor/ui/src/tabs-state.js';

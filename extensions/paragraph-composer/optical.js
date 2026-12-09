@@ -582,7 +582,7 @@
             }
             for(var j=0;j<previous.items.length;j++){
                 var t=previous.items[j];
-                if(t.element.GetWidth()!==t.natural||Math.round(t.element.GetWidthVisible()*Q)!==t.q+(t.delta||0))throw Error('Optical native-geometry invariant failed');
+                if(t.element.GetWidth()!==t.natural||Math.round(t.element.GetWidthVisible()*Q)!==t.q+(t.delta||0))throw Error('engine.opticalGeometry');
             }
         }}catch(error){totals.failures.push(error.message);throw error;}
         finally{replay=null;wrap.Line=savedLine;wrap.Range=savedRange;totals.replayMs+=clock()-start;}

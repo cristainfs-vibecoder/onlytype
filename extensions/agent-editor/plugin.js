@@ -15,7 +15,7 @@
     try {
       return await new Promise(resolve=>Asc.plugin.callCommand(command,false,mutating,result=>{
         try{if(typeof result==='string')result=JSON.parse(result);}catch{result=null;}
-        resolve(result?.onlyoffice_id_error_message || !result ? {execution:'rejected',changed:false,error:{code:'NATIVE_ERROR',message:result?.onlyoffice_id_error_message||'O editor não retornou um resultado.'}}:result);
+        resolve(result?.onlyoffice_id_error_message || !result ? {execution:'rejected',changed:false,error:{code:'NATIVE_ERROR',message:result?.onlyoffice_id_error_message||'The editor did not return a result.'}}:result);
       }));
     } finally {if(mutating)await method('EndAction',['GroupActions']);}
   };
@@ -23,7 +23,7 @@
     const job=event.data;
     if(disposed||!options||event.source!==window.top||event.origin!==options.hostOrigin||job?.type!=='oo-agent-request'||job.nonce!==options.nonce||job.epoch!==options.epoch)return;
     if(!job.request||!capabilities.includes(job.request.type)||job.deadline<Date.now()){
-      send('oo-agent-result',{id:job.id,result:{execution:'rejected',changed:false,error:{code:'EXPIRED',message:'O pedido expirou ou não é suportado.'}}});return;
+      send('oo-agent-result',{id:job.id,result:{execution:'rejected',changed:false,error:{code:'EXPIRED',message:'The request expired or is unsupported.'}}});return;
     }
     let operation=job.kind==='command'?replies.get(job.id):null;
     if(!operation){operation=execute(job);if(job.kind==='command'){replies.set(job.id,operation);if(replies.size>256)replies.delete(replies.keys().next().value);}}

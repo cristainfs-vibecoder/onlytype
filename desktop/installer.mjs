@@ -96,7 +96,8 @@ async function userStep(user,action){
   :await run(node,args,{env,maxBuffer:65536});
  return JSON.parse(result.stdout);
 }
-export async function install({action='aplicar',root=process.env.DESTROOT||'/',payload,env=process.env,checkpoint=async()=>{}}={}) {
+export async function install({action='apply',root=process.env.DESTROOT||'/',payload,env=process.env,checkpoint=async()=>{}}={}) {
+ if(action==='aplicar')action='apply';else if(action==='verificar')action='verify';else if(action==='restaurar')action='restore';
  root=resolve(root);const p=installPaths(root),infoCache=new Map();
  const appInfo=async app=>{
   const stamps=await Promise.all(['Info.plist','MacOS/ONLYOFFICE','_CodeSignature/CodeResources'].map(async name=>{
@@ -107,13 +108,13 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
   if(cached?.key!==key)infoCache.set(app,{key,value:infoAt(app)});
   return infoCache.get(app).value;
  };
- if(!['aplicar','verificar','restaurar','status'].includes(action))throw Error('Use aplicar, verificar, restaurar or status.');
+ if(!['apply','verify','restore','status'].includes(action))throw Error('Use apply, verify, restore or status.');
  await noLinks(p.app);await noLinks(p.data);
  // This gate runs before mkdir, transaction recovery, preferences or payload writes.
  const info=await appInfo(p.app);if(info?.id==='local.onlyoffice.desktop')classifyApp(info);
  let stateBytes=await optional(p.state),state=stateBytes?JSON.parse(stateBytes):null;
  if(action==='status')return {app:p.app,state:state?'applied':info?'official-or-unknown':'missing',interrupted:await exists(p.transaction)};
- if(action==='verificar'){classifyApp(info,true);await verifyInstalled(p,state);return {verified:true};}
+ if(action==='verify'){classifyApp(info,true);await verifyInstalled(p,state);return {verified:true};}
  await assertAppClosed(p.app);
  await mkdir(p.data,{recursive:true});
  const releaseLock=await acquireProcessLock(p.lock);
@@ -122,7 +123,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
   await clearStaleStage(p);
   stateBytes=await optional(p.state);state=stateBytes?JSON.parse(stateBytes):null;
   let upgrade=false;
-  if(state&&action==='aplicar'){
+  if(state&&action==='apply'){
    await verifyInstalled(p,state);
    const incoming=payload&&JSON.stringify(await payloadHashes(payload));
    if(!incoming||[state.sourcePayloadFiles,state.payloadFiles].some(files=>JSON.stringify(files)===incoming))return {verified:true,idempotent:true};
@@ -132,7 +133,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
    upgrade=true;
   }
   classifyApp(await appInfo(p.app),Boolean(state));
-  if(action==='restaurar'){if(!state)throw Error('No applied layer to restore.');await verifyInstalled(p,state);}
+  if(action==='restore'){if(!state)throw Error('No applied layer to restore.');await verifyInstalled(p,state);}
   const user=await userContext(root,env);
   await noLinks(p.command);await noLinks(p.mcp);
   await mkdir(p.stage);
@@ -140,7 +141,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
   const txn={hadApp:await exists(p.app),hadPayload:await exists(p.payload),hadBackup:await exists(p.backup),sideFiles};
   await atomicWrite(p.transaction,JSON.stringify(txn));
   const candidate=join(p.stage,'ONLYOFFICE.app');
-  if(action==='restaurar'){
+  if(action==='restore'){
    classifyApp(await appInfo(p.backup));await signature(p.backup);await clone(p.backup,candidate);
   }else{
    if(!payload)throw Error('Payload directory is required.');
@@ -170,7 +171,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
    const command=`#!/bin/sh\nset -eu\nPATH=/usr/bin:/bin:/usr/sbin:/sbin; export PATH\numask 022\nunset NODE_OPTIONS NODE_PATH DYLD_INSERT_LIBRARIES DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH\n${await readFile(join(p.payload,'runtime/check-node.sh'),'utf8')}\ncheck_node ${quote(node)}\nexec ${quote(node)} ${quote(join(runtime,'desktop/installer.mjs'))} "\${1:-status}"\n`;
    const mcp=`#!/bin/sh\nexport ONLYOFFICE_MODE=desktop\nexport ONLYOFFICE_DESKTOP_APP=${quote(p.app)}\nexport ONLYOFFICE_DATA="$HOME/Library/Application Support/ONLYOFFICE Camada"\nexport ONLYOFFICE_BUILDER=${quote(join(p.payload,'builder'))}\nexport ONLYOFFICE_FILES_HELPER=${quote(join(p.payload,'onlyoffice-files'))}\nexec ${quote(node)} ${quote(join(runtime,'desktop/mcp.mjs'))}\n`;
    for(const [path,bytes]of [[p.command,command],[p.mcp,mcp]]){await mkdir(dirname(path),{recursive:true});await atomicWrite(path,bytes);await chmod(path,0o755);}
-   const files=await inventory(candidate);// Hashes only: readable so status and verificar work without sudo.
+   const files=await inventory(candidate);// Hashes only: readable so status and verify work without sudo.
    await atomicWrite(p.state,JSON.stringify({version:pin.version,build:pin.build,files,payloadFiles,sourcePayloadFiles}),undefined,{mode:0o644});
   }
   await signature(candidate);
@@ -180,7 +181,7 @@ export async function install({action='aplicar',root=process.env.DESTROOT||'/',p
   await checkpoint('after-move');
   await mkdir(dirname(p.app),{recursive:true});await rename(candidate,p.app);
   await signature(p.app);
-  if(action==='restaurar'){
+  if(action==='restore'){
    await rm(p.state,{force:true});
   }else await userStep(user,'preferences');
   await atomicWrite(p.transaction,JSON.stringify({...txn,committed:true}));

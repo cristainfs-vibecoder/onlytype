@@ -10,7 +10,7 @@
   function withoutHistory(fn){AscCommon.History.TurnOff();try{return fn();}finally{AscCommon.History.TurnOn();}}
   function remove(doc,name){var all=doc.CustomProperties.getAllProperties();for(var i=0;i<all.length;i++)if(all[i].asc_getName()===name){doc.CustomProperties.RemoveProperty(i);return;}}
   function enabled(doc,id){var styles=doc.GetStyles(),seen=new Set();while(id&&!seen.has(id)){seen.add(id);var style=styles.Get(id);if(!style)return false;if(typeof style.NoIndentAfter==='boolean')return style.NoIndentAfter;id=style.BasedOn;}return false;}
-  function set(doc,id,value){var style=doc.GetStyles().Get(id);if(!style||style.Get_Type()!==1||value!==null&&typeof value!=='boolean')throw Error('Invalid paragraph style rule');style.Set_NoIndentAfter(value===null?undefined:value);return true;}
+  function set(doc,id,value){var style=doc.GetStyles().Get(id);if(!style||style.Get_Type()!==1||value!==null&&typeof value!=='boolean')throw Error('engine.invalidParagraphRule');style.Set_NoIndentAfter(value===null?undefined:value);return true;}
   function applies(p){var doc=p.GetLogicDocument(),previous=p.Get_DocumentPrev();if(!doc||!(previous instanceof AscWord.Paragraph)||previous.Parent!==p.Parent)return false;return enabled(doc,previous.Style_Get()||doc.GetStyles().Get_Default_Paragraph());}
   function project(p,copy){if(copy.Ind.FirstLine>0&&applies(p))copy.Ind.FirstLine=0;return copy;}
   function prepare(doc){

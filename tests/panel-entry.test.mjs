@@ -2,16 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-const source = await readFile(new URL('../extensions/style-editor/ui/src/panel-entry.js', import.meta.url), 'utf8');
+import en from '../locales/en-US.json' with { type: 'json' };
+const html = await readFile(new URL('../extensions/style-editor/plugin/advanced.html', import.meta.url), 'utf8');
+const source = html.match(/<body><script>([\s\S]*)<\/script><\/body>/)[1];
+assert.doesNotMatch(html, /plugins\.js/);
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const runShell = context => { runInNewContext(source, context); };
 
 test('a cached entry resolves the current frontend release once on every opening and preserves plugin parameters', async () => {
   let revision = '1111111111111111';
   const requests = [], navigations = [];
   const context = { fetch: async (url, options) => { requests.push([url, options.cache]); return { ok: true, json: async () => ({ revision, url: `panel-${revision}.html` }) }; },
     location: { search: '?lang=pt&theme-type=dark&windowID=123', hash: '#panel', replace: url => navigations.push(url) }, document: { body: {} } };
-  await runInNewContext(source, context);
+  runShell(context); await tick();
   revision = '2222222222222222';
-  await runInNewContext(source, context);
+  runShell(context); await tick();
   assert.deepEqual(requests, [['panel/current.json', 'no-store'], ['panel/current.json', 'no-store']]);
   assert.deepEqual(navigations, ['panel-1111111111111111.html?lang=pt&theme-type=dark&windowID=123#panel', 'panel-2222222222222222.html?lang=pt&theme-type=dark&windowID=123#panel']);
 });
@@ -19,8 +24,10 @@ test('a cached entry resolves the current frontend release once on every opening
 test('an unavailable or invalid release reports failure instead of loading stale or external code', async () => {
   for (const response of [{ ok: false }, { ok: true, json: async () => ({ revision: '1111111111111111', url: 'https://example.org/evil.html' }) }]) {
     const body = {};
-    await runInNewContext(source, { fetch: async () => response, location: { replace: () => assert.fail('Must not navigate') }, document: { body } });
-    assert.match(body.textContent, /Não foi possível/);
+    const context = { fetch: async () => response, location: { replace: () => assert.fail('Must not navigate') }, document: { body } };
+    runShell(context);
+    await tick();
+    assert.equal(body.textContent, en['errors.panelRelease']);
   }
 });
 

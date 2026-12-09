@@ -1,10 +1,11 @@
+import './style-i18n-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import vm from 'node:vm';
+import vm from './style-i18n-fixture.mjs';
 
 import {createOrganizationStore} from '../extensions/style-editor/ui/src/panel-organization-storage.js';
 import * as model from '../extensions/style-editor/ui/src/panel-model.js';
@@ -70,7 +71,7 @@ const nativeSources = await Promise.all([
 const nativeTest = (name, fn) => test(name, {skip: missingNativeSource}, fn);
 
 const panelSource = await readFile(new URL('extensions/style-editor/ui/src/StylePanel.jsx',root),'utf8');
-const panelScript = transformSync(panelSource.replace(/^import .*;\n/gm,''),{loader:'jsx',jsxFactory:'h',jsxFragment:'Fragment'}).code;
+const panelScript = transformSync(panelSource.replace(/^import .*;\n/gm,'').replace('export function init', 'function init'),{loader:'jsx',jsxFactory:'h',jsxFragment:'Fragment'}).code;
 
 
 

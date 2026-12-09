@@ -6,7 +6,7 @@ import { sameSecret } from './security.mjs';
 import { operations, validateRequest, validateReceipt, MAX_RESPONSE, AGENT_GUID } from '../shared/agent-contract.mjs';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const safeError = error => ({ code: String(error?.code || 'EXECUTION_FAILED').slice(0,80), message: String(error?.message || 'Falha na operação.').slice(0,1000) });
+const safeError = error => ({ code: String(error?.code || 'EXECUTION_FAILED').slice(0,80), message: String(error?.message || 'Operation failed.').slice(0,1000) });
 const finished = job => ['rejected','unknown'].includes(job.execution) || ['saved','failed'].includes(job.save);
 
 export class AgentService {
@@ -23,14 +23,14 @@ export class AgentService {
     const path = join(this.root,'credentials.json');
     try { this.secret = (await readJSON(path)).secret; }
     catch (error) { if (error.code !== 'ENOENT') throw error; this.secret = randomBytes(32).toString('hex'); await atomicWrite(path,JSON.stringify({secret:this.secret})); }
-    if (typeof this.secret !== 'string' || this.secret.length < 32) throw Error('Credencial da API local inválida.');
+    if (typeof this.secret !== 'string' || this.secret.length < 32) throw Error('Invalid local API credential.');
     await chmod(path,0o600);
     for (const name of await readdir(join(this.root,'commands'))) {
       if (!/^[a-f0-9-]{36}\.json$/.test(name)) continue;
       const job = await readJSON(join(this.root,'commands',name));
-      if (name !== job.id+'.json' || !job.documentId || !job.key || !job.argumentHash) throw Error('Registro de automação inválido; dados preservados.');
+      if (name !== job.id+'.json' || !job.documentId || !job.key || !job.argumentHash) throw Error('Invalid automation record; data preserved.');
       const beforeRecovery = JSON.stringify(job);
-      if (job.execution === 'pending') { job.execution = 'unknown'; job.error = safeError({code:'INTERRUPTED',message:'A execução foi interrompida. Ela não será repetida automaticamente.'}); }
+      if (job.execution === 'pending') { job.execution = 'unknown'; job.error = safeError({code:'INTERRUPTED',message:'Execution was interrupted. It will not be repeated automatically.'}); }
       if (job.save === 'pending') job.save = 'failed';
       const session=this.store.sessions.get(job.documentId);
       if(session&&session.key===job.key&&['applied','partial'].includes(job.execution)&&session.committed>=job.targetVersion&&!session.error&&!session.conflicted&&!session.stage){
@@ -41,8 +41,8 @@ export class AgentService {
     }
   }
   authorize(request, origin) {
-    if (request.headers.host !== new URL(origin).host || request.headers.origin && request.headers.origin !== origin || request.headers['sec-fetch-site'] === 'cross-site') throw failure('FORBIDDEN','Esta API aceita somente clientes locais.',403);
-    if (!sameSecret(request.headers.authorization?.replace(/^Bearer\s+/i,''),this.secret)) throw failure('UNAUTHORIZED','Credencial da API local ausente ou inválida.',401);
+    if (request.headers.host !== new URL(origin).host || request.headers.origin && request.headers.origin !== origin || request.headers['sec-fetch-site'] === 'cross-site') throw failure('FORBIDDEN','This API only accepts local clients.',403);
+    if (!sameSecret(request.headers.authorization?.replace(/^Bearer\s+/i,''),this.secret)) throw failure('UNAUTHORIZED','Missing or invalid local API credential.',401);
   }
   documents(origin) {
     return [...this.store.sessions.values()].filter(session=>!session.closed || this.store.status(session.id).pending).map(session => ({
@@ -68,14 +68,14 @@ export class AgentService {
   }
   editor(id, token) {
     const editor = this.editors.get(id);
-    if (!editor || token !== undefined && !sameSecret(token,editor.token)) throw failure('STALE_EXECUTOR','Conexão de automação inválida.',403);
-    if (this.store.get(editor.documentId).key !== editor.key) throw failure('STALE_EXECUTOR','A sessão do documento mudou. Reabra o editor.',409);
+    if (!editor || token !== undefined && !sameSecret(token,editor.token)) throw failure('STALE_EXECUTOR','Invalid automation connection.',403);
+    if (this.store.get(editor.documentId).key !== editor.key) throw failure('STALE_EXECUTOR','The document session changed. Reopen the editor.',409);
     return editor;
   }
   connect(id, token, send) {
     const editor = this.editor(id,token);
-    if (editor.send) throw failure('EXECUTOR_CONNECTED','Esta instância já está conectada.',409);
-    if (editor.retired) throw failure('STALE_EXECUTOR','A conexão foi encerrada. Reabra o documento para reconectar.',409);
+    if (editor.send) throw failure('EXECUTOR_CONNECTED','This instance is already connected.',409);
+    if (editor.retired) throw failure('STALE_EXECUTOR','The connection closed. Reopen the document to reconnect.',409);
     clearTimeout(editor.bootstrapTimer); delete editor.bootstrapTimer;
     editor.send = send;
     return () => this.disconnect(id);
@@ -85,33 +85,33 @@ export class AgentService {
     if (!editor) return;
     clearTimeout(editor.bootstrapTimer); this.editors.delete(id);
     editor.send = null; editor.retired = true;
-    for (const query of this.queries.values()) if (query.editorId === id) query.reject(failure('EDITOR_OFFLINE','O editor desconectou.',409));
+    for (const query of this.queries.values()) if (query.editorId === id) query.reject(failure('EDITOR_OFFLINE','The editor disconnected.',409));
     return Promise.all([...this.jobs.values()].filter(job=>job.editorId===id&&!finished(job)).map(job=>this.expire(job,'EDITOR_OFFLINE').catch(()=>{})));
   }
   select(documentId, editorId) {
     const session = this.store.get(documentId);
     const candidates = [...this.editors.values()].filter(editor => editor.documentId === documentId && editor.key === session.key && editor.send);
-    if (!candidates.length) throw failure('EDITOR_OFFLINE','Abra o documento no navegador interno para conectar a API.',409);
-    if (!editorId && candidates.length > 1) throw failure('AMBIGUOUS_EDITOR','Há mais de uma aba. Informe editorId.',409);
+    if (!candidates.length) throw failure('EDITOR_OFFLINE','Open the document in the internal browser to connect the API.',409);
+    if (!editorId && candidates.length > 1) throw failure('AMBIGUOUS_EDITOR','More than one tab is open. Specify editorId.',409);
     const editor = candidates.find(item => !editorId || item.editorId === editorId);
-    if (!editor) throw failure('EDITOR_OFFLINE','A instância escolhida não está conectada.',409);
+    if (!editor) throw failure('EDITOR_OFFLINE','The selected instance is not connected.',409);
     return editor;
   }
   assertCapability(editor, type) {
-    if (!editor.capabilities.includes(type)) throw failure('UNSUPPORTED_OPERATION','Esta operação não está disponível nesta versão do editor.',409);
+    if (!editor.capabilities.includes(type)) throw failure('UNSUPPORTED_OPERATION','This operation is unavailable in this editor version.',409);
   }
   async query(documentId, request) {
     validateRequest(request,'query');
     const editor = this.select(documentId,request.editorId);
     this.assertCapability(editor,request.type);
-    if (request.target && request.target.epoch !== editor.epoch) throw failure('STALE_TARGET','Leia o alvo novamente nesta instância.',409);
+    if (request.target && request.target.epoch !== editor.epoch) throw failure('STALE_TARGET','Read the target again in this instance.',409);
     const id = randomUUID(), deadline = Date.now()+15000;
     return new Promise((resolve,reject) => {
       const cleanup = () => { clearTimeout(timer); this.queries.delete(id); };
       const timer = setTimeout(() => {
         this.expiredQueries.set(id,{editorId:editor.editorId,until:Date.now()+30000});
         if(this.expiredQueries.size>256)this.expiredQueries.delete(this.expiredQueries.keys().next().value);
-        cleanup(); reject(failure('EDITOR_TIMEOUT','O editor não respondeu à consulta.',504));
+        cleanup(); reject(failure('EDITOR_TIMEOUT','The editor did not respond to the query.',504));
       },15000);
       timer.unref();
       this.queries.set(id,{editorId:editor.editorId,resolve:value=>{cleanup();resolve(value);},reject:error=>{cleanup();reject(error);}});
@@ -121,19 +121,19 @@ export class AgentService {
   }
   async submit(documentId, request, idempotencyKey) {
     validateRequest(request,'command');
-    if (typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9_.:-]{8,128}$/.test(idempotencyKey)) throw failure('IDEMPOTENCY_KEY','Informe Idempotency-Key com 8 a 128 caracteres.',400);
+    if (typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9_.:-]{8,128}$/.test(idempotencyKey)) throw failure('IDEMPOTENCY_KEY','Provide Idempotency-Key with 8 to 128 characters.',400);
     const key = documentId+':'+idempotencyKey;
     const previous = this.jobs.get(this.keys.get(key));
     const argumentHash = digest(request);
     if (previous) {
-      if (previous.argumentHash !== argumentHash || this.store.get(documentId).key !== previous.key) throw failure('IDEMPOTENCY_CONFLICT','Esta chave já pertence a outro pedido ou geração do documento.',409);
+      if (previous.argumentHash !== argumentHash || this.store.get(documentId).key !== previous.key) throw failure('IDEMPOTENCY_CONFLICT','This key already belongs to another request or document generation.',409);
       return this.command(previous.id);
     }
     const editor = this.select(documentId,request.editorId);
     this.assertCapability(editor,request.type);
-    if (request.target.epoch !== editor.epoch) throw failure('STALE_TARGET','Leia o alvo novamente nesta instância.',409);
+    if (request.target.epoch !== editor.epoch) throw failure('STALE_TARGET','Read the target again in this instance.',409);
     const active = [...this.jobs.values()].find(job => job.documentId === documentId && job.key === editor.key && (!finished(job) || job.execution === 'unknown'));
-    if (active) throw failure(active.execution === 'unknown' ? 'EXECUTION_UNKNOWN' : 'DOCUMENT_BUSY',active.execution === 'unknown' ? 'Há uma execução indeterminada. Feche e reabra o documento antes de continuar.' : 'Aguarde a operação em andamento.',409);
+    if (active) throw failure(active.execution === 'unknown' ? 'EXECUTION_UNKNOWN' : 'DOCUMENT_BUSY',active.execution === 'unknown' ? 'An execution has an unknown outcome. Close and reopen the document before continuing.' : 'Wait for the current operation.',409);
     const job = {id:randomUUID(),documentId,key:editor.key,editorId:editor.editorId,epoch:editor.epoch,idempotencyKey,argumentHash,type:request.type,execution:'pending',save:'not_requested',createdAt:new Date().toISOString(),deadline:Date.now()+30000};
     // Reserve synchronously, before the first await: simultaneous retries must
     // see the same operation and must never dispatch two mutations.
@@ -147,7 +147,7 @@ export class AgentService {
   }
   command(id) {
     const job = this.jobs.get(id);
-    if (!job) throw failure('NOT_FOUND','Operação não encontrada.',404);
+    if (!job) throw failure('NOT_FOUND','Operation not found.',404);
     return {id:job.id,documentId:job.documentId,editorId:job.editorId,execution:job.execution,save:job.save,...(job.targetVersion !== undefined ? {targetVersion:job.targetVersion}:{}),...(job.error ? {error:job.error}:{}),...(job.result ? {result:job.result}:{}),...(job.journalError?{journalError:job.journalError}:{})};
   }
   persist(job) {
@@ -173,7 +173,7 @@ export class AgentService {
     if (finished(job)) return;
     if (job.execution === 'pending') job.execution='unknown';
     else job.save='failed';
-    job.error=safeError({code,message:'A confirmação foi interrompida. A edição não será repetida automaticamente.'});
+    job.error=safeError({code,message:'Confirmation was interrupted. The edit will not be repeated automatically.'});
     await this.persist(job); this.notify(job);
   }
   async result(editorId, token, message) {
@@ -186,18 +186,18 @@ export class AgentService {
     }
     const query = this.queries.get(message.id);
     if (query) {
-      if (query.editorId !== editorId) throw failure('STALE_EXECUTOR','Resposta de outra instância.',409);
+      if (query.editorId !== editorId) throw failure('STALE_EXECUTOR','Response from another instance.',409);
       if (message.error) query.reject(failure(message.error.code || 'QUERY_FAILED',safeError(message.error).message,409));
-      else if (!Object.hasOwn(message,'result')) throw failure('INVALID_ARGUMENT','A consulta exige um resultado ou erro.',400);
-      else if (Buffer.byteLength(JSON.stringify(message.result)) > MAX_RESPONSE) query.reject(failure('RESULT_SIZE','Reduza o intervalo da consulta.',413));
+      else if (!Object.hasOwn(message,'result')) throw failure('INVALID_ARGUMENT','The query requires a result or error.',400);
+      else if (Buffer.byteLength(JSON.stringify(message.result)) > MAX_RESPONSE) query.reject(failure('RESULT_SIZE','Use a smaller query range.',413));
       else query.resolve(message.result);
       return;
     }
     const job = this.jobs.get(message.id);
-    if (!job || job.editorId !== editorId || job.key !== editor.key || job.execution === 'unknown' || !editor.send) throw failure('STALE_EXECUTOR','Resposta antiga ou de outra instância.',409);
+    if (!job || job.editorId !== editorId || job.key !== editor.key || job.execution === 'unknown' || !editor.send) throw failure('STALE_EXECUTOR','Response is stale or from another instance.',409);
     if (message.execution) {
-      if (job.execution !== 'pending' || !['applied','partial','rejected','unknown'].includes(message.execution)) throw failure('RESULT_STATE','Transição de execução inválida.',409);
-      if (['applied','partial'].includes(message.execution) && (!Number.isInteger(message.targetVersion) || message.targetVersion < 1 || message.targetVersion > this.store.get(job.documentId).version)) throw failure('RESULT_VERSION','Versão da edição inválida.',409);
+      if (job.execution !== 'pending' || !['applied','partial','rejected','unknown'].includes(message.execution)) throw failure('RESULT_STATE','Invalid execution transition.',409);
+      if (['applied','partial'].includes(message.execution) && (!Number.isInteger(message.targetVersion) || message.targetVersion < 1 || message.targetVersion > this.store.get(job.documentId).version)) throw failure('RESULT_VERSION','Invalid edit version.',409);
       job.execution=message.execution;
       if (['rejected','unknown'].includes(message.execution)) job.save='not_requested';
       else {job.targetVersion=message.targetVersion;job.save='pending';this.arm(job,75000);}
@@ -205,12 +205,12 @@ export class AgentService {
       if (message.result) job.result={changed:message.result.changed === true,...(typeof message.result.createdId === 'string' ? {createdId:message.result.createdId.slice(0,128)}:{})};
     }
     if (message.save) {
-      if (!['applied','partial'].includes(job.execution) || !['saved','failed'].includes(message.save)) throw failure('RESULT_STATE','Resultado de gravação inválido.',409);
+      if (!['applied','partial'].includes(job.execution) || !['saved','failed'].includes(message.save)) throw failure('RESULT_STATE','Invalid save result.',409);
       // Once the original is confirmed, a duplicated/late failure receipt must
       // not regress its state (for example after a lost HTTP acknowledgement).
       if(job.save==='saved')return;
       const session=this.store.get(job.documentId);
-      if (message.save === 'saved' && (session.committed < job.targetVersion || session.conflicted || session.error || session.stage)) throw failure('SAVE_UNCONFIRMED','O arquivo original ainda não confirmou esta edição.',409);
+      if (message.save === 'saved' && (session.committed < job.targetVersion || session.conflicted || session.error || session.stage)) throw failure('SAVE_UNCONFIRMED','The original file has not confirmed this edit yet.',409);
       job.save=message.save;
       if (message.save === 'saved') {
         delete job.saveError;
@@ -225,18 +225,18 @@ export class AgentService {
   }
   async resumeSave(id) {
     const job=this.jobs.get(id);
-    if (!job) throw failure('NOT_FOUND','Operação não encontrada.',404);
-    if (!['applied','partial'].includes(job.execution)) throw failure('RESULT_STATE','Não há edição confirmada para gravar.',409);
+    if (!job) throw failure('NOT_FOUND','Operation not found.',404);
+    if (!['applied','partial'].includes(job.execution)) throw failure('RESULT_STATE','No confirmed edit to save.',409);
     if (job.save === 'saved') return this.command(id);
     const editor=this.select(job.documentId,job.editorId);
-    if (editor.key !== job.key) throw failure('STALE_EXECUTOR','A geração do documento mudou.',409);
+    if (editor.key !== job.key) throw failure('STALE_EXECUTOR','The document generation changed.',409);
     if (job.save !== 'pending') {
       job.save='pending'; await this.persist(job);
       // Disconnect or physical confirmation can finish this save during I/O.
       if(job.save!=='pending')return this.command(id);
       try {
         const current=this.select(job.documentId,job.editorId);
-        if(current!==editor||current.key!==job.key)throw failure('STALE_EXECUTOR','A conexão do documento mudou.',409);
+        if(current!==editor||current.key!==job.key)throw failure('STALE_EXECUTOR','The document connection changed.',409);
         this.arm(job,75000);
         current.send({kind:'save',id:job.id,epoch:current.epoch,deadline:Date.now()+60000});
       } catch(error) {await this.expire(job,error.code||'EDITOR_OFFLINE');}
@@ -277,7 +277,7 @@ export class AgentService {
     this.editors.clear();
     for(const timer of this.timers.values())clearTimeout(timer);
     this.timers.clear();
-    for(const query of this.queries.values())query.reject(failure('EDITOR_OFFLINE','A ponte encerrou.',503));
+    for(const query of this.queries.values())query.reject(failure('EDITOR_OFFLINE','The bridge closed.',503));
     for(const job of this.jobs.values())this.notify(job);
     return Promise.allSettled([...this.writes]);
   }

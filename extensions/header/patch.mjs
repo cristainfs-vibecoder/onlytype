@@ -4,19 +4,6 @@ export const hashes = {
   header: '645add8254358f7fe6e11b19e30ca54542d5cc95fa864d0f8c15708f6717a262'
 };
 
-export const wordPreferences = {
-  'de-settings-unit': '1', 'de-hidden-leftmenu': '1', 'de-hidden-rulers': '1',
-  'de-quick-access-save': '0', 'de-quick-access-print': '0', 'de-quick-access-quick-print': '0',
-  'de-quick-access-undo': '1', 'de-quick-access-redo': '1', 'de-quick-access-download': '1',
-};
-export function seedPreferences(storage, preferences, force = false) {
-  try {
-    for (const [key, value] of Object.entries(preferences)) {
-      if (force ? storage.getItem(key) !== value : storage.getItem(key) === null) storage.setItem(key, value);
-    }
-  } catch { /* The editor can still start when storage is blocked. */ }
-}
-
 function installPdfTocUpdate() {
   function onSdkLoad(event) {
     const script = event.target;
@@ -95,18 +82,10 @@ function notifyDocumentFocus() {
   document.addEventListener('pointerdown', notify, { capture: true, passive: true });
 }
 
-export function patchHeader(source, { preferences = wordPreferences, force = true } = {}) {
+export function patchHeader(source) {
   const anchor = '</head>';
-  if (source.split(anchor).length !== 2) throw new Error('Cabeçalho incompatível; nenhuma adaptação aproximada foi aplicada.');
-  return source.replace(anchor, `<style id="onlyoffice-local-header">
-[data-layout-name="header-editMode"],
-[data-layout-name="header-user"],
-#slot-btn-back { visibility: hidden !important; }
-.toolbar .box-tabs .extra.left .logo,
-.toolbar .box-tabs #slot-btn-search { display: none !important; }
-</style>
-<script id="onlyoffice-local-editor-preferences">try{(${seedPreferences.toString()})(localStorage,${JSON.stringify(preferences)},${force});}catch(e){}</script>
-<script id="onlyoffice-local-document-focus">(${notifyDocumentFocus.toString()})();</script>
+  if (source.split(anchor).length !== 2) throw new Error('Incompatible header; no approximate adaptation was applied.');
+  return source.replace(anchor, `<script id="onlyoffice-local-document-focus">(${notifyDocumentFocus.toString()})();</script>
 <script id="onlyoffice-local-pdf-toc">(${installPdfTocUpdate.toString()})();</script>
 ${anchor}`);
 }

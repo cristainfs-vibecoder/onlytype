@@ -41,5 +41,5 @@ test('table picker does not emit empty dimensions at its top or left edge', () =
 });
 test('dimension picker patch accepts only its pinned native source and rejects changed anchors', () => {
   assert.equal(createHash('sha256').update(original).digest('hex'), patch.hashes.picker);
-  assert.throws(() => patch.patchDimensionPicker('different source'), /incompatível/);
+  assert.throws(() => patch.patchDimensionPicker('different source'), /Incompatible/);
 });

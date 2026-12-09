@@ -1,4 +1,7 @@
+import { loadTranslations, translationSource } from '../../locales/bundle.mjs';
+import { readFile } from 'node:fs/promises';
 import { excludeStyle } from './exclude-style.mjs';
+const i18n = translationSource(await loadTranslations(['engine.'], await readFile(new URL(import.meta.url), 'utf8')), 'Common.Locale?.getCurrentLanguage()');
 export const guid = 'asc.{719DD606-10FA-46D6-B135-547E263415B9}';
 export const version = '10.0.0-169';
 export const hashes = {
@@ -7,7 +10,7 @@ export const hashes = {
   picker: 'b4e66c7879a580dc55620edf9e8d2a2551fa49cec955bf3310f086aee79cdc71'
 };
 function replaceOnce(source, anchor, replacement) {
-  if (source.split(anchor).length !== 2) throw new Error('Interface nativa incompatível; nenhuma adaptação aproximada foi aplicada.');
+  if (source.split(anchor).length !== 2) throw new Error('Incompatible native interface; no approximate adaptation was applied.');
   return source.replace(anchor, replacement);
 }
 export function patchDimensionPicker(source) {
@@ -19,16 +22,19 @@ export function patchDimensionPicker(source) {
 }
 export function patchView(source) {
   return replaceOnce(source, '                                editStyleMenuDeleteAll\n', `                                editStyleMenuDeleteAll,
-                                new Common.UI.MenuItem({ caption: 'Editar estilo…' }).on('click', function(item) {
+                                ...(function() {
+                                    var i18n = ${i18n};
+                                    return [new Common.UI.MenuItem({ caption: i18n.t('panel.editStyle') }).on('click', function(item) {
                                     var plugins = window.g_asc_plugins;
                                     if (!plugins.isRunned('${guid}')) me.api.asc_pluginRun('${guid}', 0, '');
                                     plugins.onPluginEvent2('onAdvancedEditStyle', item.styleTitle, { '${guid}': true });
                                 }),
                                 new Common.UI.MenuItem({ caption: me.textStyleMenuDelete }).on('click', function(item) {
                                     try {
-                                        if (!(${excludeStyle.toString()})(window, item.styleTitle)) throw Error('O estilo não pode ser excluído neste momento.');
-                                    } catch (error) { Common.UI.warning({ msg: error.message }); }
-                                })
+                                        if (!(${excludeStyle.toString()})(window, item.styleTitle)) throw Error('errors.deleteStyle');
+                                    } catch (error) { Common.UI.warning({ msg: i18n.t(error.message) }); }
+                                })];
+                                })()
 `);
 }
 export function patchController(source) {

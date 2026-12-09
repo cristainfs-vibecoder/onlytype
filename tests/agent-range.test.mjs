@@ -37,9 +37,9 @@ test('text slices allow an interval ending immediately before a note',()=>{
 });
 
 test('text slices refuse an interval crossing a note and identify its position',()=>{
-  assert.throws(()=>textSlices(noted,0,7),error=>error.code==='PROTECTED_CONTENT'&&/nota de fim nº 11/.test(error.message)&&/posição 6/.test(error.message));
+  assert.throws(()=>textSlices(noted,0,7),error=>error.code==='PROTECTED_CONTENT'&&/endnote no. 11/.test(error.message)&&/offset 6/.test(error.message));
   assert.throws(()=>textSlices([{run:true,content:['A',{type:'footnoteRef',number:2},'B']}],0,2),
-    error=>error.code==='PROTECTED_CONTENT'&&/nota de rodapé nº 2/.test(error.message));
+    error=>error.code==='PROTECTED_CONTENT'&&/footnote no. 2/.test(error.message));
 });
 
 const instruction='REF _Ref100000009 \\n \\h ';
@@ -48,7 +48,7 @@ const field=[{run:true,content:['A ',{type:'fldChar',fldCharType:'begin'},{type:
   {run:true,content:[' seguro']}];
 
 test('text slices protect REF results across runs and name the field instruction',()=>{
-  assert.throws(()=>textSlices(field,2,3),error=>error.code==='PROTECTED_CONTENT'&&error.message.includes('o campo '+instruction.trim()));
+  assert.throws(()=>textSlices(field,2,3),error=>error.code==='PROTECTED_CONTENT'&&error.message.includes('field '+instruction.trim()));
   assert.deepEqual(textSlices(field,3,7).slices,[{element:2,from:3,to:7}]);
   assert.deepEqual(textSlices(field,7,14).slices,[{element:3,from:0,to:7}]);
 });
@@ -66,13 +66,13 @@ test('text insertion at a note boundary chooses the following run',()=>{
 });
 
 test('bookmark and comment marks with empty text are transparent between run slices',()=>{
-  const elements=[{run:true,content:['A']},{run:false,text:'',label:'um objeto do parágrafo'},{run:true,content:['B']}];
+  const elements=[{run:true,content:['A']},{run:false,text:'',label:'a paragraph object'},{run:true,content:['B']}];
   assert.deepEqual(textSlices(elements,0,2),{text:'AB',slices:[{element:0,from:0,to:1},{element:2,from:0,to:1}]});
 });
 
 test('non-run text is guarded but does not block insertion in the adjacent run',()=>{
-  const elements=[{run:true,content:['A']},{run:false,text:'link',label:'um hiperlink'},{run:true,content:['B']}];
-  assert.throws(()=>textSlices(elements,1,2),error=>error.code==='PROTECTED_CONTENT'&&/um hiperlink/.test(error.message));
+  const elements=[{run:true,content:['A']},{run:false,text:'link',label:'a hyperlink'},{run:true,content:['B']}];
+  assert.throws(()=>textSlices(elements,1,2),error=>error.code==='PROTECTED_CONTENT'&&/a hyperlink/.test(error.message));
   assert.deepEqual(textSlices(elements,1,1).slices,[{element:0,from:1,to:1}]);
   assert.deepEqual(textSlices(elements,5,5).slices,[{element:2,from:0,to:0}]);
   assert.throws(()=>textSlices(elements,2,2),{code:'PROTECTED_CONTENT'});
@@ -100,7 +100,7 @@ test('tabs and wrapping breaks are text while page breaks and unknown objects ar
 test('text slices guard a run whose native item count differs from its JSON',()=>{
   const elements=[{run:true,content:['A🌳',{type:'tab'},'B'],itemCount:5},{run:true,content:[' seguro'],itemCount:7}];
   for(const [start,end]of [[0,1],[1,3],[3,5],[0,0]])assert.throws(()=>textSlices(elements,start,end),
-    error=>error.code==='PROTECTED_CONTENT'&&/um campo iniciado em outro parágrafo/.test(error.message));
+    error=>error.code==='PROTECTED_CONTENT'&&/a field starting in another paragraph/.test(error.message));
   assert.deepEqual(textSlices(elements,5,12).slices,[{element:1,from:0,to:7}]);
   elements[0].itemCount=4;
   assert.deepEqual(textSlices(elements,0,5).slices,[{element:0,from:0,to:4}]);

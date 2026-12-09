@@ -4,7 +4,7 @@ function agentText(c) {
   if(['text.replace','text.delete','text.insert'].includes(q.type)) {
     const start=q.type==='text.insert'?q.offset:q.start,end=q.type==='text.insert'?q.offset:q.end;
     const newText=q.type==='text.delete'?'':q.text;
-    if(/[\u0000-\u0008\u000b-\u001f\u007f]/.test(newText))c.fail('INVALID_ARGUMENT','O texto contém caracteres de controle não suportados.');
+    if(/[\u0000-\u0008\u000b-\u001f\u007f]/.test(newText))c.fail('INVALID_ARGUMENT','The text contains unsupported control characters.');
     if(object.GetElementsCount()===0) {
       const range=c.range(object,start,end);
       if(newText)c.mutate(()=>range.AddText(newText,'before'));
@@ -23,11 +23,11 @@ function agentText(c) {
     if(end>start) {
       for(const slice of [...range.slices].reverse())c.mutate(()=>object.GetElement(slice.element).GetRange(slice.from,slice.to).Delete());
     }
-    if(!c.document.IsTrackRevisions?.()&&c.text(object)!==expected)c.fail('NATIVE_REJECTED','O editor não preservou o texto esperado após a alteração.');
+    if(!c.document.IsTrackRevisions?.()&&c.text(object)!==expected)c.fail('NATIVE_REJECTED','The editor did not preserve the expected text after the change.');
     return c.finish({});
   }
   if(q.type==='paragraph.delete') {
-    c.paragraph(object);if(!c.plain(object))c.fail('PROTECTED_CONTENT','Exclua explicitamente os objetos deste parágrafo antes de removê-lo.');
+    c.paragraph(object);if(!c.plain(object))c.fail('PROTECTED_CONTENT','Explicitly delete objects in this paragraph before removing it.');
     c.mutate(()=>object.Delete());return c.finish({});
   }
   if(q.type==='paragraph.insert') {
@@ -35,23 +35,23 @@ function agentText(c) {
     const parent=object.GetParent(),index=parent.GetElementIndex(object)+(q.position==='before'?0:1);
     const paragraphs=q.paragraphs.map(item=>{
       const style=item.style?c.document.GetStyle(item.style):object.GetStyle();
-      if(item.style&&!style)c.fail('NOT_FOUND','Estilo não encontrado.');
+      if(item.style&&!style)c.fail('NOT_FOUND','Style not found.');
       const paragraph=c.api.CreateParagraph();paragraph.AddText(item.text);if(style)paragraph.SetStyle(style);return paragraph;
     });
     paragraphs.forEach((paragraph,i)=>c.mutate(()=>parent.AddElement(index+i,paragraph)));
     return c.finish({});
   }
   if(q.type==='style.apply') {
-    const style=c.document.GetStyle(q.name);if(!style)c.fail('NOT_FOUND','Estilo não encontrado.');
+    const style=c.document.GetStyle(q.name);if(!style)c.fail('NOT_FOUND','Style not found.');
     const type=style.GetType();
     if(['run','character'].includes(type)) {
-      if(!Number.isInteger(q.start)||!Number.isInteger(q.end)||q.start===q.end)c.fail('INVALID_RANGE','Estilos de caractere exigem um intervalo não vazio.');
+      if(!Number.isInteger(q.start)||!Number.isInteger(q.end)||q.start===q.end)c.fail('INVALID_RANGE','Character styles require a nonempty range.');
       const range=c.range(object,q.start,q.end),properties=c.api.CreateTextPr();
       properties.SetStyle(style);c.mutate(()=>range.SetTextPr(properties));return c.finish({});
     }
-    if(c.kind(object)!=='paragraph'&&c.kind(object)!=='table')c.fail('INVALID_TARGET','Escolha um parágrafo ou tabela.');
-    if(c.kind(object)==='table'&&type!=='table'||c.kind(object)==='paragraph'&&type!=='paragraph')c.fail('INVALID_STYLE','Tipo de estilo incompatível com o alvo.');
+    if(c.kind(object)!=='paragraph'&&c.kind(object)!=='table')c.fail('INVALID_TARGET','Choose a paragraph or table.');
+    if(c.kind(object)==='table'&&type!=='table'||c.kind(object)==='paragraph'&&type!=='paragraph')c.fail('INVALID_STYLE','Style type does not match the target.');
     c.mutate(()=>object.SetStyle(style));return c.finish({});
   }
-  c.fail('UNSUPPORTED_OPERATION','Comando indisponível.');
+  c.fail('UNSUPPORTED_OPERATION','Command unavailable.');
 }

@@ -1,3 +1,4 @@
+import pt from '../locales/pt-BR.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -261,7 +262,7 @@ test('existing grid preferences retain horizontal lines and the new choice survi
 test('invalid and excessively dense settings cannot create an unbounded drawing loop', async () => {
   const { grid } = await fixture();
   for (const changes of [{ horizontal: 0 }, { vertical: NaN }, { verticalEvery: 1.5 }, { originX: -1 }, { enabled: 'yes' }]) {
-    assert.throws(() => grid.validate({ ...grid.defaults, ...changes }), /inválid/);
+    assert.throws(() => grid.validate({ ...grid.defaults, ...changes }), error => ['engine.grid.invalidSettings', 'engine.grid.invalidValue'].some(key => pt[error.message] === pt[key]));
   }
   const context = canvas();
   grid.draw(context, { Cw: 100, mz: 100 }, 0, 0, 100, 100,

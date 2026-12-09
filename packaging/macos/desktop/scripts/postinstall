@@ -11,4 +11,4 @@ check_node "$NODE"
 WORK=$(/usr/bin/mktemp -d /private/tmp/onlyoffice-layer.XXXXXX)
 trap '/bin/rm -rf "$WORK"' EXIT HUP INT TERM
 /usr/bin/tar --no-same-owner -xzf "$HERE/payload.tar.gz" -C "$WORK"
-DESTROOT="$ROOT" ONLYOFFICE_LAYER_PAYLOAD="$WORK/payload" "$NODE" "$WORK/payload/code/desktop/installer.mjs" aplicar
+DESTROOT="$ROOT" ONLYOFFICE_LAYER_PAYLOAD="$WORK/payload" "$NODE" "$WORK/payload/code/desktop/installer.mjs" apply

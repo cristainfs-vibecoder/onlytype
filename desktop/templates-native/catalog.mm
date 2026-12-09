@@ -144,11 +144,11 @@ static NSArray *Exclusions(NSDictionary *config) {
     }
     return exclude;
 }
-static NSArray *Arguments(NSDictionary *config, const std::string &arguments, NSUInteger count) {
+static NSArray *Arguments(NSDictionary *config, const std::string &arguments, NSUInteger count, bool labels = false) {
     NSData *data = [NSData dataWithBytes:arguments.data() length:arguments.size()];
     id args = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingFragmentsAllowed error:nil];
     if (![config[@"token"] isKindOfClass:NSString.class] || ![args isKindOfClass:NSArray.class] ||
-        [args count] != count || ![args[0] isEqual:config[@"token"]] || (count == 2 && ![args[1] isKindOfClass:NSString.class])) return nil;
+        [args count] != count || ![args[0] isEqual:config[@"token"]] || (count == 2 && ![args[1] isKindOfClass:(labels ? NSDictionary.class : NSString.class)])) return nil;
     return args;
 }
 static NSDictionary *ReadRequest(NSString *configPath, NSString *settings, const std::string &arguments, const std::string &method, dispatch_group_t pending) {
@@ -206,7 +206,7 @@ class AdvancedTemplates : public CNativePluginBase {
             @autoreleasepool {
                 try {
                     call.resolver->Resolve(JSON(ReadRequest(config, settings, call.args, call.method, pending)));
-                } catch (...) { call.resolver->Reject("Cannot read templates"); }
+                } catch (...) { call.resolver->Reject("READ_FAILED"); }
                 call.resolver->Release();
             }
         }
@@ -242,7 +242,7 @@ public:
             chooser = std::exchange(choosing, nullptr);
         }
         if (chooser) {
-            chooser->Reject("Template reader stopped");
+            chooser->Reject("READER_STOPPED");
             chooser->Release();
         }
         ready.notify_one();
@@ -256,13 +256,16 @@ public:
             std::unique_lock<std::mutex> lock(mutex);
             if (!stopped && renderer) {
                 if (name == "advancedTemplateChooseFolder") {
+                    NSDictionary *current = ReadObject(config);
+                    NSArray *values = Arguments(current, args, 2, true);
                     const char *error = nullptr;
-                    if (!Arguments(ReadObject(config), args, 1)) error = "FORBIDDEN";
-                    else if (choosing) error = "Template folder chooser already pending";
+                    if (!values) error = "FORBIDDEN";
+                    else if (choosing) error = "CHOOSER_PENDING";
                     else {
                         choosing = resolver;
                         lock.unlock();
-                        renderer->SendToBrowser("advancedTemplates.choose", "{}");
+                        NSDictionary *labels = values[1];
+                        renderer->SendToBrowser("advancedTemplates.choose", JSON(labels));
                         return true;
                     }
                     lock.unlock();
@@ -289,7 +292,7 @@ public:
                 return true;
             }
         }
-        resolver->Reject("Template reader stopped");
+        resolver->Reject("READER_STOPPED");
         resolver->Release();
         return true;
     }
@@ -325,14 +328,18 @@ public:
                     panel.canChooseFiles = NO;
                     panel.allowsMultipleSelection = NO;
                     panel.canCreateDirectories = NO;
-                    panel.prompt = @"Usar pasta";
-                    panel.message = @"Escolha a pasta de modelos";
+                    NSData *data = [NSData dataWithBytes:args.data() length:args.size()];
+                    id labels = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+                    if ([labels isKindOfClass:NSDictionary.class]) {
+                        if ([labels[@"prompt"] isKindOfClass:NSString.class] && [labels[@"prompt"] length] <= 200) panel.prompt = labels[@"prompt"];
+                        if ([labels[@"message"] isKindOfClass:NSString.class] && [labels[@"message"] length] <= 200) panel.message = labels[@"message"];
+                    }
                     NSString *root = Root(current, settings);
                     if (root) panel.directoryURL = [NSURL fileURLWithPath:root];
                     NSDictionary *result = @{@"cancelled": @YES};
                     if ([panel runModal] == NSModalResponseOK) {
                         NSString *path = panel.URL.path;
-                        result = SaveRoot(settings, path) ? @{@"root": path} : @{@"error": @"Cannot save templates folder"};
+                        result = SaveRoot(settings, path) ? @{@"root": path} : @{@"error": @"SAVE_ROOT_FAILED"};
                     }
                     browser->SendToRenderers("advancedTemplates.chosen", JSON(result));
                 }
@@ -429,12 +436,13 @@ int main(int argc, char **argv) {
             AdvancedTemplates plugin;
             plugin.config = config; plugin.settings = settings;
             plugin.Start(&host);
-            TestResolver edit, invalid, token, first, second, catalog, cancel, stopped;
+            TestResolver edit, invalid, token, missingLabels, first, second, catalog, cancel, stopped;
             plugin.OnJsMethodAsync("advancedTemplateEdit", argv[2], &edit); edit.Wait();
             bool edited = edit.value == "{\"ok\":true}" && host.name == "advancedTemplates.open" && host.args == JSON(@{@"path": args[1]});
             plugin.OnJsMethodAsync("advancedTemplateEdit", JSON(@[@"wrong", args[1]]), &invalid); invalid.Wait();
-            plugin.OnJsMethodAsync("advancedTemplateChooseFolder", "[\"wrong\"]", &token); token.Wait();
-            std::string choose = JSON(@[args[0]]), chosen = "{\"root\":\"/chosen\"}", cancelled = "{\"cancelled\":true}";
+            plugin.OnJsMethodAsync("advancedTemplateChooseFolder", JSON(@[@"wrong", @{}]), &token); token.Wait();
+            plugin.OnJsMethodAsync("advancedTemplateChooseFolder", JSON(@[args[0]]), &missingLabels); missingLabels.Wait();
+            std::string choose = JSON(@[args[0], @{}]), chosen = "{\"root\":\"/chosen\"}", cancelled = "{\"cancelled\":true}";
             plugin.OnJsMethodAsync("advancedTemplateChooseFolder", choose, &first);
             plugin.OnJsMethodAsync("advancedTemplateChooseFolder", choose, &second); second.Wait();
             if (host.messages != 2 || host.name != "advancedTemplates.choose" || host.args != "{}") std::abort();
@@ -446,12 +454,14 @@ int main(int argc, char **argv) {
             catalog.Wait();
             if (!catalog.resolved || catalog.value.find("\"directory\":\"\"") == std::string::npos) std::abort();
             plugin.OnMessage("advancedTemplates.chosen", chosen);
-            plugin.OnJsMethodAsync("advancedTemplateChooseFolder", choose, &cancel);
+            NSDictionary *labels = @{@"prompt": @"prompt", @"message": @"message"};
+            plugin.OnJsMethodAsync("advancedTemplateChooseFolder", JSON(@[args[0], labels]), &cancel);
+            if (host.name != "advancedTemplates.choose" || host.args != JSON(labels)) std::abort();
             plugin.OnMessage("advancedTemplates.chosen", cancelled); cancel.Wait();
             plugin.OnJsMethodAsync("advancedTemplateChooseFolder", choose, &stopped);
             plugin.Stop(); stopped.Wait(); plugin.Stop();
             std::cout << JSON(@{@"roles": @(NativePluginRoles()), @"methods": @(host.methods), @"edit": @(edited),
-                @"invalid": @(invalid.rejected == 1), @"token": @(token.rejected == 1), @"duplicate": @(second.rejected == 1),
+                @"invalid": @(invalid.rejected == 1), @"token": @(token.rejected == 1 && missingLabels.rejected == 1), @"duplicate": @(second.rejected == 1),
                 @"chosen": @(first.value == chosen && first.released == 1), @"cancelled": @(cancel.value == cancelled),
                 @"stopped": @(stopped.rejected == 1 && stopped.released == 1)}) << std::endl;
         } else if (std::string(argv[3]) == "exceptions") {
