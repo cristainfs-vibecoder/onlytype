@@ -1786,3 +1786,23 @@ A camada desktop passa a incluir o servidor MCP e suas dependências em um bundl
 O documento em branco copia o `new.docx` nativo no idioma da interface do app (`asc_user_ui_lang` do bundle configurado), com fallback para `AppleLocale` e `default`, somente se o modelo localizado existir; modelos DOCX preservam seus bytes.
 Modelos DOTX passam pelo Builder para gerar um DOCX real, sem apenas trocar a extensão.
 A conversão ocorre na raiz privada do Builder; o staging no diretório de destino existe somente na publicação, com modo `0644`. A publicação por hard link é atômica e exclusiva; em volumes sem suporte, usa cópia exclusiva. Nunca sobrescreve um destino existente, inclusive se ele surgir durante a criação; temporários são removidos. O modo Builder exige runtime e helper disponíveis antes de publicar. Se a abertura falhar após criar o arquivo, retorna `created:true`, `opened:false`, caminho e erro; o agente deve repetir somente a abertura com `onlyoffice_open_document`.
+
+## Acompanhar novas versões do ONLYOFFICE
+
+O workflow consulta a release oficial toda segunda-feira às 09h UTC e também aceita execução manual.
+Uma versão mais nova abre uma issue em português, sem repetir uma issue aberta com o mesmo título.
+`node scripts/upstream.mjs check` compara a release com `desktop/manifest.json`; `--json` entrega o resultado estruturado.
+`node scripts/upstream.mjs compat <versão> --work <pasta-temporária>` faz a triagem local no macOS com Node 22 ou superior.
+A pasta deve ser nova, vazia ou conter o arquivo marcador `.onlytype-upstream-work`, criado pela ferramenta ao adotar uma pasta vazia; pastas ocupadas sem esse marcador são recusadas antes de remover relatórios.
+A ferramenta baixa a DMG arm64, registra SHA256 e monta a imagem somente para leitura, sem build ou alteração do app instalado.
+Os patches sdkjs seguem a lista do build, cumulativamente, incluindo o shaper já gerado antes dos patches desktop.
+Uma rejeição posterior a outra falha informa o primeiro patch rejeitado, pois pode ser consequência dele, mantendo o status `fails`.
+Os patches core seguem a receita nativa e exigem uma tag existente da versão e do build encontrado no SDK.
+Os clones `sdkjs-<tag>` e `core-<tag>` permitem reutilizar a mesma pasta para versões diferentes. Devem estar limpos e na tag correta para reuso; ao fim, suas alterações de triagem são removidas.
+`report.md` e `report.json` agrupam os patches e originais por funcionalidade; arquivos comuns ficam em `desktop`.
+Os originais `sdk-all.js`, `sdk-all-min.js` e `Contents/Info.plist` ficam separados em “Refazer build e pins” (`rebuild` no JSON), com hashes e status `rebuild` quando diferentes. Esses três itens não entram nos checks nem no resumo das funcionalidades.
+`unchanged` indica hash preservado, `changed` indica diferença e `missing` indica arquivo ausente.
+`applies` indica patch aplicável, `fails` indica rejeição e `unknown` indica evidência insuficiente, inclusive tag core ausente.
+O resumo `fits` exige todos os itens aplicáveis ou inalterados; `needs work` indica falha, diferença ou ausência; os demais ficam `unknown`.
+O relatório é uma triagem estática e não substitui build nem testes funcionais antes de atualizar a camada.
+Falhas de rede ou ferramentas interrompem o comando sem entregar um relatório completo.
