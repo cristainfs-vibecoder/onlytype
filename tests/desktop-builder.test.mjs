@@ -23,11 +23,11 @@ import { EventEmitter } from 'node:events';
 import { digest } from '../desktop/files.mjs';
 async function fixture(t){
  const root=await mkdtemp(join(await realpath(tmpdir()),'builder-regression-'));t.after(()=>rm(root,{recursive:true,force:true}));
- const path=join(root,'document.docx');await writeFile(path,'before');const builder=join(root,'runtime');await mkdir(builder);await writeFile(join(builder,'docbuilder'),'');const helper=join(root,'helper');await writeFile(helper,'');
+ const path=join(root,'document.docx');await writeFile(path,'before');const builder=join(root,'runtime');await mkdir(builder);await writeFile(join(builder,'docbuilder'),'',{mode:0o700});const helper=join(root,'helper');await writeFile(helper,'');
  const config={data:join(root,'data'),builder,filesHelper:helper};return {root,path,config,agent:{editors:new Map()}};
 }
 async function snapshot(path){const s=await stat(path,{bigint:true});return {hash:digest(await readFile(path)),identity:`${s.dev}:${s.ino}`,size:Number(s.size),mtimeNs:String(s.mtimeNs)};}
-test('DOTX conversion runs Builder with its runtime flags and cleans up on success or invalid output',async t=>{
+test('DOTX conversion needs no filesHelper, uses runtime flags and cleans up on success or invalid output',async t=>{
  const f=await fixture(t),service=new BuilderService(f.config,f.agent);await service.init();
  const template=join(f.root,'template.dotx'),output=join(f.root,'created.docx');await writeFile(template,'DOTX input');
  await writeFile(join(f.config.builder,'docbuilder'),`#!${process.execPath}
@@ -41,6 +41,7 @@ assert.equal(readFileSync(input,'utf8'),'DOTX input');writeFileSync(output,'conv
 `,{mode:0o700});
  // The fixture created the executable before writeFile, so set its executable bit explicitly.
  await chmod(join(f.config.builder,'docbuilder'),0o700);
+ delete f.config.filesHelper;
  await service.convertTemplate(template,output);assert.equal(await readFile(output,'utf8'),'converted DOCX');assert.deepEqual(await readdir(service.root),[]);
  await rm(output);
  for(const script of [`#!${process.execPath}\nprocess.exit(1);\n`,`#!${process.execPath}\n`, `#!${process.execPath}\nimport {readFileSync,writeFileSync} from 'node:fs';const script=readFileSync(process.argv.at(-1),'utf8');writeFileSync(JSON.parse(script.match(/builder.SaveFile\\("docx", (.+)\\);/)[1]),'');\n`]){

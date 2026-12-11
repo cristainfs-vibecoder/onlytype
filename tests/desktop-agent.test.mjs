@@ -22,7 +22,7 @@ test('path routing rejects duplicate and stale connections, never matches by tit
   assert.throws(()=>selectPath([], '/one/same.docx'),{code:'EDITOR_OFFLINE'});
 });
 
-import { mkdtemp, mkdir, writeFile, readFile, rm, readdir, realpath, symlink, chmod } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, readdir, realpath, symlink, chmod, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DesktopAgent } from '../desktop/agent-service.mjs';
@@ -74,18 +74,22 @@ test('desktop native receipts retain the server-facing query shape and unknown/n
 });
 
 import { createDesktopBridge } from '../desktop/agent-bridge.mjs';
+import fs from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
+import { BuilderService } from '../desktop/builder.mjs';
+function mockFS(t,name,fn){t.mock.method(fs,name,fn);syncBuiltinESMExports();t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports();});}
 import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
 import { Readable } from 'node:stream';
 import { EventEmitter } from 'node:events';
 async function freePort(){const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
-async function creationFixture(t,{builder=true}={}){
+async function creationFixture(t,{builder=true,readPreference=async()=>'',openFile}={}){
  const root=await mkdtemp(join(await realpath(tmpdir()),'desktop-create-'));t.after(()=>rm(root,{recursive:true,force:true}));
  await mkdir(join(root,'agent'));await writeFile(join(root,'agent/desktop-secret.json'),JSON.stringify({secret:'a'.repeat(64)}));
- const runtime=join(root,'runtime'),helper=join(root,'helper');await mkdir(runtime);await writeFile(join(runtime,'docbuilder'),'');await writeFile(helper,'');
+ const runtime=join(root,'runtime'),helper=join(root,'helper');await mkdir(runtime);await writeFile(join(runtime,'docbuilder'),'',{mode:0o700});await writeFile(helper,'');
  const config={data:root,port:47617,origin:'http://127.0.0.1:47617',app:join(root,'fixture.app'),idle:60000,...(builder?{builder:runtime,filesHelper:helper}:{})};
  const empty=join(config.app,'Contents/Resources/converter/empty');await mkdir(join(empty,'default'),{recursive:true});await writeFile(join(empty,'default/new.docx'),'native default');
- const bridge=await createDesktopBridge(config,{openFile:path=>bridge.agent.attach(path)});t.after(()=>bridge.close());
+ const bridge=await createDesktopBridge(config,{openFile:openFile ?? (path=>bridge.agent.attach(path)),readPreference});t.after(()=>bridge.close());
  const {secret}=JSON.parse(await readFile(join(root,'agent/credentials.json')));
  const create=value=>new Promise(resolve=>{
   const request=Readable.from([Buffer.from(JSON.stringify(value))]);Object.assign(request,{url:'/api/agent/v1/documents/create',method:'POST',headers:{host:'127.0.0.1:47617',authorization:'Bearer '+secret}});
@@ -95,7 +99,7 @@ async function creationFixture(t,{builder=true}={}){
  return {root,empty,create,config};
 }
 test('create copies the native locale blank and falls back to default, then opens in the requested mode',async t=>{
- const f=await creationFixture(t),locale=Intl.DateTimeFormat().resolvedOptions().locale;
+ const f=await creationFixture(t,{readPreference:async(_domain,key)=>key==='CFBundleIdentifier'?'local.fixture':key==='asc_user_ui_lang'?'pt-BR':''}),locale='pt-BR';
  await mkdir(join(f.empty,locale),{recursive:true});await writeFile(join(f.empty,locale,'new.docx'),'native locale');
  const local=await f.create({path:join(f.root,'locale.DOCX'),mode:'editor'});
  assert.equal(local.status,200);assert.equal(local.created,true);assert.equal(local.mode,'editor');assert.ok(local.id);
@@ -137,7 +141,9 @@ test('create converts DOTX before publication and refuses a target appearing dur
  for(const race of [false,true])await t.test(race?'target appeared':'converted document',async t=>{
   const f=await creationFixture(t),template=join(f.root,'template.DOTX'),path=join(f.root,'created.docx');await writeFile(template,'template bytes');
   await writeFile(join(f.config.builder,'docbuilder'),`#!${process.execPath}
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+assert.equal(readdirSync(${JSON.stringify(f.root)}).some(n=>n.startsWith('.onlyoffice-create-')),false);
 const script=readFileSync(process.argv.at(-1),'utf8'),output=JSON.parse(script.match(/builder.SaveFile\\("docx", (.+)\\);/)[1]);
 ${race?`writeFileSync(${JSON.stringify(path)},'competing file',{flag:'wx'});`:''}
 writeFileSync(output,'converted document bytes');
@@ -146,6 +152,91 @@ writeFileSync(output,'converted document bytes');
   assert.equal(result.status,race?409:200);if(race)assert.equal(result.error,'FILE_EXISTS');else{assert.equal(result.created,true);assert.equal(result.mode,'editor');}
   assert.equal(await readFile(path,'utf8'),race?'competing file':'converted document bytes');assert.equal(await readFile(template,'utf8'),'template bytes');
   assert.equal((await readdir(f.root)).some(n=>n.startsWith('.onlyoffice-create-')),false);assert.deepEqual(await readdir(join(f.root,'agent/builder')),[]);
+ });
+});
+test('create uses editor UI language, AppleLocale and default in order, independent of Node locale',async t=>{
+ for(const [ui,apple,folders,want] of [
+  ['pt-BR','en_US',['pt-BR','en-US'],'pt-BR'],['','pt_BR',['pt-BR'],'pt-BR'],
+  ['fr-FR','pt_BR',['pt-BR'],'pt-BR'],['','xx_YY',[],'default'],
+ ])await t.test(`${ui || 'no UI'} / ${apple}`,async t=>{
+  const calls=[],f=await creationFixture(t,{readPreference:async(domain,key)=>{
+   calls.push([domain,key]);if(key==='CFBundleIdentifier')return 'local.fixture';
+   if(key==='asc_user_ui_lang')return ui;return apple;
+  }});
+  for(const locale of folders){await mkdir(join(f.empty,locale));await writeFile(join(f.empty,locale,'new.docx'),locale);}
+  const result=await f.create({path:join(f.root,'localized.docx'),mode:'editor'});
+  assert.equal(result.status,200);assert.equal(await readFile(result.path,'utf8'),want==='default'?'native default':want);
+  assert.deepEqual(calls.slice(0,2),[[join(f.config.app,'Contents/Info.plist'),'CFBundleIdentifier'],['local.fixture','asc_user_ui_lang']]);
+  if(want!==ui)assert.ok(calls.some(([domain,key])=>domain==='-g'&&key==='AppleLocale'));
+ });
+ const f=await creationFixture(t,{readPreference:async()=>{throw Error('preference unavailable');}});
+ const result=await f.create({path:join(f.root,'fallback.docx'),mode:'editor'});
+ assert.equal(result.status,200);assert.equal(await readFile(result.path,'utf8'),'native default');
+});
+test('create checks Builder binary and helper before publishing in auto or builder mode',async t=>{
+ for(const mode of ['auto','builder'])for(const missing of ['config','binary','executable','helper'])await t.test(`${mode} / ${missing}`,async t=>{
+  const f=await creationFixture(t,{builder:missing!=='config'}),path=join(f.root,'new.docx');
+  if(missing==='binary')await rm(join(f.config.builder,'docbuilder'));
+  if(missing==='executable')await chmod(join(f.config.builder,'docbuilder'),0o600);
+  if(missing==='helper')await rm(f.config.filesHelper);
+  const result=await f.create({path,mode});assert.equal(result.error,'BUILDER_UNAVAILABLE');
+  await assert.rejects(readFile(path),{code:'ENOENT'});
+  assert.deepEqual(await readdir(join(f.root,'agent/builder')),[]);
+ });
+});
+test('create reports a published file when editor launch, timeout or Builder open fails',async t=>{
+ for(const kind of ['launch','timeout','builder','unavailable'])await t.test(kind,async t=>{
+  const error=Object.assign(Error(kind+' failed'),{code:kind==='builder'?'BUILDER_FAILED':'OPEN_FAILED'});
+  const f=await creationFixture(t,{openFile:async()=>{
+   if(kind==='timeout')t.mock.timers.tick(45000);else throw error;
+  }}),path=join(f.root,'published.docx');
+  if(kind==='timeout')t.mock.timers.enable({apis:['setTimeout']});
+  if(kind==='builder')t.mock.method(BuilderService.prototype,'open',async()=>{throw error;});
+  if(kind==='unavailable'){
+   const original=fs.link;mockFS(t,'link',async(...args)=>{await original(...args);await rm(join(f.config.builder,'docbuilder'));});
+  }
+  const result=await f.create({path,mode:['builder','unavailable'].includes(kind)?'builder':'editor'});
+  assert.equal(result.status,200);assert.equal(result.created,true);assert.equal(result.opened,false);assert.equal(result.path,path);
+  assert.equal(result.error.code,kind==='timeout'?'EDITOR_TIMEOUT':kind==='unavailable'?'BUILDER_UNAVAILABLE':error.code);
+  assert.equal(typeof result.error.message,'string');assert.equal(await readFile(path,'utf8'),'native default');
+  assert.deepEqual(await readdir(join(f.root,'agent/builder')),[]);
+ });
+});
+test('create falls back to exclusive copy on unsupported links and still refuses competing files',async t=>{
+ for(const code of ['ENOTSUP','EPERM','EXDEV'])for(const race of [false,true])await t.test(`${code} / ${race}`,async t=>{
+  const f=await creationFixture(t),path=join(f.root,'copied.docx');
+  mockFS(t,'link',async(_source,target)=>{if(race)await writeFile(target,'competitor');throw Object.assign(Error('no hard links'),{code});});
+  const result=await f.create({path,mode:'editor'});
+  assert.equal(result.status,race?409:200);if(race)assert.equal(result.error,'FILE_EXISTS');else assert.equal(result.created,true);
+  assert.equal(await readFile(path,'utf8'),race?'competitor':'native default');
+  assert.equal((await readdir(f.root)).some(n=>n.startsWith('.onlyoffice-create-')),false);
+  assert.deepEqual(await readdir(join(f.root,'agent/builder')),[]);
+ });
+});
+test('create makes a writable DOCX from a read-only template without changing the template',async t=>{
+ const f=await creationFixture(t),template=join(f.root,'readonly.docx');await writeFile(template,'read-only bytes',{mode:0o444});
+ const result=await f.create({path:join(f.root,'writable.docx'),template,mode:'editor'});
+ assert.equal(result.status,200);assert.equal((await stat(result.path)).mode&0o777,0o644);
+ assert.equal((await stat(template)).mode&0o777,0o444);assert.equal(await readFile(result.path,'utf8'),'read-only bytes');
+});
+test('create normalizes dot-dot before resolving a symlink parent like canonicalPath',async t=>{
+ const f=await creationFixture(t),other=join(f.root,'other');await mkdir(join(other,'nested'),{recursive:true});await symlink(join(other,'nested'),join(f.root,'alias'));
+ const result=await f.create({path:f.root+'/alias/../normalized.docx',mode:'editor'});
+ assert.equal(result.status,200);assert.equal(result.path,join(f.root,'normalized.docx'));
+ await assert.rejects(readFile(join(other,'normalized.docx')),{code:'ENOENT'});
+});
+test('create maps private temp, staging and template permission errors to PERMISSION_DENIED',async t=>{
+ for(const code of ['EACCES','EPERM','EROFS'])for(const point of ['private','staging','template'])await t.test(`${point} / ${code}`,async t=>{
+  const f=await creationFixture(t),template=join(f.root,'template.docx'),path=join(f.root,'denied.docx');await writeFile(template,'template');
+  const method=point==='template'?'copyFile':'mkdtemp',original=fs[method];
+  mockFS(t,method,async(...args)=>{
+   const target=args[0];if(point==='template'?target===template:point==='private'?target.startsWith(join(f.root,'agent/builder')):target.startsWith(join(f.root,'.onlyoffice-create-')))
+    throw Object.assign(Error('permission denied'),{code});
+   return original(...args);
+  });
+  const result=await f.create({path,template,mode:'editor'});assert.equal(result.status,403);assert.equal(result.error,'PERMISSION_DENIED');
+  await assert.rejects(readFile(path),{code:'ENOENT'});assert.deepEqual(await readdir(join(f.root,'agent/builder')),[]);
+  assert.equal((await readdir(f.root)).some(n=>n.startsWith('.onlyoffice-create-')),false);
  });
 });
 test('HTTP boundary rejects wrong origin/secret/host and oversized bodies; idle closes the bridge',async t=>{
@@ -249,7 +340,7 @@ test('retry_save rebinds a reconnected editor of the same lifetime and requires 
 test('bridge idle lifetime counts authenticated API activity and open Builder documents',async t=>{
  const root=await mkdtemp(join(tmpdir(),'desktop-builder-idle-'));t.after(()=>rm(root,{recursive:true,force:true}));
  await mkdir(join(root,'agent'));await writeFile(join(root,'agent/desktop-secret.json'),JSON.stringify({secret:'f'.repeat(64)}));
- const runtime=join(root,'runtime');await mkdir(runtime);await writeFile(join(runtime,'docbuilder'),'');await writeFile(join(root,'helper'),'');const path=join(root,'a.docx');await writeFile(path,'fixture');
+ const runtime=join(root,'runtime');await mkdir(runtime);await writeFile(join(runtime,'docbuilder'),'',{mode:0o700});await writeFile(join(root,'helper'),'');const path=join(root,'a.docx');await writeFile(path,'fixture');
  const port=await freePort(),origin=`http://127.0.0.1:${port}`;
  const bridge=await createDesktopBridge({data:root,port,origin,app:'/test.app',idle:1000,builder:runtime,filesHelper:join(root,'helper')});await bridge.listen();t.after(()=>bridge.close());
  const {secret}=JSON.parse(await readFile(join(root,'agent/credentials.json'))),headers={authorization:'Bearer '+secret,'content-type':'application/json'};

@@ -1,8 +1,8 @@
 import { bodyJSON } from '../server/http.mjs';
 import { acquireProcessLock } from './process-lock.mjs';
 import { createServer } from 'node:http';
-import { readFile, writeFile, realpath, stat, lstat, mkdtemp, copyFile, link, rm } from 'node:fs/promises';
-import { join, dirname, basename, extname, isAbsolute } from 'node:path';
+import { readFile, writeFile, realpath, stat, lstat, mkdtemp, copyFile, link, chmod, rm, constants } from 'node:fs/promises';
+import { join, dirname, basename, extname, isAbsolute, normalize } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ import { MAX_RESPONSE } from '../shared/agent-contract.mjs';
 import { BuilderService, chooseMode } from './builder.mjs';
 const run=promisify(execFile);
 const body = request => bodyJSON(request, MAX_RESPONSE + 8192);
-export async function createDesktopBridge(config,{openFile=path=>run('/usr/bin/open',['-a',config.app,path])}={}) {
+export async function createDesktopBridge(config,{openFile=path=>run('/usr/bin/open',['-a',config.app,path]),readPreference=(domain,key)=>run('/usr/bin/defaults',['read',domain,key]).then(({stdout})=>stdout.trim())}={}) {
   const secret=JSON.parse(await readFile(join(config.data,'agent/desktop-secret.json'),'utf8')).secret;
   const agent=new DesktopAgent(join(config.data,'agent'));await agent.init();
   const builder=new BuilderService(config,agent);await builder.init();
@@ -45,30 +45,48 @@ export async function createDesktopBridge(config,{openFile=path=>run('/usr/bin/o
   }
   async function createDocument(value) {
     if(typeof value.path!=='string'||!isAbsolute(value.path)||value.path.length>4096||value.path.includes('\0')||extname(value.path).toLowerCase()!=='.docx')throw failure('INVALID_PATH','An absolute new DOCX path is required.',400);
-    let parent;
-    try{parent=await realpath(dirname(value.path));if(!(await stat(parent)).isDirectory())throw Error();}
-    catch{throw failure('INVALID_PATH','The parent directory must already exist.',400);}
-    const path=join(parent,basename(value.path));
-    chooseMode(path,value.mode ?? 'auto',[...agent.editors.values()]);
-    if(await lstat(path).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;}))throw failure('FILE_EXISTS','The target path already exists.',409);
-    let source;
-    if(value.template!==undefined){
-      if(typeof value.template!=='string'||!['.docx','.dotx'].includes(extname(value.template).toLowerCase()))throw failure('INVALID_PATH','Choose an existing DOCX or DOTX template.',400);
-      try{source=await canonicalPath(value.template);}
-      catch(error){if(['ENOENT','ENOTDIR'].includes(error.code))throw failure('INVALID_PATH','Choose an existing DOCX or DOTX template.',400);throw error;}
-    }else{
-      const empty=join(config.app,'Contents/Resources/converter/empty'),localized=join(empty,Intl.DateTimeFormat().resolvedOptions().locale,'new.docx');
-      source=await stat(localized).then(s=>s.isFile(),error=>{if(error.code==='ENOENT')return false;throw error;})?localized:join(empty,'default/new.docx');
-    }
-    const dir=await mkdtemp(join(parent,'.onlyoffice-create-')),output=join(dir,'new.docx');
+    let parent,path,dir,staging;
     try{
+      const normalized=normalize(value.path);
+      try{parent=await realpath(dirname(normalized));if(!(await stat(parent)).isDirectory())throw Error();}
+      catch(error){if(['EACCES','EPERM','EROFS'].includes(error.code))throw error;throw failure('INVALID_PATH','The parent directory must already exist.',400);}
+      path=join(parent,basename(normalized));
+      const mode=chooseMode(path,value.mode ?? 'auto',[...agent.editors.values()]);
+      if(await lstat(path).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;}))throw failure('FILE_EXISTS','The target path already exists.',409);
+      if(mode==='builder')await builder.assertAvailable();
+      let source;
+      if(value.template!==undefined){
+        if(typeof value.template!=='string'||!['.docx','.dotx'].includes(extname(value.template).toLowerCase()))throw failure('INVALID_PATH','Choose an existing DOCX or DOTX template.',400);
+        try{source=await canonicalPath(value.template);}
+        catch(error){if(['ENOENT','ENOTDIR'].includes(error.code))throw failure('INVALID_PATH','Choose an existing DOCX or DOTX template.',400);throw error;}
+      }else{
+        const empty=join(config.app,'Contents/Resources/converter/empty');
+        const preference=async(domain,key)=>{try{return String(await readPreference(domain,key)).trim();}catch{return '';}};
+        const bundle=await preference(join(config.app,'Contents/Info.plist'),'CFBundleIdentifier');
+        for(const [domain,key] of [[bundle,'asc_user_ui_lang'],['-g','AppleLocale']]){
+          const locale=domain?(await preference(domain,key)).split('@')[0].replaceAll('_','-'):'';
+          if(!/^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(locale))continue;
+          const localized=join(empty,locale,'new.docx');
+          if(await stat(localized).then(s=>s.isFile(),error=>{if(error.code==='ENOENT')return false;throw error;})){source=localized;break;}
+        }
+        source??=join(empty,'default/new.docx');
+      }
+      dir=await mkdtemp(join(builder.root,'.onlyoffice-create-'));
+      const output=join(dir,'new.docx');
       if(extname(source).toLowerCase()==='.dotx')await builder.convertTemplate(source,output);
       else await copyFile(source,output);
+      staging=await mkdtemp(join(parent,'.onlyoffice-create-'));
+      const staged=join(staging,'new.docx');await copyFile(output,staged);await chmod(staged,0o644);
       // Linking a completed file publishes it atomically and never replaces an existing entry.
-      await link(output,path);
-    }catch(error){if(error.code==='EEXIST')throw failure('FILE_EXISTS','The target path already exists.',409);throw error;}
-    finally{await rm(dir,{recursive:true,force:true});}
-    return {...await openDocument(path,value.mode ?? 'auto'),created:true};
+      try{await link(staged,path);}
+      catch(error){if(!['ENOTSUP','EPERM','EXDEV'].includes(error.code))throw error;await copyFile(staged,path,constants.COPYFILE_EXCL);}
+    }catch(error){
+      if(error.code==='EEXIST')throw failure('FILE_EXISTS','The target path already exists.',409);
+      if(['EACCES','EPERM','EROFS'].includes(error.code))throw failure('PERMISSION_DENIED','Permission denied while creating the document.',403);
+      throw error;
+    }finally{if(staging)await rm(staging,{recursive:true,force:true});if(dir)await rm(dir,{recursive:true,force:true});}
+    try{return {...await openDocument(path,value.mode ?? 'auto'),created:true,opened:true};}
+    catch(error){return {created:true,path,opened:false,error:{code:error.code||'INTERNAL',message:error.message}};}
   }
   const server=createServer(async(request,response)=>{
     response.setHeader('cache-control','no-store');

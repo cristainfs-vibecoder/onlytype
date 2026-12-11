@@ -1783,6 +1783,6 @@ A camada desktop passa a incluir o servidor MCP e suas dependências em um bundl
 ## 2026-12-11 — Criar DOCX pelo MCP
 
 `onlyoffice_create_document` cria um DOCX em caminho absoluto e o abre pelo mesmo fluxo de `onlyoffice_open_document`, com modo `auto`, `editor` ou `builder`.
-O documento em branco copia o `new.docx` nativo do app no locale do sistema, com fallback para `default`; modelos DOCX preservam seus bytes.
+O documento em branco copia o `new.docx` nativo no idioma da interface do app (`asc_user_ui_lang` do bundle configurado), com fallback para `AppleLocale` e `default`, somente se o modelo localizado existir; modelos DOCX preservam seus bytes.
 Modelos DOTX passam pelo Builder para gerar um DOCX real, sem apenas trocar a extensão.
-A publicação é atômica e exclusiva: nunca sobrescreve um destino existente, inclusive se ele surgir durante a criação; temporários são removidos.
+A conversão ocorre na raiz privada do Builder; o staging no diretório de destino existe somente na publicação, com modo `0644`. A publicação por hard link é atômica e exclusiva; em volumes sem suporte, usa cópia exclusiva. Nunca sobrescreve um destino existente, inclusive se ele surgir durante a criação; temporários são removidos. O modo Builder exige runtime e helper disponíveis antes de publicar. Se a abertura falhar após criar o arquivo, retorna `created:true`, `opened:false`, caminho e erro; o agente deve repetir somente a abertura com `onlyoffice_open_document`.
