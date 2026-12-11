@@ -11,7 +11,7 @@ An open-source plugin and engine layer for the official ONLYOFFICE Desktop Edito
 - **Typography:** balanced headings, whole-paragraph line breaking, fewer rivers of white space, subtle letter-width adjustment, optical margin alignment, last-line control, hyphenation and OpenType features.
 - **Styles:** a side panel to search, group and apply styles, and one editor for paragraph, character, list and table styles, with preview.
 - **Document tools:** table styles, footnote and endnote settings, a drawing grid and local `.dotx` templates on the start screen.
-- **AI agents:** an MCP server that lets Claude, Codex or another MCP client read and edit the open document. Notes, fields and links stay protected, and every write reports whether the original file was saved.
+- **AI agents:** an MCP server that lets Claude, Codex or another MCP client create, read and edit documents. Notes, fields and links stay protected, and every write reports whether the original file was saved.
 
 ## Why it exists
 

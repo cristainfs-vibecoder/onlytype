@@ -15,7 +15,7 @@ test('builder references change on content or file identity changes',()=>{
  assert.notEqual(value,builderEpoch({hash:'a',identity:'2'}));
 });
 
-import { mkdtemp, mkdir, writeFile, readFile, rm, stat, readdir, realpath } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, stat, readdir, realpath, chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { BuilderService } from '../desktop/builder.mjs';
@@ -23,10 +23,34 @@ import { EventEmitter } from 'node:events';
 import { digest } from '../desktop/files.mjs';
 async function fixture(t){
  const root=await mkdtemp(join(await realpath(tmpdir()),'builder-regression-'));t.after(()=>rm(root,{recursive:true,force:true}));
- const path=join(root,'document.docx');await writeFile(path,'before');const builder=join(root,'runtime');await mkdir(builder);await writeFile(join(builder,'docbuilder'),'');const helper=join(root,'helper');await writeFile(helper,'');
+ const path=join(root,'document.docx');await writeFile(path,'before');const builder=join(root,'runtime');await mkdir(builder);await writeFile(join(builder,'docbuilder'),'',{mode:0o700});const helper=join(root,'helper');await writeFile(helper,'');
  const config={data:join(root,'data'),builder,filesHelper:helper};return {root,path,config,agent:{editors:new Map()}};
 }
 async function snapshot(path){const s=await stat(path,{bigint:true});return {hash:digest(await readFile(path)),identity:`${s.dev}:${s.ino}`,size:Number(s.size),mtimeNs:String(s.mtimeNs)};}
+test('DOTX conversion needs no filesHelper, uses runtime flags and cleans up on success or invalid output',async t=>{
+ const f=await fixture(t),service=new BuilderService(f.config,f.agent);await service.init();
+ const template=join(f.root,'template.dotx'),output=join(f.root,'created.docx');await writeFile(template,'DOTX input');
+ await writeFile(join(f.config.builder,'docbuilder'),`#!${process.execPath}
+import {readFileSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const args=process.argv.slice(2);
+assert.deepEqual(args.slice(0,3),['--work-directory='+${JSON.stringify(f.config.builder)},'--fonts-system=false','--fonts-dir='+${JSON.stringify(join(f.config.builder,'fonts'))}]);
+const script=readFileSync(args[3],'utf8'),input=JSON.parse(script.match(/builder.OpenFile\\((.+)\\);/)[1]),output=JSON.parse(script.match(/builder.SaveFile\\("docx", (.+)\\);/)[1]);
+assert.ok(script.includes('builder.CloseFile();'));
+assert.equal(readFileSync(input,'utf8'),'DOTX input');writeFileSync(output,'converted DOCX');
+`,{mode:0o700});
+ // The fixture created the executable before writeFile, so set its executable bit explicitly.
+ await chmod(join(f.config.builder,'docbuilder'),0o700);
+ delete f.config.filesHelper;
+ await service.convertTemplate(template,output);assert.equal(await readFile(output,'utf8'),'converted DOCX');assert.deepEqual(await readdir(service.root),[]);
+ await rm(output);
+ for(const script of [`#!${process.execPath}\nprocess.exit(1);\n`,`#!${process.execPath}\n`, `#!${process.execPath}\nimport {readFileSync,writeFileSync} from 'node:fs';const script=readFileSync(process.argv.at(-1),'utf8');writeFileSync(JSON.parse(script.match(/builder.SaveFile\\("docx", (.+)\\);/)[1]),'');\n`]){
+  await writeFile(join(f.config.builder,'docbuilder'),script);
+  await assert.rejects(service.convertTemplate(template,output),{code:'BUILDER_FAILED'});
+  await assert.rejects(readFile(output),{code:'ENOENT'});assert.deepEqual(await readdir(service.root),[]);
+ }
+ await rm(join(f.config.builder,'docbuilder'));await assert.rejects(service.convertTemplate(template,output),{code:'BUILDER_UNAVAILABLE'});
+});
 test('interrupted Builder writes resolve pre-write or expected bytes and otherwise require fresh open',async t=>{
  const f=await fixture(t),first=new BuilderService(f.config,f.agent);await first.init();const doc=await first.open(f.path);
  const before=await snapshot(f.path),job={id:'interrupted',path:f.path,documentId:doc.id,execution:'applied',save:'pending',before,expected:{hash:digest('after'),size:5}};await first.persist(job);

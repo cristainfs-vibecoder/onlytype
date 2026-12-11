@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, mkdtemp, rm, stat, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, mkdtemp, rm, stat, readdir, access, copyFile, constants } from 'node:fs/promises';
 import { join, dirname, basename, extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -29,8 +29,7 @@ export class BuilderService {
  async open(path){
   path=await canonicalPath(path);if(extname(path).toLowerCase()!=='.docx')throw failure('FORMAT','Builder mode supports DOCX only.');
   await this.assertClosed(path);
-  if(!this.config.builder||!this.config.filesHelper)throw failure('BUILDER_UNAVAILABLE','Configure ONLYOFFICE_BUILDER and ONLYOFFICE_FILES_HELPER.');
-  await stat(join(this.config.builder,'docbuilder'));await stat(this.config.filesHelper);
+  await this.assertAvailable();
   const id=randomUUID(),doc={id,path,title:basename(path),mode:'builder',ready:true,editors:[]};
   await this.reconcilePath(path);
   if([...this.jobs.values()].some(j=>j.path===path&&j.execution==='unknown'))doc.recoverySnapshot=JSON.stringify(await diskEvidence(path));
@@ -58,6 +57,24 @@ export class BuilderService {
  has(id){return this.documents.has(id)||this.expired.has(id);}
  get(id){const doc=this.documents.get(id);if(!doc){if(this.expired.has(id))throw failure('HANDLE_EXPIRED','Document closed after inactivity; open it again.',410);throw failure('NOT_FOUND','Builder document not found.',404);}this.touch(doc);return doc;}
  async helper(...args){return nativeWithHelper(this.config.filesHelper,args);}
+ async assertAvailable(withHelper=true){
+  if(!this.config.builder||withHelper&&!this.config.filesHelper)throw failure('BUILDER_UNAVAILABLE','Configure ONLYOFFICE_BUILDER'+(withHelper?' and ONLYOFFICE_FILES_HELPER.':'.'));
+  try{await access(join(this.config.builder,'docbuilder'),constants.X_OK);if(withHelper)await stat(this.config.filesHelper);}
+  catch{throw failure('BUILDER_UNAVAILABLE','Builder runtime is unavailable.');}
+ }
+ async convertTemplate(input,output){
+  await this.assertAvailable(false);
+  const binary=join(this.config.builder,'docbuilder');
+  const dir=await mkdtemp(join(this.root,'.onlyoffice-builder-'));
+  try{
+   const script=join(dir,'create.docbuilder'),converted=join(dir,'output.docx');
+   await writeFile(script,`builder.SetTmpFolder(${JSON.stringify(dir)});\nbuilder.OpenFile(${JSON.stringify(input)});\nbuilder.SaveFile("docx", ${JSON.stringify(converted)});\nbuilder.CloseFile();\n`,{mode:0o600});
+   await run(binary,['--work-directory='+this.config.builder,'--fonts-system=false','--fonts-dir='+join(this.config.builder,'fonts'),script],{timeout:70000,maxBuffer:MAX_RESPONSE*2,cwd:dir});
+   const result=await stat(converted);if(!result.isFile()||!result.size)throw Error('Builder did not produce a non-empty DOCX.');
+   await copyFile(converted,output,constants.COPYFILE_EXCL);
+  }catch(error){throw failure(['ENOENT','EACCES','ENOEXEC'].includes(error.code)&&error.path===binary?'BUILDER_UNAVAILABLE':'BUILDER_FAILED',error.message);}
+  finally{await rm(dir,{recursive:true,force:true});}
+ }
  async invoke(input,output,request,epoch,dir,{recalculate=true}={}){
   const packet={request,epoch,deadline:Date.now()+60000};
   const name=nativeEntry(request.type);
