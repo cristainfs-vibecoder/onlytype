@@ -1,4 +1,5 @@
 import { bundleNode, nodeScript } from './node-runtime.mjs';
+import { bundleMcp } from './mcp-bundle.mjs';
 import { composeLayer } from '../../../desktop/layer.mjs';
 import { sha256 } from '../../../scripts/release-manifest.mjs';
 import { mkdir, readFile, writeFile, cp, rm } from 'node:fs/promises';
@@ -41,7 +42,8 @@ if(!/path @executable_path \(/.test(loads))await run('/usr/bin/install_name_tool
 await run('/usr/bin/codesign',['--force','--sign','-','--timestamp=none',fontsGenerator]);
 await run('/usr/bin/xcrun',['swiftc','-O',join(repo,'native/Files.swift'),'-o',join(payload,'onlyoffice-files')],{timeout:120000});
 const code=join(payload,'code');
-for(const name of ['desktop','server','shared','extensions/agent-editor','tools/onlyoffice-mcp'])await cp(join(repo,name),join(code,name),{recursive:true,verbatimSymlinks:true,filter:path=>!path.includes('/.git')});
+for(const name of ['desktop','server','shared','extensions/agent-editor'])await cp(join(repo,name),join(code,name),{recursive:true,verbatimSymlinks:true,filter:path=>!path.includes('/.git')});
+await bundleMcp(repo,join(code,'tools/onlyoffice-mcp/server.mjs'),nodePin);
 await mkdir(join(code,'public'),{recursive:true});await cp(join(repo,'public/agent-receipt.mjs'),join(code,'public/agent-receipt.mjs'));
 await mkdir(join(code,'scripts'),{recursive:true});await cp(join(repo,'scripts/release-manifest.mjs'),join(code,'scripts/release-manifest.mjs'));
 await mkdir(join(code,'extensions/style-editor/plugin'),{recursive:true});await cp(join(repo,'extensions/style-editor/plugin/commands.js'),join(code,'extensions/style-editor/plugin/commands.js'));
