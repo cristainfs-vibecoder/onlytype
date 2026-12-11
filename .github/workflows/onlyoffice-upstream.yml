@@ -36,7 +36,7 @@ jobs:
           latest=$(jq -r '.latest' "$result")
           release=$(jq -r '.releaseUrl' "$result")
           title="ONLYOFFICE $latest disponível"
-          existing=$(gh issue list --state open --search "\"$title\" in:title" --limit 1000 --json title)
+          existing=$(gh issue list --state open --limit 1000 --json title)
           if jq -e --arg title "$title" 'any(.[]; .title == $title)' <<< "$existing" > /dev/null; then
             exit 0
           fi
