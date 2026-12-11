@@ -1775,3 +1775,7 @@ Notas, grade e menu usam `Common.Locale.getCurrentLanguage()`; modelos recebem o
 Os bundles selecionam prefixos e chaves literais das fontes; interfaces que exibem erros do SDK incluem `engine.*`.
 O catálogo nativo retorna códigos estáveis; JS traduz e envia os rótulos do seletor de pasta.
 Português usa pt-BR; outros idiomas e chaves ausentes usam inglês. Notas recebem `setTranslations` antes da montagem.
+
+## 2026-12-11 — MCP incluído no pacote desktop
+
+A camada desktop passa a incluir o servidor MCP e suas dependências em um bundle ESM gerado pelo esbuild já usado no projeto, pois `node_modules` não é empacotado. O build usa a versão fixada de Node, mantém `server/paths.mjs` externo e inclui as licenças e avisos dos pacotes incorporados; dependências ou licenças ausentes interrompem o build. `tests/desktop-mcp-bundle.test.mjs` verifica `initialize` por stdio sem `node_modules`, tanto na execução direta quanto pela função exportada `startMcp`.
