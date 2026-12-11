@@ -1,0 +1,55 @@
+name: Acompanhar ONLYOFFICE
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: onlyoffice-upstream
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Consultar versão
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/upstream.mjs check --json > "$RUNNER_TEMP/onlyoffice-upstream.json"
+      - name: Avisar sobre nova versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          result="$RUNNER_TEMP/onlyoffice-upstream.json"
+          [ "$(jq -r '.newer' "$result")" = true ] || exit 0
+          current=$(jq -r '.current' "$result")
+          latest=$(jq -r '.latest' "$result")
+          release=$(jq -r '.releaseUrl' "$result")
+          title="ONLYOFFICE $latest disponível"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --limit 1000 --json title)
+          if jq -e --arg title "$title" 'any(.[]; .title == $title)' <<< "$existing" > /dev/null; then
+            exit 0
+          fi
+          body="$RUNNER_TEMP/onlyoffice-upstream-issue.md"
+          cat > "$body" <<EOF
+          O OnlyType usa ONLYOFFICE $current. A versão $latest está disponível.
+
+          [Notas da versão]($release)
+
+          Para fazer a triagem local no macOS, execute
+
+          \`node scripts/upstream.mjs compat $latest --work <pasta-temporária>\`
+
+          A triagem não compila nem altera o aplicativo instalado.
+          EOF
+          gh issue create --title "$title" --body-file "$body"
