@@ -1779,3 +1779,10 @@ Português usa pt-BR; outros idiomas e chaves ausentes usam inglês. Notas receb
 ## 2026-12-11 — MCP incluído no pacote desktop
 
 A camada desktop passa a incluir o servidor MCP e suas dependências em um bundle ESM gerado pelo esbuild já usado no projeto, pois `node_modules` não é empacotado. O build usa a versão fixada de Node, mantém `server/paths.mjs` externo e inclui as licenças e avisos dos pacotes incorporados; dependências ou licenças ausentes interrompem o build. `tests/desktop-mcp-bundle.test.mjs` verifica `initialize` por stdio sem `node_modules`, tanto na execução direta quanto pela função exportada `startMcp`.
+
+## 2026-12-11 — Criar DOCX pelo MCP
+
+`onlyoffice_create_document` cria um DOCX em caminho absoluto e o abre pelo mesmo fluxo de `onlyoffice_open_document`, com modo `auto`, `editor` ou `builder`.
+O documento em branco copia o `new.docx` nativo do app no locale do sistema, com fallback para `default`; modelos DOCX preservam seus bytes.
+Modelos DOTX passam pelo Builder para gerar um DOCX real, sem apenas trocar a extensão.
+A publicação é atômica e exclusiva: nunca sobrescreve um destino existente, inclusive se ele surgir durante a criação; temporários são removidos.

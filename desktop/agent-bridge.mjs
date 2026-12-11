@@ -1,8 +1,8 @@
 import { bodyJSON } from '../server/http.mjs';
 import { acquireProcessLock } from './process-lock.mjs';
 import { createServer } from 'node:http';
-import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile, writeFile, realpath, stat, lstat, mkdtemp, copyFile, link, rm } from 'node:fs/promises';
+import { join, dirname, basename, extname, isAbsolute } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,55 @@ export async function createDesktopBridge(config,{openFile=path=>run('/usr/bin/o
   let pendingOpens=0,idleTimer,closing=false;
   const track=async fn=>{pendingOpens++;activity();try{return await fn();}finally{pendingOpens--;activity();}};
   const dispatch=id=>builder.has(id)?{mode:'builder',service:builder}:{mode:'editor',service:agent};
+  async function openDocument(path,requestedMode='auto') {
+    path=await canonicalPath(path);
+    const mode=chooseMode(path,requestedMode,[...agent.editors.values()]);
+    if(mode==='builder')return builder.open(path);
+    if(builder.busy.has(path))throw failure('DOCUMENT_BUSY','Builder is operating on this file.',409);
+    if([...agent.editors.values()].some(e=>e.path===path)){const document=agent.documents().find(d=>d.path===path);agent.select(document.id);return {...document,mode:'editor'};}
+    return track(async()=>{
+      let timer,connected;
+      try {
+        const ready=new Promise((resolve,reject)=>{
+          connected=p=>{if(p===path)resolve();};agent.events.on('connected',connected);
+          timer=setTimeout(()=>reject(failure('EDITOR_TIMEOUT','The desktop plugin did not connect for this path.',504)),45000);
+        });
+        // Attach a rejection handler before opening can fail.
+        ready.catch(()=>{});
+        await openFile(path);
+        if(![...agent.editors.values()].some(e=>e.path===path))await ready;
+        const document=agent.documents().find(d=>d.path===path);agent.select(document.id);
+        return {...document,mode:'editor'};
+      }finally{clearTimeout(timer);agent.events.off('connected',connected);}
+    });
+  }
+  async function createDocument(value) {
+    if(typeof value.path!=='string'||!isAbsolute(value.path)||value.path.length>4096||value.path.includes('\0')||extname(value.path).toLowerCase()!=='.docx')throw failure('INVALID_PATH','An absolute new DOCX path is required.',400);
+    let parent;
+    try{parent=await realpath(dirname(value.path));if(!(await stat(parent)).isDirectory())throw Error();}
+    catch{throw failure('INVALID_PATH','The parent directory must already exist.',400);}
+    const path=join(parent,basename(value.path));
+    chooseMode(path,value.mode ?? 'auto',[...agent.editors.values()]);
+    if(await lstat(path).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;}))throw failure('FILE_EXISTS','The target path already exists.',409);
+    let source;
+    if(value.template!==undefined){
+      if(typeof value.template!=='string'||!['.docx','.dotx'].includes(extname(value.template).toLowerCase()))throw failure('INVALID_PATH','Choose an existing DOCX or DOTX template.',400);
+      try{source=await canonicalPath(value.template);}
+      catch(error){if(['ENOENT','ENOTDIR'].includes(error.code))throw failure('INVALID_PATH','Choose an existing DOCX or DOTX template.',400);throw error;}
+    }else{
+      const empty=join(config.app,'Contents/Resources/converter/empty'),localized=join(empty,Intl.DateTimeFormat().resolvedOptions().locale,'new.docx');
+      source=await stat(localized).then(s=>s.isFile(),error=>{if(error.code==='ENOENT')return false;throw error;})?localized:join(empty,'default/new.docx');
+    }
+    const dir=await mkdtemp(join(parent,'.onlyoffice-create-')),output=join(dir,'new.docx');
+    try{
+      if(extname(source).toLowerCase()==='.dotx')await builder.convertTemplate(source,output);
+      else await copyFile(source,output);
+      // Linking a completed file publishes it atomically and never replaces an existing entry.
+      await link(output,path);
+    }catch(error){if(error.code==='EEXIST')throw failure('FILE_EXISTS','The target path already exists.',409);throw error;}
+    finally{await rm(dir,{recursive:true,force:true});}
+    return {...await openDocument(path,value.mode ?? 'auto'),created:true};
+  }
   const server=createServer(async(request,response)=>{
     response.setHeader('cache-control','no-store');
     const reply=(value,status=200)=>{if(response.destroyed||response.writableEnded)return;const bytes=JSON.stringify(value);if(Buffer.byteLength(bytes)>MAX_RESPONSE)throw failure('RESULT_SIZE','Result too large.',413);response.writeHead(status,{'content-type':'application/json'});response.end(bytes);};
@@ -63,27 +112,11 @@ export async function createDesktopBridge(config,{openFile=path=>run('/usr/bin/o
       }
       if(parts.length===5&&parts[3]==='documents'&&parts[4]==='open'&&request.method==='POST') {
         const value=await body(request);if(Object.keys(value).some(k=>!['path','mode'].includes(k)))throw failure('INVALID_ARGUMENT','Only path and mode are accepted.',400);
-        const path=await canonicalPath(value.path);
-        const mode=chooseMode(path,value.mode ?? 'auto',[...agent.editors.values()]);
-        if(mode==='builder'){reply(await builder.open(path));return;}
-        if(builder.busy.has(path))throw failure('DOCUMENT_BUSY','Builder is operating on this file.',409);
-        if([...agent.editors.values()].some(e=>e.path===path)){const document=agent.documents().find(d=>d.path===path);agent.select(document.id);reply({...document,mode:'editor'});return;}
-        await track(async()=>{
-        let timer,connected;
-        try {
-          const ready=new Promise((resolve,reject)=>{
-            connected=p=>{if(p===path)resolve();};agent.events.on('connected',connected);
-            timer=setTimeout(()=>reject(failure('EDITOR_TIMEOUT','The desktop plugin did not connect for this path.',504)),45000);
-          });
-          // Attach a rejection handler before opening can fail.
-          ready.catch(()=>{});
-          await openFile(path);
-          if(![...agent.editors.values()].some(e=>e.path===path))await ready;
-          const document=agent.documents().find(d=>d.path===path);agent.select(document.id);
-          reply({...document,mode:'editor'});
-        }finally{clearTimeout(timer);agent.events.off('connected',connected);}
-        });
-        return;
+        reply(await openDocument(value.path,value.mode ?? 'auto'));return;
+      }
+      if(parts.length===5&&parts[3]==='documents'&&parts[4]==='create'&&request.method==='POST') {
+        const value=await body(request);if(Object.keys(value).some(k=>!['path','template','mode'].includes(k)))throw failure('INVALID_ARGUMENT','Only path, template and mode are accepted.',400);
+        reply(await track(()=>createDocument(value)));return;
       }
       if(parts.length===6&&parts[3]==='documents') {
         const [, , , ,id,action]=parts;

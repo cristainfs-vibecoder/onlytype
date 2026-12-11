@@ -11,7 +11,7 @@ Um plugin open-source com uma camada sobre o motor do ONLYOFFICE Desktop Editors
 - **Tipografia:** títulos equilibrados, composição do parágrafo inteiro, menos rios de branco, ajuste sutil da largura das letras, alinhamento óptico, controle da última linha, hifenização e recursos OpenType.
 - **Estilos:** um painel lateral para buscar, agrupar e aplicar estilos, e um só editor para estilos de parágrafo, caractere, lista e tabela, com prévia.
 - **Ferramentas do documento:** estilos de tabela, configurações de notas de rodapé e de fim, grade de desenho e modelos `.dotx` locais na tela inicial.
-- **Agentes de IA:** um servidor MCP para o Claude, o Codex ou outro cliente MCP ler e editar o documento aberto. Notas, campos e links ficam protegidos, e cada escrita informa se o arquivo original foi gravado.
+- **Agentes de IA:** um servidor MCP para o Claude, o Codex ou outro cliente MCP criar, ler e editar documentos. Notas, campos e links ficam protegidos, e cada escrita informa se o arquivo original foi gravado.
 
 ## Por que existe
 

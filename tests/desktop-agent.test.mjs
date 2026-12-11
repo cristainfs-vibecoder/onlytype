@@ -22,7 +22,7 @@ test('path routing rejects duplicate and stale connections, never matches by tit
   assert.throws(()=>selectPath([], '/one/same.docx'),{code:'EDITOR_OFFLINE'});
 });
 
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, readdir, realpath, symlink, chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DesktopAgent } from '../desktop/agent-service.mjs';
@@ -76,7 +76,78 @@ test('desktop native receipts retain the server-facing query shape and unknown/n
 import { createDesktopBridge } from '../desktop/agent-bridge.mjs';
 import { createServer } from 'node:net';
 import { request as httpRequest } from 'node:http';
+import { Readable } from 'node:stream';
+import { EventEmitter } from 'node:events';
 async function freePort(){const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
+async function creationFixture(t,{builder=true}={}){
+ const root=await mkdtemp(join(await realpath(tmpdir()),'desktop-create-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ await mkdir(join(root,'agent'));await writeFile(join(root,'agent/desktop-secret.json'),JSON.stringify({secret:'a'.repeat(64)}));
+ const runtime=join(root,'runtime'),helper=join(root,'helper');await mkdir(runtime);await writeFile(join(runtime,'docbuilder'),'');await writeFile(helper,'');
+ const config={data:root,port:47617,origin:'http://127.0.0.1:47617',app:join(root,'fixture.app'),idle:60000,...(builder?{builder:runtime,filesHelper:helper}:{})};
+ const empty=join(config.app,'Contents/Resources/converter/empty');await mkdir(join(empty,'default'),{recursive:true});await writeFile(join(empty,'default/new.docx'),'native default');
+ const bridge=await createDesktopBridge(config,{openFile:path=>bridge.agent.attach(path)});t.after(()=>bridge.close());
+ const {secret}=JSON.parse(await readFile(join(root,'agent/credentials.json')));
+ const create=value=>new Promise(resolve=>{
+  const request=Readable.from([Buffer.from(JSON.stringify(value))]);Object.assign(request,{url:'/api/agent/v1/documents/create',method:'POST',headers:{host:'127.0.0.1:47617',authorization:'Bearer '+secret}});
+  const response=new EventEmitter();response.setHeader=()=>{};response.writeHead=status=>{response.status=status;};response.end=bytes=>{response.emit('finish');resolve({status:response.status,...JSON.parse(bytes)});};
+  bridge.server.emit('request',request,response);
+ });
+ return {root,empty,create,config};
+}
+test('create copies the native locale blank and falls back to default, then opens in the requested mode',async t=>{
+ const f=await creationFixture(t),locale=Intl.DateTimeFormat().resolvedOptions().locale;
+ await mkdir(join(f.empty,locale),{recursive:true});await writeFile(join(f.empty,locale,'new.docx'),'native locale');
+ const local=await f.create({path:join(f.root,'locale.DOCX'),mode:'editor'});
+ assert.equal(local.status,200);assert.equal(local.created,true);assert.equal(local.mode,'editor');assert.ok(local.id);
+ assert.equal(await readFile(local.path,'utf8'),'native locale');
+ await rm(join(f.empty,locale),{recursive:true});
+ const fallback=await f.create({path:join(f.root,'default.docx')});
+ assert.equal(fallback.status,200);assert.equal(fallback.created,true);assert.equal(fallback.mode,'builder');assert.equal(await readFile(fallback.path,'utf8'),'native default');
+});
+test('create copies DOCX template bytes and canonicalizes the existing parent',async t=>{
+ const f=await creationFixture(t),template=join(f.root,'template.DOCX'),alias=join(f.root,'alias');await writeFile(template,Buffer.from([0,1,2,255]));await symlink(f.root,alias);
+ const result=await f.create({path:join(alias,'copy.docx'),template});
+ assert.equal(result.status,200);assert.equal(result.path,join(f.root,'copy.docx'));assert.deepEqual(await readFile(result.path),await readFile(template));
+});
+test('create never overwrites existing files, dangling links or a competing creation and cleans staging files',async t=>{
+ const f=await creationFixture(t),path=join(f.root,'existing.docx');await writeFile(path,'keep original');
+ const existing=await f.create({path});assert.equal(existing.status,409);assert.equal(existing.error,'FILE_EXISTS');assert.equal(await readFile(path,'utf8'),'keep original');
+ const dangling=join(f.root,'dangling.docx');await symlink(join(f.root,'missing.docx'),dangling);
+ assert.equal((await f.create({path:dangling})).error,'FILE_EXISTS');
+ const race=join(f.root,'race.docx'),results=await Promise.all([f.create({path:race}),f.create({path:race})]);
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);assert.equal(results.find(r=>r.status===409).error,'FILE_EXISTS');
+ assert.equal(await readFile(race,'utf8'),'native default');assert.equal((await readdir(f.root)).some(n=>n.startsWith('.onlyoffice-create-')),false);
+});
+test('create rejects invalid targets, templates, modes and unknown keys without creating files',async t=>{
+ const f=await creationFixture(t),path=join(f.root,'new.docx'),directory=join(f.root,'directory.docx');await mkdir(directory);
+ const cases=[
+  [{path:'relative.docx'},'INVALID_PATH'],[{path:join(f.root,'new.dotx')},'INVALID_PATH'],[{path:join(f.root,'missing/new.docx')},'INVALID_PATH'],
+  [{path,template:join(f.root,'bad.txt')},'INVALID_PATH'],[{path,template:'relative.docx'},'INVALID_PATH'],[{path,template:directory},'INVALID_PATH'],
+  [{path,template:join(f.root,'absent.docx')},'INVALID_PATH'],[{path,overwrite:true},'INVALID_ARGUMENT'],[{path,mode:'invalid'},'INVALID_MODE'],
+ ];
+ for(const [value,error] of cases){const result=await f.create(value);assert.equal(result.status,400);assert.equal(result.error,error);}
+ await assert.rejects(readFile(path),{code:'ENOENT'});assert.equal((await readdir(f.root)).some(n=>n.startsWith('.onlyoffice-create-')),false);
+});
+test('create from DOTX requires Builder and leaves no target or staging files when unavailable',async t=>{
+ const f=await creationFixture(t,{builder:false}),template=join(f.root,'template.dotx'),path=join(f.root,'new.docx');await writeFile(template,'template');
+ const result=await f.create({path,template,mode:'editor'});assert.equal(result.error,'BUILDER_UNAVAILABLE');
+ await assert.rejects(readFile(path),{code:'ENOENT'});assert.equal((await readdir(f.root)).some(n=>n.startsWith('.onlyoffice-create-')),false);
+});
+test('create converts DOTX before publication and refuses a target appearing during conversion',async t=>{
+ for(const race of [false,true])await t.test(race?'target appeared':'converted document',async t=>{
+  const f=await creationFixture(t),template=join(f.root,'template.DOTX'),path=join(f.root,'created.docx');await writeFile(template,'template bytes');
+  await writeFile(join(f.config.builder,'docbuilder'),`#!${process.execPath}
+import {readFileSync,writeFileSync} from 'node:fs';
+const script=readFileSync(process.argv.at(-1),'utf8'),output=JSON.parse(script.match(/builder.SaveFile\\("docx", (.+)\\);/)[1]);
+${race?`writeFileSync(${JSON.stringify(path)},'competing file',{flag:'wx'});`:''}
+writeFileSync(output,'converted document bytes');
+`);await chmod(join(f.config.builder,'docbuilder'),0o700);
+  const result=await f.create({path,template,mode:'editor'});
+  assert.equal(result.status,race?409:200);if(race)assert.equal(result.error,'FILE_EXISTS');else{assert.equal(result.created,true);assert.equal(result.mode,'editor');}
+  assert.equal(await readFile(path,'utf8'),race?'competing file':'converted document bytes');assert.equal(await readFile(template,'utf8'),'template bytes');
+  assert.equal((await readdir(f.root)).some(n=>n.startsWith('.onlyoffice-create-')),false);assert.deepEqual(await readdir(join(f.root,'agent/builder')),[]);
+ });
+});
 test('HTTP boundary rejects wrong origin/secret/host and oversized bodies; idle closes the bridge',async t=>{
   const root=await mkdtemp(join(tmpdir(),'desktop-http-'));t.after(()=>rm(root,{recursive:true,force:true}));
   await mkdir(join(root,'agent'));const secret='c'.repeat(64);await writeFile(join(root,'agent/desktop-secret.json'),JSON.stringify({secret}));
